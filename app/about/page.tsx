@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { getSiteImageDimensions } from '@/lib/images/siteImageData';
-import { ABOUT_CHALLENGE_IMAGE_SIZES, ABOUT_TIMELINE_IMAGE_SIZES } from '@/lib/images/siteSizes';
+import { ABOUT_CHALLENGE_IMAGE_SIZES } from '@/lib/images/siteSizes';
 import { GrowthCycle } from './GrowthCycle';
 import styles from './About.module.scss';
 
@@ -10,7 +10,6 @@ const title = 'The Story of Eduardo Aparicio Cárdenes';
 const description = 'How I grew up with computers, found my love of making things, and learned what perseverance and helping others mean to me.';
 const heroImage = '/images/about-eduardo-hacktheviual-1280-optimized-1280.webp';
 const teamImage = '/images/photo-working-optimized-1280.webp';
-const timelineImage = '/images/my-life-timeline-optimized-1280.webp';
 const challengeImage = '/images/eduardo-challenge-complete-optimized-1280.webp';
 
 export const metadata: Metadata = {
@@ -198,6 +197,7 @@ export default function AboutPage() {
             {...getSiteImageDimensions(teamImage, { width: 375, height: 250 })}
             sizes="(min-width: 1200px) 500px, (min-width: 864px) 44vw, calc(100vw - 2rem)"
             alt="A group gathered around laptops at an indoor table"
+            loading="lazy"
           />
           <figcaption>Working together during the June 2015 hackathon weekend.</figcaption>
         </figure>
@@ -270,21 +270,6 @@ export default function AboutPage() {
             </li>
           ))}
         </ol>
-        <details className={styles.exhibit}>
-          <summary>See my original 2015 timeline</summary>
-          <figure>
-            <Image
-              src={timelineImage}
-              {...getSiteImageDimensions(timelineImage, { width: 1047, height: 512 })}
-              sizes={ABOUT_TIMELINE_IMAGE_SIZES}
-              alt="My original illustrated timeline, tracing early computing, education and my first roles through 2015"
-            />
-            <figcaption>
-              The milestones above give a readable overview.
-              The dates for my first computer use and my move to London are still unconfirmed.
-            </figcaption>
-          </figure>
-        </details>
       </section>
 
       <section className={`${styles.chapter} ${styles.closing}`} aria-labelledby="whats-next">
@@ -303,7 +288,7 @@ export default function AboutPage() {
             <p>There’s so much left to learn, create and explore.</p>
             <p className={styles.lastLine}>Challenge complete. What’s next?</p>
           </div>
-          <details className={`${styles.exhibit} ${styles.challengeExhibit}`}>
+          <details className={styles.exhibit}>
             <summary>See the original challenge photo</summary>
             <figure>
               <Image
@@ -311,6 +296,7 @@ export default function AboutPage() {
                 {...getSiteImageDimensions(challengeImage, { width: 500, height: 458 })}
                 sizes={ABOUT_CHALLENGE_IMAGE_SIZES}
                 alt="Eduardo with a burger, then an empty plate and a thumbs-up. The image reads ‘Challenge complete. What’s next?’"
+                loading="lazy"
               />
               <figcaption>The original challenge photograph from my 2015 story.</figcaption>
             </figure>

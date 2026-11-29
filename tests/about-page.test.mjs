@@ -96,7 +96,14 @@ test('About story renders with accessible editorial content and responsive theme
   await interceptPreview(context);
   const page = await context.newPage();
   const growth = page.locator('[data-growth-diagram]');
+  const visibleArtwork = growth.locator('img:visible');
+  const challengeRequests = [];
   const artworkRequests = new Set();
+  page.on('request', (request) => {
+    if (request.url().includes('/eduardo-challenge-complete-')) {
+      challengeRequests.push(request.url());
+    }
+  });
   page.on('response', (reply) => {
     if (reply.url().includes('/personal-growth-cycle-') && reply.ok()) {
       artworkRequests.add(reply.url());
@@ -134,20 +141,30 @@ test('About story renders with accessible editorial content and responsive theme
     await caption.getByText('Read the growth cycle as text', { exact: true }).click();
   });
 
-  await t.test('ABOUT-010, ABOUT-015: timeline and authentic photographs have text alternatives', async () => {
+  await t.test('ABOUT-010, ABOUT-015: milestones stay readable and the optional photo loads when opened', async () => {
     const timeline = page.getByRole('region', { name: 'A few milestones along the way' });
     assert.equal(await timeline.getByRole('listitem').count(), 4);
-    assert.doesNotMatch(await timeline.innerText(), /London.*(?:2003|2013)/i);
-    assert.equal(await page.locator('main img').count(), 4);
+    assert.doesNotMatch(await response.text(), /my-life-timeline|original 2015 timeline|dates for my first computer use/i);
     await page.getByRole('img', { name: /holding up devices/ }).waitFor();
     await page.getByRole('img', { name: /group gathered around laptops at an indoor table/ }).waitFor();
-    await timeline.getByText('See my original 2015 timeline', { exact: true }).click();
-    await timeline.getByRole('img', { name: /original illustrated timeline/ }).waitFor();
-    await page.getByText('See the original challenge photo', { exact: true }).click();
-    await page.getByRole('img', { name: /empty plate and a thumbs-up/ }).waitFor();
+    const photoDisclosure = page.getByText('See the original challenge photo', { exact: true });
+    await photoDisclosure.scrollIntoViewIfNeeded();
+    await page.waitForLoadState('networkidle');
+    assert.deepEqual(challengeRequests, [], 'Closed disclosure should make no photo request');
+    const [photoResponse] = await Promise.all([
+      page.waitForResponse((reply) => reply.url().includes('/eduardo-challenge-complete-') && reply.ok()),
+      photoDisclosure.click(),
+    ]);
+    assert.equal(photoResponse.request().resourceType(), 'image');
+    const photo = page.getByRole('img', { name: /empty plate and a thumbs-up/ });
+    await photo.waitFor();
+    assert.ok(await photo.evaluate((image) => image.decode().then(() => image.naturalWidth > 0)));
   });
 
   await t.test('ABOUT-013, ABOUT-014: both themes and all seven viewport widths', async () => {
+    await growth.scrollIntoViewIfNeeded();
+    await visibleArtwork.evaluate((image) => image.decode());
+    assert.ok([...artworkRequests].every((url) => url.endsWith('personal-growth-cycle-light.svg')));
     for (const colorScheme of ['light', 'dark']) {
       await page.emulateMedia({ colorScheme });
       for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
@@ -159,13 +176,14 @@ test('About story renders with accessible editorial content and responsive theme
         assert.equal(actual.scrollWidth, width, `${width}px ${colorScheme} must fit viewport`);
         assert.equal(actual.palette, colorScheme === 'light' ? '#ffffff' : '#21252b');
         const suffix = `personal-growth-cycle-${colorScheme}.svg`;
-        assert.match(await growth.evaluate((node) => getComputedStyle(node).backgroundImage), new RegExp(suffix));
+        assert.ok((await visibleArtwork.getAttribute('src')).endsWith(suffix));
         const artwork = await growth.boundingBox();
         assert.ok(Math.abs(artwork.height / artwork.width - 1.186) < 0.01, 'Radial art retains its proportions');
       }
     }
 
-    await page.waitForLoadState('networkidle');
+    await growth.scrollIntoViewIfNeeded();
+    await visibleArtwork.evaluate((image) => image.decode());
     for (const url of artworkRequests) assert.ok(url.startsWith(previewOrigin));
     assert.equal(artworkRequests.size, 2);
 
@@ -173,12 +191,12 @@ test('About story renders with accessible editorial content and responsive theme
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.getByRole('button', { name: /Switch to light theme/ }).filter({ visible: true }).click();
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
-    assert.match(await growth.evaluate((node) => getComputedStyle(node).backgroundImage), /growth-cycle-light\.svg/);
+    assert.ok((await visibleArtwork.getAttribute('src')).endsWith('personal-growth-cycle-light.svg'));
     await page.reload({ waitUntil: 'networkidle' });
-    assert.match(await growth.evaluate((node) => getComputedStyle(node).backgroundImage), /growth-cycle-light\.svg/);
+    assert.ok((await visibleArtwork.getAttribute('src')).endsWith('personal-growth-cycle-light.svg'));
     await page.emulateMedia({ colorScheme: 'light' });
     await page.getByRole('button', { name: 'Switch to dark theme' }).filter({ visible: true }).click();
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
-    assert.match(await growth.evaluate((node) => getComputedStyle(node).backgroundImage), /growth-cycle-dark\.svg/);
+    assert.ok((await visibleArtwork.getAttribute('src')).endsWith('personal-growth-cycle-dark.svg'));
   });
 });

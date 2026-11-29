@@ -212,24 +212,29 @@
   }
 }
 
-.growthFigure {
-  --growth-artwork: url('/images/about/personal-growth-cycle-light.svg');
+.story .growthLight {
+  display: var(--growth-light-display, block);
 }
 
-:global(html[data-theme='dark']) .growthFigure {
-  --growth-artwork: url('/images/about/personal-growth-cycle-dark.svg');
+.story .growthDark {
+  display: var(--growth-dark-display, none);
+}
+
+:global(html[data-theme='dark']) .growthArtwork {
+  --growth-light-display: none;
+  --growth-dark-display: block;
 }
 
 @media (prefers-color-scheme: dark) {
-  :global(html:not([data-theme])) .growthFigure {
-    --growth-artwork: url('/images/about/personal-growth-cycle-dark.svg');
+  :global(html:not([data-theme])) .growthArtwork {
+    --growth-light-display: none;
+    --growth-dark-display: block;
   }
 }
 
 .growthArtwork {
   inline-size: 100%;
   aspect-ratio: 1000 / 1186;
-  background: var(--growth-artwork) center / contain no-repeat;
 }
 
 .story .growthCaption {
@@ -313,8 +318,8 @@
   font-size: 0.9rem;
 
   > figure {
-    max-inline-size: 45rem;
-    margin-block-start: 1rem;
+    max-inline-size: 24rem;
+    margin: 1rem auto 0;
   }
 
   img {
@@ -336,11 +341,6 @@
     font-weight: var(--font-weight-bold);
     line-height: 1.38;
   }
-}
-
-.story .challengeExhibit figure {
-  max-inline-size: 24rem;
-  margin-inline: auto;
 }
 
 @media (min-width: 40rem) {

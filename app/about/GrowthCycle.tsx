@@ -1,9 +1,33 @@
+import Image from 'next/image';
 import styles from './About.module.scss';
+
+const diagramSizes = '(min-width: 1200px) 677px, (min-width: 1024px) 58vw, (min-width: 784px) 720px, calc(100vw - 2rem)';
 
 export function GrowthCycle() {
   return (
-    <figure className={styles.growthFigure}>
-      <div className={styles.growthArtwork} data-growth-diagram aria-hidden="true" />
+    <figure>
+      <div className={styles.growthArtwork} data-growth-diagram aria-hidden="true">
+        <Image
+          className={styles.growthLight}
+          src="/images/about/personal-growth-cycle-light.svg"
+          width={1000}
+          height={1186}
+          sizes={diagramSizes}
+          alt=""
+          loading="lazy"
+          unoptimized
+        />
+        <Image
+          className={styles.growthDark}
+          src="/images/about/personal-growth-cycle-dark.svg"
+          width={1000}
+          height={1186}
+          sizes={diagramSizes}
+          alt=""
+          loading="lazy"
+          unoptimized
+        />
+      </div>
       <figcaption className={styles.growthCaption}>
         <p>Learning, making and reflecting help me grow. Rest and recovery are part of that journey too.</p>
         <details className={styles.cycleText}>
