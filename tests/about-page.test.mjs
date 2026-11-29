@@ -131,14 +131,22 @@ test('About story renders with accessible editorial content and responsive theme
     assert.equal(await perseverance.locator('span[lang="ja"]').innerText(), '忍');
     assert.match(await perseverance.innerText(), /Nin\s+Keep going\.\s+Be strong\./);
     assert.match(await perseverance.innerText(), /associate it with endurance and perseverance/);
-    const caption = page.locator('figure').filter({ has: growth }).locator('figcaption');
-    await caption.getByText('Read the growth cycle as text', { exact: true }).click();
-    assert.deepEqual(await caption.locator('strong').allTextContents(),
+    const growthSection = page.getByRole('region', { name: 'My continuous personal growth' });
+    const textDisclosure = growthSection.locator('details');
+    const textToggle = textDisclosure.getByText('Read the growth cycle as text', { exact: true });
+    assert.ok((await textToggle.boundingBox()).height >= 44);
+    assert.ok(await textToggle.evaluate((control) => {
+      const diagram = control.closest('section').querySelector('[data-growth-diagram]');
+      return Boolean(control.compareDocumentPosition(diagram) & Node.DOCUMENT_POSITION_FOLLOWING);
+    }), 'Readers can open the text alternative before reaching the illustration');
+    await textToggle.press('Enter');
+    assert.deepEqual(await textDisclosure.locator('strong').allTextContents(),
       ['dream', 'question', 'learn', 'make', 'accomplish', 'reflect']);
-    assert.match(await caption.innerText(), /recover and start again.*personal growth.*freedom and independence.*empower others/s);
+    assert.match(await textDisclosure.innerText(), /recover and start again.*personal growth.*freedom and independence.*empower others/s);
     assert.equal(await growth.getAttribute('aria-hidden'), 'true');
-    assert.match(await caption.ariaSnapshot(), /recover and start again/);
-    await caption.getByText('Read the growth cycle as text', { exact: true }).click();
+    assert.match(await textDisclosure.ariaSnapshot(), /recover and start again/);
+    await textToggle.press('Space');
+    assert.equal(await textDisclosure.getAttribute('open'), null);
   });
 
   await t.test('ABOUT-010, ABOUT-015: milestones stay readable and the optional photo loads when opened', async () => {
@@ -148,6 +156,7 @@ test('About story renders with accessible editorial content and responsive theme
     await page.getByRole('img', { name: /holding up devices/ }).waitFor();
     await page.getByRole('img', { name: /group gathered around laptops at an indoor table/ }).waitFor();
     const photoDisclosure = page.getByText('See the original challenge photo', { exact: true });
+    assert.ok((await photoDisclosure.boundingBox()).height >= 44);
     await photoDisclosure.scrollIntoViewIfNeeded();
     await page.waitForLoadState('networkidle');
     assert.deepEqual(challengeRequests, [], 'Closed disclosure should make no photo request');
