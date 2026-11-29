@@ -97,7 +97,7 @@ export default function AboutPage() {
           <p className={styles.kicker}>Where it began</p>
           <h2 id="origins">How did I start in this world?</h2>
           <p>
-            My mum taught computing, and my first experience with a computer was in one of her classes.
+            My mum taught programming, and my first experience with a computer was in one of her classes.
             I grew up with computers at home, starting with an Amstrad CPC. I still remember connecting
             to the internet on an Intel 486 with a 28k modem.
           </p>
