@@ -1,0 +1,173 @@
+import assert from 'node:assert/strict';
+import { existsSync, statSync } from 'node:fs';
+import { readFile, readdir } from 'node:fs/promises';
+import { extname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+import { chromium } from '@playwright/test';
+
+const exportDir = fileURLToPath(new URL('../dist/', import.meta.url));
+const previewOrigin = 'http://about-test.local';
+const canonical = 'https://eduardoac.dev/about';
+const mimeTypes = {
+  '.css': 'text/css',
+  '.html': 'text/html',
+  '.js': 'application/javascript',
+  '.jpg': 'image/jpeg',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
+};
+const chapterIds = [
+  'origins',
+  'creation',
+  'independent-thinking',
+  'perseverance',
+  'continuous-growth',
+  'different-paths',
+  'mentoring',
+  'journey',
+  'whats-next',
+];
+
+async function interceptPreview(context) {
+  await context.route('**/*', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin !== previewOrigin) {
+      return route.abort();
+    }
+
+    const candidate = join(exportDir, url.pathname);
+    const file = [candidate, `${candidate}.html`, join(candidate, 'index.html')]
+      .find((path) => existsSync(path) && statSync(path).isFile());
+    if (!file) {
+      return route.fulfill({ status: 404, body: '' });
+    }
+
+    return route.fulfill({ path: file, contentType: mimeTypes[extname(file)] });
+  });
+}
+
+test('About export keeps its identity, metadata, public routes and private boundary', async (t) => {
+  const html = await readFile(join(exportDir, 'about.html'), 'utf8');
+
+  await t.test('ABOUT-011: contextual links resolve to exported routes', () => {
+    const pathnameLinks = [...html.matchAll(/<a[^>]+href="(\/[^"#?]*)"/g)].map((match) => match[1]);
+    for (const path of [
+      '/projects',
+      '/my-experience',
+      '/mentor-profile',
+      '/blog/what-makes-a-software-engineer-excellent',
+      '/blog/channeling-failure-into-success-mentoring-lessons-for-engineers',
+      '/blog/strategic-mentorship-maximising-impact-with-new-joiners',
+      '/blog/from-release-candidates-to-continuous-deployment-player-cashier-journey',
+    ]) {
+      assert.ok(pathnameLinks.includes(path), `Missing contextual link ${path}`);
+      assert.ok(existsSync(join(exportDir, `${path}.html`)), `Missing exported route ${path}`);
+    }
+  });
+
+  await t.test('ABOUT-012: own canonical URL, Open Graph identity and sitemap entry', async () => {
+    assert.ok(html.includes(`<link rel="canonical" href="${canonical}"`));
+    assert.ok(html.includes(`<meta property="og:url" content="${canonical}"`));
+    assert.match(html, /<title>The Story of Eduardo Aparicio Cárdenes<\/title>/);
+    assert.doesNotMatch(html, /name="robots"[^>]+noindex/);
+    assert.doesNotMatch(html, /name="viewport"[^>]+(?:maximum-scale=1(?:,|")|user-scalable=no)/);
+    assert.ok((await readFile(join(exportDir, 'sitemap.xml'), 'utf8')).includes(`<loc>${canonical}</loc>`));
+    assert.doesNotMatch(html, /"@type":"Person"/);
+  });
+
+  await t.test('ABOUT-016, ABOUT-017: audit records stay outside public export', async () => {
+    const names = await readdir(exportDir, { recursive: true });
+    assert.doesNotMatch(names.join('\n'), /personal-identity-audit|about-implementation|publication-review|H-interview-record/i);
+    assert.doesNotMatch(html, /validated interview|publication-review|E-I\d+|family finances|workplace grievance/i);
+  });
+});
+
+test('About story renders with accessible editorial content and responsive theme artwork', async (t) => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    colorScheme: 'light',
+    serviceWorkers: 'block',
+  });
+  await interceptPreview(context);
+  const page = await context.newPage();
+  const growth = page.locator('[data-growth-diagram]');
+  const artworkRequests = new Set();
+  page.on('response', (reply) => {
+    if (reply.url().includes('/personal-growth-cycle-') && reply.ok()) {
+      artworkRequests.add(reply.url());
+    }
+  });
+  const response = await page.goto(`${previewOrigin}/about`, { waitUntil: 'networkidle' });
+
+  await t.test('ABOUT-001 to ABOUT-004: successful route and all chapters in order', async () => {
+    assert.equal(response.status(), 200);
+    assert.equal(await page.locator('h1').count(), 1);
+    assert.equal(await page.locator('h1').innerText(), 'The Story of Eduardo Aparicio Cárdenes');
+    assert.deepEqual(await page.locator('main section h2').evaluateAll((headings) => headings.map(({ id }) => id)), chapterIds);
+    assert.match(await page.locator('main header').innerText(), /Maker\. Building a better future\./);
+  });
+
+  await t.test('ABOUT-005 to ABOUT-009: Nin, six stages, recovery, outcomes and text equivalent', async () => {
+    const perseverance = page.getByRole('region', { name: 'Perseverance', exact: true });
+    assert.equal(await perseverance.locator('span[lang="ja"]').innerText(), '忍');
+    assert.match(await perseverance.innerText(), /Nin\s+Keep going\.\s+Be strong\./);
+    assert.match(await perseverance.innerText(), /associate it with endurance and perseverance/);
+    const caption = page.locator('figure').filter({ has: growth }).locator('figcaption');
+    assert.deepEqual(await caption.locator('strong').allTextContents(),
+      ['dream', 'question', 'learn', 'make', 'accomplish', 'reflect']);
+    assert.match(await caption.innerText(), /recover and start again.*personal growth.*freedom and independence.*empower others/s);
+    assert.equal(await growth.getAttribute('aria-hidden'), 'true');
+    assert.match(await caption.ariaSnapshot(), /recover and start again/);
+  });
+
+  await t.test('ABOUT-010, ABOUT-015: timeline and authentic photographs have text alternatives', async () => {
+    const timeline = page.getByRole('region', { name: 'My journey so far' });
+    assert.equal(await timeline.getByRole('listitem').count(), 4);
+    assert.doesNotMatch(await timeline.innerText(), /London.*(?:2003|2013)/i);
+    assert.equal(await page.locator('main img').count(), 4);
+    await page.getByRole('img', { name: /holding up devices/ }).waitFor();
+    await page.getByRole('img', { name: /group gathered around laptops at an indoor table/ }).waitFor();
+    await timeline.getByRole('img', { name: /original illustrated timeline/ }).waitFor();
+    await page.getByRole('img', { name: /empty plate and a thumbs-up/ }).waitFor();
+  });
+
+  await t.test('ABOUT-013, ABOUT-014: both themes and all seven viewport widths', async () => {
+    for (const colorScheme of ['light', 'dark']) {
+      await page.emulateMedia({ colorScheme });
+      for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        const actual = await page.evaluate(() => ({
+          scrollWidth: document.documentElement.scrollWidth,
+          palette: getComputedStyle(document.documentElement).getPropertyValue('--site-surface').trim(),
+        }));
+        assert.equal(actual.scrollWidth, width, `${width}px ${colorScheme} must fit viewport`);
+        assert.equal(actual.palette, colorScheme === 'light' ? '#ffffff' : '#21252b');
+        const layout = width <= 768 ? '-mobile' : '';
+        const suffix = `personal-growth-cycle-${colorScheme}${layout}.svg`;
+        assert.match(await growth.evaluate((node) => getComputedStyle(node).backgroundImage), new RegExp(suffix));
+        assert.ok((await growth.boundingBox()).height > 500);
+      }
+    }
+
+    await page.waitForLoadState('networkidle');
+    for (const url of artworkRequests) assert.ok(url.startsWith(previewOrigin));
+    assert.equal(artworkRequests.size, 4);
+
+    // Explicit site settings take precedence over the system colour scheme.
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.getByRole('button', { name: /Switch to light theme/ }).filter({ visible: true }).click();
+    assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
+    assert.match(await growth.evaluate((node) => getComputedStyle(node).backgroundImage), /growth-cycle-light\.svg/);
+    await page.reload({ waitUntil: 'networkidle' });
+    assert.match(await growth.evaluate((node) => getComputedStyle(node).backgroundImage), /growth-cycle-light\.svg/);
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.getByRole('button', { name: 'Switch to dark theme' }).filter({ visible: true }).click();
+    assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+    assert.match(await growth.evaluate((node) => getComputedStyle(node).backgroundImage), /growth-cycle-dark\.svg/);
+  });
+});
