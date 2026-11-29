@@ -53,6 +53,9 @@ export default function BlogAuthorPage({ posts, structuredData }: Readonly<BlogA
             <p className={styles['author-eyebrow']}>Technical author</p>
             <h1 className={styles['author-title']}>{author.name}</h1>
             <p className={styles['author-summary']}>{author.bio}</p>
+            <p className={styles['author-summary']}>
+              <Link href="/about" className="snap-link">Read Eduardo’s personal story</Link>
+            </p>
 
             <ul className={styles['author-highlights']} aria-label="Selected credibility points">
               {author.credibilityPoints.map((point) => (
