@@ -62,8 +62,8 @@ const milestones = [
 export default function AboutPage() {
   return (
     <main className={styles.story} aria-labelledby="about-title">
-      <header className={styles.hero}>
-        <div className={styles.heroPanel}>
+      <header className={`${styles.frame} ${styles.hero}`}>
+        <div>
           <h1 id="about-title">{title}</h1>
           <p className={styles.lead}>Maker. Building a better future.</p>
           <div className={styles.prose}>
@@ -85,7 +85,7 @@ export default function AboutPage() {
           <Image
             src={heroImage}
             {...getSiteImageDimensions(heroImage, { width: 1280, height: 853 })}
-            sizes="(min-width: 1280px) 615px, (min-width: 900px) 48vw, 100vw"
+            sizes="(min-width: 1200px) 572px, (min-width: 864px) 48vw, calc(100vw - 2rem)"
             alt="Two people holding up devices as they demonstrate a project to an audience"
             preload
           />
@@ -93,39 +93,31 @@ export default function AboutPage() {
         </figure>
       </header>
 
-      <section className={styles.band} aria-labelledby="origins">
-        <div className={`${styles.frame} ${styles.split}`}>
-          <div className={styles.prose}>
-            <h2 id="origins">How did I start in this world?</h2>
-            <p>
-              My mum taught computing, and my first experience with a computer was in one of her classes.
-              I grew up with computers at home, starting with an Amstrad CPC. I still remember connecting
-              to the internet on an Intel 486 with a 28k modem.
-            </p>
-            <p>
-              I assembled my first computer at fourteen and was repairing them by sixteen.
-              People would ask me what to buy or how to fix something, and I liked being able to help.
-            </p>
-            <p>
-              Making things that other people could use filled my soul. I knew I’d found
-              something I wanted to keep doing.
-            </p>
-          </div>
-          <figure className={styles.chapterPhoto}>
-            <Image
-              src={teamImage}
-              {...getSiteImageDimensions(teamImage, { width: 375, height: 250 })}
-              sizes="(min-width: 1200px) 526px, (min-width: 768px) 45vw, calc(100vw - 2rem)"
-              alt="A group gathered around laptops at an indoor table"
-            />
-            <figcaption>Working together during the June 2015 hackathon weekend.</figcaption>
-          </figure>
+      <section className={`${styles.frame} ${styles.chapter} ${styles.origins} ${styles.ruled}`} aria-labelledby="origins">
+        <div className={styles.prose}>
+          <p className={styles.kicker}>Where it began</p>
+          <h2 id="origins">How did I start in this world?</h2>
+          <p>
+            My mum taught computing, and my first experience with a computer was in one of her classes.
+            I grew up with computers at home, starting with an Amstrad CPC. I still remember connecting
+            to the internet on an Intel 486 with a 28k modem.
+          </p>
+          <p>
+            I assembled my first computer at fourteen and was repairing them by sixteen.
+            People would ask me what to buy or how to fix something, and I liked being able to help.
+            I knew I’d found something I wanted to keep doing.
+          </p>
         </div>
+        <figure className={styles.quotePanel}>
+          <p className={styles.pullQuote}>Making things that other people could use <q>filled my soul</q>.</p>
+          <figcaption>I used those words in my original story. The feeling has stayed with me.</figcaption>
+        </figure>
       </section>
 
-      <section className={`${styles.band} ${styles.surface}`} aria-labelledby="creation">
-        <div className={`${styles.reading} ${styles.prose}`}>
-          <h2 id="creation">The desire to create</h2>
+      <div className={`${styles.frame} ${styles.chapter} ${styles.paired} ${styles.ruled}`}>
+        <section className={styles.prose} aria-labelledby="creation">
+          <p className={styles.kicker}>The desire to create</p>
+          <h2 id="creation">Learning, exploring and building</h2>
           <p>
             I enjoyed university enormously. I studied hard, and I liked the range of what I could
             explore, from mathematical analysis to building computers. At ULPGC and Rey Juan Carlos
@@ -141,15 +133,11 @@ export default function AboutPage() {
             I liked the idea that a calculation could change how a machine understood its surroundings.
             I could learn how something worked, then use that knowledge to try an idea of my own.
           </p>
-        </div>
-      </section>
+        </section>
 
-      <section className={styles.band} aria-labelledby="independent-thinking">
-        <div className={`${styles.reading} ${styles.prose}`}>
+        <section className={styles.prose} aria-labelledby="independent-thinking">
+          <p className={styles.kicker}>Independent thinking</p>
           <h2 id="independent-thinking">Swimming against the current</h2>
-          <p className={styles.pullQuote}>
-            A claim doesn’t become a fact just because everyone around you repeats it.
-          </p>
           <p>
             I’ve always wanted to know how we know something is true. One example in my original
             story was whether cloning dinosaurs could give us more food. I enjoyed following an
@@ -166,12 +154,16 @@ export default function AboutPage() {
             I’m grateful to the people who challenged me and to those who encouraged me to keep exploring.
             Both helped shape how I think.
           </p>
-        </div>
-      </section>
+        </section>
+        <p className={`${styles.pullQuote} ${styles.transition}`}>
+          A claim doesn’t become a fact just because everyone around you repeats it.
+        </p>
+      </div>
 
-      <div className={`${styles.band} ${styles.philosophy}`}>
+      <div className={`${styles.chapter} ${styles.philosophy}`}>
         <div className={`${styles.frame} ${styles.philosophyGrid}`}>
           <section className={styles.prose} aria-labelledby="perseverance">
+            <p className={styles.kicker}>My personal philosophy</p>
             <h2 id="perseverance">Perseverance</h2>
             <div className={styles.mantra}>
               <span className={styles.kanji} lang="ja">忍</span>
@@ -180,8 +172,9 @@ export default function AboutPage() {
             </div>
             <p>
               I came to 忍 through martial arts. In this context I read the character as <i>nin</i>
-              {' '}and associate it with endurance and perseverance. “Keep going. Be strong.” is the way
-              I remind myself to put that into practice.
+              {' '}and associate it with endurance and perseverance. “Keep going. Be strong.” is my
+              personal mantra. It reminds me to keep learning and adapt when life takes me in
+              a different direction.
             </p>
             <p>
               After recording my first podcast, I kept thinking about all the things I could have
@@ -198,9 +191,19 @@ export default function AboutPage() {
         </div>
       </div>
 
-      <section className={styles.band} aria-labelledby="different-paths">
-        <div className={`${styles.reading} ${styles.prose}`}>
-          <h2 id="different-paths">Different paths, the same dream</h2>
+      <section className={`${styles.frame} ${styles.chapter} ${styles.paths}`} aria-labelledby="different-paths">
+        <figure className={styles.teamPhoto}>
+          <Image
+            src={teamImage}
+            {...getSiteImageDimensions(teamImage, { width: 375, height: 250 })}
+            sizes="(min-width: 1200px) 500px, (min-width: 864px) 44vw, calc(100vw - 2rem)"
+            alt="A group gathered around laptops at an indoor table"
+          />
+          <figcaption>Working together during the June 2015 hackathon weekend.</figcaption>
+        </figure>
+        <div className={styles.prose}>
+          <p className={styles.kicker}>Different paths, the same dream</p>
+          <h2 id="different-paths">Making ideas happen</h2>
           <p>
             I started out drawn to robotics. Then I fell in love with what I could make on the web.
             At GlobalIncubator, working with people who took their ideas seriously taught me how
@@ -212,7 +215,7 @@ export default function AboutPage() {
             a place to develop. TuOcio grew out of a question about how event organisers could reach
             more people. Hackathons showed me how much a small team could build in a weekend.
             I still get to ask similar questions when I’m making something other developers can use,
-            such as GenX API.
+            such as the open-source project GenX API.
           </p>
           <p>
             I’ve also written about
@@ -226,8 +229,9 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className={`${styles.band} ${styles.surface}`} aria-labelledby="mentoring">
-        <div className={`${styles.reading} ${styles.prose}`}>
+      <section className={`${styles.frame} ${styles.chapter} ${styles.mentoring} ${styles.ruled}`} aria-labelledby="mentoring">
+        <div className={styles.prose}>
+          <p className={styles.kicker}>Helping others grow</p>
           <h2 id="mentoring">Becoming the mentor I wish I had</h2>
           <p>
             I mentor because I want to offer the encouragement and practical guidance I would have
@@ -246,61 +250,71 @@ export default function AboutPage() {
             <Link href="/blog/strategic-mentorship-maximising-impact-with-new-joiners">What I’ve learnt about mentoring</Link>
           </p>
         </div>
+        <figure className={styles.quotePanel}>
+          <p className={styles.pullQuote}>I want to help others discover what they are capable of achieving.</p>
+        </figure>
       </section>
 
-      <section className={styles.band} aria-labelledby="journey">
-        <div className={`${styles.frame} ${styles.journey}`}>
-          <h2 id="journey">My journey so far</h2>
-          <ol className={styles.timeline} role="list">
-            {milestones.map(({ period, title, description }) => (
-              <li key={title}>
-                <span className={styles.period}>{period}</span>
-                <h3>{title}</h3>
-                <p>{description}</p>
-              </li>
-            ))}
-          </ol>
-          <figure className={styles.archive}>
-            <div>
-              <Image
-                src={timelineImage}
-                {...getSiteImageDimensions(timelineImage, { width: 1047, height: 512 })}
-                sizes={ABOUT_TIMELINE_IMAGE_SIZES}
-                alt="My original illustrated timeline, tracing early computing, education and my first roles through 2015"
-              />
-            </div>
+      <section className={`${styles.frame} ${styles.chapter} ${styles.journey} ${styles.ruled}`} aria-labelledby="journey">
+        <div className={styles.prose}>
+          <p className={styles.kicker}>My journey so far</p>
+          <h2 id="journey">A few milestones along the way</h2>
+          <p>From discovering computers to building, learning and sharing what I know, these are some of the experiences that have shaped me.</p>
+        </div>
+        <ol className={styles.timeline} role="list">
+          {milestones.map(({ period, title, description }) => (
+            <li key={title}>
+              <span className={styles.period}>{period}</span>
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </li>
+          ))}
+        </ol>
+        <details className={styles.exhibit}>
+          <summary>See my original 2015 timeline</summary>
+          <figure>
+            <Image
+              src={timelineImage}
+              {...getSiteImageDimensions(timelineImage, { width: 1047, height: 512 })}
+              sizes={ABOUT_TIMELINE_IMAGE_SIZES}
+              alt="My original illustrated timeline, tracing early computing, education and my first roles through 2015"
+            />
             <figcaption>
-              My original 2015 timeline. The milestones above give a readable overview.
+              The milestones above give a readable overview.
               The dates for my first computer use and my move to London are still unconfirmed.
             </figcaption>
           </figure>
-        </div>
+        </details>
       </section>
 
-      <section className={`${styles.band} ${styles.closing}`} aria-labelledby="whats-next">
-        <div className={`${styles.frame} ${styles.split}`}>
+      <section className={`${styles.chapter} ${styles.closing}`} aria-labelledby="whats-next">
+        <div className={`${styles.frame} ${styles.closingStory}`}>
           <div className={styles.prose}>
-            <h2 id="whats-next">What’s next?</h2>
+            <p className={styles.kicker}>What’s next?</p>
+            <h2 id="whats-next">A story still being written</h2>
             <p>
-              I’m still curious. I want to make things, challenge myself and find out what’s possible.
+              I’m still curious. I’m still a maker. I want to make things, challenge myself and find out what’s possible.
               My ambitions have evolved, and I still want to build a better future.
             </p>
             <p>
               For me, independence means having the freedom to keep doing what I love and
               helping other people discover what they can do.
             </p>
-            <p>There’s so much left to learn, create and explore. This story is still being written.</p>
+            <p>There’s so much left to learn, create and explore.</p>
             <p className={styles.lastLine}>Challenge complete. What’s next?</p>
           </div>
-          <figure className={styles.challengePhoto}>
-            <Image
-              src={challengeImage}
-              {...getSiteImageDimensions(challengeImage, { width: 500, height: 458 })}
-              sizes={ABOUT_CHALLENGE_IMAGE_SIZES}
-              alt="Eduardo with a burger, then an empty plate and a thumbs-up. The image reads ‘Challenge complete. What’s next?’"
-            />
-            <figcaption>The original challenge photograph from my 2015 story.</figcaption>
-          </figure>
+          <details className={`${styles.exhibit} ${styles.challengeExhibit}`}>
+            <summary>See the original challenge photo</summary>
+            <figure>
+              <Image
+                src={challengeImage}
+                {...getSiteImageDimensions(challengeImage, { width: 500, height: 458 })}
+                sizes={ABOUT_CHALLENGE_IMAGE_SIZES}
+                alt="Eduardo with a burger, then an empty plate and a thumbs-up. The image reads ‘Challenge complete. What’s next?’"
+              />
+              <figcaption>The original challenge photograph from my 2015 story.</figcaption>
+            </figure>
+          </details>
         </div>
       </section>
     </main>

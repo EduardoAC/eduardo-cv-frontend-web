@@ -110,6 +110,13 @@ test('About story renders with accessible editorial content and responsive theme
     assert.equal(await page.locator('h1').innerText(), 'The Story of Eduardo Aparicio Cárdenes');
     assert.deepEqual(await page.locator('main section h2').evaluateAll((headings) => headings.map(({ id }) => id)), chapterIds);
     assert.match(await page.locator('main header').innerText(), /Maker\. Building a better future\./);
+    const heroPhoto = await page.locator('main header img').boundingBox();
+    assert.ok(heroPhoto.width >= 500, 'Desktop photo has a substantial editorial column');
+    const growthBox = await growth.boundingBox();
+    assert.ok(growthBox.width >= 600 && growthBox.width <= 720, 'Desktop radial artwork has its intended width');
+    const learning = await page.getByRole('heading', { name: 'Learning, exploring and building' }).boundingBox();
+    const thinking = await page.getByRole('heading', { name: 'Swimming against the current' }).boundingBox();
+    assert.ok(learning.x < thinking.x && Math.abs(learning.y - thinking.y) < 3, 'Related desktop chapters start on the same row');
   });
 
   await t.test('ABOUT-005 to ABOUT-009: Nin, six stages, recovery, outcomes and text equivalent', async () => {
@@ -118,21 +125,25 @@ test('About story renders with accessible editorial content and responsive theme
     assert.match(await perseverance.innerText(), /Nin\s+Keep going\.\s+Be strong\./);
     assert.match(await perseverance.innerText(), /associate it with endurance and perseverance/);
     const caption = page.locator('figure').filter({ has: growth }).locator('figcaption');
+    await caption.getByText('Read the growth cycle as text', { exact: true }).click();
     assert.deepEqual(await caption.locator('strong').allTextContents(),
       ['dream', 'question', 'learn', 'make', 'accomplish', 'reflect']);
     assert.match(await caption.innerText(), /recover and start again.*personal growth.*freedom and independence.*empower others/s);
     assert.equal(await growth.getAttribute('aria-hidden'), 'true');
     assert.match(await caption.ariaSnapshot(), /recover and start again/);
+    await caption.getByText('Read the growth cycle as text', { exact: true }).click();
   });
 
   await t.test('ABOUT-010, ABOUT-015: timeline and authentic photographs have text alternatives', async () => {
-    const timeline = page.getByRole('region', { name: 'My journey so far' });
+    const timeline = page.getByRole('region', { name: 'A few milestones along the way' });
     assert.equal(await timeline.getByRole('listitem').count(), 4);
     assert.doesNotMatch(await timeline.innerText(), /London.*(?:2003|2013)/i);
     assert.equal(await page.locator('main img').count(), 4);
     await page.getByRole('img', { name: /holding up devices/ }).waitFor();
     await page.getByRole('img', { name: /group gathered around laptops at an indoor table/ }).waitFor();
+    await timeline.getByText('See my original 2015 timeline', { exact: true }).click();
     await timeline.getByRole('img', { name: /original illustrated timeline/ }).waitFor();
+    await page.getByText('See the original challenge photo', { exact: true }).click();
     await page.getByRole('img', { name: /empty plate and a thumbs-up/ }).waitFor();
   });
 
@@ -147,16 +158,16 @@ test('About story renders with accessible editorial content and responsive theme
         }));
         assert.equal(actual.scrollWidth, width, `${width}px ${colorScheme} must fit viewport`);
         assert.equal(actual.palette, colorScheme === 'light' ? '#ffffff' : '#21252b');
-        const layout = width <= 768 ? '-mobile' : '';
-        const suffix = `personal-growth-cycle-${colorScheme}${layout}.svg`;
+        const suffix = `personal-growth-cycle-${colorScheme}.svg`;
         assert.match(await growth.evaluate((node) => getComputedStyle(node).backgroundImage), new RegExp(suffix));
-        assert.ok((await growth.boundingBox()).height > 500);
+        const artwork = await growth.boundingBox();
+        assert.ok(Math.abs(artwork.height / artwork.width - 1.186) < 0.01, 'Radial art retains its proportions');
       }
     }
 
     await page.waitForLoadState('networkidle');
     for (const url of artworkRequests) assert.ok(url.startsWith(previewOrigin));
-    assert.equal(artworkRequests.size, 4);
+    assert.equal(artworkRequests.size, 2);
 
     // Explicit site settings take precedence over the system colour scheme.
     await page.emulateMedia({ colorScheme: 'dark' });
