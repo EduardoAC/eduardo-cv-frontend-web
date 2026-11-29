@@ -1,0 +1,5 @@
+# Formal delivery
+
+Use the bundle's `contracts/task.example.json` as the data template and `bin/factory.py --help` for commands. Gather necessary profiles and protected-route captures before edits. Give each observable outcome a stable ID, named owner and expectation. Pin any reviewed pixel baseline and record any approved N/A in the starting contract. Run `begin` against the clean or dirty starting checkout. It fingerprints existing work and freezes the task outside the repo.
+
+Edit in scope. Inspect the actual diff. Run adapter commands and collect linked review evidence against the final candidate. Repeat checks after changes to the candidate. Use native test evidence for content, behaviour and other project-specific rules. Use a human review entry for identity and material design decisions and an independent reviewer for comprehensive changes. Read full logs only when diagnosing a check. Run `gate` and report the outcome. Retain the run privately and keep tokens, build output and developer time as separate measurements.
