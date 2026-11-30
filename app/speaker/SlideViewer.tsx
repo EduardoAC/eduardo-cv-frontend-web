@@ -72,9 +72,11 @@ function SlideImage({ slide, priority = false }: { slide: Slide; priority?: bool
   );
 
   return (
+    // The static export builds both WebP sizes from the same slide master.
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={preview.src}
+      srcSet={preview.width > 768 ? `${preview.src.replace(/\.webp$/, '-768w.webp')} 768w, ${preview.src} ${preview.width}w` : undefined}
       alt={preview.alt}
       width={preview.width}
       height={preview.height}

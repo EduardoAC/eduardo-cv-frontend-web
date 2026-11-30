@@ -27,3 +27,7 @@
 
 /_next/static/chunks/*
   Cache-Control: public, max-age=0, must-revalidate
+
+/slides/*
+  Cache-Control: public, max-age=86400
+  CDN-Cache-Control: public, max-age=604800

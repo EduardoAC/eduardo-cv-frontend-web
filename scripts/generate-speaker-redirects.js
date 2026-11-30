@@ -11,10 +11,12 @@ const legacyPaths = [
 
 const rules = [];
 for (const { slug, revision, speakerMedia, openingCover } of legacyPaths) {
-  const deck = appearances.find((appearance) => appearance.slug === slug)?.deck;
+  const appearance = appearances.find((entry) => entry.slug === slug);
+  const deck = appearance?.deck;
   if (!deck || deck.revision !== revision) continue;
 
   const from = `${slug}/${revision}`;
+  const dated = `/images/speaker/slides/${deck.talkSlug}/${deck.eventSlug}-${appearance.date}`;
   const roots = [`/images/speaker/slides/${from}`];
   if (speakerMedia) roots.push(`/speaker-media/${from}`);
   for (const root of roots) {
@@ -27,6 +29,11 @@ for (const { slug, revision, speakerMedia, openingCover } of legacyPaths) {
   }
   const opening = deck.slides.find(({ id }) => id === 'opening');
   if (openingCover && opening) rules.push(`/images/speaker/${slug}.webp ${opening.preview.src} 301`);
+  for (const slide of deck.slides) {
+    for (const asset of [slide.preview, slide.download].filter(Boolean)) {
+      rules.push(`${dated}/${path.basename(asset.src)} ${asset.src} 301`);
+    }
+  }
 }
 
 const root = path.resolve(__dirname, '..');

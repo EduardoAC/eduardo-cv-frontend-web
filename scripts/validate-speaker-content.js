@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const { readFile, stat } = require('node:fs/promises');
 const path = require('node:path');
 const sharp = require('sharp');
-const { assetDirectory, deckFilename, slideFilename, isKey, isSlideNumber, previewFilename } = require('./lib/speaker-slide-images');
+const { assetDirectory, deckFilename, downloadFilename, isKey, isSlideNumber, previewFilename } = require('./lib/speaker-slide-images');
 const appearances = require('../content/speaker/appearances.json');
 const blog = require('../generated/blog-manifest.json');
 
@@ -65,7 +65,11 @@ async function validateDeck(deck, { id: appearanceId, date }) {
     assert(isText(slide.title) && isText(slide.caption) && slide.preview.src === root + previewFilename(slide),
       'Slide needs a title, context and revision-specific preview');
     await validateImage(slide.preview);
-    if (slide.download) await validateAsset(slide.download, root, slideFilename(deck, date, slide), 'png');
+    if (slide.preview.width > 768) {
+      const small = path.join(publicDir, slide.preview.src.replace(/\.webp$/, '-768w.webp'));
+      assert.equal((await sharp(small).metadata()).width, 768, `Invalid mobile preview: ${slide.preview.src}`);
+    }
+    if (slide.download) await validateAsset(slide.download, root, downloadFilename(deck, date, slide), 'png');
   }
   if (deck.pdf) await validateAsset(deck.pdf, root, deckFilename(deck, date), 'pdf');
 }
@@ -104,6 +108,7 @@ async function main() {
   validateKeys(appearances.map(({ id }) => id), 'appearance IDs');
   validateKeys(appearances.map(({ slug }) => slug), 'appearance routes');
   const decks = appearances.flatMap(({ deck, date }) => deck ? [assetDirectory(deck, date)] : []);
+  assert(new Set(decks).size === decks.length, 'Duplicate speaker asset directories');
   for (const appearance of appearances) {
     try {
       await validateAppearance(appearance);
