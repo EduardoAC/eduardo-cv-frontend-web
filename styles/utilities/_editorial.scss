@@ -1,0 +1,85 @@
+@mixin archive-panel {
+  background: var(--color-surface-blog-archive);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-soft);
+}
+
+@mixin active-tag {
+  --snap-tag-bg: var(--color-accent);
+  --snap-tag-border: var(--color-accent);
+  --snap-tag-color: light-dark(var(--color-accent-contrast), var(--color-text-inverse));
+  --snap-tag-bg-hover: var(--color-accent-hover);
+  --snap-tag-border-hover: var(--color-accent-hover);
+  --snap-tag-color-hover: var(--snap-tag-color);
+}
+
+@mixin tag-disclosure-summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-text-primary);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 4px;
+  }
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &::after {
+    content: '+';
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1rem;
+    height: 1rem;
+    border: 1px solid var(--color-border-primary);
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    line-height: 1;
+  }
+
+  details[open] > &::after {
+    content: '-';
+  }
+}
+
+@mixin action {
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--color-text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.95rem;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+
+  &:hover {
+    background: var(--color-surface-subtle);
+    border-color: var(--color-border-strong);
+    color: var(--color-link-hover);
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 3px;
+  }
+}
