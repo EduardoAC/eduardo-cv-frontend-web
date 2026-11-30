@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { basename, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { getResourceAvailability, isIndexableTalk } from '../lib/speaker/resources.ts';
@@ -15,6 +16,63 @@ const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const asset = (publicPath) => readFileSync(join(exportDir, publicPath));
 const page = (route) => asset(route + '.html').toString();
 const pathname = (url) => new URL(url, 'https://speaker.test').pathname;
+
+const ref = process.env.SPEAKER_BASE_REF ?? (existsSync(join(root, '.git')) ? 'HEAD' : undefined);
+test('retains public talk routes, decks and slide IDs from the comparison ref', { skip: !ref }, (t) => {
+  assert(!ref.startsWith('-'), 'Use a Git ref for SPEAKER_BASE_REF');
+  const cataloguePath = 'content/speaker/appearances.json';
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+  const commit = git('rev-parse', '--verify', `${ref}^{commit}`);
+  if (!git('ls-tree', commit, '--', cataloguePath)) return t.skip('The comparison ref predates the speaker catalogue');
+  const previous = JSON.parse(git('show', `${commit}:${cataloguePath}`));
+  const redirects = asset('/_redirects').toString().split('\n').map((line) => line.trim().split(/\s+/));
+  const keepPublicAsset = (old, current) => {
+    if (!old) return;
+    assert(current?.src, `Lost asset ${old.src}`);
+    if (old.src !== current.src) {
+      assert(redirects.some(([from, to, status]) => from === old.src && to === current.src && status === '301'),
+        `Missing permanent redirect from ${old.src} to ${current.src}`);
+    }
+  };
+  for (const old of previous) {
+    const current = appearances.find(({ id }) => id === old.id);
+    assert(current, `Removed talk: ${old.id}`);
+    assert.equal(current.slug, old.slug, `Changed the public route for ${old.id}`);
+    if (old.sourceUrl) assert(current.sourceUrl, `Lost the source for ${old.id}`);
+    if (old.recording?.watchUrl) assert(current.recording?.watchUrl, `Lost the recording for ${old.id}`);
+    if (!old.deck) continue;
+    assert.equal(current.deck?.id, old.deck.id, `Missing deck: ${old.id}`);
+    if (old.deck.sourceFiles) {
+      assert.equal(current.deck.sourceFolder, old.deck.sourceFolder, `Changed source folder for ${old.id}`);
+      assert.deepEqual(current.deck.sourceFiles, old.deck.sourceFiles, `Changed source images for ${old.id}`);
+    }
+    for (const slide of old.deck.slides) {
+      const replacement = current.deck.slides.find(({ id }) => id === slide.id);
+      assert(replacement, `Removed slide ${slide.id} from ${old.id}`);
+      assert.equal(replacement.number, slide.number, `Changed source page for ${old.id}/${slide.id}`);
+      keepPublicAsset(slide.preview, replacement.preview);
+      keepPublicAsset(slide.download, replacement.download);
+    }
+    keepPublicAsset(old.deck.pdf, current.deck.pdf);
+  }
+});
+
+test('the public slides directory contains only selected catalogue assets', () => {
+  const expected = new Set();
+  for (const { deck } of appearances) {
+    if (!deck) continue;
+    if (deck.pdf) expected.add(deck.pdf.src);
+    for (const { preview, download } of deck.slides) {
+      expected.add(preview.src);
+      if (preview.width > 768) expected.add(preview.src.replace(/\.webp$/, '-768w.webp'));
+      if (download) expected.add(download.src);
+    }
+  }
+  const published = new Set(readdirSync(join(exportDir, 'slides'), { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => '/' + relative(exportDir, join(entry.parentPath, entry.name)).split(sep).join('/')));
+  assert.deepEqual([...published].sort(), [...expected].sort());
+});
 
 test('keeps every protected talk, recording, slide and original source export', () => {
   for (const expected of baseline.appearances) {
@@ -30,6 +88,11 @@ test('keeps every protected talk, recording, slide and original source export', 
       const slideIds = new Set(talk.deck.slides.map(({ id }) => id));
       for (const id of expected.slides) assert(slideIds.has(id), `Missing slide ${id} in ${expected.id}`);
     }
+  }
+  const legacySources = new Set(baseline.sources.map(({ folder }) => basename(folder)));
+  for (const { deck } of appearances) {
+    if (!deck?.sourceFolder || legacySources.has(deck.sourceFolder)) continue;
+    assert.equal(deck.sourceFiles?.length, deck.slides.length, `Missing source checksums for ${deck.sourceFolder}`);
   }
   for (const { folder, count, sha256 } of baseline.sources) {
     const dir = join(root, folder);
@@ -81,6 +144,7 @@ test('delivers every talk and its available resources through the static export'
     assert.equal(main.includes('href="#recording"'), !!video);
     assert.equal(main.includes('href="#slides"'), !!slides);
     assert.doesNotMatch(main, /<iframe|"@type":"VideoObject"/);
+    if (video) assert(main.includes(`href="${video.watchUrl.replaceAll('&', '&amp;')}"`));
     if (talk.sourceUrl) assert(main.includes(talk.sourceUrl.replaceAll('&', '&amp;')));
 
     for (const slide of slides?.slides ?? []) {
@@ -93,7 +157,13 @@ test('delivers every talk and its available resources through the static export'
     }
     if (slides) {
       assert(main.includes(`src="${slides.slides[0].preview.src}"`));
-      assert(main.includes(`href="${slides.slides[0].download.src}"`));
+      if (slides.slides[0].download) assert(main.includes(`href="${slides.slides[0].download.src}"`));
+      if (slides.pdf) {
+        const pdf = asset(slides.pdf.src);
+        assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
+        assert.equal(pdf.byteLength, slides.pdf.bytes);
+        assert(main.includes(`href="${slides.pdf.src}"`));
+      }
     }
   }
 });
