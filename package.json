@@ -15,7 +15,7 @@
     "start": "next start",
     "serve": "serve dist -p 3000",
     "blog:validate": "node scripts/generate-blog-manifest.js && node scripts/validate-blog-content.js",
-    "speaker:validate": "node scripts/generate-blog-manifest.js && node scripts/validate-speaker-content.js",
+    "speaker:validate": "node scripts/generate-site-image-manifest.js && node scripts/generate-blog-manifest.js && node scripts/validate-speaker-content.js",
     "blog:verify": "node scripts/verify-blog-output.js",
     "blog:report": "node scripts/report-blog-benchmarks.js",
     "images:validate": "node scripts/generate-site-image-manifest.js && node scripts/validate-image-delivery.js",

@@ -89,7 +89,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  const talkPages = details.map(({ slug }) => ({ url: `${baseUrl}${talkPath(slug)}` }));
+  const talkPages = details.map(({ slug, recording, deck }) => {
+    const imagePaths = new Set(deck?.slides.map(({ preview }) => preview.src));
+    if (recording?.thumbnail) imagePaths.add(recording.thumbnail.src);
+    return {
+      url: `${baseUrl}${talkPath(slug)}`,
+      images: Array.from(imagePaths, (path) => `${baseUrl}${path}`),
+    };
+  });
 
   return [...pages, ...talkPages, ...authorPages, ...blogArchivePages, ...topicPages, ...tagArchives, ...articlePages];
 }

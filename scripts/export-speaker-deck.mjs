@@ -8,17 +8,17 @@ import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
+import { assetDirectory, isKey, previewFilename, slideFilename, writePreview } from './lib/speaker-slide-images.js';
 
 const [sourcePath, planPath, outputDir] = process.argv.slice(2);
 assert(sourcePath && planPath && outputDir, 'Expected approved.pdf-or-image-directory deck-plan.json output-directory');
 const { appearanceId, appearanceSlug = appearanceId, id, revision, exportStatus, credit, downloadPdf, slides } = JSON.parse(await readFile(planPath, 'utf8'));
-const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-assert([appearanceId, appearanceSlug, id, revision].every((key) => typeof key === 'string' && slug.test(key) && key.length <= 64),
+assert([appearanceId, appearanceSlug, id, revision].every(isKey),
   'Appearance, deck and revision need stable IDs');
-assert.equal(exportStatus, 'approved-public', 'Use a reviewed public PDF only');
+assert.equal(exportStatus, 'approved-public', 'Use reviewed public slides only');
 assert(Array.isArray(slides) && slides.length > 0, 'Describe each public page in order');
 assert(new Set(slides.map((slide) => slide.id)).size === slides.length && slides.every((slide) =>
-  typeof slide.id === 'string' && slug.test(slide.id) && slide.id.length <= 59 &&
+  isKey(slide.id) && slide.id.length <= 59 &&
   [slide.title, slide.alt, slide.caption].every((value) => typeof value === 'string' && value.trim())), 'Invalid slide IDs or missing editorial context');
 
 const source = path.resolve(sourcePath);
@@ -30,7 +30,7 @@ else {
 }
 
 const intermediate = await mkdtemp(path.join(tmpdir(), 'speaker-deck-'));
-const assetDir = `speaker-media/${appearanceId}/${revision}`;
+const assetDir = assetDirectory(appearanceSlug, revision);
 const destination = path.resolve(outputDir, assetDir);
 const output = { appearanceId, id, revision, exportStatus, ...(credit && { credit }), slides: [] };
 
@@ -43,23 +43,23 @@ try {
   await mkdir(path.dirname(destination), { recursive: true });
   await mkdir(destination);
   for (const [index, slide] of slides.entries()) {
-    const previewName = `slide-${slide.id}.webp`;
+    const previewName = previewFilename(slide.id, slide.download);
     const page = path.join(pageDir, pages[index]);
     if (slide.file) assert.equal(pages[index], slide.file, 'Slide source and plan differ');
-    const { width, height } = await sharp(page).autoOrient()
-      .resize({ width: 1440, height: 1440, fit: 'inside', withoutEnlargement: true })
-      .webp({ quality: 89 })
-      .toFile(path.join(destination, previewName));
-    const entry = {
+    let download;
+    let previewSource = page;
+    if (slide.download) {
+      const name = slideFilename(appearanceSlug, slide.id, revision);
+      previewSource = path.join(destination, name);
+      const { size } = await sharp(page).autoOrient().png({ compressionLevel: 9 }).toFile(previewSource);
+      download = { id: `slide-${slide.id}`, src: `/${assetDir}/${name}`, bytes: size, format: 'png' };
+    }
+    const { width, height } = await writePreview(previewSource, path.join(destination, previewName));
+    output.slides.push({
       id: slide.id, title: slide.title, caption: slide.caption,
       preview: { src: `/${assetDir}/${previewName}`, width, height, alt: slide.alt },
-    };
-    if (slide.download) {
-      const name = `${appearanceSlug}-slide-${slide.id}-${revision}.png`;
-      const { size } = await sharp(page).autoOrient().png({ compressionLevel: 9 }).toFile(path.join(destination, name));
-      entry.download = { id: `slide-${slide.id}`, src: `/${assetDir}/${name}`, bytes: size, format: 'png' };
-    }
-    output.slides.push(entry);
+      ...(download && { download }),
+    });
   }
   if (downloadPdf) {
     const name = `${appearanceSlug}-deck-${revision}.pdf`;

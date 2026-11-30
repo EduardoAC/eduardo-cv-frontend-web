@@ -17,6 +17,7 @@
 /dist
 /generated
 /public/generated
+/public/images/speaker/slides/**/slide-*.webp
 
 # misc
 .DS_Store

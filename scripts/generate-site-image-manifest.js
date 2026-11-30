@@ -5,6 +5,7 @@ const path = require('path');
 
 const { buildVariantSet } = require('./lib/image-pipeline');
 const { getSiteImageSpecs } = require('./lib/site-image-config');
+const { generateSpeakerSlidePreviews } = require('./lib/speaker-slide-images');
 
 const generatedDirectory = path.join(process.cwd(), 'generated');
 const manifestPath = path.join(generatedDirectory, 'site-image-manifest.json');
@@ -44,6 +45,7 @@ const mergeImageSpecs = (specs) => {
 };
 
 const generateManifest = async () => {
+  await generateSpeakerSlidePreviews(path.join(process.cwd(), 'public'));
   const specs = mergeImageSpecs(getSiteImageSpecs());
   const manifest = {};
 
