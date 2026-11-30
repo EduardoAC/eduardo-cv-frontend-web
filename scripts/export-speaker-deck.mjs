@@ -1,5 +1,5 @@
 // Usage: node scripts/export-speaker-deck.mjs approved.pdf-or-image-directory deck-plan.json output-directory
-// Plan: appearanceId, id, revision, talkSlug, eventSlug, eventDate, exportStatus ("approved-public"),
+// Plan: appearanceId, id, revision, talkSlug, eventSlug, eventDate, sourceFolder, exportStatus ("approved-public"),
 // optional credit/downloadPdf, and an ordered slides array of { id, title, alt, caption, download? }.
 // Review the source before running this script. A PDF or a directory of named slide image exports must contain only the public slides.
 import assert from 'node:assert/strict';
@@ -8,14 +8,18 @@ import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
-import { assetDirectory, deckFilename, isKey, previewFilename, slideFilename, writePreview } from './lib/speaker-slide-images.js';
+import {
+  assetDirectory, deckFilename, downloadFilename, isKey, listSlideFiles, previewFilename,
+  smallPreviewPath, sourceChecksum, writePreview, writeSmallPreview,
+} from './lib/speaker-slide-images.js';
 
 const [sourcePath, planPath, outputDir] = process.argv.slice(2);
 assert(sourcePath && planPath && outputDir, 'Expected approved.pdf-or-image-directory deck-plan.json output-directory');
-const { appearanceId, talkSlug, eventSlug, eventDate, id, revision, exportStatus, credit, downloadPdf, slides } = JSON.parse(await readFile(planPath, 'utf8'));
+const { appearanceId, talkSlug, eventSlug, eventDate, id, revision, sourceFolder, exportStatus, credit, downloadPdf, slides } = JSON.parse(await readFile(planPath, 'utf8'));
 assert([appearanceId, id, revision].every(isKey),
   'Appearance, deck and revision need stable IDs');
 assert.equal(exportStatus, 'approved-public', 'Use reviewed public slides only');
+assert(credit === undefined || (typeof credit === 'string' && credit.trim()), 'Deck credit must be nonempty text');
 assert(Array.isArray(slides) && slides.length > 0, 'Describe each public page in order');
 assert(new Set(slides.map((slide) => slide.id)).size === slides.length && slides.every((slide) =>
   isKey(slide.id) && slide.id.length <= 59 &&
@@ -23,6 +27,7 @@ assert(new Set(slides.map((slide) => slide.id)).size === slides.length && slides
 
 const source = path.resolve(sourcePath);
 const fromImages = (await stat(source)).isDirectory();
+assert(sourceFolder === undefined || isKey(sourceFolder), 'Invalid source folder');
 if (fromImages) assert(!downloadPdf, 'A PDF download requires a reviewed source PDF');
 else {
   const pdfInfo = execFileSync('pdfinfo', [source], { encoding: 'utf8', env: { ...process.env, LC_ALL: 'C' } });
@@ -32,30 +37,44 @@ else {
 const assetDir = assetDirectory({ talkSlug, eventSlug }, eventDate);
 const intermediate = await mkdtemp(path.join(tmpdir(), 'speaker-deck-'));
 const destination = path.resolve(outputDir, assetDir);
-const output = { appearanceId, id, revision, talkSlug, eventSlug, exportStatus, ...(credit && { credit }), slides: [] };
+const output = {
+  appearanceId, id, revision, talkSlug, eventSlug, sourceFolder, ...(sourceFolder && { sourceFiles: [] }),
+  exportStatus, ...(credit && { credit }), slides: [],
+};
 
 try {
   if (!fromImages) execFileSync('pdftoppm', ['-png', '-scale-to', '2560', source, path.join(intermediate, 'page')], { stdio: ['ignore', 'ignore', 'inherit'] });
   const pageDir = fromImages ? source : intermediate;
-  const matchPage = fromImages ? /\.(png|jpe?g)$/i : /^page-\d+\.png$/;
-  const pages = (await readdir(pageDir)).filter((name) => matchPage.test(name)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+  const pages = fromImages ? await listSlideFiles(pageDir) :
+    (await readdir(pageDir)).filter((name) => /^page-\d+\.png$/.test(name)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
   assert.equal(pages.length, slides.length, 'Public page count differs from the plan');
   await mkdir(path.dirname(destination), { recursive: true });
   await mkdir(destination);
+  const sourceOutput = path.join(outputDir, 'sources');
+  if (sourceFolder) await mkdir(sourceOutput);
   for (const [index, slide] of slides.entries()) {
     const numberedSlide = { ...slide, number: index + 1 };
-    const previewName = previewFilename(numberedSlide);
-    const page = path.join(pageDir, pages[index]);
+    const previewName = previewFilename(numberedSlide, output);
+    let page = path.join(pageDir, pages[index]);
     if (slide.file) assert.equal(pages[index], slide.file, 'Slide source and plan differ');
+    if (sourceFolder) {
+      const archived = path.join(sourceOutput, pages[index]);
+      await copyFile(page, archived);
+      output.sourceFiles.push({ filename: pages[index], sha256: await sourceChecksum(archived) });
+      page = archived;
+    }
     let download;
     let previewSource = page;
     if (slide.download) {
-      const name = slideFilename(output, eventDate, numberedSlide);
+      const name = downloadFilename(output, eventDate, numberedSlide);
       previewSource = path.join(destination, name);
+      await mkdir(path.dirname(previewSource), { recursive: true });
       const { size } = await sharp(page).autoOrient().png({ compressionLevel: 9 }).toFile(previewSource);
       download = { id: `slide-${slide.id}`, src: `/${assetDir}/${name}`, bytes: size, format: 'png' };
     }
-    const { width, height } = await writePreview(previewSource, path.join(destination, previewName));
+    const preview = path.join(destination, previewName);
+    const { width, height } = await writePreview(previewSource, preview);
+    if (width > 768) await writeSmallPreview(previewSource, smallPreviewPath(preview));
     output.slides.push({
       id: slide.id, number: numberedSlide.number, title: slide.title, caption: slide.caption,
       preview: { src: `/${assetDir}/${previewName}`, width, height, alt: slide.alt },

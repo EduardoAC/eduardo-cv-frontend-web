@@ -1,20 +1,34 @@
 const assert = require('node:assert/strict');
 const { readFile, stat } = require('node:fs/promises');
 const path = require('node:path');
+const { isDeepStrictEqual } = require('node:util');
 const sharp = require('sharp');
-const { assetDirectory, deckFilename, downloadFilename, isKey, isSlideNumber, previewFilename } = require('./lib/speaker-slide-images');
-const appearances = require('../content/speaker/appearances.json');
-const blog = require('../generated/blog-manifest.json');
+const { assetDirectory, deckFilename, downloadFilename, isKey, previewFilename, smallPreviewPath } = require('./lib/speaker-slide-images');
 
 const publicDir = path.join(__dirname, '../public');
 const isText = (value) => typeof value === 'string' && value.trim().length > 0;
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const isTextList = (value) => Array.isArray(value) && value.every(isText);
 const isLocalFile = (src) => typeof src === 'string' && /^\/[a-z0-9][a-z0-9/_.-]*$/.test(src) && !src.includes('..');
+
+async function locateMedia(src, roots) {
+  for (const root of roots) {
+    const file = path.join(root, src);
+    try {
+      if ((await stat(file)).isFile()) return file;
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+    }
+  }
+  throw new Error(`Missing media: ${src}`);
+}
 
 function validateKeys(items, label) {
   assert(items.every(isKey) && new Set(items).size === items.length, `Invalid or duplicate ${label}`);
 }
 
 function validateHttps(value, label) {
+  assert(isText(value), `Invalid ${label}`);
   const url = new URL(value);
   assert(url.protocol === 'https:' && url.hostname && !url.username && !url.password, `Invalid ${label}`);
 }
@@ -31,17 +45,18 @@ function validateDate({ date, datePrecision }) {
   assert.equal(new Date(full).toISOString().slice(0, 10), full, 'Invalid calendar date');
 }
 
-async function validateImage(image) {
+async function validateImage(image, roots) {
+  assert(isRecord(image) && (image.credit === undefined || isText(image.credit)), 'Image credit must be nonempty text when supplied');
   assert(isLocalFile(image.src) && isText(image.alt), 'Image needs a local file and alt text');
-  const { width, height, format } = await sharp(path.join(publicDir, image.src)).metadata();
+  const { width, height, format } = await sharp(await locateMedia(image.src, roots)).metadata();
   assert(['png', 'webp', 'jpeg'].includes(format), `Unsupported preview format: ${image.src}`);
   assert(width === image.width && height === image.height, `Incorrect dimensions: ${image.src}`);
 }
 
-async function validateAsset(asset, root, filename, format) {
+async function validateAsset(asset, root, filename, format, roots) {
   assert(isLocalFile(asset.src) && asset.src === root + filename &&
     asset.format === format, `Invalid ${format} asset: ${asset.src}`);
-  const file = path.join(publicDir, asset.src);
+  const file = await locateMedia(asset.src, roots);
   const metadata = await stat(file);
   assert(metadata.isFile() && metadata.size > 0 && metadata.size === asset.bytes, `Incorrect file size: ${asset.src}`);
   if (format === 'png') {
@@ -51,75 +66,100 @@ async function validateAsset(asset, root, filename, format) {
   }
 }
 
-async function validateDeck(deck, { id: appearanceId, date }) {
+async function validateDeck(deck, { id: appearanceId, date }, roots) {
   const root = `/${assetDirectory(deck, date)}/`;
   assert(isKey(deck.id) && isKey(deck.revision) && deck.appearanceId === appearanceId &&
-    deck.exportStatus === 'approved-public', 'Deck requires a public revision for this appearance');
-  assert(deck.slides.length > 0, 'A deck needs at least one published slide');
+    deck.exportStatus === 'approved-public' && (deck.sourceFolder === undefined || isKey(deck.sourceFolder)),
+    'Deck requires a public revision for this appearance');
+  assert(deck.credit === undefined || isText(deck.credit), 'Deck credit must be nonempty text');
+  assert(Array.isArray(deck.slides) && deck.slides.length > 0, 'A deck needs at least one published slide');
+  if (deck.sourceFiles !== undefined) {
+    assert(deck.sourceFolder && Array.isArray(deck.sourceFiles) && deck.sourceFiles.length === deck.slides.length &&
+      deck.sourceFiles.every((file) => isRecord(file) && isText(file.filename) && /^[^.][^/\\]*\.(png|jpe?g)$/i.test(file.filename) &&
+        typeof file.sha256 === 'string' && /^[a-f0-9]{64}$/.test(file.sha256)),
+    'Invalid source file inventory');
+  }
   validateKeys(deck.slides.map(({ id }) => id), 'slide IDs');
-  const numbers = deck.slides.map(({ number }) => number);
-  assert(numbers.every(isSlideNumber) && new Set(numbers).size === numbers.length, 'Invalid or duplicate source slide numbers');
+  assert(deck.slides.every(({ number }, index) => number === index + 1), 'Slide numbers must follow source order');
   const assets = [...deck.slides.flatMap(({ download }) => download ?? []), ...(deck.pdf ? [deck.pdf] : [])];
   validateKeys(assets.map(({ id }) => id), 'asset IDs');
   for (const slide of deck.slides) {
-    assert(isText(slide.title) && isText(slide.caption) && slide.preview.src === root + previewFilename(slide),
+    assert(isText(slide.title) && isText(slide.caption) && slide.preview.src === root + previewFilename(slide, deck),
       'Slide needs a title, context and revision-specific preview');
-    await validateImage(slide.preview);
+    await validateImage(slide.preview, roots);
     if (slide.preview.width > 768) {
-      const small = path.join(publicDir, slide.preview.src.replace(/\.webp$/, '-768w.webp'));
+      const small = await locateMedia(smallPreviewPath(slide.preview.src), roots);
       assert.equal((await sharp(small).metadata()).width, 768, `Invalid mobile preview: ${slide.preview.src}`);
     }
-    if (slide.download) await validateAsset(slide.download, root, downloadFilename(deck, date, slide), 'png');
+    if (slide.download) await validateAsset(slide.download, root, downloadFilename(deck, date, slide), 'png', roots);
   }
-  if (deck.pdf) await validateAsset(deck.pdf, root, deckFilename(deck, date), 'pdf');
+  if (deck.pdf) await validateAsset(deck.pdf, root, deckFilename(deck, date), 'pdf', roots);
 }
 
-async function validateAppearance(appearance) {
+async function validateAppearance(appearance, { roots, articleSlugs, before }) {
   const { status, title, event, location, premise, sourceUrl, familyKey, cover, recording, deck, detail, slug } = appearance;
   assert(!['index', 'index.html'].includes(slug), 'Route collides with the speaker index');
   assert((status === 'delivered' || (status === 'presentation' && deck)) &&
     isText(title) && isKey(familyKey), 'Expected a delivered appearance or a sourced presentation deck');
   assert([event, location, premise].every((value) => value === undefined || isText(value)), 'Invalid presentation metadata');
   validateDate(appearance);
-  if (sourceUrl) validateHttps(sourceUrl, 'appearance source');
-  if (cover) await validateImage(cover);
+  if (sourceUrl !== undefined) validateHttps(sourceUrl, 'appearance source');
+  if (cover !== undefined && !isDeepStrictEqual(cover, before?.cover)) await validateImage(cover, roots);
+  if (recording !== undefined) assert(isRecord(recording), 'Recording must be an object');
+  if (before?.recording?.status === 'available') {
+    assert(recording?.status === 'available', 'Keep the existing available recording when updating a talk');
+  }
   if (recording?.status === 'available') {
     validateHttps(recording.watchUrl, 'watch URL');
-    if (recording.youtubeId) assert(/^[a-zA-Z0-9_-]{11}$/.test(recording.youtubeId), 'Invalid YouTube ID');
-    if (recording.thumbnail) {
-      assert(isText(recording.thumbnail.credit), 'Recording image needs a credit');
-      await validateImage(recording.thumbnail);
+    if (recording.youtubeId !== undefined) {
+      assert(isText(recording.youtubeId) && /^[a-zA-Z0-9_-]{11}$/.test(recording.youtubeId), 'Invalid YouTube ID');
+    }
+    if (recording.thumbnail !== undefined) {
+      assert(isRecord(recording.thumbnail) && isText(recording.thumbnail.credit), 'Recording image needs a credit');
+      if (!isDeepStrictEqual(recording.thumbnail, before?.recording?.thumbnail)) await validateImage(recording.thumbnail, roots);
     }
   } else if (recording) {
     assert(recording.status === 'pending' && isText(recording.confirmation) && !recording.watchUrl &&
       !recording.youtubeId && !recording.thumbnail, 'A pending recording requires documented confirmation');
   }
-  if (deck) await validateDeck(deck, appearance);
-  if (detail) {
-    assert(detail.background.length > 0 && detail.background.every(isText), 'Detail needs background');
-    assert(!detail.takeaways || detail.takeaways.every(isText), 'Invalid takeaway');
+  if (deck && !isDeepStrictEqual(deck, before?.deck)) await validateDeck(deck, appearance, roots);
+  if (detail !== undefined) {
+    assert(isRecord(detail) && isTextList(detail.background) && detail.background.length > 0, 'Detail needs background');
+    assert(detail.takeaways === undefined || isTextList(detail.takeaways), 'Invalid takeaways');
+    assert(detail.relatedArticles === undefined || isTextList(detail.relatedArticles), 'Invalid related articles');
     for (const related of detail.relatedArticles ?? []) {
-      assert(blog.some((post) => post.slug === related), `Unknown related article: ${related}`);
+      assert(articleSlugs.has(related), `Unknown related article: ${related}`);
     }
   }
 }
 
-async function main() {
+function validateCatalogueKeys(appearances) {
   validateKeys(appearances.map(({ id }) => id), 'appearance IDs');
   validateKeys(appearances.map(({ slug }) => slug), 'appearance routes');
   const decks = appearances.flatMap(({ deck, date }) => deck ? [assetDirectory(deck, date)] : []);
   assert(new Set(decks).size === decks.length, 'Duplicate speaker asset directories');
+  return decks.length;
+}
+
+async function main() {
+  const appearances = require('../content/speaker/appearances.json');
+  const blog = require('../generated/blog-manifest.json');
+  const articleSlugs = new Set(blog.map(({ slug }) => slug));
+  const count = validateCatalogueKeys(appearances);
   for (const appearance of appearances) {
     try {
-      await validateAppearance(appearance);
+      await validateAppearance(appearance, { roots: [publicDir], articleSlugs });
     } catch (error) {
       throw new Error(`${appearance.slug}: ${error.message}`, { cause: error });
     }
   }
-  console.log(`Validated ${appearances.length} speaker appearances and ${decks.length} slide decks.`);
+  console.log(`Validated ${appearances.length} speaker appearances and ${count} slide decks.`);
 }
 
-main().catch((error) => {
-  console.error(error.message);
-  process.exitCode = 1;
-});
+module.exports = { validateAppearance, validateCatalogueKeys };
+if (require.main === module) {
+  main().catch((error) => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });
+}

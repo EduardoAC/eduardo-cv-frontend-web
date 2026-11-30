@@ -28,6 +28,7 @@ export type Deck = {
   talkSlug: string;
   eventSlug?: string;
   sourceFolder?: string;
+  sourceFiles?: { filename: string; sha256: string }[];
   exportStatus: 'approved-public';
   slides: Slide[];
   pdf?: SpeakerAsset;
