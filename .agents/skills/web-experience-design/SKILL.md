@@ -5,7 +5,7 @@ description: Design branded responsive web pages and interfaces using existing t
 
 # Web experience design
 
-Read the relevant project profile, current target and neighbouring components. Define the intended hierarchy and reading order as observable acceptance criteria. For visual consistency work, open a rendered site page that already serves the same purpose. Match its page and panel surfaces, action and filter shapes, and default, hover, selected and focus states in both themes. Reuse the component or its shared styles. Record intentional differences where the content calls for them.
+Read the relevant project profile, current target and neighbouring components. Define the intended hierarchy and reading order as observable acceptance criteria. For visual consistency work, open a rendered site page that already serves the same purpose. Match the palette and states of controls that serve the same purpose. Preserve the interaction scope for visual changes. Distinguish primary actions from passive labels in both themes. Reuse the component or its shared styles and record intentional differences.
 
 Choose image scale and placement from the purpose of the content. Use real project assets and verify themes, text wrapping, focus, keyboard operation and reduced motion. Compose sections according to their content and preserve the shared shell where the task protects it.
 

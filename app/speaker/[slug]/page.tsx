@@ -9,7 +9,7 @@ import { RecordingPanel } from '../RecordingPanel';
 import { ShareActions } from '../ShareActions';
 import { SlideViewer } from '../SlideViewer';
 import {
-  absoluteSpeakerUrl, EventLine, OrganiserInvite, ResourceTags, speakerAuthorTitle, SpeakerJsonLd, speakerMetadata, TalkActions,
+  absoluteSpeakerUrl, EventLine, OrganiserInvite, ResourceAvailability, speakerAuthorTitle, SpeakerJsonLd, speakerMetadata, TalkActions,
 } from '../SpeakerContent';
 import styles from '../Speaker.module.scss';
 
@@ -58,7 +58,7 @@ export default async function TalkPage({ params }: Props) {
           <EventLine appearance={talk} />
           <h1 id="talk-title">{talk.title}</h1>
           {talk.premise && <p className={styles.talkPremise}>{talk.premise}</p>}
-          <ResourceTags appearance={talk} />
+          <ResourceAvailability appearance={talk} />
           <div className={styles.actions}>
             <TalkActions appearance={talk} local />
             <ShareActions title={talk.title} url={url} scope={scope} subject="talk" />

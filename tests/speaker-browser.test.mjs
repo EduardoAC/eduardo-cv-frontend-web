@@ -43,7 +43,7 @@ const appearanceStyles = (element) => element.evaluate((node) => {
   return { backgroundColor, borderColor, borderRadius, color };
 });
 
-test('speaking matches Blog controls and filters the archive in both themes', async (t) => {
+test('speaking shares the Blog palette and distinguishes actions from resource labels', async (t) => {
   const origin = await preview(t);
   const browser = await chromium.launch();
   t.after(() => browser.close());
@@ -62,66 +62,54 @@ test('speaking matches Blog controls and filters the archive in both themes', as
     await Promise.all([blog.goto(origin + '/blog'), speaker.goto(origin + '/speaker')]);
 
     const blogPanel = blog.getByRole('region', { name: 'Browse blog tags' });
-    const blogTag = blogPanel.locator('a:visible').first();
-    const filterPanel = speaker.getByRole('region', { name: 'Filter by topic' });
-    const all = filterPanel.getByRole('button', { name: 'All talks' });
-    const testing = filterPanel.getByRole('button', { name: 'Outside-in testing' });
-    await expect(all).toHaveAttribute('aria-pressed', 'true');
+    const title = catalogue.find(({ slug }) => slug === 'aws-ug-uk-2026').title;
+    const featured = speaker.getByRole('region', { name: title, exact: true });
     await expect(speaker.locator('html')).toHaveAttribute('data-theme', theme);
-    const more = filterPanel.getByText(/Show \d+ more topics/);
-    const openForTesting = isMobile && !(await testing.isVisible());
-    if (openForTesting) await more.tap();
-    assert.deepEqual(await appearanceStyles(filterPanel), await appearanceStyles(blogPanel));
-    assert.deepEqual(await appearanceStyles(testing), await appearanceStyles(blogTag.locator('.snap-tag')));
+    assert.deepEqual(await appearanceStyles(featured), await appearanceStyles(blogPanel));
+    assert.match(await featured.evaluate((node) => getComputedStyle(node).backgroundImage), /^linear-gradient\(/);
+    const selected = speaker.getByRole('region', { name: 'Selected talks' }).getByRole('article').first();
+    await expect(selected).toHaveCSS('background-image', 'none');
 
-    const tagPath = await blogTag.getAttribute('href');
-    await blog.goto(origin + tagPath);
-    const currentBlogTag = blogPanel.locator(`a[href="${tagPath}"]:visible .snap-tag`);
-    assert.deepEqual(await appearanceStyles(all), await appearanceStyles(currentBlogTag));
+    const heading = featured.getByRole('heading', { name: title, exact: true });
+    const headingSize = await heading.evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
+    assert(headingSize < (isMobile ? 22 : 30), 'Featured heading fits the intended scale');
+
+    const resources = featured.getByRole('list', { name: 'Available resources' });
+    assert.deepEqual(await resources.getByRole('listitem').allTextContents(), ['Video available', 'Slides available']);
+    await expect(resources.locator('a, button, [tabindex]')).toHaveCount(0);
+    const label = await appearanceStyles(resources.getByRole('listitem').first());
+    assert.equal(label.backgroundColor, 'rgba(0, 0, 0, 0)');
+    assert.equal(label.borderRadius, '0px');
+
+    const watch = featured.getByRole('link', { name: 'Watch recording' });
+    const slides = featured.getByRole('link', { name: 'View slides', exact: true });
+    const primary = await appearanceStyles(watch);
+    assert.equal(primary.borderRadius, '8px');
+    assert.notEqual(primary.backgroundColor, label.backgroundColor);
+    await expect(slides).toHaveCSS('background-color', label.backgroundColor);
+    await expect(slides).toHaveCSS('border-top-width', '0px');
+    await expect(slides).toHaveCSS('text-decoration-line', 'underline');
+    if (theme === 'dark') assert.equal(primary.color, (await appearanceStyles(heading)).color);
+    if (isMobile) {
+      const watchBox = await watch.boundingBox();
+      const slidesBox = await slides.boundingBox();
+      assert(Math.abs(watchBox.y + watchBox.height / 2 - (slidesBox.y + slidesBox.height / 2)) < 1);
+    }
+    await expect(watch).toHaveAttribute('href', '/speaker/aws-ug-uk-2026#recording');
+    await expect(slides).toHaveAttribute('href', '/speaker/aws-ug-uk-2026#slides');
 
     const archive = speaker.getByRole('region', { name: 'Talk archive', exact: true });
-    const rows = archive.locator('[data-appearance-id]');
-    await expect(rows).toHaveCount(catalogue.length);
-    if (isMobile) {
-      await testing.tap();
-    } else {
-      await testing.focus();
-      await speaker.keyboard.press('Space');
-      await expect(testing).toBeFocused();
-    }
-    await expect(testing).toHaveAttribute('aria-pressed', 'true');
-    const matching = catalogue.filter(({ familyKey }) => familyKey === 'outside-in-testing');
-    await expect(rows).toHaveCount(matching.length);
-    await expect(filterPanel.getByRole('status')).toHaveText(`${matching.length} talks`);
-    for (const { id } of matching) await expect(archive.locator(`[data-appearance-id="${id}"]`)).toBeVisible();
-    await all.click();
-    await expect(rows).toHaveCount(catalogue.length);
-    if (isMobile) {
-      if (openForTesting) await more.tap();
-      const extra = filterPanel.locator('details button').first();
-      await expect(extra).toBeHidden();
-      assert.deepEqual(await appearanceStyles(more), await appearanceStyles(blogPanel.getByText(/Show \d+ more topics/)));
-      await more.tap();
-      await extra.tap();
-      await expect(extra).toHaveAttribute('aria-pressed', 'true');
-      assert(await rows.count() > 0 && await rows.count() < catalogue.length);
-    }
+    await expect(archive.locator('[data-appearance-id]')).toHaveCount(catalogue.length);
+    await expect(archive.getByRole('button')).toHaveCount(0);
 
-    await Promise.all([
-      blog.goto(origin + '/blog/testing-payment-flows-with-outside-in-testing-part-2'),
-      speaker.goto(origin + route),
-    ]);
+    await blog.goto(origin + '/blog/testing-payment-flows-with-outside-in-testing-part-2');
     const blogCopy = blog.getByRole('button', { name: 'Copy link', exact: true });
+
+    await speaker.goto(origin + route);
     const speakerCopy = speaker.getByRole('button', { name: 'Copy talk link' });
     await expect(speakerCopy).toBeVisible();
     assert.deepEqual(await appearanceStyles(speakerCopy), await appearanceStyles(blogCopy));
-    const slides = speaker.getByRole('link', { name: 'View slides', exact: true });
-    assert.deepEqual(await appearanceStyles(slides), await appearanceStyles(blogCopy));
-    if (!isMobile) {
-      await blogCopy.hover();
-      await speakerCopy.hover();
-      await expect.poll(() => appearanceStyles(blogCopy)).toEqual(await appearanceStyles(speakerCopy));
-    }
+    assert.deepEqual(await appearanceStyles(speaker.getByRole('link', { name: 'View slides', exact: true })), primary);
     await context.close();
   }
 });
@@ -130,7 +118,9 @@ test('archive → slides → keyboard → share or download through the producti
   const origin = await preview(t);
   const browser = await chromium.launch();
   t.after(() => browser.close());
-  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, serviceWorkers: 'block' });
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce', serviceWorkers: 'block',
+  });
   await context.route('**/*', (request) => new URL(request.request().url()).origin === origin ? request.continue() : request.abort());
   await context.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {
@@ -174,8 +164,10 @@ test('archive → slides → keyboard → share or download through the producti
   const expectedFragment = '#slide-' + next.id;
   await expect(stage.getByRole('textbox', { name: 'slide link' })).toHaveValue(new RegExp(route + expectedFragment + '$'));
   const downloadLink = stage.getByRole('link', { name: /Download slide/ });
+  await downloadLink.scrollIntoViewIfNeeded();
   await downloadLink.focus();
-  const [download] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')]);
+  await expect(downloadLink).toBeFocused();
+  const [download] = await Promise.all([page.waitForEvent('download'), downloadLink.press('Enter')]);
   assert.equal(download.suggestedFilename(), path.basename(next.download.src));
   const bytes = await readFile(await download.path());
   assert.equal(bytes.byteLength, next.download.bytes);

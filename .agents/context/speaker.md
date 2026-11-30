@@ -53,7 +53,7 @@ For a later recording, use only `appearance.id` and `appearance.recording` with 
 
 ## Visual references
 
-Use the rendered Blog archive and a Blog tag page to check panel colours and default and selected filter pills. Use a Blog article’s sharing controls for action buttons. Compare those surfaces with Speaking in explicit light and dark themes at desktop and mobile widths. Reuse `Tag` and the shared editorial styles for equivalent controls. Retain the Speaking media layout and use ordinary site links for related content. The speaking browser suite compares the rendered styles and tests topic selection.
+Use the rendered Blog archive for panel colours, Blog article sharing controls for utilities, and ordinary underlined links for secondary actions. Compare the reference with Speaking in explicit light and dark themes at desktop and mobile widths. The talk archive is chronological. Present availability as passive text and use compact corners for calls to action and a muted, token-derived fill for the primary action in dark mode. Preserve the media layout and the subtle interior fade and continuous rounded outline on the featured panel. The speaking browser suite checks shared colours and action hierarchy.
 
 ## Outside-in gate
 

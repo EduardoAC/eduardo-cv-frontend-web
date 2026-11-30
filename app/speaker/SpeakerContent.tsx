@@ -4,7 +4,6 @@ import type { Metadata } from 'next';
 import { formatAppearanceDate, talkPath } from '@/lib/speaker/appearances';
 import { getResourceAvailability } from '@/lib/speaker/resources';
 import type { Appearance, SpeakerImage } from '@/lib/speaker/model';
-import Tag from '@/components/content/Tag';
 import styles from './Speaker.module.scss';
 
 const author = 'Eduardo Aparicio Cárdenes';
@@ -37,14 +36,14 @@ export function EventLine({ appearance }: { appearance: Appearance }) {
   );
 }
 
-export function ResourceTags({ appearance }: { appearance: Appearance }) {
+export function ResourceAvailability({ appearance }: { appearance: Appearance }) {
   const { video, slides, pending } = getResourceAvailability(appearance);
   if (!video && !slides && !pending) return null;
   return (
-    <ul className={styles.resourceTags} role="list" aria-label="Available resources">
-      {video && <li><Tag>Video available</Tag></li>}
-      {slides && <li><Tag>Slides available</Tag></li>}
-      {pending && <li><Tag>Recording coming soon</Tag></li>}
+    <ul className={styles.resourceAvailability} role="list" aria-label="Available resources">
+      {video && <li>Video available</li>}
+      {slides && <li>Slides available</li>}
+      {pending && <li>Recording coming soon</li>}
     </ul>
   );
 }
@@ -52,13 +51,18 @@ export function ResourceTags({ appearance }: { appearance: Appearance }) {
 export function TalkActions({ appearance, local = false }: { appearance: Appearance; local?: boolean }) {
   const { video, slides } = getResourceAvailability(appearance);
   const path = local ? '' : talkPath(appearance.slug);
-  const action = (anchor: string, label: string) =>
-    local ? <a className={styles.control} href={anchor}>{label}</a> :
-      <Link className={styles.control} href={path + anchor} prefetch={false}>{label}</Link>;
+  const action = (anchor: string, label: string, primary: boolean) => {
+    const className = primary
+      ? `${styles.control} ${styles.cta} ${styles.primary}`
+      : `${styles.textLink} ${styles.secondaryAction}`;
+    const content = <>{label} <span aria-hidden="true">{local ? '↓' : '→'}</span></>;
+    return local ? <a className={className} href={anchor}>{content}</a> :
+      <Link className={className} href={path + anchor} prefetch={false}>{content}</Link>;
+  };
   return (
     <>
-      {video && action('#recording', 'Watch recording')}
-      {slides && action('#slides', 'View slides')}
+      {video && action('#recording', 'Watch recording', true)}
+      {slides && action('#slides', 'View slides', !video)}
       {!local && !video && !slides &&
         <Link className={styles.textLink} href={path} prefetch={false}>View talk details</Link>}
     </>
@@ -77,7 +81,9 @@ export function OrganiserInvite() {
         <p>Tell me what your audience is working on. We can find a talk that fits.</p>
       </div>
       <div className={styles.actions}>
-        <Link className={styles.control} href="/contact">Get in touch</Link>
+        <Link className={`${styles.control} ${styles.cta} ${styles.primary}`} href="/contact">
+          Get in touch <span aria-hidden="true">→</span>
+        </Link>
         <Link className={styles.textLink} href="/about">About me</Link>
       </div>
     </section>
