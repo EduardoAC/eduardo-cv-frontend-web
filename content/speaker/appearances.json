@@ -28,7 +28,7 @@
       "watchUrl": "https://awsuguk.org/videos/eduardo-aparicio-cardenes-18-11-2026/",
       "youtubeId": "m8IV_1eVUmA",
       "thumbnail": {
-        "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-opening.webp",
+        "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/01-opening.webp",
         "width": 960,
         "height": 540,
         "alt": "AWS migration opening slide with payment scale and outcomes, crediting Pavel Baturko",
@@ -44,821 +44,871 @@
       "slides": [
         {
           "id": "opening",
+          "number": 1,
           "title": "Zero incidents",
           "caption": "The deposits figure describes the live platform’s scale. The incident count describes the migration, which Eduardo co-led with Pavel Baturko.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-opening.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/01-opening.webp",
             "width": 960,
             "height": 540,
             "alt": "AWS migration opening slide with payment scale and outcomes, crediting Pavel Baturko"
           },
           "download": {
             "id": "slide-opening",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-opening-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/01-zero-incidents-aws-migration-opening-2026-11-18.png",
             "bytes": 114097,
             "format": "png"
           }
         },
         {
           "id": "before-we-start",
+          "number": 2,
           "title": "Before we start",
           "caption": "The talk describes choices made for one system and the trade-offs behind them. Use the constraints to decide what carries over to your own migration.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-before-we-start.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/02-before-we-start.webp",
             "width": 960,
             "height": 540,
             "alt": "Eduardo sets expectations for a frontend engineer’s migration story"
           },
           "download": {
             "id": "slide-before-we-start",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-before-we-start-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/02-zero-incidents-aws-migration-before-we-start-2026-11-18.png",
             "bytes": 148954,
             "format": "png"
           }
         },
         {
           "id": "one-web-app",
+          "number": 3,
           "title": "One web app, every channel, every market",
           "caption": "A single source build still reaches customers through several clients. The migration had to work for each channel and jurisdiction.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-one-web-app.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/03-one-web-app.webp",
             "width": 960,
             "height": 540,
             "alt": "Web, iOS and Android all load one cashier application served from S3 and CloudFront"
           },
           "download": {
             "id": "slide-one-web-app",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-one-web-app-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/03-zero-incidents-aws-migration-one-web-app-2026-11-18.png",
             "bytes": 132311,
             "format": "png"
           }
         },
         {
           "id": "talk-map",
+          "number": 4,
           "title": "Ten chapters, one journey",
           "caption": "The talk spends most of its time on how to move a live system, from the first market to retiring the old infrastructure.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-talk-map.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/04-talk-map.webp",
             "width": 960,
             "height": 540,
             "alt": "Contents from the original shared setup to the lessons after teardown"
           },
           "download": {
             "id": "slide-talk-map",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-talk-map-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/04-zero-incidents-aws-migration-talk-map-2026-11-18.png",
             "bytes": 103356,
             "format": "png"
           }
         },
         {
           "id": "problem",
+          "number": 5,
           "title": "The problem",
           "caption": "Start with who owned the old infrastructure, what its resources were shared with and where a mistake could spread.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-problem.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/05-problem.webp",
             "width": 960,
             "height": 540,
             "alt": "Chapter divider on the old payment infrastructure"
           },
           "download": {
             "id": "slide-problem",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-problem-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/05-zero-incidents-aws-migration-problem-2026-11-18.png",
             "bytes": 26221,
             "format": "png"
           }
         },
         {
           "id": "risks",
+          "number": 6,
           "title": "What made the cashier hard to change",
           "caption": "These problems reinforced each other. A manual change was harder to review and could reach other applications or markets in the same account.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-risks.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/06-risks.webp",
             "width": 960,
             "height": 540,
             "alt": "Lists of risks around access, manual setup, ownership, cost, certificates and shared policies"
           },
           "download": {
             "id": "slide-risks",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-risks-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/06-zero-incidents-aws-migration-risks-2026-11-18.png",
             "bytes": 154258,
             "format": "png"
           }
         },
         {
           "id": "shared-accounts",
+          "number": 7,
           "title": "Before the migration",
           "caption": "Several distributions could read from the same bucket. The resource diagram shows why a small upload could have a much wider effect.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-shared-accounts.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/07-shared-accounts.webp",
             "width": 960,
             "height": 540,
             "alt": "Diagram of central DNS, shared CloudFront distributions and regional storage"
           },
           "download": {
             "id": "slide-shared-accounts",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-shared-accounts-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/07-zero-incidents-aws-migration-shared-accounts-2026-11-18.png",
             "bytes": 125606,
             "format": "png"
           }
         },
         {
           "id": "tenant-share",
+          "number": 8,
           "title": "A small tenant in two shared accounts",
           "caption": "Counting resources understates the reach of shared storage. A single bucket distributed builds to several markets.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-tenant-share.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/08-tenant-share.webp",
             "width": 960,
             "height": 540,
             "alt": "Four charts showing the cashier’s share of CloudFront distributions and S3 buckets"
           },
           "download": {
             "id": "slide-tenant-share",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-tenant-share-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/08-zero-incidents-aws-migration-tenant-share-2026-11-18.png",
             "bytes": 143383,
             "format": "png"
           }
         },
         {
           "id": "access-boundaries",
+          "number": 9,
           "title": "Who could change the payment estate",
           "caption": "Moving to dedicated accounts let the team keep access with the people who needed it for cashier operations.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-access-boundaries.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/09-access-boundaries.webp",
             "width": 960,
             "height": 540,
             "alt": "Before-and-after access counts for pre-production and production"
           },
           "download": {
             "id": "slide-access-boundaries",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-access-boundaries-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/09-zero-incidents-aws-migration-access-boundaries-2026-11-18.png",
             "bytes": 126641,
             "format": "png"
           }
         },
         {
           "id": "speaker-introduction",
+          "number": 10,
           "title": "A quick introduction",
           "caption": "Eduardo describes the migration from his work on the payment frontend and credits the collaboration with Platform Infrastructure.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-speaker-introduction.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/10-speaker-introduction.webp",
             "width": 960,
             "height": 540,
             "alt": "A photo of Eduardo, his role at the time of the talk, and a LinkedIn QR code"
           },
           "download": {
             "id": "slide-speaker-introduction",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-speaker-introduction-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/10-zero-incidents-aws-migration-speaker-introduction-2026-11-18.png",
             "bytes": 393294,
             "format": "png"
           }
         },
         {
           "id": "desired-architecture",
+          "number": 11,
           "title": "The desired architecture",
           "caption": "The goal was to make each market’s infrastructure repeatable and give it a failure boundary of its own.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-desired-architecture.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/11-desired-architecture.webp",
             "width": 960,
             "height": 540,
             "alt": "Chapter divider introducing the target infrastructure"
           },
           "download": {
             "id": "slide-desired-architecture",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-desired-architecture-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/11-zero-incidents-aws-migration-desired-architecture-2026-11-18.png",
             "bytes": 38445,
             "format": "png"
           }
         },
         {
           "id": "market-stacks",
+          "number": 12,
           "title": "One stack per market",
           "caption": "Repeat a reviewed pattern while giving each jurisdiction its own delivery boundary, certificates and security headers.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-market-stacks.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/12-market-stacks.webp",
             "width": 960,
             "height": 540,
             "alt": "Market-specific DNS, CloudFront and S3 stacks in production and non-production"
           },
           "download": {
             "id": "slide-market-stacks",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-market-stacks-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/12-zero-incidents-aws-migration-market-stacks-2026-11-18.png",
             "bytes": 142425,
             "format": "png"
           }
         },
         {
           "id": "pull-request-workflow",
+          "number": 13,
           "title": "From console to pull request",
           "caption": "A Terraform diff makes a change reviewable before it runs. Keeping the plan and history in Git also gives the team evidence afterwards.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-pull-request-workflow.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/13-pull-request-workflow.webp",
             "width": 960,
             "height": 540,
             "alt": "Before-and-after workflow from manual AWS console actions to a reviewed Terraform plan"
           },
           "download": {
             "id": "slide-pull-request-workflow",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-pull-request-workflow-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/13-zero-incidents-aws-migration-pull-request-workflow-2026-11-18.png",
             "bytes": 146201,
             "format": "png"
           }
         },
         {
           "id": "migration-scope",
+          "number": 14,
           "title": "The migration scope",
           "caption": "The migration scope includes customers’ existing entry points and every team needed to change them safely.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-migration-scope.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/14-migration-scope.webp",
             "width": 960,
             "height": 540,
             "alt": "Chapter divider listing markets, channels, CDNs, hostnames and teams"
           },
           "download": {
             "id": "slide-migration-scope",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-migration-scope-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/14-zero-incidents-aws-migration-migration-scope-2026-11-18.png",
             "bytes": 36843,
             "format": "png"
           }
         },
         {
           "id": "inventory",
+          "number": 15,
           "title": "Inventory of the shared estate",
           "caption": "Compare environments before encoding their differences in Terraform. Some differences will prove to be requirements and some will be historical accidents.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-inventory.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/15-inventory.webp",
             "width": 960,
             "height": 540,
             "alt": "Non-production and production inventories of distributions, buckets, certificates and policies"
           },
           "download": {
             "id": "slide-inventory",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-inventory-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/15-zero-incidents-aws-migration-inventory-2026-11-18.png",
             "bytes": 119451,
             "format": "png"
           }
         },
         {
           "id": "coordination",
+          "number": 16,
           "title": "The scope was people too",
           "caption": "A decision record serves a different job from a runbook. Give each group the specific decision, change or evidence it needs.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-coordination.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/16-coordination.webp",
             "width": 960,
             "height": 540,
             "alt": "Ten groups and the different documents used to coordinate their changes"
           },
           "download": {
             "id": "slide-coordination",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-coordination-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/16-zero-incidents-aws-migration-coordination-2026-11-18.png",
             "bytes": 147113,
             "format": "png"
           }
         },
         {
           "id": "first-market",
+          "number": 17,
           "title": "One market first",
           "caption": "Choose an early market where you can discover constraints before they affect the wider rollout.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-first-market.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/17-first-market.webp",
             "width": 960,
             "height": 540,
             "alt": "Chapter divider on the first Serbia rollout and a CloudFront constraint"
           },
           "download": {
             "id": "slide-first-market",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-first-market-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/17-zero-incidents-aws-migration-first-market-2026-11-18.png",
             "bytes": 32771,
             "format": "png"
           }
         },
         {
           "id": "serbia-stack",
+          "number": 18,
           "title": "Serbia’s end-to-end stack",
           "caption": "This is the path customers would eventually use. The routing question was how to introduce it gradually alongside the legacy stack.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-serbia-stack.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/18-serbia-stack.webp",
             "width": 960,
             "height": 540,
             "alt": "Request path from web and apps through Route 53, CloudFront and a private S3 origin"
           },
           "download": {
             "id": "slide-serbia-stack",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-serbia-stack-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/18-zero-incidents-aws-migration-serbia-stack-2026-11-18.png",
             "bytes": 138524,
             "format": "png"
           }
         },
         {
           "id": "cloudfront-alias-constraint",
+          "number": 19,
           "title": "The CloudFront rule that changed the plan",
           "caption": "The planned weighted DNS split needed both distributions to own the same alternate hostname. That constraint ruled out the original canary design.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-cloudfront-alias-constraint.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/19-cloudfront-alias-constraint.webp",
             "width": 960,
             "height": 540,
             "alt": "Diagram showing why the same alternate hostname cannot belong to two CloudFront distributions"
           },
           "download": {
             "id": "slide-cloudfront-alias-constraint",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-cloudfront-alias-constraint-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/19-zero-incidents-aws-migration-cloudfront-alias-constraint-2026-11-18.png",
             "bytes": 134243,
             "format": "png"
           }
         },
         {
           "id": "routing-options",
+          "number": 20,
           "title": "Four ways forward",
           "caption": "The team accepted more work in clients to gain gradual rollout and straightforward rollback per market and channel.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-routing-options.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/20-routing-options.webp",
             "width": 960,
             "height": 540,
             "alt": "Comparison of redirects, edge routing, a one-time switch and new hostnames selected by flags"
           },
           "download": {
             "id": "slide-routing-options",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-routing-options-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/20-zero-incidents-aws-migration-routing-options-2026-11-18.png",
             "bytes": 150502,
             "format": "png"
           }
         },
         {
           "id": "hosted-zones",
+          "number": 21,
           "title": "Why the team needed its own hosted zones",
           "caption": "Delegation let the cashier team manage new names and certificate validation while the parent zone remained under central ownership.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-hosted-zones.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/21-hosted-zones.webp",
             "width": 960,
             "height": 540,
             "alt": "DNS delegation diagram with separate production and non-production zones"
           },
           "download": {
             "id": "slide-hosted-zones",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-hosted-zones-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/21-zero-incidents-aws-migration-hosted-zones-2026-11-18.png",
             "bytes": 154277,
             "format": "png"
           }
         },
         {
           "id": "origin-changes",
+          "number": 22,
           "title": "What changes when the hostname changes",
           "caption": "Treat a new hostname as a new browser origin. Check assumptions at handoffs, including redirect URLs and app allowlists.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-origin-changes.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/22-origin-changes.webp",
             "width": 960,
             "height": 540,
             "alt": "Checklist for storage, cookies, postMessage, allowlists and environment detection"
           },
           "download": {
             "id": "slide-origin-changes",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-origin-changes-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/22-zero-incidents-aws-migration-origin-changes-2026-11-18.png",
             "bytes": 180362,
             "format": "png"
           }
         },
         {
           "id": "three-paths",
+          "number": 23,
           "title": "Three paths to keep working",
           "caption": "Validate the journeys that enter, serve and return to the cashier. They change at different points in the migration.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-three-paths.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/23-three-paths.webp",
             "width": 960,
             "height": 540,
             "alt": "A flow diagram for runtime host selection, deployments and payment return URLs"
           },
           "download": {
             "id": "slide-three-paths",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-three-paths-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/23-zero-incidents-aws-migration-three-paths-2026-11-18.png",
             "bytes": 157850,
             "format": "png"
           }
         },
         {
           "id": "every-channel",
+          "number": 24,
           "title": "One market, every channel",
           "caption": "A working web rollout supplied evidence before the team widened the change to the different mobile clients.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-every-channel.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/24-every-channel.webp",
             "width": 960,
             "height": 540,
             "alt": "Chapter divider on introducing Serbia by web and then native apps"
           },
           "download": {
             "id": "slide-every-channel",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-every-channel-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/24-zero-incidents-aws-migration-every-channel-2026-11-18.png",
             "bytes": 34818,
             "format": "png"
           }
         },
         {
           "id": "transition-architecture",
+          "number": 25,
           "title": "Design the transition",
           "caption": "Define how the estates coexist, how you observe both, and how you move back before sending customers through the new path.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-transition-architecture.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/25-transition-architecture.webp",
             "width": 960,
             "height": 540,
             "alt": "Identical builds deployed to the old and new estates, with flags selecting the route"
           },
           "download": {
             "id": "slide-transition-architecture",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-transition-architecture-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/25-zero-incidents-aws-migration-transition-architecture-2026-11-18.png",
             "bytes": 149142,
             "format": "png"
           }
         },
         {
           "id": "dual-deploy",
+          "number": 26,
           "title": "Dual-deploy before switching traffic",
           "caption": "Putting the same build in both places let the team change the route independently of the application release.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-dual-deploy.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/26-dual-deploy.webp",
             "width": 960,
             "height": 540,
             "alt": "A comparison of switching as part of deployment versus as a routing decision"
           },
           "download": {
             "id": "slide-dual-deploy",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-dual-deploy-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/26-zero-incidents-aws-migration-dual-deploy-2026-11-18.png",
             "bytes": 127116,
             "format": "png"
           }
         },
         {
           "id": "serbia-rollout",
+          "number": 27,
           "title": "Serbia in production",
           "caption": "Keep going only while infrastructure signals and payment behaviour both look healthy. A flag can move one channel back if either changes.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-serbia-rollout.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/27-serbia-rollout.webp",
             "width": 960,
             "height": 540,
             "alt": "Channel rollout and checks for infrastructure and payment health"
           },
           "download": {
             "id": "slide-serbia-rollout",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-serbia-rollout-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/27-zero-incidents-aws-migration-serbia-rollout-2026-11-18.png",
             "bytes": 135785,
             "format": "png"
           }
         },
         {
           "id": "market-risk",
+          "number": 28,
           "title": "Every market, by risk",
           "caption": "Use a deliberate order to limit how many customers are exposed while you learn whether the plan holds.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-market-risk.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/28-market-risk.webp",
             "width": 960,
             "height": 540,
             "alt": "Chapter divider on sequencing the rollout from smaller markets to Brazil"
           },
           "download": {
             "id": "slide-market-risk",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-market-risk-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/28-zero-incidents-aws-migration-market-risk-2026-11-18.png",
             "bytes": 30842,
             "format": "png"
           }
         },
         {
           "id": "rollout-order",
+          "number": 29,
           "title": "Every other market, smallest first",
           "caption": "CDN request volume gave the team a practical proxy for exposure. The apps followed in groups after the web rollout.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-rollout-order.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/29-rollout-order.webp",
             "width": 960,
             "height": 540,
             "alt": "Traffic comparison and dated rollout groups across the jurisdictions"
           },
           "download": {
             "id": "slide-rollout-order",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-rollout-order-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/29-zero-incidents-aws-migration-rollout-order-2026-11-18.png",
             "bytes": 116748,
             "format": "png"
           }
         },
         {
           "id": "watch-and-measure",
+          "number": 30,
           "title": "Watch and measure",
           "caption": "Watching the new infrastructure fill up also tells you what the rollout mechanism still cannot reach.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-watch-and-measure.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/30-watch-and-measure.webp",
             "width": 960,
             "height": 540,
             "alt": "Chapter divider on both health signals and the legacy request tail"
           },
           "download": {
             "id": "slide-watch-and-measure",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-watch-and-measure-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/30-zero-incidents-aws-migration-watch-and-measure-2026-11-18.png",
             "bytes": 31395,
             "format": "png"
           }
         },
         {
           "id": "traffic-rise",
+          "number": 31,
           "title": "The new estate filled up in three weeks",
           "caption": "Traffic moved as the clients received the flags. Keep a separate view of the holdouts before deciding when to retire the old path.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-traffic-rise.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/31-traffic-rise.webp",
             "width": 960,
             "height": 540,
             "alt": "Traffic chart marking the web, apps and legacy hostname changes"
           },
           "download": {
             "id": "slide-traffic-rise",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-traffic-rise-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/31-zero-incidents-aws-migration-traffic-rise-2026-11-18.png",
             "bytes": 187262,
             "format": "png"
           }
         },
         {
           "id": "remaining-requests",
+          "number": 32,
           "title": "What stayed on the old hostnames",
           "caption": "Those percentages measure requests. Older apps, cached web views and saved links could still reach the legacy address.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-remaining-requests.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/32-remaining-requests.webp",
             "width": 960,
             "height": 540,
             "alt": "Bar comparing 97.2% of requests on the new estate with 2.8% still using old hostnames"
           },
           "download": {
             "id": "slide-remaining-requests",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-remaining-requests-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/32-zero-incidents-aws-migration-remaining-requests-2026-11-18.png",
             "bytes": 118556,
             "format": "png"
           }
         },
         {
           "id": "end-coexistence",
+          "number": 33,
           "title": "End coexistence",
           "caption": "The rollout moved most requests. The team still needed a way to move the remaining old hostnames without locking out customers.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-end-coexistence.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/33-end-coexistence.webp",
             "width": 960,
             "height": 540,
             "alt": "Chapter divider on the controlled DNS migration and its rehearsal"
           },
           "download": {
             "id": "slide-end-coexistence",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-end-coexistence-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/33-zero-incidents-aws-migration-end-coexistence-2026-11-18.png",
             "bytes": 33171,
             "format": "png"
           }
         },
         {
           "id": "old-app-versions",
+          "number": 34,
           "title": "Why old apps keep calling the old hostname",
           "caption": "A small share of customers continues to use older versions. Waiting for adoption alone leaves some customers on names you still need to serve.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-old-app-versions.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/34-old-app-versions.webp",
             "width": 960,
             "height": 540,
             "alt": "Measured version adoption alongside an illustrative sketch of remaining requests"
           },
           "download": {
             "id": "slide-old-app-versions",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-old-app-versions-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/34-zero-incidents-aws-migration-old-app-versions-2026-11-18.png",
             "bytes": 178370,
             "format": "png"
           }
         },
         {
           "id": "alias-cutover",
+          "number": 35,
           "title": "The alias is the cutover",
           "caption": "The hostname’s association determines which distribution can answer. DNS alone cannot remove the interval in which no distribution owns the name.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-alias-cutover.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/35-alias-cutover.webp",
             "width": 960,
             "height": 540,
             "alt": "Options for moving CloudFront aliases and the effect of a gap between owners"
           },
           "download": {
             "id": "slide-alias-cutover",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-alias-cutover-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/35-zero-incidents-aws-migration-alias-cutover-2026-11-18.png",
             "bytes": 156803,
             "format": "png"
           }
         },
         {
           "id": "rehearsal-and-window",
+          "number": 36,
           "title": "Rehearsal and the migration window",
           "caption": "Use the same mechanism in rehearsal and production. Then use actual payment activity to find a lower-risk window for each market.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-rehearsal-and-window.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/36-rehearsal-and-window.webp",
             "width": 960,
             "height": 540,
             "alt": "Non-production rehearsals alongside a heatmap of payment activity by hour"
           },
           "download": {
             "id": "slide-rehearsal-and-window",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-rehearsal-and-window-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/36-zero-incidents-aws-migration-rehearsal-and-window-2026-11-18.png",
             "bytes": 178486,
             "format": "png"
           }
         },
         {
           "id": "script-and-record",
+          "number": 37,
           "title": "Script for the switch, Terraform for the record",
           "caption": "The script handled the part that needed strict timing between accounts. Reviewed Terraform changes recorded the target state afterwards.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-script-and-record.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/37-script-and-record.webp",
             "width": 960,
             "height": 540,
             "alt": "Before, during and after sequence for the cutover script and prepared Terraform changes"
           },
           "download": {
             "id": "slide-script-and-record",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-script-and-record-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/37-zero-incidents-aws-migration-script-and-record-2026-11-18.png",
             "bytes": 154045,
             "format": "png"
           }
         },
         {
           "id": "measured-cutover",
+          "number": 38,
           "title": "What the cutover timings measured",
           "caption": "Keep the number for the old names distinct from the health of the primary names. The chart shows both the per-hostname interruption and the wider orchestration window.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-measured-cutover.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/38-measured-cutover.webp",
             "width": 960,
             "height": 540,
             "alt": "Comparison of alias transfer windows and measured unreachability on legacy names"
           },
           "download": {
             "id": "slide-measured-cutover",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-measured-cutover-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/38-zero-incidents-aws-migration-measured-cutover-2026-11-18.png",
             "bytes": 123074,
             "format": "png"
           }
         },
         {
           "id": "agreed-window",
+          "number": 39,
           "title": "Why the team waited",
           "caption": "Lower traffic made the earlier slot tempting. The team kept the timing it had agreed with the people supporting customers.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-agreed-window.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/39-agreed-window.webp",
             "width": 960,
             "height": 540,
             "alt": "Brazil cutover comparison between a quiet early time and the agreed morning window"
           },
           "download": {
             "id": "slide-agreed-window",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-agreed-window-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/39-zero-incidents-aws-migration-agreed-window-2026-11-18.png",
             "bytes": 114181,
             "format": "png"
           }
         },
         {
           "id": "disable-delete-retain",
+          "number": 40,
           "title": "Disable, delete, retain",
           "caption": "Teardown is part of the migration. Gather evidence that the old infrastructure is unused and identify the artefacts you need to retain.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-disable-delete-retain.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/40-disable-delete-retain.webp",
             "width": 960,
             "height": 540,
             "alt": "Chapter divider on retiring the shared infrastructure"
           },
           "download": {
             "id": "slide-disable-delete-retain",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-disable-delete-retain-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/40-zero-incidents-aws-migration-disable-delete-retain-2026-11-18.png",
             "bytes": 34371,
             "format": "png"
           }
         },
         {
           "id": "teardown-evidence",
+          "number": 41,
           "title": "Finishing means deleting with evidence",
           "caption": "Request counts alone can be misleading. Analyse what is still reaching the legacy distribution, then disable it before deleting it.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-teardown-evidence.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/41-teardown-evidence.webp",
             "width": 960,
             "height": 540,
             "alt": "Legacy request log analysis and the order of checks before teardown"
           },
           "download": {
             "id": "slide-teardown-evidence",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-teardown-evidence-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/41-zero-incidents-aws-migration-teardown-evidence-2026-11-18.png",
             "bytes": 169854,
             "format": "png"
           }
         },
         {
           "id": "build-retention",
+          "number": 42,
           "title": "Keeping old builds read-only",
           "caption": "The old artefacts let an auditor reconstruct what a customer could have seen on a past date. Shared builds followed the longest applicable retention period.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-build-retention.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/42-build-retention.webp",
             "width": 960,
             "height": 540,
             "alt": "Market retention periods and the rationale for preserving old builds"
           },
           "download": {
             "id": "slide-build-retention",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-build-retention-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/42-zero-incidents-aws-migration-build-retention-2026-11-18.png",
             "bytes": 119349,
             "format": "png"
           }
         },
         {
           "id": "lessons",
+          "number": 43,
           "title": "Lessons and conclusions",
           "caption": "The conclusion compares the original operational problems with the changes that addressed them, then records what the team would change.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-lessons.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/43-lessons.webp",
             "width": 960,
             "height": 540,
             "alt": "Chapter divider on outcomes, mistakes and the migration method"
           },
           "download": {
             "id": "slide-lessons",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-lessons-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/43-zero-incidents-aws-migration-lessons-2026-11-18.png",
             "bytes": 37625,
             "format": "png"
           }
         },
         {
           "id": "outcomes",
+          "number": 44,
           "title": "How the original problems closed",
           "caption": "Review outcomes against the problems that justified the project. The table separates operational improvements from the timing of the hostname move.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-outcomes.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/44-outcomes.webp",
             "width": 960,
             "height": 540,
             "alt": "Table connecting shared access, manual changes, attribution and certificate renewal to the end state"
           },
           "download": {
             "id": "slide-outcomes",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-outcomes-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/44-zero-incidents-aws-migration-outcomes-2026-11-18.png",
             "bytes": 135597,
             "format": "png"
           }
         },
         {
           "id": "what-went-wrong",
+          "number": 45,
           "title": "Where the team got it wrong",
           "caption": "Start logging sooner, state time zones explicitly and verify the DNS change before disabling anything. These are changes the team would make next time.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-what-went-wrong.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/45-what-went-wrong.webp",
             "width": 960,
             "height": 540,
             "alt": "Paired mistakes and improvements from the migration"
           },
           "download": {
             "id": "slide-what-went-wrong",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-what-went-wrong-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/45-zero-incidents-aws-migration-what-went-wrong-2026-11-18.png",
             "bytes": 173693,
             "format": "png"
           }
         },
         {
           "id": "eight-steps",
+          "number": 46,
           "title": "Eight steps from inventory to teardown",
           "caption": "The sequence carries the work through transition and cleanup. It also highlights the decisions that need evidence before customers are moved.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-eight-steps.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/46-eight-steps.webp",
             "width": 960,
             "height": 540,
             "alt": "A checklist spanning target infrastructure, rollout strategy, monitoring and retirement"
           },
           "download": {
             "id": "slide-eight-steps",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-eight-steps-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/46-zero-incidents-aws-migration-eight-steps-2026-11-18.png",
             "bytes": 163898,
             "format": "png"
           }
         },
         {
           "id": "migration-insight",
+          "number": 47,
           "title": "Moving customers safely",
           "caption": "Look for the hardest constraint while the plan is still easy to change. For this team it was how CloudFront assigns alternate names.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-migration-insight.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/47-migration-insight.webp",
             "width": 960,
             "height": 540,
             "alt": "Closing slide about building the target and then migrating customers"
           },
           "download": {
             "id": "slide-migration-insight",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-migration-insight-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/47-zero-incidents-aws-migration-migration-insight-2026-11-18.png",
             "bytes": 68316,
             "format": "png"
           }
         },
         {
           "id": "questions",
+          "number": 48,
           "title": "Questions and further reading",
           "caption": "The related article below goes deeper into the infrastructure choices and the rollout patterns behind this appearance.",
           "preview": {
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-questions.webp",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/48-questions.webp",
             "width": 960,
             "height": 540,
             "alt": "Closing slide with subjects for questions, article links and thanks to Pavel Baturko"
           },
           "download": {
             "id": "slide-questions",
-            "src": "/images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/aws-ug-uk-2026-slide-questions-aws-ug-uk-nov-2026.png",
+            "src": "/images/speaker/slides/zero-incidents-aws-migration/aws-user-group-uk-2026-11-18/48-zero-incidents-aws-migration-questions-2026-11-18.png",
             "bytes": 110150,
             "format": "png"
           }
         }
-      ]
+      ],
+      "talkSlug": "zero-incidents-aws-migration",
+      "eventSlug": "aws-user-group-uk"
     }
   },
   {
@@ -928,7 +978,7 @@
       "watchUrl": "https://youtu.be/oW3AV8g2gSo",
       "youtubeId": "oW3AV8g2gSo",
       "thumbnail": {
-        "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-opening.webp",
+        "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/01-opening.webp",
         "width": 720,
         "height": 405,
         "alt": "The React Alicante 2026 title slide for Eduardo’s talk about a payment iframe",
@@ -944,498 +994,529 @@
       "slides": [
         {
           "id": "opening",
+          "number": 1,
           "title": "From Isolation to Acceleration",
           "caption": "The talk follows what happened when an isolated payment frontend reached customers on slower devices and networks.",
           "preview": {
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-opening.webp",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/01-opening.webp",
             "width": 720,
             "height": 405,
             "alt": "The React Alicante 2026 title slide for Eduardo’s talk about a payment iframe"
           },
           "download": {
             "id": "slide-opening",
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/react-alicante-2026-slide-opening-react-alicante-sep-2026.png",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/01-from-isolation-to-acceleration-opening-2026-09-25.png",
             "bytes": 59614,
             "format": "png"
           }
         },
         {
           "id": "one-isolated-iframe",
+          "number": 2,
           "title": "One isolated iframe",
           "caption": "The team wanted a shared payment experience with clearer security boundaries, fewer ties to the host and faster delivery.",
           "preview": {
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-one-isolated-iframe.webp",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/02-one-isolated-iframe.webp",
             "width": 720,
             "height": 405,
             "alt": "A diagram of multiple devices connecting to one payment iframe beside three project goals"
           },
           "download": {
             "id": "slide-one-isolated-iframe",
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/react-alicante-2026-slide-one-isolated-iframe-react-alicante-sep-2026.png",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/02-from-isolation-to-acceleration-one-isolated-iframe-2026-09-25.png",
             "bytes": 136576,
             "format": "png"
           }
         },
         {
           "id": "rollout-by-market",
+          "number": 3,
           "title": "The rollout in Serbia, Poland and Brazil",
           "caption": "The rollout reached far more customers in Brazil. Comparing percentiles shows how the slower customer journeys diverged between markets.",
           "preview": {
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-rollout-by-market.webp",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/03-rollout-by-market.webp",
             "width": 720,
             "height": 405,
             "alt": "A table comparing daily cashier opens and time until ready across the three markets"
           },
           "download": {
             "id": "slide-rollout-by-market",
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/react-alicante-2026-slide-rollout-by-market-react-alicante-sep-2026.png",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/03-from-isolation-to-acceleration-rollout-by-market-2026-09-25.png",
             "bytes": 117345,
             "format": "png"
           }
         },
         {
           "id": "ten-second-budget",
+          "number": 4,
           "title": "A surge of customers waiting",
           "caption": "Around one in four opens exceeded the budget. The tail made the wait visible alongside the healthier median.",
           "preview": {
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-ten-second-budget.webp",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/04-ten-second-budget.webp",
             "width": 720,
             "height": 405,
             "alt": "Brazil readiness figures showing a 16.1-second P90 against a 10-second budget"
           },
           "download": {
             "id": "slide-ten-second-budget",
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/react-alicante-2026-slide-ten-second-budget-react-alicante-sep-2026.png",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/04-from-isolation-to-acceleration-ten-second-budget-2026-09-25.png",
             "bytes": 108943,
             "format": "png"
           }
         },
         {
           "id": "what-did-we-miss",
+          "number": 5,
           "title": "What did we miss?",
           "caption": "The next checks move from the infrastructure dashboards towards the work a browser does before the cashier is usable.",
           "preview": {
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-what-did-we-miss.webp",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/05-what-did-we-miss.webp",
             "width": 720,
             "height": 405,
             "alt": "A section marker that asks what the first investigation overlooked"
           },
           "download": {
             "id": "slide-what-did-we-miss",
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/react-alicante-2026-slide-what-did-we-miss-react-alicante-sep-2026.png",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/05-from-isolation-to-acceleration-what-did-we-miss-2026-09-25.png",
             "bytes": 21696,
             "format": "png"
           }
         },
         {
           "id": "infrastructure-checks",
+          "number": 6,
           "title": "We went back to the data",
           "caption": "The first checks found healthy service and cache metrics. That was a reason to measure the customer’s path in more detail.",
           "preview": {
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-infrastructure-checks.webp",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/06-infrastructure-checks.webp",
             "width": 720,
             "height": 405,
             "alt": "A magnifying glass over a checklist for the CDN, caching, backend and network"
           },
           "download": {
             "id": "slide-infrastructure-checks",
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/react-alicante-2026-slide-infrastructure-checks-react-alicante-sep-2026.png",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/06-from-isolation-to-acceleration-infrastructure-checks-2026-09-25.png",
             "bytes": 90879,
             "format": "png"
           }
         },
         {
           "id": "measure-customer-view",
+          "number": 7,
           "title": "The system view and the customer view",
           "caption": "Measure time until the experience is usable, including which phase is blocking and how that varies across devices and connections.",
           "preview": {
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-measure-customer-view.webp",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/07-measure-customer-view.webp",
             "width": 720,
             "height": 405,
             "alt": "Two columns comparing available infrastructure metrics with unanswered questions about the customer wait"
           },
           "download": {
             "id": "slide-measure-customer-view",
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/react-alicante-2026-slide-measure-customer-view-react-alicante-sep-2026.png",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/07-from-isolation-to-acceleration-measure-customer-view-2026-09-25.png",
             "bytes": 105681,
             "format": "png"
           }
         },
         {
           "id": "brazil-customer-reality",
+          "number": 8,
           "title": "What is the customer reality in Brazil?",
           "caption": "The next comparison puts the architecture in the conditions where it had to operate.",
           "preview": {
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-brazil-customer-reality.webp",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/08-brazil-customer-reality.webp",
             "width": 720,
             "height": 405,
             "alt": "A section marker introducing the devices and networks customers in Brazil used"
           },
           "download": {
             "id": "slide-brazil-customer-reality",
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/react-alicante-2026-slide-brazil-customer-reality-react-alicante-sep-2026.png",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/08-from-isolation-to-acceleration-brazil-customer-reality-2026-09-25.png",
             "bytes": 91799,
             "format": "png"
           }
         },
         {
           "id": "devices-and-network",
+          "number": 9,
           "title": "Devices and networks in Brazil",
           "caption": "The sample shows a significant share of older Android web loads. Slower devices and longer network waits make each blocking step cost more.",
           "preview": {
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-devices-and-network.webp",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/09-devices-and-network.webp",
             "width": 720,
             "height": 405,
             "alt": "Charts comparing older Android web loads and the Brazil-versus-Europe tail latency"
           },
           "download": {
             "id": "slide-devices-and-network",
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/react-alicante-2026-slide-devices-and-network-react-alicante-sep-2026.png",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/09-from-isolation-to-acceleration-devices-and-network-2026-09-25.png",
             "bytes": 145750,
             "format": "png"
           }
         },
         {
           "id": "before-cashier-ready",
+          "number": 10,
           "title": "What has to happen before the cashier is ready?",
           "caption": "Break the opening into observable phases so you can see where the time accumulates before the first customer action.",
           "preview": {
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-before-cashier-ready.webp",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/10-before-cashier-ready.webp",
             "width": 720,
             "height": 405,
             "alt": "A question slide introducing the cashier’s initialisation phases"
           },
           "download": {
             "id": "slide-before-cashier-ready",
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/react-alicante-2026-slide-before-cashier-ready-react-alicante-sep-2026.png",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/10-from-isolation-to-acceleration-before-cashier-ready-2026-09-25.png",
             "bytes": 107116,
             "format": "png"
           }
         },
         {
           "id": "cost-of-initialisation",
+          "number": 11,
           "title": "The cost of initialisation",
           "caption": "The same sequence was already present in other markets. Wider usage and slower conditions made its cost easier to see.",
           "preview": {
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-cost-of-initialisation.webp",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/11-cost-of-initialisation.webp",
             "width": 720,
             "height": 405,
             "alt": "A slide about how the Brazil rollout exposed the cost of existing complexity"
           },
           "download": {
             "id": "slide-cost-of-initialisation",
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/react-alicante-2026-slide-cost-of-initialisation-react-alicante-sep-2026.png",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/11-from-isolation-to-acceleration-cost-of-initialisation-2026-09-25.png",
             "bytes": 34504,
             "format": "png"
           }
         },
         {
           "id": "initialisation-phases",
+          "number": 12,
           "title": "Four initialisation phases",
           "caption": "Each phase depended on the preceding one. Delays from browser work, host round trips and the slowest response compounded along the path.",
           "preview": {
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-initialisation-phases.webp",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/12-initialisation-phases.webp",
             "width": 720,
             "height": 405,
             "alt": "A timeline through bootstrap, host synchronisation, retrieving data and composing the cashier"
           },
           "download": {
             "id": "slide-initialisation-phases",
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/react-alicante-2026-slide-initialisation-phases-react-alicante-sep-2026.png",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/12-from-isolation-to-acceleration-initialisation-phases-2026-09-25.png",
             "bytes": 138712,
             "format": "png"
           }
         },
         {
           "id": "rollout-stakes",
+          "number": 13,
           "title": "The stakes across markets",
           "caption": "The team still had other rollouts to deliver. Any change had to fit into that work and the needs of each market.",
           "preview": {
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-rollout-stakes.webp",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/13-rollout-stakes.webp",
             "width": 720,
             "height": 405,
             "alt": "A rollout timeline showing Serbia, Poland and Brazil alongside three further markets"
           },
           "download": {
             "id": "slide-rollout-stakes",
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/react-alicante-2026-slide-rollout-stakes-react-alicante-sep-2026.png",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/13-from-isolation-to-acceleration-rollout-stakes-2026-09-25.png",
             "bytes": 107583,
             "format": "png"
           }
         },
         {
           "id": "brazil-performance-goal",
+          "number": 14,
           "title": "Improve Brazil while the rollout continues",
           "caption": "The team needed changes that shortened the opening sequence and let it continue delivering for other markets.",
           "preview": {
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-brazil-performance-goal.webp",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/14-brazil-performance-goal.webp",
             "width": 720,
             "height": 405,
             "alt": "A question slide about improving Brazilian performance while delivering the other markets"
           },
           "download": {
             "id": "slide-brazil-performance-goal",
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/react-alicante-2026-slide-brazil-performance-goal-react-alicante-sep-2026.png",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/14-from-isolation-to-acceleration-brazil-performance-goal-2026-09-25.png",
             "bytes": 99861,
             "format": "png"
           }
         },
         {
           "id": "critical-path-principles",
+          "number": 15,
           "title": "Three critical path principles",
           "caption": "Use the three questions to decide what belongs between the customer opening the cashier and being able to use it.",
           "preview": {
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-critical-path-principles.webp",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/15-critical-path-principles.webp",
             "width": 720,
             "height": 405,
             "alt": "Three cards for removing work, moving it earlier and moving predictable work out of runtime"
           },
           "download": {
             "id": "slide-critical-path-principles",
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/react-alicante-2026-slide-critical-path-principles-react-alicante-sep-2026.png",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/15-from-isolation-to-acceleration-critical-path-principles-2026-09-25.png",
             "bytes": 101381,
             "format": "png"
           }
         },
         {
           "id": "blocking-feature-flags",
+          "number": 16,
           "title": "Feature flags on the critical path",
           "caption": "The longest observed flag wait illustrates how waiting for a rare exception can add substantial cost to the common path.",
           "preview": {
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-blocking-feature-flags.webp",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/16-blocking-feature-flags.webp",
             "width": 720,
             "height": 405,
             "alt": "Before timeline showing feature-flag resolution blocking readiness"
           },
           "download": {
             "id": "slide-blocking-feature-flags",
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/react-alicante-2026-slide-blocking-feature-flags-react-alicante-sep-2026.png",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/16-from-isolation-to-acceleration-blocking-feature-flags-2026-09-25.png",
             "bytes": 99827,
             "format": "png"
           }
         },
         {
           "id": "remove-blocking-flags",
+          "number": 17,
           "title": "Remove blocking flag checks from startup",
           "caption": "The payment attempt still has eligibility validation. Removing the startup wait means fewer people pay the cost before they can use the cashier.",
           "preview": {
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-remove-blocking-flags.webp",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/17-remove-blocking-flags.webp",
             "width": 720,
             "height": 405,
             "alt": "After timeline moving the flag check outside the boot sequence while eligibility stays checked at payment"
           },
           "download": {
             "id": "slide-remove-blocking-flags",
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/react-alicante-2026-slide-remove-blocking-flags-react-alicante-sep-2026.png",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/17-from-isolation-to-acceleration-remove-blocking-flags-2026-09-25.png",
             "bytes": 94415,
             "format": "png"
           }
         },
         {
           "id": "keep-protection",
+          "number": 18,
           "title": "Keep protection and shorten the wait",
           "caption": "Trace where safeguards apply in the journey. This change kept the decision at the point where it was needed.",
           "preview": {
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-keep-protection.webp",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/18-keep-protection.webp",
             "width": 720,
             "height": 405,
             "alt": "A summary slide on retaining safety while removing the wait for an exception"
           },
           "download": {
             "id": "slide-keep-protection",
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/react-alicante-2026-slide-keep-protection-react-alicante-sep-2026.png",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/18-from-isolation-to-acceleration-keep-protection-2026-09-25.png",
             "bytes": 34439,
             "format": "png"
           }
         },
         {
           "id": "in-frame-data-fetch",
+          "number": 19,
           "title": "Data fetched during cashier startup",
           "caption": "Fetching this data during startup extends the time before the initial screen can be composed.",
           "preview": {
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-in-frame-data-fetch.webp",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/19-in-frame-data-fetch.webp",
             "width": 720,
             "height": 405,
             "alt": "A timeline showing eligibility, balance and user details fetched inside the iframe"
           },
           "download": {
             "id": "slide-in-frame-data-fetch",
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/react-alicante-2026-slide-in-frame-data-fetch-react-alicante-sep-2026.png",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/19-from-isolation-to-acceleration-in-frame-data-fetch-2026-09-25.png",
             "bytes": 90694,
             "format": "png"
           }
         },
         {
           "id": "parent-page-prefetch",
+          "number": 20,
           "title": "Begin fetching in the parent page",
           "caption": "Starting in the parent page allows data fetching to overlap with cashier initialisation.",
           "preview": {
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-parent-page-prefetch.webp",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/20-parent-page-prefetch.webp",
             "width": 720,
             "height": 405,
             "alt": "A timeline moving the data fetch into the parent page, with a wait still shown in the cashier"
           },
           "download": {
             "id": "slide-parent-page-prefetch",
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/react-alicante-2026-slide-parent-page-prefetch-react-alicante-sep-2026.png",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/20-from-isolation-to-acceleration-parent-page-prefetch-2026-09-25.png",
             "bytes": 90431,
             "format": "png"
           }
         },
         {
           "id": "prefetch-after-login",
+          "number": 21,
           "title": "Fetch eligible data earlier",
           "caption": "With the data request starting earlier, the cashier can often use its result as soon as it needs it.",
           "preview": {
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-prefetch-after-login.webp",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/21-prefetch-after-login.webp",
             "width": 720,
             "height": 405,
             "alt": "A timeline moving the parent-page fetch to login so it overlaps more of the journey"
           },
           "download": {
             "id": "slide-prefetch-after-login",
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/react-alicante-2026-slide-prefetch-after-login-react-alicante-sep-2026.png",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/21-from-isolation-to-acceleration-prefetch-after-login-2026-09-25.png",
             "bytes": 89387,
             "format": "png"
           }
         },
         {
           "id": "when-the-cost-is-paid",
+          "number": 22,
           "title": "Change when the cost is paid",
           "caption": "Moving work forward reduces how much of its waiting time falls between opening the cashier and using it.",
           "preview": {
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-when-the-cost-is-paid.webp",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/22-when-the-cost-is-paid.webp",
             "width": 720,
             "height": 405,
             "alt": "A summary slide on starting necessary API work earlier"
           },
           "download": {
             "id": "slide-when-the-cost-is-paid",
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/react-alicante-2026-slide-when-the-cost-is-paid-react-alicante-sep-2026.png",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/22-from-isolation-to-acceleration-when-the-cost-is-paid-2026-09-25.png",
             "bytes": 31979,
             "format": "png"
           }
         },
         {
           "id": "runtime-composition",
+          "number": 23,
           "title": "First-screen work at runtime",
           "caption": "Identify the parts of the first screen that can be prepared ahead of time. That helps separate predictable work from the work that needs live context.",
           "preview": {
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-runtime-composition.webp",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/23-runtime-composition.webp",
             "width": 720,
             "height": 405,
             "alt": "A timeline showing translations and first-screen composition inside cashier startup"
           },
           "download": {
             "id": "slide-runtime-composition",
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/react-alicante-2026-slide-runtime-composition-react-alicante-sep-2026.png",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/23-from-isolation-to-acceleration-runtime-composition-2026-09-25.png",
             "bytes": 95845,
             "format": "png"
           }
         },
         {
           "id": "build-time-rendering",
+          "number": 24,
           "title": "Prepare the first screen at build time",
           "caption": "Build-time output gives the customer an earlier first screen while the cashier still performs the live setup it needs.",
           "preview": {
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-build-time-rendering.webp",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/24-build-time-rendering.webp",
             "width": 720,
             "height": 405,
             "alt": "A timeline putting first-screen composition and translations at build time"
           },
           "download": {
             "id": "slide-build-time-rendering",
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/react-alicante-2026-slide-build-time-rendering-react-alicante-sep-2026.png",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/24-from-isolation-to-acceleration-build-time-rendering-2026-09-25.png",
             "bytes": 96447,
             "format": "png"
           }
         },
         {
           "id": "wrap-spa-with-ssg",
+          "number": 25,
           "title": "Wrap the SPA with static generation",
           "caption": "The team could introduce a pre-rendered entry point while retaining the application and its existing interactions.",
           "preview": {
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-wrap-spa-with-ssg.webp",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/25-wrap-spa-with-ssg.webp",
             "width": 720,
             "height": 405,
             "alt": "A summary slide describing a static generation layer around the existing SPA"
           },
           "download": {
             "id": "slide-wrap-spa-with-ssg",
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/react-alicante-2026-slide-wrap-spa-with-ssg-react-alicante-sep-2026.png",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/25-from-isolation-to-acceleration-wrap-spa-with-ssg-2026-09-25.png",
             "bytes": 36240,
             "format": "png"
           }
         },
         {
           "id": "performance-result",
+          "number": 26,
           "title": "The result across the rollout",
           "caption": "The chart shows a sequence of improvements. Static generation was one change, and starting API work earlier helped the team sustain a P90 below three seconds.",
           "preview": {
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-performance-result.webp",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/26-performance-result.webp",
             "width": 720,
             "height": 405,
             "alt": "A chart showing weekly P90 readiness and approved deposits around several release milestones"
           },
           "download": {
             "id": "slide-performance-result",
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/react-alicante-2026-slide-performance-result-react-alicante-sep-2026.png",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/26-from-isolation-to-acceleration-performance-result-2026-09-25.png",
             "bytes": 108453,
             "format": "png"
           }
         },
         {
           "id": "measure-understand-build-repeat",
+          "number": 27,
           "title": "Measure, understand, build, repeat",
           "caption": "Start with what the customer experiences, use evidence to choose a change, then measure what happened before deciding the next step.",
           "preview": {
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-measure-understand-build-repeat.webp",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/27-measure-understand-build-repeat.webp",
             "width": 720,
             "height": 405,
             "alt": "A four-step framework with a feedback loop from the last step to the first"
           },
           "download": {
             "id": "slide-measure-understand-build-repeat",
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/react-alicante-2026-slide-measure-understand-build-repeat-react-alicante-sep-2026.png",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/27-from-isolation-to-acceleration-measure-understand-build-repeat-2026-09-25.png",
             "bytes": 52895,
             "format": "png"
           }
         },
         {
           "id": "operating-reality",
+          "number": 28,
           "title": "Build for the reality the system operates in",
           "caption": "The devices, connections and journeys your customers have are part of the problem you are building for.",
           "preview": {
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-operating-reality.webp",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/28-operating-reality.webp",
             "width": 720,
             "height": 405,
             "alt": "A closing slide about understanding the conditions in which the software runs"
           },
           "download": {
             "id": "slide-operating-reality",
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/react-alicante-2026-slide-operating-reality-react-alicante-sep-2026.png",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/28-from-isolation-to-acceleration-operating-reality-2026-09-25.png",
             "bytes": 39184,
             "format": "png"
           }
         },
         {
           "id": "thanks",
+          "number": 29,
           "title": "Thanks and follow-up",
           "caption": "The related reading and contact links on the page offer ways to follow up on this talk.",
           "preview": {
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-thanks.webp",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/29-thanks.webp",
             "width": 720,
             "height": 405,
             "alt": "Eduardo’s closing slide with his website, LinkedIn QR code, mentoring link and photo"
           },
           "download": {
             "id": "slide-thanks",
-            "src": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/react-alicante-2026-slide-thanks-react-alicante-sep-2026.png",
+            "src": "/images/speaker/slides/from-isolation-to-acceleration/react-alicante-2026-09-25/29-from-isolation-to-acceleration-thanks-2026-09-25.png",
             "bytes": 314343,
             "format": "png"
           }
         }
-      ]
+      ],
+      "talkSlug": "from-isolation-to-acceleration",
+      "eventSlug": "react-alicante"
     }
   },
   {
@@ -1458,549 +1539,583 @@
       "slides": [
         {
           "id": "opening",
+          "number": 1,
           "title": "Building confidence at the boundaries",
           "caption": "The talk asks how a team can explain which parts of a real customer journey its tests protect.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-opening.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/01-opening.webp",
             "width": 720,
             "height": 405,
             "alt": "Title slide for Eduardo’s 23 July 2026 JS Monthly London talk"
           },
           "download": {
             "id": "slide-opening",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-opening-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/01-building-confidence-at-the-boundaries-opening-2026-07-23.png",
             "bytes": 79721,
             "format": "png"
           }
         },
         {
           "id": "agenda",
+          "number": 2,
           "title": "The confidence problem and the cashier journey",
           "caption": "The session moves from diagnosing the release problem to applying a testing strategy to payments.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-agenda.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/02-agenda.webp",
             "width": 720,
             "height": 405,
             "alt": "Agenda showing the confidence problem, testing strategy, cashier example and closing thoughts"
           },
           "download": {
             "id": "slide-agenda",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-agenda-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/02-building-confidence-at-the-boundaries-agenda-2026-07-23.png",
             "bytes": 95800,
             "format": "png"
           }
         },
         {
           "id": "confidence-problem",
+          "number": 3,
           "title": "The confidence problem",
           "caption": "A team can have tests and still struggle to say which parts of a customer's journey will survive a release.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-confidence-problem.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/03-confidence-problem.webp",
             "width": 720,
             "height": 405,
             "alt": "Section divider introducing release confidence"
           },
           "download": {
             "id": "slide-confidence-problem",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-confidence-problem-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/03-building-confidence-at-the-boundaries-confidence-problem-2026-07-23.png",
             "bytes": 95136,
             "format": "png"
           }
         },
         {
           "id": "automated-tests",
+          "number": 4,
           "title": "We had automated tests",
           "caption": "Use those three questions to check whether your suite can explain the confidence it gives you.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-automated-tests.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/04-automated-tests.webp",
             "width": 720,
             "height": 405,
             "alt": "Questions about critical journeys, covered production risks and when a release was safe"
           },
           "download": {
             "id": "slide-automated-tests",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-automated-tests-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/04-building-confidence-at-the-boundaries-automated-tests-2026-07-23.png",
             "bytes": 65538,
             "format": "png"
           }
         },
         {
           "id": "melted-cone",
+          "number": 5,
           "title": "The melted ice-cream cone of testing",
           "caption": "The team relied on the people who knew the product best to join the dots. As the product grew, every release needed more of their time.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-melted-cone.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/05-melted-cone.webp",
             "width": 720,
             "height": 405,
             "alt": "An ice-cream cone with manual tests above unit and static checks, and end-to-end tests separate"
           },
           "download": {
             "id": "slide-melted-cone",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-melted-cone-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/05-building-confidence-at-the-boundaries-melted-cone-2026-07-23.png",
             "bytes": 136073,
             "format": "png"
           }
         },
         {
           "id": "fragile-confidence",
+          "number": 6,
           "title": "Three symptoms of fragile confidence",
           "caption": "The tests gave late feedback about the failures the team most needed to catch early.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-fragile-confidence.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/06-fragile-confidence.webp",
             "width": 720,
             "height": 405,
             "alt": "Diagram linking misaligned coverage, late feedback and failures between systems"
           },
           "download": {
             "id": "slide-fragile-confidence",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-fragile-confidence-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/06-building-confidence-at-the-boundaries-fragile-confidence-2026-07-23.png",
             "bytes": 81053,
             "format": "png"
           }
         },
         {
           "id": "customer-journey",
+          "number": 7,
           "title": "The customer sees a journey",
           "caption": "A customer experiences these choices as one flow. An isolated test of any individual control can miss whether the complete flow works.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-customer-journey.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/07-customer-journey.webp",
             "width": 720,
             "height": 405,
             "alt": "Deposit screen annotated with payment option, amount and action"
           },
           "download": {
             "id": "slide-customer-journey",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-customer-journey-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/07-building-confidence-at-the-boundaries-customer-journey-2026-07-23.png",
             "bytes": 74901,
             "format": "png"
           }
         },
         {
           "id": "why-boundaries",
+          "number": 8,
           "title": "Why boundaries matter",
           "caption": "Start by writing down where control or data crosses a boundary. Each crossing is a place where a plausible failure can interrupt the customer.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-why-boundaries.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/08-why-boundaries.webp",
             "width": 720,
             "height": 405,
             "alt": "Six boundaries around a payment app, including context, APIs, providers, redirects, feature flags and the host"
           },
           "download": {
             "id": "slide-why-boundaries",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-why-boundaries-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/08-building-confidence-at-the-boundaries-why-boundaries-2026-07-23.png",
             "bytes": 129300,
             "format": "png"
           }
         },
         {
           "id": "strategy-question",
+          "number": 9,
           "title": "The question that shifted the strategy",
           "caption": "Pick the real journey before deciding which components, APIs or states a test needs to exercise.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-strategy-question.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/09-strategy-question.webp",
             "width": 720,
             "height": 405,
             "alt": "A prompt asking how to protect the journey customers actually experience"
           },
           "download": {
             "id": "slide-strategy-question",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-strategy-question-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/09-building-confidence-at-the-boundaries-strategy-question-2026-07-23.png",
             "bytes": 65102,
             "format": "png"
           }
         },
         {
           "id": "customer-first",
+          "number": 10,
           "title": "Start with the customer experience",
           "caption": "The same order helps when planning tests. First describe the experience you need to protect, then work back to the technology that supports it.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-customer-first.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/10-customer-first.webp",
             "width": 720,
             "height": 405,
             "alt": "Slide attributing a customer-first design principle to Steve Jobs at WWDC 1997"
           },
           "download": {
             "id": "slide-customer-first",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-customer-first-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/10-building-confidence-at-the-boundaries-customer-first-2026-07-23.png",
             "bytes": 72150,
             "format": "png"
           }
         },
         {
           "id": "testing-strategy",
+          "number": 11,
           "title": "The testing strategy",
           "caption": "The next slides contrast how suites distribute tests and how those tests can protect a specific customer risk.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-testing-strategy.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/11-testing-strategy.webp",
             "width": 720,
             "height": 405,
             "alt": "Section divider introducing the comparison of testing strategies"
           },
           "download": {
             "id": "slide-testing-strategy",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-testing-strategy-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/11-building-confidence-at-the-boundaries-testing-strategy-2026-07-23.png",
             "bytes": 98060,
             "format": "png"
           }
         },
         {
           "id": "testing-pyramid",
+          "number": 12,
           "title": "The pyramid of testing",
           "caption": "Keeping many checks close to the code gives fast feedback. A small number of broader tests can focus on behaviour that requires several parts to work together.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-testing-pyramid.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/12-testing-pyramid.webp",
             "width": 720,
             "height": 405,
             "alt": "Testing pyramid with unit tests at its base and progressively fewer service, UI and manual tests"
           },
           "download": {
             "id": "slide-testing-pyramid",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-testing-pyramid-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/12-building-confidence-at-the-boundaries-testing-pyramid-2026-07-23.png",
             "bytes": 103970,
             "format": "png"
           }
         },
         {
           "id": "cone-anti-pattern",
+          "number": 13,
           "title": "The ice-cream cone anti-pattern",
           "caption": "A suite skewed towards the top is often slower to diagnose. Failed checks arrive when a release already depends on people and a shared environment.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-cone-anti-pattern.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/13-cone-anti-pattern.webp",
             "width": 720,
             "height": 405,
             "alt": "Inverted testing pyramid dominated by manual tests and UI validation"
           },
           "download": {
             "id": "slide-cone-anti-pattern",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-cone-anti-pattern-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/13-building-confidence-at-the-boundaries-cone-anti-pattern-2026-07-23.png",
             "bytes": 104089,
             "format": "png"
           }
         },
         {
           "id": "testing-trophy",
+          "number": 14,
           "title": "The testing trophy",
           "caption": "Integration checks can exercise realistic boundaries while keeping full-environment tests for a few journeys that truly need them.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-testing-trophy.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/14-testing-trophy.webp",
             "width": 720,
             "height": 405,
             "alt": "Trophy with a broad integration layer above static and unit checks and a small end-to-end layer"
           },
           "download": {
             "id": "slide-testing-trophy",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-testing-trophy-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/14-building-confidence-at-the-boundaries-testing-trophy-2026-07-23.png",
             "bytes": 145154,
             "format": "png"
           }
         },
         {
           "id": "playwright-reference",
+          "number": 15,
           "title": "Playwright testing at scale",
           "caption": "The slide points to another talk for a closer look at the full-browser end of the suite. The deck marks the reference point at 6 minutes and 11 seconds.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-playwright-reference.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/15-playwright-reference.webp",
             "width": 720,
             "height": 405,
             "alt": "CityJS London 2025 video reference for Kate Marshalkina’s talk on Playwright"
           },
           "download": {
             "id": "slide-playwright-reference",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-playwright-reference-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/15-building-confidence-at-the-boundaries-playwright-reference-2026-07-23.png",
             "bytes": 288347,
             "format": "png"
           }
         },
         {
           "id": "inside-out-outside-in",
+          "number": 16,
           "title": "Inside-out and outside-in",
           "caption": "With outside-in testing, the user’s goal determines where you enter the application and which boundary responses you simulate.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-inside-out-outside-in.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/16-inside-out-outside-in.webp",
             "width": 720,
             "height": 405,
             "alt": "Comparison of a component-centred test path and a user-goal-to-outcome path"
           },
           "download": {
             "id": "slide-inside-out-outside-in",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-inside-out-outside-in-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/16-building-confidence-at-the-boundaries-inside-out-outside-in-2026-07-23.png",
             "bytes": 130575,
             "format": "png"
           }
         },
         {
           "id": "methodology",
+          "number": 17,
           "title": "Outside-in testing methodology",
           "caption": "Work through these steps for one critical journey first. It gives you a concrete list of protections you can explain to the team.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-methodology.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/17-methodology.webp",
             "width": 720,
             "height": 405,
             "alt": "Five steps from the journey to boundaries, critical path, integration checks, and unit and static support"
           },
           "download": {
             "id": "slide-methodology",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-methodology-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/17-building-confidence-at-the-boundaries-methodology-2026-07-23.png",
             "bytes": 71323,
             "format": "png"
           }
         },
         {
           "id": "operating-model",
+          "number": 18,
           "title": "The operating model",
           "caption": "Add checks where failure would be observable and costly. The journey tells you how deep to go into the application for each check.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-operating-model.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/18-operating-model.webp",
             "width": 720,
             "height": 405,
             "alt": "Journey steps run above feature behaviour, boundary checks and code"
           },
           "download": {
             "id": "slide-operating-model",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-operating-model-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/18-building-confidence-at-the-boundaries-operating-model-2026-07-23.png",
             "bytes": 96374,
             "format": "png"
           }
         },
         {
           "id": "cashier-journey",
+          "number": 19,
           "title": "The player cashier journey",
           "caption": "The payment example puts the method under more realistic constraints, including a host app and external providers.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-cashier-journey.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/19-cashier-journey.webp",
             "width": 720,
             "height": 405,
             "alt": "Section divider introducing the Player Cashier case study"
           },
           "download": {
             "id": "slide-cashier-journey",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-cashier-journey-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/19-building-confidence-at-the-boundaries-cashier-journey-2026-07-23.png",
             "bytes": 66369,
             "format": "png"
           }
         },
         {
           "id": "what-is-cashier",
+          "number": 20,
           "title": "What is the player cashier?",
           "caption": "The team owns the cashier experience within a larger product. Its tests need to start with the context the host passes in.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-what-is-cashier.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/20-what-is-cashier.webp",
             "width": 720,
             "height": 405,
             "alt": "A deposit form embedded in the host website"
           },
           "download": {
             "id": "slide-what-is-cashier",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-what-is-cashier-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/20-building-confidence-at-the-boundaries-what-is-cashier-2026-07-23.png",
             "bytes": 62021,
             "format": "png"
           }
         },
         {
           "id": "cashier-payment-option",
+          "number": 21,
           "title": "The player cashier payment option",
           "caption": "Changing the selected provider or amount can change what the customer sees next. These are choices worth exercising together.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-cashier-payment-option.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/21-cashier-payment-option.webp",
             "width": 720,
             "height": 405,
             "alt": "Deposit screen highlighting the payment option, amount entry and deposit action"
           },
           "download": {
             "id": "slide-cashier-payment-option",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-cashier-payment-option-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/21-building-confidence-at-the-boundaries-cashier-payment-option-2026-07-23.png",
             "bytes": 76568,
             "format": "png"
           }
         },
         {
           "id": "stakes",
+          "number": 22,
           "title": "The stakes",
           "caption": "Customer paths vary by market and device. The snapshot explains why a single happy path on desktop would leave important risks uncovered.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-stakes.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/22-stakes.webp",
             "width": 720,
             "height": 405,
             "alt": "March 2026 snapshot of payment methods, channels, markets and deposit volumes"
           },
           "download": {
             "id": "slide-stakes",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-stakes-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/22-building-confidence-at-the-boundaries-stakes-2026-07-23.png",
             "bytes": 96425,
             "format": "png"
           }
         },
         {
           "id": "system-boundaries",
+          "number": 23,
           "title": "What are the system boundaries?",
           "caption": "Once the boundaries are visible, each can become a test surface with known inputs, responses or failure behaviour.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-system-boundaries.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/23-system-boundaries.webp",
             "width": 720,
             "height": 405,
             "alt": "The cashier exchanges data with a host app, APIs, feature flags, providers and the browser"
           },
           "download": {
             "id": "slide-system-boundaries",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-system-boundaries-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/23-building-confidence-at-the-boundaries-system-boundaries-2026-07-23.png",
             "bytes": 206522,
             "format": "png"
           }
         },
         {
           "id": "journey-to-code",
+          "number": 24,
           "title": "From customer journeys to actionable code",
           "caption": "Follow the flow from need to outcome. Use integration checks for the work the cashier coordinates, and reserve end-to-end checks for what requires the real environment.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-journey-to-code.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/24-journey-to-code.webp",
             "width": 720,
             "height": 405,
             "alt": "A payment journey mapped to the layers of the testing trophy"
           },
           "download": {
             "id": "slide-journey-to-code",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-journey-to-code-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/24-building-confidence-at-the-boundaries-journey-to-code-2026-07-23.png",
             "bytes": 282557,
             "format": "png"
           }
         },
         {
           "id": "what-changed",
+          "number": 25,
           "title": "What changed?",
           "caption": "The case study connects feedback to actual customer risks. External contracts became test surfaces and integration checks ran before merge.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-what-changed.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/25-what-changed.webp",
             "width": 720,
             "height": 405,
             "alt": "Three rows mapping coverage, boundary failures and late feedback to new test practices"
           },
           "download": {
             "id": "slide-what-changed",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-what-changed-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/25-building-confidence-at-the-boundaries-what-changed-2026-07-23.png",
             "bytes": 51814,
             "format": "png"
           }
         },
         {
           "id": "deposit-journey-trophy",
+          "number": 26,
           "title": "The deposit journey and the testing trophy",
           "caption": "Use the journey as a way to discuss which layer should protect each step, from choosing a payment option to seeing the deposit outcome.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-deposit-journey-trophy.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/26-deposit-journey-trophy.webp",
             "width": 720,
             "height": 405,
             "alt": "An illustrated deposit journey flowing through the layers of the testing trophy"
           },
           "download": {
             "id": "slide-deposit-journey-trophy",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-deposit-journey-trophy-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/26-building-confidence-at-the-boundaries-deposit-journey-trophy-2026-07-23.png",
             "bytes": 520533,
             "format": "png"
           }
         },
         {
           "id": "closing",
+          "number": 27,
           "title": "Closing thoughts",
           "caption": "The closing section turns the cashier example into a way to assess the confidence any product team gets from its tests.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-closing.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/27-closing.webp",
             "width": 720,
             "height": 405,
             "alt": "Section divider introducing the wrap-up"
           },
           "download": {
             "id": "slide-closing",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-closing-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/27-building-confidence-at-the-boundaries-closing-2026-07-23.png",
             "bytes": 76976,
             "format": "png"
           }
         },
         {
           "id": "goodharts-law",
+          "number": 28,
           "title": "Goodhart’s law",
           "caption": "It is easy to raise a count of tests or coverage without learning whether the customer can finish the journey.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-goodharts-law.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/28-goodharts-law.webp",
             "width": 720,
             "height": 405,
             "alt": "A quote about measures and targets alongside a KPI gauge illustration"
           },
           "download": {
             "id": "slide-goodharts-law",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-goodharts-law-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/28-building-confidence-at-the-boundaries-goodharts-law-2026-07-23.png",
             "bytes": 105971,
             "format": "png"
           }
         },
         {
           "id": "confidence-loop",
+          "number": 29,
           "title": "When confidence becomes explainable",
           "caption": "The feedback matters when you can trace it back to the product, the person using it and the point where something could go wrong.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-confidence-loop.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/29-confidence-loop.webp",
             "width": 720,
             "height": 405,
             "alt": "A loop connecting customer, boundaries, tests and feedback alongside Eduardo’s closing observation"
           },
           "download": {
             "id": "slide-confidence-loop",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-confidence-loop-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/29-building-confidence-at-the-boundaries-confidence-loop-2026-07-23.png",
             "bytes": 90070,
             "format": "png"
           }
         },
         {
           "id": "takeaways",
+          "number": 30,
           "title": "Key takeaways",
           "caption": "The trophy helps you choose where a test belongs. Outside-in thinking helps you decide what customer behaviour it should protect.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-takeaways.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/30-takeaways.webp",
             "width": 720,
             "height": 405,
             "alt": "Four steps showing product knowledge, boundaries, the critical journey and how to test it"
           },
           "download": {
             "id": "slide-takeaways",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-takeaways-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/30-building-confidence-at-the-boundaries-takeaways-2026-07-23.png",
             "bytes": 59236,
             "format": "png"
           }
         },
         {
           "id": "further-reading",
+          "number": 31,
           "title": "Continue learning",
           "caption": "The Related reading links below the viewer give you the same articles without scanning the codes.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-further-reading.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/31-further-reading.webp",
             "width": 720,
             "height": 405,
             "alt": "Two article references with QR codes for the strategy and cashier case study"
           },
           "download": {
             "id": "slide-further-reading",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-further-reading-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/31-building-confidence-at-the-boundaries-further-reading-2026-07-23.png",
             "bytes": 80660,
             "format": "png"
           }
         },
         {
           "id": "thanks",
+          "number": 32,
           "title": "Thanks",
           "caption": "Use the event or contact links on this page to follow up on the session.",
           "preview": {
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/slide-thanks.webp",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/32-thanks.webp",
             "width": 720,
             "height": 405,
             "alt": "Closing slide with Eduardo’s photo and links to his site, Blog, LinkedIn and mentoring"
           },
           "download": {
             "id": "slide-thanks",
-            "src": "/images/speaker/slides/jsmonthly-london-july-2026/js-monthly-jul-2026/jsmonthly-london-july-2026-slide-thanks-js-monthly-jul-2026.png",
+            "src": "/images/speaker/slides/building-confidence-at-the-boundaries/js-monthly-london-2026-07-23/32-building-confidence-at-the-boundaries-thanks-2026-07-23.png",
             "bytes": 163364,
             "format": "png"
           }
         }
-      ]
+      ],
+      "talkSlug": "building-confidence-at-the-boundaries",
+      "eventSlug": "js-monthly-london"
     },
     "detail": {
       "background": [

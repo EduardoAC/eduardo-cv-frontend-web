@@ -10,7 +10,7 @@
     "predev": "node scripts/generate-site-image-manifest.js && node scripts/generate-blog-manifest.js",
     "prebuild": "node scripts/generate-site-image-manifest.js && node scripts/generate-blog-manifest.js && node scripts/validate-blog-content.js && node scripts/validate-image-delivery.js && node scripts/validate-speaker-content.js",
     "pretypecheck": "node scripts/generate-site-image-manifest.js && node scripts/generate-blog-manifest.js",
-    "postbuild": "node scripts/generate-sw.js && node scripts/verify-blog-output.js",
+    "postbuild": "node scripts/generate-sw.js && node scripts/generate-speaker-redirects.js && node scripts/verify-blog-output.js",
     "build": "next build --webpack",
     "start": "next start",
     "serve": "serve dist -p 3000",

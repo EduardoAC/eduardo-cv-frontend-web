@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const { readFile, stat } = require('node:fs/promises');
 const path = require('node:path');
 const sharp = require('sharp');
-const { assetDirectory, isKey, previewFilename, slideFilename } = require('./lib/speaker-slide-images');
+const { assetDirectory, deckFilename, isKey, isSlideNumber, previewFilename, slideFilename } = require('./lib/speaker-slide-images');
 const appearances = require('../content/speaker/appearances.json');
 const blog = require('../generated/blog-manifest.json');
 
@@ -47,21 +47,23 @@ async function validateAsset(asset, root, filename, format) {
   }
 }
 
-async function validateDeck(deck, { id: appearanceId, slug }) {
-  const root = `/${assetDirectory(slug, deck.revision)}/`;
+async function validateDeck(deck, { id: appearanceId, date }) {
+  const root = `/${assetDirectory(deck, date)}/`;
   assert(isKey(deck.id) && isKey(deck.revision) && deck.appearanceId === appearanceId &&
     deck.exportStatus === 'approved-public', 'Deck requires a public revision for this appearance');
   assert(deck.slides.length > 0, 'A deck needs at least one published slide');
   validateKeys(deck.slides.map(({ id }) => id), 'slide IDs');
+  const numbers = deck.slides.map(({ number }) => number);
+  assert(numbers.every(isSlideNumber) && new Set(numbers).size === numbers.length, 'Invalid or duplicate source slide numbers');
   const assets = [...deck.slides.flatMap(({ download }) => download ?? []), ...(deck.pdf ? [deck.pdf] : [])];
   validateKeys(assets.map(({ id }) => id), 'asset IDs');
   for (const slide of deck.slides) {
-    assert(isText(slide.title) && isText(slide.caption) && slide.preview.src === root + previewFilename(slide.id, slide.download),
+    assert(isText(slide.title) && isText(slide.caption) && slide.preview.src === root + previewFilename(slide),
       'Slide needs a title, context and revision-specific preview');
     await validateImage(slide.preview);
-    if (slide.download) await validateAsset(slide.download, root, slideFilename(slug, slide.id, deck.revision), 'png');
+    if (slide.download) await validateAsset(slide.download, root, slideFilename(deck, date, slide), 'png');
   }
-  if (deck.pdf) await validateAsset(deck.pdf, root, `${slug}-deck-${deck.revision}.pdf`, 'pdf');
+  if (deck.pdf) await validateAsset(deck.pdf, root, deckFilename(deck, date), 'pdf');
 }
 
 async function validateAppearance(appearance) {

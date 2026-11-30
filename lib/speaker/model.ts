@@ -14,6 +14,7 @@ export type SpeakerAsset = {
 
 export type Slide = {
   id: string;
+  number: number;
   title: string;
   caption: string;
   preview: SpeakerImage;
@@ -24,6 +25,8 @@ export type Deck = {
   id: string;
   revision: string;
   appearanceId: string;
+  talkSlug: string;
+  eventSlug: string;
   exportStatus: 'approved-public';
   slides: Slide[];
   pdf?: SpeakerAsset;

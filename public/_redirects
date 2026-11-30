@@ -2,8 +2,3 @@
 /homepage / 301
 /blogBusiness /blog 301
 /my-projects /projects 301
-
-# Speaker slide and cover URLs
-/images/speaker/aws-ug-uk-2026.webp /images/speaker/slides/aws-ug-uk-2026/aws-ug-uk-nov-2026/slide-opening.webp 301
-/images/speaker/react-alicante-2026.webp /images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/slide-opening.webp 301
-/speaker-media/* /images/speaker/slides/:splat 301

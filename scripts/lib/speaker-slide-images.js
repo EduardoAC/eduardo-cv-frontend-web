@@ -3,10 +3,18 @@ const path = require('node:path');
 const sharp = require('sharp');
 const appearances = require('../../content/speaker/appearances.json');
 
-const assetDirectory = (slug, revision) => `images/speaker/slides/${slug}/${revision}`;
-const previewFilename = (id, downloadable) => `${downloadable ? 'slide' : 'preview'}-${id}.webp`;
-const slideFilename = (slug, id, revision) => `${slug}-slide-${id}-${revision}.png`;
 const isKey = (value) => typeof value === 'string' && value.length <= 64 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
+const isSlideNumber = (number) => Number.isSafeInteger(number) && number > 0;
+const assetDirectory = ({ talkSlug, eventSlug }, date) => {
+  if (![talkSlug, eventSlug].every(isKey) || typeof date !== 'string' || !/^\d{4}-\d{2}(?:-\d{2})?$/.test(date)) {
+    throw new Error('Slide assets need a talk slug, event slug and confirmed event date');
+  }
+  return `images/speaker/slides/${talkSlug}/${eventSlug}-${date}`;
+};
+const slideNumber = ({ number }) => String(number).padStart(2, '0');
+const previewFilename = (slide) => `${slide.download ? '' : 'preview-'}${slideNumber(slide)}-${slide.id}.webp`;
+const slideFilename = ({ talkSlug }, date, slide) => `${slideNumber(slide)}-${talkSlug}-${slide.id}-${date}.png`;
+const deckFilename = ({ talkSlug }, date) => `${talkSlug}-slides-${date}.pdf`;
 const writePreview = (source, output) => sharp(source).autoOrient()
   .resize({ width: 1440, height: 1440, fit: 'inside', withoutEnlargement: true })
   .webp({ quality: 89 })
@@ -14,14 +22,14 @@ const writePreview = (source, output) => sharp(source).autoOrient()
 
 async function generateSpeakerSlidePreviews(publicDir) {
   for (const appearance of appearances.filter(({ deck }) => deck)) {
-    for (const slide of appearance.deck.slides.filter(({ download }) => download)) {
-      const { slug, deck: { revision } } = appearance;
-      if (![slug, revision, slide.id].every(isKey)) {
-        throw new Error(`Invalid slide path keys in ${slug}`);
+    const { date, deck, slug } = appearance;
+    const directory = assetDirectory(deck, date);
+    for (const slide of deck.slides.filter(({ download }) => download)) {
+      if (!isKey(slide.id) || !isSlideNumber(slide.number)) {
+        throw new Error(`Invalid slide number or ID in ${slug}`);
       }
-      const directory = assetDirectory(slug, revision);
-      const output = path.join(publicDir, directory, previewFilename(slide.id, true));
-      const source = path.join(publicDir, directory, slideFilename(slug, slide.id, revision));
+      const output = path.join(publicDir, directory, previewFilename(slide));
+      const source = path.join(publicDir, directory, slideFilename(deck, date, slide));
       const [sourceStat, outputStat] = await Promise.all([
         stat(source),
         stat(output).catch((error) => {
@@ -41,4 +49,4 @@ async function generateSpeakerSlidePreviews(publicDir) {
   }
 }
 
-module.exports = { assetDirectory, isKey, previewFilename, slideFilename, writePreview, generateSpeakerSlidePreviews };
+module.exports = { assetDirectory, deckFilename, isKey, isSlideNumber, previewFilename, slideFilename, writePreview, generateSpeakerSlidePreviews };
