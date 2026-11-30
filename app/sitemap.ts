@@ -1,4 +1,5 @@
 import { MetadataRoute } from 'next';
+import { details, talkPath } from '@/lib/speaker/appearances';
 import { BLOG_AUTHOR_PATH } from '@/lib/blog/author';
 import { getAllPosts } from '@/lib/blog/markdown';
 import {
@@ -19,6 +20,7 @@ const staticRoutes: Array<{
 }> = [
   { path: '', priority: 1 },
   { path: '/about', priority: 0.8 },
+  { path: '/speaker', priority: 0.7 },
   { path: '/projects', priority: 0.8 },
   { path: '/my-experience', priority: 0.8 },
   { path: '/contact', priority: 0.8 },
@@ -87,5 +89,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...pages, ...authorPages, ...blogArchivePages, ...topicPages, ...tagArchives, ...articlePages];
+  const talkPages = details.map(({ slug }) => ({ url: `${baseUrl}${talkPath(slug)}` }));
+
+  return [...pages, ...talkPages, ...authorPages, ...blogArchivePages, ...topicPages, ...tagArchives, ...articlePages];
 }
