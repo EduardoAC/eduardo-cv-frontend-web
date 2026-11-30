@@ -9,7 +9,7 @@ import { useBrowserControls } from './useBrowserControls';
 import styles from './Speaker.module.scss';
 
 type DeckScope = TalkScope & { deck_id: string; deck_revision: string };
-type Props = { deck: Deck; title: string; url: string; slug: string; scope: TalkScope };
+type Props = { deck: Deck; title: string; url: string; scope: TalkScope };
 
 function subscribeToFragment(onChange: () => void) {
   window.addEventListener('hashchange', onChange);
@@ -82,14 +82,13 @@ function SlideImage({ slide }: { slide: Slide }) {
   );
 }
 
-function Download({ asset, scope, slug, slide }: {
+function Download({ asset, scope, slide }: {
   asset: SpeakerAsset;
   scope: DeckScope;
-  slug: string;
   slide?: Slide;
 }) {
   const kind = slide ? 'slide' : 'deck';
-  const filename = `${slug}-${slide ? `slide-${slide.id}` : 'deck'}-${scope.deck_revision}.${asset.format}`;
+  const filename = asset.src.slice(asset.src.lastIndexOf('/') + 1);
   const size = asset.bytes >= 1_000_000 ? `${(asset.bytes / 1_000_000).toFixed(1)} MB` : `${Math.max(1, Math.ceil(asset.bytes / 1000))} KB`;
   return (
     <a className={styles.control} href={asset.src} download={filename} onClick={() => trackSpeaker('asset_download_click', {
@@ -104,7 +103,7 @@ function Download({ asset, scope, slug, slide }: {
   );
 }
 
-export function SlideViewer({ deck, title, url, slug, scope }: Props) {
+export function SlideViewer({ deck, title, url, scope }: Props) {
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -142,7 +141,7 @@ export function SlideViewer({ deck, title, url, slug, scope }: Props) {
     <section className={styles.deck} id="slides" aria-labelledby="slides-title" ref={section}>
       <div className={styles.sectionHeading}>
         <h2 id="slides-title">Slides</h2>
-        {deck.pdf && <Download asset={deck.pdf} scope={deckScope} slug={slug} />}
+        {deck.pdf && <Download asset={deck.pdf} scope={deckScope} />}
       </div>
       <div
         role="group"
@@ -178,7 +177,7 @@ export function SlideViewer({ deck, title, url, slug, scope }: Props) {
             <SlideImage key={slide.id} slide={slide} />
           </div>
           <div className={styles.slideToolbar}>
-            {slide.download && <Download asset={slide.download} scope={slideScope} slug={slug} slide={slide} />}
+            {slide.download && <Download asset={slide.download} scope={slideScope} slide={slide} />}
             {ready && (
               <>
                 <ShareActions key={slide.id} title={slide.title} url={slideUrl} scope={slideScope} subject="slide" />
@@ -225,7 +224,7 @@ export function SlideViewer({ deck, title, url, slug, scope }: Props) {
         {expanded && <SlideImage key={slide.id} slide={slide} />}
         <p>{slide.caption}</p>
         <div className={styles.actions}>
-          {slide.download && <Download asset={slide.download} scope={expandedScope} slug={slug} slide={slide} />}
+          {slide.download && <Download asset={slide.download} scope={expandedScope} slide={slide} />}
           <ShareActions title={`${title} · ${slide.title}`} url={slideUrl} scope={expandedScope} subject="slide" />
         </div>
       </dialog>

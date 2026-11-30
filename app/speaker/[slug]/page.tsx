@@ -53,7 +53,7 @@ export default async function TalkPage({ params }: Props) {
         </header>
 
         {talk.recording && <RecordingPanel recording={talk.recording} title={talk.title} scope={scope} />}
-        {talk.deck && <SlideViewer deck={talk.deck} title={talk.title} url={url} slug={talk.slug} scope={scope} />}
+        {talk.deck && <SlideViewer deck={talk.deck} title={talk.title} url={url} scope={scope} />}
 
         <div className={styles.context}>
           <section aria-labelledby="talk-background">
