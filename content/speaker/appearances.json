@@ -949,6 +949,1008 @@
         "alt": "HalfStack Vienna recording artwork with a portrait of Eduardo and the talk title",
         "credit": "WeAreDevelopers and HalfStack"
       }
+    },
+    "deck": {
+      "appearanceId": "halfstack-vienna-2026",
+      "id": "the-little-iframe",
+      "revision": "halfstack-vienna-nov-2026",
+      "talkSlug": "the-little-iframe",
+      "eventSlug": "halfstack-vienna",
+      "exportStatus": "approved-public",
+      "credit": "Slides by Eduardo Aparicio Cárdenes",
+      "slides": [
+        {
+          "id": "opening",
+          "number": 1,
+          "title": "The Little iFrame at HalfStack Vienna",
+          "caption": "This Vienna talk follows four problems the payment iframe team had to solve as the cashier grew.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/01-opening.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "The dated title slide showing a mammoth inside a browser window"
+          },
+          "download": {
+            "id": "slide-opening",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/01-the-little-iframe-opening-2026-11-16.png",
+            "bytes": 173403,
+            "format": "png"
+          }
+        },
+        {
+          "id": "a-big-dream",
+          "number": 2,
+          "title": "A little mammoth with a big dream",
+          "caption": "The story opens with an ambitious goal and introduces the race as a way to follow the engineering journey.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/02-a-big-dream.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "A mammoth looks towards the finish line of a winding track"
+          },
+          "download": {
+            "id": "slide-a-big-dream",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/02-the-little-iframe-a-big-dream-2026-11-16.png",
+            "bytes": 649196,
+            "format": "png"
+          }
+        },
+        {
+          "id": "payment-platform-ambition",
+          "number": 3,
+          "title": "The payment platform ambition",
+          "caption": "The goal frames why the team cared about moving and learning quickly.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/03-payment-platform-ambition.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "The mammoth looks at the track as the goal of building a large payment platform is introduced"
+          },
+          "download": {
+            "id": "slide-payment-platform-ambition",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/03-the-little-iframe-payment-platform-ambition-2026-11-16.png",
+            "bytes": 672333,
+            "format": "png"
+          }
+        },
+        {
+          "id": "leaving-home",
+          "number": 4,
+          "title": "Leaving home",
+          "caption": "The picture sets up the cashier’s move into an iframe with a boundary of its own.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/04-leaving-home.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "The mammoth carries a suitcase and holds a key outside a small house"
+          },
+          "download": {
+            "id": "slide-leaving-home",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/04-the-little-iframe-leaving-home-2026-11-16.png",
+            "bytes": 691973,
+            "format": "png"
+          }
+        },
+        {
+          "id": "racing-car",
+          "number": 5,
+          "title": "A shiny red racing car",
+          "caption": "The car introduces the next part of the story, where the team learns what it takes to move the cashier forward.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/05-racing-car.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "A bird shows the mammoth a red racing car"
+          },
+          "download": {
+            "id": "slide-racing-car",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/05-the-little-iframe-racing-car-2026-11-16.png",
+            "bytes": 795732,
+            "format": "png"
+          }
+        },
+        {
+          "id": "at-the-start",
+          "number": 6,
+          "title": "At the starting line",
+          "caption": "The starting line sets up a contrast between the ambition and the inherited delivery process.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/06-at-the-start.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "The mammoth sits in a racing car while a bird holds a chequered flag"
+          },
+          "download": {
+            "id": "slide-at-the-start",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/06-the-little-iframe-at-the-start-2026-11-16.png",
+            "bytes": 753478,
+            "format": "png"
+          }
+        },
+        {
+          "id": "barely-moving",
+          "number": 7,
+          "title": "The car barely moved",
+          "caption": "The delay leads into why ready work still took time to reach production.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/07-barely-moving.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "The light is green and the car has barely left the starting line"
+          },
+          "download": {
+            "id": "slide-barely-moving",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/07-the-little-iframe-barely-moving-2026-11-16.png",
+            "bytes": 849529,
+            "format": "png"
+          }
+        },
+        {
+          "id": "keep-pedalling",
+          "number": 8,
+          "title": "The mammoth keeps pedalling",
+          "caption": "The effort in the picture stands for the manual work needed to release changes.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/08-keep-pedalling.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "A cutaway shows the mammoth pedalling the red car"
+          },
+          "download": {
+            "id": "slide-keep-pedalling",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/08-the-little-iframe-keep-pedalling-2026-11-16.png",
+            "bytes": 798083,
+            "format": "png"
+          }
+        },
+        {
+          "id": "four-channels",
+          "number": 9,
+          "title": "One cashier inside four channels",
+          "caption": "The cashier was shared across web, mobile web and native webviews, so changes had to work across each host.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/09-four-channels.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "An annotated host page and iframe beside a March 2026 snapshot of scale and channels"
+          },
+          "download": {
+            "id": "slide-four-channels",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/09-the-little-iframe-four-channels-2026-11-16.png",
+            "bytes": 158392,
+            "format": "png"
+          }
+        },
+        {
+          "id": "release-train",
+          "number": 10,
+          "title": "Finished work waited for the release train",
+          "caption": "A change could be ready days before the batch reached the production branch.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/10-release-train.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "A diagram places merged changes on a non-production branch before manual release steps"
+          },
+          "download": {
+            "id": "slide-release-train",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/10-the-little-iframe-release-train-2026-11-16.png",
+            "bytes": 111281,
+            "format": "png"
+          }
+        },
+        {
+          "id": "release-train-examples",
+          "number": 11,
+          "title": "Two release pull requests",
+          "caption": "The examples show the amount of unrelated work that could travel together in a release.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/11-release-train-examples.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "The release train diagram beside two individual release pull request examples"
+          },
+          "download": {
+            "id": "slide-release-train-examples",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/11-the-little-iframe-release-train-examples-2026-11-16.png",
+            "bytes": 171499,
+            "format": "png"
+          }
+        },
+        {
+          "id": "feature-branch-deployments",
+          "number": 12,
+          "title": "Feature branch deployments",
+          "caption": "Allowing reviewers to open that exact frontend version gave them earlier feedback while shared services could still change.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/12-feature-branch-deployments.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "A preview link comment and four steps from pull request to review"
+          },
+          "download": {
+            "id": "slide-feature-branch-deployments",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/12-the-little-iframe-feature-branch-deployments-2026-11-16.png",
+            "bytes": 185853,
+            "format": "png"
+          }
+        },
+        {
+          "id": "trunk-based-development",
+          "number": 13,
+          "title": "Trunk-based development",
+          "caption": "Keeping one main integration branch simplified how code came together. Production promotion was still a separate action at this stage.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/13-trunk-based-development.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "Two long-lived branches are replaced by short-lived branches and checks before merge"
+          },
+          "download": {
+            "id": "slide-trunk-based-development",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/13-the-little-iframe-trunk-based-development-2026-11-16.png",
+            "bytes": 127255,
+            "format": "png"
+          }
+        },
+        {
+          "id": "automated-deployment",
+          "number": 14,
+          "title": "Automating the last step",
+          "caption": "Automating production activation removed a manual step after a change passed its checks.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/14-automated-deployment.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "Two timelines compare manual promotion with deployment triggered from main"
+          },
+          "download": {
+            "id": "slide-automated-deployment",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/14-the-little-iframe-automated-deployment-2026-11-16.png",
+            "bytes": 100389,
+            "format": "png"
+          }
+        },
+        {
+          "id": "release-cadence",
+          "number": 15,
+          "title": "Production release cadence",
+          "caption": "The chart shows how release frequency changed over time and identifies the change in process that separates the two periods.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/15-release-cadence.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "A monthly bar chart shows deployment counts before and after the move to releases from main"
+          },
+          "download": {
+            "id": "slide-release-cadence",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/15-the-little-iframe-release-cadence-2026-11-16.png",
+            "bytes": 514483,
+            "format": "png"
+          }
+        },
+        {
+          "id": "merge-to-production",
+          "number": 16,
+          "title": "From merge to production",
+          "caption": "The largest improvement came from shortening the wait after merge. Each interval has its own median.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/16-merge-to-production.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "A comparison of median lead time before and after continuous deployment"
+          },
+          "download": {
+            "id": "slide-merge-to-production",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/16-the-little-iframe-merge-to-production-2026-11-16.png",
+            "bytes": 350711,
+            "format": "png"
+          }
+        },
+        {
+          "id": "new-engine",
+          "number": 17,
+          "title": "Now the car had an engine",
+          "caption": "Continuous deployment gave the team the means to move much faster.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/17-new-engine.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "The bird and mammoth install an engine in the racing car"
+          },
+          "download": {
+            "id": "slide-new-engine",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/17-the-little-iframe-new-engine-2026-11-16.png",
+            "bytes": 945448,
+            "format": "png"
+          }
+        },
+        {
+          "id": "something-shook-loose",
+          "number": 18,
+          "title": "Something shook loose",
+          "caption": "Faster release made the team’s dependence on late confidence more visible.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/18-something-shook-loose.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "Parts come loose while the mammoth drives around a bend"
+          },
+          "download": {
+            "id": "slide-something-shook-loose",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/18-the-little-iframe-something-shook-loose-2026-11-16.png",
+            "bytes": 830774,
+            "format": "png"
+          }
+        },
+        {
+          "id": "growing-checklist",
+          "number": 19,
+          "title": "The checklist kept growing",
+          "caption": "The growing checklist represents the manual validation the team still needed at this point.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/19-growing-checklist.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "An inspector holds a long checklist next to a queue of cars"
+          },
+          "download": {
+            "id": "slide-growing-checklist",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/19-the-little-iframe-growing-checklist-2026-11-16.png",
+            "bytes": 871246,
+            "format": "png"
+          }
+        },
+        {
+          "id": "starting-test-mix",
+          "number": 20,
+          "title": "The melted ice-cream cone of testing",
+          "caption": "Most automated checks worked at unit level, while the customer journey relied on people exercising it.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/20-starting-test-mix.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "A testing cone with figures for the initial set of tests and manually checked journeys"
+          },
+          "download": {
+            "id": "slide-starting-test-mix",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/20-the-little-iframe-starting-test-mix-2026-11-16.png",
+            "bytes": 363950,
+            "format": "png"
+          }
+        },
+        {
+          "id": "outside-in-journey",
+          "number": 21,
+          "title": "Outside-in testing starts with the customer",
+          "caption": "The customer’s sequence supplies the behaviours to protect with integration tests and the narrower checks that support them.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/21-outside-in-journey.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "Five illustrated steps take a customer from opening the cashier to continuing to payment"
+          },
+          "download": {
+            "id": "slide-outside-in-journey",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/21-the-little-iframe-outside-in-journey-2026-11-16.png",
+            "bytes": 163419,
+            "format": "png"
+          }
+        },
+        {
+          "id": "controlled-boundaries",
+          "number": 22,
+          "title": "Run the real cashier and control its edges",
+          "caption": "The test runs the cashier’s components and orchestration while controlling the backend, flags, host and provider around it.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/22-controlled-boundaries.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "A test harness containing the real cashier receives controlled inputs from four boundaries"
+          },
+          "download": {
+            "id": "slide-controlled-boundaries",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/22-the-little-iframe-controlled-boundaries-2026-11-16.png",
+            "bytes": 146366,
+            "format": "png"
+          }
+        },
+        {
+          "id": "confidence-loop",
+          "number": 23,
+          "title": "Where release confidence comes from",
+          "caption": "The loop explains how release confidence depends on understanding customer behaviour and testing the boundaries that support it.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/23-confidence-loop.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "A circular diagram shows customers, boundaries, tests and feedback beside a statement about confidence"
+          },
+          "download": {
+            "id": "slide-confidence-loop",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/23-the-little-iframe-confidence-loop-2026-11-16.png",
+            "bytes": 123688,
+            "format": "png"
+          }
+        },
+        {
+          "id": "test-mix-over-time",
+          "number": 24,
+          "title": "How the test mix changed",
+          "caption": "The chart shows the growth of integration checks alongside other tests and distinguishes partial data from complete periods.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/24-test-mix-over-time.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "A stacked chart breaks down test counts across several release periods"
+          },
+          "download": {
+            "id": "slide-test-mix-over-time",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/24-the-little-iframe-test-mix-over-time-2026-11-16.png",
+            "bytes": 139699,
+            "format": "png"
+          }
+        },
+        {
+          "id": "confidence-to-ship",
+          "number": 25,
+          "title": "Confidence to ship every merge",
+          "caption": "These measures show how the team assessed release confidence alongside test coverage.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/25-confidence-to-ship.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "Four before-and-after measures show checks, integration tests, rollouts and release outcomes"
+          },
+          "download": {
+            "id": "slide-confidence-to-ship",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/25-the-little-iframe-confidence-to-ship-2026-11-16.png",
+            "bytes": 419630,
+            "format": "png"
+          }
+        },
+        {
+          "id": "test-area",
+          "number": 26,
+          "title": "The inspector builds a test area",
+          "caption": "The test bay represents the feedback the team could get in a controlled setting before releasing.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/26-test-area.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "The mammoth and car are inside a test bay next to an inspector"
+          },
+          "download": {
+            "id": "slide-test-area",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/26-the-little-iframe-test-area-2026-11-16.png",
+            "bytes": 921907,
+            "format": "png"
+          }
+        },
+        {
+          "id": "separate-garages",
+          "number": 27,
+          "title": "Parts lived in different garages",
+          "caption": "The separate garages illustrate the coordination required across the cashier’s repositories.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/27-separate-garages.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "The mammoth pushes a cart between garages that each house different car parts"
+          },
+          "download": {
+            "id": "slide-separate-garages",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/27-the-little-iframe-separate-garages-2026-11-16.png",
+            "bytes": 904664,
+            "format": "png"
+          }
+        },
+        {
+          "id": "shared-workspace-plan",
+          "number": 28,
+          "title": "The beaver has a plan",
+          "caption": "The proposal brings the app, SDK and shared types into one workspace.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/28-shared-workspace-plan.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "A beaver and mammoth look at a plan for housing the car parts together"
+          },
+          "download": {
+            "id": "slide-shared-workspace-plan",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/28-the-little-iframe-shared-workspace-plan-2026-11-16.png",
+            "bytes": 882720,
+            "format": "png"
+          }
+        },
+        {
+          "id": "contract-before",
+          "number": 29,
+          "title": "One contract change and two repository updates",
+          "caption": "A change to the contract needed several updates before its consumers could be tested together.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/29-contract-before.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "A dependency diagram shows published shared types consumed across separate cashier repositories"
+          },
+          "download": {
+            "id": "slide-contract-before",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/29-the-little-iframe-contract-before-2026-11-16.png",
+            "bytes": 160458,
+            "format": "png"
+          }
+        },
+        {
+          "id": "contract-after",
+          "number": 30,
+          "title": "One pull request for the shared contract",
+          "caption": "Workspace links let the team change and check related packages together, while the host website retained its release cycle.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/30-contract-after.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "An Nx workspace diagram shows the app and SDK using the same local types"
+          },
+          "download": {
+            "id": "slide-contract-after",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/30-the-little-iframe-contract-after-2026-11-16.png",
+            "bytes": 134166,
+            "format": "png"
+          }
+        },
+        {
+          "id": "coordination-cost",
+          "number": 31,
+          "title": "The cost of coordinating versions",
+          "caption": "The estimate uses package-related commits to illustrate the effort involved in keeping versions in step.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/31-coordination-cost.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "A historical engineering-time estimate appears beside the beaver"
+          },
+          "download": {
+            "id": "slide-coordination-cost",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/31-the-little-iframe-coordination-cost-2026-11-16.png",
+            "bytes": 398891,
+            "format": "png"
+          }
+        },
+        {
+          "id": "coordination-savings",
+          "number": 32,
+          "title": "Time spent and time saved",
+          "caption": "The two figures describe different periods. They illustrate how the team assessed the cost of keeping versions aligned.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/32-coordination-savings.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "Historical coordination time is shown with a separate monthly savings estimate"
+          },
+          "download": {
+            "id": "slide-coordination-savings",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/32-the-little-iframe-coordination-savings-2026-11-16.png",
+            "bytes": 421326,
+            "format": "png"
+          }
+        },
+        {
+          "id": "shared-factory",
+          "number": 33,
+          "title": "One shared factory floor",
+          "caption": "The shared floor represents the workspace where changes to related packages could be made together.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/33-shared-factory.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "The mammoth and beaver work on one car in a shared garage"
+          },
+          "download": {
+            "id": "slide-shared-factory",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/33-the-little-iframe-shared-factory-2026-11-16.png",
+            "bytes": 928067,
+            "format": "png"
+          }
+        },
+        {
+          "id": "complete-car",
+          "number": 34,
+          "title": "The factory can build a complete car",
+          "caption": "The picture closes the maintainability section with a setup that could validate related changes together.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/34-complete-car.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "The assembled car drives out of the shared garage"
+          },
+          "download": {
+            "id": "slide-complete-car",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/34-the-little-iframe-complete-car-2026-11-16.png",
+            "bytes": 916401,
+            "format": "png"
+          }
+        },
+        {
+          "id": "a-hill-in-brazil",
+          "number": 35,
+          "title": "A hill in Brazil",
+          "caption": "The Brazil setting introduces the performance problems that customers experienced on some devices and networks.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/35-a-hill-in-brazil.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "The racing car climbs a road above Rio de Janeiro"
+          },
+          "download": {
+            "id": "slide-a-hill-in-brazil",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/35-the-little-iframe-a-hill-in-brazil-2026-11-16.png",
+            "bytes": 1010509,
+            "format": "png"
+          }
+        },
+        {
+          "id": "under-the-bonnet",
+          "number": 36,
+          "title": "Look under the bonnet",
+          "caption": "The picture introduces the work required before the cashier became usable.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/36-under-the-bonnet.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "The mammoth and a mechanic examine exposed machinery in the car"
+          },
+          "download": {
+            "id": "slide-under-the-bonnet",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/36-the-little-iframe-under-the-bonnet-2026-11-16.png",
+            "bytes": 1008633,
+            "format": "png"
+          }
+        },
+        {
+          "id": "brazil-customer-reality",
+          "number": 37,
+          "title": "Devices and networks in Brazil",
+          "caption": "The data explains why the same opening path could cost more for customers using older phones or slower connections.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/37-brazil-customer-reality.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "A device breakdown and a latency comparison for Brazil and Europe"
+          },
+          "download": {
+            "id": "slide-brazil-customer-reality",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/37-the-little-iframe-brazil-customer-reality-2026-11-16.png",
+            "bytes": 144551,
+            "format": "png"
+          }
+        },
+        {
+          "id": "initialisation-phases",
+          "number": 38,
+          "title": "Four initialisation phases",
+          "caption": "Each phase waited on earlier work, so separate delays accumulated before the cashier was ready.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/38-initialisation-phases.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "A sequence from bootstrap and host synchronisation through data retrieval and composition"
+          },
+          "download": {
+            "id": "slide-initialisation-phases",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/38-the-little-iframe-initialisation-phases-2026-11-16.png",
+            "bytes": 149142,
+            "format": "png"
+          }
+        },
+        {
+          "id": "critical-path-principles",
+          "number": 39,
+          "title": "The critical path principles",
+          "caption": "The team applied these questions to the work between opening the cashier and being able to use it.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/39-critical-path-principles.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "Three cards describe removing work, starting it earlier and moving it out of runtime"
+          },
+          "download": {
+            "id": "slide-critical-path-principles",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/39-the-little-iframe-critical-path-principles-2026-11-16.png",
+            "bytes": 103308,
+            "format": "png"
+          }
+        },
+        {
+          "id": "blocking-flag-resolution",
+          "number": 40,
+          "title": "Feature flag resolution on the critical path",
+          "caption": "The slide highlights how a check for an exception could hold up the ordinary startup path.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/40-blocking-flag-resolution.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "A timeline shows flag resolution during startup with the longest observed wait"
+          },
+          "download": {
+            "id": "slide-blocking-flag-resolution",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/40-the-little-iframe-blocking-flag-resolution-2026-11-16.png",
+            "bytes": 104834,
+            "format": "png"
+          }
+        },
+        {
+          "id": "remove-startup-wait",
+          "number": 41,
+          "title": "Move eligibility checks to the payment attempt",
+          "caption": "The check still runs where it affects the payment. The customer can reach the cashier without that wait at startup.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/41-remove-startup-wait.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "The revised timeline keeps eligibility validation at the payment attempt and removes the flag wait from startup"
+          },
+          "download": {
+            "id": "slide-remove-startup-wait",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/41-the-little-iframe-remove-startup-wait-2026-11-16.png",
+            "bytes": 99273,
+            "format": "png"
+          }
+        },
+        {
+          "id": "keep-safety",
+          "number": 42,
+          "title": "Keep protection and remove the wait",
+          "caption": "The performance change depended on keeping the right safeguard at the appropriate point in the journey.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/42-keep-safety.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "A summary contrasts retaining a safeguard with removing the startup delay for an exception"
+          },
+          "download": {
+            "id": "slide-keep-safety",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/42-the-little-iframe-keep-safety-2026-11-16.png",
+            "bytes": 47048,
+            "format": "png"
+          }
+        },
+        {
+          "id": "runtime-request",
+          "number": 43,
+          "title": "Data retrieval inside the cashier",
+          "caption": "The original path made the cashier wait for this data before completing composition.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/43-runtime-request.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "A timeline places eligibility, balance and user details inside the data retrieval phase"
+          },
+          "download": {
+            "id": "slide-runtime-request",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/43-the-little-iframe-runtime-request-2026-11-16.png",
+            "bytes": 93104,
+            "format": "png"
+          }
+        },
+        {
+          "id": "parent-request",
+          "number": 44,
+          "title": "Start the request in the parent page",
+          "caption": "Starting in the host lets some of the work overlap with initialisation.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/44-parent-request.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "A timeline shows the request moving into the parent page with a shorter wait in the cashier"
+          },
+          "download": {
+            "id": "slide-parent-request",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/44-the-little-iframe-parent-request-2026-11-16.png",
+            "bytes": 93410,
+            "format": "png"
+          }
+        },
+        {
+          "id": "earlier-parent-request",
+          "number": 45,
+          "title": "Start the request after login",
+          "caption": "Starting earlier leaves a better chance that the result will be ready when the cashier needs it.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/45-earlier-parent-request.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "A timeline begins the parent-page request around login, ahead of cashier initialisation"
+          },
+          "download": {
+            "id": "slide-earlier-parent-request",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/45-the-little-iframe-earlier-parent-request-2026-11-16.png",
+            "bytes": 91204,
+            "format": "png"
+          }
+        },
+        {
+          "id": "when-the-work-happens",
+          "number": 46,
+          "title": "When the waiting happens",
+          "caption": "The same work can cost the customer less waiting time when it overlaps with parts of the preceding journey.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/46-when-the-work-happens.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "A summary explains the benefit of moving the API work earlier"
+          },
+          "download": {
+            "id": "slide-when-the-work-happens",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/46-the-little-iframe-when-the-work-happens-2026-11-16.png",
+            "bytes": 48228,
+            "format": "png"
+          }
+        },
+        {
+          "id": "runtime-first-screen",
+          "number": 47,
+          "title": "First-screen work at runtime",
+          "caption": "Predictable first-screen work still took place during opening at this stage.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/47-runtime-first-screen.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "A timeline shows translations and first-screen composition in the live startup sequence"
+          },
+          "download": {
+            "id": "slide-runtime-first-screen",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/47-the-little-iframe-runtime-first-screen-2026-11-16.png",
+            "bytes": 96012,
+            "format": "png"
+          }
+        },
+        {
+          "id": "build-time-first-screen",
+          "number": 48,
+          "title": "Prepare the first screen at build time",
+          "caption": "The build prepares a first view while the application still carries out the steps that need live context.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/48-build-time-first-screen.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "A timeline moves composition and translations to build time and shows an earlier first screen"
+          },
+          "download": {
+            "id": "slide-build-time-first-screen",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/48-the-little-iframe-build-time-first-screen-2026-11-16.png",
+            "bytes": 97263,
+            "format": "png"
+          }
+        },
+        {
+          "id": "wrap-with-ssg",
+          "number": 49,
+          "title": "Wrap the existing application with static generation",
+          "caption": "The team introduced a pre-rendered entry point while keeping the application it already had.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/49-wrap-with-ssg.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "A summary states that static generation surrounded the existing SPA"
+          },
+          "download": {
+            "id": "slide-wrap-with-ssg",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/49-the-little-iframe-wrap-with-ssg-2026-11-16.png",
+            "bytes": 54340,
+            "format": "png"
+          }
+        },
+        {
+          "id": "brazil-performance-result",
+          "number": 50,
+          "title": "Measured startup time in Brazil",
+          "caption": "P90 load time moved from 16.8 seconds to 2.4 seconds across several changes. The timeline shows where static generation and earlier API work contributed.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/50-brazil-performance-result.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "A chart shows weekly P90 load time and deposit volumes around several release milestones"
+          },
+          "download": {
+            "id": "slide-brazil-performance-result",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/50-the-little-iframe-brazil-performance-result-2026-11-16.png",
+            "bytes": 165346,
+            "format": "png"
+          }
+        },
+        {
+          "id": "ready-to-climb",
+          "number": 51,
+          "title": "With less to carry, the car can climb",
+          "caption": "The illustration closes the performance section after the work to shorten startup.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/51-ready-to-climb.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "The mammoth drives the racing car up a hillside"
+          },
+          "download": {
+            "id": "slide-ready-to-climb",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/51-the-little-iframe-ready-to-climb-2026-11-16.png",
+            "bytes": 1110435,
+            "format": "png"
+          }
+        },
+        {
+          "id": "the-iframe-grew-up",
+          "number": 52,
+          "title": "The little iFrame grew up",
+          "caption": "The characters bring together the changes to delivery, testing, maintainability and performance.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/52-the-iframe-grew-up.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "The mammoth crosses a finishing line with the characters from earlier scenes"
+          },
+          "download": {
+            "id": "slide-the-iframe-grew-up",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/52-the-little-iframe-the-iframe-grew-up-2026-11-16.png",
+            "bytes": 953381,
+            "format": "png"
+          }
+        },
+        {
+          "id": "what-each-choice-changed",
+          "number": 53,
+          "title": "What each choice changed",
+          "caption": "The closing table places each result beside the specific change it is intended to describe.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/53-what-each-choice-changed.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "A four-row table connects each challenge with its solution and measured outcome"
+          },
+          "download": {
+            "id": "slide-what-each-choice-changed",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/53-the-little-iframe-what-each-choice-changed-2026-11-16.png",
+            "bytes": 202613,
+            "format": "png"
+          }
+        },
+        {
+          "id": "understand-the-problem",
+          "number": 54,
+          "title": "Understand the problem first",
+          "caption": "The talk closes by asking engineers to understand the conditions that made each problem worth solving.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/54-understand-the-problem.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "The mammoth holds a chequered flag beside the closing lesson"
+          },
+          "download": {
+            "id": "slide-understand-the-problem",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/54-the-little-iframe-understand-the-problem-2026-11-16.png",
+            "bytes": 344820,
+            "format": "png"
+          }
+        },
+        {
+          "id": "thanks",
+          "number": 55,
+          "title": "Thanks and follow-up",
+          "caption": "The talk page links to the recording and articles if you want to revisit the story.",
+          "preview": {
+            "src": "/slides/the-little-iframe-2026-11-16/55-thanks.webp",
+            "width": 960,
+            "height": 540,
+            "alt": "Eduardo’s closing slide with a portrait and public contact details"
+          },
+          "download": {
+            "id": "slide-thanks",
+            "src": "/slides/the-little-iframe-2026-11-16/downloads/55-the-little-iframe-thanks-2026-11-16.png",
+            "bytes": 407475,
+            "format": "png"
+          }
+        }
+      ],
+      "sourceFolder": "halfstack-vienna-2026-11-16"
     }
   },
   {
@@ -2207,5 +3209,1103 @@
     "familyKey": "engineering-effectiveness",
     "sourceUrl": "https://guild.host/presentations/leveraging-metrics-to-hxmrj9",
     "premise": "Use engineering measures to explain the business case for changes to incidents, design systems and technical debt."
+  },
+  {
+    "id": "moving-fast-with-confidence-2026-02-20",
+    "slug": "moving-fast-with-confidence-2026-02-20",
+    "status": "presentation",
+    "title": "Moving fast with confidence in Player Cashier world",
+    "date": "2026-02-20",
+    "datePrecision": "day",
+    "familyKey": "continuous-deployment",
+    "premise": "How the Player Cashier team used branch deployments, outside-in testing and pull request checks to move towards continuous deployment.",
+    "deck": {
+      "appearanceId": "moving-fast-with-confidence-2026-02-20",
+      "id": "moving-fast-with-confidence",
+      "revision": "2026-02-20",
+      "talkSlug": "moving-fast-with-confidence",
+      "exportStatus": "approved-public",
+      "credit": "Slides by Eduardo Aparicio Cárdenes",
+      "slides": [
+        {
+          "id": "opening",
+          "number": 1,
+          "title": "Moving fast with confidence in Player Cashier world",
+          "caption": "The talk traces how the Player Cashier team moved from scheduled release candidates towards continuous deployment.",
+          "preview": {
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/01-opening.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "Title slide with an illustration of a monitor and development tools"
+          },
+          "download": {
+            "id": "slide-opening",
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/downloads/01-moving-fast-with-confidence-opening-2026-02-20.png",
+            "bytes": 46911,
+            "format": "png"
+          }
+        },
+        {
+          "id": "agenda",
+          "number": 2,
+          "title": "How the talk is organised",
+          "caption": "The talk starts with the product, then follows the changes in how it was built, reviewed and released.",
+          "preview": {
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/02-agenda.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "Five topics arranged around an illustration of the cashier iframe"
+          },
+          "download": {
+            "id": "slide-agenda",
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/downloads/02-moving-fast-with-confidence-agenda-2026-02-20.png",
+            "bytes": 66752,
+            "format": "png"
+          }
+        },
+        {
+          "id": "cashier-in-context",
+          "number": 3,
+          "title": "The cashier in context",
+          "caption": "The cashier is one part of the journey. The customer reaches it through the surrounding product.",
+          "preview": {
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/03-cashier-in-context.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "A deposit form displayed within the host site"
+          },
+          "download": {
+            "id": "slide-cashier-in-context",
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/downloads/03-moving-fast-with-confidence-cashier-in-context-2026-02-20.png",
+            "bytes": 75701,
+            "format": "png"
+          }
+        },
+        {
+          "id": "iframe-boundary",
+          "number": 4,
+          "title": "Where the iframe sits",
+          "caption": "The highlighted boundary shows where the host gives control to an independently developed experience.",
+          "preview": {
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/04-iframe-boundary.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "Browser tools highlight the cashier iframe within the host page"
+          },
+          "download": {
+            "id": "slide-iframe-boundary",
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/downloads/04-moving-fast-with-confidence-iframe-boundary-2026-02-20.png",
+            "bytes": 120670,
+            "format": "png"
+          }
+        },
+        {
+          "id": "channels-and-markets",
+          "number": 5,
+          "title": "Channels and markets",
+          "caption": "The February snapshot shows why changing the delivery process affected more than one market and platform.",
+          "preview": {
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/05-channels-and-markets.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "Lists of payment methods, channels and jurisdictions at the time of the talk"
+          },
+          "download": {
+            "id": "slide-channels-and-markets",
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/downloads/05-moving-fast-with-confidence-channels-and-markets-2026-02-20.png",
+            "bytes": 43586,
+            "format": "png"
+          }
+        },
+        {
+          "id": "delivery-journey",
+          "number": 6,
+          "title": "The development journey",
+          "caption": "The timeline connects the initial constraints to the practices the team introduced.",
+          "preview": {
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/06-delivery-journey.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "A timeline from the old lifecycle to the team’s delivery changes"
+          },
+          "download": {
+            "id": "slide-delivery-journey",
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/downloads/06-moving-fast-with-confidence-delivery-journey-2026-02-20.png",
+            "bytes": 50902,
+            "format": "png"
+          }
+        },
+        {
+          "id": "old-lifecycle",
+          "number": 7,
+          "title": "The old development lifecycle",
+          "caption": "Bundling changes increased the amount that needed review together and moved useful feedback towards the end of a release.",
+          "preview": {
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/07-old-lifecycle.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "Release candidates, scheduled cycles and manual verification alongside their consequences"
+          },
+          "download": {
+            "id": "slide-old-lifecycle",
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/downloads/07-moving-fast-with-confidence-old-lifecycle-2026-02-20.png",
+            "bytes": 43191,
+            "format": "png"
+          }
+        },
+        {
+          "id": "release-pull-request",
+          "number": 8,
+          "title": "A release pull request",
+          "caption": "The example shows the review burden of bundling unrelated changes into one release.",
+          "preview": {
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/08-release-pull-request.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "Screenshot of a pull request from non-production to production with a long changelog"
+          },
+          "download": {
+            "id": "slide-release-pull-request",
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/downloads/08-moving-fast-with-confidence-release-pull-request-2026-02-20.png",
+            "bytes": 116326,
+            "format": "png"
+          }
+        },
+        {
+          "id": "release-batch",
+          "number": 9,
+          "title": "The size of a release batch",
+          "caption": "When changes travel as a batch, tracking a regression back to a specific change can take longer.",
+          "preview": {
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/09-release-batch.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "A pull request summary showing many commits and changed files"
+          },
+          "download": {
+            "id": "slide-release-batch",
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/downloads/09-moving-fast-with-confidence-release-batch-2026-02-20.png",
+            "bytes": 86762,
+            "format": "png"
+          }
+        },
+        {
+          "id": "vision-milestone",
+          "number": 10,
+          "title": "The delivery vision",
+          "caption": "The next step was to agree on the conditions that would make frequent releases safe.",
+          "preview": {
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/10-vision-milestone.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "The development timeline highlights the vision and foundations"
+          },
+          "download": {
+            "id": "slide-vision-milestone",
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/downloads/10-moving-fast-with-confidence-vision-milestone-2026-02-20.png",
+            "bytes": 48517,
+            "format": "png"
+          }
+        },
+        {
+          "id": "continuous-deployment-goal",
+          "number": 11,
+          "title": "Continuous deployment with confidence",
+          "caption": "The team wanted quicker feedback and a process that could support more frequent releases as it grew.",
+          "preview": {
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/11-continuous-deployment-goal.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "A slide listing the team’s deployment goal, reasons and original strategy reference"
+          },
+          "download": {
+            "id": "slide-continuous-deployment-goal",
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/downloads/11-moving-fast-with-confidence-continuous-deployment-goal-2026-02-20.png",
+            "bytes": 48828,
+            "format": "png"
+          }
+        },
+        {
+          "id": "foundations",
+          "number": 12,
+          "title": "Three foundations for delivery",
+          "caption": "Outside-in tests, branch deployments and pull request checks worked together to keep the main branch releasable.",
+          "preview": {
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/12-foundations.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "Three practices arranged alongside a game controller illustration"
+          },
+          "download": {
+            "id": "slide-foundations",
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/downloads/12-moving-fast-with-confidence-foundations-2026-02-20.png",
+            "bytes": 76910,
+            "format": "png"
+          }
+        },
+        {
+          "id": "current-practices",
+          "number": 13,
+          "title": "Where the team was at the time",
+          "caption": "The next slides show how the team applied the delivery ideas in its day-to-day work.",
+          "preview": {
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/13-current-practices.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "The development timeline highlights practices in place"
+          },
+          "download": {
+            "id": "slide-current-practices",
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/downloads/13-moving-fast-with-confidence-current-practices-2026-02-20.png",
+            "bytes": 50420,
+            "format": "png"
+          }
+        },
+        {
+          "id": "feature-environments",
+          "number": 14,
+          "title": "Feature branch deployments",
+          "caption": "A review environment gave someone a place to exercise a feature before it was merged.",
+          "preview": {
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/14-feature-environments.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "A pull request comment showing links to branch deployments by market"
+          },
+          "download": {
+            "id": "slide-feature-environments",
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/downloads/14-moving-fast-with-confidence-feature-environments-2026-02-20.png",
+            "bytes": 56233,
+            "format": "png"
+          }
+        },
+        {
+          "id": "outside-in-testing",
+          "number": 15,
+          "title": "Outside-in integration testing",
+          "caption": "Starting with the journey helps reviewers check the behaviour a customer encounters across the cashier.",
+          "preview": {
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/15-outside-in-testing.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "A cashier form next to the outside-in integration testing heading"
+          },
+          "download": {
+            "id": "slide-outside-in-testing",
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/downloads/15-moving-fast-with-confidence-outside-in-testing-2026-02-20.png",
+            "bytes": 95492,
+            "format": "png"
+          }
+        },
+        {
+          "id": "pr-validation",
+          "number": 16,
+          "title": "Pull request validation and a clean main branch",
+          "caption": "The process put more of the feedback before merge, when individual changes were easier to review.",
+          "preview": {
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/16-pr-validation.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "An illustration of the continuous integration and delivery cycle"
+          },
+          "download": {
+            "id": "slide-pr-validation",
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/downloads/16-moving-fast-with-confidence-pr-validation-2026-02-20.png",
+            "bytes": 70867,
+            "format": "png"
+          }
+        },
+        {
+          "id": "delivery-milestone",
+          "number": 17,
+          "title": "What the team accomplished",
+          "caption": "The final summary reflects what the team had put in place by the date of the talk.",
+          "preview": {
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/17-delivery-milestone.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "The development timeline highlights the outcome"
+          },
+          "download": {
+            "id": "slide-delivery-milestone",
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/downloads/17-moving-fast-with-confidence-delivery-milestone-2026-02-20.png",
+            "bytes": 48100,
+            "format": "png"
+          }
+        },
+        {
+          "id": "results",
+          "number": 18,
+          "title": "What was in place",
+          "caption": "The work included monitoring and documentation alongside testing and a continuous deployment pilot.",
+          "preview": {
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/18-results.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "A list covering validation, observability, trunk development, deployment and documentation"
+          },
+          "download": {
+            "id": "slide-results",
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/downloads/18-moving-fast-with-confidence-results-2026-02-20.png",
+            "bytes": 41806,
+            "format": "png"
+          }
+        },
+        {
+          "id": "thanks",
+          "number": 19,
+          "title": "Questions",
+          "caption": "The related articles below cover the release process and give a worked example of the testing approach.",
+          "preview": {
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/19-thanks.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "The closing slide invites questions"
+          },
+          "download": {
+            "id": "slide-thanks",
+            "src": "/slides/moving-fast-with-confidence-2026-02-20/downloads/19-moving-fast-with-confidence-thanks-2026-02-20.png",
+            "bytes": 10686,
+            "format": "png"
+          }
+        }
+      ],
+      "sourceFolder": "moving-fast-with-confidence-player-cashier-2026-02-20"
+    },
+    "detail": {
+      "background": [
+        "Bundled release candidates put several changes into the same review and left much of the verification near the end of the release cycle. The team wanted faster feedback while supporting the cashier across markets and channels.",
+        "The slides follow three practices that made that possible: testing customer journeys, trying changes in an isolated branch deployment and keeping the main branch in a releasable state."
+      ],
+      "takeaways": [
+        "Make a change available for review before merging it.",
+        "Exercise a critical customer journey across its boundaries.",
+        "Use observability and a small deployment pilot to learn as you go."
+      ],
+      "relatedArticles": [
+        "from-release-candidates-to-continuous-deployment-player-cashier-journey",
+        "outside-in-testing-strategy-building-confidence-for-continuous-deployment"
+      ]
+    }
+  },
+  {
+    "id": "building-payment-confidence-2026-02-26",
+    "slug": "building-payment-confidence-2026-02-26",
+    "status": "presentation",
+    "title": "Building Payment Confidence in Player.Cashier: Our Testing Journey (Outside-In Inspired)",
+    "date": "2026-02-26",
+    "datePrecision": "day",
+    "familyKey": "outside-in-testing",
+    "premise": "A worked deposit journey showing how the Player Cashier team tested runtime context, payment availability and the provider handoff.",
+    "deck": {
+      "appearanceId": "building-payment-confidence-2026-02-26",
+      "id": "building-payment-confidence",
+      "revision": "2026-02-26",
+      "talkSlug": "building-payment-confidence",
+      "exportStatus": "approved-public",
+      "credit": "Slides by Eduardo Aparicio Cárdenes",
+      "slides": [
+        {
+          "id": "opening",
+          "number": 1,
+          "title": "Building Payment Confidence in Player.Cashier",
+          "caption": "The talk presents a practical testing approach for the points where a payment journey crosses system boundaries.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/01-opening.webp",
+            "width": 1440,
+            "height": 957,
+            "alt": "The original title slide with the date and the subtitle Our Testing Journey"
+          },
+          "download": {
+            "id": "slide-opening",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/01-building-payment-confidence-opening-2026-02-26.png",
+            "bytes": 2523378,
+            "format": "png"
+          }
+        },
+        {
+          "id": "testing-cone",
+          "number": 2,
+          "title": "The testing ice-cream cone",
+          "caption": "The shape illustrates how a suite can rely on expensive checks late in delivery.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/02-testing-cone.webp",
+            "width": 1200,
+            "height": 1440,
+            "alt": "A testing cone dominated by manual and automated GUI checks"
+          },
+          "download": {
+            "id": "slide-testing-cone",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/02-building-payment-confidence-testing-cone-2026-02-26.png",
+            "bytes": 2032575,
+            "format": "png"
+          }
+        },
+        {
+          "id": "testing-trophy",
+          "number": 3,
+          "title": "The testing trophy",
+          "caption": "The trophy places more emphasis on integration tests, with unit and static checks supporting them.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/03-testing-trophy.webp",
+            "width": 1440,
+            "height": 981,
+            "alt": "A trophy with integration tests occupying the largest section"
+          },
+          "download": {
+            "id": "slide-testing-trophy",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/03-building-payment-confidence-testing-trophy-2026-02-26.png",
+            "bytes": 1879520,
+            "format": "png"
+          }
+        },
+        {
+          "id": "journey-to-code",
+          "number": 4,
+          "title": "From customer journeys to code",
+          "caption": "Starting with the deposit journey gives each test a clear behaviour to protect.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/04-journey-to-code.webp",
+            "width": 1440,
+            "height": 934,
+            "alt": "A deposit journey from choosing a method to reaching a provider, linked to layers of the testing trophy"
+          },
+          "download": {
+            "id": "slide-journey-to-code",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/04-building-payment-confidence-journey-to-code-2026-02-26.png",
+            "bytes": 1921726,
+            "format": "png"
+          }
+        },
+        {
+          "id": "journey-trophy-illustration",
+          "number": 5,
+          "title": "A deposit journey through the trophy",
+          "caption": "The illustration connects the stages visible to a customer with checks at different levels.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/05-journey-trophy-illustration.webp",
+            "width": 1440,
+            "height": 946,
+            "alt": "An illustrated payment journey from customer need through deposit outcome"
+          },
+          "download": {
+            "id": "slide-journey-trophy-illustration",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/05-building-payment-confidence-journey-trophy-illustration-2026-02-26.png",
+            "bytes": 4266914,
+            "format": "png"
+          }
+        },
+        {
+          "id": "pre-and-post-deployment",
+          "number": 6,
+          "title": "Checks before and after deployment",
+          "caption": "The split shows where fast feedback can sit and which checks need the real deployed environment.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/06-pre-and-post-deployment.webp",
+            "width": 1440,
+            "height": 1013,
+            "alt": "A trophy split between pre-deployment checks and end-to-end checks after deployment"
+          },
+          "download": {
+            "id": "slide-pre-and-post-deployment",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/06-building-payment-confidence-pre-and-post-deployment-2026-02-26.png",
+            "bytes": 3398066,
+            "format": "png"
+          }
+        },
+        {
+          "id": "cashier-and-form",
+          "number": 7,
+          "title": "The host page and deposit form",
+          "caption": "The close-up separates the essential deposit choices from the rest of the host page.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/07-cashier-and-form.webp",
+            "width": 1218,
+            "height": 1440,
+            "alt": "A full-page cashier screenshot above a close-up of its form"
+          },
+          "download": {
+            "id": "slide-cashier-and-form",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/07-building-payment-confidence-cashier-and-form-2026-02-26.png",
+            "bytes": 762221,
+            "format": "png"
+          }
+        },
+        {
+          "id": "cashier-in-context",
+          "number": 8,
+          "title": "Where the cashier appears",
+          "caption": "The wider view shows why the feature depends on context from outside its own interface.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/08-cashier-in-context.webp",
+            "width": 1440,
+            "height": 807,
+            "alt": "A full browser screenshot showing the cashier inside the host product"
+          },
+          "download": {
+            "id": "slide-cashier-in-context",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/08-building-payment-confidence-cashier-in-context-2026-02-26.png",
+            "bytes": 434246,
+            "format": "png"
+          }
+        },
+        {
+          "id": "deposit-controls",
+          "number": 9,
+          "title": "The controls a customer uses",
+          "caption": "These controls give the test an observable customer action and a result to check.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/09-deposit-controls.webp",
+            "width": 1440,
+            "height": 691,
+            "alt": "A deposit form showing payment methods, preset amounts and the deposit button"
+          },
+          "download": {
+            "id": "slide-deposit-controls",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/09-building-payment-confidence-deposit-controls-2026-02-26.png",
+            "bytes": 423898,
+            "format": "png"
+          }
+        },
+        {
+          "id": "system-boundaries",
+          "number": 10,
+          "title": "What crosses the system boundary",
+          "caption": "The sketch identifies the interfaces where a test can supply inputs or observe effects.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/10-system-boundaries.webp",
+            "width": 1440,
+            "height": 945,
+            "alt": "A sketch of the cashier between the host adapters and backend API"
+          },
+          "download": {
+            "id": "slide-system-boundaries",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/10-building-payment-confidence-system-boundaries-2026-02-26.png",
+            "bytes": 547800,
+            "format": "png"
+          }
+        },
+        {
+          "id": "customer-journey-and-test",
+          "number": 11,
+          "title": "The visible journey and its test",
+          "caption": "The following slides pair customer-facing behaviour with integration checks.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/11-customer-journey-and-test.webp",
+            "width": 1440,
+            "height": 1291,
+            "alt": "A section divider introducing a customer flow and the corresponding integration code"
+          },
+          "download": {
+            "id": "slide-customer-journey-and-test",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/11-building-payment-confidence-customer-journey-and-test-2026-02-26.png",
+            "bytes": 273335,
+            "format": "png"
+          }
+        },
+        {
+          "id": "runtime-context-pair",
+          "number": 12,
+          "title": "Runtime context in the browser and test",
+          "caption": "Pairing the two views helps trace where the test reproduces context received by the cashier.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/12-runtime-context-pair.webp",
+            "width": 1209,
+            "height": 1440,
+            "alt": "Browser developer tools above an integration test for initial context"
+          },
+          "download": {
+            "id": "slide-runtime-context-pair",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/12-building-payment-confidence-runtime-context-pair-2026-02-26.png",
+            "bytes": 1580830,
+            "format": "png"
+          }
+        },
+        {
+          "id": "runtime-context-browser",
+          "number": 13,
+          "title": "Runtime context in the browser",
+          "caption": "The debugger illustrates the point where the application reads the environment supplied for the session.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/13-runtime-context-browser.webp",
+            "width": 1440,
+            "height": 809,
+            "alt": "A browser developer tools screenshot showing the source around initialisation"
+          },
+          "download": {
+            "id": "slide-runtime-context-browser",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/13-building-payment-confidence-runtime-context-browser-2026-02-26.png",
+            "bytes": 728745,
+            "format": "png"
+          }
+        },
+        {
+          "id": "runtime-context-test",
+          "number": 14,
+          "title": "Test the initial context",
+          "caption": "The test sets a particular jurisdiction and verifies that the application initialises with that context.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/14-runtime-context-test.webp",
+            "width": 1440,
+            "height": 640,
+            "alt": "An integration test checking the environment and application state"
+          },
+          "download": {
+            "id": "slide-runtime-context-test",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/14-building-payment-confidence-runtime-context-test-2026-02-26.png",
+            "bytes": 948768,
+            "format": "png"
+          }
+        },
+        {
+          "id": "feature-flag-pair",
+          "number": 15,
+          "title": "A feature flag and its integration test",
+          "caption": "The pair connects a flag change to the state that customers can actually see.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/15-feature-flag-pair.webp",
+            "width": 1440,
+            "height": 1418,
+            "alt": "A cashier screenshot above a test of payment availability"
+          },
+          "download": {
+            "id": "slide-feature-flag-pair",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/15-building-payment-confidence-feature-flag-pair-2026-02-26.png",
+            "bytes": 1091057,
+            "format": "png"
+          }
+        },
+        {
+          "id": "flag-dashboard-pair",
+          "number": 16,
+          "title": "Flag states and targeting",
+          "caption": "The screenshots illustrate how a setting outside the cashier determines which behaviour it must handle.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/16-flag-dashboard-pair.webp",
+            "width": 1440,
+            "height": 397,
+            "alt": "Two dashboard screenshots showing feature flags and a targeting rule"
+          },
+          "download": {
+            "id": "slide-flag-dashboard-pair",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/16-building-payment-confidence-flag-dashboard-pair-2026-02-26.png",
+            "bytes": 374635,
+            "format": "png"
+          }
+        },
+        {
+          "id": "flag-dashboard-overview",
+          "number": 17,
+          "title": "Feature flags by environment",
+          "caption": "A setting can vary across environments, so a test needs to state which value it starts from.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/17-flag-dashboard-overview.webp",
+            "width": 1440,
+            "height": 658,
+            "alt": "A feature-flag dashboard with rows for payment settings across environments"
+          },
+          "download": {
+            "id": "slide-flag-dashboard-overview",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/17-building-payment-confidence-flag-dashboard-overview-2026-02-26.png",
+            "bytes": 562726,
+            "format": "png"
+          }
+        },
+        {
+          "id": "flag-targeting",
+          "number": 18,
+          "title": "A flag targeting rule",
+          "caption": "The targeting example shows why the test supplies a flag value explicitly.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/18-flag-targeting.webp",
+            "width": 1440,
+            "height": 743,
+            "alt": "A feature-flag page with the staging environment selected and a targeting rule"
+          },
+          "download": {
+            "id": "slide-flag-targeting",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/18-building-payment-confidence-flag-targeting-2026-02-26.png",
+            "bytes": 498112,
+            "format": "png"
+          }
+        },
+        {
+          "id": "unavailable-method-pair",
+          "number": 19,
+          "title": "A disabled method and its test",
+          "caption": "The check exercises what the customer sees when the configured method is unavailable.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/19-unavailable-method-pair.webp",
+            "width": 1440,
+            "height": 1423,
+            "alt": "A customer-facing warning state paired with integration code"
+          },
+          "download": {
+            "id": "slide-unavailable-method-pair",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/19-building-payment-confidence-unavailable-method-pair-2026-02-26.png",
+            "bytes": 1082468,
+            "format": "png"
+          }
+        },
+        {
+          "id": "unavailable-method-ui",
+          "number": 20,
+          "title": "The unavailable-method warning",
+          "caption": "The visible fallback is part of the journey and gives the test something concrete to assert.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/20-unavailable-method-ui.webp",
+            "width": 1440,
+            "height": 598,
+            "alt": "Two cashier screenshots showing the deposit warning state"
+          },
+          "download": {
+            "id": "slide-unavailable-method-ui",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/20-building-payment-confidence-unavailable-method-ui-2026-02-26.png",
+            "bytes": 240976,
+            "format": "png"
+          }
+        },
+        {
+          "id": "enabled-and-disabled-test",
+          "number": 21,
+          "title": "Check both flag outcomes",
+          "caption": "Writing both cases makes the difference in visible behaviour explicit.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/21-enabled-and-disabled-test.webp",
+            "width": 1440,
+            "height": 724,
+            "alt": "Integration tests for an unavailable method and an enabled payment form"
+          },
+          "download": {
+            "id": "slide-enabled-and-disabled-test",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/21-building-payment-confidence-enabled-and-disabled-test-2026-02-26.png",
+            "bytes": 1308227,
+            "format": "png"
+          }
+        },
+        {
+          "id": "payment-form-and-gaps",
+          "number": 22,
+          "title": "The form and the gaps in its tests",
+          "caption": "An annotated gap helps identify the next boundary behaviour to exercise.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/22-payment-form-and-gaps.webp",
+            "width": 1408,
+            "height": 1440,
+            "alt": "A deposit form and integration checks alongside a note about a missing message assertion"
+          },
+          "download": {
+            "id": "slide-payment-form-and-gaps",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/22-building-payment-confidence-payment-form-and-gaps-2026-02-26.png",
+            "bytes": 1501315,
+            "format": "png"
+          }
+        },
+        {
+          "id": "payment-form-ui",
+          "number": 23,
+          "title": "The visible payment form",
+          "caption": "The slide points to the visible form as the starting point for integration checks.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/23-payment-form-ui.webp",
+            "width": 1440,
+            "height": 570,
+            "alt": "A cashier screenshot alongside the embedded deposit form"
+          },
+          "download": {
+            "id": "slide-payment-form-ui",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/23-building-payment-confidence-payment-form-ui-2026-02-26.png",
+            "bytes": 377385,
+            "format": "png"
+          }
+        },
+        {
+          "id": "form-fields-and-links",
+          "number": 24,
+          "title": "Check the fields and links",
+          "caption": "These assertions cover parts of the payment interface the customer needs to use.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/24-form-fields-and-links.webp",
+            "width": 1440,
+            "height": 1355,
+            "alt": "Short integration checks for an input, payment icons and a help link"
+          },
+          "download": {
+            "id": "slide-form-fields-and-links",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/24-building-payment-confidence-form-fields-and-links-2026-02-26.png",
+            "bytes": 2446589,
+            "format": "png"
+          }
+        },
+        {
+          "id": "message-boundary-gap",
+          "number": 25,
+          "title": "A missing check at the message boundary",
+          "caption": "The open issue documents a boundary that deserves explicit coverage.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/25-message-boundary-gap.webp",
+            "width": 1440,
+            "height": 1355,
+            "alt": "A note about a missing message check alongside the component source"
+          },
+          "download": {
+            "id": "slide-message-boundary-gap",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/25-building-payment-confidence-message-boundary-gap-2026-02-26.png",
+            "bytes": 1027743,
+            "format": "png"
+          }
+        },
+        {
+          "id": "message-boundary-example",
+          "number": 26,
+          "title": "Component details around the message boundary",
+          "caption": "The supplied frame shows where the missing assertion relates to the payment UI.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/26-message-boundary-example.webp",
+            "width": 1440,
+            "height": 930,
+            "alt": "A component source screenshot labelled as a GIF in the export"
+          },
+          "download": {
+            "id": "slide-message-boundary-example",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/26-building-payment-confidence-message-boundary-example-2026-02-26.png",
+            "bytes": 908771,
+            "format": "png"
+          }
+        },
+        {
+          "id": "amount-selection-pair",
+          "number": 27,
+          "title": "Quick amounts in the UI and test",
+          "caption": "The test connects a click on a preset amount with the amount shown in the field.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/27-amount-selection-pair.webp",
+            "width": 1197,
+            "height": 1440,
+            "alt": "A form frame above a test for preset amounts"
+          },
+          "download": {
+            "id": "slide-amount-selection-pair",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/27-building-payment-confidence-amount-selection-pair-2026-02-26.png",
+            "bytes": 1917283,
+            "format": "png"
+          }
+        },
+        {
+          "id": "quick-amount-ui",
+          "number": 28,
+          "title": "Choosing a preset amount",
+          "caption": "The still frame identifies the controls involved in the demonstration.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/28-quick-amount-ui.webp",
+            "width": 1440,
+            "height": 656,
+            "alt": "A deposit form with preset amount controls, labelled as a GIF"
+          },
+          "download": {
+            "id": "slide-quick-amount-ui",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/28-building-payment-confidence-quick-amount-ui-2026-02-26.png",
+            "bytes": 486397,
+            "format": "png"
+          }
+        },
+        {
+          "id": "quick-amount-test",
+          "number": 29,
+          "title": "Check each preset amount",
+          "caption": "The check runs the same customer action with several values and verifies the displayed result for each.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/29-quick-amount-test.webp",
+            "width": 1440,
+            "height": 829,
+            "alt": "A table-driven test covering several preset deposit amounts"
+          },
+          "download": {
+            "id": "slide-quick-amount-test",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/29-building-payment-confidence-quick-amount-test-2026-02-26.png",
+            "bytes": 1599395,
+            "format": "png"
+          }
+        },
+        {
+          "id": "deposit-handoff-pair",
+          "number": 30,
+          "title": "The deposit action and provider handoff",
+          "caption": "Submitting the form crosses a provider boundary, so the test checks the handoff as part of the journey.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/30-deposit-handoff-pair.webp",
+            "width": 1043,
+            "height": 1440,
+            "alt": "A cashier and debugger screenshot above a deposit integration test"
+          },
+          "download": {
+            "id": "slide-deposit-handoff-pair",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/30-building-payment-confidence-deposit-handoff-pair-2026-02-26.png",
+            "bytes": 1970239,
+            "format": "png"
+          }
+        },
+        {
+          "id": "deposit-handoff-browser",
+          "number": 31,
+          "title": "The provider handoff in the browser",
+          "caption": "The supplied frame shows the customer action and the source used to inspect what followed it.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/31-deposit-handoff-browser.webp",
+            "width": 1440,
+            "height": 766,
+            "alt": "A cashier screenshot with browser developer tools, labelled as a GIF"
+          },
+          "download": {
+            "id": "slide-deposit-handoff-browser",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/31-building-payment-confidence-deposit-handoff-browser-2026-02-26.png",
+            "bytes": 644610,
+            "format": "png"
+          }
+        },
+        {
+          "id": "deposit-handoff-test",
+          "number": 32,
+          "title": "Check the provider handoff",
+          "caption": "The check substitutes the provider response and observes where the cashier sends the customer next.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/32-deposit-handoff-test.webp",
+            "width": 1440,
+            "height": 1058,
+            "alt": "An integration test for deposit submission and the resulting provider URL"
+          },
+          "download": {
+            "id": "slide-deposit-handoff-test",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/32-building-payment-confidence-deposit-handoff-test-2026-02-26.png",
+            "bytes": 1468256,
+            "format": "png"
+          }
+        },
+        {
+          "id": "mocked-adapter",
+          "number": 33,
+          "title": "Mock the external adapter and API boundary",
+          "caption": "The boundaries can be controlled while exercising the cashier’s behaviour through its normal flow.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/33-mocked-adapter.webp",
+            "width": 1440,
+            "height": 846,
+            "alt": "A diagram showing a mocked host adapter on one side and Mock Service Worker on the API side"
+          },
+          "download": {
+            "id": "slide-mocked-adapter",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/33-building-payment-confidence-mocked-adapter-2026-02-26.png",
+            "bytes": 849350,
+            "format": "png"
+          }
+        },
+        {
+          "id": "testing-shift",
+          "number": 34,
+          "title": "What the testing approach changed",
+          "caption": "The change shifted the team’s attention towards the interactions that could interrupt a payment.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/34-testing-shift.webp",
+            "width": 1440,
+            "height": 780,
+            "alt": "A summary slide about validating customer behaviour at production boundaries"
+          },
+          "download": {
+            "id": "slide-testing-shift",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/34-building-payment-confidence-testing-shift-2026-02-26.png",
+            "bytes": 174777,
+            "format": "png"
+          }
+        },
+        {
+          "id": "key-takeaway",
+          "number": 35,
+          "title": "Key takeaways",
+          "caption": "The deck connects confidence to observable customer behaviour and treats the suite as something that evolves with the product.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/35-key-takeaway.webp",
+            "width": 1440,
+            "height": 780,
+            "alt": "A list of points on journeys, integration tests, boundaries and confidence"
+          },
+          "download": {
+            "id": "slide-key-takeaway",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/35-building-payment-confidence-key-takeaway-2026-02-26.png",
+            "bytes": 476305,
+            "format": "png"
+          }
+        },
+        {
+          "id": "next-steps",
+          "number": 36,
+          "title": "Next steps",
+          "caption": "The list records the work the team wanted to explore at the time of the talk.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/36-next-steps.webp",
+            "width": 1440,
+            "height": 780,
+            "alt": "A list including deeper journey coverage, selective end-to-end checks and accessibility"
+          },
+          "download": {
+            "id": "slide-next-steps",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/36-building-payment-confidence-next-steps-2026-02-26.png",
+            "bytes": 254768,
+            "format": "png"
+          }
+        },
+        {
+          "id": "visual-and-accessibility",
+          "number": 37,
+          "title": "Where visual and accessibility checks fit",
+          "caption": "The expanded trophy includes questions about what customers see and whether they can use the flow.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/37-visual-and-accessibility.webp",
+            "width": 1440,
+            "height": 981,
+            "alt": "A testing trophy with visual and accessibility checks shown alongside component checks"
+          },
+          "download": {
+            "id": "slide-visual-and-accessibility",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/37-building-payment-confidence-visual-and-accessibility-2026-02-26.png",
+            "bytes": 3621345,
+            "format": "png"
+          }
+        },
+        {
+          "id": "questions-and-demo",
+          "number": 38,
+          "title": "Questions and demonstration",
+          "caption": "The related articles provide a written account of the strategy and the example shown here.",
+          "preview": {
+            "src": "/slides/building-payment-confidence-2026-02-26/38-questions-and-demo.webp",
+            "width": 1440,
+            "height": 780,
+            "alt": "The closing slide reads Thanks, Q&A and Demo time"
+          },
+          "download": {
+            "id": "slide-questions-and-demo",
+            "src": "/slides/building-payment-confidence-2026-02-26/downloads/38-building-payment-confidence-questions-and-demo-2026-02-26.png",
+            "bytes": 130480,
+            "format": "png"
+          }
+        }
+      ],
+      "sourceFolder": "player-cashier-outside-in-testing-2026-02-26"
+    },
+    "detail": {
+      "background": [
+        "The February slides pair the customer’s deposit journey with the integration checks that exercise it. They follow the cashier from runtime context and feature flags through the form controls and the provider handoff.",
+        "By controlling the host adapter and API responses, the team could exercise the cashier in conditions that were repeatable. The slides also document gaps and further work as they stood at the time."
+      ],
+      "takeaways": [
+        "Start with a real deposit journey and map the boundaries it crosses.",
+        "Check both available and unavailable payment states through the visible interface.",
+        "Use a provider response you control to exercise the handoff."
+      ],
+      "relatedArticles": [
+        "outside-in-testing-strategy-building-confidence-for-continuous-deployment",
+        "testing-payment-flows-with-outside-in-testing-part-2"
+      ]
+    }
   }
 ]

@@ -36,6 +36,15 @@ for (const { slug, revision, speakerMedia, openingCover } of legacyPaths) {
   }
 }
 
+const vienna = appearances.find(({ slug }) => slug === 'halfstack-vienna-2026')?.deck;
+if (vienna?.revision === 'halfstack-vienna-nov-2026') {
+  const folder = 'The Little iFrame That Wanted to Become the Biggest Payment Platform - HalfStack Vienna - 16th November 2026';
+  for (const slide of vienna.slides) {
+    const file = `${folder}.${String(slide.number).padStart(3, '0')}.jpeg`;
+    rules.push(`/images/speaker/slides/${encodeURIComponent(folder)}/${encodeURIComponent(file)} ${slide.preview.src} 301`);
+  }
+}
+
 const root = path.resolve(__dirname, '..');
 const redirects = readFileSync(path.join(root, 'public', '_redirects'), 'utf8').trimEnd();
 writeFileSync(path.join(root, 'dist', '_redirects'), `${redirects}\n\n# Previous slide asset URLs\n${rules.join('\n')}\n`);
