@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { formatAppearanceDate, talkPath } from '@/lib/speaker/appearances';
 import { getResourceAvailability } from '@/lib/speaker/resources';
 import type { Appearance, SpeakerImage } from '@/lib/speaker/model';
+import Tag from '@/components/content/Tag';
 import styles from './Speaker.module.scss';
 
 const author = 'Eduardo Aparicio Cárdenes';
@@ -41,9 +42,9 @@ export function ResourceTags({ appearance }: { appearance: Appearance }) {
   if (!video && !slides && !pending) return null;
   return (
     <ul className={styles.resourceTags} role="list" aria-label="Available resources">
-      {video && <li>Video available</li>}
-      {slides && <li>Slides available</li>}
-      {pending && <li>Recording coming soon</li>}
+      {video && <li><Tag>Video available</Tag></li>}
+      {slides && <li><Tag>Slides available</Tag></li>}
+      {pending && <li><Tag>Recording coming soon</Tag></li>}
     </ul>
   );
 }
@@ -52,8 +53,8 @@ export function TalkActions({ appearance, local = false }: { appearance: Appeara
   const { video, slides } = getResourceAvailability(appearance);
   const path = local ? '' : talkPath(appearance.slug);
   const action = (anchor: string, label: string) =>
-    local ? <a className={styles.primary} href={anchor}>{label}</a> :
-      <Link className={styles.primary} href={path + anchor} prefetch={false}>{label}</Link>;
+    local ? <a className={styles.control} href={anchor}>{label}</a> :
+      <Link className={styles.control} href={path + anchor} prefetch={false}>{label}</Link>;
   return (
     <>
       {video && action('#recording', 'Watch recording')}
@@ -76,7 +77,7 @@ export function OrganiserInvite() {
         <p>Tell me what your audience is working on. We can find a talk that fits.</p>
       </div>
       <div className={styles.actions}>
-        <Link className={styles.primary} href="/contact">Get in touch</Link>
+        <Link className={styles.control} href="/contact">Get in touch</Link>
         <Link className={styles.textLink} href="/about">About me</Link>
       </div>
     </section>

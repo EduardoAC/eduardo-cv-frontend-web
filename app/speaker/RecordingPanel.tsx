@@ -41,7 +41,7 @@ export function RecordingPanel({ recording, cover, title, scope }: {
               <>
                 {cover && <Image src={cover.src} alt={cover.alt} width={cover.width} height={cover.height} sizes="(min-width: 1160px) 1060px, 92vw" loading="eager" fetchPriority="high" />}
                 {ready && youtubeId && (
-                  <button type="button" className={styles.loadPlayer} onClick={() => { setLoadPlayer(true); trackWatch(); }}>
+                  <button type="button" className={`${styles.control} ${styles.loadPlayer}`} onClick={() => { setLoadPlayer(true); trackWatch(); }}>
                     <span aria-hidden="true">▶</span> Load YouTube player
                   </button>
                 )}

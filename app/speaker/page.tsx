@@ -7,11 +7,20 @@ import {
   SpeakerJsonLd, speakerMetadata, ResourceTags, TalkActions, TalkImage,
 } from './SpeakerContent';
 import styles from './Speaker.module.scss';
+import { SpeakerArchive } from './SpeakerArchive';
 
 const featured = details.find(({ slug }) => slug === 'aws-ug-uk-2026');
 const selected = details.filter((talk) => talk.slug !== featured?.slug && getTalkCover(talk));
 const archiveYear = ({ date }: Appearance) => date?.slice(0, 4) ?? 'undated';
 const years = Array.from(new Set(appearances.map(archiveYear)));
+const topicCounts = new Map<string, number>();
+for (const { familyKey } of appearances) topicCounts.set(familyKey, (topicCounts.get(familyKey) ?? 0) + 1);
+const topics = Array.from(topicCounts, ([key, count]) => ({
+  key,
+  count,
+  label: familyLabels[key] ?? key[0].toUpperCase() + key.slice(1).replace(/-/g, ' '),
+})).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'en-GB'))
+  .map(({ key, label }) => ({ key, label }));
 
 export const metadata = speakerMetadata('/speaker', speakerAuthorTitle('Speaking'), speakerDescription, featured && getTalkCover(featured));
 
@@ -43,6 +52,24 @@ function CollectionCard({ appearance }: { appearance: Appearance }) {
       <ResourceTags appearance={appearance} />
       <div className={styles.actions}><TalkActions appearance={appearance} /></div>
     </article>
+  );
+}
+
+function ArchiveRow({ appearance }: { appearance: Appearance }) {
+  const family = familyLabels[appearance.familyKey];
+  return (
+    <li data-appearance-id={appearance.id} className={styles.archiveRow}>
+      <EventLine appearance={appearance} />
+      <div>
+        <h4><Link href={talkPath(appearance.slug)} prefetch={false}>{appearance.title}</Link></h4>
+        {appearance.premise && <p>{appearance.premise}</p>}
+        {family && <p className={styles.family}>{family}</p>}
+      </div>
+      <div className={styles.archiveResources}>
+        <ResourceTags appearance={appearance} />
+        <div className={styles.actions}><TalkActions appearance={appearance} /></div>
+      </div>
+    </li>
   );
 }
 
@@ -87,30 +114,12 @@ export default function SpeakerPage() {
 
         <section className={styles.section} id="archive" aria-labelledby="appearance-archive">
           <h2 id="appearance-archive">Talk archive</h2>
-          {years.map((year) => (
-            <section key={year} className={styles.year} aria-labelledby={`speaker-${year}`}>
-              <h3 id={`speaker-${year}`}>{year === 'undated' ? 'Other talks' : year}</h3>
-              <ul>
-                {appearances.filter((appearance) => archiveYear(appearance) === year).map((appearance) => {
-                  const family = familyLabels[appearance.familyKey];
-                  return (
-                    <li key={appearance.id} data-appearance-id={appearance.id} className={styles.archiveRow}>
-                      <EventLine appearance={appearance} />
-                      <div>
-                        <h4><Link href={talkPath(appearance.slug)} prefetch={false}>{appearance.title}</Link></h4>
-                        {appearance.premise && <p>{appearance.premise}</p>}
-                        {family && <p className={styles.family}>{family}</p>}
-                      </div>
-                      <div className={styles.archiveResources}>
-                        <ResourceTags appearance={appearance} />
-                        <div className={styles.actions}><TalkActions appearance={appearance} /></div>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ))}
+          <SpeakerArchive topics={topics} groups={years.map((year) => ({
+            year,
+            rows: appearances.filter((appearance) => archiveYear(appearance) === year).map((appearance) => ({
+              id: appearance.id, topic: appearance.familyKey, content: <ArchiveRow appearance={appearance} />,
+            })),
+          }))} />
         </section>
         <OrganiserInvite />
       </div>

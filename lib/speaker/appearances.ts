@@ -22,8 +22,12 @@ export function formatAppearanceDate({ date, datePrecision }: Appearance) {
 }
 
 export const familyLabels: Record<string, string> = {
+  'aws-migration': 'AWS migration',
+  'payment-platform-evolution': 'Payment platforms',
   'payment-performance': 'Payment performance',
   'api-contracts': 'API contracts',
   'outside-in-testing': 'Outside-in testing',
   'continuous-deployment': 'Continuous deployment',
+  'maker-mindset': 'Maker mindset',
+  'engineering-effectiveness': 'Engineering effectiveness',
 };
