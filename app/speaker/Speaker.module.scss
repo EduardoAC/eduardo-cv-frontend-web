@@ -119,12 +119,11 @@
 .speaker .primary {
   border-color: var(--color-accent);
   background: var(--color-accent);
-  color: var(--color-accent-contrast);
+  color: light-dark(var(--color-accent-contrast), var(--color-text-inverse));
 
   &:hover {
     background: var(--color-accent-hover);
     border-color: var(--color-accent-hover);
-    color: var(--color-accent-contrast);
   }
 }
 
@@ -215,7 +214,7 @@
     font-weight: 650;
   }
 
-  time::before {
+  span + time::before {
     content: '·';
     margin-inline-end: 0.55rem;
   }
@@ -241,11 +240,29 @@
   h3 a {
     color: inherit;
   }
+
+  .artwork img {
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    background: var(--color-surface-elevated);
+  }
 }
 
-.formats {
-  font-size: 0.82rem;
-  font-weight: 650;
+.resourceTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 0.12rem 0.55rem;
+    border: 1px solid var(--speaker-rule);
+    border-radius: 1rem;
+    color: var(--color-text-secondary);
+    background: var(--color-surface-elevated);
+    font-size: 0.8rem;
+  }
 }
 
 .year {
@@ -292,6 +309,13 @@
   }
 }
 
+.archiveResources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.9rem;
+}
+
 .invitation {
   display: flex;
   flex-wrap: wrap;
@@ -320,15 +344,14 @@
   justify-items: start;
   padding-block: clamp(2rem, 5vw, 4.35rem) clamp(1.6rem, 4vw, 3rem);
 
-  > .textLink {
-    margin-block-end: 0.6rem;
-    font-size: 0.9rem;
-  }
-
   h1 {
     max-inline-size: 29ch;
     font-size: clamp(1.95rem, 1.5rem + 2.5vw, 3.6rem);
   }
+}
+
+.breadcrumbs {
+  margin-block-end: 0.6rem;
 }
 
 .talkPremise {
@@ -562,15 +585,25 @@
   }
 
   .archiveRow {
-    grid-template-columns: minmax(9.25rem, 0.43fr) minmax(0, 1fr) 4.75rem;
+    grid-template-columns: minmax(9.25rem, 0.34fr) minmax(0, 1fr);
 
     .eventLine {
       display: grid;
+      grid-row: 1;
       gap: 0.12rem;
     }
 
-    time::before {
+    > div:first-of-type {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    span + time::before {
       content: none;
+    }
+
+    .archiveResources {
+      grid-column: 2;
     }
   }
 }

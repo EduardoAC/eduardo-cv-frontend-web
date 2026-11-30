@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const { readFile, stat } = require('node:fs/promises');
 const path = require('node:path');
 const sharp = require('sharp');
-const { assetDirectory, deckFilename, isKey, isSlideNumber, previewFilename, slideFilename } = require('./lib/speaker-slide-images');
+const { assetDirectory, deckFilename, slideFilename, isKey, isSlideNumber, previewFilename } = require('./lib/speaker-slide-images');
 const appearances = require('../content/speaker/appearances.json');
 const blog = require('../generated/blog-manifest.json');
 
@@ -20,6 +20,10 @@ function validateHttps(value, label) {
 }
 
 function validateDate({ date, datePrecision }) {
+  if (date === undefined) {
+    assert(datePrecision === undefined, 'Date precision needs a date');
+    return;
+  }
   const month = datePrecision === 'month';
   assert(month ? /^\d{4}-\d{2}$/.test(date) : datePrecision === 'day' && /^\d{4}-\d{2}-\d{2}$/.test(date),
     'Date and date precision disagree');
@@ -67,18 +71,24 @@ async function validateDeck(deck, { id: appearanceId, date }) {
 }
 
 async function validateAppearance(appearance) {
-  const { status, title, event, premise, sourceUrl, familyKey, recording, deck, detail, slug } = appearance;
+  const { status, title, event, location, premise, sourceUrl, familyKey, cover, recording, deck, detail, slug } = appearance;
   assert(!['index', 'index.html'].includes(slug), 'Route collides with the speaker index');
-  assert(status === 'delivered' && [title, event, premise].every(isText) && isKey(familyKey), 'Invalid delivered appearance');
+  assert((status === 'delivered' || (status === 'presentation' && deck)) &&
+    isText(title) && isKey(familyKey), 'Expected a delivered appearance or a sourced presentation deck');
+  assert([event, location, premise].every((value) => value === undefined || isText(value)), 'Invalid presentation metadata');
   validateDate(appearance);
-  validateHttps(sourceUrl, 'appearance source');
-  if (recording) {
+  if (sourceUrl) validateHttps(sourceUrl, 'appearance source');
+  if (cover) await validateImage(cover);
+  if (recording?.status === 'available') {
     validateHttps(recording.watchUrl, 'watch URL');
     if (recording.youtubeId) assert(/^[a-zA-Z0-9_-]{11}$/.test(recording.youtubeId), 'Invalid YouTube ID');
     if (recording.thumbnail) {
       assert(isText(recording.thumbnail.credit), 'Recording image needs a credit');
       await validateImage(recording.thumbnail);
     }
+  } else if (recording) {
+    assert(recording.status === 'pending' && isText(recording.confirmation) && !recording.watchUrl &&
+      !recording.youtubeId && !recording.thumbnail, 'A pending recording requires documented confirmation');
   }
   if (deck) await validateDeck(deck, appearance);
   if (detail) {
@@ -87,14 +97,13 @@ async function validateAppearance(appearance) {
     for (const related of detail.relatedArticles ?? []) {
       assert(blog.some((post) => post.slug === related), `Unknown related article: ${related}`);
     }
-  } else {
-    assert(!deck, 'A published deck needs a detail page');
   }
 }
 
 async function main() {
   validateKeys(appearances.map(({ id }) => id), 'appearance IDs');
   validateKeys(appearances.map(({ slug }) => slug), 'appearance routes');
+  const decks = appearances.flatMap(({ deck, date }) => deck ? [assetDirectory(deck, date)] : []);
   for (const appearance of appearances) {
     try {
       await validateAppearance(appearance);
@@ -102,7 +111,7 @@ async function main() {
       throw new Error(`${appearance.slug}: ${error.message}`, { cause: error });
     }
   }
-  console.log(`Validated ${appearances.length} delivered speaker appearances and ${appearances.filter(({ detail }) => detail).length} detail pages.`);
+  console.log(`Validated ${appearances.length} speaker appearances and ${decks.length} slide decks.`);
 }
 
 main().catch((error) => {

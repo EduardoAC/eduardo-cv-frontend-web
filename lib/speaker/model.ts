@@ -26,30 +26,35 @@ export type Deck = {
   revision: string;
   appearanceId: string;
   talkSlug: string;
-  eventSlug: string;
+  eventSlug?: string;
   exportStatus: 'approved-public';
   slides: Slide[];
   pdf?: SpeakerAsset;
   credit?: string;
 };
 
-export type Recording = {
+export type AvailableRecording = {
+  status: 'available';
   watchUrl: string;
   youtubeId?: string;
   thumbnail?: SpeakerImage & { credit: string };
 };
 
+export type Recording = AvailableRecording | { status: 'pending'; confirmation: string };
+
 export type Appearance = {
   id: string;
   slug: string;
-  status: 'delivered';
+  status: 'delivered' | 'presentation';
   title: string;
-  event: string;
-  date: string;
-  datePrecision: 'day' | 'month';
+  event?: string;
+  location?: string;
+  date?: string;
+  datePrecision?: 'day' | 'month';
   familyKey: string;
-  sourceUrl: string;
-  premise: string;
+  sourceUrl?: string;
+  premise?: string;
+  cover?: SpeakerImage & { credit?: string };
   recording?: Recording;
   deck?: Deck;
   detail?: {

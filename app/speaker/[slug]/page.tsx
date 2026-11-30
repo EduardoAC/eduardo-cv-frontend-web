@@ -2,12 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getAllPosts } from '@/lib/blog/markdown';
-import { appearances, details, getAppearanceDetail, talkPath } from '@/lib/speaker/appearances';
+import Breadcrumbs from '@/components/blog/Breadcrumbs';
+import { appearances, getAppearanceDetail, talkPath } from '@/lib/speaker/appearances';
+import { getResourceAvailability, getTalkCover, isIndexableTalk } from '@/lib/speaker/resources';
 import { RecordingPanel } from '../RecordingPanel';
 import { ShareActions } from '../ShareActions';
 import { SlideViewer } from '../SlideViewer';
 import {
-  absoluteSpeakerUrl, EventLine, OrganiserInvite, speakerAuthorTitle, SpeakerJsonLd, speakerMetadata,
+  absoluteSpeakerUrl, EventLine, OrganiserInvite, ResourceTags, speakerAuthorTitle, SpeakerJsonLd, speakerMetadata, TalkActions,
 } from '../SpeakerContent';
 import styles from '../Speaker.module.scss';
 
@@ -17,45 +19,59 @@ export const dynamicParams = false;
 export const viewport = { maximumScale: undefined, userScalable: true };
 
 export function generateStaticParams() {
-  return details.map(({ slug }) => ({ slug }));
+  return appearances.map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const talk = getAppearanceDetail((await params).slug);
   if (!talk) notFound();
-  return speakerMetadata(talkPath(talk.slug), speakerAuthorTitle(talk.title), talk.premise,
-    talk.recording?.thumbnail ?? talk.deck?.slides[0]?.preview);
+  const metadata = speakerMetadata(talkPath(talk.slug), speakerAuthorTitle(talk.title),
+    talk.premise ?? `${talk.title}, a talk by Eduardo Aparicio Cárdenes.`, getTalkCover(talk));
+  return isIndexableTalk(talk) ? metadata : { ...metadata, robots: { index: false, follow: true } };
 }
 
 export default async function TalkPage({ params }: Props) {
   const talk = getAppearanceDetail((await params).slug);
-  if (!talk?.detail) notFound();
+  if (!talk) notFound();
 
   const url = absoluteSpeakerUrl(talkPath(talk.slug));
+  const { video, slides } = getResourceAvailability(talk);
   const scope = { talk_id: talk.familyKey, appearance_id: talk.id, surface: 'talk_detail' } as const;
-  const posts = getAllPosts();
-  const related = talk.detail.relatedArticles?.map((slug) => posts.find((post) => post.slug === slug));
+  const articleSlugs = talk.detail?.relatedArticles ?? [];
+  const posts = articleSlugs.length ? getAllPosts() : [];
+  const related = articleSlugs.flatMap((slug) => {
+    const post = posts.find((candidate) => candidate.slug === slug);
+    return post ? [post] : [];
+  });
   const siblings = appearances.filter(({ id, familyKey }) => id !== talk.id && familyKey === talk.familyKey);
+  const breadcrumbs = [
+    { label: 'Home', href: '/' },
+    { label: 'Speaking', href: '/speaker' },
+    { label: talk.title },
+  ];
 
   return (
     <main className={styles.speaker} aria-labelledby="talk-title">
       <div className={`${styles.frame} ${styles.detailFrame}`}>
         <header className={styles.talkHeader}>
-          <Link href="/speaker" className={styles.textLink}><span aria-hidden="true">←</span> All talks</Link>
+          <Breadcrumbs items={breadcrumbs} className={styles.breadcrumbs} />
           <EventLine appearance={talk} />
           <h1 id="talk-title">{talk.title}</h1>
-          <p className={styles.talkPremise}>{talk.premise}</p>
+          {talk.premise && <p className={styles.talkPremise}>{talk.premise}</p>}
+          <ResourceTags appearance={talk} />
           <div className={styles.actions}>
-            {talk.recording && <a className={styles.primary} href="#recording">Recording <span aria-hidden="true">↓</span></a>}
-            {talk.deck && <a className={styles.primary} href="#slides">Slides <span aria-hidden="true">↓</span></a>}
+            <TalkActions appearance={talk} local />
             <ShareActions title={talk.title} url={url} scope={scope} subject="talk" />
           </div>
         </header>
 
-        {talk.recording && <RecordingPanel recording={talk.recording} title={talk.title} scope={scope} />}
-        {talk.deck && <SlideViewer deck={talk.deck} title={talk.title} url={url} scope={scope} />}
+        {video && <RecordingPanel recording={video} cover={getTalkCover(talk)} title={talk.title} scope={scope} />}
+        {slides && <SlideViewer
+          deck={{ id: slides.id, revision: slides.revision, slides: slides.slides, pdf: slides.pdf, credit: slides.credit }}
+          title={talk.title} url={url} scope={scope} prioritiseOpening={!video}
+        />}
 
-        <div className={styles.context}>
+        {talk.detail && <div className={styles.context}>
           <section aria-labelledby="talk-background">
             <h2 id="talk-background">Behind the talk</h2>
             {talk.detail.background.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
@@ -66,35 +82,32 @@ export default async function TalkPage({ params }: Props) {
               <ul>{talk.detail.takeaways.map((takeaway) => <li key={takeaway}>{takeaway}</li>)}</ul>
             </section>
           )}
-        </div>
+        </div>}
 
-        {!!related?.length && (
+        {related.length > 0 && (
           <section className={styles.resources} aria-labelledby="talk-reading">
             <h2 id="talk-reading">Related reading</h2>
-            <ul>{related.map((post) => post && <li key={post.slug}><Link href={`/blog/${post.slug}`} prefetch={false}>{post.title}</Link></li>)}</ul>
+            <ul>{related.map((post) => <li key={post.slug}><Link href={`/blog/${post.slug}`} prefetch={false}>{post.title}</Link></li>)}</ul>
           </section>
         )}
 
-        <section className={styles.resources} aria-labelledby="talk-event">
-          <h2 id="talk-event">The event</h2>
+        {(talk.sourceUrl || siblings.length > 0) && <section className={styles.resources} aria-labelledby="talk-event">
+          <h2 id="talk-event">{talk.sourceUrl && siblings.length === 0 ? 'The event' : 'Related appearances'}</h2>
           <ul>
-            <li><a href={talk.sourceUrl}>{talk.event} <span aria-hidden="true">↗</span></a></li>
+            {talk.sourceUrl && <li><a href={talk.sourceUrl}>{talk.event ?? 'Event listing'} <span aria-hidden="true">↗</span></a></li>}
             {siblings.map((appearance) => (
-              <li key={appearance.id}>{details.includes(appearance)
-                ? <Link href={talkPath(appearance.slug)} prefetch={false}>{appearance.event}</Link>
-                : <a href={appearance.sourceUrl}>{appearance.event} <span aria-hidden="true">↗</span></a>}</li>
+              <li key={appearance.id}><Link href={talkPath(appearance.slug)} prefetch={false}>{appearance.event ?? appearance.title}</Link></li>
             ))}
           </ul>
-        </section>
+        </section>}
         <OrganiserInvite />
       </div>
       <SpeakerJsonLd data={{
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Speaking', item: absoluteSpeakerUrl('/speaker') },
-          { '@type': 'ListItem', position: 2, name: talk.title, item: url },
-        ],
+        itemListElement: breadcrumbs.map(({ label, href }, index) => ({
+          '@type': 'ListItem', position: index + 1, name: label, item: href ? absoluteSpeakerUrl(href) : url,
+        })),
       }} />
     </main>
   );

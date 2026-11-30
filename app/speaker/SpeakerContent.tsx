@@ -1,7 +1,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { formatAppearanceDate } from '@/lib/speaker/appearances';
+import { formatAppearanceDate, talkPath } from '@/lib/speaker/appearances';
+import { getResourceAvailability } from '@/lib/speaker/resources';
 import type { Appearance, SpeakerImage } from '@/lib/speaker/model';
 import styles from './Speaker.module.scss';
 
@@ -25,11 +26,41 @@ export function speakerMetadata(path: string, title: string, description: string
 }
 
 export function EventLine({ appearance }: { appearance: Appearance }) {
+  if (!appearance.event && !appearance.location && !appearance.date) return null;
   return (
     <p className={styles.eventLine}>
-      <span>{appearance.event}</span>
-      <time dateTime={appearance.date}>{formatAppearanceDate(appearance)}</time>
+      {appearance.event && <span>{appearance.event}</span>}
+      {appearance.location && <span>{appearance.location}</span>}
+      {appearance.date && <time dateTime={appearance.date}>{formatAppearanceDate(appearance)}</time>}
     </p>
+  );
+}
+
+export function ResourceTags({ appearance }: { appearance: Appearance }) {
+  const { video, slides, pending } = getResourceAvailability(appearance);
+  if (!video && !slides && !pending) return null;
+  return (
+    <ul className={styles.resourceTags} role="list" aria-label="Available resources">
+      {video && <li>Video available</li>}
+      {slides && <li>Slides available</li>}
+      {pending && <li>Recording coming soon</li>}
+    </ul>
+  );
+}
+
+export function TalkActions({ appearance, local = false }: { appearance: Appearance; local?: boolean }) {
+  const { video, slides } = getResourceAvailability(appearance);
+  const path = local ? '' : talkPath(appearance.slug);
+  const action = (anchor: string, label: string) =>
+    local ? <a className={styles.primary} href={anchor}>{label}</a> :
+      <Link className={styles.primary} href={path + anchor} prefetch={false}>{label}</Link>;
+  return (
+    <>
+      {video && action('#recording', 'Watch recording')}
+      {slides && action('#slides', 'View slides')}
+      {!local && !video && !slides &&
+        <Link className={styles.textLink} href={path} prefetch={false}>View talk details</Link>}
+    </>
   );
 }
 

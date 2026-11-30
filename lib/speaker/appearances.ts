@@ -1,17 +1,18 @@
 import inventory from '@/content/speaker/appearances.json';
 import type { Appearance } from './model';
+import { isIndexableTalk } from './resources';
 
 export const appearances = (inventory as Appearance[])
-  .filter((appearance) => appearance.status === 'delivered')
-  .sort((a, b) => b.date.localeCompare(a.date));
+  .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
 
-export const details = appearances.filter((appearance) => appearance.detail);
-export const getAppearanceDetail = (slug: string) => details.find((appearance) => appearance.slug === slug);
+export const details = appearances.filter(isIndexableTalk);
+export const getAppearanceDetail = (slug: string) => appearances.find((appearance) => appearance.slug === slug);
 export const talkPath = (slug: string) => `/speaker/${slug}`;
 
 const dateFormat = 'en-GB';
 
 export function formatAppearanceDate({ date, datePrecision }: Appearance) {
+  if (!date) return undefined;
   return new Intl.DateTimeFormat(dateFormat, {
     year: 'numeric',
     month: 'long',
@@ -23,4 +24,6 @@ export function formatAppearanceDate({ date, datePrecision }: Appearance) {
 export const familyLabels: Record<string, string> = {
   'payment-performance': 'Payment performance',
   'api-contracts': 'API contracts',
+  'outside-in-testing': 'Outside-in testing',
+  'continuous-deployment': 'Continuous deployment',
 };

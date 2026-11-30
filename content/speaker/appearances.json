@@ -25,6 +25,7 @@
       ]
     },
     "recording": {
+      "status": "available",
       "watchUrl": "https://awsuguk.org/videos/eduardo-aparicio-cardenes-18-11-2026/",
       "youtubeId": "m8IV_1eVUmA",
       "thumbnail": {
@@ -938,6 +939,7 @@
       ]
     },
     "recording": {
+      "status": "available",
       "watchUrl": "https://www.wearedevelopers.com/videos/100640-the-little-iframe-that-wanted-to-become-the-biggest-payment-platform",
       "youtubeId": "34Tq-0MrVQ4",
       "thumbnail": {
@@ -975,6 +977,7 @@
       ]
     },
     "recording": {
+      "status": "available",
       "watchUrl": "https://youtu.be/oW3AV8g2gSo",
       "youtubeId": "oW3AV8g2gSo",
       "thumbnail": {

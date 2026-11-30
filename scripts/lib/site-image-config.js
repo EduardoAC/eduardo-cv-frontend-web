@@ -1,8 +1,8 @@
 const speakerAppearances = require('../../content/speaker/appearances.json');
 
 const SITE_IMAGE_SPECS = [
-  ...speakerAppearances.flatMap(({ recording, deck }) => {
-    const image = recording?.thumbnail ?? deck?.slides[0]?.preview;
+  ...speakerAppearances.flatMap(({ cover, recording, deck }) => {
+    const image = cover ?? recording?.thumbnail ?? deck?.slides[0]?.preview;
     return image ? [{ source: image.src, widths: [400, 640, 960, 1280], usage: 'speaker-cover' }] : [];
   }),
   {

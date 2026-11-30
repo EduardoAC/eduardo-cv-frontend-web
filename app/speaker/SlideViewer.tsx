@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
-import Image from 'next/image';
 import { trackSpeaker, type TalkScope } from '@/lib/speaker/analytics';
 import type { Deck, Slide, SpeakerAsset } from '@/lib/speaker/model';
 import { ShareActions } from './ShareActions';
@@ -9,7 +8,10 @@ import { useBrowserControls } from './useBrowserControls';
 import styles from './Speaker.module.scss';
 
 type DeckScope = TalkScope & { deck_id: string; deck_revision: string };
-type Props = { deck: Deck; title: string; url: string; scope: TalkScope };
+type Props = {
+  deck: Pick<Deck, 'id' | 'revision' | 'slides' | 'pdf' | 'credit'>;
+  title: string; url: string; scope: TalkScope; prioritiseOpening?: boolean;
+};
 
 function subscribeToFragment(onChange: () => void) {
   window.addEventListener('hashchange', onChange);
@@ -59,7 +61,7 @@ function useExposure(
   }, [scope, target, slideId]);
 }
 
-function SlideImage({ slide }: { slide: Slide }) {
+function SlideImage({ slide, priority = false }: { slide: Slide; priority?: boolean }) {
   const [failed, setFailed] = useState(false);
   const { preview } = slide;
   if (failed) return (
@@ -70,13 +72,16 @@ function SlideImage({ slide }: { slide: Slide }) {
   );
 
   return (
-    <Image
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
       src={preview.src}
       alt={preview.alt}
       width={preview.width}
       height={preview.height}
       sizes="(min-width: 1160px) 1060px, 92vw"
-      unoptimized
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : undefined}
+      decoding="async"
       onError={() => setFailed(true)}
     />
   );
@@ -103,7 +108,7 @@ function Download({ asset, scope, slide }: {
   );
 }
 
-export function SlideViewer({ deck, title, url, scope }: Props) {
+export function SlideViewer({ deck, title, url, scope, prioritiseOpening }: Props) {
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -174,7 +179,7 @@ export function SlideViewer({ deck, title, url, scope }: Props) {
               if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) change(dx > 0 ? -1 : 1);
             }}
           >
-            <SlideImage key={slide.id} slide={slide} />
+            <SlideImage key={slide.id} slide={slide} priority={prioritiseOpening && index === 0} />
           </div>
           <div className={styles.slideToolbar}>
             {slide.download && <Download asset={slide.download} scope={slideScope} slide={slide} />}
@@ -221,7 +226,7 @@ export function SlideViewer({ deck, title, url, scope }: Props) {
           <h2 id="expanded-slide-title">{slide.title}</h2>
           <button type="button" className={styles.control} onClick={() => dialog.current?.close()}>Close</button>
         </div>
-        {expanded && <SlideImage key={slide.id} slide={slide} />}
+        {expanded && <SlideImage key={slide.id} slide={slide} priority />}
         <p>{slide.caption}</p>
         <div className={styles.actions}>
           {slide.download && <Download asset={slide.download} scope={expandedScope} slide={slide} />}

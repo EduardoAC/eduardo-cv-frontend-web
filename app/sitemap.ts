@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next';
 import { details, talkPath } from '@/lib/speaker/appearances';
+import { getTalkCover } from '@/lib/speaker/resources';
 import { BLOG_AUTHOR_PATH } from '@/lib/blog/author';
 import { getAllPosts } from '@/lib/blog/markdown';
 import {
@@ -89,9 +90,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  const talkPages = details.map(({ slug, recording, deck }) => {
+  const talkPages = details.map((talk) => {
+    const { slug, deck } = talk;
     const imagePaths = new Set(deck?.slides.map(({ preview }) => preview.src));
-    if (recording?.thumbnail) imagePaths.add(recording.thumbnail.src);
+    const cover = getTalkCover(talk);
+    if (cover) imagePaths.add(cover.src);
     return {
       url: `${baseUrl}${talkPath(slug)}`,
       images: Array.from(imagePaths, (path) => `${baseUrl}${path}`),
