@@ -51,6 +51,10 @@ This example imports a single public image. Use one entry per source slide and r
 
 For a later recording, use only `appearance.id` and `appearance.recording` with the verified publisher URL. The dry run lists changed fields and their values so you can catch a mistaken link or date.
 
+## Visual references
+
+Use the rendered Blog archive and a Blog tag page to check panel colours and default and selected filter pills. Use a Blog article’s sharing controls for action buttons. Compare those surfaces with Speaking in explicit light and dark themes at desktop and mobile widths. Reuse `Tag` and the shared editorial styles for equivalent controls. Retain the Speaking media layout and use ordinary site links for related content. The speaking browser suite compares the rendered styles and tests topic selection.
+
 ## Outside-in gate
 
 Run `npm run speaker:check` to build the real static site and check it against the current Git HEAD. Set `SPEAKER_BASE_REF` to the previous reviewed commit if the change is already committed. The existing pull request workflow runs the same suite against the base parent after its build. Browser tests use the existing Playwright Chromium installation. Run `npx playwright install chromium` when it is missing. Use `npm run test:speaker` to recheck the current export without rebuilding.
