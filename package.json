@@ -31,6 +31,7 @@
     "lost-pixel": "lost-pixel",
     "lost-pixel:update": "lost-pixel update",
     "test:service-worker": "node --test tests/service-worker.test.mjs tests/legacy-site-redirect.test.mjs",
+    "test:speaker": "node --test tests/speaker.test.mjs",
     "worker:typecheck": "tsc -p workers/subscription-handler/tsconfig.json --noEmit",
     "worker:dev": "wrangler dev --config ./workers/subscription-handler/wrangler.toml --env stagee",
     "worker:deploy": "wrangler deploy --config ./workers/subscription-handler/wrangler.toml --env production",
