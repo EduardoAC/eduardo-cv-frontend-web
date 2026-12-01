@@ -283,13 +283,35 @@
         "event": "HalfStack London",
         "location": null,
         "sourceUrl": "https://halfstackconf.com/london/2025"
-      }
+      },
+      "deckId": "shift-left-on-api-client-generation",
+      "slides": [
+        "opening",
+        "introducing-genx-api",
+        "three-apps-shared-services",
+        "repeated-integration-work",
+        "contract-driven-generation",
+        "orval-capabilities",
+        "benefits-of-generation",
+        "coordination-after-generation",
+        "shared-sdk-packaging",
+        "adopting-a-shared-sdk",
+        "ownership-and-releases",
+        "backend-development-workflow",
+        "from-packaging-to-orchestration",
+        "genx-orchestration-boundaries",
+        "generate-when-contracts-change",
+        "downstream-impact-and-governance",
+        "recap",
+        "original-announcement",
+        "thanks"
+      ]
     },
     {
       "id": "react-native-london-may-2025",
       "slug": "react-native-london-may-2025",
       "metadata": {
-        "title": "Makers don’t need guidelines: The hidden cost of free hacking",
+        "title": "Makers don’t need guidelines — The hidden cost of free hacking",
         "status": "delivered",
         "date": "2025-05-27",
         "datePrecision": "day",

@@ -118,6 +118,8 @@ test('keeps verified links and rejects malformed editorial metadata during an up
     [{ sourceUrl: '' }, /Invalid appearance source/],
     [{ cover: { credit: {} } }, /Image credit must be nonempty text/],
     [{ detail: { background: 'Not a list' } }, /Detail needs background/],
+    [{ detail: { background: ['About the talk'], resources: [{ title: 'Demo', href: 'http://example.com/demo' }] } },
+      /Invalid talk resource URL/],
   ]) {
     await request({ appearance: { id: 'verified', ...update } });
     const failure = run('request.json', '--apply');

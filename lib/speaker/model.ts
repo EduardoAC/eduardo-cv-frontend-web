@@ -68,5 +68,6 @@ export type Appearance = {
     takeaways?: string[];
     conclusion?: string;
     relatedArticles?: string[];
+    resources?: { title: string; href: string }[];
   };
 };

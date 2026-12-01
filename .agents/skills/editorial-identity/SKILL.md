@@ -12,3 +12,5 @@ Preserve owner-supplied final copy verbatim. Edit drafts in place and retain mot
 Keep each page’s editorial role and carry the same approved context into shared invitations. Review edits for generic phrasing, repeated copy that serves the same purpose, implied causes and lost caveats. Preserve attribution and link destinations. Ask before adding private recollections, unapproved details or quotations. Get Eduardo’s sign-off for material changes to how he presents his identity.
 
 When adapting speaker notes, use the approved public story to explain how the experience changed Eduardo’s judgement. Keep rehearsal cues and incidental personal details private. Preserve the tension between a provocative title and the conclusion it earns, and identify hypothetical examples in the copy.
+
+Use recovered drafts for motivations and transitions. Ground historical coverage in the final presentation, and verify current functionality against current project documentation. Keep estimates and roadmap ideas at the strength their sources support. Attribute direct speech only when the source verifies the wording.

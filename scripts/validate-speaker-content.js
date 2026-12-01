@@ -136,6 +136,14 @@ async function validateAppearance(appearance, { roots, articleSlugs, before }) {
     for (const related of detail.relatedArticles ?? []) {
       assert(articleSlugs.has(related), `Unknown related article: ${related}`);
     }
+    assert(detail.resources === undefined || Array.isArray(detail.resources), 'Talk resources must be a list');
+    const resourceUrls = new Set();
+    for (const resource of detail.resources ?? []) {
+      assert(isRecord(resource) && isText(resource.title) && isText(resource.href), 'Talk resources need a title and URL');
+      assert(!resourceUrls.has(resource.href), 'Duplicate talk resource URL');
+      resourceUrls.add(resource.href);
+      if (!/^\/(?!\/)[^\s\\]*$/.test(resource.href)) validateHttps(resource.href, 'talk resource URL');
+    }
   }
 }
 

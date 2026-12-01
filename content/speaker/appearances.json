@@ -3781,11 +3781,476 @@
     "datePrecision": "day",
     "familyKey": "api-contracts",
     "sourceUrl": "https://halfstackconf.com/london/2025",
-    "premise": "Generate a client from the API contract and share it across web, mobile and back-office applications.",
+    "premise": "At my first HalfStack talk, I traced how OpenAPI client generation led to shared SDKs and the release questions that made me want to build GenX API.",
     "format": "conference",
     "detail": {
       "background": [
-        "This session focuses on using one generated client across web, mobile and back-office applications. It starts from two sources of friction: teams integrating at different speeds, and different clients repeating the same contract work."
+        "I kept going back to HalfStack because people brought things they’d made. I remember talks about what makes code readable and what you can do with JavaScript and hardware. The ideas that didn’t quite work were often just as interesting. When it was my turn to speak, I wanted to bring something people could try for themselves. I’m grateful to Dylan for making room for that kind of curiosity.",
+        "The problem I brought to the stage starts with a mobile app. Add a website and a back office, all talking to the same backend services, and each team can end up writing its own types, requests and validation. An OpenAPI contract gives those teams something shared to work from. I used Orval to show how one contract can produce TypeScript types and request code. Depending on the configuration, you can also generate runtime validation with Zod, React Query integrations or mocks for tests.",
+        "The generator took repetitive typing off our hands. Every app could still run it independently, keep a copy of the configuration and miss a schema update. I showed what happens when you put the generated client in a versioned npm package instead. Web, mobile and back office can use the same package interface. Each team still has to upgrade, test its integration and release its own app.",
+        "Once the package was shared, the harder questions were about ownership. Who decides which contracts belong in it? When should it be regenerated and who publishes the next version? At HalfStack I showed how those steps could start in backend CI when the contract changes. That’s the work I wanted GenX API to coordinate. The generator handles the client code. The workflow handles how that code becomes a package people can actually use.",
+        "The diagrams also gave me a way to talk about what was still missing. A link from a package to its contract helps you trace a release. Finding out which apps are affected, including by changes that leave the schema untouched, takes more work. I ended the talk with that question still open.",
+        "GenX API was announced as coming soon in November 2025. Today the public CLI coordinates packages locally or in CI through Orval and Kubb templates. The documentation covers dry runs, optional publishing steps and a release manifest that can bring together contract changes and generation plans. Package version decisions and consumer upgrades still belong to the teams responsible for them."
+      ],
+      "takeaways": [
+        "Give the contract a clear owner. Review OpenAPI changes where the service changes and use the same contract when generating the client.",
+        "Share a package when several apps need the same client. Make the upgrade path explicit so teams can test and release on their own schedule.",
+        "Automate generation close to the contract change. Decide who owns the configuration and which checks and approvals apply before publishing.",
+        "Record the contract and generation metadata alongside the package. That gives people a starting point when they need to trace a change.",
+        "Find out who uses the SDK before assuming a release has reached them. Downstream impact is a separate question from whether CI published successfully."
+      ],
+      "conclusion": "I wanted to share something in the spirit of the talks I’d enjoyed at HalfStack. Building GenX API gave me something tangible to bring, along with a better question about who carries an API change from contract to consumer.",
+      "relatedArticles": [
+        "from-release-candidates-to-continuous-deployment-player-cashier-journey"
+      ],
+      "resources": [
+        {
+          "title": "The Orval packaging demo from the talk",
+          "href": "https://github.com/EduardoAC/contract-api-generation-orval-demo"
+        },
+        {
+          "title": "GenX API project website",
+          "href": "https://genxapi.dev/"
+        },
+        {
+          "title": "GenX API documentation for CI workflows",
+          "href": "https://genxapi.dev/docs/ci-integration/"
+        },
+        {
+          "title": "GenX API in my project portfolio",
+          "href": "/projects#genx-api"
+        }
+      ]
+    },
+    "deck": {
+      "appearanceId": "halfstack-london-2025",
+      "id": "shift-left-on-api-client-generation",
+      "revision": "halfstack-london-nov-2025",
+      "talkSlug": "shift-left-on-api-client-generation",
+      "sourceFolder": "shift-left-on-api-client-generation-2025-11-12",
+      "sourceFiles": [
+        {
+          "filename": "Shift left in API client generation 3.001.jpeg",
+          "sha256": "8092ea6af3afbed045c4e2a5faa8f0d2003cbc2160857121b4ecebefec9e5f90"
+        },
+        {
+          "filename": "Shift left in API client generation 3.002.jpeg",
+          "sha256": "e612ed9494ea5ec962d791447b6982d9f5cde66ee57dff68893112873cdfa689"
+        },
+        {
+          "filename": "Shift left in API client generation 3.003.jpeg",
+          "sha256": "4482b9b18c993aa0becc9e98840750b4e23c9e6d9651013f4634dbe71e275c54"
+        },
+        {
+          "filename": "Shift left in API client generation 3.004.jpeg",
+          "sha256": "8465ecf885eeed180dd8e0b5d2ae3b9af5fef97cb4cc63ed148483b18f6b8a3b"
+        },
+        {
+          "filename": "Shift left in API client generation 3.005.jpeg",
+          "sha256": "e96bbb6b5ebb1df667b39a331347a1bf8cc6adc5ad541b4beafe116ccda5c372"
+        },
+        {
+          "filename": "Shift left in API client generation 3.006.jpeg",
+          "sha256": "22905768808ceb6c909841a44e63a9b184e36e75a8205fcdce90b323bd3af699"
+        },
+        {
+          "filename": "Shift left in API client generation 3.007.jpeg",
+          "sha256": "9ed0d9d55e3305c5d4b834b60763f2160c2777e683112e23000e46886bd02af7"
+        },
+        {
+          "filename": "Shift left in API client generation 3.008.jpeg",
+          "sha256": "857dd0554bdca1143b091d4df4d1913f81d7c587a7434cfa048f08e8ae4ca03e"
+        },
+        {
+          "filename": "Shift left in API client generation 3.009.jpeg",
+          "sha256": "b40884303ad3e35475fcaa3cfec9f6adb97873568abdc2d0de143f50231f4072"
+        },
+        {
+          "filename": "Shift left in API client generation 3.010.jpeg",
+          "sha256": "53b419572d6ecafa951e5c253a5480c7d5fae4e349c70d3df86b894d6f68fe29"
+        },
+        {
+          "filename": "Shift left in API client generation 3.011.jpeg",
+          "sha256": "99a54ea2662523178aea14bc5131f13c8ae88e753c0b892e2e5f49276504e387"
+        },
+        {
+          "filename": "Shift left in API client generation 3.012.jpeg",
+          "sha256": "43d499844db74ffcef49f8d4eacefd84ffd28d6dc5970512567472fc63c01e6c"
+        },
+        {
+          "filename": "Shift left in API client generation 3.013.jpeg",
+          "sha256": "41a801d8897cbe4878c123b7d899b651f45e379cd9a86e06b025582e1ae6e11d"
+        },
+        {
+          "filename": "Shift left in API client generation 3.014.jpeg",
+          "sha256": "d1088282231c2ac74af0d6b355efc1522fb9bcb569c86f1497a78e8357d04434"
+        },
+        {
+          "filename": "Shift left in API client generation 3.015.jpeg",
+          "sha256": "081d8ff83b5faad068f9daff048559999705c29754083dc4ffe1182baeadd51a"
+        },
+        {
+          "filename": "Shift left in API client generation 3.016.jpeg",
+          "sha256": "ede18a44353a60f237aa150d0ec0f2dca3ea3b921b6dc99dcb1bc3fb10c0b4a9"
+        },
+        {
+          "filename": "Shift left in API client generation 3.017.jpeg",
+          "sha256": "fc2f29ead820fa4e4d74726cf6cd2c89bf13e993e9138397717c55f5d0e9cad9"
+        },
+        {
+          "filename": "Shift left in API client generation 3.018.jpeg",
+          "sha256": "f55fd95611e169bb8f623a8cc4931ffd079cae9aaac58be1c32fc2bdde906c3d"
+        },
+        {
+          "filename": "Shift left in API client generation 3.019.jpeg",
+          "sha256": "980c55b58fe0edea9904cbae6285d54c1c9c5e90ed702f1e6d7d6880be7359fc"
+        }
+      ],
+      "exportStatus": "approved-public",
+      "credit": "Slides by Eduardo Aparicio Cárdenes",
+      "slides": [
+        {
+          "id": "opening",
+          "number": 1,
+          "title": "Shift left on API client generation",
+          "caption": "The opening slide from HalfStack London 2025.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/01-opening.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Opening slide with Eduardo Aparicio Cárdenes and the date 12 November 2025"
+          },
+          "download": {
+            "id": "slide-opening",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/01-shift-left-on-api-client-generation-opening-2025-11-12.png",
+            "bytes": 630764,
+            "format": "png"
+          }
+        },
+        {
+          "id": "introducing-genx-api",
+          "number": 2,
+          "title": "Introducing GenX API",
+          "caption": "I wanted to bring something other engineers could explore after the talk.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/02-introducing-genx-api.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "GenX API logo and a subtitle about orchestration for API client generation"
+          },
+          "download": {
+            "id": "slide-introducing-genx-api",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/02-shift-left-on-api-client-generation-introducing-genx-api-2025-11-12.png",
+            "bytes": 658974,
+            "format": "png"
+          }
+        },
+        {
+          "id": "three-apps-shared-services",
+          "number": 3,
+          "title": "Three apps using the same services",
+          "caption": "Each application has to connect to the same services. The integration work can grow with every new consumer.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/03-three-apps-shared-services.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Architecture diagram linking a React Native app, a web app and a back office to backend services for users, payments and cards"
+          },
+          "download": {
+            "id": "slide-three-apps-shared-services",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/03-shift-left-on-api-client-generation-three-apps-shared-services-2025-11-12.png",
+            "bytes": 690302,
+            "format": "png"
+          }
+        },
+        {
+          "id": "repeated-integration-work",
+          "number": 4,
+          "title": "The cost of repeating the integration work",
+          "caption": "A change to one service can involve several codebases when each one owns a separate client implementation.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/04-repeated-integration-work.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "A list of duplicated types, hooks, fetch functions and the work triggered by each API change"
+          },
+          "download": {
+            "id": "slide-repeated-integration-work",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/04-shift-left-on-api-client-generation-repeated-integration-work-2025-11-12.png",
+            "bytes": 820865,
+            "format": "png"
+          }
+        },
+        {
+          "id": "contract-driven-generation",
+          "number": 5,
+          "title": "Generating the API layer",
+          "caption": "The service contract can drive generation for the part of each app that talks to the API.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/05-contract-driven-generation.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Diagram placing a generated API layer beside the presentation and business logic layers of three consuming apps"
+          },
+          "download": {
+            "id": "slide-contract-driven-generation",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/05-shift-left-on-api-client-generation-contract-driven-generation-2025-11-12.png",
+            "bytes": 718301,
+            "format": "png"
+          }
+        },
+        {
+          "id": "orval-capabilities",
+          "number": 6,
+          "title": "What Orval can generate",
+          "caption": "Generation can provide different artefacts depending on the configuration. TypeScript types help at compile time, and Zod can validate data at runtime.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/06-orval-capabilities.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Four panels for TypeScript type generation, Zod validation, Axios and React Query fetching, and MSW mocks"
+          },
+          "download": {
+            "id": "slide-orval-capabilities",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/06-shift-left-on-api-client-generation-orval-capabilities-2025-11-12.png",
+            "bytes": 871047,
+            "format": "png"
+          }
+        },
+        {
+          "id": "benefits-of-generation",
+          "number": 7,
+          "title": "What generation takes off the team’s plate",
+          "caption": "Generating from the contract can reduce hand-written integration code. The development-time percentage on this slide was an estimate.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/07-benefits-of-generation.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Two panels headed Risk mitigation and Cost reduction, with a development-time estimate"
+          },
+          "download": {
+            "id": "slide-benefits-of-generation",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/07-shift-left-on-api-client-generation-benefits-of-generation-2025-11-12.png",
+            "bytes": 524269,
+            "format": "png"
+          }
+        },
+        {
+          "id": "coordination-after-generation",
+          "number": 8,
+          "title": "The coordination problem after generation",
+          "caption": "Each app could still generate its own copy. Teams had to coordinate the timing of changes across applications.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/08-coordination-after-generation.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Bullets describing independent client copies, manual regeneration, version drift and scaling complexity"
+          },
+          "download": {
+            "id": "slide-coordination-after-generation",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/08-shift-left-on-api-client-generation-coordination-after-generation-2025-11-12.png",
+            "bytes": 814774,
+            "format": "png"
+          }
+        },
+        {
+          "id": "shared-sdk-packaging",
+          "number": 9,
+          "title": "One generated package for several apps",
+          "caption": "I used the Orval demo to show how several apps could consume one generated package.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/09-shared-sdk-packaging.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Diagram showing an API schema passed to Orval, then packaged for mobile, web and the back office"
+          },
+          "download": {
+            "id": "slide-shared-sdk-packaging",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/09-shift-left-on-api-client-generation-shared-sdk-packaging-2025-11-12.png",
+            "bytes": 670905,
+            "format": "png"
+          }
+        },
+        {
+          "id": "adopting-a-shared-sdk",
+          "number": 10,
+          "title": "What sharing the package changes",
+          "caption": "A shared package gives apps a common interface. Each application still chooses when to adopt a new version.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/10-adopting-a-shared-sdk.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Bullets describing centralised API code, versioned updates and a consistent structure for clients"
+          },
+          "download": {
+            "id": "slide-adopting-a-shared-sdk",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/10-shift-left-on-api-client-generation-adopting-a-shared-sdk-2025-11-12.png",
+            "bytes": 797409,
+            "format": "png"
+          }
+        },
+        {
+          "id": "ownership-and-releases",
+          "number": 11,
+          "title": "Who owns the package lifecycle?",
+          "caption": "Once teams share the code, they still need to agree who owns configuration, generation and publication.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/11-ownership-and-releases.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Questions about who generates and releases SDKs, how teams coordinate versions and where to automate the work"
+          },
+          "download": {
+            "id": "slide-ownership-and-releases",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/11-shift-left-on-api-client-generation-ownership-and-releases-2025-11-12.png",
+            "bytes": 865139,
+            "format": "png"
+          }
+        },
+        {
+          "id": "backend-development-workflow",
+          "number": 12,
+          "title": "Where the contract comes from",
+          "caption": "The backend workflow already has a source for the contract. That makes it a useful place to consider SDK generation.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/12-backend-development-workflow.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "A backend pull request leads through CI and deployment to users, with an API schema driving documentation"
+          },
+          "download": {
+            "id": "slide-backend-development-workflow",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/12-shift-left-on-api-client-generation-backend-development-workflow-2025-11-12.png",
+            "bytes": 730450,
+            "format": "png"
+          }
+        },
+        {
+          "id": "from-packaging-to-orchestration",
+          "number": 13,
+          "title": "From packaging to orchestration",
+          "caption": "The diagram connects generation, distribution and repository history in the proposed workflow.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/13-from-packaging-to-orchestration.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Diagram with an API schema flowing to documentation and to GenX API, which leads to a package for three apps and a GitHub branch for developers"
+          },
+          "download": {
+            "id": "slide-from-packaging-to-orchestration",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/13-shift-left-on-api-client-generation-from-packaging-to-orchestration-2025-11-12.png",
+            "bytes": 815079,
+            "format": "png"
+          }
+        },
+        {
+          "id": "genx-orchestration-boundaries",
+          "number": 14,
+          "title": "The role of GenX API",
+          "caption": "The talk shows an orchestration layer around generators such as Orval and Kubb. The talk goes on to identify impact reporting as an open challenge.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/14-genx-orchestration-boundaries.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Bullets about generator choice, package assembly, repository integration and release coordination"
+          },
+          "download": {
+            "id": "slide-genx-orchestration-boundaries",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/14-shift-left-on-api-client-generation-genx-orchestration-boundaries-2025-11-12.png",
+            "bytes": 845709,
+            "format": "png"
+          }
+        },
+        {
+          "id": "generate-when-contracts-change",
+          "number": 15,
+          "title": "Generating close to contract changes",
+          "caption": "The November 2025 proposal was to generate and publish close to deployments that changed the contract.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/15-generate-when-contracts-change.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Bullets proposing schema-triggered generation at deployment time and a link from package versions to backend schemas and commits"
+          },
+          "download": {
+            "id": "slide-generate-when-contracts-change",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/15-shift-left-on-api-client-generation-generate-when-contracts-change-2025-11-12.png",
+            "bytes": 847931,
+            "format": "png"
+          }
+        },
+        {
+          "id": "downstream-impact-and-governance",
+          "number": 16,
+          "title": "The work still ahead",
+          "caption": "Identifying changes that matter to consumers and making ownership clear were still open problems.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/16-downstream-impact-and-governance.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Four concerns covering traceability, downstream impact, contract-first readiness and governance"
+          },
+          "download": {
+            "id": "slide-downstream-impact-and-governance",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/16-shift-left-on-api-client-generation-downstream-impact-and-governance-2025-11-12.png",
+            "bytes": 881482,
+            "format": "png"
+          }
+        },
+        {
+          "id": "recap",
+          "number": 17,
+          "title": "How the problem changed at each step",
+          "caption": "Each step made a different constraint visible, from repeated client code to who owns the release process.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/17-recap.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "A recap progressing from code generation to shared packages, orchestration and observability"
+          },
+          "download": {
+            "id": "slide-recap",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/17-shift-left-on-api-client-generation-recap-2025-11-12.png",
+            "bytes": 874250,
+            "format": "png"
+          }
+        },
+        {
+          "id": "original-announcement",
+          "number": 18,
+          "title": "The November 2025 announcement",
+          "caption": "This slide records how I introduced GenX API at HalfStack. The project website has the current information.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/18-original-announcement.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "GenX API logo, project URL and original Coming soon line"
+          },
+          "download": {
+            "id": "slide-original-announcement",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/18-shift-left-on-api-client-generation-original-announcement-2025-11-12.png",
+            "bytes": 683691,
+            "format": "png"
+          }
+        },
+        {
+          "id": "thanks",
+          "number": 19,
+          "title": "Thanks and follow-up",
+          "caption": "The final slide gives attendees a way to continue the conversation.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/19-thanks.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Eduardo’s portrait beside a short introduction and a LinkedIn QR code"
+          },
+          "download": {
+            "id": "slide-thanks",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/19-shift-left-on-api-client-generation-thanks-2025-11-12.png",
+            "bytes": 2031533,
+            "format": "png"
+          }
+        }
       ]
     }
   },
