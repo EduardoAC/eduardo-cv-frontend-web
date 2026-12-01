@@ -53,7 +53,9 @@ For a later recording, use only `appearance.id` and `appearance.recording` with 
 
 ## Visual references
 
-Use the rendered Blog archive for panel colours, Blog article sharing controls for utilities, and ordinary underlined links for secondary actions. Compare the reference with Speaking in explicit light and dark themes at desktop and mobile widths. The talk archive is chronological. Present availability as passive text and use compact corners for calls to action and a muted, token-derived fill for the primary action in dark mode. Preserve the media layout and the subtle interior fade and continuous rounded outline on the featured panel. The speaking browser suite checks shared colours and action hierarchy.
+The [archive](../../app/speaker/SpeakerArchive.tsx) and [invitation](../../app/speaker/SpeakerContent.tsx) are approved references for spacing, panel colour, and action hierarchy. Their styles come from [Speaker.module.scss](../../app/speaker/Speaker.module.scss) and the [shared editorial mixins](../../styles/utilities/_editorial.scss). When a task targets the introduction or featured area, compare `#archive` and `#organisers` in both themes, including a selected archive filter. Blog article sharing controls are the reference for viewer utilities.
+
+[Editorial selections](../../content/speaker/editorial.json) pair an engineering idea with an approved slide or publisher poster. A short title can appear next to a preview while the archive and detail page retain the full official title. Keep the authentic photograph dated and linked to its demonstration. Use [protected section comparisons](../skills/visual-regression/references/protected-sections.md) and verify the feature image and its links separately.
 
 ## Outside-in gate
 

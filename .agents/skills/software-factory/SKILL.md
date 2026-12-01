@@ -13,3 +13,5 @@ Classify the task before reading specialists. Use lightweight for local, reversi
 - Material rendered changes or protected routes → visual-regression. Design defines intent; visual regression verifies output.
 
 For formal delivery, use the installed factory bundle specified in the repository map. Read [formal delivery](references/delivery.md) only for that workflow. Open the project profile only for relevant product constraints. Keep evidence and sensitive inputs outside runtime assets. Use repository-native checks first. A comprehensive change needs independent review of the task, diff and relevant evidence. Require the gate to pass before calling delivery complete. Report outstanding checks and artifact paths. Release actions need separate authorisation.
+
+After verifying a design change, review which decisions or checks would prevent the same problem elsewhere. Update the owning skill or its reference for reusable findings and exercise any new guard against a representative failure before closing the task.

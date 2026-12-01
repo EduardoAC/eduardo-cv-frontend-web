@@ -5,8 +5,8 @@ description: Design branded responsive web pages and interfaces using existing t
 
 # Web experience design
 
-Read the relevant project profile, current target and neighbouring components. Define the intended hierarchy and reading order as observable acceptance criteria. For visual consistency work, open a rendered site page that already serves the same purpose. Match the palette and states of controls that serve the same purpose. Preserve the interaction scope for visual changes. Distinguish primary actions from passive labels in both themes. Reuse the component or its shared styles and record intentional differences.
+Read the relevant project profile, current render and neighbouring components. Compare relevant revisions and name the visuals and interactions that already help visitors. Define the hierarchy and reading order as observable outcomes. Use rendered references and [shared editorial styles](../../../styles/utilities/_editorial.scss) for matching controls, panels and states.
 
-Choose image scale and placement from the purpose of the content. Use real project assets and verify themes, text wrapping, focus, keyboard operation and reduced motion. Compose sections according to their content and preserve the shared shell where the task protects it.
+Choose image scale and placement from what the asset shows. On narrow screens, simplify typography, captions and spacing first. Keep meaningful images and actions reachable, and verify when they appear. Distinguish primary actions from passive labels in both themes. Check text wrapping, focus, keyboard operation and reduced motion.
 
-Write down which surfaces may change. Review browser output at small and large widths and at any width where the layout changes mode. Ask the owner to judge distinctive voice and composition in substantial redesigns. Use visual-regression for controlled captures, protected-route diffs and acceptance evidence.
+Review small and large widths and where the layout changes mode. Use visual-regression to record scope and evidence. Ask the owner to judge distinctive voice and composition in substantial redesigns.

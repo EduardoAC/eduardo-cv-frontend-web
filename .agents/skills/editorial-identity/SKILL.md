@@ -19,6 +19,8 @@ In the About introduction, “Maker. Building a better future.” states a purpo
 
 Use provenance pointers for public facts. Ask the owner before adding private recollections, new quotations or unapproved personal details. In technical articles, preserve caveats, attribution and link destinations. Keep each page’s editorial role when moving copy between pages. Invoke design for composition and SEO only when discoverability or metadata is part of the work.
 
+When shortening an introduction, keep the details that establish authority in that context. Take the role from the [author profile](../../../lib/blog/author.ts), ground examples in published work, and check that the shortened copy preserves the author’s point of view and the scope of any claims.
+
 ## Review the meaning
 
 Read the edited passage back in context for rhythm. Compare it with the original for lost motives, newly implied causes and language that has become generic. A true detail from elsewhere can shift the emphasis of this passage. If the edit loses something important, keep the original wording or make a smaller change. Get Eduardo’s sign-off for material changes to how he presents his identity.
