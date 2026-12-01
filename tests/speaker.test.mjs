@@ -5,7 +5,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { getLatestRecordedTalks, getResourceAvailability, isIndexableTalk } from '../lib/speaker/resources.ts';
+import { getLatestRecordedTalks, getResourceAvailability, getTalkCover, isIndexableTalk } from '../lib/speaker/resources.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const readJson = (filename) => JSON.parse(readFileSync(join(root, filename), 'utf8'));
@@ -18,7 +18,7 @@ const page = (route) => asset(route + '.html').toString();
 const pathname = (url) => new URL(url, 'https://speaker.test').pathname;
 
 const ref = process.env.SPEAKER_BASE_REF ?? (existsSync(join(root, '.git')) ? 'HEAD' : undefined);
-test('retains public talk routes, decks and slide IDs from the comparison ref', { skip: !ref }, (t) => {
+test('retains public talk routes and media from the comparison ref', { skip: !ref }, (t) => {
   assert(!ref.startsWith('-'), 'Use a Git ref for SPEAKER_BASE_REF');
   const cataloguePath = 'content/speaker/appearances.json';
   const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
@@ -40,6 +40,7 @@ test('retains public talk routes, decks and slide IDs from the comparison ref', 
     assert.equal(current.slug, old.slug, `Changed the public route for ${old.id}`);
     if (old.sourceUrl) assert(current.sourceUrl, `Lost the source for ${old.id}`);
     if (old.recording?.watchUrl) assert(current.recording?.watchUrl, `Lost the recording for ${old.id}`);
+    if (old.recording?.thumbnail && !old.deck) assert(getTalkCover(current), `Lost recording artwork for ${old.id}`);
     if (!old.deck) continue;
     assert.equal(current.deck?.id, old.deck.id, `Missing deck: ${old.id}`);
     if (old.deck.sourceFiles) {

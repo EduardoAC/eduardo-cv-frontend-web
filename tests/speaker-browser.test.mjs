@@ -403,6 +403,8 @@ test('talk pages put media first and embed podcast videos on request', async (t)
     if (item.format === 'podcast') {
       const episode = page.getByRole('region', { name: 'Episode' });
       await expect(episode.getByRole('link', { name: /watch on the publisher/i })).toHaveAttribute('href', item.recording.watchUrl);
+      const cover = item.deck?.slides[0].preview ?? item.cover ?? item.recording.thumbnail;
+      if (cover) await expectResponsivePreview(episode.getByRole('img', { name: cover.alt }), cover.src);
       await expect(episode.locator('iframe')).toHaveCount(0);
       await capture(page, `podcast-${slug}`);
       await episode.getByRole('button', { name: 'Load YouTube player' }).click();
