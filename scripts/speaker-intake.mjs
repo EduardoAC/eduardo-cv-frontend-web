@@ -56,7 +56,7 @@ async function exportDeck(request, requestFile, appearance, existing, staging) {
   const inspected = await inspectSource(source);
   assert(Array.isArray(request.slides) && request.slides.length === inspected.pages, 'Describe each source slide exactly once');
   for (const [index, slide] of request.slides.entries()) {
-    allowedKeys(slide, ['id', 'filename', 'title', 'caption', 'alt', 'download'], 'slide');
+    allowedKeys(slide, ['id', 'filename', 'title', 'caption', 'notes', 'alt', 'download'], 'slide');
     assert(slide.download === undefined || typeof slide.download === 'boolean', 'Slide download must be true or false');
     if (inspected.kind === 'images') {
       assert.equal(slide.filename, inspected.files[index], `Wrong source filename at slide ${index + 1}`);
@@ -142,7 +142,7 @@ async function main() {
   const request = JSON.parse(await readFile(requestFile, 'utf8'));
   allowedKeys(request, ['appearance', 'deck'], 'request');
   const input = request.appearance;
-  allowedKeys(input, ['id', 'slug', 'status', 'title', 'event', 'location', 'date', 'datePrecision', 'familyKey',
+  allowedKeys(input, ['id', 'slug', 'status', 'format', 'title', 'shortTitle', 'event', 'location', 'date', 'datePrecision', 'familyKey', 'workKey',
     'sourceUrl', 'premise', 'cover', 'recording', 'detail'], 'appearance');
   const original = await readFile(catalogue, 'utf8');
   const entries = JSON.parse(original);

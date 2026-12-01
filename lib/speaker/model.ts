@@ -17,6 +17,7 @@ export type Slide = {
   number: number;
   title: string;
   caption: string;
+  notes?: string;
   preview: SpeakerImage;
   download?: SpeakerAsset;
 };
@@ -47,13 +48,16 @@ export type Recording = AvailableRecording | { status: 'pending'; confirmation: 
 export type Appearance = {
   id: string;
   slug: string;
-  status: 'delivered' | 'presentation';
+  status: 'delivered' | 'presentation' | 'published';
+  format?: 'conference' | 'meetup' | 'podcast' | 'demonstration';
   title: string;
+  shortTitle?: string;
   event?: string;
   location?: string;
   date?: string;
   datePrecision?: 'day' | 'month';
   familyKey: string;
+  workKey?: string;
   sourceUrl?: string;
   premise?: string;
   cover?: SpeakerImage & { credit?: string };

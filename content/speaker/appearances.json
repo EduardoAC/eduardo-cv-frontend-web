@@ -13,7 +13,8 @@
     "detail": {
       "background": [
         "One change to the shared S3 and CloudFront setup could affect several jurisdictions. We wanted each team to own its infrastructure and see what it cost, while customers continued to use the same payment frontend.",
-        "We built dedicated stacks in Terraform and sent each release to both environments. That gave us a chance to verify the new path in production before customers depended on it. For each jurisdiction, a feature flag let us change the route and switch it back without cutting another release."
+        "We built dedicated stacks in Terraform and sent each release to both environments. That gave us a chance to verify the new path in production before customers depended on it. For each jurisdiction, a feature flag let us change the route and switch it back without cutting another release.",
+        "I co-led the migration with Pavel Baturko and worked with Platform Infrastructure to plan the cutovers, validation and recovery."
       ],
       "takeaways": [
         "Plan how the old and new systems will run together before designing the cutover.",
@@ -167,7 +168,8 @@
             "src": "/slides/zero-incidents-aws-migration-2026-11-18/07-zero-incidents-aws-migration-shared-accounts-2026-11-18.png",
             "bytes": 125606,
             "format": "png"
-          }
+          },
+          "notes": "The diagram flows from multiple CloudFront distributions to common storage. A build uploaded to that storage can be served by more than one distribution."
         },
         {
           "id": "tenant-share",
@@ -257,7 +259,8 @@
             "src": "/slides/zero-incidents-aws-migration-2026-11-18/12-zero-incidents-aws-migration-market-stacks-2026-11-18.png",
             "bytes": 142425,
             "format": "png"
-          }
+          },
+          "notes": "Each jurisdiction is represented as its own stack containing the storage and delivery resources. The Terraform pattern stays reusable across stacks."
         },
         {
           "id": "pull-request-workflow",
@@ -275,7 +278,8 @@
             "src": "/slides/zero-incidents-aws-migration-2026-11-18/13-zero-incidents-aws-migration-pull-request-workflow-2026-11-18.png",
             "bytes": 146201,
             "format": "png"
-          }
+          },
+          "notes": "The review sequence starts with a proposed Terraform change in Git. Reviewers can inspect the plan before apply, and return to the pull request for the decision afterwards."
         },
         {
           "id": "migration-scope",
@@ -455,7 +459,8 @@
             "src": "/slides/zero-incidents-aws-migration-2026-11-18/23-zero-incidents-aws-migration-three-paths-2026-11-18.png",
             "bytes": 157850,
             "format": "png"
-          }
+          },
+          "notes": "Follow three customer paths separately: entering the cashier, loading the frontend from the new origin, and returning after the provider handoff."
         },
         {
           "id": "every-channel",
@@ -491,7 +496,8 @@
             "src": "/slides/zero-incidents-aws-migration-2026-11-18/25-zero-incidents-aws-migration-transition-architecture-2026-11-18.png",
             "bytes": 149142,
             "format": "png"
-          }
+          },
+          "notes": "The old and new delivery stacks run together. The build can go to both while routing controls and observations decide which one receives a given stream of traffic."
         },
         {
           "id": "dual-deploy",
@@ -509,7 +515,8 @@
             "src": "/slides/zero-incidents-aws-migration-2026-11-18/26-zero-incidents-aws-migration-dual-deploy-2026-11-18.png",
             "bytes": 127116,
             "format": "png"
-          }
+          },
+          "notes": "Both estates serve the same application build. During the transition routing selects the estate, so a decision to switch back can happen independently of application deployment."
         },
         {
           "id": "serbia-rollout",
@@ -725,7 +732,8 @@
             "src": "/slides/zero-incidents-aws-migration-2026-11-18/38-zero-incidents-aws-migration-measured-cutover-2026-11-18.png",
             "bytes": 123074,
             "format": "png"
-          }
+          },
+          "notes": "The diagram uses two time scales: one for the interruption seen by an individual old hostname, and one for the work needed to orchestrate the entire cutover."
         },
         {
           "id": "agreed-window",
@@ -779,7 +787,8 @@
             "src": "/slides/zero-incidents-aws-migration-2026-11-18/41-zero-incidents-aws-migration-teardown-evidence-2026-11-18.png",
             "bytes": 169854,
             "format": "png"
-          }
+          },
+          "notes": "The sequence goes from monitoring requests, to disabling the legacy distribution, to deletion once the remaining evidence supports it. Retained build artefacts serve a separate audit purpose."
         },
         {
           "id": "build-retention",
@@ -910,7 +919,9 @@
       ],
       "talkSlug": "zero-incidents-aws-migration",
       "eventSlug": "aws-user-group-uk"
-    }
+    },
+    "format": "meetup",
+    "shortTitle": "Migrating a payment frontend to dedicated AWS"
   },
   {
     "id": "halfstack-vienna-2026",
@@ -1137,7 +1148,8 @@
             "src": "/slides/the-little-iframe-2026-11-16/downloads/10-the-little-iframe-release-train-2026-11-16.png",
             "bytes": 111281,
             "format": "png"
-          }
+          },
+          "notes": "The timeline starts with changes waiting in a batch. A release candidate then goes through promotion and validation together, so work that was ready earlier still waits."
         },
         {
           "id": "release-train-examples",
@@ -1245,7 +1257,8 @@
             "src": "/slides/the-little-iframe-2026-11-16/downloads/16-the-little-iframe-merge-to-production-2026-11-16.png",
             "bytes": 350711,
             "format": "png"
-          }
+          },
+          "notes": "The chart compares two intervals. Time before merge includes getting a change ready. Time after merge includes the remaining release wait. The larger shift appears in the second interval."
         },
         {
           "id": "new-engine",
@@ -1353,7 +1366,8 @@
             "src": "/slides/the-little-iframe-2026-11-16/downloads/22-the-little-iframe-controlled-boundaries-2026-11-16.png",
             "bytes": 146366,
             "format": "png"
-          }
+          },
+          "notes": "The cashier runs as the real application. Tests supply responses from the backend, host, flags and providers, and check the behaviour the cashier shows in response."
         },
         {
           "id": "confidence-loop",
@@ -1479,7 +1493,8 @@
             "src": "/slides/the-little-iframe-2026-11-16/downloads/29-the-little-iframe-contract-before-2026-11-16.png",
             "bytes": 160458,
             "format": "png"
-          }
+          },
+          "notes": "A contract change crossed repositories and required updating versions before the affected consumers could be validated together."
         },
         {
           "id": "contract-after",
@@ -1497,7 +1512,8 @@
             "src": "/slides/the-little-iframe-2026-11-16/downloads/30-the-little-iframe-contract-after-2026-11-16.png",
             "bytes": 134166,
             "format": "png"
-          }
+          },
+          "notes": "Related packages can be changed and tested in the same workspace. The host still consumes them on its own release schedule."
         },
         {
           "id": "coordination-cost",
@@ -1641,7 +1657,8 @@
             "src": "/slides/the-little-iframe-2026-11-16/downloads/38-the-little-iframe-initialisation-phases-2026-11-16.png",
             "bytes": 149142,
             "format": "png"
-          }
+          },
+          "notes": "The timeline places each startup dependency after the preceding one. It makes visible where waiting for context, flags or data can push out the first usable screen."
         },
         {
           "id": "critical-path-principles",
@@ -1857,7 +1874,8 @@
             "src": "/slides/the-little-iframe-2026-11-16/downloads/50-the-little-iframe-brazil-performance-result-2026-11-16.png",
             "bytes": 165346,
             "format": "png"
-          }
+          },
+          "notes": "Read the 90th-percentile times as customer-open times across the sequence of changes. The earlier and later values describe the combined work, with markers for static generation and overlapping data requests."
         },
         {
           "id": "ready-to-climb",
@@ -1911,7 +1929,8 @@
             "src": "/slides/the-little-iframe-2026-11-16/downloads/53-the-little-iframe-what-each-choice-changed-2026-11-16.png",
             "bytes": 202613,
             "format": "png"
-          }
+          },
+          "notes": "The closing comparison pairs delivery automation with release speed, boundary tests with confidence, a shared workspace with less version coordination, and critical-path changes with a faster opening."
         },
         {
           "id": "understand-the-problem",
@@ -1951,7 +1970,9 @@
         }
       ],
       "sourceFolder": "halfstack-vienna-2026-11-16"
-    }
+    },
+    "format": "conference",
+    "shortTitle": "The Little iFrame at HalfStack Vienna"
   },
   {
     "id": "react-alicante-2026",
@@ -2049,7 +2070,8 @@
             "src": "/slides/from-isolation-to-acceleration-2026-09-25/03-from-isolation-to-acceleration-rollout-by-market-2026-09-25.png",
             "bytes": 117345,
             "format": "png"
-          }
+          },
+          "notes": "Read the chart by comparing the slower percentiles between markets, rather than using the median alone. The Brazilian rollout exposed the part of the distribution further from the target."
         },
         {
           "id": "ten-second-budget",
@@ -2211,7 +2233,8 @@
             "src": "/slides/from-isolation-to-acceleration-2026-09-25/12-from-isolation-to-acceleration-initialisation-phases-2026-09-25.png",
             "bytes": 138712,
             "format": "png"
-          }
+          },
+          "notes": "The diagram is a timeline of dependencies: start the iframe, initialise it with host context, fetch the data and build the view. When a later step cannot start until an earlier step finishes, those waits add up."
         },
         {
           "id": "rollout-stakes",
@@ -2265,7 +2288,8 @@
             "src": "/slides/from-isolation-to-acceleration-2026-09-25/15-from-isolation-to-acceleration-critical-path-principles-2026-09-25.png",
             "bytes": 101381,
             "format": "png"
-          }
+          },
+          "notes": "Ask three questions in order. Can we remove work the customer does not need here? Can needed work start earlier? Can predictable work happen before runtime?"
         },
         {
           "id": "blocking-feature-flags",
@@ -2283,7 +2307,8 @@
             "src": "/slides/from-isolation-to-acceleration-2026-09-25/16-from-isolation-to-acceleration-blocking-feature-flags-2026-09-25.png",
             "bytes": 99827,
             "format": "png"
-          }
+          },
+          "notes": "In the original flow, the flag check sits before the first usable screen. The revised flow runs the eligibility decision when a payment is attempted."
         },
         {
           "id": "remove-blocking-flags",
@@ -2355,7 +2380,8 @@
             "src": "/slides/from-isolation-to-acceleration-2026-09-25/20-from-isolation-to-acceleration-parent-page-prefetch-2026-09-25.png",
             "bytes": 90431,
             "format": "png"
-          }
+          },
+          "notes": "The data request starts in the host while the cashier opens. The two activities can overlap. Previously the iframe waited to begin the request after initialisation."
         },
         {
           "id": "prefetch-after-login",
@@ -2445,7 +2471,8 @@
             "src": "/slides/from-isolation-to-acceleration-2026-09-25/25-from-isolation-to-acceleration-wrap-spa-with-ssg-2026-09-25.png",
             "bytes": 36240,
             "format": "png"
-          }
+          },
+          "notes": "The first screen comes from prebuilt output. The single-page application still starts in the browser and owns the parts of the experience that depend on live state and interaction."
         },
         {
           "id": "performance-result",
@@ -2463,7 +2490,8 @@
             "src": "/slides/from-isolation-to-acceleration-2026-09-25/26-from-isolation-to-acceleration-performance-result-2026-09-25.png",
             "bytes": 108453,
             "format": "png"
-          }
+          },
+          "notes": "The chart shows a succession of changes, so its endpoint represents their combined effect. The 90th percentile is the time by which nine out of ten measured opens had finished."
         },
         {
           "id": "measure-understand-build-repeat",
@@ -2522,7 +2550,10 @@
       ],
       "talkSlug": "from-isolation-to-acceleration",
       "eventSlug": "react-alicante"
-    }
+    },
+    "format": "conference",
+    "shortTitle": "From Isolation to Acceleration",
+    "workKey": "from-isolation-to-acceleration"
   },
   {
     "id": "jsmonthly-london-july-2026",
@@ -2666,7 +2697,8 @@
             "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/07-building-confidence-at-the-boundaries-customer-journey-2026-07-23.png",
             "bytes": 74901,
             "format": "png"
-          }
+          },
+          "notes": "Start at the visible choices, such as payment option and amount, then follow the form through the handoff and the outcome the customer sees."
         },
         {
           "id": "why-boundaries",
@@ -2684,7 +2716,8 @@
             "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/08-building-confidence-at-the-boundaries-why-boundaries-2026-07-23.png",
             "bytes": 129300,
             "format": "png"
-          }
+          },
+          "notes": "A boundary is a handoff to code or a service outside the application’s control. Examples here include host context, service responses and provider behaviour."
         },
         {
           "id": "strategy-question",
@@ -2756,7 +2789,8 @@
             "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/12-building-confidence-at-the-boundaries-testing-pyramid-2026-07-23.png",
             "bytes": 103970,
             "format": "png"
-          }
+          },
+          "notes": "The diagram places many narrow checks in the wide base and progressively fewer broader checks higher up. The height describes scope, not the order in which to write tests."
         },
         {
           "id": "cone-anti-pattern",
@@ -2774,7 +2808,8 @@
             "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/13-building-confidence-at-the-boundaries-cone-anti-pattern-2026-07-23.png",
             "bytes": 104089,
             "format": "png"
-          }
+          },
+          "notes": "The shape is wider where the late and expensive checks sit. Failures are then found in a shared or manual stage where several changes may already be in play."
         },
         {
           "id": "testing-trophy",
@@ -2792,7 +2827,8 @@
             "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/14-building-confidence-at-the-boundaries-testing-trophy-2026-07-23.png",
             "bytes": 145154,
             "format": "png"
-          }
+          },
+          "notes": "The broad middle is integration testing. Static and unit checks support it below, while a small set of end-to-end checks above exercises the genuine environment."
         },
         {
           "id": "playwright-reference",
@@ -2828,7 +2864,8 @@
             "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/16-building-confidence-at-the-boundaries-inside-out-outside-in-2026-07-23.png",
             "bytes": 130575,
             "format": "png"
-          }
+          },
+          "notes": "The left-to-right contrast is about where the test begins. One route begins with code units. The other starts at a customer-visible action and traces the supporting implementation and boundaries."
         },
         {
           "id": "methodology",
@@ -2954,7 +2991,8 @@
             "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/23-building-confidence-at-the-boundaries-system-boundaries-2026-07-23.png",
             "bytes": 206522,
             "format": "png"
-          }
+          },
+          "notes": "The cashier sits inside a host application. Its tests can supply host context, control backend and flag responses, and observe what the app does when it crosses to a payment provider."
         },
         {
           "id": "journey-to-code",
@@ -3008,7 +3046,8 @@
             "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/26-building-confidence-at-the-boundaries-deposit-journey-trophy-2026-07-23.png",
             "bytes": 520533,
             "format": "png"
-          }
+          },
+          "notes": "The model assigns checks to a layer based on what needs to be real. The form and provider handoff can be exercised through the cashier with controlled external responses."
         },
         {
           "id": "closing",
@@ -3062,7 +3101,8 @@
             "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/29-building-confidence-at-the-boundaries-confidence-loop-2026-07-23.png",
             "bytes": 90070,
             "format": "png"
-          }
+          },
+          "notes": "The sequence starts with a customer goal and follows the product into a risk, a test and feedback the team can use when deciding whether to ship."
         },
         {
           "id": "takeaways",
@@ -3136,7 +3176,9 @@
         "outside-in-testing-strategy-building-confidence-for-continuous-deployment",
         "testing-payment-flows-with-outside-in-testing-part-2"
       ]
-    }
+    },
+    "format": "meetup",
+    "shortTitle": "Building Confidence at the Boundaries"
   },
   {
     "id": "cityjs-london-2026",
@@ -3148,7 +3190,10 @@
     "datePrecision": "month",
     "familyKey": "payment-performance",
     "sourceUrl": "https://luma.com/wubadkjm",
-    "premise": "A CityJS appearance about making an embedded payment experience faster."
+    "premise": "An earlier conference version of the payment performance story I later brought to React Alicante.",
+    "format": "conference",
+    "shortTitle": "From Isolation to Acceleration at CityJS",
+    "workKey": "from-isolation-to-acceleration"
   },
   {
     "id": "halfstack-london-2025",
@@ -3160,7 +3205,13 @@
     "datePrecision": "day",
     "familyKey": "api-contracts",
     "sourceUrl": "https://halfstackconf.com/london/2025",
-    "premise": "Generate a client from the API contract and share it across web, mobile and back-office applications."
+    "premise": "Generate a client from the API contract and share it across web, mobile and back-office applications.",
+    "format": "conference",
+    "detail": {
+      "background": [
+        "This session focuses on using one generated client across web, mobile and back-office applications. It starts from two sources of friction: teams integrating at different speeds, and different clients repeating the same contract work."
+      ]
+    }
   },
   {
     "id": "react-native-london-may-2025",
@@ -3172,7 +3223,9 @@
     "datePrecision": "day",
     "familyKey": "maker-mindset",
     "sourceUrl": "https://www.guild.host/events/react-native-london-67hfek",
-    "premise": "A talk about what can go wrong when makers throw away the guidelines."
+    "premise": "A talk about what can go wrong when makers throw away the guidelines.",
+    "format": "meetup",
+    "shortTitle": "Makers don’t need guidelines"
   },
   {
     "id": "react-advanced-london-may-2025",
@@ -3184,7 +3237,13 @@
     "datePrecision": "day",
     "familyKey": "api-contracts",
     "sourceUrl": "https://londonjs.guild.host/presentations/shifting-left-with-automated-ikuvjh",
-    "premise": "Generate types, validation and client code together so frontend and backend teams can test the contract earlier."
+    "premise": "Generate types, validation and client code together so frontend and backend teams can test the contract earlier.",
+    "format": "meetup",
+    "detail": {
+      "background": [
+        "The meetup session describes a package that brings TypeScript types, runtime validation, request code and versioning together. The idea is to make the contract testable before the frontend and backend meet in a release environment."
+      ]
+    }
   },
   {
     "id": "cityjs-jsmonthly-april-2025",
@@ -3196,7 +3255,14 @@
     "datePrecision": "day",
     "familyKey": "api-contracts",
     "sourceUrl": "https://londonjs.guild.host/presentations/automating-api-contracts-npp77y",
-    "premise": "Use an API contract to automate the work of keeping frontend and backend integrations in sync."
+    "premise": "Use an API contract to automate the work of keeping frontend and backend integrations in sync.",
+    "format": "meetup",
+    "shortTitle": "Automating API Contracts",
+    "detail": {
+      "background": [
+        "At this CityJS and JS Monthly meetup, I explored how frontend and backend teams can automate more of the contract between them. The programme describes generation from the API contract, request and response validation, and shared clients."
+      ]
+    }
   },
   {
     "id": "jsmonthly-london-october-2024",
@@ -3208,7 +3274,17 @@
     "datePrecision": "day",
     "familyKey": "engineering-effectiveness",
     "sourceUrl": "https://guild.host/presentations/leveraging-metrics-to-hxmrj9",
-    "premise": "Use engineering measures to explain the business case for changes to incidents, design systems and technical debt."
+    "premise": "Use engineering measures to explain the business case for changes to incidents, design systems and technical debt.",
+    "format": "meetup",
+    "detail": {
+      "background": [
+        "I shared how I use engineering measures to earn support for work that can otherwise be hard to make visible, from incident prevention to design-system adoption and technical debt.",
+        "The companion article develops the examples and describes how to connect a technical measure to a decision someone in the business needs to make."
+      ],
+      "relatedArticles": [
+        "leveraging-metrics-to-communicate-business-value"
+      ]
+    }
   },
   {
     "id": "moving-fast-with-confidence-2026-02-20",
@@ -3297,7 +3373,8 @@
             "src": "/slides/moving-fast-with-confidence-2026-02-20/downloads/04-moving-fast-with-confidence-iframe-boundary-2026-02-20.png",
             "bytes": 120670,
             "format": "png"
-          }
+          },
+          "notes": "The host opens the cashier as an embedded application. The boundary separates the visible payment interface and its release process from the surrounding product."
         },
         {
           "id": "channels-and-markets",
@@ -3351,7 +3428,8 @@
             "src": "/slides/moving-fast-with-confidence-2026-02-20/downloads/07-moving-fast-with-confidence-old-lifecycle-2026-02-20.png",
             "bytes": 43191,
             "format": "png"
-          }
+          },
+          "notes": "The earlier process accumulated changes for a release candidate. Reviewing the bundle near the end made it harder to connect later feedback to an individual change."
         },
         {
           "id": "release-pull-request",
@@ -3477,7 +3555,8 @@
             "src": "/slides/moving-fast-with-confidence-2026-02-20/downloads/14-moving-fast-with-confidence-feature-environments-2026-02-20.png",
             "bytes": 56233,
             "format": "png"
-          }
+          },
+          "notes": "A branch deployment gives a reviewer a running instance of the specific change. This moves behaviour checks earlier without requiring a production release."
         },
         {
           "id": "outside-in-testing",
@@ -3513,7 +3592,8 @@
             "src": "/slides/moving-fast-with-confidence-2026-02-20/downloads/16-moving-fast-with-confidence-pr-validation-2026-02-20.png",
             "bytes": 70867,
             "format": "png"
-          }
+          },
+          "notes": "Pull request checks produce feedback while the author and reviewer are still making a decision about that individual change. The release process can rely on that feedback later."
         },
         {
           "id": "delivery-milestone",
@@ -3639,7 +3719,8 @@
             "src": "/slides/building-payment-confidence-2026-02-26/downloads/02-building-payment-confidence-testing-cone-2026-02-26.png",
             "bytes": 2032575,
             "format": "png"
-          }
+          },
+          "notes": "The wide section represents heavier end-to-end or manual checks late in the delivery process. The narrow base represents quicker checks with narrower scope."
         },
         {
           "id": "testing-trophy",
@@ -3657,7 +3738,8 @@
             "src": "/slides/building-payment-confidence-2026-02-26/downloads/03-building-payment-confidence-testing-trophy-2026-02-26.png",
             "bytes": 1879520,
             "format": "png"
-          }
+          },
+          "notes": "The widest layer is integration. Individual checks and static feedback sit below it, and selected tests against the deployed environment sit above."
         },
         {
           "id": "journey-to-code",
@@ -3693,7 +3775,8 @@
             "src": "/slides/building-payment-confidence-2026-02-26/downloads/05-building-payment-confidence-journey-trophy-illustration-2026-02-26.png",
             "bytes": 4266914,
             "format": "png"
-          }
+          },
+          "notes": "Map each action in the deposit journey to the layer that can exercise it. The application test can run the form and provider handoff while controlling dependencies."
         },
         {
           "id": "pre-and-post-deployment",
@@ -3711,7 +3794,8 @@
             "src": "/slides/building-payment-confidence-2026-02-26/downloads/06-building-payment-confidence-pre-and-post-deployment-2026-02-26.png",
             "bytes": 3398066,
             "format": "png"
-          }
+          },
+          "notes": "Pre-release checks protect repeatable behaviour with controlled responses. Post-release checks give evidence about the running environment and provider integration."
         },
         {
           "id": "cashier-and-form",
@@ -3819,7 +3903,8 @@
             "src": "/slides/building-payment-confidence-2026-02-26/downloads/12-building-payment-confidence-runtime-context-pair-2026-02-26.png",
             "bytes": 1580830,
             "format": "png"
-          }
+          },
+          "notes": "One image shows context supplied to the running cashier. Its accompanying test makes that input explicit and observes that the cashier initialises for the expected market."
         },
         {
           "id": "runtime-context-browser",
@@ -3837,7 +3922,8 @@
             "src": "/slides/building-payment-confidence-2026-02-26/downloads/13-building-payment-confidence-runtime-context-browser-2026-02-26.png",
             "bytes": 728745,
             "format": "png"
-          }
+          },
+          "notes": "The debugger is paused at the boundary where the host’s session context enters the cashier. This is where a controlled context can replace the browser host for testing."
         },
         {
           "id": "runtime-context-test",
@@ -3855,7 +3941,8 @@
             "src": "/slides/building-payment-confidence-2026-02-26/downloads/14-building-payment-confidence-runtime-context-test-2026-02-26.png",
             "bytes": 948768,
             "format": "png"
-          }
+          },
+          "notes": "Arrange the jurisdiction in the host context, run initialisation and check that the expected context is used when the interface starts."
         },
         {
           "id": "feature-flag-pair",
@@ -3873,7 +3960,8 @@
             "src": "/slides/building-payment-confidence-2026-02-26/downloads/15-building-payment-confidence-feature-flag-pair-2026-02-26.png",
             "bytes": 1091057,
             "format": "png"
-          }
+          },
+          "notes": "The juxtaposition connects an external flag response to the payment option shown to the customer. The integration check can vary just the flag and observe that effect."
         },
         {
           "id": "flag-dashboard-pair",
@@ -3891,7 +3979,8 @@
             "src": "/slides/building-payment-confidence-2026-02-26/downloads/16-building-payment-confidence-flag-dashboard-pair-2026-02-26.png",
             "bytes": 374635,
             "format": "png"
-          }
+          },
+          "notes": "The settings view and targeting view represent two inputs to flag selection. The integration scenario controls the resolved value so its result does not depend on a changing environment."
         },
         {
           "id": "flag-dashboard-overview",
@@ -3909,7 +3998,8 @@
             "src": "/slides/building-payment-confidence-2026-02-26/downloads/17-building-payment-confidence-flag-dashboard-overview-2026-02-26.png",
             "bytes": 562726,
             "format": "png"
-          }
+          },
+          "notes": "The rows represent configurable behaviours and the columns separate environments. A configuration in one environment cannot be assumed to match the others."
         },
         {
           "id": "flag-targeting",
@@ -3927,7 +4017,8 @@
             "src": "/slides/building-payment-confidence-2026-02-26/downloads/18-building-payment-confidence-flag-targeting-2026-02-26.png",
             "bytes": 498112,
             "format": "png"
-          }
+          },
+          "notes": "The example applies a rule in staging. For a repeatable automated test, supply the applicable result directly and then observe the customer-facing behaviour."
         },
         {
           "id": "unavailable-method-pair",
@@ -3945,7 +4036,8 @@
             "src": "/slides/building-payment-confidence-2026-02-26/downloads/19-building-payment-confidence-unavailable-method-pair-2026-02-26.png",
             "bytes": 1082468,
             "format": "png"
-          }
+          },
+          "notes": "The visible outcome is that the customer cannot use the selected method. The test exercises the interface with the method disabled and checks that the warning appears."
         },
         {
           "id": "unavailable-method-ui",
@@ -3963,7 +4055,8 @@
             "src": "/slides/building-payment-confidence-2026-02-26/downloads/20-building-payment-confidence-unavailable-method-ui-2026-02-26.png",
             "bytes": 240976,
             "format": "png"
-          }
+          },
+          "notes": "The deposit contains a visible warning state. Test the warning the customer needs to see so the check protects the effect of the configuration change."
         },
         {
           "id": "enabled-and-disabled-test",
@@ -3981,7 +4074,8 @@
             "src": "/slides/building-payment-confidence-2026-02-26/downloads/21-building-payment-confidence-enabled-and-disabled-test-2026-02-26.png",
             "bytes": 1308227,
             "format": "png"
-          }
+          },
+          "notes": "The test sets up two controlled flag values. One should expose the usable payment form, and the other should show the unavailable-method state."
         },
         {
           "id": "payment-form-and-gaps",
@@ -3999,7 +4093,8 @@
             "src": "/slides/building-payment-confidence-2026-02-26/downloads/22-building-payment-confidence-payment-form-and-gaps-2026-02-26.png",
             "bytes": 1501315,
             "format": "png"
-          }
+          },
+          "notes": "The images contrast the visible form and an existing check that leaves a user-visible message unasserted. This identifies a behaviour to cover next."
         },
         {
           "id": "payment-form-ui",
@@ -4035,7 +4130,8 @@
             "src": "/slides/building-payment-confidence-2026-02-26/downloads/24-building-payment-confidence-form-fields-and-links-2026-02-26.png",
             "bytes": 2446589,
             "format": "png"
-          }
+          },
+          "notes": "Use the real form interface as the test surface. It includes the amount or account input, payment-method indicators and a route to help."
         },
         {
           "id": "message-boundary-gap",
@@ -4053,7 +4149,8 @@
             "src": "/slides/building-payment-confidence-2026-02-26/downloads/25-building-payment-confidence-message-boundary-gap-2026-02-26.png",
             "bytes": 1027743,
             "format": "png"
-          }
+          },
+          "notes": "The identified gap is a missing assertion for a visible message. Exercise the condition that triggers it and verify the customer can perceive the resulting feedback."
         },
         {
           "id": "message-boundary-example",
@@ -4071,7 +4168,8 @@
             "src": "/slides/building-payment-confidence-2026-02-26/downloads/26-building-payment-confidence-message-boundary-example-2026-02-26.png",
             "bytes": 908771,
             "format": "png"
-          }
+          },
+          "notes": "The source frame links a particular branch of the payment UI to the visible message. The check needs to verify that triggering the branch produces the expected feedback."
         },
         {
           "id": "amount-selection-pair",
@@ -4089,7 +4187,8 @@
             "src": "/slides/building-payment-confidence-2026-02-26/downloads/27-building-payment-confidence-amount-selection-pair-2026-02-26.png",
             "bytes": 1917283,
             "format": "png"
-          }
+          },
+          "notes": "Pick a preset amount in the UI, then read the deposit field. The selected value should be reflected in the customer-visible control."
         },
         {
           "id": "quick-amount-ui",
@@ -4107,7 +4206,8 @@
             "src": "/slides/building-payment-confidence-2026-02-26/downloads/28-building-payment-confidence-quick-amount-ui-2026-02-26.png",
             "bytes": 486397,
             "format": "png"
-          }
+          },
+          "notes": "The deposit form offers preset choices alongside the amount field. The customer can choose a preset and see its value applied to that field."
         },
         {
           "id": "quick-amount-test",
@@ -4125,7 +4225,8 @@
             "src": "/slides/building-payment-confidence-2026-02-26/downloads/29-building-payment-confidence-quick-amount-test-2026-02-26.png",
             "bytes": 1599395,
             "format": "png"
-          }
+          },
+          "notes": "The table supplies a preset and expected display for each case. The same customer action runs for every row and checks the amount shown."
         },
         {
           "id": "deposit-handoff-pair",
@@ -4143,7 +4244,8 @@
             "src": "/slides/building-payment-confidence-2026-02-26/downloads/30-building-payment-confidence-deposit-handoff-pair-2026-02-26.png",
             "bytes": 1970239,
             "format": "png"
-          }
+          },
+          "notes": "The screenshots connect submitting the form to what happens at the provider boundary. Observe the resulting destination with a controlled provider response."
         },
         {
           "id": "deposit-handoff-browser",
@@ -4161,7 +4263,8 @@
             "src": "/slides/building-payment-confidence-2026-02-26/downloads/31-building-payment-confidence-deposit-handoff-browser-2026-02-26.png",
             "bytes": 644610,
             "format": "png"
-          }
+          },
+          "notes": "The running example shows the submit action and a debugging view of what follows. Inspect the transition from the cashier’s form to the provider step."
         },
         {
           "id": "deposit-handoff-test",
@@ -4179,7 +4282,8 @@
             "src": "/slides/building-payment-confidence-2026-02-26/downloads/32-building-payment-confidence-deposit-handoff-test-2026-02-26.png",
             "bytes": 1468256,
             "format": "png"
-          }
+          },
+          "notes": "Arrange the response returned by the provider boundary, submit the deposit form and assert that the cashier hands off to the destination represented in the fixture."
         },
         {
           "id": "mocked-adapter",
@@ -4197,7 +4301,8 @@
             "src": "/slides/building-payment-confidence-2026-02-26/downloads/33-building-payment-confidence-mocked-adapter-2026-02-26.png",
             "bytes": 849350,
             "format": "png"
-          }
+          },
+          "notes": "The diagram places the real cashier between two controlled interfaces. The host adapter supplies context on one side and MSW controls network responses on the other."
         },
         {
           "id": "testing-shift",
@@ -4269,7 +4374,8 @@
             "src": "/slides/building-payment-confidence-2026-02-26/downloads/37-building-payment-confidence-visual-and-accessibility-2026-02-26.png",
             "bytes": 3621345,
             "format": "png"
-          }
+          },
+          "notes": "The diagram adds checks for the rendered screen and whether the customer can use it alongside component and integration checks."
         },
         {
           "id": "questions-and-demo",
@@ -4306,6 +4412,86 @@
         "outside-in-testing-strategy-building-confidence-for-continuous-deployment",
         "testing-payment-flows-with-outside-in-testing-part-2"
       ]
+    },
+    "shortTitle": "Building Payment Confidence"
+  },
+  {
+    "id": "mentorship-at-scale",
+    "status": "published",
+    "format": "podcast",
+    "title": "Mentorship at Scale with Eduardo Aparicio Cardenes",
+    "shortTitle": "Mentorship at Scale",
+    "event": "The Señor Developer",
+    "date": "2025-08-24",
+    "familyKey": "mentoring",
+    "sourceUrl": "https://www.youtube.com/watch?v=e67nrLKoP-k",
+    "recording": {
+      "status": "available",
+      "watchUrl": "https://www.youtube.com/watch?v=e67nrLKoP-k"
+    },
+    "premise": "Dan Neciu and I talk about mentoring engineers through career changes, promotions and burnout.",
+    "detail": {
+      "background": [
+        "This was the first podcast I recorded. I left the conversation thinking about what I could have said better, especially when it came to explaining what good engineering mentoring feels like from the other side.",
+        "I wrote about that reaction in the days after the recording. The episode and the article make a useful pair: one is the conversation itself, the other is what I learnt by reflecting on it."
+      ],
+      "relatedArticles": [
+        "channeling-failure-into-success-mentoring-lessons-for-engineers",
+        "strategic-mentorship-maximising-impact-with-new-joiners"
+      ]
+    },
+    "slug": "mentorship-at-scale",
+    "datePrecision": "day"
+  },
+  {
+    "id": "can-ai-take-this",
+    "status": "published",
+    "format": "podcast",
+    "title": "Ep 1: Can AI Take This? feat. Eduardo Aparicio Cardenes",
+    "shortTitle": "Can AI Take This?",
+    "event": "The Unfiltered Engineer",
+    "date": "2026-08-13",
+    "familyKey": "engineering-and-ai",
+    "sourceUrl": "https://www.linkedin.com/posts/eacardenes_ep-1-can-ai-take-this-feat-eduardo-aparicio-activity-7493718985906057217-VBbU",
+    "recording": {
+      "status": "available",
+      "watchUrl": "https://www.youtube.com/watch?v=1viEqSEModc"
+    },
+    "premise": "Vishakha Motwani asked me a question for the first episode of her podcast: if AI can do more of the work, what’s still yours?",
+    "detail": {
+      "background": [
+        "I knew Vishakha through mentoring. I was excited to be her first guest and see her turn the questions engineers ask each other into a series for the wider community.",
+        "We talk about the lessons I’ve carried from building software and mentoring people, and what engineers still need to take responsibility for as their tools change."
+      ]
+    },
+    "slug": "can-ai-take-this",
+    "datePrecision": "day"
+  },
+  {
+    "id": "sharon-hack-the-visual-2015",
+    "status": "delivered",
+    "format": "demonstration",
+    "title": "Sharon",
+    "event": "Hack The Visual",
+    "location": "London",
+    "date": "2015-06",
+    "familyKey": "maker-mindset",
+    "sourceUrl": "https://devpost.com/software/sharon",
+    "premise": "Our team demonstrated a way to interact with moving images, and won the event’s Interactive Visuals challenge.",
+    "detail": {
+      "background": [
+        "We wanted to bring the gestures people were already using on photos to video. The team built a prototype using Android and WebSockets and shared it on stage at Hack The Visual.",
+        "The original team submission records the experiment and credits the people who made it. The photo on my About page is from the demonstration."
+      ]
+    },
+    "slug": "sharon-hack-the-visual-2015",
+    "datePrecision": "month",
+    "cover": {
+      "src": "/images/about-eduardo-hacktheviual-1280-optimized-1280.webp",
+      "width": 1280,
+      "height": 853,
+      "alt": "Two members of the Sharon team hold up their devices during the stage demonstration",
+      "credit": "Hack The Visual · London, June 2015"
     }
   }
 ]

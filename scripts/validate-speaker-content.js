@@ -86,6 +86,7 @@ async function validateDeck(deck, { id: appearanceId, date }, roots) {
   for (const slide of deck.slides) {
     assert(isText(slide.title) && isText(slide.caption) && slide.preview.src === root + previewFilename(slide, deck),
       'Slide needs a title, context and revision-specific preview');
+    assert(slide.notes === undefined || isText(slide.notes), 'Slide notes must be nonempty text');
     await validateImage(slide.preview, roots);
     if (slide.preview.width > 768) {
       const small = await locateMedia(smallPreviewPath(slide.preview.src), roots);
@@ -97,11 +98,15 @@ async function validateDeck(deck, { id: appearanceId, date }, roots) {
 }
 
 async function validateAppearance(appearance, { roots, articleSlugs, before }) {
-  const { status, title, event, location, premise, sourceUrl, familyKey, cover, recording, deck, detail, slug } = appearance;
+  const { status, format, title, shortTitle, event, location, premise, sourceUrl, familyKey, workKey, cover, recording, deck, detail, slug } = appearance;
   assert(!['index', 'index.html'].includes(slug), 'Route collides with the speaker index');
-  assert((status === 'delivered' || (status === 'presentation' && deck)) &&
+  assert((status === 'delivered' || (status === 'presentation' && deck) ||
+    (status === 'published' && format === 'podcast' && sourceUrl && recording?.status === 'available')) &&
     isText(title) && isKey(familyKey), 'Expected a delivered appearance or a sourced presentation deck');
-  assert([event, location, premise].every((value) => value === undefined || isText(value)), 'Invalid presentation metadata');
+  assert(format === undefined || ['conference', 'meetup', 'podcast', 'demonstration'].includes(format), 'Invalid appearance format');
+  assert(format !== 'podcast' || status === 'published', 'Podcast releases require published status');
+  assert(workKey === undefined || isKey(workKey), 'Invalid work identifier');
+  assert([shortTitle, event, location, premise].every((value) => value === undefined || isText(value)), 'Invalid presentation metadata');
   validateDate(appearance);
   if (sourceUrl !== undefined) validateHttps(sourceUrl, 'appearance source');
   if (cover !== undefined && !isDeepStrictEqual(cover, before?.cover)) await validateImage(cover, roots);
@@ -143,9 +148,12 @@ function validateCatalogueKeys(appearances) {
 
 async function main() {
   const appearances = require('../content/speaker/appearances.json');
+  const { featured } = require('../content/speaker/editorial.json');
   const blog = require('../generated/blog-manifest.json');
   const articleSlugs = new Set(blog.map(({ slug }) => slug));
   const count = validateCatalogueKeys(appearances);
+  assert(appearances.some(({ slug, status, recording, deck }) =>
+    slug === featured && status === 'delivered' && (recording?.status === 'available' || deck)), 'Featured talk needs a delivered appearance with a resource');
   for (const appearance of appearances) {
     try {
       await validateAppearance(appearance, { roots: [publicDir], articleSlugs });

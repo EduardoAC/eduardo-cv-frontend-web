@@ -77,6 +77,7 @@ try {
     if (width > 768) await writeSmallPreview(previewSource, smallPreviewPath(preview));
     output.slides.push({
       id: slide.id, number: numberedSlide.number, title: slide.title, caption: slide.caption,
+      ...(slide.notes && { notes: slide.notes }),
       preview: { src: `/${assetDir}/${previewName}`, width, height, alt: slide.alt },
       ...(download && { download }),
     });
