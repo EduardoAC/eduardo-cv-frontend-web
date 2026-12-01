@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
@@ -20,6 +20,15 @@ const enquiryName = "Let's talk about your event";
 const invitationImage = '/images/speaker/eduardo-speaking-welcome.webp';
 const screenshotDir = process.env.SPEAKER_SCREENSHOT_DIR;
 const baselineDir = process.env.SPEAKER_BASELINE_DIR;
+const regionSelection = process.env.SPEAKER_PROTECTED_REGIONS;
+const knownRegions = ['archive', 'invitation'];
+const protectedRegions = regionSelection === undefined ? knownRegions : regionSelection.split(',').map((region) => region.trim());
+assert(protectedRegions.every((region) => knownRegions.includes(region)), 'SPEAKER_PROTECTED_REGIONS accepts archive and invitation');
+assert(regionSelection === undefined || baselineDir, 'SPEAKER_PROTECTED_REGIONS requires SPEAKER_BASELINE_DIR');
+if (screenshotDir && baselineDir) {
+  await mkdir(screenshotDir, { recursive: true });
+  assert.notEqual(await realpath(screenshotDir), await realpath(baselineDir), 'Candidate screenshots must use a separate directory from the approved baseline');
+}
 const mime = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'application/javascript',
   '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.svg': 'image/svg+xml',
@@ -61,6 +70,37 @@ async function expectResponsivePreview(image, source) {
   }
 }
 
+async function expectInvitationLayout(invite, stacked) {
+  const heading = invite.getByRole('heading');
+  const copy = invite.getByText(/attending every talk I can/);
+  const enquiry = invite.getByRole('link', { name: enquiryName });
+  const illustration = invite.locator('img');
+  await expect(invite).toHaveAttribute('id', 'speaker-invitation');
+  await expect(heading).toHaveAttribute('id', 'speaker-invitation-title');
+  await expect(heading).toHaveCSS('font-weight', '700');
+  const [headingSize, copySize] = await Promise.all([heading, copy].map((element) =>
+    element.evaluate((node) => parseFloat(getComputedStyle(node).fontSize))));
+  assert(headingSize > copySize, 'The invitation title stays larger than the body copy');
+  await expect(enquiry).toHaveCSS('min-height', '44px');
+  await expectResponsivePreview(illustration, invitationImage);
+  await expect(illustration).toHaveAttribute('alt', '');
+  await expect(illustration).toHaveAttribute('loading', 'lazy');
+  const [headingBox, copyBox, action, avatar] = await Promise.all(
+    [heading, copy, enquiry, illustration].map((element) => element.boundingBox()),
+  );
+  assert(action.y - copyBox.y - copyBox.height >= 16, 'The enquiry has breathing room below the copy');
+  const { right, gap } = await invite.evaluate((card) => {
+    const { paddingRight, borderRightWidth, columnGap } = getComputedStyle(card);
+    return {
+      right: card.getBoundingClientRect().right - parseFloat(paddingRight) - parseFloat(borderRightWidth),
+      gap: parseFloat(columnGap),
+    };
+  });
+  assert(Math.abs(avatar.x + avatar.width - right) < 1, 'The portrait sits at the right edge of the card content');
+  const adjacent = stacked ? headingBox : copyBox;
+  assert(Math.abs(avatar.x - adjacent.x - adjacent.width - gap) < 1, 'The left column uses all available space');
+}
+
 async function capture(page, name) {
   if (!screenshotDir) return;
   await mkdir(screenshotDir, { recursive: true });
@@ -68,15 +108,16 @@ async function capture(page, name) {
   await page.screenshot({ path: path.join(screenshotDir, name + '.png'), animations: 'disabled' });
 }
 
-async function captureProtected(section, name) {
-  if (!screenshotDir && !baselineDir) return;
-  const filename = name + '.png';
+async function captureProtected(section, region, state) {
+  const compare = baselineDir && protectedRegions.includes(region);
+  if (!screenshotDir && !compare) return;
+  const filename = `protected-${region}-${state}.png`;
   const screenshot = await screenshotSection(section);
   if (screenshotDir) {
     await mkdir(screenshotDir, { recursive: true });
     await writeFile(path.join(screenshotDir, filename), screenshot);
   }
-  if (baselineDir) await assertSameSection(screenshot, await readFile(path.join(baselineDir, filename)), name);
+  if (compare) await assertSameSection(screenshot, await readFile(path.join(baselineDir, filename)), filename);
 }
 
 test('the archive keeps its hierarchy, chronology and shareable discovery in both themes', async (t) => {
@@ -118,43 +159,16 @@ test('the archive keeps its hierarchy, chronology and shareable discovery in bot
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), site.viewport.width);
     const suffix = `${site.viewport.width}-${site.theme}`;
     await capture(page, `landing-${suffix}`);
-    await captureProtected(archive, `protected-archive-${suffix}`);
+    await captureProtected(archive, 'archive', suffix);
     const invite = page.getByRole('region', { name: invitationName });
-    await expect(invite).toHaveAttribute('id', 'speaker-invitation');
-    const invitationHeading = invite.getByRole('heading');
-    await expect(invitationHeading).toHaveAttribute('id', 'speaker-invitation-title');
-    await expect(invitationHeading).toHaveCSS('font-weight', '700');
-    assert(await invitationHeading.evaluate((heading) =>
-      parseFloat(getComputedStyle(heading).fontSize) > parseFloat(getComputedStyle(heading.nextElementSibling.firstElementChild).fontSize)),
-    'The invitation title stays larger than the body copy');
+    await expectInvitationLayout(invite, site.isMobile);
     const about = invite.getByRole('link', { name: 'About me', exact: true });
     await expect(about).toHaveAttribute('href', '/about');
     await expect(about).toHaveCSS('text-decoration-line', 'underline');
     await expect(invite.getByText(/Since moving to the UK in 2014/)).toBeVisible();
     await expect(invite.getByText(/In 2024.*JS Monthly London/)).toBeVisible();
-    const enquiry = invite.getByRole('link', { name: enquiryName });
-    await expect(enquiry).toHaveCSS('min-height', '44px');
-    const illustration = invite.locator('img');
-    await expectResponsivePreview(illustration, invitationImage);
-    await expect(illustration).toHaveAttribute('alt', '');
-    await expect(illustration).toHaveAttribute('loading', 'lazy');
-    const [heading, invitationCopy, action, avatar] = await Promise.all([
-      invite.getByRole('heading').boundingBox(), invite.getByText(/attending every talk I can/).boundingBox(), enquiry.boundingBox(),
-      illustration.boundingBox(),
-    ]);
-    assert(action.y - invitationCopy.y - invitationCopy.height >= 16, 'The enquiry has breathing room below the copy');
-    const { right, gap } = await invite.evaluate((card) => {
-      const { paddingRight, borderRightWidth, columnGap } = getComputedStyle(card);
-      return {
-        right: card.getBoundingClientRect().right - parseFloat(paddingRight) - parseFloat(borderRightWidth),
-        gap: parseFloat(columnGap),
-      };
-    });
-    assert(Math.abs(avatar.x + avatar.width - right) < 1, 'The portrait sits at the right edge of the card content');
-    const adjacent = site.isMobile ? heading : invitationCopy;
-    assert(Math.abs(avatar.x - adjacent.x - adjacent.width - gap) < 1, 'The left column uses all available space');
     const landingInvitation = await invite.innerText();
-    await captureProtected(invite, `protected-invitation-${suffix}`);
+    await captureProtected(invite, 'invitation', suffix);
     await page.locator('main header a[href="#archive"]').click();
     await expect(page).toHaveURL(/#archive$/);
     await expect(archive.getByRole('heading', { name: 'Talk archive' })).toBeInViewport();
@@ -172,7 +186,7 @@ test('the archive keeps its hierarchy, chronology and shareable discovery in bot
     await topic.selectOption('api-contracts');
     await expect(archive.getByRole('status')).toHaveText('3 appearances');
     await expect(page).toHaveURL(/topic=api-contracts/);
-    await captureProtected(archive, `protected-archive-filtered-${suffix}`);
+    await captureProtected(archive, 'archive', `filtered-${suffix}`);
     await page.reload();
     await expect(topic).toHaveValue('api-contracts');
     await expect(archive.locator('[data-appearance-id]')).toHaveCount(3);
@@ -200,10 +214,8 @@ test('the archive keeps its hierarchy, chronology and shareable discovery in bot
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), site.viewport.width);
     await expect(page.getByRole('button', { name: 'Read slide notes' })).toBeVisible();
     const detailInvitation = page.getByRole('region', { name: invitationName });
-    await expect(detailInvitation).toHaveAttribute('id', 'speaker-invitation');
-    await expect(detailInvitation.getByRole('heading')).toHaveAttribute('id', 'speaker-invitation-title');
+    await expectInvitationLayout(detailInvitation, site.isMobile);
     await expect(detailInvitation).toHaveText(landingInvitation, { useInnerText: true });
-    await expectResponsivePreview(detailInvitation.locator('img'), invitationImage);
     await capture(page, `viewer-${site.viewport.width}-${site.theme}`);
     assert.deepEqual(
       await appearanceStyles(page.getByRole('button', { name: 'Copy slide link' })),

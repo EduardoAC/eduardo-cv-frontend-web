@@ -5,6 +5,6 @@ description: Verify browser output, screenshot differences and protected routes 
 
 # Visual regression
 
-Prefer the native screenshot suite. Declare protected regions, adaptable patterns and intentional targets. Capture named protections before editing. Pin the approved revision and record browser, OS, viewport, theme, fonts and readiness. Read [Protected sections](references/protected-sections.md) for region comparison and baseline handling.
+Use native captures. Compare against the reviewed revision and name the protected regions or interactions before editing. Pin capture conditions and include meaningful states. Read [Protected sections](references/protected-sections.md) for scoped baseline comparison.
 
-After edits, compare protected regions and relevant shared callers. Review targets for hierarchy, artwork, clipping and reading order. Exercise keyboard, accessibility and representative interaction states. Compare exact computed properties where they must match and use screenshots for composition. Record the baseline digest, justified tolerance and any missing evidence. Replacement baselines require explicit approval.
+Compare protected regions for every affected caller. Check semantic roles, computed typography, geometry or interaction state when the intended outcome is measurable. Review whole-page hierarchy, imagery, spacing and reading order in context. Record the baseline digest and any tolerance or missing evidence. Replacement baselines require explicit approval.
