@@ -1,4 +1,25 @@
 {
   "featured": "react-alicante-2026",
-  "featuredContext": "My first conference talk in Spain. Thanks to Victoria Quirante and Ignacio Martín for inviting me to bring this story home."
+  "featuredHook": "Why did the cashier take 16 seconds to open?",
+  "featuredSummary": "In Brazil, the 90th-percentile wait to use our payment iframe fell from around 16 seconds to under three.",
+  "featuredSlideId": "measure-understand-build-repeat",
+  "featuredContext": "My first conference talk in Spain. Thanks to Victoria Quirante and Ignacio Martín for inviting me to bring this story home.",
+  "selected": [
+    {
+      "slug": "aws-ug-uk-2026",
+      "headline": "Switching payments one market at a time",
+      "slideId": "dual-deploy",
+      "thumbnail": { "src": "/images/speaker/aws-cutover-preview.webp", "width": 320, "height": 180 }
+    },
+    {
+      "slug": "halfstack-vienna-2026",
+      "headline": "The six-day release wait"
+    },
+    {
+      "slug": "jsmonthly-london-july-2026",
+      "headline": "Testing a real payment journey",
+      "slideId": "melted-cone",
+      "thumbnail": { "src": "/images/speaker/testing-cone-preview.webp", "width": 320, "height": 180 }
+    }
+  ]
 }

@@ -146,14 +146,32 @@ function validateCatalogueKeys(appearances) {
   return decks.length;
 }
 
+async function validateEditorial(appearances, editorial) {
+  const { featured, featuredSlideId, featuredHook, featuredSummary, featuredContext, selected } = editorial;
+  const feature = appearances.find(({ slug }) => slug === featured);
+  assert(feature?.status === 'delivered' && feature.deck?.slides.some(({ id }) => id === featuredSlideId),
+    'Featured talk needs a slide from its approved deck');
+  assert([featuredHook, featuredSummary, featuredContext].every(isText), 'Featured talk needs editorial context');
+  assert(Array.isArray(selected) && selected.length > 0, 'Selected talks need visual previews');
+  validateKeys([featured, ...selected.map(({ slug }) => slug)], 'editorial appearance routes');
+  for (const { slug, headline, slideId, thumbnail } of selected) {
+    const appearance = appearances.find((item) => item.slug === slug);
+    assert(appearance && isText(headline), `Missing selected talk or headline: ${slug}`);
+    const image = slideId
+      ? appearance.deck?.slides.find(({ id }) => id === slideId)?.preview
+      : appearance.recording?.status === 'available' && appearance.recording.thumbnail;
+    assert(image, `Selected talk needs its named slide or a recording poster: ${slug}`);
+    if (thumbnail !== undefined) await validateImage({ ...thumbnail, alt: image.alt }, [publicDir]);
+  }
+}
+
 async function main() {
   const appearances = require('../content/speaker/appearances.json');
-  const { featured } = require('../content/speaker/editorial.json');
+  const editorial = require('../content/speaker/editorial.json');
   const blog = require('../generated/blog-manifest.json');
   const articleSlugs = new Set(blog.map(({ slug }) => slug));
   const count = validateCatalogueKeys(appearances);
-  assert(appearances.some(({ slug, status, recording, deck }) =>
-    slug === featured && status === 'delivered' && (recording?.status === 'available' || deck)), 'Featured talk needs a delivered appearance with a resource');
+  await validateEditorial(appearances, editorial);
   for (const appearance of appearances) {
     try {
       await validateAppearance(appearance, { roots: [publicDir], articleSlugs });

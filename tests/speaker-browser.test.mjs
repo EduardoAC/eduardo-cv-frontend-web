@@ -9,6 +9,7 @@ import { assertSameSection, screenshotSection } from './lib/visual-section.mjs';
 
 const dist = fileURLToPath(new URL('../dist', import.meta.url));
 const catalogue = JSON.parse(await readFile(new URL('../content/speaker/appearances.json', import.meta.url)));
+const editorial = JSON.parse(await readFile(new URL('../content/speaker/editorial.json', import.meta.url)));
 const talk = catalogue.find(({ slug }) => slug === 'jsmonthly-london-july-2026');
 const route = '/speaker/' + talk.slug;
 const [opening, next] = talk.deck.slides;
@@ -132,6 +133,58 @@ test('the archive keeps its hierarchy, chronology and shareable discovery in bot
     );
     await context.close();
   }
+});
+
+test('the compact introduction leads to meaningful, linkable media on the static page', async (t) => {
+  const origin = await preview(t);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, javaScriptEnabled: false,
+    reducedMotion: 'reduce', serviceWorkers: 'block',
+  });
+  await context.route('**/*', (request) => new URL(request.request().url()).origin === origin ? request.continue() : request.abort());
+  const page = await context.newPage();
+  await page.goto(origin + '/speaker');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/speaker$/);
+  const featured = catalogue.find(({ slug }) => slug === editorial.featured);
+  const slide = featured.deck.slides.find(({ id }) => id === editorial.featuredSlideId);
+  const intro = page.locator('main header');
+  await expect(intro.getByText('Eduardo Aparicio Cárdenes', { exact: true })).toBeVisible();
+  await expect(intro.getByText(/senior frontend engineer/i)).toBeVisible();
+  await expect(intro.locator('a[href="#archive"]')).toBeVisible();
+  await expect(intro.locator('a[href="#organisers"]')).toBeVisible();
+  const feature = page.getByRole('region', { name: editorial.featuredHook });
+  await expect(feature.getByRole('link', { name: featured.title, exact: true })).toHaveAttribute('href', '/speaker/' + featured.slug);
+  const previewLink = feature.getByRole('link', { name: `See slide ${slide.number}: ${slide.title}` });
+  await expect(previewLink).toHaveAttribute('href', `/speaker/${featured.slug}#slide-${slide.id}`);
+  const art = previewLink.getByRole('img', { name: slide.preview.alt });
+  await expect(art).toBeInViewport({ ratio: 1 });
+  assert(await art.evaluate((img) => img.complete && img.naturalWidth > 0), 'The feature needs loaded artwork');
+  await expect(feature.getByRole('link', { name: 'View slides', exact: true })).toHaveAttribute('href', `/speaker/${featured.slug}#slides`);
+  const watch = feature.getByRole('link', { name: 'View recording', exact: true });
+  await expect(watch).toHaveAttribute('href', `/speaker/${featured.slug}#recording`);
+  await expect(watch).toBeInViewport({ ratio: 1 });
+  const invitationAction = page.getByRole('link', { name: 'Send a speaking enquiry' });
+  assert.deepEqual(await appearanceStyles(watch), await appearanceStyles(invitationAction));
+  await expect(page.locator('iframe')).toHaveCount(0);
+
+  const selected = feature.getByRole('region', { name: 'Selected talks' });
+  await expect(selected.getByRole('article')).toHaveCount(editorial.selected.length);
+  for (const entry of editorial.selected) {
+    const item = catalogue.find(({ slug }) => slug === entry.slug);
+    const card = selected.getByRole('article').filter({ has: page.getByRole('heading', { name: entry.headline }) });
+    const fragment = entry.slideId ? `#slide-${entry.slideId}` : '#recording';
+    const media = card.locator(`a[href="/speaker/${item.slug}${fragment}"]`);
+    await expect(media.getByRole('img')).toHaveAttribute('loading', 'lazy');
+    await expect(card.getByRole('link', { name: entry.headline })).toHaveAttribute('href', '/speaker/' + item.slug);
+    await media.scrollIntoViewIfNeeded();
+    await expect.poll(() => media.getByRole('img').evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+  }
+  await previewLink.click();
+  await expect(page).toHaveURL(new RegExp(`#slide-${slide.id}$`));
+  await expect(page.locator(`[id="slide-${slide.id}"]`)).toContainText(slide.caption);
+  await context.close();
 });
 
 test('archive → slides → keyboard → share or download through the production export', async (t) => {

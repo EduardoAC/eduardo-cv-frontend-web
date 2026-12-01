@@ -1,8 +1,10 @@
+import Image from 'next/image';
 import Link from 'next/link';
-import { appearanceFormat, appearances, familyLabels, featuredTalk, talkPath } from '@/lib/speaker/appearances';
-import type { Appearance } from '@/lib/speaker/model';
+import { appearanceFormat, appearances, familyLabels, featuredTalk, getAppearanceDetail, talkPath } from '@/lib/speaker/appearances';
+import type { Appearance, SpeakerImage } from '@/lib/speaker/model';
 import editorial from '@/content/speaker/editorial.json';
 import { BLOG_AUTHOR_PATH } from '@/lib/blog/author';
+import { getResourceAvailability } from '@/lib/speaker/resources';
 import { SpeakerArchive } from './SpeakerArchive';
 import {
   absoluteSpeakerUrl, EventLine, OrganiserInvite, speakerAuthorTitle, speakerDescription,
@@ -29,6 +31,70 @@ const stagePhoto = {
 
 export const metadata = speakerMetadata('/speaker', speakerAuthorTitle('Speaking'), speakerDescription, stagePhoto);
 
+function PreviewArtwork({ image, href, label, action, sizes, priority = false, play = false }: {
+  image: SpeakerImage;
+  href: string;
+  label: string;
+  action?: string;
+  sizes?: string;
+  priority?: boolean;
+  play?: boolean;
+}) {
+  return (
+    <Link className={styles.previewArtwork} href={href} aria-label={label} prefetch={false}>
+      <div className={styles.previewImage}>
+        <Image
+          src={image.src} width={image.width} height={image.height} alt={image.alt}
+          sizes={sizes} preload={priority} unoptimized={!sizes} fetchPriority={priority ? undefined : 'low'}
+        />
+        {play && <span className={styles.previewPlay} aria-hidden="true">▶</span>}
+      </div>
+      {action && <span className={styles.previewAction}>{action} <span aria-hidden="true">→</span></span>}
+    </Link>
+  );
+}
+
+function SelectedTalks() {
+  return (
+    <section className={styles.selectedTalks} aria-labelledby="selected-talks">
+      <h3 id="selected-talks">Selected talks</h3>
+      <ul>
+        {editorial.selected.map(({ slug, headline, slideId, thumbnail }) => {
+          const talk = getAppearanceDetail(slug);
+          if (!talk) return null;
+          const slide = talk.deck?.slides.find(({ id }) => id === slideId);
+          const recording = getResourceAvailability(talk).video;
+          const image = slide?.preview ?? recording?.thumbnail;
+          if (!image) return null;
+
+          const path = talkPath(slug);
+          const href = slide ? `${path}#slide-${slide.id}` : `${path}#recording`;
+          const label = slide ? `See slide ${slide.number}` : 'View recording';
+
+          return (
+            <li key={slug}>
+              <article className={styles.selectedTalk}>
+                <div>
+                  <p className={styles.previewEvent}>{talk.event}</p>
+                  <h4><Link href={path} prefetch={false}>{headline}</Link></h4>
+                </div>
+                <PreviewArtwork
+                  image={thumbnail ? { ...thumbnail, alt: image.alt } : image}
+                  href={href}
+                  label={`${label}: ${slide?.title ?? talk.title}`}
+                  action={label}
+                  sizes={thumbnail ? undefined : '(min-width: 76rem) 350px, (min-width: 48rem) 29vw, 108px'}
+                  play={!slide}
+                />
+              </article>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 function ArchiveRow({ appearance }: { appearance: Appearance }) {
   return (
     <article data-appearance-id={appearance.id} className={styles.archiveRow}>
@@ -45,6 +111,7 @@ function ArchiveRow({ appearance }: { appearance: Appearance }) {
 }
 
 export default function SpeakerPage() {
+  const featuredSlide = featuredTalk?.deck?.slides.find(({ id }) => id === editorial.featuredSlideId);
   const groups = years.map((year) => ({
     year,
     rows: appearances.filter((item) => archiveYear(item) === year).map((appearance) => ({
@@ -59,30 +126,54 @@ export default function SpeakerPage() {
     <main className={styles.speaker} aria-labelledby="speaker-title">
       <div className={styles.frame}>
         <header className={styles.intro}>
-          <div className={styles.introCopy}>
+          <div className={styles.introIdentity}>
             <h1 id="speaker-title">Speaking</h1>
-            <p className={styles.lead}>What I’ve learnt while building software</p>
-            <p>I started out showing what we’d built at hackathons. Today I share what my teams and I learn from releasing software, testing it and making it faster. I like leaving people with something they can try for themselves.</p>
+            <p>Eduardo Aparicio Cárdenes</p>
+            <p>Senior frontend engineer at Super</p>
+          </div>
+          <figure className={styles.introPhoto}>
+            <TalkImage image={stagePhoto} sizes="(min-width: 48rem) 250px, 108px" />
+            <figcaption><Link href="/speaker/sharon-hack-the-visual-2015" prefetch={false}>Hack The Visual</Link><span>London, 2015</span></figcaption>
+          </figure>
+          <div className={styles.introCopy}>
+            <p>I talk about how we design, test and speed up frontends. I’ve shared this work at React Alicante, HalfStack Vienna and JS Monthly London.</p>
             <div className={styles.actions}>
-              <a className={styles.textLink} href="#archive">Browse the archive <span aria-hidden="true">↓</span></a>
+              <a className={styles.textLink} href="#archive">Browse talks <span aria-hidden="true">↓</span></a>
               <a className={styles.textLink} href="#organisers">For organisers <span aria-hidden="true">↓</span></a>
             </div>
           </div>
-          <figure className={styles.introPhoto}>
-            <TalkImage image={stagePhoto} sizes="(min-width: 1000px) 430px, (min-width: 768px) 43vw, 88vw" preload />
-            <figcaption><Link href="/speaker/sharon-hack-the-visual-2015" prefetch={false}>Showing Sharon at Hack The Visual</Link> · London, June 2015</figcaption>
-          </figure>
         </header>
 
         {featuredTalk && (
           <section className={styles.feature} aria-labelledby="featured-talk">
-            <div className={styles.featureCopy}>
-              <EventLine appearance={featuredTalk} />
-              <h2 id="featured-talk"><Link href={talkPath(featuredTalk.slug)} prefetch={false}>{featuredTalk.shortTitle ?? featuredTalk.title}</Link></h2>
-              <p>{featuredTalk.premise}</p>
-              <div className={styles.actions}><TalkActions appearance={featuredTalk} /></div>
+            <div className={styles.featureLead}>
+              <div className={styles.featureCopy}>
+                <EventLine appearance={featuredTalk} />
+                <h2 id="featured-talk">{editorial.featuredHook}</h2>
+                <p className={styles.featureOfficial}>
+                  <Link href={talkPath(featuredTalk.slug)} aria-label={featuredTalk.title} prefetch={false}>
+                    {featuredTalk.shortTitle ?? featuredTalk.title}
+                  </Link>
+                </p>
+                <p>{editorial.featuredSummary}</p>
+              </div>
+              {featuredSlide && (
+                <figure className={styles.featureArt}>
+                  <PreviewArtwork
+                    image={featuredSlide.preview}
+                    href={`${talkPath(featuredTalk.slug)}#slide-${featuredSlide.id}`}
+                    label={`See slide ${featuredSlide.number}: ${featuredSlide.title}`}
+                    priority
+                  />
+                  <figcaption>Slide {featuredSlide.number} · {featuredSlide.title}</figcaption>
+                </figure>
+              )}
+              <div className={styles.featureFooter}>
+                <div className={styles.actions}><TalkActions appearance={featuredTalk} /></div>
+                <p>{editorial.featuredContext}</p>
+              </div>
             </div>
-            <p className={styles.featureAside}>{editorial.featuredContext}</p>
+            <SelectedTalks />
           </section>
         )}
 
