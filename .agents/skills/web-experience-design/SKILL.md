@@ -9,4 +9,6 @@ Read the relevant project profile, current render and neighbouring components. C
 
 Choose image scale and placement from what the asset shows. On narrow screens, simplify typography, captions and spacing first. Keep meaningful images and actions reachable, and verify when they appear. Distinguish primary actions from passive labels in both themes. Check text wrapping, focus, keyboard operation and reduced motion.
 
+Use native links for destinations and native buttons for actions such as loading a player or clearing filters. Match the visual size and focus treatment of paired actions.
+
 Review small and large widths and where the layout changes mode. Use visual-regression to record scope and evidence. Ask the owner to judge distinctive voice and composition in substantial redesigns.
