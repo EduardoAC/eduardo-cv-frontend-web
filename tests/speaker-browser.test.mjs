@@ -15,6 +15,9 @@ const imageManifest = JSON.parse(await readFile(new URL('../generated/site-image
 const talk = catalogue.find(({ slug }) => slug === 'jsmonthly-london-july-2026');
 const route = '/speaker/' + talk.slug;
 const [opening, next] = talk.deck.slides;
+const invitationName = 'I’d love to hear about your event';
+const enquiryName = 'Share your event plans';
+const invitationImage = '/images/speaker/eduardo-speaking-welcome.webp';
 const screenshotDir = process.env.SPEAKER_SCREENSHOT_DIR;
 const baselineDir = process.env.SPEAKER_BASELINE_DIR;
 const mime = {
@@ -116,18 +119,24 @@ test('the archive keeps its hierarchy, chronology and shareable discovery in bot
     const suffix = `${site.viewport.width}-${site.theme}`;
     await capture(page, `landing-${suffix}`);
     await captureProtected(archive, `protected-archive-${suffix}`);
-    const invite = page.getByRole('region', { name: 'Invite me to speak' });
+    const invite = page.getByRole('region', { name: invitationName });
     const about = invite.getByRole('link', { name: 'About me', exact: true });
     await expect(about).toHaveAttribute('href', '/about');
     await expect(about).toHaveCSS('text-decoration-line', 'underline');
     await expect(invite.getByText(/creator of GenX API/)).toBeVisible();
-    if (site.viewport.width === 1440) {
-      const [heading, enquiry] = await Promise.all([
-        invite.getByRole('heading').boundingBox(), invite.getByRole('link', { name: 'Send a speaking enquiry' }).boundingBox(),
-      ]);
-      assert(enquiry.x >= heading.x + heading.width && enquiry.y < heading.y + (await invite.boundingBox()).height,
-        'The desktop invitation places the primary action to the right of the introduction');
-    }
+    const enquiry = invite.getByRole('link', { name: enquiryName });
+    await expect(enquiry).toHaveCSS('min-height', '44px');
+    const illustration = invite.locator('img');
+    await expectResponsivePreview(illustration, invitationImage);
+    await expect(illustration).toHaveAttribute('alt', '');
+    await expect(illustration).toHaveAttribute('loading', 'lazy');
+    const [invitationCopy, action, avatar] = await Promise.all([
+      invite.getByText(/creator of GenX API/).boundingBox(), enquiry.boundingBox(),
+      illustration.boundingBox(),
+    ]);
+    assert(action.y >= invitationCopy.y + invitationCopy.height, 'The enquiry follows the invitation copy');
+    if (!site.isMobile) assert(avatar.x >= invitationCopy.x + invitationCopy.width, 'The portrait sits beside the invitation copy');
+    const landingInvitation = await invite.innerText();
     await captureProtected(invite, `protected-invitation-${suffix}`);
     await page.locator('main header a[href="#archive"]').click();
     await expect(page).toHaveURL(/#archive$/);
@@ -167,13 +176,18 @@ test('the archive keeps its hierarchy, chronology and shareable discovery in bot
       await capture(page, `detail-aws-${suffix}`);
       await page.locator('#talk-background').evaluate((heading) => heading.scrollIntoView());
       await capture(page, `takeaways-${suffix}`);
+      await page.getByRole('region', { name: invitationName }).evaluate((card) => card.scrollIntoView({ block: 'center' }));
+      await capture(page, `detail-invitation-${suffix}`);
     }
     await page.goto(origin + route + '#slides');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), site.viewport.width);
     await expect(page.getByRole('button', { name: 'Read slide notes' })).toBeVisible();
+    const detailInvitation = page.getByRole('region', { name: invitationName });
+    await expect(detailInvitation).toHaveText(landingInvitation, { useInnerText: true });
+    await expectResponsivePreview(detailInvitation.locator('img'), invitationImage);
     await capture(page, `viewer-${site.viewport.width}-${site.theme}`);
     assert.deepEqual(
-      await appearanceStyles(page.getByRole('button', { name: 'Copy talk link' })),
+      await appearanceStyles(page.getByRole('button', { name: 'Copy slide link' })),
       await appearanceStyles(blog.getByRole('button', { name: 'Copy link', exact: true })),
     );
     await context.close();
@@ -295,6 +309,12 @@ test('talk pages put media first and embed podcast videos on request', async (t)
     }));
     assert(Math.abs(layout.header - layout.title) < 1 && Math.abs(layout.header - layout.premise) < 1);
     assert(layout.height < 145, 'The official title leaves room for the media');
+    const rhythm = await page.locator('main > div').evaluate((frame) => {
+      const expected = parseFloat(getComputedStyle(frame).rowGap);
+      const sections = [...frame.children].map((child) => child.getBoundingClientRect());
+      return sections.slice(1).every((child, i) => Math.abs(child.top - sections[i].bottom - expected) < 1);
+    });
+    assert(rhythm, 'Major detail sections use a consistent gap');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
     await expect(page.locator('main a[target="_blank"]')).toHaveCount(0);
     if (item.deck) {
@@ -308,6 +328,15 @@ test('talk pages put media first and embed podcast videos on request', async (t)
     if (item.deck && item.recording) {
       await expectResponsivePreview(page.locator('#recording img'), item.deck.slides[0].preview.src);
       await expect(page.locator('#recording')).not.toContainText(item.deck.credit);
+      const header = page.locator('main header');
+      const recording = header.getByRole('link', { name: 'View recording' });
+      const slides = header.getByRole('link', { name: 'View slides' });
+      const copy = header.getByRole('button', { name: 'Copy talk link' });
+      await expect(header.locator('a[href="#recording"], a[href="#slides"], button').filter({ hasText: /View recording|View slides|Copy talk link/ }))
+        .toHaveText(['View recording', 'View slides', 'Copy talk link']);
+      await expect(copy).toHaveCSS('min-height', '44px');
+      assert.deepEqual(await appearanceStyles(copy), await appearanceStyles(slides));
+      assert.notEqual((await appearanceStyles(recording)).backgroundColor, (await appearanceStyles(copy)).backgroundColor);
     }
     if (item.detail.conclusion) {
       const takeaways = page.getByRole('region', { name: 'Key takeaways' });
@@ -482,9 +511,9 @@ test('organisers can open the mobile navigation and retry an actual speaking enq
   await expect(page).toHaveURL(origin + '/speaker');
   await expect(dialog).toBeHidden();
   await page.getByRole('link', { name: 'For organisers' }).click();
-  const invitation = page.getByRole('region', { name: 'Invite me to speak' });
+  const invitation = page.getByRole('region', { name: invitationName });
   await expect(invitation.getByRole('link', { name: 'About me' })).toBeVisible();
-  await invitation.getByRole('link', { name: 'Send a speaking enquiry' }).click();
+  await invitation.getByRole('link', { name: enquiryName }).click();
   const form = page.getByRole('form', { name: 'Speaking enquiry' });
   await expect(form).toBeVisible();
   await form.getByLabel('Name').fill('Audit Visitor');

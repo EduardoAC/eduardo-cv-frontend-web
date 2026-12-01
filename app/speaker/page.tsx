@@ -54,7 +54,7 @@ function TalkPreview({ appearance, featured = false }: { appearance: Appearance;
         </Heading>
         {appearance.premise && <p>{appearance.premise}</p>}
         <ResourceAvailability appearance={appearance} />
-        <div className={`${styles.actions} ${styles.previewActions}`}><TalkActions appearance={appearance} paired /></div>
+        <div className={`${styles.actions} ${styles.previewActions}`}><TalkActions appearance={appearance} /></div>
       </div>
     </article>
   );

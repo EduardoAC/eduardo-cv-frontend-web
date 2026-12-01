@@ -146,6 +146,8 @@
 
 .speaker .control {
   @include editorial.action;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.875rem;
 
   [aria-hidden='true'] {
     font: inherit;
@@ -160,6 +162,7 @@
 
 .speaker .control.cta {
   border-radius: 0.5rem;
+  white-space: nowrap;
 }
 
 .speaker .control.primary {
@@ -230,10 +233,6 @@
 
 .speaker .previewActions .cta {
   min-inline-size: 7.25rem;
-  padding-inline: 0.7rem;
-  font-size: 0.875rem;
-  text-align: center;
-  white-space: nowrap;
 }
 
 .featureArt {
@@ -435,25 +434,57 @@
 
 .invitation {
   @include editorial.archive-panel;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template:
+    'heading portrait' auto
+    'copy copy' auto
+    'actions actions' auto / minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.9rem 2rem;
+  gap: 0.7rem 0.85rem;
   margin-block-start: clamp(2.5rem, 5vw, 4.5rem);
-  padding: clamp(1rem, 3vw, 2rem);
+  padding: clamp(1rem, 3.2vw, 2.3rem);
 
-  p { max-inline-size: 60ch; }
-  p + p { margin-block-start: 0.6rem; }
+  .actions {
+    grid-area: actions;
+    gap: 0.35rem 0.85rem;
+    font-size: 0.875rem;
+  }
 
   h2 {
-    font-size: clamp(1.4rem, 1.2rem + 0.8vw, 2rem);
-    margin-block-end: 0.35rem;
+    grid-area: heading;
+    font-size: clamp(1.38rem, 1.16rem + 0.8vw, 1.95rem);
+  }
+}
+
+.invitationCopy {
+  grid-area: copy;
+  max-inline-size: 61ch;
+  font-size: 0.94rem;
+  line-height: 1.55;
+
+  p + p { margin-block-start: 0.45rem; }
+}
+
+.invitationPortrait {
+  grid-area: portrait;
+  inline-size: clamp(3.25rem, 15vw, 4.25rem);
+  justify-self: center;
+
+  img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
   }
 }
 
 .detailFrame {
+  --detail-section-gap: clamp(1.15rem, 2.6vw, 2.05rem);
+  --detail-content-gap: 0.65rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--detail-section-gap);
   max-inline-size: 66.25rem;
+  padding-block-start: clamp(1rem, 2.2vw, 1.75rem);
 
   :is(.sectionHeading, .context, .resources) h2 {
     font-size: clamp(1.15rem, 1.02rem + 0.55vw, 1.55rem);
@@ -461,13 +492,16 @@
   }
 
   :is(.takeaways, .resources, .notes) li { font: inherit; }
+
+  .invitation { margin-block-start: 0; }
 }
 
 .talkHeader {
   display: grid;
-  gap: 0.55rem;
+  gap: var(--detail-content-gap);
   grid-template-columns: minmax(0, 1fr);
-  padding-block: clamp(1rem, 2.2vw, 1.75rem) clamp(1rem, 1.7vw, 1.45rem);
+
+  .actions { gap: 0.45rem; }
 
   h1 {
     font-size: clamp(1.35rem, 1.05rem + 1.2vw, 2.1rem);
@@ -478,10 +512,6 @@
 
 .talkByline > p + p { font-size: 0.82rem; }
 
-.breadcrumbs {
-  margin-block-end: 0.6rem;
-}
-
 .talkPremise {
   font-size: clamp(0.94rem, 0.9rem + 0.25vw, 1.06rem);
   line-height: 1.55;
@@ -489,7 +519,6 @@
 
 .recording, .deck {
   scroll-margin-block-start: 1rem;
-  margin-block-end: clamp(1.6rem, 3.3vw, 2.6rem);
 }
 
 .sectionHeading {
@@ -498,7 +527,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.35rem 0.75rem;
-  margin-block-end: 0.75rem;
+  margin-block-end: var(--detail-content-gap);
 
   a {
     font-size: 0.88rem;
@@ -550,7 +579,7 @@
   line-height: 1.55;
 
   section h2 {
-    margin-block-end: 0.45rem;
+    margin-block-end: var(--detail-content-gap);
   }
 
   p + p, li + li {
@@ -577,8 +606,7 @@
 .followUp {
   display: grid;
   gap: 0.95rem;
-  padding-block-start: 0.85rem;
-  margin-block-start: 1rem;
+  padding-block-start: var(--detail-content-gap);
   border-block-start: 1px solid var(--speaker-rule);
   font-size: 0.9rem;
   line-height: 1.5;
@@ -781,6 +809,18 @@
   .context:has(.takeaways) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
   .year { grid-template-columns: 4.5rem 1fr; }
   .archiveRow { grid-template-columns: minmax(10rem, 0.38fr) minmax(0, 1fr); }
+
+  .invitation {
+    grid-template:
+      'heading portrait' auto
+      'copy portrait' auto
+      'actions portrait' auto / minmax(0, 1fr) minmax(8rem, 0.38fr);
+    column-gap: clamp(1rem, 3.2vw, 2.3rem);
+  }
+
+  .invitationPortrait {
+    inline-size: min(100%, clamp(9rem, 17vw, 13.5rem));
+  }
 }
 
 @media (min-width: 48rem) {

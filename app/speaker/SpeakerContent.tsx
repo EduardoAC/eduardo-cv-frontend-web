@@ -9,6 +9,12 @@ import { TrackedSpeakerLink } from './TrackedSpeakerLink';
 import styles from './Speaker.module.scss';
 
 const author = 'Eduardo Aparicio Cárdenes';
+const invitationIllustration = {
+  src: '/images/speaker/eduardo-speaking-welcome.webp',
+  width: 432,
+  height: 432,
+  alt: '',
+};
 export const speakerDescription = 'Talks, slide decks and interviews with Eduardo Aparicio Cárdenes on frontend architecture, testing, performance and how teams ship software.';
 
 export function speakerMetadata(path: string, title: string, description: string, image?: SpeakerImage): Metadata {
@@ -50,25 +56,24 @@ export function ResourceAvailability({ appearance }: { appearance: Appearance })
   );
 }
 
-export function TalkActions({ appearance, local = false, compact = false, paired = false }: {
-  appearance: Appearance; local?: boolean; compact?: boolean; paired?: boolean;
+export function TalkActions({ appearance, local = false, compact = false }: {
+  appearance: Appearance; local?: boolean; compact?: boolean;
 }) {
   const { video, slides } = getResourceAvailability(appearance);
   const path = local ? '' : talkPath(appearance.slug);
   const action = (anchor: string, label: string, primary: boolean) => {
-    const className = !compact && (primary || paired)
+    const className = !compact
       ? `${styles.control} ${styles.cta}${primary ? ` ${styles.primary}` : ''}`
       : `${styles.textLink} ${styles.secondaryAction}`;
-    const content = <>{label}{local && <span aria-hidden="true">↓</span>}</>;
-    return local ? <a className={className} href={anchor}>{content}</a> :
-      <Link className={className} href={path + anchor} prefetch={false}>{content}</Link>;
+    return local ? <a className={className} href={anchor}>{label}</a> :
+      <Link className={className} href={path + anchor} prefetch={false}>{label}</Link>;
   };
   return (
     <>
       {video && action('#recording', appearance.format === 'podcast' ? 'Find episode' : 'View recording', true)}
       {slides && action('#slides', 'View slides', !video)}
       {!local && !compact && !video && !slides &&
-        <Link className={paired ? `${styles.control} ${styles.cta}` : styles.textLink} href={path} prefetch={false}>View talk details</Link>}
+        <Link className={`${styles.control} ${styles.cta}`} href={path} prefetch={false}>View talk details</Link>}
     </>
   );
 }
@@ -77,22 +82,24 @@ export function TalkImage({ image, sizes, preload }: { image: SpeakerImage; size
   return <Image src={image.src} alt={image.alt} width={image.width} height={image.height} sizes={sizes} preload={preload} />;
 }
 
-export function OrganiserInvite({ scope = { surface: 'speaker_index' }, compact = false }: {
+export function OrganiserInvite({ scope = { surface: 'speaker_index' } }: {
   scope?: TalkScope | { surface: 'speaker_index' };
-  compact?: boolean;
 }) {
   return (
     <section className={styles.invitation} id="organisers" aria-labelledby="speaker-invitation">
-      <div>
-        <h2 id="speaker-invitation">Invite me to speak</h2>
-        <p>Tell me what your audience is working on, your event date and the format you have in mind.</p>
-        {!compact && <p>Eduardo Aparicio Cárdenes is a senior frontend engineer at Super, a mentor and the creator of GenX API. His conference talks and meetup sessions cover frontend architecture, performance, and testing and delivery.</p>}
+      <h2 id="speaker-invitation">I’d love to hear about your event</h2>
+      <div className={styles.invitationCopy}>
+        <p>If you’re planning a conference or meetup, tell me what your audience is working on. Share the date or format if you have them in mind, and we can find a talk that fits.</p>
+        <p>I’m {author}, a senior frontend engineer at Super, mentor and creator of GenX API. I speak about frontend architecture, performance, and how teams test and ship software.</p>
       </div>
       <div className={styles.actions}>
         <TrackedSpeakerLink action="speaker_contact_click" scope={scope} className={`${styles.control} ${styles.cta} ${styles.primary}`} href="/contact?subject=speaking#contact-form">
-          Send a speaking enquiry <span aria-hidden="true">→</span>
+          Share your event plans
         </TrackedSpeakerLink>
         <Link className={`${styles.textLink} ${styles.secondaryAction}`} prefetch={false} href="/about">About me</Link>
+      </div>
+      <div className={styles.invitationPortrait}>
+        <TalkImage image={invitationIllustration} sizes="(min-width: 43rem) 216px, 68px" />
       </div>
     </section>
   );

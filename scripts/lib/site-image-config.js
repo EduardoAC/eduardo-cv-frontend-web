@@ -7,6 +7,11 @@ const SITE_IMAGE_SPECS = [
     return [...sources].map((source) => ({ source, widths: [400, 640, 960, 1280], usage: 'speaker-cover' }));
   }),
   {
+    source: '/images/speaker/eduardo-speaking-welcome.webp',
+    widths: [80, 120, 160, 245, 340, 432],
+    usage: 'speaker-invitation',
+  },
+  {
     source: '/images/introduction-image-1280-optimized-1280.webp',
     widths: [640, 768, 960, 1200, 1280],
     usage: 'home-hero',

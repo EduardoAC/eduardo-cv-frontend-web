@@ -26,6 +26,7 @@ export function ShareActions({ title, url, subject, scope }: Props) {
   }, [manualCopy]);
 
   if (!ready) return null;
+  const control = subject === 'talk' ? `${styles.control} ${styles.cta}` : styles.control;
 
   async function copyLink() {
     const properties = { ...scope, share_method: 'copy_link' } as const;
@@ -59,8 +60,8 @@ export function ShareActions({ title, url, subject, scope }: Props) {
 
   return (
     <>
-      {canShare && <button type="button" className={styles.control} onClick={share}>Share {subject}</button>}
-      <button type="button" className={styles.control} onClick={copyLink}>Copy {subject} link</button>
+      {canShare && <button type="button" className={control} onClick={share}>Share {subject}</button>}
+      <button type="button" className={control} onClick={copyLink}>Copy {subject} link</button>
       <div className={`${styles.shareFeedback}${feedback || manualCopy ? '' : ` ${styles.emptyFeedback}`}`}>
         <span role="status">{feedback}</span>
         {manualCopy && <input ref={copyField} aria-label={`${subject} link`} value={url} readOnly onFocus={(event) => event.currentTarget.select()} />}

@@ -53,7 +53,7 @@ export default async function TalkPage({ params }: Props) {
     <main className={styles.speaker} aria-labelledby="talk-title">
       <div className={`${styles.frame} ${styles.detailFrame}`}>
         <header className={styles.talkHeader}>
-          <Breadcrumbs items={breadcrumbs} className={styles.breadcrumbs} />
+          <Breadcrumbs items={breadcrumbs} />
           <div className={styles.talkByline}>
             <EventLine appearance={talk} />
             <p>{appearanceFormat(talk)}</p>
@@ -121,7 +121,7 @@ export default async function TalkPage({ params }: Props) {
             </section>
           )}
         </div>
-        <OrganiserInvite scope={scope} compact />
+        <OrganiserInvite scope={scope} />
       </div>
       <SpeakerJsonLd data={{
         '@context': 'https://schema.org',
