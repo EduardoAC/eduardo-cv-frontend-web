@@ -131,6 +131,8 @@ export default function AboutPage() {
             For my thesis I worked on how a mobile robot could better estimate how far it had moved.
             I liked the idea that a calculation could change how a machine understood its surroundings.
             I could learn how something worked, then use that knowledge to try an idea of my own.
+            {' '}I shared what happened to that project in my talk{' '}
+            <Link href="/speaker/react-native-london-may-2025" prefetch={false}>Makers don’t need guidelines</Link>.
           </p>
         </section>
 

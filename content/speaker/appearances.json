@@ -3191,14 +3191,585 @@
     "title": "From Isolation to Acceleration: Building the fastest payment platform on an iFrame",
     "event": "CityJS London",
     "status": "delivered",
-    "date": "2026-04",
-    "datePrecision": "month",
+    "date": "2026-04-17",
+    "datePrecision": "day",
     "familyKey": "payment-performance",
     "sourceUrl": "https://luma.com/wubadkjm",
-    "premise": "An earlier conference version of the payment performance story I later brought to React Alicante.",
+    "premise": "At CityJS London 2026, I shared how we traced slow payment iframe startup in Brazil and used hybrid static rendering to show the Vue.js cashier sooner.",
     "format": "conference",
-    "shortTitle": "From Isolation to Acceleration at CityJS",
-    "workKey": "from-isolation-to-acceleration"
+    "shortTitle": "From Isolation to Acceleration at CityJS London 2026",
+    "workKey": "from-isolation-to-acceleration",
+    "recording": {
+      "status": "available",
+      "watchUrl": "https://www.youtube.com/watch?v=_UNpsNR2kxU",
+      "youtubeId": "_UNpsNR2kxU"
+    },
+    "detail": {
+      "background": [
+        "I walked through what happened after we put a shared Vue.js cashier inside an iframe. The boundary let us ship payment changes independently across desktop web, mobile web, Android and iOS. Each hand-off from the parent app still had a cost. In Brazil, the 90th-percentile load time had started at around 16 seconds.",
+        "The April deck follows the investigation from a browser profile to production Sentry traces. The CDN cache hit rate was above 99.5%, but P90 network round-trip time was 153 ms in Brazil and 59 ms in Europe. The same sequence of host context, feature flags and on-demand code made customers in Brazil pay for those round trips several times. We took experimentation off the critical path and reduced crawler noise in the measurements so we could see how real customers were doing.",
+        "I also shared an early hybrid static site generation (SSG) trial, rolled out at 50% in Brazil on 10 April. We generated the first screen at build time for each market, language and payment flow, then handed off to the Vue app to resolve live session data and payment options. In that comparison, P90 Largest Contentful Paint fell from 3.84 to 2.60 seconds. The three-day weighted P90 load time barely moved, from 6.59 to 6.62 seconds. Customers could see the cashier sooner while the app still had work to do before it was ready to use."
+      ],
+      "takeaways": [
+        "Read a browser profile alongside real-user traces. HTML can arrive quickly while the customer still waits for the host app, feature flags or payment components.",
+        "Keep P99 as a watchpoint. After reducing crawler and spam traffic, we used P90 to guide everyday decisions about customer waits.",
+        "Measure when the main content appears and when the customer can act. A static first screen can improve what customers see while session data and payment options still load."
+      ],
+      "conclusion": "The April trial gave us a way to bring the first screen forward while keeping the existing cashier in service. The September lightning talk at React Alicante steps back to show how that work fit into the wider rollout.",
+      "relatedArticles": [
+        "the-initialisation-trap-in-typescript",
+        "leveraging-metrics-to-communicate-business-value"
+      ]
+    },
+    "deck": {
+      "appearanceId": "cityjs-london-2026",
+      "id": "isolation-to-acceleration",
+      "revision": "cityjs-london-apr-2026",
+      "talkSlug": "from-isolation-to-acceleration",
+      "sourceFolder": "from-isolation-to-acceleration-2026-04-17",
+      "sourceFiles": [
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.001.jpeg",
+          "sha256": "46500a062042e85156c92d5814a7ecbe6e49bd0b0b3f792e4cec9f5373328ebf"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.002.jpeg",
+          "sha256": "b948d5c5127af3cb7ca319499ea854fcc8f47f9e305e73da127af198ceb56140"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.003.jpeg",
+          "sha256": "9f9541880ea82feeb40794782bba8aa4d6b28758c4c73940794b726f0e785708"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.004.jpeg",
+          "sha256": "873167bbff1653bde88412cc06fc3648a7d9717590de89eb5674a4a92ab27169"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.005.jpeg",
+          "sha256": "d7822dc71be609f8bdecad8ba1b6e33f2aabf539d2241d199279f4e391886cb7"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.006.jpeg",
+          "sha256": "8f033ec68382ba6e63d9ffc89c4e185234eb02937a7d9afa284a5d532dccad92"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.007.jpeg",
+          "sha256": "0d82bf8fa77c89d875b0e05726af1f45980c057fbbaf5631b2a7333e211bc0dc"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.008.jpeg",
+          "sha256": "fe7aa039b920535a7ac9bc626360060c10fb769356bf43ed39806a3544f3bdb0"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.009.jpeg",
+          "sha256": "31e5593acc32da84d002e8439653b2e2815461a8851d0c98252e6dbf38000c2f"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.010.jpeg",
+          "sha256": "ae27aead6a5621dc48893c689d424d7fad47a37c321eaa21c33d0e89a178154e"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.011.jpeg",
+          "sha256": "95cef0d7650f15189fb6b956caa831d36404c085b026998467d18f2fc64684c1"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.012.jpeg",
+          "sha256": "b8aaf3bee8726d1f5a5d1cc2f271e023b10dab231198aad9267738e94b7a6dae"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.013.jpeg",
+          "sha256": "020f1e35e63c7027687b00102caaca72bc11cfef433ec362eea0028c6f4c8cb4"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.014.jpeg",
+          "sha256": "82e815bbee075f8606ad175503252293cc17c36469a8f73b5c4275e1e2e8b0bd"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.015.jpeg",
+          "sha256": "530afce13d8bfbf62a79c41561464763f119601eb26de133423f3399e7671e81"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.016.jpeg",
+          "sha256": "75effcbfeef92132c774738c970c0eedfe660567a51447334ad6d20e8840507e"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.017.jpeg",
+          "sha256": "d404a4b1391d04f300c3ed65a70b23989323cd46eed6e15dd87914171bf55039"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.018.jpeg",
+          "sha256": "73df4f215a1c1484e3a19eb91452d8d2e6cda0383907c2f4997bb68f1e4f6e04"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.019.jpeg",
+          "sha256": "eb64ac74bbc7fb0f3c7dfdb16b05fdeb82e9f4800063234ba40312e051e095c4"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.020.jpeg",
+          "sha256": "a4fce7735d54c064b0a1c44589b042c6e8ad6dca05b6f52f59aeb5b36c03fa5a"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.021.jpeg",
+          "sha256": "d5f45d23223b8020da1f58d195c019f105cdc5656141f24fe20ae28597364e7d"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.022.jpeg",
+          "sha256": "262fd34dd64e886cdfa54d4dd65060b31ee81d80af91f054b81e5f677510cb8c"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.023.jpeg",
+          "sha256": "d3170b5ebc5ecb37b33e7dd163f0b864fe25928cc9c0961be401e01923d7f0f1"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.024.jpeg",
+          "sha256": "636aac9198e50878b9a2d469be13f9e98990d270bfb1f1915d5caa1d83fa89bf"
+        }
+      ],
+      "exportStatus": "approved-public",
+      "credit": "Slides by Eduardo Aparicio Cárdenes",
+      "slides": [
+        {
+          "id": "opening",
+          "number": 1,
+          "title": "From Isolation to Acceleration",
+          "caption": "The opening slide of the CityJS London conference talk.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/01-opening.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Title slide for the payment iframe talk with Eduardo Aparicio Cárdenes and the date 17 April 2026"
+          },
+          "download": {
+            "id": "slide-opening",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/01-from-isolation-to-acceleration-opening-2026-04-17.png",
+            "bytes": 650512,
+            "format": "png"
+          }
+        },
+        {
+          "id": "brazil-performance-trend",
+          "number": 2,
+          "title": "Payment performance and deposit activity in Brazil",
+          "caption": "The deck traces an overall fall in Brazilian P90 load time from around 16 seconds across successive changes. Deposit activity rose over the same period. The talk treats those trends as a correlation.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/02-brazil-performance-trend.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Weekly chart of Brazilian cashier load times and deposit activity, annotated with releases and Android rollout milestones"
+          },
+          "download": {
+            "id": "slide-brazil-performance-trend",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/02-from-isolation-to-acceleration-brazil-performance-trend-2026-04-17.png",
+            "bytes": 815883,
+            "format": "png"
+          }
+        },
+        {
+          "id": "investigation-roadmap",
+          "number": 3,
+          "title": "From customer experience to architecture",
+          "caption": "The talk starts with what customers experienced and works through prefetching, simplification and hybrid rendering.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/03-investigation-roadmap.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Agenda covering customer experience, system mapping, prioritisation and successive architecture changes"
+          },
+          "download": {
+            "id": "slide-investigation-roadmap",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/03-from-isolation-to-acceleration-investigation-roadmap-2026-04-17.png",
+            "bytes": 771080,
+            "format": "png"
+          }
+        },
+        {
+          "id": "cashier-isolation",
+          "number": 4,
+          "title": "Why we isolated the cashier",
+          "caption": "The isolated app could ship changes across four channels independently. The host and iframe still had to exchange information during startup.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/04-cashier-isolation.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "An embedded deposit screen beside the four delivery channels and the goals of the iframe boundary"
+          },
+          "download": {
+            "id": "slide-cashier-isolation",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/04-from-isolation-to-acceleration-cashier-isolation-2026-04-17.png",
+            "bytes": 836335,
+            "format": "png"
+          }
+        },
+        {
+          "id": "operational-scale",
+          "number": 5,
+          "title": "Why slow payment moments mattered",
+          "caption": "Traffic and device figures explain why tuning the experience around Brazil mattered for this release.",
+          "notes": "The slide reports roughly 1.3 million transactions a day and around 750,000 in Brazil. Mobile channels account for about 68%.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/05-operational-scale.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "March 2026 payment-scale figures and a market-share pie chart with Brazil as the largest segment"
+          },
+          "download": {
+            "id": "slide-operational-scale",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/05-from-isolation-to-acceleration-operational-scale-2026-04-17.png",
+            "bytes": 604194,
+            "format": "png"
+          }
+        },
+        {
+          "id": "system-mapping",
+          "number": 6,
+          "title": "Mapping the whole system",
+          "caption": "The investigation connects local profiling to what customers experienced across markets.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/06-system-mapping.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Four steps connect browser profiling, app startup, regional latency and hidden waits"
+          },
+          "download": {
+            "id": "slide-system-mapping",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/06-from-isolation-to-acceleration-system-mapping-2026-04-17.png",
+            "bytes": 625500,
+            "format": "png"
+          }
+        },
+        {
+          "id": "browser-profile",
+          "number": 7,
+          "title": "Following the waits in a browser profile",
+          "caption": "A local profile helped locate the waits before we looked for the same sequence in production.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/07-browser-profile.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Browser performance timeline with request and rendering work spread across startup"
+          },
+          "download": {
+            "id": "slide-browser-profile",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/07-from-isolation-to-acceleration-browser-profile-2026-04-17.png",
+            "bytes": 683386,
+            "format": "png"
+          }
+        },
+        {
+          "id": "startup-dependency-graph",
+          "number": 8,
+          "title": "What has to happen before the cashier is ready?",
+          "caption": "A view of the full dependency chain makes it easier to ask what should block the first screen.",
+          "notes": "Bootstrap uses URL and host context. Session data, flags and translations feed the stores. Payment methods are resolved and their UI is loaded before final rendering and readiness.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/08-startup-dependency-graph.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Dependency graph from the first HTML through app context, stores, payment-method resolution and rendering"
+          },
+          "download": {
+            "id": "slide-startup-dependency-graph",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/08-from-isolation-to-acceleration-startup-dependency-graph-2026-04-17.png",
+            "bytes": 540696,
+            "format": "png"
+          }
+        },
+        {
+          "id": "why-brazil",
+          "number": 9,
+          "title": "Why did the wait grow in Brazil?",
+          "caption": "The team examined what had to finish in sequence before the cashier could respond.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/09-why-brazil.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "A question asking what the application serialises during startup"
+          },
+          "download": {
+            "id": "slide-why-brazil",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/09-from-isolation-to-acceleration-why-brazil-2026-04-17.png",
+            "bytes": 617110,
+            "format": "png"
+          }
+        },
+        {
+          "id": "regional-round-trip-time",
+          "number": 10,
+          "title": "The cost of round trips by market",
+          "caption": "Each sequential request cost more time in Brazil even though the CDN cache hit rate stayed above 99.5%.",
+          "notes": "The deck reports Europe at 19 ms median and 59 ms P90, and Brazil at 98 ms median and 153 ms P90.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/10-regional-round-trip-time.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Side-by-side network latency charts showing higher round-trip times for Brazil than Europe"
+          },
+          "download": {
+            "id": "slide-regional-round-trip-time",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/10-from-isolation-to-acceleration-regional-round-trip-time-2026-04-17.png",
+            "bytes": 691400,
+            "format": "png"
+          }
+        },
+        {
+          "id": "sentry-field-trace",
+          "number": 11,
+          "title": "Checking the pattern in Sentry",
+          "caption": "Traces from actual visits showed the serial startup pattern across devices and connections.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/11-sentry-field-trace.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "A production mobile trace with late payment resources and a long wait to render meaningful content"
+          },
+          "download": {
+            "id": "slide-sentry-field-trace",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/11-from-isolation-to-acceleration-sentry-field-trace-2026-04-17.png",
+            "bytes": 754622,
+            "format": "png"
+          }
+        },
+        {
+          "id": "late-usable-cashier",
+          "number": 12,
+          "title": "Why fast HTML still meant a wait",
+          "caption": "A spinner was visible while meaningful cashier UI was still waiting for resources.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/12-late-usable-cashier.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "List of delays beside a Sentry trace, including backend calls, flags and on-demand Vue components"
+          },
+          "download": {
+            "id": "slide-late-usable-cashier",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/12-from-isolation-to-acceleration-late-usable-cashier-2026-04-17.png",
+            "bytes": 875233,
+            "format": "png"
+          }
+        },
+        {
+          "id": "migration-trade-off",
+          "number": 13,
+          "title": "The limits of the original migration design",
+          "caption": "The isolation that made it easier to release the cashier left a startup cost to investigate.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/13-migration-trade-off.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Two lines summarising a design optimised for migration and its cost to customers"
+          },
+          "download": {
+            "id": "slide-migration-trade-off",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/13-from-isolation-to-acceleration-migration-trade-off-2026-04-17.png",
+            "bytes": 625013,
+            "format": "png"
+          }
+        },
+        {
+          "id": "prioritising-changes",
+          "number": 14,
+          "title": "How we chose and measured changes",
+          "caption": "The team tracked request blocking, traffic quality, startup hand-offs and first-screen rendering separately.",
+          "notes": "The plan moved experiments off the first view, reduced bot noise, brought minimum context forward and tried a hybrid wrapper for first paint. Deposit volume remained a separate business signal.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/14-prioritising-changes.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Table mapping four startup or measurement issues to an intervention and a success measure"
+          },
+          "download": {
+            "id": "slide-prioritising-changes",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/14-from-isolation-to-acceleration-prioritising-changes-2026-04-17.png",
+            "bytes": 652971,
+            "format": "png"
+          }
+        },
+        {
+          "id": "flag-request-critical-path",
+          "number": 15,
+          "title": "Removing flag and experimentation waits",
+          "caption": "The deck reports roughly 1.5 to 3 seconds of improvement around P90 after this cleanup. Moving work to the parent also carried a coupling cost.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/15-flag-request-critical-path.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Problem, decision and result panels for removing flag evaluation and experimentation from the critical path"
+          },
+          "download": {
+            "id": "slide-flag-request-critical-path",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/15-from-isolation-to-acceleration-flag-request-critical-path-2026-04-17.png",
+            "bytes": 744242,
+            "format": "png"
+          }
+        },
+        {
+          "id": "measurement-noise",
+          "number": 16,
+          "title": "Separating customer experience from crawler noise",
+          "caption": "A web application firewall reduced crawler and spam noise. P90 became the working measure while P99 remained a watchpoint.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/16-measurement-noise.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "A traffic chart and a comparison of bot filtering, P90 and P99"
+          },
+          "download": {
+            "id": "slide-measurement-noise",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/16-from-isolation-to-acceleration-measurement-noise-2026-04-17.png",
+            "bytes": 668110,
+            "format": "png"
+          }
+        },
+        {
+          "id": "shortening-initialisation",
+          "number": 17,
+          "title": "Shortening initialisation without a rewrite",
+          "caption": "Passing the minimum context earlier and rendering useful HTML moved the first view forward. The SPA still needed to hydrate and finish runtime work.",
+          "notes": "The trial compares Largest Contentful Paint, time to first byte and load duration at several percentiles. The three-day weighted P90 was essentially flat at 6.59 versus 6.62 seconds.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/17-shortening-initialisation.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "A startup dependency diagram alongside changes to the first view and a table of trial metrics"
+          },
+          "download": {
+            "id": "slide-shortening-initialisation",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/17-from-isolation-to-acceleration-shortening-initialisation-2026-04-17.png",
+            "bytes": 723916,
+            "format": "png"
+          }
+        },
+        {
+          "id": "hybrid-rollout",
+          "number": 18,
+          "title": "The April hybrid SSG rollout",
+          "caption": "The talk records the initial rollout stage as of the London conference.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/18-hybrid-rollout.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Title card stating that the hybrid static site generation trial launched at 50% in Brazil on 10 April 2026"
+          },
+          "download": {
+            "id": "slide-hybrid-rollout",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/18-from-isolation-to-acceleration-hybrid-rollout-2026-04-17.png",
+            "bytes": 636060,
+            "format": "png"
+          }
+        },
+        {
+          "id": "url-to-static-variant",
+          "number": 19,
+          "title": "Using route context to select the first screen",
+          "caption": "The routing context selects prebuilt deposit or withdrawal content for a market and language.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/19-url-to-static-variant.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "An example URL diagram separating deployment environment, market, locale and payment flow"
+          },
+          "download": {
+            "id": "slide-url-to-static-variant",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/19-from-isolation-to-acceleration-url-to-static-variant-2026-04-17.png",
+            "bytes": 536572,
+            "format": "png"
+          }
+        },
+        {
+          "id": "ssg-wrapper-boundaries",
+          "number": 20,
+          "title": "What the static wrapper can prepare",
+          "caption": "The wrapper reused Vue startup to prepare a first view. Session-specific state and payment availability still resolved at runtime.",
+          "notes": "Market, locale and payment type select a generated route. The existing app then resumes initialisation and adjusts to live customer context.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/20-ssg-wrapper-boundaries.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "A wrapper architecture diagram showing prebuilt jurisdiction routes alongside runtime context and payment dependencies"
+          },
+          "download": {
+            "id": "slide-ssg-wrapper-boundaries",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/20-from-isolation-to-acceleration-ssg-wrapper-boundaries-2026-04-17.png",
+            "bytes": 588763,
+            "format": "png"
+          }
+        },
+        {
+          "id": "first-paint-and-hydration",
+          "number": 21,
+          "title": "First paint and client takeover",
+          "caption": "Vite SSG put the first screen on the page earlier while the existing app took over after the initial paint.",
+          "notes": "In the SPA sequence, the browser waited for parent synchronisation, dynamic imports and payment resolution before meaningful UI. In the hybrid sequence it could paint pre-rendered HTML first.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/21-first-paint-and-hydration.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Before-and-after timelines compare an empty SPA shell with useful HTML followed by hydration"
+          },
+          "download": {
+            "id": "slide-first-paint-and-hydration",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/21-from-isolation-to-acceleration-first-paint-and-hydration-2026-04-17.png",
+            "bytes": 687561,
+            "format": "png"
+          }
+        },
+        {
+          "id": "hybrid-trial-results",
+          "number": 22,
+          "title": "What the hybrid trial moved",
+          "caption": "The first screen improved more than the overall load-time distribution in this comparison.",
+          "notes": "The three-day weighted P90 load time was 6.59 seconds for the SPA and 6.62 seconds for the hybrid version. The overall performance trend at the start of the talk spans multiple releases and changes.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/22-hybrid-trial-results.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "SPA and hybrid SSG performance charts with P90 Largest Contentful Paint falling from 3.84 to 2.60 seconds and three-day weighted P90 load time nearly flat"
+          },
+          "download": {
+            "id": "slide-hybrid-trial-results",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/22-from-isolation-to-acceleration-hybrid-trial-results-2026-04-17.png",
+            "bytes": 773034,
+            "format": "png"
+          }
+        },
+        {
+          "id": "lessons-from-the-rollout",
+          "number": 23,
+          "title": "Lessons from the rollout",
+          "caption": "Improve one step at a time and use the measurements from each release to decide where to work next.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/23-lessons-from-the-rollout.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Six takeaways about customer conditions, measurement, early content and the cost of added complexity"
+          },
+          "download": {
+            "id": "slide-lessons-from-the-rollout",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/23-from-isolation-to-acceleration-lessons-from-the-rollout-2026-04-17.png",
+            "bytes": 604522,
+            "format": "png"
+          }
+        },
+        {
+          "id": "closing",
+          "number": 24,
+          "title": "Thanks and follow-up",
+          "caption": "The final slide credits Eduardo and offers attendees a way to continue the conversation.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/24-closing.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Closing slide with Eduardo’s portrait, a short introduction and a LinkedIn QR code"
+          },
+          "download": {
+            "id": "slide-closing",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/24-from-isolation-to-acceleration-closing-2026-04-17.png",
+            "bytes": 2030583,
+            "format": "png"
+          }
+        }
+      ]
+    }
   },
   {
     "id": "halfstack-london-2025",
@@ -3210,27 +3781,960 @@
     "datePrecision": "day",
     "familyKey": "api-contracts",
     "sourceUrl": "https://halfstackconf.com/london/2025",
-    "premise": "Generate a client from the API contract and share it across web, mobile and back-office applications.",
+    "premise": "Why build the same API client three times? I show how to share a TypeScript SDK generated from one OpenAPI contract and coordinate its release with GenX API.",
     "format": "conference",
     "detail": {
       "background": [
-        "This session focuses on using one generated client across web, mobile and back-office applications. It starts from two sources of friction: teams integrating at different speeds, and different clients repeating the same contract work."
+        "I kept going back to HalfStack because people brought things they’d made. I remember talks about what makes code readable and what you can do with JavaScript and hardware. The ideas that didn’t quite work were often just as interesting. When it was my turn to speak, I wanted to bring something people could try for themselves. I’m grateful to Dylan for making room for that kind of curiosity.",
+        "The problem I brought to the stage starts with a mobile app. Add a website and a back office, all talking to the same backend services, and each team can end up writing its own types, requests and validation. An OpenAPI contract gives those teams something shared to work from. I used Orval to show how one contract can produce TypeScript types and request code. Depending on the configuration, you can also generate runtime validation with Zod, React Query integrations or mocks for tests.",
+        "The generator took repetitive typing off our hands. Every app could still run it independently, keep a copy of the configuration and miss a schema update. I showed what happens when you put the generated client in a versioned npm package instead. Web, mobile and back office can use the same package interface. Each team still has to upgrade, test its integration and release its own app.",
+        "Once the package was shared, the harder questions were about ownership. Who decides which contracts belong in it? When should it be regenerated and who publishes the next version? At HalfStack I showed how those steps could start in backend CI when the contract changes. That’s the work I wanted GenX API to coordinate. The generator handles the client code. The workflow handles how that code becomes a package people can actually use.",
+        "The diagrams also gave me a way to talk about what was still missing. A link from a package to its contract helps you trace a release. Finding out which apps are affected, including by changes that leave the schema untouched, takes more work. I ended the talk with that question still open.",
+        "GenX API was announced as coming soon in November 2025. Today the public CLI coordinates packages locally or in CI through Orval and Kubb templates. The documentation covers dry runs, optional publishing steps and a release manifest that can bring together contract changes and generation plans. Package version decisions and consumer upgrades still belong to the teams responsible for them."
+      ],
+      "takeaways": [
+        "Give the contract a clear owner. Review OpenAPI changes where the service changes and use the same contract when generating the client.",
+        "Share a package when several apps need the same client. Make the upgrade path explicit so teams can test and release on their own schedule.",
+        "Automate generation close to the contract change. Decide who owns the configuration and which checks and approvals apply before publishing.",
+        "Record the contract and generation metadata alongside the package. That gives people a starting point when they need to trace a change.",
+        "Find out who uses the SDK before assuming a release has reached them. Downstream impact is a separate question from whether CI published successfully."
+      ],
+      "conclusion": "I wanted to share something in the spirit of the talks I’d enjoyed at HalfStack. Building GenX API gave me something tangible to bring, along with a better question about who carries an API change from contract to consumer.",
+      "relatedArticles": [
+        "from-release-candidates-to-continuous-deployment-player-cashier-journey"
+      ],
+      "resources": [
+        {
+          "title": "The Orval packaging demo from the talk",
+          "href": "https://github.com/EduardoAC/contract-api-generation-orval-demo"
+        },
+        {
+          "title": "GenX API project website",
+          "href": "https://genxapi.dev/"
+        },
+        {
+          "title": "GenX API documentation for CI workflows",
+          "href": "https://genxapi.dev/docs/ci-integration/"
+        },
+        {
+          "title": "GenX API source code",
+          "href": "https://github.com/genxapi/genxapi"
+        },
+        {
+          "title": "GenX API end-to-end ecosystem demo",
+          "href": "https://github.com/genxapi/genxapi-ecosystem-demo"
+        },
+        {
+          "title": "GenX API organisation on GitHub",
+          "href": "https://github.com/genxapi"
+        },
+        {
+          "title": "GenX API in my project portfolio",
+          "href": "/projects#genx-api"
+        }
+      ]
+    },
+    "deck": {
+      "appearanceId": "halfstack-london-2025",
+      "id": "shift-left-on-api-client-generation",
+      "revision": "halfstack-london-nov-2025",
+      "talkSlug": "shift-left-on-api-client-generation",
+      "sourceFolder": "shift-left-on-api-client-generation-2025-11-12",
+      "sourceFiles": [
+        {
+          "filename": "Shift left in API client generation 3.001.jpeg",
+          "sha256": "8092ea6af3afbed045c4e2a5faa8f0d2003cbc2160857121b4ecebefec9e5f90"
+        },
+        {
+          "filename": "Shift left in API client generation 3.002.jpeg",
+          "sha256": "e612ed9494ea5ec962d791447b6982d9f5cde66ee57dff68893112873cdfa689"
+        },
+        {
+          "filename": "Shift left in API client generation 3.003.jpeg",
+          "sha256": "4482b9b18c993aa0becc9e98840750b4e23c9e6d9651013f4634dbe71e275c54"
+        },
+        {
+          "filename": "Shift left in API client generation 3.004.jpeg",
+          "sha256": "8465ecf885eeed180dd8e0b5d2ae3b9af5fef97cb4cc63ed148483b18f6b8a3b"
+        },
+        {
+          "filename": "Shift left in API client generation 3.005.jpeg",
+          "sha256": "e96bbb6b5ebb1df667b39a331347a1bf8cc6adc5ad541b4beafe116ccda5c372"
+        },
+        {
+          "filename": "Shift left in API client generation 3.006.jpeg",
+          "sha256": "22905768808ceb6c909841a44e63a9b184e36e75a8205fcdce90b323bd3af699"
+        },
+        {
+          "filename": "Shift left in API client generation 3.007.jpeg",
+          "sha256": "9ed0d9d55e3305c5d4b834b60763f2160c2777e683112e23000e46886bd02af7"
+        },
+        {
+          "filename": "Shift left in API client generation 3.008.jpeg",
+          "sha256": "857dd0554bdca1143b091d4df4d1913f81d7c587a7434cfa048f08e8ae4ca03e"
+        },
+        {
+          "filename": "Shift left in API client generation 3.009.jpeg",
+          "sha256": "b40884303ad3e35475fcaa3cfec9f6adb97873568abdc2d0de143f50231f4072"
+        },
+        {
+          "filename": "Shift left in API client generation 3.010.jpeg",
+          "sha256": "53b419572d6ecafa951e5c253a5480c7d5fae4e349c70d3df86b894d6f68fe29"
+        },
+        {
+          "filename": "Shift left in API client generation 3.011.jpeg",
+          "sha256": "99a54ea2662523178aea14bc5131f13c8ae88e753c0b892e2e5f49276504e387"
+        },
+        {
+          "filename": "Shift left in API client generation 3.012.jpeg",
+          "sha256": "43d499844db74ffcef49f8d4eacefd84ffd28d6dc5970512567472fc63c01e6c"
+        },
+        {
+          "filename": "Shift left in API client generation 3.013.jpeg",
+          "sha256": "41a801d8897cbe4878c123b7d899b651f45e379cd9a86e06b025582e1ae6e11d"
+        },
+        {
+          "filename": "Shift left in API client generation 3.014.jpeg",
+          "sha256": "d1088282231c2ac74af0d6b355efc1522fb9bcb569c86f1497a78e8357d04434"
+        },
+        {
+          "filename": "Shift left in API client generation 3.015.jpeg",
+          "sha256": "081d8ff83b5faad068f9daff048559999705c29754083dc4ffe1182baeadd51a"
+        },
+        {
+          "filename": "Shift left in API client generation 3.016.jpeg",
+          "sha256": "ede18a44353a60f237aa150d0ec0f2dca3ea3b921b6dc99dcb1bc3fb10c0b4a9"
+        },
+        {
+          "filename": "Shift left in API client generation 3.017.jpeg",
+          "sha256": "fc2f29ead820fa4e4d74726cf6cd2c89bf13e993e9138397717c55f5d0e9cad9"
+        },
+        {
+          "filename": "Shift left in API client generation 3.018.jpeg",
+          "sha256": "f55fd95611e169bb8f623a8cc4931ffd079cae9aaac58be1c32fc2bdde906c3d"
+        },
+        {
+          "filename": "Shift left in API client generation 3.019.jpeg",
+          "sha256": "980c55b58fe0edea9904cbae6285d54c1c9c5e90ed702f1e6d7d6880be7359fc"
+        }
+      ],
+      "exportStatus": "approved-public",
+      "credit": "Slides by Eduardo Aparicio Cárdenes",
+      "slides": [
+        {
+          "id": "opening",
+          "number": 1,
+          "title": "Shift left on API client generation",
+          "caption": "The opening slide from HalfStack London 2025.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/01-opening.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Opening slide with Eduardo Aparicio Cárdenes and the date 12 November 2025"
+          },
+          "download": {
+            "id": "slide-opening",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/01-shift-left-on-api-client-generation-opening-2025-11-12.png",
+            "bytes": 630764,
+            "format": "png"
+          }
+        },
+        {
+          "id": "introducing-genx-api",
+          "number": 2,
+          "title": "Introducing GenX API",
+          "caption": "I wanted to bring something other engineers could explore after the talk.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/02-introducing-genx-api.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "GenX API logo and a subtitle about orchestration for API client generation"
+          },
+          "download": {
+            "id": "slide-introducing-genx-api",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/02-shift-left-on-api-client-generation-introducing-genx-api-2025-11-12.png",
+            "bytes": 658974,
+            "format": "png"
+          }
+        },
+        {
+          "id": "three-apps-shared-services",
+          "number": 3,
+          "title": "Three apps using the same services",
+          "caption": "Each application has to connect to the same services. The integration work can grow with every new consumer.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/03-three-apps-shared-services.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Architecture diagram linking a React Native app, a web app and a back office to backend services for users, payments and cards"
+          },
+          "download": {
+            "id": "slide-three-apps-shared-services",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/03-shift-left-on-api-client-generation-three-apps-shared-services-2025-11-12.png",
+            "bytes": 690302,
+            "format": "png"
+          }
+        },
+        {
+          "id": "repeated-integration-work",
+          "number": 4,
+          "title": "The cost of repeating the integration work",
+          "caption": "A change to one service can involve several codebases when each one owns a separate client implementation.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/04-repeated-integration-work.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "A list of duplicated types, hooks, fetch functions and the work triggered by each API change"
+          },
+          "download": {
+            "id": "slide-repeated-integration-work",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/04-shift-left-on-api-client-generation-repeated-integration-work-2025-11-12.png",
+            "bytes": 820865,
+            "format": "png"
+          }
+        },
+        {
+          "id": "contract-driven-generation",
+          "number": 5,
+          "title": "Generating the API layer",
+          "caption": "The service contract can drive generation for the part of each app that talks to the API.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/05-contract-driven-generation.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Diagram placing a generated API layer beside the presentation and business logic layers of three consuming apps"
+          },
+          "download": {
+            "id": "slide-contract-driven-generation",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/05-shift-left-on-api-client-generation-contract-driven-generation-2025-11-12.png",
+            "bytes": 718301,
+            "format": "png"
+          }
+        },
+        {
+          "id": "orval-capabilities",
+          "number": 6,
+          "title": "What Orval can generate",
+          "caption": "Generation can provide different artefacts depending on the configuration. TypeScript types help at compile time, and Zod can validate data at runtime.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/06-orval-capabilities.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Four panels for TypeScript type generation, Zod validation, Axios and React Query fetching, and MSW mocks"
+          },
+          "download": {
+            "id": "slide-orval-capabilities",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/06-shift-left-on-api-client-generation-orval-capabilities-2025-11-12.png",
+            "bytes": 871047,
+            "format": "png"
+          }
+        },
+        {
+          "id": "benefits-of-generation",
+          "number": 7,
+          "title": "What generation takes off the team’s plate",
+          "caption": "Generating from the contract can reduce hand-written integration code. The development-time percentage on this slide was an estimate.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/07-benefits-of-generation.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Two panels headed Risk mitigation and Cost reduction, with a development-time estimate"
+          },
+          "download": {
+            "id": "slide-benefits-of-generation",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/07-shift-left-on-api-client-generation-benefits-of-generation-2025-11-12.png",
+            "bytes": 524269,
+            "format": "png"
+          }
+        },
+        {
+          "id": "coordination-after-generation",
+          "number": 8,
+          "title": "The coordination problem after generation",
+          "caption": "Each app could still generate its own copy. Teams had to coordinate the timing of changes across applications.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/08-coordination-after-generation.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Bullets describing independent client copies, manual regeneration, version drift and scaling complexity"
+          },
+          "download": {
+            "id": "slide-coordination-after-generation",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/08-shift-left-on-api-client-generation-coordination-after-generation-2025-11-12.png",
+            "bytes": 814774,
+            "format": "png"
+          }
+        },
+        {
+          "id": "shared-sdk-packaging",
+          "number": 9,
+          "title": "One generated package for several apps",
+          "caption": "I used the Orval demo to show how several apps could consume one generated package.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/09-shared-sdk-packaging.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Diagram showing an API schema passed to Orval, then packaged for mobile, web and the back office"
+          },
+          "download": {
+            "id": "slide-shared-sdk-packaging",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/09-shift-left-on-api-client-generation-shared-sdk-packaging-2025-11-12.png",
+            "bytes": 670905,
+            "format": "png"
+          }
+        },
+        {
+          "id": "adopting-a-shared-sdk",
+          "number": 10,
+          "title": "What sharing the package changes",
+          "caption": "A shared package gives apps a common interface. Each application still chooses when to adopt a new version.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/10-adopting-a-shared-sdk.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Bullets describing centralised API code, versioned updates and a consistent structure for clients"
+          },
+          "download": {
+            "id": "slide-adopting-a-shared-sdk",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/10-shift-left-on-api-client-generation-adopting-a-shared-sdk-2025-11-12.png",
+            "bytes": 797409,
+            "format": "png"
+          }
+        },
+        {
+          "id": "ownership-and-releases",
+          "number": 11,
+          "title": "Who owns the package lifecycle?",
+          "caption": "Once teams share the code, they still need to agree who owns configuration, generation and publication.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/11-ownership-and-releases.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Questions about who generates and releases SDKs, how teams coordinate versions and where to automate the work"
+          },
+          "download": {
+            "id": "slide-ownership-and-releases",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/11-shift-left-on-api-client-generation-ownership-and-releases-2025-11-12.png",
+            "bytes": 865139,
+            "format": "png"
+          }
+        },
+        {
+          "id": "backend-development-workflow",
+          "number": 12,
+          "title": "Where the contract comes from",
+          "caption": "The backend workflow already has a source for the contract. That makes it a useful place to consider SDK generation.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/12-backend-development-workflow.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "A backend pull request leads through CI and deployment to users, with an API schema driving documentation"
+          },
+          "download": {
+            "id": "slide-backend-development-workflow",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/12-shift-left-on-api-client-generation-backend-development-workflow-2025-11-12.png",
+            "bytes": 730450,
+            "format": "png"
+          }
+        },
+        {
+          "id": "from-packaging-to-orchestration",
+          "number": 13,
+          "title": "From packaging to orchestration",
+          "caption": "The diagram connects generation, distribution and repository history in the proposed workflow.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/13-from-packaging-to-orchestration.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Diagram with an API schema flowing to documentation and to GenX API, which leads to a package for three apps and a GitHub branch for developers"
+          },
+          "download": {
+            "id": "slide-from-packaging-to-orchestration",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/13-shift-left-on-api-client-generation-from-packaging-to-orchestration-2025-11-12.png",
+            "bytes": 815079,
+            "format": "png"
+          }
+        },
+        {
+          "id": "genx-orchestration-boundaries",
+          "number": 14,
+          "title": "The role of GenX API",
+          "caption": "The talk shows an orchestration layer around generators such as Orval and Kubb. The talk goes on to identify impact reporting as an open challenge.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/14-genx-orchestration-boundaries.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Bullets about generator choice, package assembly, repository integration and release coordination"
+          },
+          "download": {
+            "id": "slide-genx-orchestration-boundaries",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/14-shift-left-on-api-client-generation-genx-orchestration-boundaries-2025-11-12.png",
+            "bytes": 845709,
+            "format": "png"
+          }
+        },
+        {
+          "id": "generate-when-contracts-change",
+          "number": 15,
+          "title": "Generating close to contract changes",
+          "caption": "The November 2025 proposal was to generate and publish close to deployments that changed the contract.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/15-generate-when-contracts-change.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Bullets proposing schema-triggered generation at deployment time and a link from package versions to backend schemas and commits"
+          },
+          "download": {
+            "id": "slide-generate-when-contracts-change",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/15-shift-left-on-api-client-generation-generate-when-contracts-change-2025-11-12.png",
+            "bytes": 847931,
+            "format": "png"
+          }
+        },
+        {
+          "id": "downstream-impact-and-governance",
+          "number": 16,
+          "title": "The work still ahead",
+          "caption": "Identifying changes that matter to consumers and making ownership clear were still open problems.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/16-downstream-impact-and-governance.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Four concerns covering traceability, downstream impact, contract-first readiness and governance"
+          },
+          "download": {
+            "id": "slide-downstream-impact-and-governance",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/16-shift-left-on-api-client-generation-downstream-impact-and-governance-2025-11-12.png",
+            "bytes": 881482,
+            "format": "png"
+          }
+        },
+        {
+          "id": "recap",
+          "number": 17,
+          "title": "How the problem changed at each step",
+          "caption": "Each step made a different constraint visible, from repeated client code to who owns the release process.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/17-recap.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "A recap progressing from code generation to shared packages, orchestration and observability"
+          },
+          "download": {
+            "id": "slide-recap",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/17-shift-left-on-api-client-generation-recap-2025-11-12.png",
+            "bytes": 874250,
+            "format": "png"
+          }
+        },
+        {
+          "id": "original-announcement",
+          "number": 18,
+          "title": "The November 2025 announcement",
+          "caption": "This slide records how I introduced GenX API at HalfStack. The project website has the current information.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/18-original-announcement.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "GenX API logo, project URL and original Coming soon line"
+          },
+          "download": {
+            "id": "slide-original-announcement",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/18-shift-left-on-api-client-generation-original-announcement-2025-11-12.png",
+            "bytes": 683691,
+            "format": "png"
+          }
+        },
+        {
+          "id": "thanks",
+          "number": 19,
+          "title": "Thanks and follow-up",
+          "caption": "The final slide gives attendees a way to continue the conversation.",
+          "preview": {
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/19-thanks.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Eduardo’s portrait beside a short introduction and a LinkedIn QR code"
+          },
+          "download": {
+            "id": "slide-thanks",
+            "src": "/slides/shift-left-on-api-client-generation-2025-11-12/downloads/19-shift-left-on-api-client-generation-thanks-2025-11-12.png",
+            "bytes": 2031533,
+            "format": "png"
+          }
+        }
       ]
     }
   },
   {
     "id": "react-native-london-may-2025",
     "slug": "react-native-london-may-2025",
-    "title": "Makers don't need guidelines, a talk about the risks of guideline free hacking!",
+    "title": "Makers don’t need guidelines — The hidden cost of free hacking",
     "event": "React Native London",
     "status": "delivered",
     "date": "2025-05-27",
     "datePrecision": "day",
     "familyKey": "maker-mindset",
     "sourceUrl": "https://www.guild.host/events/react-native-london-67hfek",
-    "premise": "A talk about what can go wrong when makers throw away the guidelines.",
+    "premise": "Can you build a great app without guidelines? At React Native London, I shared what losing months of work on a university robot taught me about free hacking.",
     "format": "meetup",
-    "shortTitle": "Makers don’t need guidelines"
+    "shortTitle": "Makers don’t need guidelines",
+    "detail": {
+      "background": [
+        "I took the question to React Native London because I’ve always liked finding out what I can build before I know quite how to do it. Around 2009, I spent more than a year on my final university project, working with a mobile robot called CoolBot. I implemented the MbICP scan-matching algorithm, built an interface in Borland C++ Builder and wrote the protocol that brought the laser readings into the app. I loved watching the map take shape on screen as the robot moved.",
+        "Then my computer failed. I lost more than 70 pages, many of the figures and roughly a tenth of the code. After more than a month trying to recover what I could, I rebuilt from an older backup. The thesis took about six months longer to deliver. Recreating work I’d already done took some of the pleasure out of it, and for a while I was much more cautious about trying things.",
+        "In the talk I used two imagined failures, one in a financial system and one in surgical monitoring, to ask who makes software resilient. A crash can turn into lost money, a loss of confidence or a safety risk for someone who never saw the decisions we made. It helped me think about what the people using our software need from us when things go wrong.",
+        "On a React Native team, I still want room to try a new interaction. I also want customers to recognise how to go back on iOS and to feel that five screens belong to the same app. Shared spacing and a few working examples give us a common starting point. They give new teammates enough context to make a change of their own."
+      ],
+      "takeaways": [
+        "Make recovery part of the work. Try restoring a recent backup while there’s still time to find out what it missed.",
+        "Agree on the details people rely on. Shared spacing and familiar navigation preserve coherence while leaving room to experiment elsewhere.",
+        "Make feedback easy to get. Automate linting, formatting and type checks, and keep pull requests small enough to review while the change is still fresh.",
+        "Start testing with the journeys people depend on. Add checks where a failure would hurt or where real problems keep turning up.",
+        "Choose component APIs by how people use them. A configuration object suits uniform items. Composition helps when the caller needs to vary a list’s content or behaviour."
+      ],
+      "conclusion": "I still think you can build something wonderful without a rulebook. I keep the practices that help me come back tomorrow, change what I built and keep going. As more people rely on the work, those same practices make it easier for them to trust it and build on it too.",
+      "relatedArticles": [
+        "outside-in-testing-strategy-building-confidence-for-continuous-deployment",
+        "stop-defaulting-to-options-objects-in-helper-functions-a-2026-decision-framework"
+      ]
+    },
+    "deck": {
+      "appearanceId": "react-native-london-may-2025",
+      "id": "makers-do-not-need-guidelines",
+      "revision": "react-native-london-may-2025",
+      "talkSlug": "makers-do-not-need-guidelines",
+      "sourceFolder": "makers-do-not-need-guidelines-2025-05-27",
+      "sourceFiles": [
+        {
+          "filename": "makers-do-not-need-guidelines.001.jpeg",
+          "sha256": "fa62e013519b125743737d979062eee87f19d54aaac6f7d36196a84d27d2f4bb"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.002.jpeg",
+          "sha256": "bb6492d67569bce2aa319cd63782c9bd6cf7000dc8ab71f294cf6ad8a9f6462f"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.003.jpeg",
+          "sha256": "2839aa5cef0f9690fed7b3a32687f3569292326d8a1a51f1274011adfde654b7"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.004.jpeg",
+          "sha256": "26060ed36a4d3f2bb74bc450d5d29804581468b7b3a06eaf0a2c5f411071dc44"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.005.jpeg",
+          "sha256": "855b7c099b7feba1eef6ebc868500dfc7c73d7f35fa796df140cf95f77a2bde3"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.006.jpeg",
+          "sha256": "5260e161259c6a4fdaceba7195835b330945cc8c027956a8c96b69708e0ef112"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.007.jpeg",
+          "sha256": "743d5686712bc4eced633c0f154d5bc5a3614f99e83ca2dd37118f761c0938a9"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.008.jpeg",
+          "sha256": "5442f2f776b43f6d6cb9925aff1f4e08cb9891557a4ec8cbbe0af22e2068e677"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.009.jpeg",
+          "sha256": "047c0e8ff937efaf6afb3ba05d0b3af5f2a69acffaaab16bd67f0643c0136c5f"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.010.jpeg",
+          "sha256": "c5540e7934212bea575cbff4b8bde046aa65798fa5a6ecf0c89c628c1e53b60a"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.011.jpeg",
+          "sha256": "9fe4b8234d5683d3cf97d6195d0c1d8bde9fac8e161861308171cf634471a6d4"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.012.jpeg",
+          "sha256": "49bce95796f8893eafd292f3a72e242c6dcf9d863da92e6d14d322a6e3d8a522"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.013.jpeg",
+          "sha256": "6784bb8d08e5764d1caaef66216f699440d7d77a97fe4a75a23252599c8382ea"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.014.jpeg",
+          "sha256": "b96c8e69aa6079c955b29bb96f3cd544578481e079120b3449ac350252a695b9"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.015.jpeg",
+          "sha256": "e24b2b4d0b45cfe4ca84fcd9cb1dc0ac78d66d351f6d01d04f4ac76333976670"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.016.jpeg",
+          "sha256": "1154eb26646c4bf03bb86c1d0964bb02e42c1faffff2ccbbae79d0ea24b87cf5"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.017.jpeg",
+          "sha256": "bb6492d67569bce2aa319cd63782c9bd6cf7000dc8ab71f294cf6ad8a9f6462f"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.018.jpeg",
+          "sha256": "3b777ee726123caf844d94b1b3080fcea06c19a8e5e9f495ebe991cbda9c93db"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.019.jpeg",
+          "sha256": "830f421a0f066c873dda7699f4edecb3bef4eb6f8f260e421b95e73852537c88"
+        }
+      ],
+      "exportStatus": "approved-public",
+      "credit": "Slides by Eduardo Aparicio Cárdenes",
+      "slides": [
+        {
+          "id": "opening",
+          "number": 1,
+          "title": "Makers don’t need guidelines",
+          "caption": "The opening slide from the React Native London meetup.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/01-opening.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Title slide for The hidden cost of free hacking by Eduardo Aparicio Cárdenes, dated 27 May 2025"
+          },
+          "download": {
+            "id": "slide-opening",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/01-makers-do-not-need-guidelines-opening-2025-05-27.png",
+            "bytes": 1684001,
+            "format": "png"
+          }
+        },
+        {
+          "id": "opening-question",
+          "number": 2,
+          "title": "Do great user experiences need guidelines?",
+          "caption": "I opened by asking the room how much structure you need to create something people value.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/02-opening-question.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "The words Guidelines, Testing and Best Practices above a question about building great user experiences"
+          },
+          "download": {
+            "id": "slide-opening-question",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/02-makers-do-not-need-guidelines-opening-question-2025-05-27.png",
+            "bytes": 1692752,
+            "format": "png"
+          }
+        },
+        {
+          "id": "first-answer",
+          "number": 3,
+          "title": "The first answer",
+          "caption": "There is room to build something valuable before you have worked out how to sustain it.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/03-first-answer.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "The word No centred on a dark background"
+          },
+          "download": {
+            "id": "slide-first-answer",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/03-makers-do-not-need-guidelines-first-answer-2025-05-27.png",
+            "bytes": 1627792,
+            "format": "png"
+          }
+        },
+        {
+          "id": "university-robotics",
+          "number": 4,
+          "title": "Making CoolBot map a room",
+          "caption": "I wanted to see a mathematical idea working on a real robot. The interface let me watch the map take shape.",
+          "notes": "The project used MbICP to align laser scans. I built the interface in Borland C++ Builder and wrote a protocol to pass data from the robot to the app.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/04-university-robotics.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Eduardo’s university portrait beside the application he built, showing a green map, charts and sensor data"
+          },
+          "download": {
+            "id": "slide-university-robotics",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/04-makers-do-not-need-guidelines-university-robotics-2025-05-27.png",
+            "bytes": 1899455,
+            "format": "png"
+          }
+        },
+        {
+          "id": "writing-the-thesis",
+          "number": 5,
+          "title": "Turning a year of work into a thesis",
+          "caption": "Writing the thesis meant turning experiments into a record someone else could understand.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/05-writing-the-thesis.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Thesis cover beside a list of the time spent researching, developing and documenting the project"
+          },
+          "download": {
+            "id": "slide-writing-the-thesis",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/05-makers-do-not-need-guidelines-writing-the-thesis-2025-05-27.png",
+            "bytes": 1169421,
+            "format": "png"
+          }
+        },
+        {
+          "id": "data-loss-and-recovery",
+          "number": 6,
+          "title": "The computer failure and recovery attempt",
+          "caption": "A computer failure took more than 70 pages, many figures and roughly 10% of the code. An older backup gave me a place to start rebuilding.",
+          "notes": "I spent over a month attempting recovery before rebuilding from the material I still had.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/06-data-loss-and-recovery.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Blue crash screen behind overlapping text listing the work lost and the search for a backup"
+          },
+          "download": {
+            "id": "slide-data-loss-and-recovery",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/06-makers-do-not-need-guidelines-data-loss-and-recovery-2025-05-27.png",
+            "bytes": 2504572,
+            "format": "png"
+          }
+        },
+        {
+          "id": "cost-to-creative-momentum",
+          "number": 7,
+          "title": "What rebuilding cost",
+          "caption": "The delay was measurable. Losing the freedom to spend that time on new ideas was harder to put into numbers.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/07-cost-to-creative-momentum.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Bullets about a six-month delay, the work of rewriting and a loss of confidence in taking risks"
+          },
+          "download": {
+            "id": "slide-cost-to-creative-momentum",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/07-makers-do-not-need-guidelines-cost-to-creative-momentum-2025-05-27.png",
+            "bytes": 1580073,
+            "format": "png"
+          }
+        },
+        {
+          "id": "beyond-a-thesis",
+          "number": 8,
+          "title": "When other people rely on the software",
+          "caption": "The talk uses financial and surgical monitoring scenarios to imagine the consequences for people who depend on software.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/08-beyond-a-thesis.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Financial charts and a drawing of a surgical team beside a computer error screen"
+          },
+          "download": {
+            "id": "slide-beyond-a-thesis",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/08-makers-do-not-need-guidelines-beyond-a-thesis-2025-05-27.png",
+            "bytes": 1817026,
+            "format": "png"
+          }
+        },
+        {
+          "id": "resilience-responsibility",
+          "number": 9,
+          "title": "Who makes software resilient?",
+          "caption": "The question turns a personal setback into a discussion about responsibility before software fails.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/09-resilience-responsibility.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "A question about whose job it was to make a system resilient"
+          },
+          "download": {
+            "id": "slide-resilience-responsibility",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/09-makers-do-not-need-guidelines-resilience-responsibility-2025-05-27.png",
+            "bytes": 1663107,
+            "format": "png"
+          }
+        },
+        {
+          "id": "cost-of-free-hacking",
+          "number": 10,
+          "title": "The hidden cost of free hacking",
+          "caption": "Early speed can push work into the future. The diagram illustrates that trade-off.",
+          "notes": "The chart is a conceptual comparison. The slide names unreadable code, lost knowledge and inconsistent experiences as ways the cost can show up.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/10-cost-of-free-hacking.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Conceptual chart showing the cost of change rising as technical debt accumulates and customer interest falling over time"
+          },
+          "download": {
+            "id": "slide-cost-of-free-hacking",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/10-makers-do-not-need-guidelines-cost-of-free-hacking-2025-05-27.png",
+            "bytes": 1187732,
+            "format": "png"
+          }
+        },
+        {
+          "id": "guidelines-and-recovery",
+          "number": 11,
+          "title": "What guidelines can do for a team",
+          "caption": "A good shared practice helps the next person understand the work or recover it when something breaks.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/11-guidelines-and-recovery.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Four points about ambiguity, shared understanding, recoverability and feedback"
+          },
+          "download": {
+            "id": "slide-guidelines-and-recovery",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/11-makers-do-not-need-guidelines-guidelines-and-recovery-2025-05-27.png",
+            "bytes": 1523954,
+            "format": "png"
+          }
+        },
+        {
+          "id": "engineering-trade-offs",
+          "number": 12,
+          "title": "What we’re really balancing",
+          "caption": "Agree where consistency helps people, then give the team room to choose the rest.",
+          "notes": "The talk uses inconsistent spacing, an unfamiliar iOS back gesture and shared tooling or Storybook examples as practical examples.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/12-engineering-trade-offs.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Three pairs of concerns: speed and coherence, innovation and convention, and autonomy and onboarding"
+          },
+          "download": {
+            "id": "slide-engineering-trade-offs",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/12-makers-do-not-need-guidelines-engineering-trade-offs-2025-05-27.png",
+            "bytes": 1581625,
+            "format": "png"
+          }
+        },
+        {
+          "id": "readability-and-speed",
+          "number": 13,
+          "title": "Making software easy to change",
+          "caption": "Readable software gives the next change a better starting point.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/13-readability-and-speed.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Two statements connecting making things work, keeping them readable and sustaining productivity"
+          },
+          "download": {
+            "id": "slide-readability-and-speed",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/13-makers-do-not-need-guidelines-readability-and-speed-2025-05-27.png",
+            "bytes": 1716013,
+            "format": "png"
+          }
+        },
+        {
+          "id": "practical-guardrails",
+          "number": 14,
+          "title": "Practices makers can keep",
+          "caption": "I shared examples such as ESLint, Prettier, Tamagui and NativeWind. The point is to make checks and shared patterns easy to use.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/14-practical-guardrails.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Automated checks, strict TypeScript, shared components and small pull requests beside tool logos"
+          },
+          "download": {
+            "id": "slide-practical-guardrails",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/14-makers-do-not-need-guidelines-practical-guardrails-2025-05-27.png",
+            "bytes": 1679015,
+            "format": "png"
+          }
+        },
+        {
+          "id": "test-the-risk",
+          "number": 15,
+          "title": "Testing where it helps",
+          "caption": "Start with critical journeys, learn where problems occur and let that evidence guide the next tests.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/15-test-the-risk.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Testing suggestions beside examples of visual review and regression tooling"
+          },
+          "download": {
+            "id": "slide-test-the-risk",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/15-makers-do-not-need-guidelines-test-the-risk-2025-05-27.png",
+            "bytes": 1179730,
+            "format": "png"
+          }
+        },
+        {
+          "id": "component-api-choices",
+          "number": 16,
+          "title": "Three ways to build a list component",
+          "caption": "The examples are a way to discuss readability and flexibility at the call site.",
+          "notes": "A config object describes a regular list compactly. Individual props expose named extension points. Composition lets callers see and control the rendered structure.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/16-component-api-choices.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Side-by-side JSX examples using a config object, multiple props and composable list items"
+          },
+          "download": {
+            "id": "slide-component-api-choices",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/16-makers-do-not-need-guidelines-component-api-choices-2025-05-27.png",
+            "bytes": 1621300,
+            "format": "png"
+          }
+        },
+        {
+          "id": "return-to-the-question",
+          "number": 17,
+          "title": "Back to the opening question",
+          "caption": "I returned to the same question after showing what happens when work and users depend on the choices we make.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/17-return-to-the-question.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "The opening question about guidelines, testing and great user experiences appears again"
+          },
+          "download": {
+            "id": "slide-return-to-the-question",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/17-makers-do-not-need-guidelines-return-to-the-question-2025-05-27.png",
+            "bytes": 1692752,
+            "format": "png"
+          }
+        },
+        {
+          "id": "closing-answer",
+          "number": 18,
+          "title": "What it takes to keep making",
+          "caption": "You can start without guidelines. Choose the practices that help you keep creating and give other people something they can rely on.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/18-closing-answer.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "The word No followed by a qualification about preserving work, delivering and protecting users"
+          },
+          "download": {
+            "id": "slide-closing-answer",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/18-makers-do-not-need-guidelines-closing-answer-2025-05-27.png",
+            "bytes": 1675078,
+            "format": "png"
+          }
+        },
+        {
+          "id": "thanks",
+          "number": 19,
+          "title": "Thanks and further conversation",
+          "caption": "The final slide gives attendees ways to follow up.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/19-thanks.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Closing slide with QR codes for Eduardo’s blog, professional profile and mentoring"
+          },
+          "download": {
+            "id": "slide-thanks",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/19-makers-do-not-need-guidelines-thanks-2025-05-27.png",
+            "bytes": 1450108,
+            "format": "png"
+          }
+        }
+      ]
+    }
   },
   {
     "id": "react-advanced-london-may-2025",

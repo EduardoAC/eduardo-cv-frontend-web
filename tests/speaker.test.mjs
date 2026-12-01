@@ -58,6 +58,17 @@ test('retains public talk routes and media from the comparison ref', { skip: !re
   }
 });
 
+test('the public export excludes private presentation material', () => {
+  for (const slug of ['react-native-london-may-2025', 'halfstack-london-2025']) {
+    const { deck } = appearances.find((appearance) => appearance.slug === slug);
+    assert.equal(deck.pdf, undefined);
+  }
+  for (const filename of ['makers-do-not-need-guidelines.pdf', 'Shift left in API client generation.pdf',
+    'Shift left in API client generation-1.pdf', 'genx-api-halfstack-london-2025-script-recovery.md']) {
+    assert(!existsSync(join(exportDir, filename)), filename);
+  }
+});
+
 test('the public slides directory contains only selected catalogue assets', () => {
   const expected = new Set();
   for (const { deck } of appearances) {
@@ -169,6 +180,9 @@ test('delivers every talk and its available resources through the static export'
     assert.doesNotMatch(main, /<iframe|"@type":"VideoObject"/);
     if (video) assert(main.includes(`href="${video.watchUrl.replaceAll('&', '&amp;')}"`));
     if (talk.sourceUrl) assert(main.includes(talk.sourceUrl.replaceAll('&', '&amp;')));
+    for (const { href } of talk.detail?.resources ?? []) {
+      assert(main.includes(`href="${href.replaceAll('&', '&amp;')}"`), `Missing talk resource: ${href}`);
+    }
 
     const slideText = main.match(/<details[^>]*id="slide-notes"[^>]*>([\s\S]*?)<\/details>/)?.[1];
     for (const slide of slides?.slides ?? []) {

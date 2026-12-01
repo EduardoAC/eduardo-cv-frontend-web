@@ -148,6 +148,7 @@ test('the archive keeps its hierarchy, chronology and shareable discovery in bot
     await expect(page.locator('main a[href="/speaker/sharon-hack-the-visual-2015"]')).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'For organisers' })).toBeVisible();
     const archive = page.getByRole('region', { name: 'Talk archive' });
+    await expect(archive.locator('img')).toHaveCount(0);
     assert.deepEqual(await archive.locator('[data-appearance-id]').evaluateAll((rows) => rows.map((row) => row.dataset.appearanceId)), expectedOrder);
     const aws = archive.locator(`[data-appearance-id="${expectedOrder[0]}"]`);
     const date = aws.locator('time');
@@ -338,7 +339,8 @@ test('talk pages put media first and embed podcast videos on request', async (t)
     return url.origin === origin ? r.continue() : r.abort();
   });
   const page = await context.newPage();
-  for (const slug of ['aws-ug-uk-2026', 'building-payment-confidence-2026-02-26', 'mentorship-at-scale', 'can-ai-take-this']) {
+  for (const slug of ['aws-ug-uk-2026', 'building-payment-confidence-2026-02-26', 'cityjs-london-2026',
+    'react-native-london-may-2025', 'halfstack-london-2025', 'mentorship-at-scale', 'can-ai-take-this']) {
     const item = catalogue.find((candidate) => candidate.slug === slug);
     await page.goto(origin + '/speaker/' + slug);
     const order = ['talk-title', ...(item.recording ? ['recording'] : []), ...(item.deck ? ['slides'] : []),
@@ -414,6 +416,36 @@ test('talk pages put media first and embed podcast videos on request', async (t)
     }
   }
   await context.close();
+});
+
+test('the CityJS archive entry leads to the April slides and the September appearance', async (t) => {
+  const origin = await preview(t);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  await context.route('**/*', (request) => new URL(request.request().url()).origin === origin ? request.continue() : request.abort());
+  const page = await context.newPage();
+  const cityjs = catalogue.find(({ slug }) => slug === 'cityjs-london-2026');
+  const cityjsPath = `/speaker/${cityjs.slug}`;
+  await page.goto(origin + '/speaker?topic=payment-performance#archive');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/speaker$/);
+  await expect(page.getByLabel('Topic', { exact: true })).toHaveValue('payment-performance');
+
+  const row = page.locator(`#archive [data-appearance-id="${cityjs.id}"]`);
+  await expect(row.getByText('CityJS London', { exact: true })).toBeVisible();
+  const title = row.getByRole('heading', { level: 4, name: cityjs.title });
+  await expect(title.getByRole('link')).toHaveAttribute('href', cityjsPath);
+  await expect(row.locator('time')).toHaveAttribute('datetime', cityjs.date);
+  await expect(row.getByRole('link', { name: 'View recording' })).toHaveAttribute('href', cityjsPath + '#recording');
+  await row.getByRole('link', { name: 'View slides' }).click();
+  await expect(page).toHaveURL(origin + cityjsPath + '#slides');
+  await expect(page.locator('main header').getByText('CityJS London', { exact: true })).toBeVisible();
+  await expect(page.locator('#recording iframe')).toHaveCount(0);
+  await expect(page.locator('#slides [data-slide-id]')).toHaveAttribute('data-slide-id', cityjs.deck.slides[0].id);
+  const versions = page.getByRole('region', { name: 'Other versions of this talk' });
+  await versions.getByRole('link', { name: 'React Alicante' }).click();
+  await expect(page).toHaveURL(origin + '/speaker/react-alicante-2026');
+  await expect(versions.getByRole('link', { name: 'CityJS London' })).toHaveAttribute('href', cityjsPath);
 });
 
 test('archive → slides → keyboard → share or download through the production export', async (t) => {
@@ -660,7 +692,8 @@ test('key Speaker and contact pages have no detected WCAG A/AA issues at the mob
     });
     await context.route('**/*', (r) => new URL(r.request().url()).origin === origin ? r.continue() : r.abort());
     const page = await context.newPage();
-    for (const path of ['/speaker', route + '#slides', '/contact?subject=speaking']) {
+    for (const path of ['/speaker', route + '#slides', '/speaker/react-native-london-may-2025#slides',
+      '/speaker/halfstack-london-2025#slides', '/contact?subject=speaking']) {
       await page.goto(origin + path);
       await page.addScriptTag({ path: fileURLToPath(axe) });
       const failures = await page.evaluate(async () => {

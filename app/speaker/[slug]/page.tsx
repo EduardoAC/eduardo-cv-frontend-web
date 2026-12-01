@@ -42,6 +42,7 @@ export default async function TalkPage({ params }: Props) {
   const source = talk.sourceUrl !== video?.watchUrl ? talk.sourceUrl : undefined;
   const scope = { talk_id: talk.familyKey, appearance_id: talk.id, work_id: talk.workKey, surface: 'talk_detail' } as const;
   const related = (talk.detail?.relatedArticles ?? []).map(getPostMetaBySlug).filter((post) => post !== null);
+  const resources = talk.detail?.resources ?? [];
   const versions = talk.workKey ? appearances.filter(({ id, workKey }) => id !== talk.id && workKey === talk.workKey) : [];
   const breadcrumbs = [
     { label: 'Home', href: '/' },
@@ -112,6 +113,12 @@ export default async function TalkPage({ params }: Props) {
             )}
             <Link href="/speaker#archive" prefetch={false}>Talk archive</Link>
           </nav>
+          {resources.length > 0 && (
+            <section className={styles.resources} aria-labelledby="talk-resources">
+              <h2 id="talk-resources">Resources</h2>
+              <ul>{resources.map(({ href, title }) => <li key={href}><a href={href}>{title}</a></li>)}</ul>
+            </section>
+          )}
           {related.length > 0 && (
             <section className={styles.resources} aria-labelledby="talk-reading">
               <h2 id="talk-reading">Related reading</h2>
