@@ -1,9 +1,9 @@
 import inventory from '@/content/speaker/appearances.json';
 import type { Appearance } from './model';
-import { isIndexableTalk } from './resources';
+import { compareAppearanceDates, isIndexableTalk } from './resources';
 
 export const appearances = (inventory as Appearance[])
-  .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
+  .sort(compareAppearanceDates);
 
 export const details = appearances.filter(isIndexableTalk);
 export const getAppearanceDetail = (slug: string) => appearances.find((appearance) => appearance.slug === slug);

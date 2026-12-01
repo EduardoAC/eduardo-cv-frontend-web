@@ -15,7 +15,10 @@ const invitationIllustration = {
   height: 432,
   alt: '',
 };
-export const speakerDescription = 'Talks, slide decks and interviews with Eduardo Aparicio Cárdenes on frontend architecture, testing, performance and how teams ship software.';
+export const speakerDescription =
+  'Explore Eduardo Aparicio Cárdenes’ technical conference talks, ' +
+  'recordings and slides on frontend architecture, web performance, ' +
+  'software testing and continuous delivery.';
 
 export function speakerMetadata(path: string, title: string, description: string, image?: SpeakerImage): Metadata {
   return {
@@ -56,8 +59,8 @@ export function ResourceAvailability({ appearance }: { appearance: Appearance })
   );
 }
 
-export function TalkActions({ appearance, local = false, compact = false }: {
-  appearance: Appearance; local?: boolean; compact?: boolean;
+export function TalkActions({ appearance, local = false, compact = false, recordingLabel }: {
+  appearance: Appearance; local?: boolean; compact?: boolean; recordingLabel?: string;
 }) {
   const { video, slides } = getResourceAvailability(appearance);
   const path = local ? '' : talkPath(appearance.slug);
@@ -70,7 +73,7 @@ export function TalkActions({ appearance, local = false, compact = false }: {
   };
   return (
     <>
-      {video && action('#recording', appearance.format === 'podcast' ? 'Find episode' : 'View recording', true)}
+      {video && action('#recording', recordingLabel ?? (appearance.format === 'podcast' ? 'Find episode' : 'View recording'), true)}
       {slides && action('#slides', 'View slides', !video)}
       {!local && !compact && !video && !slides &&
         <Link className={`${styles.control} ${styles.cta}`} href={path} prefetch={false}>View talk details</Link>}

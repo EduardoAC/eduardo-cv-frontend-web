@@ -225,12 +225,14 @@ test('the archive keeps its hierarchy, chronology and shareable discovery in bot
   }
 });
 
-test('curated features display opening slides and accessible destinations in editorial order', async (t) => {
+test('the editorial lead and latest recorded talks retain accessible previews', async (t) => {
   const origin = await preview(t);
   const browser = await chromium.launch();
   t.after(() => browser.close());
   const featured = catalogue.find(({ slug }) => slug === editorial.featured);
-  const selected = editorial.selected.map((slug) => catalogue.find((item) => item.slug === slug));
+  const latestRecordings = speakingCatalogue.filter(({ id, date, recording }) =>
+    id !== featured.id && date && recording?.status === 'available',
+  ).toSorted((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
   const expectedCover = (item) => item.deck?.slides[0].preview ?? item.cover ?? item.recording?.thumbnail;
   const expectedLabels = (item) => [
     ...(item.recording?.status === 'available' ? ['Video available'] : []),
@@ -260,6 +262,7 @@ test('curated features display opening slides and accessible destinations in edi
     if (cover) {
       const art = feature.getByRole('img', { name: cover.alt });
       await expectResponsivePreview(art, cover.src);
+      await art.scrollIntoViewIfNeeded();
       await expect(art).toBeInViewport({ ratio: 1 });
       await expect.poll(() => art.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
       const [imageBox, titleBox, featureBox] = await Promise.all([art.boundingBox(), title.boundingBox(), feature.boundingBox()]);
@@ -283,23 +286,36 @@ test('curated features display opening slides and accessible destinations in edi
       .toHaveText(expectedLabels(featured));
     await expect(page.locator('iframe, main a[target="_blank"]')).toHaveCount(0);
 
-    const collection = page.getByRole('region', { name: 'More featured talks' });
-    await expect(collection.getByRole('heading', { level: 3 })).toHaveText(selected.map(({ title }) => title));
-    for (const item of selected) {
+    const collection = page.getByRole('region', { name: 'Latest recorded talks' });
+    await expect(collection.getByRole('heading', { level: 3 })).toHaveText(latestRecordings.map(({ title }) => title));
+    for (const item of latestRecordings) {
       const card = collection.getByRole('article').filter({ has: page.getByRole('heading', { name: item.title, exact: true }) });
-      await expect(card.getByText(item.premise, { exact: true })).toBeVisible();
+      if (item.premise) await expect(card.getByText(item.premise, { exact: true })).toBeVisible();
       const artwork = expectedCover(item);
-      const media = card.getByRole('img', { name: artwork.alt });
-      await expectResponsivePreview(media, artwork.src);
-      await expect(media).toHaveAttribute('loading', 'lazy');
-      await media.scrollIntoViewIfNeeded();
-      await expect.poll(() => media.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
-      const [mediaBox, headingBox] = await Promise.all([media.boundingBox(), card.getByRole('heading').boundingBox()]);
-      assert(mediaBox.y + mediaBox.height <= headingBox.y, 'Selected media appears above its title');
-      await expect(card.getByRole('list', { name: 'Available resources' }).getByRole('listitem'))
-        .toHaveText(expectedLabels(item));
-      const action = card.getByRole('link', { name: /^(View slides|View recording|Find episode)$/ }).first();
-      if (item.deck || item.recording?.status === 'available') await expect(action).toHaveCSS('white-space', 'nowrap');
+      const actionName = item.format === 'podcast' ? 'Watch episode' : 'Watch recording';
+      const watchHref = `/speaker/${item.slug}#recording`;
+      if (artwork) {
+        const media = card.getByRole('img', { name: artwork.alt });
+        await expectResponsivePreview(media, artwork.src);
+        await expect(media).toHaveAttribute('loading', 'lazy');
+        await expect(card.getByRole('link', { name: `${actionName}: ${item.title}` })).toHaveAttribute('href', watchHref);
+        await media.scrollIntoViewIfNeeded();
+        await expect.poll(() => media.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+        const [mediaBox, headingBox] = await Promise.all([media.boundingBox(), card.getByRole('heading').boundingBox()]);
+        assert(mediaBox.y + mediaBox.height <= headingBox.y, 'Recording artwork appears above its title');
+      } else {
+        await expect(card.locator('img')).toHaveCount(0);
+      }
+      const availability = card.getByRole('list', { name: 'Available resources' });
+      await expect(availability.getByRole('listitem')).toHaveText(expectedLabels(item));
+      const action = card.getByRole('link', { name: actionName, exact: true });
+      await expect(action).toHaveAttribute('href', watchHref);
+      await expect(action).toHaveCSS('min-height', '44px');
+      await expect(action).toHaveCSS('white-space', 'nowrap');
+      if (!artwork) {
+        const [availabilityBox, actionBox] = await Promise.all([availability.boundingBox(), action.boundingBox()]);
+        assert(actionBox.y - (availabilityBox.y + availabilityBox.height) < 16, 'A recording without artwork keeps its watch action beside the availability label');
+      }
     }
     const [label, fragment] = destinations.at(-1);
     await feature.getByRole('link', { name: label, exact: true }).click();
@@ -387,6 +403,8 @@ test('talk pages put media first and embed podcast videos on request', async (t)
     if (item.format === 'podcast') {
       const episode = page.getByRole('region', { name: 'Episode' });
       await expect(episode.getByRole('link', { name: /watch on the publisher/i })).toHaveAttribute('href', item.recording.watchUrl);
+      const cover = item.deck?.slides[0].preview ?? item.cover ?? item.recording.thumbnail;
+      if (cover) await expectResponsivePreview(episode.getByRole('img', { name: cover.alt }), cover.src);
       await expect(episode.locator('iframe')).toHaveCount(0);
       await capture(page, `podcast-${slug}`);
       await episode.getByRole('button', { name: 'Load YouTube player' }).click();

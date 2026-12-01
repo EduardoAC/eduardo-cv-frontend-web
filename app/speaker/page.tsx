@@ -1,15 +1,17 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { appearanceFormat, appearances, familyLabels, getAppearanceDetail, talkPath } from '@/lib/speaker/appearances';
 import type { Appearance } from '@/lib/speaker/model';
 import editorial from '@/content/speaker/editorial.json';
 import { BLOG_AUTHOR_PATH } from '@/lib/blog/author';
-import { getResourceAvailability, getTalkCover } from '@/lib/speaker/resources';
+import { getLatestRecordedTalks, getResourceAvailability, getTalkCover } from '@/lib/speaker/resources';
 import { SpeakerArchive } from './SpeakerArchive';
 import {
   absoluteSpeakerUrl, EventLine, ResourceAvailability, SpeakerInvitation, speakerAuthorTitle, speakerDescription,
   SpeakerJsonLd, speakerMetadata, TalkActions, TalkImage,
 } from './SpeakerContent';
 import styles from './Speaker.module.scss';
+import { getSiteImageDimensions } from '@/lib/images/siteImageData';
 
 const archiveYear = ({ date }: Appearance) => date?.slice(0, 4) ?? 'undated';
 const featuredTalk = getAppearanceDetail(editorial.featured);
@@ -23,15 +25,18 @@ const formats = Array.from(new Map(speakingAppearances.map((appearance) => [
   formatKey(appearance), { key: formatKey(appearance), label: appearanceFormat(appearance) },
 ])).values());
 
-export const metadata = speakerMetadata('/speaker', speakerAuthorTitle('Speaking'), speakerDescription,
+export const metadata = speakerMetadata('/speaker', speakerAuthorTitle('Technical Talks & Speaking'), speakerDescription,
   featuredTalk && getTalkCover(featuredTalk));
+
+const introSpeakerImage = '/images/speaker/eduardo-aparicio-cardenes-react-alicante-2026.webp'
 
 function TalkPreview({ appearance, featured = false }: { appearance: Appearance; featured?: boolean }) {
   const path = talkPath(appearance.slug);
   const { video, slides } = getResourceAvailability(appearance);
   const cover = getTalkCover(appearance);
   const href = video ? `${path}#recording` : slides ? `${path}#slides` : path;
-  const label = video ? 'View recording' : slides ? 'View slides' : 'View talk details';
+  const recordingLabel = featured ? undefined : appearance.format === 'podcast' ? 'Watch episode' : 'Watch recording';
+  const label = video ? recordingLabel ?? 'View recording' : slides ? 'View slides' : 'View talk details';
   const sizes = featured ? '(min-width: 80rem) 610px, (min-width: 48rem) 50vw, 90vw'
     : '(min-width: 80rem) 354px, (min-width: 64rem) 29vw, (min-width: 48rem) 43vw, 90vw';
   const Heading = featured ? 'h2' : 'h3';
@@ -54,7 +59,7 @@ function TalkPreview({ appearance, featured = false }: { appearance: Appearance;
         </Heading>
         {appearance.premise && <p>{appearance.premise}</p>}
         <ResourceAvailability appearance={appearance} />
-        <div className={`${styles.actions} ${styles.previewActions}`}><TalkActions appearance={appearance} /></div>
+        <div className={`${styles.actions} ${styles.previewActions}`}><TalkActions appearance={appearance} recordingLabel={recordingLabel} /></div>
       </div>
     </article>
   );
@@ -76,8 +81,7 @@ function ArchiveRow({ appearance }: { appearance: Appearance }) {
 }
 
 export default function SpeakerPage() {
-  const selected = editorial.selected.map(getAppearanceDetail)
-    .filter((talk) => talk !== undefined);
+  const latestRecordings = getLatestRecordedTalks(appearances, featuredTalk?.id);
   const groups = years.map((year) => ({
     year,
     rows: speakingAppearances.filter((item) => archiveYear(item) === year).map((appearance) => ({
@@ -92,18 +96,64 @@ export default function SpeakerPage() {
     <main className={styles.speaker} aria-labelledby="speaker-title">
       <div className={styles.frame}>
         <header className={styles.intro}>
-          <div className={styles.introIdentity}>
-            <h1 id="speaker-title">Speaking</h1>
-            <p>Eduardo Aparicio Cárdenes</p>
-            <p>Senior frontend engineer at Super</p>
-          </div>
-          <div className={styles.introCopy}>
-            <p>I talk about how we design, test and speed up frontends. I’ve shared this work at React Alicante, HalfStack Vienna and JS Monthly London.</p>
-            <div className={styles.actions}>
-              <a className={styles.textLink} href="#archive">Browse talks <span aria-hidden="true">↓</span></a>
-              <a className={styles.textLink} href="#speaker-invitation">For organisers <span aria-hidden="true">↓</span></a>
+          <div className={styles.introContent}>
+            <div className={styles.introIdentity}>
+              <h1 id="speaker-title">Speaking</h1>
+
+              <div className={styles.introByline}>
+                <p>Eduardo Aparicio Cárdenes</p>
+                <p>Staff Product Engineer</p>
+              </div>
+            </div>
+
+            <div className={styles.introCopy}>
+              <p className={styles.introLead}>
+                Sharing real-world engineering stories to help us build
+                better software, deliver value faster and move forward
+                with confidence.
+              </p>
+
+              <p>
+                Through my conference talks and meetups, I explore frontend
+                architecture, web performance, outside-in testing, API design
+                and continuous delivery. I go beyond the technical
+                implementation to share the decisions, trade-offs, experiments
+                and measurable outcomes behind building and scaling
+                software products.
+              </p>
+
+              <p>
+                Explore conference recordings, presentation slides and lessons
+                from React Alicante, HalfStack, CityJS, AWS User Group and
+                JS Monthly London. I hope you discover new perspectives,
+                challenge existing assumptions and find ideas worth bringing
+                back to your team.
+              </p>
+
+              <div className={styles.actions}>
+                <a className={styles.textLink} href="#archive">
+                  Browse talks <span aria-hidden="true">↓</span>
+                </a>
+
+                <a className={styles.textLink} href="#speaker-invitation">
+                  For organisers <span aria-hidden="true">↓</span>
+                </a>
+              </div>
             </div>
           </div>
+
+          <figure className={styles.introPhoto}>
+            <Image
+              src={introSpeakerImage}
+              {...getSiteImageDimensions(introSpeakerImage, {
+                width: 720,
+                height: 540,
+              })}
+              sizes="(min-width: 78.125rem) 400px, (min-width: 54rem) 32vw, (min-width: 29rem) 400px, 90vw"
+              alt="Eduardo Aparicio Cárdenes presenting payment platform performance at React Alicante 2026"
+            />
+            <figcaption>React Alicante · September 2026</figcaption>
+          </figure>
         </header>
 
         {featuredTalk && (
@@ -111,10 +161,10 @@ export default function SpeakerPage() {
             <TalkPreview appearance={featuredTalk} featured />
           </section>
         )}
-        {selected.length > 0 && (
-          <section className={styles.selectedTalks} aria-labelledby="selected-talks">
-            <h2 id="selected-talks">More featured talks</h2>
-            <ul>{selected.map((talk) => <li key={talk.id}><TalkPreview appearance={talk} /></li>)}</ul>
+        {latestRecordings.length > 0 && (
+          <section className={styles.selectedTalks} id="selected-talks" aria-labelledby="latest-recorded-talks">
+            <h2 id="latest-recorded-talks">Latest recorded talks</h2>
+            <ul>{latestRecordings.map((talk) => <li key={talk.id}><TalkPreview appearance={talk} /></li>)}</ul>
           </section>
         )}
 

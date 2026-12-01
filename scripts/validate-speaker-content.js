@@ -147,17 +147,13 @@ function validateCatalogueKeys(appearances) {
   return decks.length;
 }
 
-function validateEditorial(appearances, { featured, selected }) {
-  assert(Array.isArray(selected) && selected.length > 0, 'Selected talks need visual previews');
-  validateKeys([featured, ...selected], 'editorial appearance routes');
-  for (const slug of [featured, ...selected]) {
-    const appearance = appearances.find((item) => item.slug === slug);
-    assert(appearance && appearance.format !== 'demonstration' && isText(appearance.premise),
-      `Featured appearance needs to be a talk or conversation with a description: ${slug}`);
-    assert(appearance.deck?.slides[0] || appearance.cover ||
-      (appearance.recording?.status === 'available' && appearance.recording.thumbnail),
-      `Featured talk needs an opening slide or approved artwork: ${slug}`);
-  }
+function validateEditorial(appearances, { featured }) {
+  const appearance = appearances.find((item) => item.slug === featured);
+  assert(appearance && appearance.format !== 'demonstration' && isText(appearance.premise),
+    `Featured appearance needs to be a talk or conversation with a description: ${featured}`);
+  assert(appearance.deck?.slides[0] || appearance.cover ||
+    (appearance.recording?.status === 'available' && appearance.recording.thumbnail),
+    `Featured talk needs an opening slide or approved artwork: ${featured}`);
 }
 
 async function main() {
