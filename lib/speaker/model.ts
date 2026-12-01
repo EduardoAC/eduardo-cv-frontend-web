@@ -66,6 +66,7 @@ export type Appearance = {
   detail?: {
     background: string[];
     takeaways?: string[];
+    conclusion?: string;
     relatedArticles?: string[];
   };
 };

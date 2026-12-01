@@ -10,8 +10,8 @@ export function getResourceAvailability({ recording, deck }: Pick<Appearance, 'r
 
 export function getTalkCover(appearance: Appearance) {
   const { video, slides } = getResourceAvailability(appearance);
-  return appearance.cover ?? video?.thumbnail ??
-    (slides?.slides[0] ? { ...slides.slides[0].preview, credit: slides.credit } : undefined);
+  const opening = slides?.slides[0];
+  return opening ? { ...opening.preview, credit: slides.credit } : appearance.cover ?? video?.thumbnail;
 }
 
 export function isIndexableTalk(appearance: Appearance) {

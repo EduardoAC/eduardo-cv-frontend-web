@@ -11,6 +11,7 @@ type DeckScope = TalkScope & { deck_id: string; deck_revision: string };
 type Props = {
   deck: Pick<Deck, 'id' | 'revision' | 'slides' | 'pdf' | 'credit'>;
   title: string; url: string; scope: TalkScope;
+  prioritiseOpening?: boolean;
 };
 
 const slideChange = 'speaker-slide-change';
@@ -69,7 +70,7 @@ function useExposure(
   }, [scope, target, slideId]);
 }
 
-function SlideImage({ slide, actualSize = false }: { slide: Slide; actualSize?: boolean }) {
+function SlideImage({ slide, actualSize = false, priority = false }: { slide: Slide; actualSize?: boolean; priority?: boolean }) {
   const [failed, setFailed] = useState(false);
   const { preview } = slide;
   if (failed) return (
@@ -89,7 +90,8 @@ function SlideImage({ slide, actualSize = false }: { slide: Slide; actualSize?: 
       width={preview.width}
       height={preview.height}
       sizes={actualSize ? `${preview.width}px` : '(min-width: 1160px) 1060px, 92vw'}
-      loading="lazy"
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : undefined}
       style={actualSize ? { inlineSize: preview.width } : undefined}
       decoding="async"
       onError={() => setFailed(true)}
@@ -118,7 +120,7 @@ function Download({ asset, scope, slide }: {
   );
 }
 
-export function SlideViewer({ deck, title, url, scope }: Props) {
+export function SlideViewer({ deck, title, url, scope, prioritiseOpening }: Props) {
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -206,12 +208,13 @@ export function SlideViewer({ deck, title, url, scope }: Props) {
               if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) choose(index + (dx > 0 ? -1 : 1));
             }}
           >
-            <SlideImage key={slide.id} slide={slide} />
+            <SlideImage key={slide.id} slide={slide} priority={prioritiseOpening && index === 0} />
           </div>
-          {ready && <div className={styles.slideNavigation}>
-            {previous()}
-            {next()}
-            {deck.slides.length > 1 && (
+          <div className={styles.slideNavigation}>
+            {ready && previous()}
+            <p className={`${styles.kicker} ${styles.slideProgress}`} aria-live="polite">Slide {index + 1} of {deck.slides.length}</p>
+            {ready && next()}
+            {ready && deck.slides.length > 1 && (
               <label className={styles.slideChooser}>
                 <span>Go to slide</span>
                 <select className={styles.control} value={index} onChange={(event) => choose(Number(event.target.value))}>
@@ -219,7 +222,7 @@ export function SlideViewer({ deck, title, url, scope }: Props) {
                 </select>
               </label>
             )}
-          </div>}
+          </div>
           <div className={styles.slideToolbar}>
             {slide.download && <Download asset={slide.download} scope={slideScope} slide={slide} />}
             {ready && (
@@ -236,7 +239,6 @@ export function SlideViewer({ deck, title, url, scope }: Props) {
             )}
           </div>
           <figcaption aria-live="polite" aria-atomic="true">
-            <p className={styles.kicker}>Slide {index + 1} of {deck.slides.length}</p>
             <h3>{slide.title}</h3>
             <p>{slide.caption}</p>
             {slide.notes && <p>{slide.notes}</p>}

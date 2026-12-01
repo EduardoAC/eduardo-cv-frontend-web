@@ -131,6 +131,7 @@ async function validateAppearance(appearance, { roots, articleSlugs, before }) {
   if (detail !== undefined) {
     assert(isRecord(detail) && isTextList(detail.background) && detail.background.length > 0, 'Detail needs background');
     assert(detail.takeaways === undefined || isTextList(detail.takeaways), 'Invalid takeaways');
+    assert(detail.conclusion === undefined || isText(detail.conclusion), 'Conclusion must be nonempty text');
     assert(detail.relatedArticles === undefined || isTextList(detail.relatedArticles), 'Invalid related articles');
     for (const related of detail.relatedArticles ?? []) {
       assert(articleSlugs.has(related), `Unknown related article: ${related}`);
@@ -146,22 +147,15 @@ function validateCatalogueKeys(appearances) {
   return decks.length;
 }
 
-async function validateEditorial(appearances, editorial) {
-  const { featured, featuredSlideId, featuredHook, featuredSummary, featuredContext, selected } = editorial;
-  const feature = appearances.find(({ slug }) => slug === featured);
-  assert(feature?.status === 'delivered' && feature.deck?.slides.some(({ id }) => id === featuredSlideId),
-    'Featured talk needs a slide from its approved deck');
-  assert([featuredHook, featuredSummary, featuredContext].every(isText), 'Featured talk needs editorial context');
+function validateEditorial(appearances, { selected }) {
   assert(Array.isArray(selected) && selected.length > 0, 'Selected talks need visual previews');
-  validateKeys([featured, ...selected.map(({ slug }) => slug)], 'editorial appearance routes');
-  for (const { slug, headline, slideId, thumbnail } of selected) {
+  validateKeys(selected, 'editorial appearance routes');
+  for (const slug of selected) {
     const appearance = appearances.find((item) => item.slug === slug);
-    assert(appearance && isText(headline), `Missing selected talk or headline: ${slug}`);
-    const image = slideId
-      ? appearance.deck?.slides.find(({ id }) => id === slideId)?.preview
-      : appearance.recording?.status === 'available' && appearance.recording.thumbnail;
-    assert(image, `Selected talk needs its named slide or a recording poster: ${slug}`);
-    if (thumbnail !== undefined) await validateImage({ ...thumbnail, alt: image.alt }, [publicDir]);
+    assert(appearance && isText(appearance.premise), `Selected talk needs a description: ${slug}`);
+    assert(appearance.deck?.slides[0] || appearance.cover ||
+      (appearance.recording?.status === 'available' && appearance.recording.thumbnail),
+      `Selected talk needs an opening slide or approved artwork: ${slug}`);
   }
 }
 
@@ -171,7 +165,7 @@ async function main() {
   const blog = require('../generated/blog-manifest.json');
   const articleSlugs = new Set(blog.map(({ slug }) => slug));
   const count = validateCatalogueKeys(appearances);
-  await validateEditorial(appearances, editorial);
+  validateEditorial(appearances, editorial);
   for (const appearance of appearances) {
     try {
       await validateAppearance(appearance, { roots: [publicDir], articleSlugs });

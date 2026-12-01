@@ -9,7 +9,7 @@
     "datePrecision": "day",
     "familyKey": "aws-migration",
     "sourceUrl": "https://awsuguk.org/videos/eduardo-aparicio-cardenes-18-11-2026/",
-    "premise": "We moved a live payment frontend off shared AWS infrastructure, one jurisdiction at a time. The hard part was getting there safely.",
+    "premise": "We moved a live payment frontend from shared AWS infrastructure to dedicated stacks, one jurisdiction at a time. Running both in parallel let us switch each market back without another release.",
     "detail": {
       "background": [
         "One change to the shared S3 and CloudFront setup could affect several jurisdictions. We wanted each team to own its infrastructure and see what it cost, while customers continued to use the same payment frontend.",
@@ -21,6 +21,7 @@
         "Make rollback a routing decision that can be made for one jurisdiction at a time.",
         "Check what happens to payments alongside infrastructure health before widening the rollout."
       ],
+      "conclusion": "Find the hardest migration constraint while the plan is still easy to change. For us, it was how CloudFront assigns alternate names.",
       "relatedArticles": [
         "frontend-infrastructure-at-scale-aws-s3-cloudfront-migration"
       ]
@@ -944,6 +945,7 @@
         "Exercise the payment journey at its boundaries so a test can survive changes to the components inside it.",
         "Bring the app, SDKs and shared types together when keeping their changes in step becomes a recurring cost."
       ],
+      "conclusion": "Understand the conditions that made each problem worth solving before choosing what to change.",
       "relatedArticles": [
         "from-release-candidates-to-continuous-deployment-player-cashier-journey",
         "testing-payment-flows-with-outside-in-testing-part-2"
@@ -1988,13 +1990,15 @@
     "detail": {
       "background": [
         "The same embedded cashier needed to work on the web, Android and iOS. Tests on fast devices had missed the cost of slow connections and less powerful phones in Brazil. Looking at the slower end of actual visits showed where our performance budget was going.",
-        "We went through what happened between opening the cashier and being able to use it. Some work could be dropped, some could start before the customer opened the cashier, and some could run when we built the site. Together those changes took the 90th-percentile wait from around 16 seconds to under three."
+        "We went through what happened between opening the cashier and being able to use it. Some work could be dropped, some could start before the customer opened the cashier, and some could run when we built the site. Together those changes took the 90th-percentile wait from around 16 seconds to under three.",
+        "My first conference talk in Spain. Thanks to Victoria Quirante and Ignacio Martín for inviting me to bring this story home."
       ],
       "takeaways": [
         "Measure the opening journey on the devices and connections your customers use.",
         "Keep only the requests the customer needs to take their first action.",
         "Start necessary work earlier and move predictable work, such as pre-rendering, to build time."
       ],
+      "conclusion": "Build for the devices, connections and customer journeys the system actually has to support. Measure again before deciding what to change next.",
       "relatedArticles": [
         "when-android-webview-breaks-first-oversized-cookies-redirects-and-a-silent-400"
       ]
@@ -3172,6 +3176,7 @@
         "Treat host context, flags, contracts and provider handoffs as explicit test surfaces.",
         "Run the integration checks before merge so the feedback arrives while the team can still act on it."
       ],
+      "conclusion": "The testing trophy helps you choose where a test belongs. Outside-in testing helps you decide which customer behaviour it should protect.",
       "relatedArticles": [
         "outside-in-testing-strategy-building-confidence-for-continuous-deployment",
         "testing-payment-flows-with-outside-in-testing-part-2"
@@ -3662,6 +3667,7 @@
         "Exercise a critical customer journey across its boundaries.",
         "Use observability and a small deployment pilot to learn as you go."
       ],
+      "conclusion": "Branch deployments, outside-in testing and pull request checks brought feedback earlier. Monitoring and a deployment pilot helped the team learn as it rolled out the changes.",
       "relatedArticles": [
         "from-release-candidates-to-continuous-deployment-player-cashier-journey",
         "outside-in-testing-strategy-building-confidence-for-continuous-deployment"
@@ -4408,6 +4414,7 @@
         "Check both available and unavailable payment states through the visible interface.",
         "Use a provider response you control to exercise the handoff."
       ],
+      "conclusion": "Release confidence comes from observing how the customer journey behaves. The checks need to evolve as the journey changes.",
       "relatedArticles": [
         "outside-in-testing-strategy-building-confidence-for-continuous-deployment",
         "testing-payment-flows-with-outside-in-testing-part-2"
@@ -4427,7 +4434,8 @@
     "sourceUrl": "https://www.youtube.com/watch?v=e67nrLKoP-k",
     "recording": {
       "status": "available",
-      "watchUrl": "https://www.youtube.com/watch?v=e67nrLKoP-k"
+      "watchUrl": "https://www.youtube.com/watch?v=e67nrLKoP-k",
+      "youtubeId": "e67nrLKoP-k"
     },
     "premise": "Dan Neciu and I talk about mentoring engineers through career changes, promotions and burnout.",
     "detail": {
@@ -4455,7 +4463,8 @@
     "sourceUrl": "https://www.linkedin.com/posts/eacardenes_ep-1-can-ai-take-this-feat-eduardo-aparicio-activity-7493718985906057217-VBbU",
     "recording": {
       "status": "available",
-      "watchUrl": "https://www.youtube.com/watch?v=1viEqSEModc"
+      "watchUrl": "https://www.youtube.com/watch?v=1viEqSEModc",
+      "youtubeId": "1viEqSEModc"
     },
     "premise": "Vishakha Motwani asked me a question for the first episode of her podcast: if AI can do more of the work, what’s still yours?",
     "detail": {

@@ -54,7 +54,7 @@ export default async function TalkPage({ params }: Props) {
           <Breadcrumbs items={breadcrumbs} className={styles.breadcrumbs} />
           <div className={styles.talkByline}>
             <EventLine appearance={talk} />
-            <p>{appearanceFormat(talk)}</p>
+            {talk.status !== 'presentation' && <p>{appearanceFormat(talk)}</p>}
           </div>
           <h1 id="talk-title">{talk.title}</h1>
           {talk.premise && <p className={styles.talkPremise}>{talk.premise}</p>}
@@ -63,22 +63,7 @@ export default async function TalkPage({ params }: Props) {
             <TalkActions appearance={talk} local />
             <ShareActions title={talk.title} url={url} scope={scope} subject="talk" />
           </div>
-          {talk.sourceUrl && <a className={styles.textLink} href={talk.sourceUrl}>{talk.format === 'podcast' ? 'Episode source' : talk.format === 'demonstration' ? 'Original project submission' : 'Event source'} <span aria-hidden="true">↗</span></a>}
         </header>
-
-        {talk.detail && <div className={styles.context}>
-          <section aria-labelledby="talk-background">
-            <h2 id="talk-background">{talk.format === 'podcast' ? 'About the conversation' : talk.format === 'demonstration' ? 'Behind the demonstration' : 'Behind the talk'}</h2>
-            {talk.detail.background.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-          </section>
-          {!!talk.detail.takeaways?.length && (
-            <section className={styles.takeaways} aria-labelledby="talk-takeaways">
-              <h2 id="talk-takeaways">Takeaways</h2>
-              <ul>{talk.detail.takeaways.map((takeaway) => <li key={takeaway}>{takeaway}</li>)}</ul>
-            </section>
-          )}
-        </div>}
-
         {talk.format === 'demonstration' && talk.cover && <figure className={styles.introPhoto}>
           <TalkImage image={talk.cover} sizes="(min-width: 1160px) 680px, 90vw" />
           <figcaption>{talk.cover.credit}</figcaption>
@@ -87,19 +72,29 @@ export default async function TalkPage({ params }: Props) {
         {slides && <>
           <SlideViewer
             deck={{ id: slides.id, revision: slides.revision, slides: slides.slides, pdf: slides.pdf, credit: slides.credit }}
-            title={talk.title} url={url} scope={scope}
+            title={talk.title} url={url} scope={scope} prioritiseOpening={!video}
           />
           <SlideNotes slides={slides.slides} />
         </>}
 
-        {related.length > 0 && (
-          <section className={styles.resources} aria-labelledby="talk-reading">
-            <h2 id="talk-reading">Related reading</h2>
-            <ul>{related.map((post) => <li key={post.slug}><TrackedSpeakerLink
-              action="talk_related_article_click" scope={{ ...scope, article_id: post.slug }} href={`/blog/${post.slug}`}
-            >{post.title}</TrackedSpeakerLink></li>)}</ul>
+        {talk.detail && <div className={styles.context}>
+          <section aria-labelledby="talk-background">
+            <h2 id="talk-background">{talk.format === 'podcast' ? 'About the conversation' : talk.format === 'demonstration' ? 'Behind the demonstration' : 'Behind the talk'}</h2>
+            {talk.detail.background.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           </section>
-        )}
+          {(!!talk.detail.takeaways?.length || talk.detail.conclusion) && <div className={styles.takeaways}>
+            {!!talk.detail.takeaways?.length && (
+              <section aria-labelledby="talk-takeaways">
+                <h2 id="talk-takeaways">Key takeaways</h2>
+                <ul>{talk.detail.takeaways.map((takeaway) => <li key={takeaway}>{takeaway}</li>)}</ul>
+              </section>
+            )}
+            {talk.detail.conclusion && <section aria-labelledby="talk-conclusion">
+              <h2 id="talk-conclusion">Conclusion</h2>
+              <p>{talk.detail.conclusion}</p>
+            </section>}
+          </div>}
+        </div>}
 
         {versions.length > 0 && <section className={styles.resources} aria-labelledby="talk-versions">
           <h2 id="talk-versions">Other versions of this talk</h2>
@@ -108,10 +103,19 @@ export default async function TalkPage({ params }: Props) {
           ))}</ul>
         </section>}
         <div className={styles.topicBack}>
+          {talk.sourceUrl && <a href={talk.sourceUrl}>{talk.format === 'podcast' ? 'Episode source' : talk.format === 'demonstration' ? 'Original project submission' : 'Event source'}</a>}
           <Link href={`/speaker?topic=${talk.familyKey}#archive`} prefetch={false}>More on {familyLabels[talk.familyKey]?.toLowerCase() ?? talk.familyKey.replace(/-/g, ' ')}</Link>
           <Link href="/speaker#archive" prefetch={false}>All appearances</Link>
         </div>
-        <OrganiserInvite scope={scope} compact />
+        {related.length > 0 && (
+          <section className={styles.resources} aria-labelledby="talk-reading">
+            <h2 id="talk-reading">Related reading</h2>
+            <ul>{related.map((post) => <li key={post.slug}><TrackedSpeakerLink
+              action="talk_related_article_click" scope={{ ...scope, article_id: post.slug }} href={`/blog/${post.slug}`}
+            >{post.title}</TrackedSpeakerLink></li>)}</ul>
+          </section>
+        )}
+        <OrganiserInvite scope={scope} />
       </div>
       <SpeakerJsonLd data={{
         '@context': 'https://schema.org',

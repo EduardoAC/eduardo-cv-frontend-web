@@ -10,6 +10,7 @@ import { assertSameSection, screenshotSection } from './lib/visual-section.mjs';
 const dist = fileURLToPath(new URL('../dist', import.meta.url));
 const catalogue = JSON.parse(await readFile(new URL('../content/speaker/appearances.json', import.meta.url)));
 const editorial = JSON.parse(await readFile(new URL('../content/speaker/editorial.json', import.meta.url)));
+const imageManifest = JSON.parse(await readFile(new URL('../generated/site-image-manifest.json', import.meta.url)));
 const talk = catalogue.find(({ slug }) => slug === 'jsmonthly-london-july-2026');
 const route = '/speaker/' + talk.slug;
 const [opening, next] = talk.deck.slides;
@@ -46,6 +47,15 @@ const appearanceStyles = (element) => element.evaluate((node) => {
   const { backgroundColor, borderColor, borderRadius, color } = getComputedStyle(node);
   return { backgroundColor, borderColor, borderRadius, color };
 });
+
+async function expectResponsivePreview(image, source) {
+  const { variants } = imageManifest[source];
+  await expect(image).toHaveAttribute('src', variants.at(-1).src);
+  if (variants.length > 1) {
+    const srcset = (await image.getAttribute('srcset'))?.split(', ').map((candidate) => candidate.split(' ')[0]) ?? [];
+    assert(variants.slice(0, -1).some(({ src }) => srcset.includes(src)), 'The browser can request a smaller artwork variant');
+  }
+}
 
 async function capture(page, name) {
   if (!screenshotDir) return;
@@ -99,13 +109,25 @@ test('the archive keeps its hierarchy, chronology and shareable discovery in bot
     const suffix = `${site.viewport.width}-${site.theme}`;
     await capture(page, `landing-${suffix}`);
     await captureProtected(archive, `protected-archive-${suffix}`);
-    await captureProtected(page.getByRole('region', { name: 'Invite me to speak' }), `protected-invitation-${suffix}`);
+    const invite = page.getByRole('region', { name: 'Invite me to speak' });
+    const about = invite.getByRole('link', { name: 'About me', exact: true });
+    await expect(about).toHaveAttribute('href', '/about');
+    await expect(about.locator('..')).toHaveCSS('justify-content', 'center');
+    await captureProtected(invite, `protected-invitation-${suffix}`);
     await page.locator('main header a[href="#archive"]').click();
     await expect(page).toHaveURL(/#archive$/);
     await expect(archive.getByRole('heading', { name: 'Talk archive' })).toBeInViewport();
 
     const topic = archive.getByLabel('Topic', { exact: true });
     await expect(topic).toBeEnabled();
+    if (site.isMobile) {
+      const { x, width } = await archive.boundingBox();
+      for (const control of [topic, archive.getByLabel('Format', { exact: true })]) {
+        const field = await control.boundingBox();
+        assert(Math.abs(field.x - x) < 1 && Math.abs(field.width - width) < 1, 'Mobile dropdowns fill the archive width');
+      }
+      assert(Math.abs((await archive.getByRole('button', { name: 'Clear filters' }).boundingBox()).x - x) < 1);
+    }
     await topic.selectOption('api-contracts');
     await expect(archive.getByRole('status')).toHaveText('3 appearances');
     await expect(page).toHaveURL(/topic=api-contracts/);
@@ -123,6 +145,10 @@ test('the archive keeps its hierarchy, chronology and shareable discovery in bot
 
     const blog = await context.newPage();
     await blog.goto(origin + '/blog/testing-payment-flows-with-outside-in-testing-part-2');
+    if (screenshotDir) {
+      await page.goto(origin + '/speaker/building-payment-confidence-2026-02-26');
+      await capture(page, `detail-${suffix}`);
+    }
     await page.goto(origin + route + '#slides');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), site.viewport.width);
     await expect(page.getByRole('button', { name: 'Read slide notes' })).toBeVisible();
@@ -135,55 +161,128 @@ test('the archive keeps its hierarchy, chronology and shareable discovery in bot
   }
 });
 
-test('the compact introduction leads to meaningful, linkable media on the static page', async (t) => {
+test('the latest delivered talk and selected cards display opening slides and accessible destinations', async (t) => {
+  const origin = await preview(t);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const newest = catalogue
+    .filter(({ status, date, format }) => status === 'delivered' && date && format !== 'demonstration')
+    .toSorted((a, b) => b.date.localeCompare(a.date))[0];
+  const selected = editorial.selected.filter((slug) => slug !== newest.slug);
+  const expectedCover = (item) => item.deck?.slides[0].preview ?? item.cover ?? item.recording?.thumbnail;
+  const expectedLabels = (item) => [
+    ...(item.recording?.status === 'available' ? ['Video available'] : []),
+    ...(item.deck ? ['Slides available'] : []),
+    ...(item.recording?.status === 'pending' ? ['Recording coming soon'] : []),
+  ];
+  for (const width of [390, 1440]) {
+    const context = await browser.newContext({
+      viewport: { width, height: width === 390 ? 844 : 1000 }, isMobile: width === 390, hasTouch: width === 390,
+      javaScriptEnabled: false, reducedMotion: 'reduce', serviceWorkers: 'block',
+    });
+    await context.route('**/*', (request) => new URL(request.request().url()).origin === origin ? request.continue() : request.abort());
+    const page = await context.newPage();
+    await page.goto(origin + '/speaker');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/speaker$/);
+    const intro = page.locator('main header');
+    await expect(intro.getByText('Eduardo Aparicio Cárdenes', { exact: true })).toBeVisible();
+    await expect(intro.locator('a[href="#archive"]')).toBeVisible();
+    await expect(intro.locator('a[href="#organisers"]')).toBeVisible();
+
+    const feature = page.getByRole('region', { name: newest.title, exact: true });
+    const detailPath = `/speaker/${newest.slug}`;
+    await expect(feature.getByRole('link', { name: newest.title, exact: true })).toHaveAttribute('href', detailPath);
+    const title = feature.getByRole('heading', { name: newest.title });
+    const cover = expectedCover(newest);
+    if (cover) {
+      const art = feature.getByRole('img', { name: cover.alt });
+      await expectResponsivePreview(art, cover.src);
+      await expect(art).toBeInViewport({ ratio: 1 });
+      await expect.poll(() => art.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+      const [imageBox, titleBox, featureBox] = await Promise.all([art.boundingBox(), title.boundingBox(), feature.boundingBox()]);
+      if (width === 390) {
+        assert(imageBox.y < titleBox.y && imageBox.width >= featureBox.width - 2, 'Mobile feature leads with full-width artwork');
+      } else {
+        assert(imageBox.x + imageBox.width <= titleBox.x, 'Desktop feature places artwork to the left of the title');
+      }
+    }
+    const destinations = [];
+    if (newest.recording?.status === 'available') destinations.push([newest.format === 'podcast' ? 'Find episode' : 'View recording', '#recording']);
+    if (newest.deck) destinations.push(['View slides', '#slides']);
+    if (!destinations.length) destinations.push(['View talk details', '']);
+    for (const [label, fragment] of destinations) {
+      const link = feature.getByRole('link', { name: label, exact: true });
+      await expect(link).toHaveAttribute('href', detailPath + fragment);
+      await expect(link).toHaveCSS('min-height', '44px');
+    }
+    await expect(feature.getByRole('list', { name: 'Available resources' }).getByRole('listitem'))
+      .toHaveText(expectedLabels(newest));
+    await expect(page.locator('iframe, main a[target="_blank"]')).toHaveCount(0);
+
+    const collection = page.getByRole('region', { name: 'Selected talks' });
+    await expect(collection.getByRole('article')).toHaveCount(selected.length);
+    for (const slug of selected) {
+      const item = catalogue.find((candidate) => candidate.slug === slug);
+      const card = collection.getByRole('article').filter({ has: page.getByRole('heading', { name: item.title, exact: true }) });
+      await expect(card.getByText(item.premise, { exact: true })).toBeVisible();
+      const artwork = expectedCover(item);
+      const media = card.getByRole('img', { name: artwork.alt });
+      await expectResponsivePreview(media, artwork.src);
+      await expect(media).toHaveAttribute('loading', 'lazy');
+      await media.scrollIntoViewIfNeeded();
+      await expect.poll(() => media.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+      const [mediaBox, headingBox] = await Promise.all([media.boundingBox(), card.getByRole('heading').boundingBox()]);
+      assert(mediaBox.y + mediaBox.height <= headingBox.y, 'Selected media appears above its title');
+      await expect(card.getByRole('list', { name: 'Available resources' }).getByRole('listitem'))
+        .toHaveText(expectedLabels(item));
+    }
+    const [label, fragment] = destinations.at(-1);
+    await feature.getByRole('link', { name: label, exact: true }).click();
+    await expect(page).toHaveURL(origin + detailPath + fragment);
+    if (newest.deck) await expect(page.locator('#slides [data-slide-id]')).toHaveAttribute('data-slide-id', newest.deck.slides[0].id);
+    await context.close();
+  }
+});
+
+test('talk pages put media first and embed podcast videos on request', async (t) => {
   const origin = await preview(t);
   const browser = await chromium.launch();
   t.after(() => browser.close());
   const context = await browser.newContext({
-    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, javaScriptEnabled: false,
-    reducedMotion: 'reduce', serviceWorkers: 'block',
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block',
   });
-  await context.route('**/*', (request) => new URL(request.request().url()).origin === origin ? request.continue() : request.abort());
+  await context.route('**/*', (r) => {
+    const url = new URL(r.request().url());
+    if (url.hostname === 'www.youtube-nocookie.com') return r.fulfill({ contentType: 'text/html', body: '<title>Video fixture</title>' });
+    return url.origin === origin ? r.continue() : r.abort();
+  });
   const page = await context.newPage();
-  await page.goto(origin + '/speaker');
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/speaker$/);
-  const featured = catalogue.find(({ slug }) => slug === editorial.featured);
-  const slide = featured.deck.slides.find(({ id }) => id === editorial.featuredSlideId);
-  const intro = page.locator('main header');
-  await expect(intro.getByText('Eduardo Aparicio Cárdenes', { exact: true })).toBeVisible();
-  await expect(intro.getByText(/senior frontend engineer/i)).toBeVisible();
-  await expect(intro.locator('a[href="#archive"]')).toBeVisible();
-  await expect(intro.locator('a[href="#organisers"]')).toBeVisible();
-  const feature = page.getByRole('region', { name: editorial.featuredHook });
-  await expect(feature.getByRole('link', { name: featured.title, exact: true })).toHaveAttribute('href', '/speaker/' + featured.slug);
-  const previewLink = feature.getByRole('link', { name: `See slide ${slide.number}: ${slide.title}` });
-  await expect(previewLink).toHaveAttribute('href', `/speaker/${featured.slug}#slide-${slide.id}`);
-  const art = previewLink.getByRole('img', { name: slide.preview.alt });
-  await expect(art).toBeInViewport({ ratio: 1 });
-  assert(await art.evaluate((img) => img.complete && img.naturalWidth > 0), 'The feature needs loaded artwork');
-  await expect(feature.getByRole('link', { name: 'View slides', exact: true })).toHaveAttribute('href', `/speaker/${featured.slug}#slides`);
-  const watch = feature.getByRole('link', { name: 'View recording', exact: true });
-  await expect(watch).toHaveAttribute('href', `/speaker/${featured.slug}#recording`);
-  await expect(watch).toBeInViewport({ ratio: 1 });
-  const invitationAction = page.getByRole('link', { name: 'Send a speaking enquiry' });
-  assert.deepEqual(await appearanceStyles(watch), await appearanceStyles(invitationAction));
-  await expect(page.locator('iframe')).toHaveCount(0);
-
-  const selected = feature.getByRole('region', { name: 'Selected talks' });
-  await expect(selected.getByRole('article')).toHaveCount(editorial.selected.length);
-  for (const entry of editorial.selected) {
-    const item = catalogue.find(({ slug }) => slug === entry.slug);
-    const card = selected.getByRole('article').filter({ has: page.getByRole('heading', { name: entry.headline }) });
-    const fragment = entry.slideId ? `#slide-${entry.slideId}` : '#recording';
-    const media = card.locator(`a[href="/speaker/${item.slug}${fragment}"]`);
-    await expect(media.getByRole('img')).toHaveAttribute('loading', 'lazy');
-    await expect(card.getByRole('link', { name: entry.headline })).toHaveAttribute('href', '/speaker/' + item.slug);
-    await media.scrollIntoViewIfNeeded();
-    await expect.poll(() => media.getByRole('img').evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+  for (const slug of ['aws-ug-uk-2026', 'building-payment-confidence-2026-02-26', 'mentorship-at-scale', 'can-ai-take-this']) {
+    const item = catalogue.find((candidate) => candidate.slug === slug);
+    await page.goto(origin + '/speaker/' + slug);
+    const order = ['talk-title', ...(item.recording ? ['recording'] : []), ...(item.deck ? ['slides'] : []),
+      'talk-background', ...(item.detail.takeaways?.length ? ['talk-takeaways'] : []),
+      ...(item.detail.conclusion ? ['talk-conclusion'] : []),
+      ...(item.detail.relatedArticles ? ['talk-reading'] : [])];
+    const actualOrder = await page.locator('main [id]').evaluateAll((nodes, ids) => nodes.map((node) => node.id).filter((id) => ids.includes(id)), order);
+    assert.deepEqual(actualOrder, order);
+    await expect(page.getByRole('heading', { level: 1, name: item.title })).toBeVisible();
+    assert((await page.locator('#talk-title').boundingBox()).height < 170, 'The official title leaves room for the media');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await expect(page.locator('main a[target="_blank"]')).toHaveCount(0);
+    if (item.deck) await expect(page.locator('#slides [data-slide-id]')).toHaveAttribute('data-slide-id', item.deck.slides[0].id);
+    if (item.deck && item.recording) await expectResponsivePreview(page.locator('#recording img'), item.deck.slides[0].preview.src);
+    if (item.format === 'podcast') {
+      const episode = page.getByRole('region', { name: 'Episode' });
+      await expect(episode.getByRole('link', { name: /watch on the publisher/i })).toHaveAttribute('href', item.recording.watchUrl);
+      await expect(episode.locator('iframe')).toHaveCount(0);
+      await capture(page, `podcast-${slug}`);
+      await episode.getByRole('button', { name: 'Load YouTube player' }).click();
+      await expect(episode.locator('iframe')).toHaveAttribute('src', `https://www.youtube-nocookie.com/embed/${item.recording.youtubeId}`);
+      assert.equal(context.pages().length, 1);
+      await expect(page).toHaveURL(origin + '/speaker/' + slug);
+    }
   }
-  await previewLink.click();
-  await expect(page).toHaveURL(new RegExp(`#slide-${slide.id}$`));
-  await expect(page.locator(`[id="slide-${slide.id}"]`)).toContainText(slide.caption);
   await context.close();
 });
 
@@ -331,8 +430,9 @@ test('organisers can open the mobile navigation and retry an actual speaking enq
   await expect(page).toHaveURL(origin + '/speaker');
   await expect(dialog).toBeHidden();
   await page.getByRole('link', { name: 'For organisers' }).click();
-  await expect(page.getByRole('link', { name: 'Biography and portrait' })).toBeVisible();
-  await page.getByRole('link', { name: 'Send a speaking enquiry' }).click();
+  const invitation = page.getByRole('region', { name: 'Invite me to speak' });
+  await expect(invitation.getByRole('link', { name: 'About me' })).toBeVisible();
+  await invitation.getByRole('link', { name: 'Send a speaking enquiry' }).click();
   const form = page.getByRole('form', { name: 'Speaking enquiry' });
   await expect(form).toBeVisible();
   await form.getByLabel('Name').fill('Audit Visitor');

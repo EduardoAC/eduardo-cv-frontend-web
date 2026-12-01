@@ -1,13 +1,12 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { appearanceFormat, appearances, familyLabels, featuredTalk, getAppearanceDetail, talkPath } from '@/lib/speaker/appearances';
-import type { Appearance, SpeakerImage } from '@/lib/speaker/model';
+import type { Appearance } from '@/lib/speaker/model';
 import editorial from '@/content/speaker/editorial.json';
 import { BLOG_AUTHOR_PATH } from '@/lib/blog/author';
-import { getResourceAvailability } from '@/lib/speaker/resources';
+import { getResourceAvailability, getTalkCover } from '@/lib/speaker/resources';
 import { SpeakerArchive } from './SpeakerArchive';
 import {
-  absoluteSpeakerUrl, EventLine, OrganiserInvite, speakerAuthorTitle, speakerDescription,
+  absoluteSpeakerUrl, EventLine, OrganiserInvite, ResourceAvailability, speakerAuthorTitle, speakerDescription,
   SpeakerJsonLd, speakerMetadata, TalkActions, TalkImage,
 } from './SpeakerContent';
 import styles from './Speaker.module.scss';
@@ -31,67 +30,37 @@ const stagePhoto = {
 
 export const metadata = speakerMetadata('/speaker', speakerAuthorTitle('Speaking'), speakerDescription, stagePhoto);
 
-function PreviewArtwork({ image, href, label, action, sizes, priority = false, play = false }: {
-  image: SpeakerImage;
-  href: string;
-  label: string;
-  action?: string;
-  sizes?: string;
-  priority?: boolean;
-  play?: boolean;
-}) {
+function TalkPreview({ appearance, featured = false }: { appearance: Appearance; featured?: boolean }) {
+  const path = talkPath(appearance.slug);
+  const { video, slides } = getResourceAvailability(appearance);
+  const cover = getTalkCover(appearance);
+  const href = video ? `${path}#recording` : slides ? `${path}#slides` : path;
+  const label = video ? 'View recording' : slides ? 'View slides' : 'View talk details';
+  const sizes = featured ? '(min-width: 80rem) 610px, (min-width: 48rem) 50vw, 90vw'
+    : '(min-width: 80rem) 354px, (min-width: 64rem) 29vw, (min-width: 48rem) 43vw, 90vw';
+  const Heading = featured ? 'h2' : 'h3';
   return (
-    <Link className={styles.previewArtwork} href={href} aria-label={label} prefetch={false}>
-      <div className={styles.previewImage}>
-        <Image
-          src={image.src} width={image.width} height={image.height} alt={image.alt}
-          sizes={sizes} preload={priority} unoptimized={!sizes} fetchPriority={priority ? undefined : 'low'}
-        />
-        {play && <span className={styles.previewPlay} aria-hidden="true">▶</span>}
+    <article className={featured ? styles.featureLead : styles.selectedTalk}>
+      {cover && <figure className={styles.featureArt}>
+        <Link className={styles.previewArtwork} href={href} aria-label={`${label}: ${appearance.title}`} prefetch={false}>
+          <TalkImage image={cover} sizes={sizes} preload={featured} />
+          {video && <span className={styles.previewPlay} aria-hidden="true">▶</span>}
+        </Link>
+        {featured && (slides || cover.credit) && (
+          <figcaption>{[slides && 'Opening slide', cover.credit].filter(Boolean).join(' · ')}</figcaption>
+        )}
+      </figure>}
+      <div className={styles.previewCopy}>
+        {featured && <p className={styles.kicker}>Featured talk</p>}
+        <EventLine appearance={appearance} />
+        <Heading id={featured ? 'featured-talk' : undefined}>
+          <Link href={path} prefetch={false}>{appearance.title}</Link>
+        </Heading>
+        {appearance.premise && <p>{appearance.premise}</p>}
+        <ResourceAvailability appearance={appearance} />
+        <div className={`${styles.actions} ${styles.previewActions}`}><TalkActions appearance={appearance} paired /></div>
       </div>
-      {action && <span className={styles.previewAction}>{action} <span aria-hidden="true">→</span></span>}
-    </Link>
-  );
-}
-
-function SelectedTalks() {
-  return (
-    <section className={styles.selectedTalks} aria-labelledby="selected-talks">
-      <h3 id="selected-talks">Selected talks</h3>
-      <ul>
-        {editorial.selected.map(({ slug, headline, slideId, thumbnail }) => {
-          const talk = getAppearanceDetail(slug);
-          if (!talk) return null;
-          const slide = talk.deck?.slides.find(({ id }) => id === slideId);
-          const recording = getResourceAvailability(talk).video;
-          const image = slide?.preview ?? recording?.thumbnail;
-          if (!image) return null;
-
-          const path = talkPath(slug);
-          const href = slide ? `${path}#slide-${slide.id}` : `${path}#recording`;
-          const label = slide ? `See slide ${slide.number}` : 'View recording';
-
-          return (
-            <li key={slug}>
-              <article className={styles.selectedTalk}>
-                <div>
-                  <p className={styles.previewEvent}>{talk.event}</p>
-                  <h4><Link href={path} prefetch={false}>{headline}</Link></h4>
-                </div>
-                <PreviewArtwork
-                  image={thumbnail ? { ...thumbnail, alt: image.alt } : image}
-                  href={href}
-                  label={`${label}: ${slide?.title ?? talk.title}`}
-                  action={label}
-                  sizes={thumbnail ? undefined : '(min-width: 76rem) 350px, (min-width: 48rem) 29vw, 108px'}
-                  play={!slide}
-                />
-              </article>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
+    </article>
   );
 }
 
@@ -111,7 +80,9 @@ function ArchiveRow({ appearance }: { appearance: Appearance }) {
 }
 
 export default function SpeakerPage() {
-  const featuredSlide = featuredTalk?.deck?.slides.find(({ id }) => id === editorial.featuredSlideId);
+  const selected = editorial.selected.map(getAppearanceDetail)
+    .filter((talk) => talk !== undefined)
+    .filter(({ id }) => id !== featuredTalk?.id);
   const groups = years.map((year) => ({
     year,
     rows: appearances.filter((item) => archiveYear(item) === year).map((appearance) => ({
@@ -145,35 +116,14 @@ export default function SpeakerPage() {
         </header>
 
         {featuredTalk && (
-          <section className={styles.feature} aria-labelledby="featured-talk">
-            <div className={styles.featureLead}>
-              <div className={styles.featureCopy}>
-                <EventLine appearance={featuredTalk} />
-                <h2 id="featured-talk">{editorial.featuredHook}</h2>
-                <p className={styles.featureOfficial}>
-                  <Link href={talkPath(featuredTalk.slug)} aria-label={featuredTalk.title} prefetch={false}>
-                    {featuredTalk.shortTitle ?? featuredTalk.title}
-                  </Link>
-                </p>
-                <p>{editorial.featuredSummary}</p>
-              </div>
-              {featuredSlide && (
-                <figure className={styles.featureArt}>
-                  <PreviewArtwork
-                    image={featuredSlide.preview}
-                    href={`${talkPath(featuredTalk.slug)}#slide-${featuredSlide.id}`}
-                    label={`See slide ${featuredSlide.number}: ${featuredSlide.title}`}
-                    priority
-                  />
-                  <figcaption>Slide {featuredSlide.number} · {featuredSlide.title}</figcaption>
-                </figure>
-              )}
-              <div className={styles.featureFooter}>
-                <div className={styles.actions}><TalkActions appearance={featuredTalk} /></div>
-                <p>{editorial.featuredContext}</p>
-              </div>
-            </div>
-            <SelectedTalks />
+          <section aria-labelledby="featured-talk">
+            <TalkPreview appearance={featuredTalk} featured />
+          </section>
+        )}
+        {selected.length > 0 && (
+          <section className={styles.selectedTalks} aria-labelledby="selected-talks">
+            <h2 id="selected-talks">Selected talks</h2>
+            <ul>{selected.map((talk) => <li key={talk.id}><TalkPreview appearance={talk} /></li>)}</ul>
           </section>
         )}
 

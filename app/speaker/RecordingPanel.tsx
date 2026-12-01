@@ -23,12 +23,12 @@ export function RecordingPanel({ recording, cover, title, scope, podcast = false
       <div className={styles.sectionHeading}>
         <h2 id="talk-recording">{podcast ? 'Episode' : 'Recording'}</h2>
         <a className={styles.textLink} href={watchUrl} onClick={() => trackSpeaker('watch_click', { ...scope, recording_action: 'publisher' })}>
-          {podcast ? 'Listen on the publisher’s site' : 'Watch on the publisher’s site'} <span aria-hidden="true">↗</span>
+          Watch on the publisher’s site
         </a>
       </div>
-      {(cover || (ready && youtubeId)) && (
+      {(cover || youtubeId) && (
         <figure className={styles.recordingFigure}>
-          <div className={styles.videoStage}>
+          <div className={`${styles.videoStage}${cover ? '' : ` ${styles.coverlessVideoStage}`}`}>
             {loadPlayer && youtubeId ? (
               <iframe
                 ref={player}
@@ -40,9 +40,10 @@ export function RecordingPanel({ recording, cover, title, scope, podcast = false
               />
             ) : (
               <>
-                {cover && <Image src={cover.src} alt={cover.alt} width={cover.width} height={cover.height} sizes="(min-width: 1160px) 1060px, 92vw" />}
-                {ready && youtubeId && (
-                  <button type="button" className={`${styles.control} ${styles.loadPlayer}`} onClick={() => {
+                {cover && <Image src={cover.src} alt={cover.alt} width={cover.width} height={cover.height}
+                  sizes="(min-width: 1160px) 1060px, 92vw" />}
+                {youtubeId && (
+                  <button type="button" className={`${styles.control} ${styles.loadPlayer}`} disabled={!ready} onClick={() => {
                     setLoadPlayer(true);
                     trackSpeaker('watch_click', { ...scope, recording_action: 'load_player' });
                   }}>

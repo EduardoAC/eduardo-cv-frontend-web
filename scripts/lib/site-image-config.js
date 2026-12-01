@@ -2,8 +2,9 @@ const speakerAppearances = require('../../content/speaker/appearances.json');
 
 const SITE_IMAGE_SPECS = [
   ...speakerAppearances.flatMap(({ cover, recording, deck }) => {
-    const image = cover ?? recording?.thumbnail ?? deck?.slides[0]?.preview;
-    return image ? [{ source: image.src, widths: [400, 640, 960, 1280], usage: 'speaker-cover' }] : [];
+    const sources = new Set([deck?.slides[0]?.preview.src, cover?.src, recording?.thumbnail?.src]);
+    sources.delete(undefined);
+    return [...sources].map((source) => ({ source, widths: [400, 640, 960, 1280], usage: 'speaker-cover' }));
   }),
   {
     source: '/images/introduction-image-1280-optimized-1280.webp',

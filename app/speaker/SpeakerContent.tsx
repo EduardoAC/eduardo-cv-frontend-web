@@ -1,7 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { getBlogAuthor } from '@/lib/blog/author';
 import { formatAppearanceDate, talkPath } from '@/lib/speaker/appearances';
 import { getResourceAvailability } from '@/lib/speaker/resources';
 import type { Appearance, SpeakerImage } from '@/lib/speaker/model';
@@ -57,14 +56,14 @@ export function ResourceAvailability({ appearance }: { appearance: Appearance })
   );
 }
 
-export function TalkActions({ appearance, local = false, compact = false }: {
-  appearance: Appearance; local?: boolean; compact?: boolean;
+export function TalkActions({ appearance, local = false, compact = false, paired = false }: {
+  appearance: Appearance; local?: boolean; compact?: boolean; paired?: boolean;
 }) {
   const { video, slides } = getResourceAvailability(appearance);
   const path = local ? '' : talkPath(appearance.slug);
   const action = (anchor: string, label: string, primary: boolean) => {
-    const className = primary && !compact
-      ? `${styles.control} ${styles.cta} ${styles.primary}`
+    const className = !compact && (primary || paired)
+      ? `${styles.control} ${styles.cta}${primary ? ` ${styles.primary}` : ''}`
       : `${styles.textLink} ${styles.secondaryAction}`;
     const content = <>{label} <span aria-hidden="true">{local ? '↓' : '→'}</span></>;
     return local ? <a className={className} href={anchor}>{content}</a> :
@@ -75,7 +74,7 @@ export function TalkActions({ appearance, local = false, compact = false }: {
       {video && action('#recording', appearance.format === 'podcast' ? 'Find episode' : 'View recording', true)}
       {slides && action('#slides', 'View slides', !video)}
       {!local && !compact && !video && !slides &&
-        <Link className={styles.textLink} href={path} prefetch={false}>View talk details</Link>}
+        <Link className={paired ? `${styles.control} ${styles.cta}` : styles.textLink} href={path} prefetch={false}>View talk details</Link>}
     </>
   );
 }
@@ -84,23 +83,20 @@ export function TalkImage({ image, sizes, preload }: { image: SpeakerImage; size
   return <Image src={image.src} alt={image.alt} width={image.width} height={image.height} sizes={sizes} preload={preload} />;
 }
 
-export function OrganiserInvite({ scope = { surface: 'speaker_index' }, compact = false }: {
+export function OrganiserInvite({ scope = { surface: 'speaker_index' } }: {
   scope?: TalkScope | { surface: 'speaker_index' };
-  compact?: boolean;
 }) {
-  const profile = getBlogAuthor();
   return (
     <section className={styles.invitation} id="organisers" aria-labelledby="speaker-invitation">
       <div>
         <h2 id="speaker-invitation">Invite me to speak</h2>
         <p>Tell me what your audience is working on, your event date and the format you have in mind.</p>
-        {!compact && <p>Eduardo Aparicio Cárdenes is a senior frontend engineer at Super, a mentor and the creator of GenX API. His conference talks and meetup sessions cover frontend architecture, performance, and testing and delivery.</p>}
       </div>
       <div className={styles.actions}>
         <TrackedSpeakerLink action="speaker_contact_click" scope={scope} className={`${styles.control} ${styles.cta} ${styles.primary}`} href="/contact?subject=speaking#contact-form">
           Send a speaking enquiry <span aria-hidden="true">→</span>
         </TrackedSpeakerLink>
-        <Link className={styles.textLink} prefetch={false} href={profile.path}>Biography and portrait</Link>
+        <Link className={`${styles.control} ${styles.cta}`} prefetch={false} href="/about">About me</Link>
       </div>
     </section>
   );
