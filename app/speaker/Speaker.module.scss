@@ -468,7 +468,7 @@
 .invitationPortrait {
   grid-area: portrait;
   inline-size: clamp(3.25rem, 15vw, 4.25rem);
-  justify-self: center;
+  justify-self: end;
 
   img {
     display: block;

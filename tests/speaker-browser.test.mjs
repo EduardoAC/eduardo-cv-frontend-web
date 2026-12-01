@@ -15,7 +15,7 @@ const imageManifest = JSON.parse(await readFile(new URL('../generated/site-image
 const talk = catalogue.find(({ slug }) => slug === 'jsmonthly-london-july-2026');
 const route = '/speaker/' + talk.slug;
 const [opening, next] = talk.deck.slides;
-const invitationName = 'I’d love to hear about your event';
+const invitationName = 'Invite me to speak';
 const enquiryName = 'Share your event plans';
 const invitationImage = '/images/speaker/eduardo-speaking-welcome.webp';
 const screenshotDir = process.env.SPEAKER_SCREENSHOT_DIR;
@@ -123,19 +123,21 @@ test('the archive keeps its hierarchy, chronology and shareable discovery in bot
     const about = invite.getByRole('link', { name: 'About me', exact: true });
     await expect(about).toHaveAttribute('href', '/about');
     await expect(about).toHaveCSS('text-decoration-line', 'underline');
-    await expect(invite.getByText(/creator of GenX API/)).toBeVisible();
+    await expect(invite.getByText(/since I moved to the UK in 2014/)).toBeVisible();
+    await expect(invite.getByText(/In 2024.*JS Monthly London/)).toBeVisible();
     const enquiry = invite.getByRole('link', { name: enquiryName });
     await expect(enquiry).toHaveCSS('min-height', '44px');
     const illustration = invite.locator('img');
     await expectResponsivePreview(illustration, invitationImage);
     await expect(illustration).toHaveAttribute('alt', '');
     await expect(illustration).toHaveAttribute('loading', 'lazy');
-    const [invitationCopy, action, avatar] = await Promise.all([
-      invite.getByText(/creator of GenX API/).boundingBox(), enquiry.boundingBox(),
+    const [heading, invitationCopy, action, avatar] = await Promise.all([
+      invite.getByRole('heading').boundingBox(), invite.getByText(/honoured to be part of your event/).boundingBox(), enquiry.boundingBox(),
       illustration.boundingBox(),
     ]);
     assert(action.y >= invitationCopy.y + invitationCopy.height, 'The enquiry follows the invitation copy');
     if (!site.isMobile) assert(avatar.x >= invitationCopy.x + invitationCopy.width, 'The portrait sits beside the invitation copy');
+    else assert(avatar.x >= heading.x + heading.width, 'The portrait sits to the right of the mobile heading');
     const landingInvitation = await invite.innerText();
     await captureProtected(invite, `protected-invitation-${suffix}`);
     await page.locator('main header a[href="#archive"]').click();

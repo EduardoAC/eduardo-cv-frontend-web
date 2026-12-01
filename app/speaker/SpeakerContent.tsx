@@ -87,10 +87,11 @@ export function OrganiserInvite({ scope = { surface: 'speaker_index' } }: {
 }) {
   return (
     <section className={styles.invitation} id="organisers" aria-labelledby="speaker-invitation">
-      <h2 id="speaker-invitation">I’d love to hear about your event</h2>
+      <h2 id="speaker-invitation">Invite me to speak</h2>
       <div className={styles.invitationCopy}>
-        <p>If you’re planning a conference or meetup, tell me what your audience is working on. Share the date or format if you have them in mind, and we can find a talk that fits.</p>
-        <p>I’m {author}, a senior frontend engineer at Super, mentor and creator of GenX API. I speak about frontend architecture, performance, and how teams test and ship software.</p>
+        <p>I’ve been a conference and meetup geek since I moved to the UK in 2014. The conversations with speakers and attendees kept me coming back. Learning alongside them shaped who I am today.</p>
+        <p>In 2024, after years of sharing what I’d learnt in brown-bag sessions and with stakeholders at work, I decided it was time to give back. I started at JS Monthly London, a meetup close to my heart, and I’ve been putting together and giving talks more often since.</p>
+        <p>I’d be honoured to be part of your event. Please reach out and tell me what your audience is working on.</p>
       </div>
       <div className={styles.actions}>
         <TrackedSpeakerLink action="speaker_contact_click" scope={scope} className={`${styles.control} ${styles.cta} ${styles.primary}`} href="/contact?subject=speaking#contact-form">
