@@ -1,8 +1,8 @@
 {
+  "featured": "react-alicante-2026",
   "selected": [
-    "aws-ug-uk-2026",
     "halfstack-vienna-2026",
-    "react-alicante-2026",
-    "jsmonthly-london-july-2026"
+    "jsmonthly-london-july-2026",
+    "aws-ug-uk-2026"
   ]
 }

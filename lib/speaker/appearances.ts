@@ -8,7 +8,6 @@ export const appearances = (inventory as Appearance[])
 export const details = appearances.filter(isIndexableTalk);
 export const getAppearanceDetail = (slug: string) => appearances.find((appearance) => appearance.slug === slug);
 export const talkPath = (slug: string) => `/speaker/${slug}`;
-export const featuredTalk = appearances.find(({ status, date, format }) => date && status === 'delivered' && format !== 'demonstration');
 
 const dateFormat = 'en-GB';
 

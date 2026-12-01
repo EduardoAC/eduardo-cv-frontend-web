@@ -1986,7 +1986,7 @@
     "datePrecision": "day",
     "familyKey": "payment-performance",
     "sourceUrl": "https://frontieralicante.com/talks/2026",
-    "premise": "The cashier was isolated in an iframe, but opening it on some devices in Brazil took far too long. We traced the wait back to the work we were asking the device to do.",
+    "premise": "In Brazil, the 90th-percentile wait to use our payment iframe fell from around 16 seconds to under three. I show what we removed, what we started earlier and what we moved to build time.",
     "detail": {
       "background": [
         "The same embedded cashier needed to work on the web, Android and iOS. Tests on fast devices had missed the cost of slow connections and less powerful phones in Brazil. Looking at the slower end of actual visits showed where our performance budget was going.",

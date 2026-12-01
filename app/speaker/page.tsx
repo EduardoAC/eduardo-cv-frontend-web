@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { appearanceFormat, appearances, familyLabels, featuredTalk, getAppearanceDetail, talkPath } from '@/lib/speaker/appearances';
+import { appearanceFormat, appearances, familyLabels, getAppearanceDetail, talkPath } from '@/lib/speaker/appearances';
 import type { Appearance } from '@/lib/speaker/model';
 import editorial from '@/content/speaker/editorial.json';
 import { BLOG_AUTHOR_PATH } from '@/lib/blog/author';
@@ -12,6 +12,7 @@ import {
 import styles from './Speaker.module.scss';
 
 const archiveYear = ({ date }: Appearance) => date?.slice(0, 4) ?? 'undated';
+const featuredTalk = getAppearanceDetail(editorial.featured);
 const speakingAppearances = appearances.filter(({ format }) => format !== 'demonstration');
 const years = Array.from(new Set(speakingAppearances.map(archiveYear)));
 const formatKey = (appearance: Appearance) => appearance.format ?? appearance.status;
@@ -76,8 +77,7 @@ function ArchiveRow({ appearance }: { appearance: Appearance }) {
 
 export default function SpeakerPage() {
   const selected = editorial.selected.map(getAppearanceDetail)
-    .filter((talk) => talk !== undefined)
-    .filter(({ format, id }) => format !== 'demonstration' && id !== featuredTalk?.id);
+    .filter((talk) => talk !== undefined);
   const groups = years.map((year) => ({
     year,
     rows: speakingAppearances.filter((item) => archiveYear(item) === year).map((appearance) => ({
@@ -113,7 +113,7 @@ export default function SpeakerPage() {
         )}
         {selected.length > 0 && (
           <section className={styles.selectedTalks} aria-labelledby="selected-talks">
-            <h2 id="selected-talks">Selected talks</h2>
+            <h2 id="selected-talks">More featured talks</h2>
             <ul>{selected.map((talk) => <li key={talk.id}><TalkPreview appearance={talk} /></li>)}</ul>
           </section>
         )}

@@ -180,14 +180,12 @@ test('the archive keeps its hierarchy, chronology and shareable discovery in bot
   }
 });
 
-test('the latest delivered talk and selected cards display opening slides and accessible destinations', async (t) => {
+test('curated features display opening slides and accessible destinations in editorial order', async (t) => {
   const origin = await preview(t);
   const browser = await chromium.launch();
   t.after(() => browser.close());
-  const newest = catalogue
-    .filter(({ status, date, format }) => status === 'delivered' && date && format !== 'demonstration')
-    .toSorted((a, b) => b.date.localeCompare(a.date))[0];
-  const selected = editorial.selected.filter((slug) => slug !== newest.slug);
+  const featured = catalogue.find(({ slug }) => slug === editorial.featured);
+  const selected = editorial.selected.map((slug) => catalogue.find((item) => item.slug === slug));
   const expectedCover = (item) => item.deck?.slides[0].preview ?? item.cover ?? item.recording?.thumbnail;
   const expectedLabels = (item) => [
     ...(item.recording?.status === 'available' ? ['Video available'] : []),
@@ -209,11 +207,11 @@ test('the latest delivered talk and selected cards display opening slides and ac
     await expect(intro.locator('a[href="#archive"]')).toBeVisible();
     await expect(intro.locator('a[href="#organisers"]')).toBeVisible();
 
-    const feature = page.getByRole('region', { name: newest.title, exact: true });
-    const detailPath = `/speaker/${newest.slug}`;
-    await expect(feature.getByRole('link', { name: newest.title, exact: true })).toHaveAttribute('href', detailPath);
-    const title = feature.getByRole('heading', { name: newest.title });
-    const cover = expectedCover(newest);
+    const feature = page.getByRole('region', { name: featured.title, exact: true });
+    const detailPath = `/speaker/${featured.slug}`;
+    await expect(feature.getByRole('link', { name: featured.title, exact: true })).toHaveAttribute('href', detailPath);
+    const title = feature.getByRole('heading', { name: featured.title });
+    const cover = expectedCover(featured);
     if (cover) {
       const art = feature.getByRole('img', { name: cover.alt });
       await expectResponsivePreview(art, cover.src);
@@ -227,8 +225,8 @@ test('the latest delivered talk and selected cards display opening slides and ac
       }
     }
     const destinations = [];
-    if (newest.recording?.status === 'available') destinations.push([newest.format === 'podcast' ? 'Find episode' : 'View recording', '#recording']);
-    if (newest.deck) destinations.push(['View slides', '#slides']);
+    if (featured.recording?.status === 'available') destinations.push([featured.format === 'podcast' ? 'Find episode' : 'View recording', '#recording']);
+    if (featured.deck) destinations.push(['View slides', '#slides']);
     if (!destinations.length) destinations.push(['View talk details', '']);
     for (const [label, fragment] of destinations) {
       const link = feature.getByRole('link', { name: label, exact: true });
@@ -237,13 +235,12 @@ test('the latest delivered talk and selected cards display opening slides and ac
       await expect(link).toHaveCSS('white-space', 'nowrap');
     }
     await expect(feature.getByRole('list', { name: 'Available resources' }).getByRole('listitem'))
-      .toHaveText(expectedLabels(newest));
+      .toHaveText(expectedLabels(featured));
     await expect(page.locator('iframe, main a[target="_blank"]')).toHaveCount(0);
 
-    const collection = page.getByRole('region', { name: 'Selected talks' });
-    await expect(collection.getByRole('article')).toHaveCount(selected.length);
-    for (const slug of selected) {
-      const item = catalogue.find((candidate) => candidate.slug === slug);
+    const collection = page.getByRole('region', { name: 'More featured talks' });
+    await expect(collection.getByRole('heading', { level: 3 })).toHaveText(selected.map(({ title }) => title));
+    for (const item of selected) {
       const card = collection.getByRole('article').filter({ has: page.getByRole('heading', { name: item.title, exact: true }) });
       await expect(card.getByText(item.premise, { exact: true })).toBeVisible();
       const artwork = expectedCover(item);
@@ -262,7 +259,7 @@ test('the latest delivered talk and selected cards display opening slides and ac
     const [label, fragment] = destinations.at(-1);
     await feature.getByRole('link', { name: label, exact: true }).click();
     await expect(page).toHaveURL(origin + detailPath + fragment);
-    if (newest.deck) await expect(page.locator('#slides [data-slide-id]')).toHaveAttribute('data-slide-id', newest.deck.slides[0].id);
+    if (featured.deck) await expect(page.locator('#slides [data-slide-id]')).toHaveAttribute('data-slide-id', featured.deck.slides[0].id);
     await context.close();
   }
 });
