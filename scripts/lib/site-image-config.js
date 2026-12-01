@@ -1,4 +1,16 @@
+const speakerAppearances = require('../../content/speaker/appearances.json');
+
 const SITE_IMAGE_SPECS = [
+  ...speakerAppearances.flatMap(({ cover, recording, deck }) => {
+    const sources = new Set([deck?.slides[0]?.preview.src, cover?.src, recording?.thumbnail?.src]);
+    sources.delete(undefined);
+    return [...sources].map((source) => ({ source, widths: [400, 640, 960, 1280], usage: 'speaker-cover' }));
+  }),
+  {
+    source: '/images/speaker/eduardo-speaking-welcome.webp',
+    widths: [80, 120, 160, 245, 340, 432],
+    usage: 'speaker-invitation',
+  },
   {
     source: '/images/introduction-image-1280-optimized-1280.webp',
     widths: [640, 768, 960, 1200, 1280],

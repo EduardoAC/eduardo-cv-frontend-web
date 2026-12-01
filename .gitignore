@@ -17,6 +17,9 @@
 /dist
 /generated
 /public/generated
+/public/slides/**/[0-9][0-9]*.webp
+/public/slides/**/*-768w.webp
+/public/slides/**/downloads/
 
 # misc
 .DS_Store

@@ -268,6 +268,7 @@ export default function ProjectsPage() {
             <p className={styles.sectionIntro}>
               Many of these projects connect directly to my technical writing, talks, and broader thinking around
               frontend architecture, testing strategy, API generation, and platform design.
+              {' '}<Link href="/speaker?topic=api-contracts#archive" prefetch={false}>Explore my talks on API contracts</Link>.
             </p>
           </div>
 

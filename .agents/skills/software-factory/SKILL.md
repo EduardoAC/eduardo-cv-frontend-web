@@ -5,11 +5,13 @@ description: Coordinate scoped delivery for web features, redesigns and cross-cu
 
 # Software factory
 
-Classify the task before reading specialists. Use lightweight for local, reversible edits with a native check, standard for a contained behaviour change and comprehensive for redesign, migration or shared risk. An explicit lightweight invocation can stop after the targeted check when no formal acceptance was requested.
+Identify the audience, job and reviewed starting point. Mark intentional changes, approved protections and adaptable patterns. Use the nearest native check for a local edit, relevant caller journeys for a behaviour change, and independent review for a redesign, migration or shared risk. Read only the relevant specialists.
 
-- Brand, biography or technical copy → editorial-identity. Page composition or interactions → web-experience-design. Use both for a brand-sensitive redesign.
+- Voice or factual claims → editorial-identity. Composition or interaction → web-experience-design.
 - Component boundaries or rendering ownership → frontend-architecture.
 - Indexing or delivery cost → web-quality. Open only the relevant reference.
-- Material rendered changes or protected routes → visual-regression. Design defines intent; visual regression verifies output.
+- Material rendered changes or protected regions → visual-regression.
 
-For formal delivery, use the installed factory bundle specified in the repository map. Read [formal delivery](references/delivery.md) only for that workflow. Open the project profile only for relevant product constraints. Keep evidence and sensitive inputs outside runtime assets. Use repository-native checks first. A comprehensive change needs independent review of the task, diff and relevant evidence. Require the gate to pass before calling delivery complete. Report outstanding checks and artifact paths. Release actions need separate authorisation.
+Use [formal delivery](references/delivery.md) when a formal gate is needed. Otherwise record the smallest useful evidence against the final candidate. Keep private materials outside runtime assets. Report unresolved checks. Release actions need separate authorisation.
+
+After meaningful feedback, compare the rejected and accepted evidence. Classify the finding as a personal preference, reusable principle, local decision, recurring anti-pattern or open question. Distil durable findings into the owning skill or profile and local decisions into their page reference. Replace superseded rules and consolidate overlap as you go. Exercise new checks on the current result and a representative failure. Apply the learning at the start of the next relevant task.

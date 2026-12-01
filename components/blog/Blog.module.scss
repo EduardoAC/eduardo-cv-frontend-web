@@ -1,9 +1,10 @@
+@use '../../styles/utilities/editorial';
+
 // Blog Layout Styles
 .blog-layout {
   min-height: 100vh;
   text-align: left;
 }
-
 .blog-header {
   border-bottom: 1px solid var(--color-border-subtle);
   box-shadow: var(--shadow-soft);
@@ -62,11 +63,8 @@
 
 .archive-tags-panel,
 .archive-pagination {
-  background: var(--color-surface-blog-archive);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 1rem;
+  @include editorial.archive-panel;
   padding: 1rem 1.25rem;
-  box-shadow: var(--shadow-soft);
 }
 
 .archive-tags-header {
@@ -107,41 +105,7 @@
 }
 
 .archive-tag-summary {
-  list-style: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--color-text-primary);
-  font-size: 0.95rem;
-  line-height: 1.45;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.archive-tag-summary:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 4px;
-}
-
-.archive-tag-summary::-webkit-details-marker {
-  display: none;
-}
-
-.archive-tag-summary::after {
-  content: '+';
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1rem;
-  height: 1rem;
-  border: 1px solid var(--color-border-primary);
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  line-height: 1;
-}
-
-.archive-tag-disclosure[open] .archive-tag-summary::after {
-  content: '-';
+  @include editorial.tag-disclosure-summary;
 }
 
 .archive-tag-list-overflow {
@@ -149,12 +113,7 @@
 }
 
 .archive-tag-active {
-  --snap-tag-bg: var(--color-accent);
-  --snap-tag-border: var(--color-accent);
-  --snap-tag-color: var(--color-accent-contrast);
-  --snap-tag-bg-hover: var(--color-accent-hover);
-  --snap-tag-border-hover: var(--color-accent-hover);
-  --snap-tag-color-hover: var(--color-accent-contrast);
+  @include editorial.active-tag;
 }
 
 .archive-pagination-status {

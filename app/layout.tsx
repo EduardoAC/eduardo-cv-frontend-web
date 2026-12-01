@@ -31,8 +31,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+  userScalable: true,
   themeColor: [
     { media: '(prefers-color-scheme: dark)', color: DARK_THEME_COLOR },
     { media: '(prefers-color-scheme: light)', color: LIGHT_THEME_COLOR },
@@ -62,7 +61,7 @@ export default function RootLayout({
       </head>
       <body className={inter.className}>
         <Navbar />
-        <div className="wrap">{children}</div>
+        <div className="wrap" id="main-content" tabIndex={-1}>{children}</div>
         <Footer />
         <GoogleAnalytics />
         <ServiceWorkerRegistration />

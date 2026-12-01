@@ -57,7 +57,8 @@ export default {
       // Prepare email data
       const emailData: CreateEmailOptions = {
         from: env.FROM_EMAIL,
-        to: body.email,
+        to: isSubscriber ? body.email : env.TO_EMAIL,
+        ...(isSubscriber ? {} : { replyTo: body.email }),
         subject,
         react,
       };

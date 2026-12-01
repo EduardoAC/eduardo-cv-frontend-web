@@ -4,6 +4,7 @@ import type { SubscriptionSuccessResponse } from './contracts';
 
 // Email request and response types
 export interface EmailRequest {
+  kind?: 'subscription' | 'contact';
   name: string;
   email: string;
   message: string;

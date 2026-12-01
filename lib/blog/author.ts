@@ -154,6 +154,7 @@ export const getBlogAuthorStructuredData = (baseUrl: string = DEFAULT_BASE_URL) 
     description: author.description,
     mainEntity: {
       '@type': 'Person',
+      '@id': `${author.url}#person`,
       name: author.name,
       url: author.url,
       image: getAbsoluteBlogAssetUrl(author.image.src, baseUrl),

@@ -43,6 +43,7 @@ export function createSuccessResponse(
     success: true,
     message: isSubscriber ? 'Successfully subscribed to blog newsletter' : 'Email sent successfully',
     id: result.id,
+    ...(isSubscriber ? {} : { contactAccepted: true }),
   };
 
   return new Response(JSON.stringify(payload), {

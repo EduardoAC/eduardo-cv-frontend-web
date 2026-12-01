@@ -37,6 +37,7 @@ export default function ContentBlogs() {
             <p>
               where I publish different about topic related with all the topics that I mentioned before
             </p>
+            <p>I also share <Link href="/speaker" prefetch={false}>talks and slides from conferences and meetups</Link>.</p>
           </div>
         </div>
       </Container>

@@ -90,3 +90,26 @@
   font-size: 1.1rem;
   font-weight: 600;
 }
+
+.send {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 0.45rem;
+  background: var(--color-text-heading);
+  color: var(--color-page-background);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+
+  &:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 3px; }
+  &:disabled { cursor: wait; }
+}
+
+.contactStatus:empty { margin: 0; }
+
+@media (max-width: 35rem) {
+  .contact_or_hire_me { padding: 1rem; }
+  .heading_block { padding: clamp(1rem, 5vw, 1.75rem); }
+}

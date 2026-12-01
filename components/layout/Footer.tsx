@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import Container from './Container'
+import { AnalyticsPreference } from './AnalyticsPreference'
 
 interface FooterLink {
   href: string
@@ -24,6 +25,7 @@ const defaultSections: FooterSection[] = [
       { href: '/blog', label: 'Business And Technology blog' },
       { href: '/forum', label: 'The brainstorming forum' },
       { href: '/about', label: 'About me' },
+      { href: '/speaker', label: 'Speaking' },
       { href: '/contact', label: 'Contact' },
     ]
   },
@@ -89,7 +91,7 @@ export const Footer = ({
                         {link.label}
                       </a>
                     ) : (
-                      <Link href={link.href} className="profile-link">
+                      <Link href={link.href} className="profile-link" prefetch={false}>
                         {link.label}
                       </Link>
                     )}
@@ -102,6 +104,7 @@ export const Footer = ({
       </Container>
       <hr />
       <Container variant="default" padding="small" className="footer-label">
+        <AnalyticsPreference />
         <p className="center-block">
           &copy; {copyrightText} {currentYear}
         </p>

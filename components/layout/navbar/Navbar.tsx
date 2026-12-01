@@ -1,90 +1,98 @@
-'use client'
+'use client';
 
-import Link from 'next/link'
-import { useState, useEffect } from 'react'
-import { ThemeToggle } from '../theme/ThemeToggle'
-import styles from './Navbar.module.css'
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { ThemeToggle } from '../theme/ThemeToggle';
+import styles from './Navbar.module.css';
 
 const navItems = [
   { href: '/', label: 'Home' },
   { href: '/about', label: 'About' },
-  { href: '/blog', label: 'Blog'},
+  { href: '/blog', label: 'Blog' },
+  { href: '/speaker', label: 'Speaking' },
   { href: '/projects', label: 'Projects' },
   { href: '/my-experience', label: 'My Experience' },
   { href: '/contact', label: 'Contact' },
-]
+];
 
 export const Navbar = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const pathname = usePathname();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const followingLink = useRef(false);
 
   useEffect(() => {
-    if (isMenuOpen) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = 'unset'
-    }
-    return () => {
-      document.body.style.overflow = 'unset'
-    }
-  }, [isMenuOpen])
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const closeOnDesktop = () => {
+      if (desktop.matches) dialog.current?.close();
+    };
+    desktop.addEventListener('change', closeOnDesktop);
+    return () => desktop.removeEventListener('change', closeOnDesktop);
+  }, []);
 
-  const toggleMenu = () => setIsMenuOpen(!isMenuOpen)
-  const closeMenu = () => setIsMenuOpen(false)
+  function openMenu() {
+    dialog.current?.showModal();
+    setIsMenuOpen(true);
+  }
+
+  function finishClose() {
+    setIsMenuOpen(false);
+    if (!followingLink.current) toggle.current?.focus();
+    followingLink.current = false;
+  }
+
+  const links = (mobile: boolean) => navItems.map(({ href, label }) => {
+    const current = pathname === href;
+    const inSection = href !== '/' && pathname?.startsWith(href + '/');
+    return (
+      <li key={href} className={styles.navItem}>
+        <Link href={href} prefetch={false} aria-current={current ? 'page' : inSection ? 'location' : undefined}
+          className={styles.navLink} onClick={mobile ? () => {
+            followingLink.current = true;
+            dialog.current?.close();
+          } : undefined}>
+          {label}
+        </Link>
+      </li>
+    );
+  });
 
   return (
     <header>
-      <nav className={styles.navbar}>
-        <Link href="/" className={styles.navbarBrand}>
+      <a href="#main-content" className={styles.skipLink}>Skip to content</a>
+      <nav className={styles.navbar} aria-label="Main navigation">
+        <Link href="/" prefetch={false} className={styles.navbarBrand}>
           <span className={`${styles.navbarBrandText} hidden-sm`}>Eduardo Aparicio Cardenes - </span>
           <span className={styles.navbarBrandText}>Interactive CV</span>
         </Link>
-
         <div className={styles.navbarDesktopControls}>
-          <ul className={styles.navbarNavDesktop}>
-            {navItems.map((item) => (
-              <li key={item.href} className={styles.navItem}>
-                <Link href={item.href} className={styles.navLink}>
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <ul className={styles.navbarNavDesktop}>{links(false)}</ul>
           <ThemeToggle className={styles.desktopThemeToggle} />
         </div>
-
-        <button
-          type="button"
-          className={`${styles.navbarToggle} ${isMenuOpen ? styles.active : ''}`}
-          onClick={toggleMenu}
-          aria-label="Toggle navigation"
-          aria-expanded={isMenuOpen}
-          aria-controls="mobile-navigation"
-        >
+        <button type="button" ref={toggle} className={styles.navbarToggle}
+          onClick={openMenu} aria-label="Open navigation" aria-expanded={isMenuOpen} aria-controls="mobile-navigation">
           <span className={styles.iconBar}></span>
           <span className={styles.iconBar}></span>
           <span className={styles.iconBar}></span>
         </button>
       </nav>
-
-      <div id="mobile-navigation" className={`${styles.mobileSidebar} ${isMenuOpen ? styles.open : ''}`}>
-        <button type="button" className={styles.mobileSidebarHeader} onClick={closeMenu}>
-          <div className={styles.closeIcon}>&times;</div>
-          <span className='heading5'>Close</span>
+      <dialog ref={dialog} id="mobile-navigation" className={styles.mobileSidebar} aria-label="Site navigation"
+        onClose={finishClose} onClick={(event) => {
+          if (event.target === event.currentTarget) dialog.current?.close();
+        }}>
+        <button type="button" className={styles.mobileSidebarHeader} onClick={() => dialog.current?.close()}>
+          <span aria-hidden="true" className={styles.closeIcon}>&times;</span>
+          Close navigation
         </button>
-        <ul className={styles.mobileSidebarNav}>
-          {navItems.map((item) => (
-            <li key={item.href} className={styles.navItem}>
-              <Link href={item.href} onClick={closeMenu} className={styles.navLink}>
-                {item.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <nav aria-label="Mobile navigation">
+          <ul className={styles.mobileSidebarNav}>{links(true)}</ul>
+        </nav>
         <div className={styles.mobileThemeSection}>
           <ThemeToggle className={styles.mobileThemeToggle} variant="mobile-row" />
         </div>
-      </div>
-      {isMenuOpen && <button type="button" className={styles.sidebarOverlay} onClick={closeMenu} aria-label="Close navigation menu" />}
+      </dialog>
     </header>
-  )
-}
+  );
+};

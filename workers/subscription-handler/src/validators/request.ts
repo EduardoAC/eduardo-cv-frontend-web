@@ -88,7 +88,11 @@ export async function validateRequestBody(request: Request, origin: string, isAl
   try {
     const body: EmailRequest = await request.json();
     
-    if (!body.name || !body.email || !body.message) {
+    if (!body || (body.kind !== undefined && body.kind !== 'contact' && body.kind !== 'subscription') ||
+      typeof body.name !== 'string' || !body.name.trim() || body.name.length > 100 ||
+      typeof body.email !== 'string' || body.email.length > 254 ||
+      typeof body.message !== 'string' || !body.message.trim() || body.message.length > 5000 ||
+      (body.subject !== undefined && (typeof body.subject !== 'string' || body.subject.length > 150 || /[\r\n]/.test(body.subject)))) {
       return {
         isValid: false,
         response: createErrorResponse(

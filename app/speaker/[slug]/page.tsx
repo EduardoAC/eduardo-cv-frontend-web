@@ -1,0 +1,146 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { BLOG_AUTHOR_PATH } from '@/lib/blog/author';
+import { getPostMetaBySlug } from '@/lib/blog/markdown';
+import Breadcrumbs from '@/components/blog/Breadcrumbs';
+import { appearanceFormat, appearances, familyLabels, getAppearanceDetail, talkPath } from '@/lib/speaker/appearances';
+import { getResourceAvailability, getTalkCover, isIndexableTalk } from '@/lib/speaker/resources';
+import { RecordingPanel } from '../RecordingPanel';
+import { ShareActions } from '../ShareActions';
+import { SlideViewer } from '../SlideViewer';
+import { SlideNotes } from '../SlideNotes';
+import { TrackedSpeakerLink } from '../TrackedSpeakerLink';
+import {
+  absoluteSpeakerUrl, EventLine, ResourceAvailability, SpeakerInvitation, speakerAuthorTitle, SpeakerJsonLd, speakerMetadata, TalkActions, TalkImage,
+} from '../SpeakerContent';
+import styles from '../Speaker.module.scss';
+
+type Props = { params: Promise<{ slug: string }> };
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return appearances.map(({ slug }) => ({ slug }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const talk = getAppearanceDetail((await params).slug);
+  if (!talk) notFound();
+  const metadata = speakerMetadata(talkPath(talk.slug), speakerAuthorTitle(talk.shortTitle ?? talk.title),
+    talk.premise ?? `${talk.title}, with Eduardo Aparicio Cárdenes.`, getTalkCover(talk));
+  return isIndexableTalk(talk) ? metadata : { ...metadata, robots: { index: false, follow: true } };
+}
+
+export default async function TalkPage({ params }: Props) {
+  const talk = getAppearanceDetail((await params).slug);
+  if (!talk) notFound();
+
+  const url = absoluteSpeakerUrl(talkPath(talk.slug));
+  const { video, slides, pending } = getResourceAvailability(talk);
+  const cover = getTalkCover(talk);
+  const source = talk.sourceUrl !== video?.watchUrl ? talk.sourceUrl : undefined;
+  const scope = { talk_id: talk.familyKey, appearance_id: talk.id, work_id: talk.workKey, surface: 'talk_detail' } as const;
+  const related = (talk.detail?.relatedArticles ?? []).map(getPostMetaBySlug).filter((post) => post !== null);
+  const versions = talk.workKey ? appearances.filter(({ id, workKey }) => id !== talk.id && workKey === talk.workKey) : [];
+  const breadcrumbs = [
+    { label: 'Home', href: '/' },
+    { label: 'Speaking', href: '/speaker' },
+    { label: talk.shortTitle ?? talk.title },
+  ];
+
+  return (
+    <main className={styles.speaker} aria-labelledby="talk-title">
+      <div className={`${styles.frame} ${styles.detailFrame}`}>
+        <header className={styles.talkHeader}>
+          <Breadcrumbs items={breadcrumbs} />
+          <div className={styles.talkByline}>
+            <EventLine appearance={talk} />
+            <p>{appearanceFormat(talk)}</p>
+          </div>
+          <h1 id="talk-title">{talk.title}</h1>
+          {talk.premise && <p className={styles.talkPremise}>{talk.premise}</p>}
+          {pending && <ResourceAvailability appearance={talk} />}
+          <div className={styles.actions}>
+            <TalkActions appearance={talk} local />
+            <ShareActions title={talk.title} url={url} scope={scope} subject="talk" />
+          </div>
+        </header>
+        {talk.format === 'demonstration' && talk.cover && <figure className={styles.introPhoto}>
+          <TalkImage image={talk.cover} sizes="(min-width: 1160px) 680px, 90vw" />
+          <figcaption>{talk.cover.credit}</figcaption>
+        </figure>}
+        {video && <RecordingPanel recording={video} cover={cover} coverCredit={slides ? undefined : cover?.credit}
+          title={talk.title} scope={scope} podcast={talk.format === 'podcast'} />}
+        {slides && (
+          <SlideViewer
+            deck={{ id: slides.id, revision: slides.revision, slides: slides.slides, pdf: slides.pdf, credit: slides.credit }}
+            title={talk.title} url={url} scope={scope} prioritiseOpening={!video}
+          >
+            <SlideNotes slides={slides.slides} />
+          </SlideViewer>
+        )}
+
+        {talk.detail && <div className={styles.context}>
+          <section aria-labelledby="talk-background">
+            <h2 id="talk-background">{talk.format === 'podcast' ? 'About the conversation' : talk.format === 'demonstration' ? 'Behind the demonstration' : 'Behind the talk'}</h2>
+            {talk.detail.background.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+          </section>
+          {!!talk.detail.takeaways?.length && (
+            <section className={styles.takeaways} aria-labelledby="talk-takeaways">
+              <h2 id="talk-takeaways">Key takeaways</h2>
+              <ul>{talk.detail.takeaways.map((takeaway) => <li key={takeaway}>{takeaway}</li>)}</ul>
+            </section>
+          )}
+          {talk.detail.conclusion && <section className={styles.conclusion} aria-labelledby="talk-conclusion">
+            <h2 id="talk-conclusion">Conclusion</h2>
+            <p>{talk.detail.conclusion}</p>
+          </section>}
+        </div>}
+
+        <div className={styles.followUp}>
+          {versions.length > 0 && <section className={styles.resources} aria-labelledby="talk-versions">
+            <h2 id="talk-versions">Other versions of this talk</h2>
+            <ul>{versions.map((appearance) => (
+              <li key={appearance.id}><Link href={talkPath(appearance.slug)} prefetch={false}>{appearance.event ?? appearance.title}</Link></li>
+            ))}</ul>
+          </section>}
+          <nav className={styles.topicBack} aria-label="Talk sources and archive">
+            {source && <a href={source}>{talk.format === 'podcast' ? 'Episode source' : talk.format === 'demonstration' ? 'Original project submission' : 'Event source'}</a>}
+            {talk.format !== 'demonstration' && (
+              <Link href={`/speaker?topic=${talk.familyKey}#archive`} prefetch={false}>More on {familyLabels[talk.familyKey]?.toLowerCase() ?? talk.familyKey.replace(/-/g, ' ')}</Link>
+            )}
+            <Link href="/speaker#archive" prefetch={false}>Talk archive</Link>
+          </nav>
+          {related.length > 0 && (
+            <section className={styles.resources} aria-labelledby="talk-reading">
+              <h2 id="talk-reading">Related reading</h2>
+              <ul>{related.map((post) => <li key={post.slug}><TrackedSpeakerLink
+                action="talk_related_article_click" scope={{ ...scope, article_id: post.slug }} href={`/blog/${post.slug}`}
+              >{post.title}</TrackedSpeakerLink></li>)}</ul>
+            </section>
+          )}
+        </div>
+        <SpeakerInvitation scope={scope} />
+      </div>
+      <SpeakerJsonLd data={{
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbs.map(({ label, href }, index) => ({
+          '@type': 'ListItem', position: index + 1, name: label, item: href ? absoluteSpeakerUrl(href) : url,
+        })),
+      }} />
+      {isIndexableTalk(talk) && <SpeakerJsonLd data={{
+        '@context': 'https://schema.org',
+        '@type': 'CreativeWork',
+        '@id': `${url}#work`,
+        name: talk.title,
+        description: talk.premise,
+        url,
+        ...(talk.format === 'podcast' ? { contributor: { '@id': absoluteSpeakerUrl(`${BLOG_AUTHOR_PATH}#person`) } } :
+          talk.format === 'demonstration' ? {} : { creator: { '@id': absoluteSpeakerUrl(`${BLOG_AUTHOR_PATH}#person`) } }),
+        citation: [...(talk.sourceUrl ? [talk.sourceUrl] : []), ...related.map(({ slug }) => absoluteSpeakerUrl(`/blog/${slug}`))],
+      }} />}
+    </main>
+  );
+}

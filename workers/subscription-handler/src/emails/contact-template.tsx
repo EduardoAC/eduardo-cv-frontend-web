@@ -11,9 +11,9 @@ export function ContactEmail({ name, email, message }: ContactEmailProps) {
       <p><strong>Name:</strong> {name}</p>
       <p><strong>Email:</strong> {email}</p>
       <p><strong>Message:</strong></p>
-      <p>{message.replace(/\n/g, '<br>')}</p>
+      <p style={{ whiteSpace: 'pre-wrap' }}>{message}</p>
       <hr />
       <p><small>Sent from your website contact form</small></p>
     </div>
   );
-} 
+}

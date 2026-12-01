@@ -5,6 +5,8 @@ description: Design branded responsive web pages and interfaces using existing t
 
 # Web experience design
 
-Read the relevant project profile, current target and neighbouring components. Define the intended hierarchy and reading order as observable acceptance criteria. Choose image scale and placement from the purpose of the content. Use real project assets and verify themes, text wrapping, focus, keyboard operation and reduced motion. Compose sections according to their content and preserve the shared shell where the task protects it.
+Read the [project profile](../../context/project.md) and current render. Compare the relevant reviewed revision and identify the imagery, hierarchy and actions that help visitors. Start with actual material and define what they should see and do first. Use [shared editorial styles](../../../styles/utilities/_editorial.scss) for related controls, panels and states.
 
-Write down which surfaces may change. Review browser output at small and large widths and at any width where the layout changes mode. Ask the owner to judge distinctive voice and composition in substantial redesigns. Use visual-regression for controlled captures, protected-route diffs and acceptance evidence.
+Preserve the visual entry points. Remove repeated labels and excess chrome before reducing imagery, copy width or heading weight. Use available column space before shrinking a title. Review actual text measure, image scale, whitespace and action placement on small and wide screens. Make main sections read as a consistent sequence and group related content more tightly.
+
+Keep metadata order predictable and action labels readable when controls reflow. Match the style of adjacent controls, distinguish the primary action and preserve touch targets. Use native links for destinations and buttons for actions. Verify rendered heading weight and body typography, keyboard focus, wrapping and reduced motion in both themes. Use visual-regression for evidence. Seek owner review of substantial composition changes.

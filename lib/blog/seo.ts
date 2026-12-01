@@ -125,6 +125,7 @@ const generateStructuredData = (post: BlogPost | BlogPostMeta, baseUrl: string) 
     image: image ? getAbsoluteBlogAssetUrl(image.url, baseUrl) : undefined,
     author: {
       '@type': 'Person',
+      '@id': `${author.url}#person`,
       name: author.name,
       url: author.url,
       image: getAbsoluteBlogAssetUrl(author.image.src, baseUrl),

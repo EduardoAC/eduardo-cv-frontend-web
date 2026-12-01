@@ -9,8 +9,9 @@ import { createErrorResponse } from '../utils/response';
 
 // Create email content
 export function createEmailContent(body: EmailRequest): { subject: string; react?: ReactNode; html?: string; isSubscriber: boolean } {
-  const isSubscriber = body.subject?.toLowerCase().includes('subscriber') ||
-    body.name.toLowerCase().includes('subscriber');
+  const isSubscriber = body.kind
+    ? body.kind === 'subscription'
+    : Boolean(body.subject?.toLowerCase().includes('subscriber') || body.name.toLowerCase().includes('subscriber'));
 
   let emailSubject: string;
   let emailReact: ReactNode;
@@ -20,7 +21,7 @@ export function createEmailContent(body: EmailRequest): { subject: string; react
     emailReact = <SubscriberEmail email={escapeHtml(body.email)} signupTime={new Date().toLocaleString()} />;
   } else {
     emailSubject = body.subject || `New Contact Form Submission from ${body.name}`;
-    emailReact = <ContactEmail name={escapeHtml(body.name)} email={escapeHtml(body.email)} message={escapeHtml(body.message)} />;
+    emailReact = <ContactEmail name={body.name} email={body.email} message={body.message} />;
   }
 
   return { subject: emailSubject, react: emailReact, isSubscriber };

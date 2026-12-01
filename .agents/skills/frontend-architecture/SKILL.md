@@ -5,6 +5,6 @@ description: Design or change component reuse, state ownership, server and clien
 
 # Frontend architecture
 
-Trace the affected entry points, data flow, existing conventions and runtime boundaries. Extract a shared interface when actual callers agree on behaviour. Keep feature orchestration local and put variability in explicit data, slots or events. Select a server or static default where the project already supports it. Introduce client state or dependencies only for a demonstrated need.
+Trace entry points, data and runtime boundaries. Reuse existing primitives and keep curation, composition and feature orchestration with the owning page. Share a component when its callers need the same content and behaviour. Keep genuine differences in explicit data, slots or events. Prefer the existing static or server rendering path.
 
-Map the before-and-after behaviour of each caller. Run outside-in checks on normal and error paths appropriate to the feature. Confirm rendering and dependency changes against the current build. Record any material trade-off with the affected interface and evidence. Keep verification tooling outside the runtime graph.
+Give shared sections purpose-based fragment IDs and separate heading labels. Keep legacy anchors outside heading text to preserve its type styles. Preserve published links and media IDs. Verify shared contracts on each affected entry point, including relevant error paths. Record material trade-offs and keep verification tooling outside the runtime graph.

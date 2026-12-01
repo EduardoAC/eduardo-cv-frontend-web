@@ -1,0 +1,51 @@
+const { readFileSync, writeFileSync } = require('node:fs');
+const path = require('node:path');
+const appearances = require('../content/speaker/appearances.json');
+
+// Preserve the original asset links for the three decks moved to numbered filenames.
+const legacyPaths = [
+  { slug: 'aws-ug-uk-2026', revision: 'aws-ug-uk-nov-2026', speakerMedia: true, openingCover: true },
+  { slug: 'react-alicante-2026', revision: 'react-alicante-sep-2026', openingCover: true },
+  { slug: 'jsmonthly-london-july-2026', revision: 'js-monthly-jul-2026', speakerMedia: true },
+];
+
+const rules = [];
+for (const { slug, revision, speakerMedia, openingCover } of legacyPaths) {
+  const appearance = appearances.find((entry) => entry.slug === slug);
+  const deck = appearance?.deck;
+  if (!deck || deck.revision !== revision) continue;
+
+  const from = `${slug}/${revision}`;
+  const dated = `/images/speaker/slides/${deck.talkSlug}/${deck.eventSlug}-${appearance.date}`;
+  const roots = [`/images/speaker/slides/${from}`];
+  if (speakerMedia) roots.push(`/speaker-media/${from}`);
+  for (const root of roots) {
+    for (const slide of deck.slides) {
+      rules.push(`${root}/slide-${slide.id}.webp ${slide.preview.src} 301`);
+      if (slide.download) {
+        rules.push(`${root}/${slug}-slide-${slide.id}-${revision}.png ${slide.download.src} 301`);
+      }
+    }
+  }
+  const opening = deck.slides.find(({ id }) => id === 'opening');
+  if (openingCover && opening) rules.push(`/images/speaker/${slug}.webp ${opening.preview.src} 301`);
+  for (const slide of deck.slides) {
+    for (const asset of [slide.preview, slide.download].filter(Boolean)) {
+      rules.push(`${dated}/${path.basename(asset.src)} ${asset.src} 301`);
+    }
+  }
+}
+
+const vienna = appearances.find(({ slug }) => slug === 'halfstack-vienna-2026')?.deck;
+if (vienna?.revision === 'halfstack-vienna-nov-2026') {
+  const folder = 'The Little iFrame That Wanted to Become the Biggest Payment Platform - HalfStack Vienna - 16th November 2026';
+  for (const slide of vienna.slides) {
+    const file = `${folder}.${String(slide.number).padStart(3, '0')}.jpeg`;
+    rules.push(`/images/speaker/slides/${encodeURIComponent(folder)}/${encodeURIComponent(file)} ${slide.preview.src} 301`);
+  }
+}
+
+const root = path.resolve(__dirname, '..');
+const redirects = readFileSync(path.join(root, 'public', '_redirects'), 'utf8').trimEnd();
+writeFileSync(path.join(root, 'dist', '_redirects'), `${redirects}\n\n# Previous slide asset URLs\n${rules.join('\n')}\n`);
+console.log(`Generated ${rules.length} speaker asset redirects`);

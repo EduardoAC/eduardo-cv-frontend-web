@@ -5,6 +5,8 @@ description: Preserve author voice, factual meaning and publication permissions 
 
 # Editorial identity
 
-Read the relevant passage, approved project constraints and only the sources needed to confirm claims. Identify the speaker, purpose, audience and specific phrases or details that carry meaning. Preserve cultural wording and give glosses their intended status. In technical articles keep caveats, attribution, link destinations and strength of claims intact. When moving copy between pages, check who owns each narrative.
+Read the passage, its neighbours and the [project profile](../../context/project.md). For personal voice, use About. For technical voice, choose a published article with the same purpose, such as [What makes a software engineer excellent?](../../../content/posts/what-makes-a-software-engineer-excellent.md) for reflection.
 
-Use provenance pointers for public facts. Ask the owner before adding private recollections, new quotations or unapproved personal details. Review the diff for changes in meaning and voice. Use an owner sign-off for material identity changes. Invoke design for composition and SEO only when discoverability or metadata is part of the work.
+Preserve owner-supplied final copy verbatim. Edit drafts in place and retain motives, emotional emphasis, British English, cultural expressions and the strength of claims. Keep introductions short enough to reach the material they introduce. Retain the specific work, outcome or contribution that earns the reader’s attention. Use the [author profile](../../../lib/blog/author.ts) for role facts and published work for evidence.
+
+Keep each page’s editorial role and carry the same approved context into shared invitations. Review edits for generic phrasing, repeated copy that serves the same purpose, implied causes and lost caveats. Preserve attribution and link destinations. Ask before adding private recollections, unapproved details or quotations. Get Eduardo’s sign-off for material changes to how he presents his identity.

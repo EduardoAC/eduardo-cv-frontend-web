@@ -26,6 +26,7 @@ export default function MyExperiencePage() {
           companies I have worked for, the positions I have held, and the
           projects I have been involved in.
         </p>
+        <p>I also shared <Link href="/speaker/aws-ug-uk-2026" prefetch={false}>how we moved the payment frontend to dedicated AWS infrastructure</Link> at AWS User Group UK.</p>
       </Container>
       <section className={styles.experience_timeline}>
         <Container variant="default" padding="medium">
