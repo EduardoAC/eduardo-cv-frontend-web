@@ -453,6 +453,12 @@
   h2 {
     grid-area: heading;
     font-size: clamp(1.38rem, 1.16rem + 0.8vw, 1.95rem);
+
+    span {
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+    }
   }
 }
 

@@ -82,20 +82,19 @@ export function TalkImage({ image, sizes, preload }: { image: SpeakerImage; size
   return <Image src={image.src} alt={image.alt} width={image.width} height={image.height} sizes={sizes} preload={preload} />;
 }
 
-export function OrganiserInvite({ scope = { surface: 'speaker_index' } }: {
+export function SpeakerInvitation({ scope = { surface: 'speaker_index' } }: {
   scope?: TalkScope | { surface: 'speaker_index' };
 }) {
   return (
-    <section className={styles.invitation} id="organisers" aria-labelledby="speaker-invitation">
-      <h2 id="speaker-invitation">Invite me to speak</h2>
+    <section className={styles.invitation} id="speaker-invitation" aria-labelledby="speaker-invitation-title">
+      <h2 id="speaker-invitation-title"><span id="organisers">Invite me to speak</span></h2>
       <div className={styles.invitationCopy}>
-        <p>I’ve been a conference and meetup geek since I moved to the UK in 2014. The conversations with speakers and attendees kept me coming back. Learning alongside them shaped who I am today.</p>
-        <p>In 2024, after years of sharing what I’d learnt in brown-bag sessions and with stakeholders at work, I decided it was time to give back. I started at JS Monthly London, a meetup close to my heart, and I’ve been putting together and giving talks more often since.</p>
-        <p>I’d be honoured to be part of your event. Please reach out and tell me what your audience is working on.</p>
+        <p>I&apos;m a conference and meetup geek at heart. Since moving to the UK in 2014, the engineering community has helped shape who I am today. In 2024, I decided it was my turn to give back, starting at JS Monthly London, a meetup close to my heart.</p>
+        <p>Even when I&apos;m speaking, you&apos;ll find me attending every talk I can. I love learning just as much as sharing, and I&apos;d be honoured to bring that same enthusiasm to your event.</p>
       </div>
       <div className={styles.actions}>
         <TrackedSpeakerLink action="speaker_contact_click" scope={scope} className={`${styles.control} ${styles.cta} ${styles.primary}`} href="/contact?subject=speaking#contact-form">
-          Share your event plans
+          Let&apos;s talk about your event <span aria-hidden="true">→</span>
         </TrackedSpeakerLink>
         <Link className={`${styles.textLink} ${styles.secondaryAction}`} prefetch={false} href="/about">About me</Link>
       </div>

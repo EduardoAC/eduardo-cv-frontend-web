@@ -16,7 +16,7 @@ const talk = catalogue.find(({ slug }) => slug === 'jsmonthly-london-july-2026')
 const route = '/speaker/' + talk.slug;
 const [opening, next] = talk.deck.slides;
 const invitationName = 'Invite me to speak';
-const enquiryName = 'Share your event plans';
+const enquiryName = "Let's talk about your event";
 const invitationImage = '/images/speaker/eduardo-speaking-welcome.webp';
 const screenshotDir = process.env.SPEAKER_SCREENSHOT_DIR;
 const baselineDir = process.env.SPEAKER_BASELINE_DIR;
@@ -120,10 +120,14 @@ test('the archive keeps its hierarchy, chronology and shareable discovery in bot
     await capture(page, `landing-${suffix}`);
     await captureProtected(archive, `protected-archive-${suffix}`);
     const invite = page.getByRole('region', { name: invitationName });
+    await expect(invite).toHaveAttribute('id', 'speaker-invitation');
+    const invitationHeading = invite.getByRole('heading');
+    await expect(invitationHeading).toHaveAttribute('id', 'speaker-invitation-title');
+    await expect(invitationHeading.locator('#organisers')).toHaveCSS('font', await invitationHeading.evaluate((heading) => getComputedStyle(heading).font));
     const about = invite.getByRole('link', { name: 'About me', exact: true });
     await expect(about).toHaveAttribute('href', '/about');
     await expect(about).toHaveCSS('text-decoration-line', 'underline');
-    await expect(invite.getByText(/since I moved to the UK in 2014/)).toBeVisible();
+    await expect(invite.getByText(/Since moving to the UK in 2014/)).toBeVisible();
     await expect(invite.getByText(/In 2024.*JS Monthly London/)).toBeVisible();
     const enquiry = invite.getByRole('link', { name: enquiryName });
     await expect(enquiry).toHaveCSS('min-height', '44px');
@@ -132,7 +136,7 @@ test('the archive keeps its hierarchy, chronology and shareable discovery in bot
     await expect(illustration).toHaveAttribute('alt', '');
     await expect(illustration).toHaveAttribute('loading', 'lazy');
     const [heading, invitationCopy, action, avatar] = await Promise.all([
-      invite.getByRole('heading').boundingBox(), invite.getByText(/honoured to be part of your event/).boundingBox(), enquiry.boundingBox(),
+      invite.getByRole('heading').boundingBox(), invite.getByText(/attending every talk I can/).boundingBox(), enquiry.boundingBox(),
       illustration.boundingBox(),
     ]);
     assert(action.y >= invitationCopy.y + invitationCopy.height, 'The enquiry follows the invitation copy');
@@ -185,6 +189,8 @@ test('the archive keeps its hierarchy, chronology and shareable discovery in bot
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), site.viewport.width);
     await expect(page.getByRole('button', { name: 'Read slide notes' })).toBeVisible();
     const detailInvitation = page.getByRole('region', { name: invitationName });
+    await expect(detailInvitation).toHaveAttribute('id', 'speaker-invitation');
+    await expect(detailInvitation.getByRole('heading')).toHaveAttribute('id', 'speaker-invitation-title');
     await expect(detailInvitation).toHaveText(landingInvitation, { useInnerText: true });
     await expectResponsivePreview(detailInvitation.locator('img'), invitationImage);
     await capture(page, `viewer-${site.viewport.width}-${site.theme}`);
@@ -221,7 +227,7 @@ test('curated features display opening slides and accessible destinations in edi
     const intro = page.locator('main header');
     await expect(intro.getByText('Eduardo Aparicio Cárdenes', { exact: true })).toBeVisible();
     await expect(intro.locator('a[href="#archive"]')).toBeVisible();
-    await expect(intro.locator('a[href="#organisers"]')).toBeVisible();
+    await expect(intro.locator('a[href="#speaker-invitation"]')).toBeVisible();
 
     const feature = page.getByRole('region', { name: featured.title, exact: true });
     const detailPath = `/speaker/${featured.slug}`;
@@ -513,6 +519,7 @@ test('organisers can open the mobile navigation and retry an actual speaking enq
   await expect(page).toHaveURL(origin + '/speaker');
   await expect(dialog).toBeHidden();
   await page.getByRole('link', { name: 'For organisers' }).click();
+  await expect(page).toHaveURL(origin + '/speaker#speaker-invitation');
   const invitation = page.getByRole('region', { name: invitationName });
   await expect(invitation.getByRole('link', { name: 'About me' })).toBeVisible();
   await invitation.getByRole('link', { name: enquiryName }).click();
@@ -581,7 +588,7 @@ test('analytics stays off by default and honours explicit consent, withdrawal an
   }
 });
 
-test('the no-JavaScript archive and slide deep links retain a complete text path', async (t) => {
+test('archive, invitation and slide links retain a complete no-JavaScript text path', async (t) => {
   const origin = await preview(t);
   const browser = await chromium.launch();
   t.after(() => browser.close());
@@ -589,6 +596,10 @@ test('the no-JavaScript archive and slide deep links retain a complete text path
   const page = await context.newPage();
   await page.goto(origin + '/speaker?topic=api-contracts#archive');
   await expect(page.locator('#archive [data-appearance-id]')).toHaveCount(speakingCatalogue.length);
+  await page.goto(origin + '/speaker#organisers');
+  await expect(page.locator('#organisers')).toBeInViewport();
+  await page.goto(origin + route + '#speaker-invitation');
+  await expect(page.getByRole('heading', { name: invitationName })).toBeInViewport();
   await page.goto(origin + route + '#slide-' + next.id);
   const note = page.locator('#slide-' + next.id);
   await expect(note).toBeVisible();

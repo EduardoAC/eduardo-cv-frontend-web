@@ -12,7 +12,7 @@ import { SlideViewer } from '../SlideViewer';
 import { SlideNotes } from '../SlideNotes';
 import { TrackedSpeakerLink } from '../TrackedSpeakerLink';
 import {
-  absoluteSpeakerUrl, EventLine, OrganiserInvite, ResourceAvailability, speakerAuthorTitle, SpeakerJsonLd, speakerMetadata, TalkActions, TalkImage,
+  absoluteSpeakerUrl, EventLine, ResourceAvailability, SpeakerInvitation, speakerAuthorTitle, SpeakerJsonLd, speakerMetadata, TalkActions, TalkImage,
 } from '../SpeakerContent';
 import styles from '../Speaker.module.scss';
 
@@ -121,7 +121,7 @@ export default async function TalkPage({ params }: Props) {
             </section>
           )}
         </div>
-        <OrganiserInvite scope={scope} />
+        <SpeakerInvitation scope={scope} />
       </div>
       <SpeakerJsonLd data={{
         '@context': 'https://schema.org',

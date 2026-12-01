@@ -21,7 +21,7 @@ Use provenance pointers for public facts. Ask the owner before adding private re
 
 When shortening an introduction, keep the details that establish authority in that context. Take the role from the [author profile](../../../lib/blog/author.ts), ground examples in published work, and check that the shortened copy preserves the author’s point of view and the scope of any claims.
 
-When the same invitation closes a landing page and its detail pages, keep a short, sourced introduction on both. Visitors can arrive directly at either. Pair first-person invitation copy with the subjects Eduardo can speak about and a clear next step.
+Preserve owner-supplied final copy verbatim. When an invitation appears across routes, share the copy and its contact action so visitors arriving directly at either route get the same context. Keep first-person details that show how Eduardo participates in the community and how that experience informs the invitation.
 
 ## Review the meaning
 

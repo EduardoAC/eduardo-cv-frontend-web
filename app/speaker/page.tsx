@@ -6,7 +6,7 @@ import { BLOG_AUTHOR_PATH } from '@/lib/blog/author';
 import { getResourceAvailability, getTalkCover } from '@/lib/speaker/resources';
 import { SpeakerArchive } from './SpeakerArchive';
 import {
-  absoluteSpeakerUrl, EventLine, OrganiserInvite, ResourceAvailability, speakerAuthorTitle, speakerDescription,
+  absoluteSpeakerUrl, EventLine, ResourceAvailability, SpeakerInvitation, speakerAuthorTitle, speakerDescription,
   SpeakerJsonLd, speakerMetadata, TalkActions, TalkImage,
 } from './SpeakerContent';
 import styles from './Speaker.module.scss';
@@ -101,7 +101,7 @@ export default function SpeakerPage() {
             <p>I talk about how we design, test and speed up frontends. I’ve shared this work at React Alicante, HalfStack Vienna and JS Monthly London.</p>
             <div className={styles.actions}>
               <a className={styles.textLink} href="#archive">Browse talks <span aria-hidden="true">↓</span></a>
-              <a className={styles.textLink} href="#organisers">For organisers <span aria-hidden="true">↓</span></a>
+              <a className={styles.textLink} href="#speaker-invitation">For organisers <span aria-hidden="true">↓</span></a>
             </div>
           </div>
         </header>
@@ -122,7 +122,7 @@ export default function SpeakerPage() {
           <h2 id="appearance-archive">Talk archive</h2>
           <SpeakerArchive groups={groups} topics={topics} formats={formats} />
         </section>
-        <OrganiserInvite />
+        <SpeakerInvitation />
       </div>
       <SpeakerJsonLd data={{
         '@context': 'https://schema.org',
