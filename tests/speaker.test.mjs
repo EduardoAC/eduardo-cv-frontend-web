@@ -5,7 +5,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { getResourceAvailability, isIndexableTalk } from '../lib/speaker/resources.ts';
+import { getLatestRecordedTalks, getResourceAvailability, isIndexableTalk } from '../lib/speaker/resources.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const readJson = (filename) => JSON.parse(readFileSync(join(root, filename), 'utf8'));
@@ -116,6 +116,27 @@ test('resolves all five availability states from content', () => {
   assert.equal(isIndexableTalk({ recording: pending }), false);
   assert.equal(isIndexableTalk({ deck }), true);
   assert.equal(isIndexableTalk({ recording: video }), true);
+});
+
+test('selects up to three recent dated video appearances apart from the lead', () => {
+  const recording = { status: 'available', watchUrl: 'https://example.test/video' };
+  const older = { id: 'older', date: '2025-02-05', recording };
+  const current = { id: 'current', date: '2026-11-04', recording };
+  const sameMonth = { id: 'month', date: '2026-11', recording };
+  const podcast = { id: 'podcast', date: '2026-09-04', format: 'podcast', recording };
+  const featured = { id: 'featured', date: '2027-01-03', recording };
+  const excluded = [
+    featured,
+    { id: 'pending', date: '2027-01-02', recording: { status: 'pending', confirmation: 'Awaiting publisher' } },
+    { id: 'slides-only', date: '2027-01-01', deck: {} },
+    { id: 'demonstration', date: '2026-12-02', format: 'demonstration', recording },
+    { id: 'undated', recording },
+  ];
+  const options = Object.freeze([older, sameMonth, ...excluded, podcast, current]);
+
+  assert.deepEqual(getLatestRecordedTalks(options, featured.id), [current, sameMonth, podcast]);
+  assert.deepEqual(getLatestRecordedTalks([older, current, featured], featured.id), [current, older]);
+  assert.deepEqual(getLatestRecordedTalks(excluded, featured.id), []);
 });
 
 test('delivers every talk and its available resources through the static export', () => {

@@ -4,7 +4,7 @@ import { appearanceFormat, appearances, familyLabels, getAppearanceDetail, talkP
 import type { Appearance } from '@/lib/speaker/model';
 import editorial from '@/content/speaker/editorial.json';
 import { BLOG_AUTHOR_PATH } from '@/lib/blog/author';
-import { getResourceAvailability, getTalkCover } from '@/lib/speaker/resources';
+import { getLatestRecordedTalks, getResourceAvailability, getTalkCover } from '@/lib/speaker/resources';
 import { SpeakerArchive } from './SpeakerArchive';
 import {
   absoluteSpeakerUrl, EventLine, ResourceAvailability, SpeakerInvitation, speakerAuthorTitle, speakerDescription,
@@ -35,7 +35,8 @@ function TalkPreview({ appearance, featured = false }: { appearance: Appearance;
   const { video, slides } = getResourceAvailability(appearance);
   const cover = getTalkCover(appearance);
   const href = video ? `${path}#recording` : slides ? `${path}#slides` : path;
-  const label = video ? 'View recording' : slides ? 'View slides' : 'View talk details';
+  const recordingLabel = featured ? undefined : appearance.format === 'podcast' ? 'Watch episode' : 'Watch recording';
+  const label = video ? recordingLabel ?? 'View recording' : slides ? 'View slides' : 'View talk details';
   const sizes = featured ? '(min-width: 80rem) 610px, (min-width: 48rem) 50vw, 90vw'
     : '(min-width: 80rem) 354px, (min-width: 64rem) 29vw, (min-width: 48rem) 43vw, 90vw';
   const Heading = featured ? 'h2' : 'h3';
@@ -58,7 +59,7 @@ function TalkPreview({ appearance, featured = false }: { appearance: Appearance;
         </Heading>
         {appearance.premise && <p>{appearance.premise}</p>}
         <ResourceAvailability appearance={appearance} />
-        <div className={`${styles.actions} ${styles.previewActions}`}><TalkActions appearance={appearance} /></div>
+        <div className={`${styles.actions} ${styles.previewActions}`}><TalkActions appearance={appearance} recordingLabel={recordingLabel} /></div>
       </div>
     </article>
   );
@@ -80,8 +81,7 @@ function ArchiveRow({ appearance }: { appearance: Appearance }) {
 }
 
 export default function SpeakerPage() {
-  const selected = editorial.selected.map(getAppearanceDetail)
-    .filter((talk) => talk !== undefined);
+  const latestRecordings = getLatestRecordedTalks(appearances, featuredTalk?.id);
   const groups = years.map((year) => ({
     year,
     rows: speakingAppearances.filter((item) => archiveYear(item) === year).map((appearance) => ({
@@ -161,10 +161,10 @@ export default function SpeakerPage() {
             <TalkPreview appearance={featuredTalk} featured />
           </section>
         )}
-        {selected.length > 0 && (
-          <section className={styles.selectedTalks} aria-labelledby="selected-talks">
-            <h2 id="selected-talks">More featured talks</h2>
-            <ul>{selected.map((talk) => <li key={talk.id}><TalkPreview appearance={talk} /></li>)}</ul>
+        {latestRecordings.length > 0 && (
+          <section className={styles.selectedTalks} id="selected-talks" aria-labelledby="latest-recorded-talks">
+            <h2 id="latest-recorded-talks">Latest recorded talks</h2>
+            <ul>{latestRecordings.map((talk) => <li key={talk.id}><TalkPreview appearance={talk} /></li>)}</ul>
           </section>
         )}
 
