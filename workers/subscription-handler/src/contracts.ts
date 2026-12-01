@@ -12,6 +12,7 @@ export interface SubscriptionSuccessResponse {
   success: true;
   message: string;
   id?: string;
+  contactAccepted?: true;
 }
 
 export interface SubscriptionErrorResponse {

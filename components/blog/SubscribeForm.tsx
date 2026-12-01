@@ -73,6 +73,7 @@ export default function SubscribeForm({ className }: SubscribeFormProps) {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
+          kind: 'subscription',
           name: 'Blog Subscriber',
           email: email,
           message: 'New blog subscriber signup',
