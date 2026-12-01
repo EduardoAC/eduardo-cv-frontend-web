@@ -3781,7 +3781,7 @@
     "datePrecision": "day",
     "familyKey": "api-contracts",
     "sourceUrl": "https://halfstackconf.com/london/2025",
-    "premise": "At my first HalfStack talk, I traced how OpenAPI client generation led to shared SDKs and the release questions that made me want to build GenX API.",
+    "premise": "Why build the same API client three times? I show how to share a TypeScript SDK generated from one OpenAPI contract and coordinate its release with GenX API.",
     "format": "conference",
     "detail": {
       "background": [
@@ -3815,6 +3815,18 @@
         {
           "title": "GenX API documentation for CI workflows",
           "href": "https://genxapi.dev/docs/ci-integration/"
+        },
+        {
+          "title": "GenX API source code",
+          "href": "https://github.com/genxapi/genxapi"
+        },
+        {
+          "title": "GenX API end-to-end ecosystem demo",
+          "href": "https://github.com/genxapi/genxapi-ecosystem-demo"
+        },
+        {
+          "title": "GenX API organisation on GitHub",
+          "href": "https://github.com/genxapi"
         },
         {
           "title": "GenX API in my project portfolio",
