@@ -4464,7 +4464,14 @@
     "recording": {
       "status": "available",
       "watchUrl": "https://www.youtube.com/watch?v=1viEqSEModc",
-      "youtubeId": "1viEqSEModc"
+      "youtubeId": "1viEqSEModc",
+      "thumbnail": {
+        "src": "/images/speaker/can-ai-take-this.webp",
+        "width": 1280,
+        "height": 720,
+        "alt": "Vishakha Motwani and Eduardo Aparicio Cárdenes wearing headphones in the Can AI Take This? video podcast",
+        "credit": "The Unfiltered Engineer · YouTube"
+      }
     },
     "premise": "Vishakha Motwani asked me a question for the first episode of her podcast: if AI can do more of the work, what’s still yours?",
     "detail": {
