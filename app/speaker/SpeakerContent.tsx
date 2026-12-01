@@ -32,14 +32,8 @@ export function EventLine({ appearance }: { appearance: Appearance }) {
   if (!appearance.event && !appearance.location && !appearance.date) return null;
   return (
     <p className={styles.eventLine}>
-      {appearance.event && <span>{appearance.event}</span>}
-      {appearance.location && <span>{appearance.location}</span>}
-      {appearance.date && (
-        <time dateTime={appearance.date}>
-          {appearance.status === 'published' ? 'Published ' : appearance.status === 'presentation' ? 'Deck dated ' : ''}
-          {formatAppearanceDate(appearance)}
-        </time>
-      )}
+      {(appearance.event || appearance.location) && <span>{[appearance.event, appearance.location].filter(Boolean).join(', ')}</span>}
+      {appearance.date && <time dateTime={appearance.date}>{formatAppearanceDate(appearance)}</time>}
     </p>
   );
 }
@@ -65,7 +59,7 @@ export function TalkActions({ appearance, local = false, compact = false, paired
     const className = !compact && (primary || paired)
       ? `${styles.control} ${styles.cta}${primary ? ` ${styles.primary}` : ''}`
       : `${styles.textLink} ${styles.secondaryAction}`;
-    const content = <>{label} <span aria-hidden="true">{local ? '↓' : '→'}</span></>;
+    const content = <>{label}{local && <span aria-hidden="true">↓</span>}</>;
     return local ? <a className={className} href={anchor}>{content}</a> :
       <Link className={className} href={path + anchor} prefetch={false}>{content}</Link>;
   };
@@ -83,20 +77,22 @@ export function TalkImage({ image, sizes, preload }: { image: SpeakerImage; size
   return <Image src={image.src} alt={image.alt} width={image.width} height={image.height} sizes={sizes} preload={preload} />;
 }
 
-export function OrganiserInvite({ scope = { surface: 'speaker_index' } }: {
+export function OrganiserInvite({ scope = { surface: 'speaker_index' }, compact = false }: {
   scope?: TalkScope | { surface: 'speaker_index' };
+  compact?: boolean;
 }) {
   return (
     <section className={styles.invitation} id="organisers" aria-labelledby="speaker-invitation">
       <div>
         <h2 id="speaker-invitation">Invite me to speak</h2>
         <p>Tell me what your audience is working on, your event date and the format you have in mind.</p>
+        {!compact && <p>Eduardo Aparicio Cárdenes is a senior frontend engineer at Super, a mentor and the creator of GenX API. His conference talks and meetup sessions cover frontend architecture, performance, and testing and delivery.</p>}
       </div>
       <div className={styles.actions}>
         <TrackedSpeakerLink action="speaker_contact_click" scope={scope} className={`${styles.control} ${styles.cta} ${styles.primary}`} href="/contact?subject=speaking#contact-form">
           Send a speaking enquiry <span aria-hidden="true">→</span>
         </TrackedSpeakerLink>
-        <Link className={`${styles.control} ${styles.cta}`} prefetch={false} href="/about">About me</Link>
+        <Link className={`${styles.textLink} ${styles.secondaryAction}`} prefetch={false} href="/about">About me</Link>
       </div>
     </section>
   );

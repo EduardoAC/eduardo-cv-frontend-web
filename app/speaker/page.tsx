@@ -12,23 +12,18 @@ import {
 import styles from './Speaker.module.scss';
 
 const archiveYear = ({ date }: Appearance) => date?.slice(0, 4) ?? 'undated';
-const years = Array.from(new Set(appearances.map(archiveYear)));
+const speakingAppearances = appearances.filter(({ format }) => format !== 'demonstration');
+const years = Array.from(new Set(speakingAppearances.map(archiveYear)));
 const formatKey = (appearance: Appearance) => appearance.format ?? appearance.status;
-const topics = Array.from(new Set(appearances.map(({ familyKey }) => familyKey)))
+const topics = Array.from(new Set(speakingAppearances.map(({ familyKey }) => familyKey)))
   .map((key) => ({ key, label: familyLabels[key] ?? key.replace(/-/g, ' ') }))
   .sort((a, b) => a.label.localeCompare(b.label, 'en-GB'));
-const formats = Array.from(new Map(appearances.map((appearance) => [
+const formats = Array.from(new Map(speakingAppearances.map((appearance) => [
   formatKey(appearance), { key: formatKey(appearance), label: appearanceFormat(appearance) },
 ])).values());
 
-const stagePhoto = {
-  src: '/images/about-eduardo-hacktheviual-1280-optimized-1280.webp',
-  width: 1280,
-  height: 853,
-  alt: 'Two members of the Sharon team holding devices up to the audience as they demonstrate their project',
-};
-
-export const metadata = speakerMetadata('/speaker', speakerAuthorTitle('Speaking'), speakerDescription, stagePhoto);
+export const metadata = speakerMetadata('/speaker', speakerAuthorTitle('Speaking'), speakerDescription,
+  featuredTalk && getTalkCover(featuredTalk));
 
 function TalkPreview({ appearance, featured = false }: { appearance: Appearance; featured?: boolean }) {
   const path = talkPath(appearance.slug);
@@ -82,10 +77,10 @@ function ArchiveRow({ appearance }: { appearance: Appearance }) {
 export default function SpeakerPage() {
   const selected = editorial.selected.map(getAppearanceDetail)
     .filter((talk) => talk !== undefined)
-    .filter(({ id }) => id !== featuredTalk?.id);
+    .filter(({ format, id }) => format !== 'demonstration' && id !== featuredTalk?.id);
   const groups = years.map((year) => ({
     year,
-    rows: appearances.filter((item) => archiveYear(item) === year).map((appearance) => ({
+    rows: speakingAppearances.filter((item) => archiveYear(item) === year).map((appearance) => ({
       id: appearance.id,
       topic: appearance.familyKey,
       format: formatKey(appearance),
@@ -102,10 +97,6 @@ export default function SpeakerPage() {
             <p>Eduardo Aparicio Cárdenes</p>
             <p>Senior frontend engineer at Super</p>
           </div>
-          <figure className={styles.introPhoto}>
-            <TalkImage image={stagePhoto} sizes="(min-width: 48rem) 250px, 108px" />
-            <figcaption><Link href="/speaker/sharon-hack-the-visual-2015" prefetch={false}>Hack The Visual</Link><span>London, 2015</span></figcaption>
-          </figure>
           <div className={styles.introCopy}>
             <p>I talk about how we design, test and speed up frontends. I’ve shared this work at React Alicante, HalfStack Vienna and JS Monthly London.</p>
             <div className={styles.actions}>
@@ -142,7 +133,7 @@ export default function SpeakerPage() {
         about: { '@id': absoluteSpeakerUrl(`${BLOG_AUTHOR_PATH}#person`) },
         mainEntity: {
           '@type': 'ItemList',
-          itemListElement: appearances.map((appearance, index) => ({
+          itemListElement: speakingAppearances.map((appearance, index) => ({
             '@type': 'ListItem',
             position: index + 1,
             name: appearance.title,

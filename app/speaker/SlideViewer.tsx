@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react';
 import { trackSpeaker, type TalkScope } from '@/lib/speaker/analytics';
 import type { Deck, Slide, SpeakerAsset } from '@/lib/speaker/model';
 import { ShareActions } from './ShareActions';
@@ -12,6 +12,7 @@ type Props = {
   deck: Pick<Deck, 'id' | 'revision' | 'slides' | 'pdf' | 'credit'>;
   title: string; url: string; scope: TalkScope;
   prioritiseOpening?: boolean;
+  children: ReactNode;
 };
 
 const slideChange = 'speaker-slide-change';
@@ -120,7 +121,7 @@ function Download({ asset, scope, slide }: {
   );
 }
 
-export function SlideViewer({ deck, title, url, scope, prioritiseOpening }: Props) {
+export function SlideViewer({ deck, title, url, scope, prioritiseOpening, children }: Props) {
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -241,11 +242,11 @@ export function SlideViewer({ deck, title, url, scope, prioritiseOpening }: Prop
           <figcaption aria-live="polite" aria-atomic="true">
             <h3>{slide.title}</h3>
             <p>{slide.caption}</p>
-            {slide.notes && <p>{slide.notes}</p>}
           </figcaption>
         </figure>
       </div>
       {deck.credit && <p className={styles.credit}>{deck.credit}</p>}
+      {children}
 
       <dialog ref={dialog} className={styles.slideDialog} aria-labelledby="expanded-slide-title" onClose={() => {
         setExpanded(false);

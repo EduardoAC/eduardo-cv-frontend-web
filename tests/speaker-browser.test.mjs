@@ -9,6 +9,7 @@ import { assertSameSection, screenshotSection } from './lib/visual-section.mjs';
 
 const dist = fileURLToPath(new URL('../dist', import.meta.url));
 const catalogue = JSON.parse(await readFile(new URL('../content/speaker/appearances.json', import.meta.url)));
+const speakingCatalogue = catalogue.filter(({ format }) => format !== 'demonstration');
 const editorial = JSON.parse(await readFile(new URL('../content/speaker/editorial.json', import.meta.url)));
 const imageManifest = JSON.parse(await readFile(new URL('../generated/site-image-manifest.json', import.meta.url)));
 const talk = catalogue.find(({ slug }) => slug === 'jsmonthly-london-july-2026');
@@ -79,7 +80,7 @@ test('the archive keeps its hierarchy, chronology and shareable discovery in bot
   const origin = await preview(t);
   const browser = await chromium.launch();
   t.after(() => browser.close());
-  const expectedOrder = catalogue.toSorted((a, b) => (b.date ?? '').localeCompare(a.date ?? '')).map(({ id }) => id);
+  const expectedOrder = speakingCatalogue.toSorted((a, b) => (b.date ?? '').localeCompare(a.date ?? '')).map(({ id }) => id);
   for (const site of [
     { theme: 'light', viewport: { width: 1440, height: 1000 } },
     { theme: 'dark', viewport: { width: 1440, height: 1000 } },
@@ -100,11 +101,17 @@ test('the archive keeps its hierarchy, chronology and shareable discovery in bot
     await page.goto(origin + '/speaker');
     await expect(page.locator('html')).toHaveAttribute('data-theme', site.theme);
     await expect(page.getByRole('heading', { level: 1, name: 'Speaking' })).toBeVisible();
-    const hero = page.getByRole('img', { name: /Sharon team/ });
-    await expect(hero).toBeVisible();
+    await expect(page.locator('main a[href="/speaker/sharon-hack-the-visual-2015"]')).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'For organisers' })).toBeVisible();
     const archive = page.getByRole('region', { name: 'Talk archive' });
     assert.deepEqual(await archive.locator('[data-appearance-id]').evaluateAll((rows) => rows.map((row) => row.dataset.appearanceId)), expectedOrder);
+    const aws = archive.locator(`[data-appearance-id="${expectedOrder[0]}"]`);
+    const date = aws.locator('time');
+    const [eventBox, dateBox] = await Promise.all([date.locator('xpath=preceding-sibling::span').boundingBox(), date.boundingBox()]);
+    assert(dateBox.y >= eventBox.y + eventBox.height && Math.abs(dateBox.x - eventBox.x) < 1, 'Archive dates have their own aligned line');
+    assert.equal(await date.evaluate((node) => getComputedStyle(node, '::before').content), 'none');
+    await expect(archive.getByRole('link', { name: /View recording|View slides|Find episode/ }).first()).not.toContainText('→');
+    await expect(archive.locator('time').filter({ hasText: /Published|Deck dated/ })).toHaveCount(0);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), site.viewport.width);
     const suffix = `${site.viewport.width}-${site.theme}`;
     await capture(page, `landing-${suffix}`);
@@ -112,7 +119,15 @@ test('the archive keeps its hierarchy, chronology and shareable discovery in bot
     const invite = page.getByRole('region', { name: 'Invite me to speak' });
     const about = invite.getByRole('link', { name: 'About me', exact: true });
     await expect(about).toHaveAttribute('href', '/about');
-    await expect(about.locator('..')).toHaveCSS('justify-content', 'center');
+    await expect(about).toHaveCSS('text-decoration-line', 'underline');
+    await expect(invite.getByText(/creator of GenX API/)).toBeVisible();
+    if (site.viewport.width === 1440) {
+      const [heading, enquiry] = await Promise.all([
+        invite.getByRole('heading').boundingBox(), invite.getByRole('link', { name: 'Send a speaking enquiry' }).boundingBox(),
+      ]);
+      assert(enquiry.x >= heading.x + heading.width && enquiry.y < heading.y + (await invite.boundingBox()).height,
+        'The desktop invitation places the primary action to the right of the introduction');
+    }
     await captureProtected(invite, `protected-invitation-${suffix}`);
     await page.locator('main header a[href="#archive"]').click();
     await expect(page).toHaveURL(/#archive$/);
@@ -148,6 +163,10 @@ test('the archive keeps its hierarchy, chronology and shareable discovery in bot
     if (screenshotDir) {
       await page.goto(origin + '/speaker/building-payment-confidence-2026-02-26');
       await capture(page, `detail-${suffix}`);
+      await page.goto(origin + '/speaker/aws-ug-uk-2026');
+      await capture(page, `detail-aws-${suffix}`);
+      await page.locator('#talk-background').evaluate((heading) => heading.scrollIntoView());
+      await capture(page, `takeaways-${suffix}`);
     }
     await page.goto(origin + route + '#slides');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), site.viewport.width);
@@ -175,9 +194,10 @@ test('the latest delivered talk and selected cards display opening slides and ac
     ...(item.deck ? ['Slides available'] : []),
     ...(item.recording?.status === 'pending' ? ['Recording coming soon'] : []),
   ];
-  for (const width of [390, 1440]) {
+  for (const width of [320, 390, 1440]) {
+    const mobile = width < 768;
     const context = await browser.newContext({
-      viewport: { width, height: width === 390 ? 844 : 1000 }, isMobile: width === 390, hasTouch: width === 390,
+      viewport: { width, height: mobile ? 844 : 1000 }, isMobile: mobile, hasTouch: mobile,
       javaScriptEnabled: false, reducedMotion: 'reduce', serviceWorkers: 'block',
     });
     await context.route('**/*', (request) => new URL(request.request().url()).origin === origin ? request.continue() : request.abort());
@@ -200,7 +220,7 @@ test('the latest delivered talk and selected cards display opening slides and ac
       await expect(art).toBeInViewport({ ratio: 1 });
       await expect.poll(() => art.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
       const [imageBox, titleBox, featureBox] = await Promise.all([art.boundingBox(), title.boundingBox(), feature.boundingBox()]);
-      if (width === 390) {
+      if (mobile) {
         assert(imageBox.y < titleBox.y && imageBox.width >= featureBox.width - 2, 'Mobile feature leads with full-width artwork');
       } else {
         assert(imageBox.x + imageBox.width <= titleBox.x, 'Desktop feature places artwork to the left of the title');
@@ -214,6 +234,7 @@ test('the latest delivered talk and selected cards display opening slides and ac
       const link = feature.getByRole('link', { name: label, exact: true });
       await expect(link).toHaveAttribute('href', detailPath + fragment);
       await expect(link).toHaveCSS('min-height', '44px');
+      await expect(link).toHaveCSS('white-space', 'nowrap');
     }
     await expect(feature.getByRole('list', { name: 'Available resources' }).getByRole('listitem'))
       .toHaveText(expectedLabels(newest));
@@ -235,6 +256,8 @@ test('the latest delivered talk and selected cards display opening slides and ac
       assert(mediaBox.y + mediaBox.height <= headingBox.y, 'Selected media appears above its title');
       await expect(card.getByRole('list', { name: 'Available resources' }).getByRole('listitem'))
         .toHaveText(expectedLabels(item));
+      const action = card.getByRole('link', { name: /^(View slides|View recording|Find episode)$/ }).first();
+      if (item.deck || item.recording?.status === 'available') await expect(action).toHaveCSS('white-space', 'nowrap');
     }
     const [label, fragment] = destinations.at(-1);
     await feature.getByRole('link', { name: label, exact: true }).click();
@@ -267,11 +290,43 @@ test('talk pages put media first and embed podcast videos on request', async (t)
     const actualOrder = await page.locator('main [id]').evaluateAll((nodes, ids) => nodes.map((node) => node.id).filter((id) => ids.includes(id)), order);
     assert.deepEqual(actualOrder, order);
     await expect(page.getByRole('heading', { level: 1, name: item.title })).toBeVisible();
-    assert((await page.locator('#talk-title').boundingBox()).height < 170, 'The official title leaves room for the media');
+    const layout = await page.locator('#talk-title').evaluate((title) => ({
+      header: title.parentElement.clientWidth,
+      title: title.getBoundingClientRect().width,
+      height: title.getBoundingClientRect().height,
+      premise: title.nextElementSibling.getBoundingClientRect().width,
+    }));
+    assert(Math.abs(layout.header - layout.title) < 1 && Math.abs(layout.header - layout.premise) < 1);
+    assert(layout.height < 145, 'The official title leaves room for the media');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
     await expect(page.locator('main a[target="_blank"]')).toHaveCount(0);
-    if (item.deck) await expect(page.locator('#slides [data-slide-id]')).toHaveAttribute('data-slide-id', item.deck.slides[0].id);
-    if (item.deck && item.recording) await expectResponsivePreview(page.locator('#recording img'), item.deck.slides[0].preview.src);
+    if (item.deck) {
+      await expect(page.locator('#slides [data-slide-id]')).toHaveAttribute('data-slide-id', item.deck.slides[0].id);
+      await expect(page.locator('#slides #slide-notes')).toContainText('Read the slide deck as text');
+      const stage = page.locator('#slides figure img').locator('..');
+      await expect(stage).toHaveCSS('border-top-width', '1px');
+      await expect(stage).toHaveCSS('overflow', 'hidden');
+      await expect(page.locator('#slides').getByText(item.deck.credit, { exact: true })).toBeVisible();
+    }
+    if (item.deck && item.recording) {
+      await expectResponsivePreview(page.locator('#recording img'), item.deck.slides[0].preview.src);
+      await expect(page.locator('#recording')).not.toContainText(item.deck.credit);
+    }
+    if (item.detail.conclusion) {
+      const takeaways = page.getByRole('region', { name: 'Key takeaways' });
+      await expect(takeaways.getByRole('heading', { name: 'Conclusion' })).toHaveCount(0);
+      await expect(page.getByRole('region', { name: 'Conclusion' })).toBeVisible();
+    }
+    if (item.detail.takeaways?.length) {
+      const takeaways = page.getByRole('region', { name: 'Key takeaways' });
+      const size = await takeaways.evaluate((el) => getComputedStyle(el).fontSize);
+      await expect(takeaways.getByRole('listitem').first()).toHaveCSS('font-size', size);
+    }
+    if (item.detail.relatedArticles?.length) {
+      const reading = page.getByRole('region', { name: 'Related reading' });
+      const size = await reading.evaluate((el) => getComputedStyle(el).fontSize);
+      await expect(reading.getByRole('link').first()).toHaveCSS('font-size', size);
+    }
     if (item.format === 'podcast') {
       const episode = page.getByRole('region', { name: 'Episode' });
       await expect(episode.getByRole('link', { name: /watch on the publisher/i })).toHaveAttribute('href', item.recording.watchUrl);
@@ -505,11 +560,12 @@ test('the no-JavaScript archive and slide deep links retain a complete text path
   const context = await browser.newContext({ javaScriptEnabled: false, serviceWorkers: 'block' });
   const page = await context.newPage();
   await page.goto(origin + '/speaker?topic=api-contracts#archive');
-  await expect(page.locator('#archive [data-appearance-id]')).toHaveCount(catalogue.length);
+  await expect(page.locator('#archive [data-appearance-id]')).toHaveCount(speakingCatalogue.length);
   await page.goto(origin + route + '#slide-' + next.id);
   const note = page.locator('#slide-' + next.id);
   await expect(note).toBeVisible();
   await expect(note).toContainText(next.caption);
+  await expect(note.getByRole('link', { name: `Open slide ${next.number} image` })).toHaveAttribute('href', next.preview.src);
   await context.close();
 });
 

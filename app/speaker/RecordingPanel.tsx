@@ -7,8 +7,8 @@ import { trackSpeaker, type TalkScope } from '@/lib/speaker/analytics';
 import { useBrowserControls } from './useBrowserControls';
 import styles from './Speaker.module.scss';
 
-export function RecordingPanel({ recording, cover, title, scope, podcast = false }: {
-  recording: AvailableRecording; cover?: SpeakerImage & { credit?: string }; title: string; scope: TalkScope; podcast?: boolean;
+export function RecordingPanel({ recording, cover, coverCredit, title, scope, podcast = false }: {
+  recording: AvailableRecording; cover?: SpeakerImage; coverCredit?: string; title: string; scope: TalkScope; podcast?: boolean;
 }) {
   const { ready } = useBrowserControls();
   const [loadPlayer, setLoadPlayer] = useState(false);
@@ -27,7 +27,7 @@ export function RecordingPanel({ recording, cover, title, scope, podcast = false
         </a>
       </div>
       {(cover || youtubeId) && (
-        <figure className={styles.recordingFigure}>
+        <figure>
           <div className={`${styles.videoStage}${cover ? '' : ` ${styles.coverlessVideoStage}`}`}>
             {loadPlayer && youtubeId ? (
               <iframe
@@ -53,7 +53,7 @@ export function RecordingPanel({ recording, cover, title, scope, podcast = false
               </>
             )}
           </div>
-          {cover?.credit && !loadPlayer && <figcaption>{cover.credit}</figcaption>}
+          {coverCredit && !loadPlayer && <figcaption className={styles.credit}>{coverCredit}</figcaption>}
         </figure>
       )}
     </section>

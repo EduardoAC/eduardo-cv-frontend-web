@@ -38,6 +38,8 @@ export default async function TalkPage({ params }: Props) {
 
   const url = absoluteSpeakerUrl(talkPath(talk.slug));
   const { video, slides, pending } = getResourceAvailability(talk);
+  const cover = getTalkCover(talk);
+  const source = talk.sourceUrl !== video?.watchUrl ? talk.sourceUrl : undefined;
   const scope = { talk_id: talk.familyKey, appearance_id: talk.id, work_id: talk.workKey, surface: 'talk_detail' } as const;
   const related = (talk.detail?.relatedArticles ?? []).map(getPostMetaBySlug).filter((post) => post !== null);
   const versions = talk.workKey ? appearances.filter(({ id, workKey }) => id !== talk.id && workKey === talk.workKey) : [];
@@ -54,7 +56,7 @@ export default async function TalkPage({ params }: Props) {
           <Breadcrumbs items={breadcrumbs} className={styles.breadcrumbs} />
           <div className={styles.talkByline}>
             <EventLine appearance={talk} />
-            {talk.status !== 'presentation' && <p>{appearanceFormat(talk)}</p>}
+            <p>{appearanceFormat(talk)}</p>
           </div>
           <h1 id="talk-title">{talk.title}</h1>
           {talk.premise && <p className={styles.talkPremise}>{talk.premise}</p>}
@@ -68,54 +70,58 @@ export default async function TalkPage({ params }: Props) {
           <TalkImage image={talk.cover} sizes="(min-width: 1160px) 680px, 90vw" />
           <figcaption>{talk.cover.credit}</figcaption>
         </figure>}
-        {video && <RecordingPanel recording={video} cover={getTalkCover(talk)} title={talk.title} scope={scope} podcast={talk.format === 'podcast'} />}
-        {slides && <>
+        {video && <RecordingPanel recording={video} cover={cover} coverCredit={slides ? undefined : cover?.credit}
+          title={talk.title} scope={scope} podcast={talk.format === 'podcast'} />}
+        {slides && (
           <SlideViewer
             deck={{ id: slides.id, revision: slides.revision, slides: slides.slides, pdf: slides.pdf, credit: slides.credit }}
             title={talk.title} url={url} scope={scope} prioritiseOpening={!video}
-          />
-          <SlideNotes slides={slides.slides} />
-        </>}
+          >
+            <SlideNotes slides={slides.slides} />
+          </SlideViewer>
+        )}
 
         {talk.detail && <div className={styles.context}>
           <section aria-labelledby="talk-background">
             <h2 id="talk-background">{talk.format === 'podcast' ? 'About the conversation' : talk.format === 'demonstration' ? 'Behind the demonstration' : 'Behind the talk'}</h2>
             {talk.detail.background.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           </section>
-          {(!!talk.detail.takeaways?.length || talk.detail.conclusion) && <div className={styles.takeaways}>
-            {!!talk.detail.takeaways?.length && (
-              <section aria-labelledby="talk-takeaways">
-                <h2 id="talk-takeaways">Key takeaways</h2>
-                <ul>{talk.detail.takeaways.map((takeaway) => <li key={takeaway}>{takeaway}</li>)}</ul>
-              </section>
-            )}
-            {talk.detail.conclusion && <section aria-labelledby="talk-conclusion">
-              <h2 id="talk-conclusion">Conclusion</h2>
-              <p>{talk.detail.conclusion}</p>
-            </section>}
-          </div>}
+          {!!talk.detail.takeaways?.length && (
+            <section className={styles.takeaways} aria-labelledby="talk-takeaways">
+              <h2 id="talk-takeaways">Key takeaways</h2>
+              <ul>{talk.detail.takeaways.map((takeaway) => <li key={takeaway}>{takeaway}</li>)}</ul>
+            </section>
+          )}
+          {talk.detail.conclusion && <section className={styles.conclusion} aria-labelledby="talk-conclusion">
+            <h2 id="talk-conclusion">Conclusion</h2>
+            <p>{talk.detail.conclusion}</p>
+          </section>}
         </div>}
 
-        {versions.length > 0 && <section className={styles.resources} aria-labelledby="talk-versions">
-          <h2 id="talk-versions">Other versions of this talk</h2>
-          <ul>{versions.map((appearance) => (
-            <li key={appearance.id}><Link href={talkPath(appearance.slug)} prefetch={false}>{appearance.event ?? appearance.title}</Link></li>
-          ))}</ul>
-        </section>}
-        <div className={styles.topicBack}>
-          {talk.sourceUrl && <a href={talk.sourceUrl}>{talk.format === 'podcast' ? 'Episode source' : talk.format === 'demonstration' ? 'Original project submission' : 'Event source'}</a>}
-          <Link href={`/speaker?topic=${talk.familyKey}#archive`} prefetch={false}>More on {familyLabels[talk.familyKey]?.toLowerCase() ?? talk.familyKey.replace(/-/g, ' ')}</Link>
-          <Link href="/speaker#archive" prefetch={false}>All appearances</Link>
+        <div className={styles.followUp}>
+          {versions.length > 0 && <section className={styles.resources} aria-labelledby="talk-versions">
+            <h2 id="talk-versions">Other versions of this talk</h2>
+            <ul>{versions.map((appearance) => (
+              <li key={appearance.id}><Link href={talkPath(appearance.slug)} prefetch={false}>{appearance.event ?? appearance.title}</Link></li>
+            ))}</ul>
+          </section>}
+          <nav className={styles.topicBack} aria-label="Talk sources and archive">
+            {source && <a href={source}>{talk.format === 'podcast' ? 'Episode source' : talk.format === 'demonstration' ? 'Original project submission' : 'Event source'}</a>}
+            {talk.format !== 'demonstration' && (
+              <Link href={`/speaker?topic=${talk.familyKey}#archive`} prefetch={false}>More on {familyLabels[talk.familyKey]?.toLowerCase() ?? talk.familyKey.replace(/-/g, ' ')}</Link>
+            )}
+            <Link href="/speaker#archive" prefetch={false}>Talk archive</Link>
+          </nav>
+          {related.length > 0 && (
+            <section className={styles.resources} aria-labelledby="talk-reading">
+              <h2 id="talk-reading">Related reading</h2>
+              <ul>{related.map((post) => <li key={post.slug}><TrackedSpeakerLink
+                action="talk_related_article_click" scope={{ ...scope, article_id: post.slug }} href={`/blog/${post.slug}`}
+              >{post.title}</TrackedSpeakerLink></li>)}</ul>
+            </section>
+          )}
         </div>
-        {related.length > 0 && (
-          <section className={styles.resources} aria-labelledby="talk-reading">
-            <h2 id="talk-reading">Related reading</h2>
-            <ul>{related.map((post) => <li key={post.slug}><TrackedSpeakerLink
-              action="talk_related_article_click" scope={{ ...scope, article_id: post.slug }} href={`/blog/${post.slug}`}
-            >{post.title}</TrackedSpeakerLink></li>)}</ul>
-          </section>
-        )}
-        <OrganiserInvite scope={scope} />
+        <OrganiserInvite scope={scope} compact />
       </div>
       <SpeakerJsonLd data={{
         '@context': 'https://schema.org',

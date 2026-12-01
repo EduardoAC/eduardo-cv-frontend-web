@@ -68,15 +68,11 @@
 
 .intro {
   display: grid;
-  grid-template: 'identity photo' 'copy copy' / minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.65rem 1rem;
+  gap: 0.65rem;
   padding-block: clamp(1rem, 2.5vw, 2rem);
 }
 
 .introIdentity {
-  grid-area: identity;
-
   h1 {
     font-size: clamp(1.85rem, 1.3rem + 2.2vw, 3.15rem);
     margin-block-end: 0.45rem;
@@ -94,31 +90,11 @@
 }
 
 .introCopy {
-  grid-area: copy;
   max-inline-size: 67ch;
   font-size: clamp(0.9rem, 0.85rem + 0.25vw, 1rem);
   line-height: 1.5;
 
   .actions { gap: 0 0.9rem; }
-}
-
-.intro .introPhoto {
-  grid-area: photo;
-  inline-size: clamp(5.5rem, 28vw, 6.75rem);
-  align-self: center;
-
-  img { object-fit: contain; }
-
-  figcaption {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: 0.45rem;
-    margin-block-start: 0.25rem;
-    font-size: 0.7rem;
-    line-height: 1.35;
-
-    span { font: inherit; }
-  }
 }
 
 .introPhoto {
@@ -226,13 +202,14 @@
 
 .previewCopy {
   display: grid;
-  gap: 0.5rem;
+  gap: 0.42rem;
   align-content: start;
   font-size: clamp(0.9rem, 0.85rem + 0.25vw, 1.02rem);
   line-height: 1.5;
 
   h2, h3 {
-    text-wrap: balance;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
 
     a {
       color: inherit;
@@ -242,18 +219,21 @@
     }
   }
 
-  h2 { font-size: clamp(1.3rem, 1rem + 1.25vw, 2.15rem); }
-  h3 { font-size: clamp(1.13rem, 0.97rem + 0.45vw, 1.45rem); }
+  h2 { font-size: clamp(1.15rem, 0.98rem + 0.85vw, 1.75rem); }
+  h3 { font-size: clamp(1.05rem, 0.96rem + 0.3vw, 1.25rem); }
 }
 
 .previewActions {
   gap: 0.5rem;
   margin-block-start: 0.25rem;
+}
 
-  > a {
-    min-inline-size: 8rem;
-    text-align: center;
-  }
+.speaker .previewActions .cta {
+  min-inline-size: 7.25rem;
+  padding-inline: 0.7rem;
+  font-size: 0.875rem;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .featureArt {
@@ -328,28 +308,22 @@
   .previewActions { margin-block-start: auto; }
 }
 
-.recordingFigure figcaption, .credit {
+.credit {
   margin-block-start: 0.5rem;
   color: var(--color-text-secondary);
   font-size: 0.82rem;
 }
 
 .eventLine {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.2rem 0.55rem;
+  display: grid;
+  gap: 0.1rem;
+  line-height: 1.35;
   color: var(--color-text-secondary);
   font-size: 0.84rem;
 
   span {
     color: var(--color-text-heading);
     font-weight: 650;
-  }
-
-  span + time::before {
-    content: '·';
-    margin-inline-end: 0.55rem;
   }
 }
 
@@ -446,7 +420,7 @@
   padding-block: 0.8rem;
   border-block-start: 1px solid var(--speaker-rule);
 
-  h4 { font-size: 1.07rem; line-height: 1.35; }
+  h4 { font-size: 1rem; line-height: 1.35; }
   h4 a { color: inherit; }
 }
 .archiveDate > p + p { font-size: 0.8rem; }
@@ -461,13 +435,16 @@
 
 .invitation {
   @include editorial.archive-panel;
-  display: grid;
-  gap: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem 2rem;
   margin-block-start: clamp(2.5rem, 5vw, 4.5rem);
   padding: clamp(1rem, 3vw, 2rem);
 
   p { max-inline-size: 60ch; }
-  .actions { justify-content: center; }
+  p + p { margin-block-start: 0.6rem; }
 
   h2 {
     font-size: clamp(1.4rem, 1.2rem + 0.8vw, 2rem);
@@ -477,18 +454,25 @@
 
 .detailFrame {
   max-inline-size: 66.25rem;
+
+  :is(.sectionHeading, .context, .resources) h2 {
+    font-size: clamp(1.15rem, 1.02rem + 0.55vw, 1.55rem);
+    line-height: 1.3;
+  }
+
+  :is(.takeaways, .resources, .notes) li { font: inherit; }
 }
 
 .talkHeader {
   display: grid;
   gap: 0.55rem;
-  justify-items: start;
-  padding-block: clamp(1.15rem, 2.75vw, 2rem) clamp(1.1rem, 2vw, 1.75rem);
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: clamp(1rem, 2.2vw, 1.75rem) clamp(1rem, 1.7vw, 1.45rem);
 
   h1 {
-    max-inline-size: 40ch;
-    font-size: clamp(1.45rem, 1.1rem + 1.6vw, 2.6rem);
-    text-wrap: balance;
+    font-size: clamp(1.35rem, 1.05rem + 1.2vw, 2.1rem);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -499,13 +483,13 @@
 }
 
 .talkPremise {
-  max-inline-size: 59ch;
-  font-size: clamp(0.95rem, 0.9rem + 0.3vw, 1.12rem);
+  font-size: clamp(0.94rem, 0.9rem + 0.25vw, 1.06rem);
+  line-height: 1.55;
 }
 
 .recording, .deck {
   scroll-margin-block-start: 1rem;
-  margin-block-end: clamp(2rem, 4.5vw, 3.5rem);
+  margin-block-end: clamp(1.6rem, 3.3vw, 2.6rem);
 }
 
 .sectionHeading {
@@ -543,8 +527,7 @@
 .topicBack {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  margin-block-start: 1.5rem;
+  gap: 0.4rem 1rem;
 }
 
 .speaker .control.loadPlayer {
@@ -561,11 +544,13 @@
 
 .context {
   display: grid;
-  margin-block-end: clamp(1.5rem, 4vw, 3rem);
-  gap: 1.25rem clamp(1.5rem, 4vw, 3rem);
+  align-items: start;
+  gap: 1rem clamp(1.25rem, 3vw, 2.25rem);
+  font-size: 0.96rem;
+  line-height: 1.55;
 
   section h2 {
-    margin-block-end: 0.6rem;
+    margin-block-end: 0.45rem;
   }
 
   p + p, li + li {
@@ -575,23 +560,35 @@
 
 .takeaways {
   @include editorial.archive-panel;
-  padding: clamp(1rem, 2vw, 1.35rem);
-
-  section + section { margin-block-start: 1.25rem; }
+  padding: clamp(0.85rem, 2vw, 1.15rem);
+  color: var(--color-text-secondary);
 
   ul {
     padding-inline-start: 1.25rem;
   }
 }
 
-.resources {
-  padding-block-start: clamp(1rem, 3vw, 1.8rem);
-  margin-block-start: clamp(1.35rem, 3vw, 2rem);
-  border-block-start: 1px solid var(--speaker-rule);
+.conclusion {
+  grid-column: 1 / -1;
 
+  p { max-inline-size: 72ch; }
+}
+
+.followUp {
+  display: grid;
+  gap: 0.95rem;
+  padding-block-start: 0.85rem;
+  margin-block-start: 1rem;
+  border-block-start: 1px solid var(--speaker-rule);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.resources {
   ul {
-    margin-block-start: 0.5rem;
-    padding-inline-start: 1.25rem;
+    margin-block-start: 0.35rem;
+    padding-inline-start: 0;
+    list-style: none;
   }
 
   li + li {
@@ -635,6 +632,9 @@
   figcaption {
     display: grid;
     gap: 0.3rem;
+    font-size: 0.92rem;
+
+    h3 { font-size: clamp(1.02rem, 0.93rem + 0.35vw, 1.25rem); }
   }
 }
 
@@ -642,9 +642,11 @@
   display: grid;
   place-items: center;
   aspect-ratio: 16 / 9;
+  padding: clamp(0.2rem, 0.55vw, 0.45rem);
   background: var(--color-surface-blog-archive);
-  border: 1px solid var(--speaker-rule);
-  border-radius: 0.45rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0.55rem;
+  overflow: hidden;
   touch-action: pan-y pinch-zoom;
 
   img {
@@ -654,6 +656,7 @@
     min-inline-size: 0;
     min-block-size: 0;
     object-fit: contain;
+    border-radius: 0.2rem;
   }
 }
 
@@ -743,16 +746,14 @@
 }
 
 .notes {
-  margin-block: 1.15rem 1.75rem;
-  padding-block: 0.75rem;
+  margin-block-start: 0.85rem;
+  padding-block: 0.15rem;
   border-block: 1px solid var(--speaker-rule);
+  font-size: 0.92rem;
 
   summary {
-    font-weight: 650;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-    cursor: pointer;
-    width: fit-content;
+    @include editorial.tag-disclosure-summary;
+    min-block-size: 2.75rem;
   }
 
   summary:focus-visible, li:focus-visible {
@@ -761,7 +762,7 @@
   }
 
   ol {
-    margin-block: 1rem 0;
+    margin: 0;
     padding-inline-start: 1.5rem;
     max-inline-size: 68ch;
   }
@@ -772,22 +773,17 @@
   }
 
   li + li { border-block-start: 1px solid var(--speaker-rule); }
+  li h3 { font-size: 1.03rem; }
   li p { margin-block-start: 0.25rem; }
 }
 
 @media (min-width: 43rem) {
-  .context { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  .context:has(.takeaways) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
   .year { grid-template-columns: 4.5rem 1fr; }
   .archiveRow { grid-template-columns: minmax(10rem, 0.38fr) minmax(0, 1fr); }
 }
 
 @media (min-width: 48rem) {
-  .intro {
-    grid-template: 'identity photo' auto 'copy photo' auto / minmax(0, 1fr) minmax(0, 0.46fr);
-    column-gap: clamp(1rem, 4vw, 3.5rem);
-  }
-  .intro .introPhoto { inline-size: min(100%, 15.6rem); }
-  .introPhoto { justify-self: end; }
   .featureLead:has(.featureArt) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr); }
   .selectedTalks > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -806,10 +802,8 @@
 
   .featureArt figcaption { padding-inline: 0.85rem; }
 
-  .previewActions > a {
-    flex: 1 1 6.9rem;
-    min-inline-size: 0;
-    padding-inline: 0.55rem;
+  .speaker .previewActions .cta {
+    flex: 1 0 auto;
   }
 
   .filters {

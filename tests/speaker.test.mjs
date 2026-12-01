@@ -120,6 +120,8 @@ test('resolves all five availability states from content', () => {
 
 test('delivers every talk and its available resources through the static export', () => {
   const catalogue = page('/speaker').split('</main>')[0];
+  const discovery = JSON.parse(catalogue.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  const listedRoutes = new Set(discovery.mainEntity.itemListElement.map(({ url }) => pathname(url)));
   const sitemap = asset('/sitemap.xml').toString();
   const entries = new Map(Array.from(sitemap.matchAll(/<url>[\s\S]*?<\/url>/g), ([entry]) => [
     pathname(entry.match(/<loc>(.*?)<\/loc>/)[1]), entry,
@@ -129,7 +131,8 @@ test('delivers every talk and its available resources through the static export'
     const html = page(route);
     const main = html.split('</main>')[0];
     const visible = new RegExp(`data-appearance-id="${talk.id}"`);
-    assert.match(catalogue, visible, `Talk is absent from the archive: ${talk.id}`);
+    assert.equal(visible.test(catalogue), talk.format !== 'demonstration', `Unexpected archive inclusion for ${talk.id}`);
+    assert.equal(listedRoutes.has(route), talk.format !== 'demonstration', `Unexpected structured collection inclusion for ${talk.id}`);
     assert(html.match(/rel="canonical" href="([^"]+)"/).some((url) => url.endsWith(route + '"')));
     const breadcrumb = JSON.parse(main.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     assert.equal(breadcrumb['@type'], 'BreadcrumbList');
@@ -145,8 +148,10 @@ test('delivers every talk and its available resources through the static export'
     if (video) assert(main.includes(`href="${video.watchUrl.replaceAll('&', '&amp;')}"`));
     if (talk.sourceUrl) assert(main.includes(talk.sourceUrl.replaceAll('&', '&amp;')));
 
+    const slideText = main.match(/<details[^>]*id="slide-notes"[^>]*>([\s\S]*?)<\/details>/)?.[1];
     for (const slide of slides?.slides ?? []) {
-      assert(main.includes(`id="slide-${slide.id}"`), `Missing text alternative for ${slide.id}`);
+      assert(slideText?.includes(`id="slide-${slide.id}"`), `Missing server-rendered text alternative for ${slide.id}`);
+      assert(slideText.includes(`href="${slide.preview.src}"`));
       assert(entries.get(route).includes(slide.preview.src));
       assert.equal(asset(slide.preview.src).subarray(8, 12).toString(), 'WEBP');
       if (slide.preview.width > 768) {
