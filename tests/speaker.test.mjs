@@ -58,6 +58,12 @@ test('retains public talk routes and media from the comparison ref', { skip: !re
   }
 });
 
+test('the public export excludes the Makers rehearsal-notes PDF', () => {
+  const { deck } = appearances.find(({ slug }) => slug === 'react-native-london-may-2025');
+  assert.equal(deck.pdf, undefined);
+  assert(!existsSync(join(exportDir, 'makers-do-not-need-guidelines.pdf')));
+});
+
 test('the public slides directory contains only selected catalogue assets', () => {
   const expected = new Set();
   for (const { deck } of appearances) {

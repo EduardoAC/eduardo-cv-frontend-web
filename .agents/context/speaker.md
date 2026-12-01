@@ -8,6 +8,7 @@
 - Keep recording absent until a playable publisher URL exists. Record the verified YouTube ID when an episode or talk has a YouTube video so the existing player can load it in place on request. Use `status: "pending"` only with explicit confirmation and a brief provenance note. A talk with slides, a video, both, or neither is valid. Use the existing resource tags and let the sitemap index substantial pages.
 - For recordings without a deck, check the publisher’s thumbnail for the exact episode before using a text-led preview. Store suitable artwork as a credited, optimised local `recording.thumbnail` for responsive delivery.
 - Review the exact public export for private slides, presenter notes, credentials and internal material. The intake cannot assess publication rights. Opt in to each downloadable image or the full PDF only when that use is established. Keep raw inputs, request files and evidence outside public. The intake archives approved masters under content and the build exports the selected media.
+- When a PDF includes speaker notes, match the slide-only images in order to the pages with visible slides and account for continuation pages. Use the image-folder intake and keep the speaker-notes PDF outside the repository, including any copy supplied under `public/`.
 
 ## Intake
 

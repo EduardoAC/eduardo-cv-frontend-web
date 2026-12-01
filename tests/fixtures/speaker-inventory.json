@@ -289,14 +289,36 @@
       "id": "react-native-london-may-2025",
       "slug": "react-native-london-may-2025",
       "metadata": {
-        "title": "Makers don't need guidelines, a talk about the risks of guideline free hacking!",
+        "title": "Makers don’t need guidelines: The hidden cost of free hacking",
         "status": "delivered",
         "date": "2025-05-27",
         "datePrecision": "day",
         "event": "React Native London",
         "location": null,
         "sourceUrl": "https://www.guild.host/events/react-native-london-67hfek"
-      }
+      },
+      "deckId": "makers-do-not-need-guidelines",
+      "slides": [
+        "opening",
+        "opening-question",
+        "first-answer",
+        "university-robotics",
+        "writing-the-thesis",
+        "data-loss-and-recovery",
+        "cost-to-creative-momentum",
+        "beyond-a-thesis",
+        "resilience-responsibility",
+        "cost-of-free-hacking",
+        "guidelines-and-recovery",
+        "engineering-trade-offs",
+        "readability-and-speed",
+        "practical-guardrails",
+        "test-the-risk",
+        "component-api-choices",
+        "return-to-the-question",
+        "closing-answer",
+        "thanks"
+      ]
     },
     {
       "id": "react-advanced-london-may-2025",

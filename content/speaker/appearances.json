@@ -3792,16 +3792,472 @@
   {
     "id": "react-native-london-may-2025",
     "slug": "react-native-london-may-2025",
-    "title": "Makers don't need guidelines, a talk about the risks of guideline free hacking!",
+    "title": "Makers don’t need guidelines — The hidden cost of free hacking",
     "event": "React Native London",
     "status": "delivered",
     "date": "2025-05-27",
     "datePrecision": "day",
     "familyKey": "maker-mindset",
     "sourceUrl": "https://www.guild.host/events/react-native-london-67hfek",
-    "premise": "A talk about what can go wrong when makers throw away the guidelines.",
+    "premise": "Can you build a great app without guidelines? At React Native London, I shared what losing months of work on a university robot taught me about free hacking.",
     "format": "meetup",
-    "shortTitle": "Makers don’t need guidelines"
+    "shortTitle": "Makers don’t need guidelines",
+    "detail": {
+      "background": [
+        "I took the question to React Native London because I’ve always liked finding out what I can build before I know quite how to do it. Around 2009, I spent more than a year on my final university project, working with a mobile robot called CoolBot. I implemented the MbICP scan-matching algorithm, built an interface in Borland C++ Builder and wrote the protocol that brought the laser readings into the app. I loved watching the map take shape on screen as the robot moved.",
+        "Then my computer failed. I lost more than 70 pages, many of the figures and roughly a tenth of the code. After more than a month trying to recover what I could, I rebuilt from an older backup. The thesis took about six months longer to deliver. Recreating work I’d already done took some of the pleasure out of it, and for a while I was much more cautious about trying things.",
+        "In the talk I used two imagined failures, one in a financial system and one in surgical monitoring, to ask who makes software resilient. A crash can turn into lost money, a loss of confidence or a safety risk for someone who never saw the decisions we made. It helped me think about what the people using our software need from us when things go wrong.",
+        "On a React Native team, I still want room to try a new interaction. I also want customers to recognise how to go back on iOS and to feel that five screens belong to the same app. Shared spacing and a few working examples give us a common starting point. They give new teammates enough context to make a change of their own."
+      ],
+      "takeaways": [
+        "Make recovery part of the work. Try restoring a recent backup while there’s still time to find out what it missed.",
+        "Agree on the details people rely on. Shared spacing and familiar navigation preserve coherence while leaving room to experiment elsewhere.",
+        "Make feedback easy to get. Automate linting, formatting and type checks, and keep pull requests small enough to review while the change is still fresh.",
+        "Start testing with the journeys people depend on. Add checks where a failure would hurt or where real problems keep turning up.",
+        "Choose component APIs by how people use them. A configuration object suits uniform items. Composition helps when the caller needs to vary a list’s content or behaviour."
+      ],
+      "conclusion": "I still think you can build something wonderful without a rulebook. I keep the practices that help me come back tomorrow, change what I built and keep going. As more people rely on the work, those same practices make it easier for them to trust it and build on it too.",
+      "relatedArticles": [
+        "outside-in-testing-strategy-building-confidence-for-continuous-deployment",
+        "stop-defaulting-to-options-objects-in-helper-functions-a-2026-decision-framework"
+      ]
+    },
+    "deck": {
+      "appearanceId": "react-native-london-may-2025",
+      "id": "makers-do-not-need-guidelines",
+      "revision": "react-native-london-may-2025",
+      "talkSlug": "makers-do-not-need-guidelines",
+      "sourceFolder": "makers-do-not-need-guidelines-2025-05-27",
+      "sourceFiles": [
+        {
+          "filename": "makers-do-not-need-guidelines.001.jpeg",
+          "sha256": "fa62e013519b125743737d979062eee87f19d54aaac6f7d36196a84d27d2f4bb"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.002.jpeg",
+          "sha256": "bb6492d67569bce2aa319cd63782c9bd6cf7000dc8ab71f294cf6ad8a9f6462f"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.003.jpeg",
+          "sha256": "2839aa5cef0f9690fed7b3a32687f3569292326d8a1a51f1274011adfde654b7"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.004.jpeg",
+          "sha256": "26060ed36a4d3f2bb74bc450d5d29804581468b7b3a06eaf0a2c5f411071dc44"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.005.jpeg",
+          "sha256": "855b7c099b7feba1eef6ebc868500dfc7c73d7f35fa796df140cf95f77a2bde3"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.006.jpeg",
+          "sha256": "5260e161259c6a4fdaceba7195835b330945cc8c027956a8c96b69708e0ef112"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.007.jpeg",
+          "sha256": "743d5686712bc4eced633c0f154d5bc5a3614f99e83ca2dd37118f761c0938a9"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.008.jpeg",
+          "sha256": "5442f2f776b43f6d6cb9925aff1f4e08cb9891557a4ec8cbbe0af22e2068e677"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.009.jpeg",
+          "sha256": "047c0e8ff937efaf6afb3ba05d0b3af5f2a69acffaaab16bd67f0643c0136c5f"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.010.jpeg",
+          "sha256": "c5540e7934212bea575cbff4b8bde046aa65798fa5a6ecf0c89c628c1e53b60a"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.011.jpeg",
+          "sha256": "9fe4b8234d5683d3cf97d6195d0c1d8bde9fac8e161861308171cf634471a6d4"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.012.jpeg",
+          "sha256": "49bce95796f8893eafd292f3a72e242c6dcf9d863da92e6d14d322a6e3d8a522"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.013.jpeg",
+          "sha256": "6784bb8d08e5764d1caaef66216f699440d7d77a97fe4a75a23252599c8382ea"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.014.jpeg",
+          "sha256": "b96c8e69aa6079c955b29bb96f3cd544578481e079120b3449ac350252a695b9"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.015.jpeg",
+          "sha256": "e24b2b4d0b45cfe4ca84fcd9cb1dc0ac78d66d351f6d01d04f4ac76333976670"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.016.jpeg",
+          "sha256": "1154eb26646c4bf03bb86c1d0964bb02e42c1faffff2ccbbae79d0ea24b87cf5"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.017.jpeg",
+          "sha256": "bb6492d67569bce2aa319cd63782c9bd6cf7000dc8ab71f294cf6ad8a9f6462f"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.018.jpeg",
+          "sha256": "3b777ee726123caf844d94b1b3080fcea06c19a8e5e9f495ebe991cbda9c93db"
+        },
+        {
+          "filename": "makers-do-not-need-guidelines.019.jpeg",
+          "sha256": "830f421a0f066c873dda7699f4edecb3bef4eb6f8f260e421b95e73852537c88"
+        }
+      ],
+      "exportStatus": "approved-public",
+      "credit": "Slides by Eduardo Aparicio Cárdenes",
+      "slides": [
+        {
+          "id": "opening",
+          "number": 1,
+          "title": "Makers don’t need guidelines",
+          "caption": "The opening slide from the React Native London meetup.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/01-opening.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Title slide for The hidden cost of free hacking by Eduardo Aparicio Cárdenes, dated 27 May 2025"
+          },
+          "download": {
+            "id": "slide-opening",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/01-makers-do-not-need-guidelines-opening-2025-05-27.png",
+            "bytes": 1684001,
+            "format": "png"
+          }
+        },
+        {
+          "id": "opening-question",
+          "number": 2,
+          "title": "Do great user experiences need guidelines?",
+          "caption": "I opened by asking the room how much structure you need to create something people value.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/02-opening-question.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "The words Guidelines, Testing and Best Practices above a question about building great user experiences"
+          },
+          "download": {
+            "id": "slide-opening-question",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/02-makers-do-not-need-guidelines-opening-question-2025-05-27.png",
+            "bytes": 1692752,
+            "format": "png"
+          }
+        },
+        {
+          "id": "first-answer",
+          "number": 3,
+          "title": "The first answer",
+          "caption": "There is room to build something valuable before you have worked out how to sustain it.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/03-first-answer.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "The word No centred on a dark background"
+          },
+          "download": {
+            "id": "slide-first-answer",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/03-makers-do-not-need-guidelines-first-answer-2025-05-27.png",
+            "bytes": 1627792,
+            "format": "png"
+          }
+        },
+        {
+          "id": "university-robotics",
+          "number": 4,
+          "title": "Making CoolBot map a room",
+          "caption": "I wanted to see a mathematical idea working on a real robot. The interface let me watch the map take shape.",
+          "notes": "The project used MbICP to align laser scans. I built the interface in Borland C++ Builder and wrote a protocol to pass data from the robot to the app.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/04-university-robotics.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Eduardo’s university portrait beside the application he built, showing a green map, charts and sensor data"
+          },
+          "download": {
+            "id": "slide-university-robotics",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/04-makers-do-not-need-guidelines-university-robotics-2025-05-27.png",
+            "bytes": 1899455,
+            "format": "png"
+          }
+        },
+        {
+          "id": "writing-the-thesis",
+          "number": 5,
+          "title": "Turning a year of work into a thesis",
+          "caption": "Writing the thesis meant turning experiments into a record someone else could understand.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/05-writing-the-thesis.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Thesis cover beside a list of the time spent researching, developing and documenting the project"
+          },
+          "download": {
+            "id": "slide-writing-the-thesis",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/05-makers-do-not-need-guidelines-writing-the-thesis-2025-05-27.png",
+            "bytes": 1169421,
+            "format": "png"
+          }
+        },
+        {
+          "id": "data-loss-and-recovery",
+          "number": 6,
+          "title": "The computer failure and recovery attempt",
+          "caption": "A computer failure took more than 70 pages, many figures and roughly 10% of the code. An older backup gave me a place to start rebuilding.",
+          "notes": "I spent over a month attempting recovery before rebuilding from the material I still had.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/06-data-loss-and-recovery.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Blue crash screen behind overlapping text listing the work lost and the search for a backup"
+          },
+          "download": {
+            "id": "slide-data-loss-and-recovery",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/06-makers-do-not-need-guidelines-data-loss-and-recovery-2025-05-27.png",
+            "bytes": 2504572,
+            "format": "png"
+          }
+        },
+        {
+          "id": "cost-to-creative-momentum",
+          "number": 7,
+          "title": "What rebuilding cost",
+          "caption": "The delay was measurable. Losing the freedom to spend that time on new ideas was harder to put into numbers.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/07-cost-to-creative-momentum.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Bullets about a six-month delay, the work of rewriting and a loss of confidence in taking risks"
+          },
+          "download": {
+            "id": "slide-cost-to-creative-momentum",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/07-makers-do-not-need-guidelines-cost-to-creative-momentum-2025-05-27.png",
+            "bytes": 1580073,
+            "format": "png"
+          }
+        },
+        {
+          "id": "beyond-a-thesis",
+          "number": 8,
+          "title": "When other people rely on the software",
+          "caption": "The talk uses financial and surgical monitoring scenarios to imagine the consequences for people who depend on software.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/08-beyond-a-thesis.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Financial charts and a drawing of a surgical team beside a computer error screen"
+          },
+          "download": {
+            "id": "slide-beyond-a-thesis",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/08-makers-do-not-need-guidelines-beyond-a-thesis-2025-05-27.png",
+            "bytes": 1817026,
+            "format": "png"
+          }
+        },
+        {
+          "id": "resilience-responsibility",
+          "number": 9,
+          "title": "Who makes software resilient?",
+          "caption": "The question turns a personal setback into a discussion about responsibility before software fails.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/09-resilience-responsibility.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "A question about whose job it was to make a system resilient"
+          },
+          "download": {
+            "id": "slide-resilience-responsibility",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/09-makers-do-not-need-guidelines-resilience-responsibility-2025-05-27.png",
+            "bytes": 1663107,
+            "format": "png"
+          }
+        },
+        {
+          "id": "cost-of-free-hacking",
+          "number": 10,
+          "title": "The hidden cost of free hacking",
+          "caption": "Early speed can push work into the future. The diagram illustrates that trade-off.",
+          "notes": "The chart is a conceptual comparison. The slide names unreadable code, lost knowledge and inconsistent experiences as ways the cost can show up.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/10-cost-of-free-hacking.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Conceptual chart showing the cost of change rising as technical debt accumulates and customer interest falling over time"
+          },
+          "download": {
+            "id": "slide-cost-of-free-hacking",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/10-makers-do-not-need-guidelines-cost-of-free-hacking-2025-05-27.png",
+            "bytes": 1187732,
+            "format": "png"
+          }
+        },
+        {
+          "id": "guidelines-and-recovery",
+          "number": 11,
+          "title": "What guidelines can do for a team",
+          "caption": "A good shared practice helps the next person understand the work or recover it when something breaks.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/11-guidelines-and-recovery.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Four points about ambiguity, shared understanding, recoverability and feedback"
+          },
+          "download": {
+            "id": "slide-guidelines-and-recovery",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/11-makers-do-not-need-guidelines-guidelines-and-recovery-2025-05-27.png",
+            "bytes": 1523954,
+            "format": "png"
+          }
+        },
+        {
+          "id": "engineering-trade-offs",
+          "number": 12,
+          "title": "What we’re really balancing",
+          "caption": "Agree where consistency helps people, then give the team room to choose the rest.",
+          "notes": "The talk uses inconsistent spacing, an unfamiliar iOS back gesture and shared tooling or Storybook examples as practical examples.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/12-engineering-trade-offs.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Three pairs of concerns: speed and coherence, innovation and convention, and autonomy and onboarding"
+          },
+          "download": {
+            "id": "slide-engineering-trade-offs",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/12-makers-do-not-need-guidelines-engineering-trade-offs-2025-05-27.png",
+            "bytes": 1581625,
+            "format": "png"
+          }
+        },
+        {
+          "id": "readability-and-speed",
+          "number": 13,
+          "title": "Making software easy to change",
+          "caption": "Readable software gives the next change a better starting point.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/13-readability-and-speed.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Two statements connecting making things work, keeping them readable and sustaining productivity"
+          },
+          "download": {
+            "id": "slide-readability-and-speed",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/13-makers-do-not-need-guidelines-readability-and-speed-2025-05-27.png",
+            "bytes": 1716013,
+            "format": "png"
+          }
+        },
+        {
+          "id": "practical-guardrails",
+          "number": 14,
+          "title": "Practices makers can keep",
+          "caption": "I shared examples such as ESLint, Prettier, Tamagui and NativeWind. The point is to make checks and shared patterns easy to use.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/14-practical-guardrails.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Automated checks, strict TypeScript, shared components and small pull requests beside tool logos"
+          },
+          "download": {
+            "id": "slide-practical-guardrails",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/14-makers-do-not-need-guidelines-practical-guardrails-2025-05-27.png",
+            "bytes": 1679015,
+            "format": "png"
+          }
+        },
+        {
+          "id": "test-the-risk",
+          "number": 15,
+          "title": "Testing where it helps",
+          "caption": "Start with critical journeys, learn where problems occur and let that evidence guide the next tests.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/15-test-the-risk.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Testing suggestions beside examples of visual review and regression tooling"
+          },
+          "download": {
+            "id": "slide-test-the-risk",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/15-makers-do-not-need-guidelines-test-the-risk-2025-05-27.png",
+            "bytes": 1179730,
+            "format": "png"
+          }
+        },
+        {
+          "id": "component-api-choices",
+          "number": 16,
+          "title": "Three ways to build a list component",
+          "caption": "The examples are a way to discuss readability and flexibility at the call site.",
+          "notes": "A config object describes a regular list compactly. Individual props expose named extension points. Composition lets callers see and control the rendered structure.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/16-component-api-choices.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Side-by-side JSX examples using a config object, multiple props and composable list items"
+          },
+          "download": {
+            "id": "slide-component-api-choices",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/16-makers-do-not-need-guidelines-component-api-choices-2025-05-27.png",
+            "bytes": 1621300,
+            "format": "png"
+          }
+        },
+        {
+          "id": "return-to-the-question",
+          "number": 17,
+          "title": "Back to the opening question",
+          "caption": "I returned to the same question after showing what happens when work and users depend on the choices we make.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/17-return-to-the-question.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "The opening question about guidelines, testing and great user experiences appears again"
+          },
+          "download": {
+            "id": "slide-return-to-the-question",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/17-makers-do-not-need-guidelines-return-to-the-question-2025-05-27.png",
+            "bytes": 1692752,
+            "format": "png"
+          }
+        },
+        {
+          "id": "closing-answer",
+          "number": 18,
+          "title": "What it takes to keep making",
+          "caption": "You can start without guidelines. Choose the practices that help you keep creating and give other people something they can rely on.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/18-closing-answer.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "The word No followed by a qualification about preserving work, delivering and protecting users"
+          },
+          "download": {
+            "id": "slide-closing-answer",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/18-makers-do-not-need-guidelines-closing-answer-2025-05-27.png",
+            "bytes": 1675078,
+            "format": "png"
+          }
+        },
+        {
+          "id": "thanks",
+          "number": 19,
+          "title": "Thanks and further conversation",
+          "caption": "The final slide gives attendees ways to follow up.",
+          "preview": {
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/19-thanks.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Closing slide with QR codes for Eduardo’s blog, professional profile and mentoring"
+          },
+          "download": {
+            "id": "slide-thanks",
+            "src": "/slides/makers-do-not-need-guidelines-2025-05-27/downloads/19-makers-do-not-need-guidelines-thanks-2025-05-27.png",
+            "bytes": 1450108,
+            "format": "png"
+          }
+        }
+      ]
+    }
   },
   {
     "id": "react-advanced-london-may-2025",

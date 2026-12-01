@@ -339,7 +339,8 @@ test('talk pages put media first and embed podcast videos on request', async (t)
     return url.origin === origin ? r.continue() : r.abort();
   });
   const page = await context.newPage();
-  for (const slug of ['aws-ug-uk-2026', 'building-payment-confidence-2026-02-26', 'cityjs-london-2026', 'mentorship-at-scale', 'can-ai-take-this']) {
+  for (const slug of ['aws-ug-uk-2026', 'building-payment-confidence-2026-02-26', 'cityjs-london-2026',
+    'react-native-london-may-2025', 'mentorship-at-scale', 'can-ai-take-this']) {
     const item = catalogue.find((candidate) => candidate.slug === slug);
     await page.goto(origin + '/speaker/' + slug);
     const order = ['talk-title', ...(item.recording ? ['recording'] : []), ...(item.deck ? ['slides'] : []),
@@ -691,7 +692,7 @@ test('key Speaker and contact pages have no detected WCAG A/AA issues at the mob
     });
     await context.route('**/*', (r) => new URL(r.request().url()).origin === origin ? r.continue() : r.abort());
     const page = await context.newPage();
-    for (const path of ['/speaker', route + '#slides', '/contact?subject=speaking']) {
+    for (const path of ['/speaker', route + '#slides', '/speaker/react-native-london-may-2025#slides', '/contact?subject=speaking']) {
       await page.goto(origin + path);
       await page.addScriptTag({ path: fileURLToPath(axe) });
       const failures = await page.evaluate(async () => {
