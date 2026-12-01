@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import Container from './Container'
+import { AnalyticsPreference } from './AnalyticsPreference'
 
 interface FooterLink {
   href: string
@@ -103,6 +104,7 @@ export const Footer = ({
       </Container>
       <hr />
       <Container variant="default" padding="small" className="footer-label">
+        <AnalyticsPreference />
         <p className="center-block">
           &copy; {copyrightText} {currentYear}
         </p>

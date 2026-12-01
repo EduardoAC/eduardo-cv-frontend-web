@@ -195,6 +195,7 @@ test('touch navigation recovers from a missing image and keeps download and anal
     if (url.pathname.replace(/-768w\.webp$/, '.webp') === next.preview.src) return request.fulfill({ status: 404 });
     return request.continue();
   });
+  await context.addInitScript(() => localStorage.setItem('eduardoac-analytics-preference', 'allow'));
   const page = await context.newPage();
   await page.goto(origin + route + '#slide-unknown');
   const gallery = page.locator('#slides');
