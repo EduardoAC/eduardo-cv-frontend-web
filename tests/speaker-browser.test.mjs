@@ -123,7 +123,10 @@ test('the archive keeps its hierarchy, chronology and shareable discovery in bot
     await expect(invite).toHaveAttribute('id', 'speaker-invitation');
     const invitationHeading = invite.getByRole('heading');
     await expect(invitationHeading).toHaveAttribute('id', 'speaker-invitation-title');
-    await expect(invitationHeading.locator('#organisers')).toHaveCSS('font', await invitationHeading.evaluate((heading) => getComputedStyle(heading).font));
+    await expect(invitationHeading).toHaveCSS('font-weight', '700');
+    assert(await invitationHeading.evaluate((heading) =>
+      parseFloat(getComputedStyle(heading).fontSize) > parseFloat(getComputedStyle(heading.nextElementSibling.firstElementChild).fontSize)),
+    'The invitation title stays larger than the body copy');
     const about = invite.getByRole('link', { name: 'About me', exact: true });
     await expect(about).toHaveAttribute('href', '/about');
     await expect(about).toHaveCSS('text-decoration-line', 'underline');
@@ -142,6 +145,9 @@ test('the archive keeps its hierarchy, chronology and shareable discovery in bot
     assert(action.y >= invitationCopy.y + invitationCopy.height, 'The enquiry follows the invitation copy');
     if (!site.isMobile) assert(avatar.x >= invitationCopy.x + invitationCopy.width, 'The portrait sits beside the invitation copy');
     else assert(avatar.x >= heading.x + heading.width, 'The portrait sits to the right of the mobile heading');
+    if (site.viewport.width === 1440) {
+      assert(avatar.x - invitationCopy.x - invitationCopy.width < avatar.width / 2, 'The portrait stays close to the copy on wide screens');
+    }
     const landingInvitation = await invite.innerText();
     await captureProtected(invite, `protected-invitation-${suffix}`);
     await page.locator('main header a[href="#archive"]').click();

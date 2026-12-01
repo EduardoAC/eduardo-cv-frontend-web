@@ -87,7 +87,8 @@ export function SpeakerInvitation({ scope = { surface: 'speaker_index' } }: {
 }) {
   return (
     <section className={styles.invitation} id="speaker-invitation" aria-labelledby="speaker-invitation-title">
-      <h2 id="speaker-invitation-title"><span id="organisers">Invite me to speak</span></h2>
+      <span className={styles.invitationAnchor} id="organisers" aria-hidden="true" />
+      <h2 id="speaker-invitation-title">Invite me to speak</h2>
       <div className={styles.invitationCopy}>
         <p>I&apos;m a conference and meetup geek at heart. Since moving to the UK in 2014, the engineering community has helped shape who I am today. In 2024, I decided it was my turn to give back, starting at JS Monthly London, a meetup close to my heart.</p>
         <p>Even when I&apos;m speaking, you&apos;ll find me attending every talk I can. I love learning just as much as sharing, and I&apos;d be honoured to bring that same enthusiasm to your event.</p>

@@ -11,7 +11,7 @@ Choose image scale and placement from what the asset shows. On narrow screens, s
 
 Use native links for destinations and native buttons for actions such as copying a link. Give adjacent controls one visual family and reserve the filled treatment for the primary action. Reduce visual weight with type and padding while retaining usable touch targets.
 
-Use purpose-based fragment IDs for reusable sections and a separate ID for the heading that labels the region. Keep previously shared fragments working when a section gets a new ID.
+Use purpose-based fragment IDs for reusable sections and a separate ID for the heading that labels the region. Keep previously shared fragments working when a section gets a new ID. Keep legacy anchors separate from the heading text to preserve its type styles.
 
 Give a long editorial title the available column width before adjusting its type scale. Check the computed size of links and list items against the surrounding body copy so global typography rules cannot override the intended hierarchy. Separate major page sections with one layout gap and use a smaller gap for related items. In repeated rows, give metadata a predictable order and avoid separators that can wrap onto their own line. Keep short action labels on one line and let the controls reflow when space runs out. When restoring an approved panel, compare its copy, layout and primary action against the reviewed revision.
 

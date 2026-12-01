@@ -434,6 +434,7 @@
 
 .invitation {
   @include editorial.archive-panel;
+  position: relative;
   display: grid;
   grid-template:
     'heading portrait' auto
@@ -442,7 +443,7 @@
   align-items: center;
   gap: 0.7rem 0.85rem;
   margin-block-start: clamp(2.5rem, 5vw, 4.5rem);
-  padding: clamp(1rem, 3.2vw, 2.3rem);
+  padding: clamp(1rem, 2.6vw, 2rem);
 
   .actions {
     grid-area: actions;
@@ -453,22 +454,25 @@
   h2 {
     grid-area: heading;
     font-size: clamp(1.38rem, 1.16rem + 0.8vw, 1.95rem);
-
-    span {
-      color: inherit;
-      font: inherit;
-      letter-spacing: inherit;
-    }
+    font-weight: var(--font-weight-bold);
   }
+}
+
+.invitationAnchor {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 1px;
+  block-size: 1px;
 }
 
 .invitationCopy {
   grid-area: copy;
-  max-inline-size: 61ch;
+  max-inline-size: 74ch;
   font-size: 0.94rem;
   line-height: 1.55;
 
-  p + p { margin-block-start: 0.45rem; }
+  p + p { margin-block-start: 0.65rem; }
 }
 
 .invitationPortrait {
@@ -820,12 +824,13 @@
     grid-template:
       'heading portrait' auto
       'copy portrait' auto
-      'actions portrait' auto / minmax(0, 1fr) minmax(8rem, 0.38fr);
-    column-gap: clamp(1rem, 3.2vw, 2.3rem);
+      'actions portrait' auto / minmax(0, 1fr) minmax(8rem, 0.44fr);
+    column-gap: clamp(1.25rem, 3vw, 2.5rem);
   }
 
   .invitationPortrait {
     inline-size: min(100%, clamp(9rem, 17vw, 13.5rem));
+    justify-self: start;
   }
 }
 
