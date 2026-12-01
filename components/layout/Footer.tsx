@@ -24,6 +24,7 @@ const defaultSections: FooterSection[] = [
       { href: '/blog', label: 'Business And Technology blog' },
       { href: '/forum', label: 'The brainstorming forum' },
       { href: '/about', label: 'About me' },
+      { href: '/speaker', label: 'Speaking' },
       { href: '/contact', label: 'Contact' },
     ]
   },
@@ -89,7 +90,7 @@ export const Footer = ({
                         {link.label}
                       </a>
                     ) : (
-                      <Link href={link.href} className="profile-link">
+                      <Link href={link.href} className="profile-link" prefetch={false}>
                         {link.label}
                       </Link>
                     )}
