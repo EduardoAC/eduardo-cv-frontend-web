@@ -3191,14 +3191,585 @@
     "title": "From Isolation to Acceleration: Building the fastest payment platform on an iFrame",
     "event": "CityJS London",
     "status": "delivered",
-    "date": "2026-04",
-    "datePrecision": "month",
+    "date": "2026-04-17",
+    "datePrecision": "day",
     "familyKey": "payment-performance",
     "sourceUrl": "https://luma.com/wubadkjm",
-    "premise": "An earlier conference version of the payment performance story I later brought to React Alicante.",
+    "premise": "At CityJS London 2026, I shared how we traced slow payment iframe startup in Brazil and used hybrid static rendering to show the Vue.js cashier sooner.",
     "format": "conference",
-    "shortTitle": "From Isolation to Acceleration at CityJS",
-    "workKey": "from-isolation-to-acceleration"
+    "shortTitle": "From Isolation to Acceleration at CityJS London 2026",
+    "workKey": "from-isolation-to-acceleration",
+    "recording": {
+      "status": "available",
+      "watchUrl": "https://www.youtube.com/watch?v=_UNpsNR2kxU",
+      "youtubeId": "_UNpsNR2kxU"
+    },
+    "detail": {
+      "background": [
+        "I walked through what happened after we put a shared Vue.js cashier inside an iframe. The boundary let us ship payment changes independently across desktop web, mobile web, Android and iOS. Each hand-off from the parent app still had a cost. In Brazil, the 90th-percentile load time had started at around 16 seconds.",
+        "The April deck follows the investigation from a browser profile to production Sentry traces. The CDN cache hit rate was above 99.5%, but P90 network round-trip time was 153 ms in Brazil and 59 ms in Europe. The same sequence of host context, feature flags and on-demand code made customers in Brazil pay for those round trips several times. We took experimentation off the critical path and reduced crawler noise in the measurements so we could see how real customers were doing.",
+        "I also shared an early hybrid static site generation (SSG) trial, rolled out at 50% in Brazil on 10 April. We generated the first screen at build time for each market, language and payment flow, then handed off to the Vue app to resolve live session data and payment options. In that comparison, P90 Largest Contentful Paint fell from 3.84 to 2.60 seconds. The three-day weighted P90 load time barely moved, from 6.59 to 6.62 seconds. Customers could see the cashier sooner while the app still had work to do before it was ready to use."
+      ],
+      "takeaways": [
+        "Read a browser profile alongside real-user traces. HTML can arrive quickly while the customer still waits for the host app, feature flags or payment components.",
+        "Keep P99 as a watchpoint. After reducing crawler and spam traffic, we used P90 to guide everyday decisions about customer waits.",
+        "Measure when the main content appears and when the customer can act. A static first screen can improve what customers see while session data and payment options still load."
+      ],
+      "conclusion": "The April trial gave us a way to bring the first screen forward while keeping the existing cashier in service. The September lightning talk at React Alicante steps back to show how that work fit into the wider rollout.",
+      "relatedArticles": [
+        "the-initialisation-trap-in-typescript",
+        "leveraging-metrics-to-communicate-business-value"
+      ]
+    },
+    "deck": {
+      "appearanceId": "cityjs-london-2026",
+      "id": "isolation-to-acceleration",
+      "revision": "cityjs-london-apr-2026",
+      "talkSlug": "from-isolation-to-acceleration",
+      "sourceFolder": "from-isolation-to-acceleration-2026-04-17",
+      "sourceFiles": [
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.001.jpeg",
+          "sha256": "46500a062042e85156c92d5814a7ecbe6e49bd0b0b3f792e4cec9f5373328ebf"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.002.jpeg",
+          "sha256": "b948d5c5127af3cb7ca319499ea854fcc8f47f9e305e73da127af198ceb56140"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.003.jpeg",
+          "sha256": "9f9541880ea82feeb40794782bba8aa4d6b28758c4c73940794b726f0e785708"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.004.jpeg",
+          "sha256": "873167bbff1653bde88412cc06fc3648a7d9717590de89eb5674a4a92ab27169"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.005.jpeg",
+          "sha256": "d7822dc71be609f8bdecad8ba1b6e33f2aabf539d2241d199279f4e391886cb7"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.006.jpeg",
+          "sha256": "8f033ec68382ba6e63d9ffc89c4e185234eb02937a7d9afa284a5d532dccad92"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.007.jpeg",
+          "sha256": "0d82bf8fa77c89d875b0e05726af1f45980c057fbbaf5631b2a7333e211bc0dc"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.008.jpeg",
+          "sha256": "fe7aa039b920535a7ac9bc626360060c10fb769356bf43ed39806a3544f3bdb0"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.009.jpeg",
+          "sha256": "31e5593acc32da84d002e8439653b2e2815461a8851d0c98252e6dbf38000c2f"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.010.jpeg",
+          "sha256": "ae27aead6a5621dc48893c689d424d7fad47a37c321eaa21c33d0e89a178154e"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.011.jpeg",
+          "sha256": "95cef0d7650f15189fb6b956caa831d36404c085b026998467d18f2fc64684c1"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.012.jpeg",
+          "sha256": "b8aaf3bee8726d1f5a5d1cc2f271e023b10dab231198aad9267738e94b7a6dae"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.013.jpeg",
+          "sha256": "020f1e35e63c7027687b00102caaca72bc11cfef433ec362eea0028c6f4c8cb4"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.014.jpeg",
+          "sha256": "82e815bbee075f8606ad175503252293cc17c36469a8f73b5c4275e1e2e8b0bd"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.015.jpeg",
+          "sha256": "530afce13d8bfbf62a79c41561464763f119601eb26de133423f3399e7671e81"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.016.jpeg",
+          "sha256": "75effcbfeef92132c774738c970c0eedfe660567a51447334ad6d20e8840507e"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.017.jpeg",
+          "sha256": "d404a4b1391d04f300c3ed65a70b23989323cd46eed6e15dd87914171bf55039"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.018.jpeg",
+          "sha256": "73df4f215a1c1484e3a19eb91452d8d2e6cda0383907c2f4997bb68f1e4f6e04"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.019.jpeg",
+          "sha256": "eb64ac74bbc7fb0f3c7dfdb16b05fdeb82e9f4800063234ba40312e051e095c4"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.020.jpeg",
+          "sha256": "a4fce7735d54c064b0a1c44589b042c6e8ad6dca05b6f52f59aeb5b36c03fa5a"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.021.jpeg",
+          "sha256": "d5f45d23223b8020da1f58d195c019f105cdc5656141f24fe20ae28597364e7d"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.022.jpeg",
+          "sha256": "262fd34dd64e886cdfa54d4dd65060b31ee81d80af91f054b81e5f677510cb8c"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.023.jpeg",
+          "sha256": "d3170b5ebc5ecb37b33e7dd163f0b864fe25928cc9c0961be401e01923d7f0f1"
+        },
+        {
+          "filename": "Final - From Isolation to Acceleration - Eduardo Aparicio Cardenes - 17th April 2026.024.jpeg",
+          "sha256": "636aac9198e50878b9a2d469be13f9e98990d270bfb1f1915d5caa1d83fa89bf"
+        }
+      ],
+      "exportStatus": "approved-public",
+      "credit": "Slides by Eduardo Aparicio Cárdenes",
+      "slides": [
+        {
+          "id": "opening",
+          "number": 1,
+          "title": "From Isolation to Acceleration",
+          "caption": "The opening slide of the CityJS London conference talk.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/01-opening.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Title slide for the payment iframe talk with Eduardo Aparicio Cárdenes and the date 17 April 2026"
+          },
+          "download": {
+            "id": "slide-opening",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/01-from-isolation-to-acceleration-opening-2026-04-17.png",
+            "bytes": 650512,
+            "format": "png"
+          }
+        },
+        {
+          "id": "brazil-performance-trend",
+          "number": 2,
+          "title": "Payment performance and deposit activity in Brazil",
+          "caption": "The deck traces an overall fall in Brazilian P90 load time from around 16 seconds across successive changes. Deposit activity rose over the same period. The talk treats those trends as a correlation.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/02-brazil-performance-trend.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Weekly chart of Brazilian cashier load times and deposit activity, annotated with releases and Android rollout milestones"
+          },
+          "download": {
+            "id": "slide-brazil-performance-trend",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/02-from-isolation-to-acceleration-brazil-performance-trend-2026-04-17.png",
+            "bytes": 815883,
+            "format": "png"
+          }
+        },
+        {
+          "id": "investigation-roadmap",
+          "number": 3,
+          "title": "From customer experience to architecture",
+          "caption": "The talk starts with what customers experienced and works through prefetching, simplification and hybrid rendering.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/03-investigation-roadmap.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Agenda covering customer experience, system mapping, prioritisation and successive architecture changes"
+          },
+          "download": {
+            "id": "slide-investigation-roadmap",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/03-from-isolation-to-acceleration-investigation-roadmap-2026-04-17.png",
+            "bytes": 771080,
+            "format": "png"
+          }
+        },
+        {
+          "id": "cashier-isolation",
+          "number": 4,
+          "title": "Why we isolated the cashier",
+          "caption": "The isolated app could ship changes across four channels independently. The host and iframe still had to exchange information during startup.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/04-cashier-isolation.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "An embedded deposit screen beside the four delivery channels and the goals of the iframe boundary"
+          },
+          "download": {
+            "id": "slide-cashier-isolation",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/04-from-isolation-to-acceleration-cashier-isolation-2026-04-17.png",
+            "bytes": 836335,
+            "format": "png"
+          }
+        },
+        {
+          "id": "operational-scale",
+          "number": 5,
+          "title": "Why slow payment moments mattered",
+          "caption": "Traffic and device figures explain why tuning the experience around Brazil mattered for this release.",
+          "notes": "The slide reports roughly 1.3 million transactions a day and around 750,000 in Brazil. Mobile channels account for about 68%.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/05-operational-scale.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "March 2026 payment-scale figures and a market-share pie chart with Brazil as the largest segment"
+          },
+          "download": {
+            "id": "slide-operational-scale",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/05-from-isolation-to-acceleration-operational-scale-2026-04-17.png",
+            "bytes": 604194,
+            "format": "png"
+          }
+        },
+        {
+          "id": "system-mapping",
+          "number": 6,
+          "title": "Mapping the whole system",
+          "caption": "The investigation connects local profiling to what customers experienced across markets.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/06-system-mapping.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Four steps connect browser profiling, app startup, regional latency and hidden waits"
+          },
+          "download": {
+            "id": "slide-system-mapping",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/06-from-isolation-to-acceleration-system-mapping-2026-04-17.png",
+            "bytes": 625500,
+            "format": "png"
+          }
+        },
+        {
+          "id": "browser-profile",
+          "number": 7,
+          "title": "Following the waits in a browser profile",
+          "caption": "A local profile helped locate the waits before we looked for the same sequence in production.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/07-browser-profile.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Browser performance timeline with request and rendering work spread across startup"
+          },
+          "download": {
+            "id": "slide-browser-profile",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/07-from-isolation-to-acceleration-browser-profile-2026-04-17.png",
+            "bytes": 683386,
+            "format": "png"
+          }
+        },
+        {
+          "id": "startup-dependency-graph",
+          "number": 8,
+          "title": "What has to happen before the cashier is ready?",
+          "caption": "A view of the full dependency chain makes it easier to ask what should block the first screen.",
+          "notes": "Bootstrap uses URL and host context. Session data, flags and translations feed the stores. Payment methods are resolved and their UI is loaded before final rendering and readiness.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/08-startup-dependency-graph.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Dependency graph from the first HTML through app context, stores, payment-method resolution and rendering"
+          },
+          "download": {
+            "id": "slide-startup-dependency-graph",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/08-from-isolation-to-acceleration-startup-dependency-graph-2026-04-17.png",
+            "bytes": 540696,
+            "format": "png"
+          }
+        },
+        {
+          "id": "why-brazil",
+          "number": 9,
+          "title": "Why did the wait grow in Brazil?",
+          "caption": "The team examined what had to finish in sequence before the cashier could respond.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/09-why-brazil.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "A question asking what the application serialises during startup"
+          },
+          "download": {
+            "id": "slide-why-brazil",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/09-from-isolation-to-acceleration-why-brazil-2026-04-17.png",
+            "bytes": 617110,
+            "format": "png"
+          }
+        },
+        {
+          "id": "regional-round-trip-time",
+          "number": 10,
+          "title": "The cost of round trips by market",
+          "caption": "Each sequential request cost more time in Brazil even though the CDN cache hit rate stayed above 99.5%.",
+          "notes": "The deck reports Europe at 19 ms median and 59 ms P90, and Brazil at 98 ms median and 153 ms P90.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/10-regional-round-trip-time.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Side-by-side network latency charts showing higher round-trip times for Brazil than Europe"
+          },
+          "download": {
+            "id": "slide-regional-round-trip-time",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/10-from-isolation-to-acceleration-regional-round-trip-time-2026-04-17.png",
+            "bytes": 691400,
+            "format": "png"
+          }
+        },
+        {
+          "id": "sentry-field-trace",
+          "number": 11,
+          "title": "Checking the pattern in Sentry",
+          "caption": "Traces from actual visits showed the serial startup pattern across devices and connections.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/11-sentry-field-trace.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "A production mobile trace with late payment resources and a long wait to render meaningful content"
+          },
+          "download": {
+            "id": "slide-sentry-field-trace",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/11-from-isolation-to-acceleration-sentry-field-trace-2026-04-17.png",
+            "bytes": 754622,
+            "format": "png"
+          }
+        },
+        {
+          "id": "late-usable-cashier",
+          "number": 12,
+          "title": "Why fast HTML still meant a wait",
+          "caption": "A spinner was visible while meaningful cashier UI was still waiting for resources.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/12-late-usable-cashier.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "List of delays beside a Sentry trace, including backend calls, flags and on-demand Vue components"
+          },
+          "download": {
+            "id": "slide-late-usable-cashier",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/12-from-isolation-to-acceleration-late-usable-cashier-2026-04-17.png",
+            "bytes": 875233,
+            "format": "png"
+          }
+        },
+        {
+          "id": "migration-trade-off",
+          "number": 13,
+          "title": "The limits of the original migration design",
+          "caption": "The isolation that made it easier to release the cashier left a startup cost to investigate.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/13-migration-trade-off.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Two lines summarising a design optimised for migration and its cost to customers"
+          },
+          "download": {
+            "id": "slide-migration-trade-off",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/13-from-isolation-to-acceleration-migration-trade-off-2026-04-17.png",
+            "bytes": 625013,
+            "format": "png"
+          }
+        },
+        {
+          "id": "prioritising-changes",
+          "number": 14,
+          "title": "How we chose and measured changes",
+          "caption": "The team tracked request blocking, traffic quality, startup hand-offs and first-screen rendering separately.",
+          "notes": "The plan moved experiments off the first view, reduced bot noise, brought minimum context forward and tried a hybrid wrapper for first paint. Deposit volume remained a separate business signal.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/14-prioritising-changes.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Table mapping four startup or measurement issues to an intervention and a success measure"
+          },
+          "download": {
+            "id": "slide-prioritising-changes",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/14-from-isolation-to-acceleration-prioritising-changes-2026-04-17.png",
+            "bytes": 652971,
+            "format": "png"
+          }
+        },
+        {
+          "id": "flag-request-critical-path",
+          "number": 15,
+          "title": "Removing flag and experimentation waits",
+          "caption": "The deck reports roughly 1.5 to 3 seconds of improvement around P90 after this cleanup. Moving work to the parent also carried a coupling cost.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/15-flag-request-critical-path.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Problem, decision and result panels for removing flag evaluation and experimentation from the critical path"
+          },
+          "download": {
+            "id": "slide-flag-request-critical-path",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/15-from-isolation-to-acceleration-flag-request-critical-path-2026-04-17.png",
+            "bytes": 744242,
+            "format": "png"
+          }
+        },
+        {
+          "id": "measurement-noise",
+          "number": 16,
+          "title": "Separating customer experience from crawler noise",
+          "caption": "A web application firewall reduced crawler and spam noise. P90 became the working measure while P99 remained a watchpoint.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/16-measurement-noise.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "A traffic chart and a comparison of bot filtering, P90 and P99"
+          },
+          "download": {
+            "id": "slide-measurement-noise",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/16-from-isolation-to-acceleration-measurement-noise-2026-04-17.png",
+            "bytes": 668110,
+            "format": "png"
+          }
+        },
+        {
+          "id": "shortening-initialisation",
+          "number": 17,
+          "title": "Shortening initialisation without a rewrite",
+          "caption": "Passing the minimum context earlier and rendering useful HTML moved the first view forward. The SPA still needed to hydrate and finish runtime work.",
+          "notes": "The trial compares Largest Contentful Paint, time to first byte and load duration at several percentiles. The three-day weighted P90 was essentially flat at 6.59 versus 6.62 seconds.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/17-shortening-initialisation.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "A startup dependency diagram alongside changes to the first view and a table of trial metrics"
+          },
+          "download": {
+            "id": "slide-shortening-initialisation",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/17-from-isolation-to-acceleration-shortening-initialisation-2026-04-17.png",
+            "bytes": 723916,
+            "format": "png"
+          }
+        },
+        {
+          "id": "hybrid-rollout",
+          "number": 18,
+          "title": "The April hybrid SSG rollout",
+          "caption": "The talk records the initial rollout stage as of the London conference.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/18-hybrid-rollout.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Title card stating that the hybrid static site generation trial launched at 50% in Brazil on 10 April 2026"
+          },
+          "download": {
+            "id": "slide-hybrid-rollout",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/18-from-isolation-to-acceleration-hybrid-rollout-2026-04-17.png",
+            "bytes": 636060,
+            "format": "png"
+          }
+        },
+        {
+          "id": "url-to-static-variant",
+          "number": 19,
+          "title": "Using route context to select the first screen",
+          "caption": "The routing context selects prebuilt deposit or withdrawal content for a market and language.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/19-url-to-static-variant.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "An example URL diagram separating deployment environment, market, locale and payment flow"
+          },
+          "download": {
+            "id": "slide-url-to-static-variant",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/19-from-isolation-to-acceleration-url-to-static-variant-2026-04-17.png",
+            "bytes": 536572,
+            "format": "png"
+          }
+        },
+        {
+          "id": "ssg-wrapper-boundaries",
+          "number": 20,
+          "title": "What the static wrapper can prepare",
+          "caption": "The wrapper reused Vue startup to prepare a first view. Session-specific state and payment availability still resolved at runtime.",
+          "notes": "Market, locale and payment type select a generated route. The existing app then resumes initialisation and adjusts to live customer context.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/20-ssg-wrapper-boundaries.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "A wrapper architecture diagram showing prebuilt jurisdiction routes alongside runtime context and payment dependencies"
+          },
+          "download": {
+            "id": "slide-ssg-wrapper-boundaries",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/20-from-isolation-to-acceleration-ssg-wrapper-boundaries-2026-04-17.png",
+            "bytes": 588763,
+            "format": "png"
+          }
+        },
+        {
+          "id": "first-paint-and-hydration",
+          "number": 21,
+          "title": "First paint and client takeover",
+          "caption": "Vite SSG put the first screen on the page earlier while the existing app took over after the initial paint.",
+          "notes": "In the SPA sequence, the browser waited for parent synchronisation, dynamic imports and payment resolution before meaningful UI. In the hybrid sequence it could paint pre-rendered HTML first.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/21-first-paint-and-hydration.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Before-and-after timelines compare an empty SPA shell with useful HTML followed by hydration"
+          },
+          "download": {
+            "id": "slide-first-paint-and-hydration",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/21-from-isolation-to-acceleration-first-paint-and-hydration-2026-04-17.png",
+            "bytes": 687561,
+            "format": "png"
+          }
+        },
+        {
+          "id": "hybrid-trial-results",
+          "number": 22,
+          "title": "What the hybrid trial moved",
+          "caption": "The first screen improved more than the overall load-time distribution in this comparison.",
+          "notes": "The three-day weighted P90 load time was 6.59 seconds for the SPA and 6.62 seconds for the hybrid version. The overall performance trend at the start of the talk spans multiple releases and changes.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/22-hybrid-trial-results.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "SPA and hybrid SSG performance charts with P90 Largest Contentful Paint falling from 3.84 to 2.60 seconds and three-day weighted P90 load time nearly flat"
+          },
+          "download": {
+            "id": "slide-hybrid-trial-results",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/22-from-isolation-to-acceleration-hybrid-trial-results-2026-04-17.png",
+            "bytes": 773034,
+            "format": "png"
+          }
+        },
+        {
+          "id": "lessons-from-the-rollout",
+          "number": 23,
+          "title": "Lessons from the rollout",
+          "caption": "Improve one step at a time and use the measurements from each release to decide where to work next.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/23-lessons-from-the-rollout.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Six takeaways about customer conditions, measurement, early content and the cost of added complexity"
+          },
+          "download": {
+            "id": "slide-lessons-from-the-rollout",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/23-from-isolation-to-acceleration-lessons-from-the-rollout-2026-04-17.png",
+            "bytes": 604522,
+            "format": "png"
+          }
+        },
+        {
+          "id": "closing",
+          "number": 24,
+          "title": "Thanks and follow-up",
+          "caption": "The final slide credits Eduardo and offers attendees a way to continue the conversation.",
+          "preview": {
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/24-closing.webp",
+            "width": 1440,
+            "height": 810,
+            "alt": "Closing slide with Eduardo’s portrait, a short introduction and a LinkedIn QR code"
+          },
+          "download": {
+            "id": "slide-closing",
+            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/24-from-isolation-to-acceleration-closing-2026-04-17.png",
+            "bytes": 2030583,
+            "format": "png"
+          }
+        }
+      ]
+    }
   },
   {
     "id": "halfstack-london-2025",

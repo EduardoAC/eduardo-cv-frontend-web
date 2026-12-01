@@ -237,12 +237,40 @@
       "metadata": {
         "title": "From Isolation to Acceleration: Building the fastest payment platform on an iFrame",
         "status": "delivered",
-        "date": "2026-04",
-        "datePrecision": "month",
+        "date": "2026-04-17",
+        "datePrecision": "day",
         "event": "CityJS London",
         "location": null,
         "sourceUrl": "https://luma.com/wubadkjm"
-      }
+      },
+      "recording": "https://www.youtube.com/watch?v=_UNpsNR2kxU",
+      "deckId": "isolation-to-acceleration",
+      "slides": [
+        "opening",
+        "brazil-performance-trend",
+        "investigation-roadmap",
+        "cashier-isolation",
+        "operational-scale",
+        "system-mapping",
+        "browser-profile",
+        "startup-dependency-graph",
+        "why-brazil",
+        "regional-round-trip-time",
+        "sentry-field-trace",
+        "late-usable-cashier",
+        "migration-trade-off",
+        "prioritising-changes",
+        "flag-request-critical-path",
+        "measurement-noise",
+        "shortening-initialisation",
+        "hybrid-rollout",
+        "url-to-static-variant",
+        "ssg-wrapper-boundaries",
+        "first-paint-and-hydration",
+        "hybrid-trial-results",
+        "lessons-from-the-rollout",
+        "closing"
+      ]
     },
     {
       "id": "halfstack-london-2025",
