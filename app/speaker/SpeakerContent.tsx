@@ -15,7 +15,10 @@ const invitationIllustration = {
   height: 432,
   alt: '',
 };
-export const speakerDescription = 'Talks, slide decks and interviews with Eduardo Aparicio Cárdenes on frontend architecture, testing, performance and how teams ship software.';
+export const speakerDescription =
+  'Explore Eduardo Aparicio Cárdenes’ technical conference talks, ' +
+  'recordings and slides on frontend architecture, web performance, ' +
+  'software testing and continuous delivery.';
 
 export function speakerMetadata(path: string, title: string, description: string, image?: SpeakerImage): Metadata {
   return {
