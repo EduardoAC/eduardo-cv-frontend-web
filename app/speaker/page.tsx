@@ -1,120 +1,94 @@
 import Link from 'next/link';
-import { appearances, details, familyLabels, talkPath } from '@/lib/speaker/appearances';
+import { appearanceFormat, appearances, familyLabels, featuredTalk, talkPath } from '@/lib/speaker/appearances';
 import type { Appearance } from '@/lib/speaker/model';
-import { getResourceAvailability, getTalkCover } from '@/lib/speaker/resources';
+import editorial from '@/content/speaker/editorial.json';
+import { BLOG_AUTHOR_PATH } from '@/lib/blog/author';
+import { SpeakerArchive } from './SpeakerArchive';
 import {
   absoluteSpeakerUrl, EventLine, OrganiserInvite, speakerAuthorTitle, speakerDescription,
-  SpeakerJsonLd, speakerMetadata, ResourceAvailability, TalkActions, TalkImage,
+  SpeakerJsonLd, speakerMetadata, TalkActions, TalkImage,
 } from './SpeakerContent';
 import styles from './Speaker.module.scss';
 
-const featured = details.find(({ slug }) => slug === 'aws-ug-uk-2026');
-const selected = details.filter((talk) => talk.slug !== featured?.slug && getTalkCover(talk));
 const archiveYear = ({ date }: Appearance) => date?.slice(0, 4) ?? 'undated';
 const years = Array.from(new Set(appearances.map(archiveYear)));
+const formatKey = (appearance: Appearance) => appearance.format ?? appearance.status;
+const topics = Array.from(new Set(appearances.map(({ familyKey }) => familyKey)))
+  .map((key) => ({ key, label: familyLabels[key] ?? key.replace(/-/g, ' ') }))
+  .sort((a, b) => a.label.localeCompare(b.label, 'en-GB'));
+const formats = Array.from(new Map(appearances.map((appearance) => [
+  formatKey(appearance), { key: formatKey(appearance), label: appearanceFormat(appearance) },
+])).values());
 
-export const metadata = speakerMetadata('/speaker', speakerAuthorTitle('Speaking'), speakerDescription, featured && getTalkCover(featured));
+const stagePhoto = {
+  src: '/images/about-eduardo-hacktheviual-1280-optimized-1280.webp',
+  width: 1280,
+  height: 853,
+  alt: 'Two members of the Sharon team holding devices up to the audience as they demonstrate their project',
+};
 
-export const viewport = { maximumScale: undefined, userScalable: true };
+export const metadata = speakerMetadata('/speaker', speakerAuthorTitle('Speaking'), speakerDescription, stagePhoto);
 
-function Artwork({ appearance, featured = false }: { appearance: Appearance; featured?: boolean }) {
-  const preview = getTalkCover(appearance);
-  const { video } = getResourceAvailability(appearance);
-  if (!preview) return null;
-
+function ArchiveRow({ appearance }: { appearance: Appearance }) {
   return (
-    <figure className={styles.artwork}>
-      <Link href={talkPath(appearance.slug)} aria-label={`Open talk: ${appearance.title}`} prefetch={false}>
-        <TalkImage image={preview} sizes={featured ? '(min-width: 1200px) 620px, (min-width: 780px) 52vw, 92vw' : '(min-width: 1200px) 380px, (min-width: 1024px) 32vw, (min-width: 688px) 47vw, 92vw'} preload={featured} />
-        {video && <span className={styles.playMark} aria-hidden="true">▶</span>}
-      </Link>
-      {preview.credit && <figcaption>{preview.credit}</figcaption>}
-    </figure>
-  );
-}
-
-function CollectionCard({ appearance }: { appearance: Appearance }) {
-  return (
-    <article className={styles.collectionCard}>
-      <Artwork appearance={appearance} />
-      <EventLine appearance={appearance} />
-      <h3><Link href={talkPath(appearance.slug)} prefetch={false}>{appearance.title}</Link></h3>
-      {appearance.premise && <p>{appearance.premise}</p>}
-      <ResourceAvailability appearance={appearance} />
-      <div className={styles.actions}><TalkActions appearance={appearance} /></div>
+    <article data-appearance-id={appearance.id} className={styles.archiveRow}>
+      <div className={styles.archiveDate}>
+        <EventLine appearance={appearance} />
+        <p>{appearanceFormat(appearance)}</p>
+      </div>
+      <div className={styles.archiveEntry}>
+        <h4><Link href={talkPath(appearance.slug)} prefetch={false}>{appearance.title}</Link></h4>
+        <div className={styles.archiveResources}><TalkActions appearance={appearance} compact /></div>
+      </div>
     </article>
   );
 }
 
-function ArchiveRow({ appearance }: { appearance: Appearance }) {
-  const family = familyLabels[appearance.familyKey];
-  return (
-    <li data-appearance-id={appearance.id} className={styles.archiveRow}>
-      <EventLine appearance={appearance} />
-      <div>
-        <h4><Link href={talkPath(appearance.slug)} prefetch={false}>{appearance.title}</Link></h4>
-        {appearance.premise && <p>{appearance.premise}</p>}
-        {family && <p className={styles.family}>{family}</p>}
-      </div>
-      <div className={styles.archiveResources}>
-        <ResourceAvailability appearance={appearance} />
-        <div className={styles.actions}><TalkActions appearance={appearance} /></div>
-      </div>
-    </li>
-  );
-}
-
 export default function SpeakerPage() {
+  const groups = years.map((year) => ({
+    year,
+    rows: appearances.filter((item) => archiveYear(item) === year).map((appearance) => ({
+      id: appearance.id,
+      topic: appearance.familyKey,
+      format: formatKey(appearance),
+      content: <ArchiveRow appearance={appearance} />,
+    })),
+  }));
+
   return (
     <main className={styles.speaker} aria-labelledby="speaker-title">
       <div className={styles.frame}>
         <header className={styles.intro}>
-          <p className={styles.kicker}>Speaking</p>
-          <h1 id="speaker-title">Ideas from building, breaking and making things better.</h1>
-          <div className={styles.introAside}>
-            <p>I share stories from real engineering work. What got in our way, how we decided what to change, and what I’d take into the next challenge.</p>
+          <div className={styles.introCopy}>
+            <h1 id="speaker-title">Speaking</h1>
+            <p className={styles.lead}>What I’ve learnt while building software</p>
+            <p>I started out showing what we’d built at hackathons. Today I share what my teams and I learn from releasing software, testing it and making it faster. I like leaving people with something they can try for themselves.</p>
             <div className={styles.actions}>
               <a className={styles.textLink} href="#archive">Browse the archive <span aria-hidden="true">↓</span></a>
-              <Link className={styles.textLink} href="/contact">Invite me to speak <span aria-hidden="true">↗</span></Link>
+              <a className={styles.textLink} href="#organisers">For organisers <span aria-hidden="true">↓</span></a>
             </div>
           </div>
+          <figure className={styles.introPhoto}>
+            <TalkImage image={stagePhoto} sizes="(min-width: 1000px) 430px, (min-width: 768px) 43vw, 88vw" preload />
+            <figcaption><Link href="/speaker/sharon-hack-the-visual-2015" prefetch={false}>Showing Sharon at Hack The Visual</Link> · London, June 2015</figcaption>
+          </figure>
         </header>
 
-        {featured && (
+        {featuredTalk && (
           <section className={styles.feature} aria-labelledby="featured-talk">
-            <Artwork appearance={featured} featured />
             <div className={styles.featureCopy}>
-              <p className={styles.kicker}>Featured talk</p>
-              <EventLine appearance={featured} />
-              <h2 id="featured-talk">{featured.title}</h2>
-              <p>{featured.premise}</p>
-              <ResourceAvailability appearance={featured} />
-              <div className={styles.actions}><TalkActions appearance={featured} /></div>
+              <EventLine appearance={featuredTalk} />
+              <h2 id="featured-talk"><Link href={talkPath(featuredTalk.slug)} prefetch={false}>{featuredTalk.shortTitle ?? featuredTalk.title}</Link></h2>
+              <p>{featuredTalk.premise}</p>
+              <div className={styles.actions}><TalkActions appearance={featuredTalk} /></div>
             </div>
-          </section>
-        )}
-
-        {selected.length > 0 && (
-          <section className={styles.section} aria-labelledby="selected-talks">
-            <h2 id="selected-talks">Selected talks</h2>
-            <div className={styles.collection}>
-              {selected.map((appearance) => <CollectionCard key={appearance.id} appearance={appearance} />)}
-            </div>
+            <p className={styles.featureAside}>{editorial.featuredContext}</p>
           </section>
         )}
 
         <section className={styles.section} id="archive" aria-labelledby="appearance-archive">
           <h2 id="appearance-archive">Talk archive</h2>
-          {years.map((year) => (
-            <section key={year} className={styles.year} aria-labelledby={`speaker-${year}`}>
-              <h3 id={`speaker-${year}`}>{year === 'undated' ? 'Other talks' : year}</h3>
-              <ul>
-                {appearances.filter((appearance) => archiveYear(appearance) === year).map((appearance) => (
-                  <ArchiveRow key={appearance.id} appearance={appearance} />
-                ))}
-              </ul>
-            </section>
-          ))}
+          <SpeakerArchive groups={groups} topics={topics} formats={formats} />
         </section>
         <OrganiserInvite />
       </div>
@@ -124,6 +98,7 @@ export default function SpeakerPage() {
         name: 'Speaking',
         url: absoluteSpeakerUrl('/speaker'),
         description: speakerDescription,
+        about: { '@id': absoluteSpeakerUrl(`${BLOG_AUTHOR_PATH}#person`) },
         mainEntity: {
           '@type': 'ItemList',
           itemListElement: appearances.map((appearance, index) => ({

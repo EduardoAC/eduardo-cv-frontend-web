@@ -45,6 +45,15 @@ jobs:
       run: npm run test:speaker
       env:
         SPEAKER_BASE_REF: HEAD^1
+        SPEAKER_SCREENSHOT_DIR: ${{ runner.temp }}/speaker-screenshots
+
+    - name: Upload Speaker review screenshots
+      uses: actions/upload-artifact@v7
+      if: always()
+      with:
+        name: speaker-screenshots
+        path: ${{ runner.temp }}/speaker-screenshots/
+        retention-days: 7
 
     - name: Start the application
       run: npm run serve &

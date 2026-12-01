@@ -7,6 +7,7 @@ import { createBlogBreadcrumbItems } from '@/lib/blog/breadcrumbs';
 import type { BlogPost as BlogPostType, BlogPostMeta, BlogResponsiveImageContext } from '@/lib/blog/markdown';
 import type { BlogSeriesContext } from '@/lib/blog/series';
 import { buildTopicPath, getResolvedTopicName } from '@/lib/blog/topics';
+import { appearances, talkPath } from '@/lib/speaker/appearances';
 import Container from '@/components/layout/Container';
 import Breadcrumbs from './Breadcrumbs';
 import MarkdownRenderer from './MarkdownRenderer';
@@ -63,6 +64,7 @@ export default function BlogPost({
   const heroImage = getImageContext(post, 'hero');
   const fallbackHeroImage = getFallbackImageContext(post);
   const displayAuthor = getCanonicalBlogAuthorName(post.author);
+  const speakingAppearances = appearances.filter(({ detail }) => detail?.relatedArticles?.includes(post.slug));
   const shouldShowTableOfContents = post.toc.length > 0;
   const topicName = getResolvedTopicName(post);
   const topicHref = post.topicSlug ? buildTopicPath(post.topicSlug) : null;
@@ -187,6 +189,19 @@ export default function BlogPost({
       <footer className={styles['blog-post-footer']}>
         <BlogShareActions canonicalUrl={canonicalUrl} title={post.title} />
         <BlogAuthorCard />
+        {speakingAppearances.length > 0 && (
+          <section className={styles['related-posts']} aria-labelledby="related-appearances">
+            <h2 className={styles['related-posts-title']} id="related-appearances">Related talks and interviews</h2>
+            <ul>
+              {speakingAppearances.map((appearance) => (
+                <li key={appearance.id}>
+                  <Link href={talkPath(appearance.slug)} prefetch={false}>{appearance.shortTitle ?? appearance.title}</Link>
+                  {appearance.event && ` · ${appearance.event}`}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {relatedPosts.length > 0 && (
           <section className={styles['related-posts']}>
             <div className={styles['related-posts-header']}>

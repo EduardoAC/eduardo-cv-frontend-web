@@ -46,10 +46,10 @@ test('retains public talk routes, decks and slide IDs from the comparison ref', 
       assert.equal(current.deck.sourceFolder, old.deck.sourceFolder, `Changed source folder for ${old.id}`);
       assert.deepEqual(current.deck.sourceFiles, old.deck.sourceFiles, `Changed source images for ${old.id}`);
     }
-    for (const slide of old.deck.slides) {
+    for (const [index, slide] of old.deck.slides.entries()) {
       const replacement = current.deck.slides.find(({ id }) => id === slide.id);
       assert(replacement, `Removed slide ${slide.id} from ${old.id}`);
-      assert.equal(replacement.number, slide.number, `Changed source page for ${old.id}/${slide.id}`);
+      assert.equal(replacement.number, slide.number ?? index + 1, `Changed source page for ${old.id}/${slide.id}`);
       keepPublicAsset(slide.preview, replacement.preview);
       keepPublicAsset(slide.download, replacement.download);
     }
@@ -138,8 +138,6 @@ test('delivers every talk and its available resources through the static export'
     assert.equal(/name="robots" content="noindex/.test(html), !isIndexableTalk(talk));
 
     const { video, slides, pending } = getResourceAvailability(talk);
-    assert.equal(main.includes('Video available'), !!video);
-    assert.equal(main.includes('Slides available'), !!slides);
     assert.equal(main.includes('Recording coming soon'), pending);
     assert.equal(main.includes('href="#recording"'), !!video);
     assert.equal(main.includes('href="#slides"'), !!slides);
@@ -148,6 +146,7 @@ test('delivers every talk and its available resources through the static export'
     if (talk.sourceUrl) assert(main.includes(talk.sourceUrl.replaceAll('&', '&amp;')));
 
     for (const slide of slides?.slides ?? []) {
+      assert(main.includes(`id="slide-${slide.id}"`), `Missing text alternative for ${slide.id}`);
       assert(entries.get(route).includes(slide.preview.src));
       assert.equal(asset(slide.preview.src).subarray(8, 12).toString(), 'WEBP');
       if (slide.preview.width > 768) {

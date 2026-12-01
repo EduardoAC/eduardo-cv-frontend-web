@@ -1,13 +1,16 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { getBlogAuthor } from '@/lib/blog/author';
 import { formatAppearanceDate, talkPath } from '@/lib/speaker/appearances';
 import { getResourceAvailability } from '@/lib/speaker/resources';
 import type { Appearance, SpeakerImage } from '@/lib/speaker/model';
+import type { TalkScope } from '@/lib/speaker/analytics';
+import { TrackedSpeakerLink } from './TrackedSpeakerLink';
 import styles from './Speaker.module.scss';
 
 const author = 'Eduardo Aparicio Cárdenes';
-export const speakerDescription = 'Conference and meetup talks by Eduardo Aparicio Cárdenes on frontend architecture, performance and how teams ship software.';
+export const speakerDescription = 'Talks, slide decks and interviews with Eduardo Aparicio Cárdenes on frontend architecture, testing, performance and how teams ship software.';
 
 export function speakerMetadata(path: string, title: string, description: string, image?: SpeakerImage): Metadata {
   return {
@@ -16,12 +19,13 @@ export function speakerMetadata(path: string, title: string, description: string
     alternates: { canonical: path },
     openGraph: {
       type: 'website',
+      locale: 'en_GB',
       url: path,
       title,
       description,
       images: image && [{ url: image.src, width: image.width, height: image.height, alt: image.alt }],
     },
-    twitter: { card: image ? 'summary_large_image' : 'summary', title, description },
+    twitter: { card: image ? 'summary_large_image' : 'summary', title, description, images: image ? [image.src] : undefined },
   };
 }
 
@@ -31,7 +35,12 @@ export function EventLine({ appearance }: { appearance: Appearance }) {
     <p className={styles.eventLine}>
       {appearance.event && <span>{appearance.event}</span>}
       {appearance.location && <span>{appearance.location}</span>}
-      {appearance.date && <time dateTime={appearance.date}>{formatAppearanceDate(appearance)}</time>}
+      {appearance.date && (
+        <time dateTime={appearance.date}>
+          {appearance.status === 'published' ? 'Published ' : appearance.status === 'presentation' ? 'Deck dated ' : ''}
+          {formatAppearanceDate(appearance)}
+        </time>
+      )}
     </p>
   );
 }
@@ -48,11 +57,13 @@ export function ResourceAvailability({ appearance }: { appearance: Appearance })
   );
 }
 
-export function TalkActions({ appearance, local = false }: { appearance: Appearance; local?: boolean }) {
+export function TalkActions({ appearance, local = false, compact = false }: {
+  appearance: Appearance; local?: boolean; compact?: boolean;
+}) {
   const { video, slides } = getResourceAvailability(appearance);
   const path = local ? '' : talkPath(appearance.slug);
   const action = (anchor: string, label: string, primary: boolean) => {
-    const className = primary
+    const className = primary && !compact
       ? `${styles.control} ${styles.cta} ${styles.primary}`
       : `${styles.textLink} ${styles.secondaryAction}`;
     const content = <>{label} <span aria-hidden="true">{local ? '↓' : '→'}</span></>;
@@ -61,9 +72,9 @@ export function TalkActions({ appearance, local = false }: { appearance: Appeara
   };
   return (
     <>
-      {video && action('#recording', 'Watch recording', true)}
+      {video && action('#recording', appearance.format === 'podcast' ? 'Find episode' : 'View recording', true)}
       {slides && action('#slides', 'View slides', !video)}
-      {!local && !video && !slides &&
+      {!local && !compact && !video && !slides &&
         <Link className={styles.textLink} href={path} prefetch={false}>View talk details</Link>}
     </>
   );
@@ -73,18 +84,23 @@ export function TalkImage({ image, sizes, preload }: { image: SpeakerImage; size
   return <Image src={image.src} alt={image.alt} width={image.width} height={image.height} sizes={sizes} preload={preload} />;
 }
 
-export function OrganiserInvite() {
+export function OrganiserInvite({ scope = { surface: 'speaker_index' }, compact = false }: {
+  scope?: TalkScope | { surface: 'speaker_index' };
+  compact?: boolean;
+}) {
+  const profile = getBlogAuthor();
   return (
-    <section className={styles.invitation} aria-labelledby="speaker-invitation">
+    <section className={styles.invitation} id="organisers" aria-labelledby="speaker-invitation">
       <div>
-        <h2 id="speaker-invitation">Planning a meetup or conference?</h2>
-        <p>Tell me what your audience is working on. We can find a talk that fits.</p>
+        <h2 id="speaker-invitation">Invite me to speak</h2>
+        <p>Tell me what your audience is working on, your event date and the format you have in mind.</p>
+        {!compact && <p>Eduardo Aparicio Cárdenes is a senior frontend engineer at Super, a mentor and the creator of GenX API. His conference talks and meetup sessions cover frontend architecture, performance, and testing and delivery.</p>}
       </div>
       <div className={styles.actions}>
-        <Link className={`${styles.control} ${styles.cta} ${styles.primary}`} href="/contact">
-          Get in touch <span aria-hidden="true">→</span>
-        </Link>
-        <Link className={styles.textLink} href="/about">About me</Link>
+        <TrackedSpeakerLink action="speaker_contact_click" scope={scope} className={`${styles.control} ${styles.cta} ${styles.primary}`} href="/contact?subject=speaking#contact-form">
+          Send a speaking enquiry <span aria-hidden="true">→</span>
+        </TrackedSpeakerLink>
+        <Link className={styles.textLink} prefetch={false} href={profile.path}>Biography and portrait</Link>
       </div>
     </section>
   );

@@ -180,7 +180,10 @@ export default function AboutPage() {
               said better. Frustration can get me moving, and taking time to reflect or asking someone
               for perspective helps me decide where to go from there.
             </p>
-            <p><Link href="/blog/channeling-failure-into-success-mentoring-lessons-for-engineers">Channeling failure into success</Link></p>
+            <p>
+              <Link href="/blog/channeling-failure-into-success-mentoring-lessons-for-engineers">Channeling failure into success</Link>
+              {' '}·{' '}<Link href="/speaker/mentorship-at-scale" prefetch={false}>Listen to the conversation</Link>
+            </p>
           </section>
 
           <section className={styles.growthSection} aria-labelledby="continuous-growth">

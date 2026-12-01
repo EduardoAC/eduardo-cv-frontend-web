@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
@@ -11,6 +11,7 @@ const catalogue = JSON.parse(await readFile(new URL('../content/speaker/appearan
 const talk = catalogue.find(({ slug }) => slug === 'jsmonthly-london-july-2026');
 const route = '/speaker/' + talk.slug;
 const [opening, next] = talk.deck.slides;
+const screenshotDir = process.env.SPEAKER_SCREENSHOT_DIR;
 const mime = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'application/javascript',
   '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.svg': 'image/svg+xml',
@@ -43,73 +44,73 @@ const appearanceStyles = (element) => element.evaluate((node) => {
   return { backgroundColor, borderColor, borderRadius, color };
 });
 
-test('speaking shares the Blog palette and distinguishes actions from resource labels', async (t) => {
+async function capture(page, name) {
+  if (!screenshotDir) return;
+  await mkdir(screenshotDir, { recursive: true });
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: path.join(screenshotDir, name + '.png'), animations: 'disabled' });
+}
+
+test('the archive keeps its hierarchy, chronology and shareable discovery in both themes', async (t) => {
   const origin = await preview(t);
   const browser = await chromium.launch();
   t.after(() => browser.close());
-  for (const { theme, viewport, isMobile } of [
-    { theme: 'light', viewport: { width: 1440, height: 1000 }, isMobile: false },
-    { theme: 'dark', viewport: { width: 375, height: 850 }, isMobile: true },
+  const expectedOrder = catalogue.toSorted((a, b) => (b.date ?? '').localeCompare(a.date ?? '')).map(({ id }) => id);
+  for (const site of [
+    { theme: 'light', viewport: { width: 1440, height: 1000 } },
+    { theme: 'dark', viewport: { width: 1440, height: 1000 } },
+    { theme: 'light', viewport: { width: 768, height: 1024 }, hasTouch: true },
+    { theme: 'dark', viewport: { width: 768, height: 1024 }, hasTouch: true },
+    { theme: 'light', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+    { theme: 'dark', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+    { theme: 'dark', viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true },
   ]) {
     const context = await browser.newContext({
-      viewport, isMobile, hasTouch: isMobile, colorScheme: theme === 'dark' ? 'light' : 'dark',
-      reducedMotion: 'reduce', serviceWorkers: 'block',
+      viewport: site.viewport, isMobile: site.isMobile, hasTouch: site.hasTouch,
+      colorScheme: site.theme, reducedMotion: 'reduce', serviceWorkers: 'block',
     });
-    await context.addInitScript((preference) => localStorage.setItem('eduardoac-theme-preference', preference), theme);
+    await context.addInitScript((theme) => localStorage.setItem('eduardoac-theme-preference', theme), site.theme);
     await context.route('**/*', (request) => new URL(request.request().url()).origin === origin ? request.continue() : request.abort());
+    const page = await context.newPage();
+    await page.goto(origin + '/speaker');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', site.theme);
+    await expect(page.getByRole('heading', { level: 1, name: 'Speaking' })).toBeVisible();
+    const hero = page.getByRole('img', { name: /Sharon team/ });
+    await expect(hero).toBeVisible();
+    await expect(page.getByRole('link', { name: 'For organisers' })).toBeVisible();
+    const archive = page.getByRole('region', { name: 'Talk archive' });
+    assert.deepEqual(await archive.locator('[data-appearance-id]').evaluateAll((rows) => rows.map((row) => row.dataset.appearanceId)), expectedOrder);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), site.viewport.width);
+    const archiveTop = (await archive.boundingBox()).y;
+    assert(archiveTop < 1200, `archive starts at ${archiveTop}px at ${site.viewport.width}px wide`);
+    await capture(page, `archive-${site.viewport.width}-${site.theme}`);
+
+    const topic = archive.getByLabel('Topic', { exact: true });
+    await expect(topic).toBeEnabled();
+    await topic.selectOption('api-contracts');
+    await expect(archive.getByRole('status')).toHaveText('3 appearances');
+    await expect(page).toHaveURL(/topic=api-contracts/);
+    await page.reload();
+    await expect(topic).toHaveValue('api-contracts');
+    await expect(archive.locator('[data-appearance-id]')).toHaveCount(3);
+    await archive.getByLabel('Format', { exact: true }).selectOption('podcast');
+    await expect(archive.getByRole('status')).toHaveText('No appearances match both filters.');
+    await page.goBack();
+    await expect(archive.locator('[data-appearance-id]')).toHaveCount(3);
+    await archive.getByRole('button', { name: 'Clear filters' }).click();
+    await archive.getByLabel('Format', { exact: true }).selectOption('podcast');
+    await expect(archive.locator('[data-appearance-id]')).toHaveCount(2);
+
     const blog = await context.newPage();
-    const speaker = await context.newPage();
-    await Promise.all([blog.goto(origin + '/blog'), speaker.goto(origin + '/speaker')]);
-
-    const blogPanel = blog.getByRole('region', { name: 'Browse blog tags' });
-    const title = catalogue.find(({ slug }) => slug === 'aws-ug-uk-2026').title;
-    const featured = speaker.getByRole('region', { name: title, exact: true });
-    await expect(speaker.locator('html')).toHaveAttribute('data-theme', theme);
-    assert.deepEqual(await appearanceStyles(featured), await appearanceStyles(blogPanel));
-    assert.match(await featured.evaluate((node) => getComputedStyle(node).backgroundImage), /^linear-gradient\(/);
-    const selected = speaker.getByRole('region', { name: 'Selected talks' }).getByRole('article').first();
-    await expect(selected).toHaveCSS('background-image', 'none');
-
-    const heading = featured.getByRole('heading', { name: title, exact: true });
-    const headingSize = await heading.evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
-    assert(headingSize < (isMobile ? 22 : 30), 'Featured heading fits the intended scale');
-
-    const resources = featured.getByRole('list', { name: 'Available resources' });
-    assert.deepEqual(await resources.getByRole('listitem').allTextContents(), ['Video available', 'Slides available']);
-    await expect(resources.locator('a, button, [tabindex]')).toHaveCount(0);
-    const label = await appearanceStyles(resources.getByRole('listitem').first());
-    assert.equal(label.backgroundColor, 'rgba(0, 0, 0, 0)');
-    assert.equal(label.borderRadius, '0px');
-
-    const watch = featured.getByRole('link', { name: 'Watch recording' });
-    const slides = featured.getByRole('link', { name: 'View slides', exact: true });
-    const primary = await appearanceStyles(watch);
-    assert.equal(primary.borderRadius, '8px');
-    assert.notEqual(primary.backgroundColor, label.backgroundColor);
-    await expect(slides).toHaveCSS('background-color', label.backgroundColor);
-    await expect(slides).toHaveCSS('border-top-width', '0px');
-    await expect(slides).toHaveCSS('text-decoration-line', 'underline');
-    if (theme === 'dark') assert.equal(primary.color, (await appearanceStyles(heading)).color);
-    if (isMobile) {
-      const watchBox = await watch.boundingBox();
-      const slidesBox = await slides.boundingBox();
-      assert(Math.abs(watchBox.y + watchBox.height / 2 - (slidesBox.y + slidesBox.height / 2)) < 1);
-    }
-    await expect(watch).toHaveAttribute('href', '/speaker/aws-ug-uk-2026#recording');
-    await expect(slides).toHaveAttribute('href', '/speaker/aws-ug-uk-2026#slides');
-
-    const archive = speaker.getByRole('region', { name: 'Talk archive', exact: true });
-    await expect(archive.locator('[data-appearance-id]')).toHaveCount(catalogue.length);
-    await expect(archive.getByRole('button')).toHaveCount(0);
-
     await blog.goto(origin + '/blog/testing-payment-flows-with-outside-in-testing-part-2');
-    const blogCopy = blog.getByRole('button', { name: 'Copy link', exact: true });
-
-    await speaker.goto(origin + route);
-    const speakerCopy = speaker.getByRole('button', { name: 'Copy talk link' });
-    await expect(speakerCopy).toBeVisible();
-    assert.deepEqual(await appearanceStyles(speakerCopy), await appearanceStyles(blogCopy));
-    assert.deepEqual(await appearanceStyles(speaker.getByRole('link', { name: 'View slides', exact: true })), primary);
+    await page.goto(origin + route + '#slides');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), site.viewport.width);
+    await expect(page.getByRole('button', { name: 'Read slide notes' })).toBeVisible();
+    await capture(page, `viewer-${site.viewport.width}-${site.theme}`);
+    assert.deepEqual(
+      await appearanceStyles(page.getByRole('button', { name: 'Copy talk link' })),
+      await appearanceStyles(blog.getByRole('button', { name: 'Copy link', exact: true })),
+    );
     await context.close();
   }
 });
@@ -148,12 +149,15 @@ test('archive → slides → keyboard → share or download through the producti
   await page.keyboard.press('ArrowRight');
   await expect(stage.getByRole('heading', { name: next.title, exact: true })).toBeVisible();
   await expect(advance).toBeFocused();
+  await expect(page).toHaveURL(new RegExp('#slide-' + next.id + '$'));
 
   const expand = stage.getByRole('button', { name: 'Expand' });
   await expand.focus();
   await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused();
+  await dialog.getByRole('button', { name: 'Actual size' }).click();
+  await expect(dialog.getByRole('button', { name: 'Actual size' })).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(expand).toBeFocused();
@@ -176,6 +180,10 @@ test('archive → slides → keyboard → share or download through the producti
   await page.goto(origin + route + expectedFragment);
   await page.reload();
   await expect(stage.getByRole('heading', { name: next.title, exact: true })).toBeVisible();
+  const readNotes = stage.getByRole('button', { name: 'Read slide notes' });
+  await readNotes.click();
+  await expect(page.locator(expectedFragment)).toBeVisible();
+  await expect(page.locator(expectedFragment)).toBeFocused();
   await context.close();
 });
 
@@ -213,4 +221,146 @@ test('touch navigation recovers from a missing image and keeps download and anal
     .map((entry) => ({ slide: entry[2].slide_id, format: entry[2].file_format })));
   assert.deepEqual(clicks, [{ slide: next.id, format: 'png' }]);
   await context.close();
+});
+
+test('organisers can open the mobile navigation and retry an actual speaking enquiry', async (t) => {
+  const origin = await preview(t);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block',
+  });
+  let attempts = 0;
+  const sent = [];
+  await context.route('**/*', async (r) => {
+    const request = r.request();
+    const url = new URL(request.url());
+    if (request.method() === 'POST' && url.pathname.startsWith('/subscribe')) {
+      attempts += 1;
+      sent.push(request.postDataJSON());
+      await r.fulfill({
+        status: 200,
+        json: attempts === 1 ? { success: true } : { success: true, contactAccepted: true },
+        headers: { 'Access-Control-Allow-Origin': origin },
+      });
+    } else if (url.origin === origin) await r.continue();
+    else await r.abort();
+  });
+  const page = await context.newPage();
+  await page.goto(origin + '/');
+  const toggle = page.getByRole('button', { name: 'Open navigation' });
+  await toggle.click();
+  const dialog = page.getByRole('dialog', { name: 'Site navigation' });
+  await expect(dialog.getByRole('button', { name: 'Close navigation' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(toggle).toBeFocused();
+  await toggle.click();
+  await dialog.getByRole('link', { name: 'Speaking' }).click();
+  await expect(page).toHaveURL(origin + '/speaker');
+  await expect(dialog).toBeHidden();
+  await page.getByRole('link', { name: 'For organisers' }).click();
+  await expect(page.getByRole('link', { name: 'Biography and portrait' })).toBeVisible();
+  await page.getByRole('link', { name: 'Send a speaking enquiry' }).click();
+  const form = page.getByRole('form', { name: 'Speaking enquiry' });
+  await expect(form).toBeVisible();
+  await form.getByLabel('Name').fill('Audit Visitor');
+  await form.getByLabel('Email').fill('audit@example.test');
+  await form.getByLabel('Message').fill('A local test of the speaking form.');
+  const send = form.getByRole('button', { name: 'Send message' });
+  await send.click();
+  await expect(page.locator('#contact-form').getByRole('alert')).toHaveText(/could not be sent/);
+  await expect(form.getByLabel('Message')).toHaveValue('A local test of the speaking form.');
+  await send.click();
+  await expect(page.getByRole('status').filter({ hasText: 'Your message was sent' })).toBeVisible();
+  assert.equal(attempts, 2);
+  assert.equal(sent[0].kind, 'contact');
+  assert.equal(sent[0].subject, 'Speaking enquiry');
+  await context.close();
+});
+
+test('analytics stays off by default and honours explicit consent, withdrawal and GPC', async (t) => {
+  const origin = await preview(t);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  for (const gpc of [false, true]) {
+    const context = await browser.newContext({ serviceWorkers: 'block' });
+    if (gpc) await context.addInitScript(() => Object.defineProperty(navigator, 'globalPrivacyControl', { value: true }));
+    const requests = [];
+    await context.route('**/*', (r) => {
+      const url = new URL(r.request().url());
+      if (url.hostname === 'www.googletagmanager.com' && url.pathname === '/gtag/js') {
+        requests.push(url.pathname);
+        return r.fulfill({ contentType: 'application/javascript', body: 'window.dataLayer = window.dataLayer || [];' });
+      }
+      return url.origin === origin ? r.continue() : r.abort();
+    });
+    const page = await context.newPage();
+    await page.goto(origin + route);
+    const settings = page.locator('#analytics-preferences');
+    await settings.getByText('Analytics preferences').click();
+    const allow = settings.getByRole('button', { name: 'Allow analytics' });
+    await expect(allow).toBeVisible();
+    assert.deepEqual(requests, []);
+    await allow.click();
+    if (gpc) {
+      await expect(settings.getByRole('status')).toContainText('privacy preference');
+      assert.deepEqual(requests, []);
+    } else {
+      await page.waitForFunction(() => window.analyticsTagReady === true);
+      const sample = page.getByRole('link', { name: /outside-in testing strategy/i }).first();
+      await page.evaluate(() => { document.cookie = '_ga=seed; Path=/'; });
+      await sample.evaluate((link) => link.addEventListener('click', (event) => event.preventDefault(), { once: true }));
+      await sample.click();
+      const events = await page.evaluate(() => window.dataLayer.filter((entry) => entry[0] === 'event' && entry[1] === 'talk_related_article_click'));
+      assert.equal(events.length, 1);
+      assert.equal(events[0][2].appearance_id, talk.id);
+      await settings.getByRole('button', { name: 'Turn analytics off' }).click();
+      await expect(settings.getByRole('status')).toHaveText('Analytics is off.');
+      assert(!(await page.evaluate(() => document.cookie)).includes('_ga='));
+      await page.reload();
+      await expect(settings.getByText('Analytics preferences')).toBeVisible();
+      assert.deepEqual(requests, ['/gtag/js']);
+      assert.equal(await page.evaluate(() => window.analyticsTagReady ?? false), false);
+    }
+    await context.close();
+  }
+});
+
+test('the no-JavaScript archive and slide deep links retain a complete text path', async (t) => {
+  const origin = await preview(t);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const context = await browser.newContext({ javaScriptEnabled: false, serviceWorkers: 'block' });
+  const page = await context.newPage();
+  await page.goto(origin + '/speaker?topic=api-contracts#archive');
+  await expect(page.locator('#archive [data-appearance-id]')).toHaveCount(catalogue.length);
+  await page.goto(origin + route + '#slide-' + next.id);
+  const note = page.locator('#slide-' + next.id);
+  await expect(note).toBeVisible();
+  await expect(note).toContainText(next.caption);
+  await context.close();
+});
+
+test('key Speaker and contact pages have no detected WCAG A/AA issues at the mobile boundary', async (t) => {
+  const axe = import.meta.resolve('axe-core/axe.min.js');
+  const origin = await preview(t);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  for (const theme of ['light', 'dark']) {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: theme, serviceWorkers: 'block',
+    });
+    await context.route('**/*', (r) => new URL(r.request().url()).origin === origin ? r.continue() : r.abort());
+    const page = await context.newPage();
+    for (const path of ['/speaker', route + '#slides', '/contact?subject=speaking']) {
+      await page.goto(origin + path);
+      await page.addScriptTag({ path: fileURLToPath(axe) });
+      const failures = await page.evaluate(async () => {
+        const result = await window.axe.run({ runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'] } });
+        return result.violations.map(({ id, nodes }) => [id, nodes.map(({ target, failureSummary }) => [target, failureSummary])]);
+      });
+      assert.deepEqual(failures, [], path + ' in ' + theme);
+    }
+    await context.close();
+  }
 });
