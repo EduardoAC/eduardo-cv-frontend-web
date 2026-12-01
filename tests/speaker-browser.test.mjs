@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { chromium, expect } from '@playwright/test';
+import { assertSameSection, screenshotSection } from './lib/visual-section.mjs';
 
 const dist = fileURLToPath(new URL('../dist', import.meta.url));
 const catalogue = JSON.parse(await readFile(new URL('../content/speaker/appearances.json', import.meta.url)));
@@ -12,6 +13,7 @@ const talk = catalogue.find(({ slug }) => slug === 'jsmonthly-london-july-2026')
 const route = '/speaker/' + talk.slug;
 const [opening, next] = talk.deck.slides;
 const screenshotDir = process.env.SPEAKER_SCREENSHOT_DIR;
+const baselineDir = process.env.SPEAKER_BASELINE_DIR;
 const mime = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'application/javascript',
   '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.svg': 'image/svg+xml',
@@ -51,6 +53,17 @@ async function capture(page, name) {
   await page.screenshot({ path: path.join(screenshotDir, name + '.png'), animations: 'disabled' });
 }
 
+async function captureProtected(section, name) {
+  if (!screenshotDir && !baselineDir) return;
+  const filename = name + '.png';
+  const screenshot = await screenshotSection(section);
+  if (screenshotDir) {
+    await mkdir(screenshotDir, { recursive: true });
+    await writeFile(path.join(screenshotDir, filename), screenshot);
+  }
+  if (baselineDir) await assertSameSection(screenshot, await readFile(path.join(baselineDir, filename)), name);
+}
+
 test('the archive keeps its hierarchy, chronology and shareable discovery in both themes', async (t) => {
   const origin = await preview(t);
   const browser = await chromium.launch();
@@ -63,6 +76,7 @@ test('the archive keeps its hierarchy, chronology and shareable discovery in bot
     { theme: 'dark', viewport: { width: 768, height: 1024 }, hasTouch: true },
     { theme: 'light', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
     { theme: 'dark', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+    { theme: 'light', viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true },
     { theme: 'dark', viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true },
   ]) {
     const context = await browser.newContext({
@@ -81,15 +95,20 @@ test('the archive keeps its hierarchy, chronology and shareable discovery in bot
     const archive = page.getByRole('region', { name: 'Talk archive' });
     assert.deepEqual(await archive.locator('[data-appearance-id]').evaluateAll((rows) => rows.map((row) => row.dataset.appearanceId)), expectedOrder);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), site.viewport.width);
-    const archiveTop = (await archive.boundingBox()).y;
-    assert(archiveTop < 1200, `archive starts at ${archiveTop}px at ${site.viewport.width}px wide`);
-    await capture(page, `archive-${site.viewport.width}-${site.theme}`);
+    const suffix = `${site.viewport.width}-${site.theme}`;
+    await capture(page, `landing-${suffix}`);
+    await captureProtected(archive, `protected-archive-${suffix}`);
+    await captureProtected(page.getByRole('region', { name: 'Invite me to speak' }), `protected-invitation-${suffix}`);
+    await page.locator('main header a[href="#archive"]').click();
+    await expect(page).toHaveURL(/#archive$/);
+    await expect(archive.getByRole('heading', { name: 'Talk archive' })).toBeInViewport();
 
     const topic = archive.getByLabel('Topic', { exact: true });
     await expect(topic).toBeEnabled();
     await topic.selectOption('api-contracts');
     await expect(archive.getByRole('status')).toHaveText('3 appearances');
     await expect(page).toHaveURL(/topic=api-contracts/);
+    await captureProtected(archive, `protected-archive-filtered-${suffix}`);
     await page.reload();
     await expect(topic).toHaveValue('api-contracts');
     await expect(archive.locator('[data-appearance-id]')).toHaveCount(3);
