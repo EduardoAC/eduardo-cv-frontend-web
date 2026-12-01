@@ -26,18 +26,23 @@ test('retains public talk routes and media from the comparison ref', { skip: !re
   if (!git('ls-tree', commit, '--', cataloguePath)) return t.skip('The comparison ref predates the speaker catalogue');
   const previous = JSON.parse(git('show', `${commit}:${cataloguePath}`));
   const redirects = asset('/_redirects').toString().split('\n').map((line) => line.trim().split(/\s+/));
+  const redirectsPermanently = (source, destination) => redirects.some(([from, to, status]) =>
+    from === source && to === destination && status === '301');
   const keepPublicAsset = (old, current) => {
     if (!old) return;
     assert(current?.src, `Lost asset ${old.src}`);
     if (old.src !== current.src) {
-      assert(redirects.some(([from, to, status]) => from === old.src && to === current.src && status === '301'),
+      assert(redirectsPermanently(old.src, current.src),
         `Missing permanent redirect from ${old.src} to ${current.src}`);
     }
   };
   for (const old of previous) {
     const current = appearances.find(({ id }) => id === old.id);
     assert(current, `Removed talk: ${old.id}`);
-    assert.equal(current.slug, old.slug, `Changed the public route for ${old.id}`);
+    if (current.slug !== old.slug) {
+      assert(redirectsPermanently('/speaker/' + old.slug, '/speaker/' + current.slug),
+        `Missing permanent redirect for the previous talk route: ${old.slug}`);
+    }
     if (old.sourceUrl) assert(current.sourceUrl, `Lost the source for ${old.id}`);
     if (old.recording?.watchUrl) assert(current.recording?.watchUrl, `Lost the recording for ${old.id}`);
     if (old.recording?.thumbnail && !old.deck) assert(getTalkCover(current), `Lost recording artwork for ${old.id}`);
@@ -56,6 +61,18 @@ test('retains public talk routes and media from the comparison ref', { skip: !re
     }
     keepPublicAsset(old.deck.pdf, current.deck.pdf);
   }
+});
+
+test('the previous CityJS April URL points to the canonical talk', () => {
+  const previousRoute = '/speaker/cityjs-jsmonthly-april-2025';
+  const canonicalRoute = '/speaker/automating-api-contracts';
+  const redirects = asset('/_redirects').toString().split(/\r?\n/);
+  assert(redirects.includes(`${previousRoute} ${canonicalRoute} 301`));
+  assert(redirects.includes(`${previousRoute}/ ${canonicalRoute} 301`));
+  assert(!existsSync(join(exportDir, previousRoute + '.html')));
+  const sitemap = asset('/sitemap.xml').toString();
+  assert(!sitemap.includes(previousRoute));
+  assert(sitemap.includes(canonicalRoute));
 });
 
 test('the public export excludes private presentation material', () => {

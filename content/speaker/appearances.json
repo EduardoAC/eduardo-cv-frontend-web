@@ -4756,7 +4756,7 @@
   },
   {
     "id": "cityjs-jsmonthly-april-2025",
-    "slug": "cityjs-jsmonthly-april-2025",
+    "slug": "automating-api-contracts",
     "title": "Automating API Contracts: Shifting Left for Faster Frontend & Backend Development",
     "event": "CityJS × JS Monthly, London",
     "status": "delivered",
@@ -4764,12 +4764,576 @@
     "datePrecision": "day",
     "familyKey": "api-contracts",
     "sourceUrl": "https://londonjs.guild.host/presentations/automating-api-contracts-npp77y",
-    "premise": "Use an API contract to automate the work of keeping frontend and backend integrations in sync.",
+    "premise": "Can frontend and backend agree on an API before either team starts building? I show how OpenAPI and Orval turn that agreement into a shared TypeScript SDK.",
     "format": "meetup",
     "shortTitle": "Automating API Contracts",
     "detail": {
       "background": [
-        "At this CityJS and JS Monthly meetup, I explored how frontend and backend teams can automate more of the contract between them. The programme describes generation from the API contract, request and response validation, and shared clients."
+        "At CityJS × JS Monthly, I started with the gap between designing an API and finding out whether a frontend can use it. If teams agree on the endpoints, payloads and error shapes first, they can review that agreement together and start building in parallel. I used a list-users example to show what that agreement looks like in OpenAPI.",
+        "Then I showed how Orval can use the contract to generate a TypeScript client. Types give developers feedback while they write code. Depending on the configuration, Zod can check data at runtime, Axios and React Query can handle requests and caching, and MSW can provide mock responses while the backend is still being built. Those pieces give teams different ways to check their assumptions early.",
+        "I used a pizza-ordering system to take the idea beyond one endpoint. The catalogue, basket and ordering services each have their own contract. A generated client can be published as a versioned npm package for web, mobile and Node.js consumers. That gives the apps a shared interface and a way to choose when to adopt an update.",
+        "There is work to do up front. The contract needs an owner, the tooling needs setup, and both sides need to check that the real API behaves as described. The April meetup focused on making that agreement usable earlier. I picked up the question of who owns SDK releases later at HalfStack."
+      ],
+      "takeaways": [
+        "Start with a small OpenAPI contract that both teams can review. Agree on response and error shapes before implementing them in separate codebases.",
+        "Decide what each check is for. Use generated types for compile-time feedback and runtime validation or contract tests where actual data and behaviour matter.",
+        "Use mocks to explore the frontend while the service is being built. Check those assumptions against the real API before release.",
+        "Give shared clients a version and a clear owner. Consumers still need to test and adopt each package update."
+      ],
+      "conclusion": "A useful contract gives both teams something they can work with before integration day. Start with one endpoint, generate the client and check that the implementation keeps the agreement.",
+      "relatedArticles": [
+        "outside-in-testing-strategy-building-confidence-for-continuous-deployment"
+      ],
+      "resources": [
+        {
+          "title": "Orval documentation for OpenAPI client generation",
+          "href": "https://orval.dev/"
+        },
+        {
+          "title": "The HalfStack talk on shared SDKs and release ownership",
+          "href": "/speaker/halfstack-london-2025"
+        }
+      ]
+    },
+    "deck": {
+      "appearanceId": "cityjs-jsmonthly-april-2025",
+      "id": "automating-api-contracts",
+      "revision": "cityjs-jsmonthly-apr-2025",
+      "talkSlug": "automating-api-contracts",
+      "sourceFolder": "automating-api-contracts-2025-04-23",
+      "sourceFiles": [
+        {
+          "filename": "Automating API Contracts_ Shifting Left for Faster Frontend & Backend Development By Eduardo Aparicio Cardenes.001.jpeg",
+          "sha256": "9dca2dba2c43d41779a28dfd013dd8113b395ac7655fb69776d2e7a070c704fd"
+        },
+        {
+          "filename": "Automating API Contracts_ Shifting Left for Faster Frontend & Backend Development By Eduardo Aparicio Cardenes.002.jpeg",
+          "sha256": "70fd7932aff838ba815927ff518db405c66024a174307fb1809c9016f0b1af75"
+        },
+        {
+          "filename": "Automating API Contracts_ Shifting Left for Faster Frontend & Backend Development By Eduardo Aparicio Cardenes.003.jpeg",
+          "sha256": "c0d3a819fdeaa2945fd611ebb670e4b6c15f504c5e5be7b30363e7ec1e17a0cb"
+        },
+        {
+          "filename": "Automating API Contracts_ Shifting Left for Faster Frontend & Backend Development By Eduardo Aparicio Cardenes.004.jpeg",
+          "sha256": "5c00638ae2b8dc714a4e4a39f4a8fa2911754dc421182fb28ed4c6caecaf3204"
+        },
+        {
+          "filename": "Automating API Contracts_ Shifting Left for Faster Frontend & Backend Development By Eduardo Aparicio Cardenes.005.jpeg",
+          "sha256": "11f5ef3336b10d7d1e17c3fc10f5562dea87bb1ab217e1b5cb8c18c6bb6578ab"
+        },
+        {
+          "filename": "Automating API Contracts_ Shifting Left for Faster Frontend & Backend Development By Eduardo Aparicio Cardenes.006.jpeg",
+          "sha256": "1fddd4640efbccf90d57de16fae80a4a3646872b9aca01d3409e72c743912452"
+        },
+        {
+          "filename": "Automating API Contracts_ Shifting Left for Faster Frontend & Backend Development By Eduardo Aparicio Cardenes.007.jpeg",
+          "sha256": "9c44119dd4dabad12f809bb91ff9e6e0c587de23b73050eeed87563090b05406"
+        },
+        {
+          "filename": "Automating API Contracts_ Shifting Left for Faster Frontend & Backend Development By Eduardo Aparicio Cardenes.008.jpeg",
+          "sha256": "be6d5e643cdb47c31684188adb26daffc364c16e049f85a5e10b18bb7847ab0c"
+        },
+        {
+          "filename": "Automating API Contracts_ Shifting Left for Faster Frontend & Backend Development By Eduardo Aparicio Cardenes.009.jpeg",
+          "sha256": "c8e0f436924e3c3a17d961b0140263acc73349436700097339368f3ca6ea90ba"
+        },
+        {
+          "filename": "Automating API Contracts_ Shifting Left for Faster Frontend & Backend Development By Eduardo Aparicio Cardenes.010.jpeg",
+          "sha256": "302709cd9376d1cc6566cc0dc488c0dcc19cf0fc9f803ff58d6a58bcd57efd7a"
+        },
+        {
+          "filename": "Automating API Contracts_ Shifting Left for Faster Frontend & Backend Development By Eduardo Aparicio Cardenes.011.jpeg",
+          "sha256": "faea0fd3aee90cff13df1fbf8b6a2bc714f12a3b7815427520f0bcf09823b27e"
+        },
+        {
+          "filename": "Automating API Contracts_ Shifting Left for Faster Frontend & Backend Development By Eduardo Aparicio Cardenes.012.jpeg",
+          "sha256": "145184c3433e1cea6fb1b8616f220bbd21527f70a7070b21c8787d62d33c4d94"
+        },
+        {
+          "filename": "Automating API Contracts_ Shifting Left for Faster Frontend & Backend Development By Eduardo Aparicio Cardenes.013.jpeg",
+          "sha256": "17360295de40590e7356e74c7908f7dcb96902cfcd4592522d7b9589a131d389"
+        },
+        {
+          "filename": "Automating API Contracts_ Shifting Left for Faster Frontend & Backend Development By Eduardo Aparicio Cardenes.014.jpeg",
+          "sha256": "42de1535d5b0c1bc347632f249e9e76c0ce5639e25ec32629c2441e59935dc26"
+        },
+        {
+          "filename": "Automating API Contracts_ Shifting Left for Faster Frontend & Backend Development By Eduardo Aparicio Cardenes.015.jpeg",
+          "sha256": "7588d31658edd1bb3317fcfdddd50473f9bd927b755d76ddeb952ff7fed18b14"
+        },
+        {
+          "filename": "Automating API Contracts_ Shifting Left for Faster Frontend & Backend Development By Eduardo Aparicio Cardenes.016.jpeg",
+          "sha256": "16ef3ce39a43cddf3877957a9f1b20ab1ce5fe9f8dcde4b7050dc0a44bd22ec2"
+        },
+        {
+          "filename": "Automating API Contracts_ Shifting Left for Faster Frontend & Backend Development By Eduardo Aparicio Cardenes.017.jpeg",
+          "sha256": "c86e1ce693e1391f39aa7f013f77b9c80e5ddcd458afc77328f783425434ff9a"
+        },
+        {
+          "filename": "Automating API Contracts_ Shifting Left for Faster Frontend & Backend Development By Eduardo Aparicio Cardenes.018.jpeg",
+          "sha256": "6bdc7b218476e2bedb02c93657ad62fb340922d230520521866324d15aa0b80a"
+        },
+        {
+          "filename": "Automating API Contracts_ Shifting Left for Faster Frontend & Backend Development By Eduardo Aparicio Cardenes.019.jpeg",
+          "sha256": "15f5f134befaced3502dc0539ddbe30e79f108bb67d036728f80bdb5c03688db"
+        },
+        {
+          "filename": "Automating API Contracts_ Shifting Left for Faster Frontend & Backend Development By Eduardo Aparicio Cardenes.020.jpeg",
+          "sha256": "ccf04b0387321485fefd0afa95cc0746c43ea35045e37e025d4d07f1aa244f1b"
+        },
+        {
+          "filename": "Automating API Contracts_ Shifting Left for Faster Frontend & Backend Development By Eduardo Aparicio Cardenes.021.jpeg",
+          "sha256": "448b918e2a9fc536df8608e46066a59d49b11e55e5d17383cea2ade381d5a947"
+        },
+        {
+          "filename": "Automating API Contracts_ Shifting Left for Faster Frontend & Backend Development By Eduardo Aparicio Cardenes.022.jpeg",
+          "sha256": "d66f36a94de90a312d7068d99ea0965226dbcc432cea23b777474bd8bc2a59bf"
+        },
+        {
+          "filename": "Automating API Contracts_ Shifting Left for Faster Frontend & Backend Development By Eduardo Aparicio Cardenes.023.jpeg",
+          "sha256": "142a7bd33cd7501c175acc75bb14e8bd694ac85673ca6dc9f4e505b3de4e29bc"
+        },
+        {
+          "filename": "Automating API Contracts_ Shifting Left for Faster Frontend & Backend Development By Eduardo Aparicio Cardenes.024.jpeg",
+          "sha256": "60980d9bc992b858c85a9feb25bdbe52ca6a08883e5ad481616cc28e7ee74386"
+        }
+      ],
+      "exportStatus": "approved-public",
+      "credit": "Slides by Eduardo Aparicio Cárdenes. Template and artwork credits are on the closing slide.",
+      "slides": [
+        {
+          "id": "opening",
+          "number": 1,
+          "title": "Shifting left in automating API client generation",
+          "caption": "The opening slide from the CityJS × JS Monthly meetup in London.",
+          "preview": {
+            "src": "/slides/automating-api-contracts-2025-04-23/01-opening.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "Opening slide with a developer at several monitors and the date 23 April 2025"
+          },
+          "download": {
+            "id": "slide-opening",
+            "src": "/slides/automating-api-contracts-2025-04-23/downloads/01-automating-api-contracts-opening-2025-04-23.png",
+            "bytes": 88170,
+            "format": "png"
+          }
+        },
+        {
+          "id": "speaker-introduction",
+          "number": 2,
+          "title": "Meet Eduardo",
+          "caption": "I introduced myself and shared ways to continue the conversation after the meetup.",
+          "preview": {
+            "src": "/slides/automating-api-contracts-2025-04-23/02-speaker-introduction.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "Eduardo’s portrait and QR codes for his writing, professional profile and mentoring"
+          },
+          "download": {
+            "id": "slide-speaker-introduction",
+            "src": "/slides/automating-api-contracts-2025-04-23/downloads/02-automating-api-contracts-speaker-introduction-2025-04-23.png",
+            "bytes": 162533,
+            "format": "png"
+          }
+        },
+        {
+          "id": "talk-outline",
+          "number": 3,
+          "title": "From shift left to shared clients",
+          "caption": "The deck moves from reviewing an agreement early to sharing a generated client across applications.",
+          "preview": {
+            "src": "/slides/automating-api-contracts-2025-04-23/03-talk-outline.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "Four-part outline covering shift left, contract-first development, Orval and distribution beyond generation"
+          },
+          "download": {
+            "id": "slide-talk-outline",
+            "src": "/slides/automating-api-contracts-2025-04-23/downloads/03-automating-api-contracts-talk-outline-2025-04-23.png",
+            "bytes": 87258,
+            "format": "png"
+          }
+        },
+        {
+          "id": "what-is-shift-left",
+          "number": 4,
+          "title": "What is shift left?",
+          "caption": "The opening section asks which decisions and checks can happen earlier in development.",
+          "preview": {
+            "src": "/slides/automating-api-contracts-2025-04-23/04-what-is-shift-left.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "Section title asking what shift left means"
+          },
+          "download": {
+            "id": "slide-what-is-shift-left",
+            "src": "/slides/automating-api-contracts-2025-04-23/downloads/04-automating-api-contracts-what-is-shift-left-2025-04-23.png",
+            "bytes": 35453,
+            "format": "png"
+          }
+        },
+        {
+          "id": "moving-checks-earlier",
+          "number": 5,
+          "title": "Moving checks earlier",
+          "caption": "The idea is to get feedback while there is still time to change the design or implementation.",
+          "preview": {
+            "src": "/slides/automating-api-contracts-2025-04-23/05-moving-checks-earlier.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "Diagram comparing a sequential software lifecycle with development and testing happening alongside each other"
+          },
+          "download": {
+            "id": "slide-moving-checks-earlier",
+            "src": "/slides/automating-api-contracts-2025-04-23/downloads/05-automating-api-contracts-moving-checks-earlier-2025-04-23.png",
+            "bytes": 97930,
+            "format": "png"
+          }
+        },
+        {
+          "id": "cost-of-late-feedback",
+          "number": 6,
+          "title": "The cost of late feedback",
+          "caption": "The conceptual curve illustrates why feedback timing matters.",
+          "preview": {
+            "src": "/slides/automating-api-contracts-2025-04-23/06-cost-of-late-feedback.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "A lifecycle comparison beside a conceptual curve showing defect costs rising towards production"
+          },
+          "download": {
+            "id": "slide-cost-of-late-feedback",
+            "src": "/slides/automating-api-contracts-2025-04-23/downloads/06-automating-api-contracts-cost-of-late-feedback-2025-04-23.png",
+            "bytes": 95052,
+            "format": "png"
+          }
+        },
+        {
+          "id": "what-early-feedback-changes",
+          "number": 7,
+          "title": "What earlier feedback can change",
+          "caption": "Reviewing contracts and testing early gives teams a chance to find ambiguous assumptions before integration.",
+          "preview": {
+            "src": "/slides/automating-api-contracts-2025-04-23/07-what-early-feedback-changes.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "Three points about detecting issues earlier, getting feedback faster and managing risks"
+          },
+          "download": {
+            "id": "slide-what-early-feedback-changes",
+            "src": "/slides/automating-api-contracts-2025-04-23/downloads/07-automating-api-contracts-what-early-feedback-changes-2025-04-23.png",
+            "bytes": 36870,
+            "format": "png"
+          }
+        },
+        {
+          "id": "shift-left-examples",
+          "number": 8,
+          "title": "Shift left in practice",
+          "caption": "The talk uses other disciplines to illustrate how teams can move checks closer to the decisions they inform.",
+          "preview": {
+            "src": "/slides/automating-api-contracts-2025-04-23/08-shift-left-examples.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "Four examples involving quality checks, security, data and performance"
+          },
+          "download": {
+            "id": "slide-shift-left-examples",
+            "src": "/slides/automating-api-contracts-2025-04-23/downloads/08-automating-api-contracts-shift-left-examples-2025-04-23.png",
+            "bytes": 49036,
+            "format": "png"
+          }
+        },
+        {
+          "id": "shift-left-trade-offs",
+          "number": 9,
+          "title": "The trade-offs of shifting left",
+          "caption": "Earlier checks take time to set up. Start where the feedback will help teams make a decision.",
+          "preview": {
+            "src": "/slides/automating-api-contracts-2025-04-23/09-shift-left-trade-offs.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "Four-day diagram listing more planning, resources and tooling complexity up front"
+          },
+          "download": {
+            "id": "slide-shift-left-trade-offs",
+            "src": "/slides/automating-api-contracts-2025-04-23/downloads/09-automating-api-contracts-shift-left-trade-offs-2025-04-23.png",
+            "bytes": 55526,
+            "format": "png"
+          }
+        },
+        {
+          "id": "contract-api-development",
+          "number": 10,
+          "title": "Contract-first API development",
+          "caption": "The next part makes the API contract the agreement that both teams can work from.",
+          "preview": {
+            "src": "/slides/automating-api-contracts-2025-04-23/10-contract-api-development.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "Section title introducing contract API development"
+          },
+          "download": {
+            "id": "slide-contract-api-development",
+            "src": "/slides/automating-api-contracts-2025-04-23/downloads/10-automating-api-contracts-contract-api-development-2025-04-23.png",
+            "bytes": 36965,
+            "format": "png"
+          }
+        },
+        {
+          "id": "design-before-implementation",
+          "number": 11,
+          "title": "Designing the contract before the API",
+          "caption": "Frontend and backend teams can review the same machine-readable description and use it to work in parallel.",
+          "preview": {
+            "src": "/slides/automating-api-contracts-2025-04-23/11-design-before-implementation.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "Comparison of code-first and API-first development beside a definition of a shared contract"
+          },
+          "download": {
+            "id": "slide-design-before-implementation",
+            "src": "/slides/automating-api-contracts-2025-04-23/downloads/11-automating-api-contracts-design-before-implementation-2025-04-23.png",
+            "bytes": 87880,
+            "format": "png"
+          }
+        },
+        {
+          "id": "openapi-blueprint",
+          "number": 12,
+          "title": "OpenAPI as the blueprint",
+          "caption": "The contract describes how a consumer can use the API and what shapes it should expect.",
+          "preview": {
+            "src": "/slides/automating-api-contracts-2025-04-23/12-openapi-blueprint.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "An OpenAPI document diagram listing metadata, servers, paths, reusable components and security"
+          },
+          "download": {
+            "id": "slide-openapi-blueprint",
+            "src": "/slides/automating-api-contracts-2025-04-23/downloads/12-automating-api-contracts-openapi-blueprint-2025-04-23.png",
+            "bytes": 73054,
+            "format": "png"
+          }
+        },
+        {
+          "id": "list-users-example",
+          "number": 13,
+          "title": "An OpenAPI example for listing users",
+          "caption": "A small endpoint is enough to illustrate how a machine-readable contract can also be reviewed by people.",
+          "preview": {
+            "src": "/slides/automating-api-contracts-2025-04-23/13-list-users-example.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "Example OpenAPI source and generated API documentation for a list-users endpoint"
+          },
+          "download": {
+            "id": "slide-list-users-example",
+            "src": "/slides/automating-api-contracts-2025-04-23/downloads/13-automating-api-contracts-list-users-example-2025-04-23.png",
+            "bytes": 77302,
+            "format": "png"
+          }
+        },
+        {
+          "id": "client-generation",
+          "number": 14,
+          "title": "From contract to client code",
+          "caption": "Once both teams agree on the API shape, the contract can also drive code generation.",
+          "preview": {
+            "src": "/slides/automating-api-contracts-2025-04-23/14-client-generation.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "Section title introducing API client generation"
+          },
+          "download": {
+            "id": "slide-client-generation",
+            "src": "/slides/automating-api-contracts-2025-04-23/downloads/14-automating-api-contracts-client-generation-2025-04-23.png",
+            "bytes": 50050,
+            "format": "png"
+          }
+        },
+        {
+          "id": "orval-typescript-client",
+          "number": 15,
+          "title": "Generating a TypeScript client with Orval",
+          "caption": "I used Orval as an example of turning an agreed API shape into code that an application can import.",
+          "preview": {
+            "src": "/slides/automating-api-contracts-2025-04-23/15-orval-typescript-client.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "Illustration and bullets about Orval generating TypeScript clients from OpenAPI"
+          },
+          "download": {
+            "id": "slide-orval-typescript-client",
+            "src": "/slides/automating-api-contracts-2025-04-23/downloads/15-automating-api-contracts-orval-typescript-client-2025-04-23.png",
+            "bytes": 85588,
+            "format": "png"
+          }
+        },
+        {
+          "id": "orval-validation-and-mocks",
+          "number": 16,
+          "title": "Types, runtime validation and mocks",
+          "caption": "The examples cover compile-time types, runtime validation, fetching and test data. The generated artefacts depend on the configuration.",
+          "preview": {
+            "src": "/slides/automating-api-contracts-2025-04-23/16-orval-validation-and-mocks.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "Four examples covering TypeScript, Zod, Axios with React Query, and MSW"
+          },
+          "download": {
+            "id": "slide-orval-validation-and-mocks",
+            "src": "/slides/automating-api-contracts-2025-04-23/downloads/16-automating-api-contracts-orval-validation-and-mocks-2025-04-23.png",
+            "bytes": 51632,
+            "format": "png"
+          }
+        },
+        {
+          "id": "beyond-orval",
+          "number": 17,
+          "title": "Beyond Orval",
+          "caption": "Generating code opens the question of how to get the same client to more than one consumer.",
+          "preview": {
+            "src": "/slides/automating-api-contracts-2025-04-23/17-beyond-orval.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "Section title introducing package distribution and contract checks"
+          },
+          "download": {
+            "id": "slide-beyond-orval",
+            "src": "/slides/automating-api-contracts-2025-04-23/downloads/17-automating-api-contracts-beyond-orval-2025-04-23.png",
+            "bytes": 40414,
+            "format": "png"
+          }
+        },
+        {
+          "id": "pizza-ordering-services",
+          "number": 18,
+          "title": "The pizza-ordering example",
+          "caption": "The example illustrates why several services and applications can quickly multiply integration work.",
+          "preview": {
+            "src": "/slides/automating-api-contracts-2025-04-23/18-pizza-ordering-services.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "Diagram showing catalogue, shopping cart and ordering services, each with a database and REST API"
+          },
+          "download": {
+            "id": "slide-pizza-ordering-services",
+            "src": "/slides/automating-api-contracts-2025-04-23/downloads/18-automating-api-contracts-pizza-ordering-services-2025-04-23.png",
+            "bytes": 82271,
+            "format": "png"
+          }
+        },
+        {
+          "id": "one-schema-per-service",
+          "number": 19,
+          "title": "A contract for each service",
+          "caption": "Each service publishes the contract that describes its own endpoints and data.",
+          "preview": {
+            "src": "/slides/automating-api-contracts-2025-04-23/19-one-schema-per-service.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "The pizza-ordering services each lead to their own API schema document"
+          },
+          "download": {
+            "id": "slide-one-schema-per-service",
+            "src": "/slides/automating-api-contracts-2025-04-23/downloads/19-automating-api-contracts-one-schema-per-service-2025-04-23.png",
+            "bytes": 71576,
+            "format": "png"
+          }
+        },
+        {
+          "id": "distributing-the-sdk",
+          "number": 20,
+          "title": "One generated SDK for several consumers",
+          "caption": "The diagram shows a versioned package as the interface applications depend on.",
+          "preview": {
+            "src": "/slides/automating-api-contracts-2025-04-23/20-distributing-the-sdk.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "Catalogue schema passes through Orval and an npm package to mobile, web and Node.js consumers"
+          },
+          "download": {
+            "id": "slide-distributing-the-sdk",
+            "src": "/slides/automating-api-contracts-2025-04-23/downloads/20-automating-api-contracts-distributing-the-sdk-2025-04-23.png",
+            "bytes": 67475,
+            "format": "png"
+          }
+        },
+        {
+          "id": "package-development-workflow",
+          "number": 21,
+          "title": "What the client package can include",
+          "caption": "The package can provide shared client code and make it easier to run checks against the contract. Release and testing policy still need owners.",
+          "preview": {
+            "src": "/slides/automating-api-contracts-2025-04-23/21-package-development-workflow.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "Six capabilities covering types, validation, fetching, versioning, contract testing and mocks"
+          },
+          "download": {
+            "id": "slide-package-development-workflow",
+            "src": "/slides/automating-api-contracts-2025-04-23/downloads/21-automating-api-contracts-package-development-workflow-2025-04-23.png",
+            "bytes": 73322,
+            "format": "png"
+          }
+        },
+        {
+          "id": "why-contract-automation-matters",
+          "number": 22,
+          "title": "Why automate the contract workflow?",
+          "caption": "The slide’s percentages are estimates from the presentation. The example illustrates where automation can reduce repeated work.",
+          "preview": {
+            "src": "/slides/automating-api-contracts-2025-04-23/22-why-contract-automation-matters.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "Risk and cost panels with qualitative benefits and development estimates"
+          },
+          "download": {
+            "id": "slide-why-contract-automation-matters",
+            "src": "/slides/automating-api-contracts-2025-04-23/downloads/22-automating-api-contracts-why-contract-automation-matters-2025-04-23.png",
+            "bytes": 50708,
+            "format": "png"
+          }
+        },
+        {
+          "id": "dog-breeds-demo",
+          "number": 23,
+          "title": "The dog breeds demo",
+          "caption": "I used a small dog breeds example to bring the preceding contract and client ideas together.",
+          "preview": {
+            "src": "/slides/automating-api-contracts-2025-04-23/23-dog-breeds-demo.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "Demo title card about using Orval to display dog breeds"
+          },
+          "download": {
+            "id": "slide-dog-breeds-demo",
+            "src": "/slides/automating-api-contracts-2025-04-23/downloads/23-automating-api-contracts-dog-breeds-demo-2025-04-23.png",
+            "bytes": 47510,
+            "format": "png"
+          }
+        },
+        {
+          "id": "thanks",
+          "number": 24,
+          "title": "Thanks and further conversation",
+          "caption": "The final slide offers ways to follow up and credits the presentation artwork.",
+          "preview": {
+            "src": "/slides/automating-api-contracts-2025-04-23/24-thanks.webp",
+            "width": 720,
+            "height": 405,
+            "alt": "Closing slide with QR codes for writing, professional contact and mentoring, plus template credits"
+          },
+          "download": {
+            "id": "slide-thanks",
+            "src": "/slides/automating-api-contracts-2025-04-23/downloads/24-automating-api-contracts-thanks-2025-04-23.png",
+            "bytes": 70853,
+            "format": "png"
+          }
+        }
       ]
     }
   },

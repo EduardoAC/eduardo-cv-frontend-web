@@ -311,7 +311,7 @@
       "id": "react-native-london-may-2025",
       "slug": "react-native-london-may-2025",
       "metadata": {
-        "title": "Makers don’t need guidelines: The hidden cost of free hacking",
+        "title": "Makers don’t need guidelines — The hidden cost of free hacking",
         "status": "delivered",
         "date": "2025-05-27",
         "datePrecision": "day",
@@ -357,7 +357,7 @@
     },
     {
       "id": "cityjs-jsmonthly-april-2025",
-      "slug": "cityjs-jsmonthly-april-2025",
+      "slug": "automating-api-contracts",
       "metadata": {
         "title": "Automating API Contracts: Shifting Left for Faster Frontend & Backend Development",
         "status": "delivered",
@@ -366,7 +366,34 @@
         "event": "CityJS × JS Monthly, London",
         "location": null,
         "sourceUrl": "https://londonjs.guild.host/presentations/automating-api-contracts-npp77y"
-      }
+      },
+      "deckId": "automating-api-contracts",
+      "slides": [
+        "opening",
+        "speaker-introduction",
+        "talk-outline",
+        "what-is-shift-left",
+        "moving-checks-earlier",
+        "cost-of-late-feedback",
+        "what-early-feedback-changes",
+        "shift-left-examples",
+        "shift-left-trade-offs",
+        "contract-api-development",
+        "design-before-implementation",
+        "openapi-blueprint",
+        "list-users-example",
+        "client-generation",
+        "orval-typescript-client",
+        "orval-validation-and-mocks",
+        "beyond-orval",
+        "pizza-ordering-services",
+        "one-schema-per-service",
+        "distributing-the-sdk",
+        "package-development-workflow",
+        "why-contract-automation-matters",
+        "dog-breeds-demo",
+        "thanks"
+      ]
     },
     {
       "id": "jsmonthly-london-october-2024",
