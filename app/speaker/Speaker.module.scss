@@ -448,6 +448,7 @@
   .actions {
     grid-area: actions;
     gap: 0.35rem 0.85rem;
+    margin-block-start: 0.35rem;
     font-size: 0.875rem;
   }
 
@@ -468,7 +469,6 @@
 
 .invitationCopy {
   grid-area: copy;
-  max-inline-size: 74ch;
   font-size: 0.94rem;
   line-height: 1.55;
 
@@ -824,13 +824,12 @@
     grid-template:
       'heading portrait' auto
       'copy portrait' auto
-      'actions portrait' auto / minmax(0, 1fr) minmax(8rem, 0.44fr);
-    column-gap: clamp(1.25rem, 3vw, 2.5rem);
+      'actions portrait' auto / minmax(0, 1fr) clamp(9rem, 17vw, 13.5rem);
+    column-gap: 1.25rem;
   }
 
   .invitationPortrait {
-    inline-size: min(100%, clamp(9rem, 17vw, 13.5rem));
-    justify-self: start;
+    inline-size: 100%;
   }
 }
 

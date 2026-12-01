@@ -142,12 +142,17 @@ test('the archive keeps its hierarchy, chronology and shareable discovery in bot
       invite.getByRole('heading').boundingBox(), invite.getByText(/attending every talk I can/).boundingBox(), enquiry.boundingBox(),
       illustration.boundingBox(),
     ]);
-    assert(action.y >= invitationCopy.y + invitationCopy.height, 'The enquiry follows the invitation copy');
-    if (!site.isMobile) assert(avatar.x >= invitationCopy.x + invitationCopy.width, 'The portrait sits beside the invitation copy');
-    else assert(avatar.x >= heading.x + heading.width, 'The portrait sits to the right of the mobile heading');
-    if (site.viewport.width === 1440) {
-      assert(avatar.x - invitationCopy.x - invitationCopy.width < avatar.width / 2, 'The portrait stays close to the copy on wide screens');
-    }
+    assert(action.y - invitationCopy.y - invitationCopy.height >= 16, 'The enquiry has breathing room below the copy');
+    const { right, gap } = await invite.evaluate((card) => {
+      const { paddingRight, borderRightWidth, columnGap } = getComputedStyle(card);
+      return {
+        right: card.getBoundingClientRect().right - parseFloat(paddingRight) - parseFloat(borderRightWidth),
+        gap: parseFloat(columnGap),
+      };
+    });
+    assert(Math.abs(avatar.x + avatar.width - right) < 1, 'The portrait sits at the right edge of the card content');
+    const adjacent = site.isMobile ? heading : invitationCopy;
+    assert(Math.abs(avatar.x - adjacent.x - adjacent.width - gap) < 1, 'The left column uses all available space');
     const landingInvitation = await invite.innerText();
     await captureProtected(invite, `protected-invitation-${suffix}`);
     await page.locator('main header a[href="#archive"]').click();
