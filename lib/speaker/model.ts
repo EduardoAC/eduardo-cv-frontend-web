@@ -45,6 +45,8 @@ export type AvailableRecording = {
 
 export type Recording = AvailableRecording | { status: 'pending'; confirmation: string };
 
+export type SpeakerResource = { title: string } & ({ href: string } | { appearanceId: string });
+
 export type Appearance = {
   id: string;
   slug: string;
@@ -52,6 +54,7 @@ export type Appearance = {
   format?: 'conference' | 'meetup' | 'podcast' | 'demonstration';
   title: string;
   shortTitle?: string;
+  seo?: { title: string; description: string; subject: string };
   event?: string;
   location?: string;
   date?: string;
@@ -64,10 +67,15 @@ export type Appearance = {
   recording?: Recording;
   deck?: Deck;
   detail?: {
+    introduction?: string;
     background: string[];
+    sectionGroup?: {
+      title: string;
+      sections: { title: string; body: string; resources?: SpeakerResource[] }[];
+    };
     takeaways?: string[];
     conclusion?: string;
     relatedArticles?: string[];
-    resources?: { title: string; href: string }[];
+    resources?: SpeakerResource[];
   };
 };

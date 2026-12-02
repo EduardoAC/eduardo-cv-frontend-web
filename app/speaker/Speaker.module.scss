@@ -650,6 +650,10 @@
     margin-block-end: var(--detail-content-gap);
   }
 
+  section h3 {
+    margin-block: var(--detail-content-gap) 0.35rem;
+  }
+
   p + p, li + li {
     margin-block-start: 0.5rem;
   }

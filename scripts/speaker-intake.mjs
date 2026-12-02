@@ -143,7 +143,7 @@ async function main() {
   allowedKeys(request, ['appearance', 'deck'], 'request');
   const input = request.appearance;
   allowedKeys(input, ['id', 'slug', 'status', 'format', 'title', 'shortTitle', 'event', 'location', 'date', 'datePrecision', 'familyKey', 'workKey',
-    'sourceUrl', 'premise', 'cover', 'recording', 'detail'], 'appearance');
+    'sourceUrl', 'premise', 'cover', 'recording', 'detail', 'seo'], 'appearance');
   const original = await readFile(catalogue, 'utf8');
   const entries = JSON.parse(original);
   const before = input.id && entries.find(({ id }) => id === input.id);
@@ -166,7 +166,9 @@ async function main() {
     const result = before ? entries.map((entry) => entry.id === before.id ? appearance : entry) : [...entries, appearance];
     validateCatalogueKeys(result);
     const articleSlugs = new Set(listMarkdownPostFiles().map((file) => path.basename(file, '.md')));
-    await validateAppearance(appearance, { roots: [staging, publicDir], articleSlugs, before });
+    await validateAppearance(appearance, {
+      roots: [staging, publicDir], articleSlugs, appearanceIds: new Set(result.map(({ id }) => id)), before,
+    });
     const unchanged = isDeepStrictEqual(before, appearance);
     if (second === '--apply' && !unchanged) await applyChange(original, result, staging, newDeck);
     const changes = Object.fromEntries(Object.entries(input).filter(([field, value]) => !isDeepStrictEqual(before?.[field], value)));

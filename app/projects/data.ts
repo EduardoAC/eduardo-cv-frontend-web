@@ -334,6 +334,7 @@ export const projectEntries: ProjectEntry[] = [
       src: '/images/SharonLogo-optimized-1280.webp',
       alt: 'Sharon hackathon project logo',
     },
+    primaryCta: { label: 'Read about the demonstration', href: '/speaker/sharon-hack-the-visual-2015' },
     order: 1,
     sectionId: 'hackathons',
     showInItemList: true,

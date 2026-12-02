@@ -937,19 +937,69 @@
     "premise": "Taking payments out of the host app was the start. Changing how we released, tested and maintained that iframe gave us room to grow.",
     "detail": {
       "background": [
-        "Putting the cashier in an iframe gave the payment experience its own boundary. It still inherited a manual release process and depended on QA to exercise journeys that crossed into the host app, APIs and payment providers.",
-        "This talk follows the changes that made the cashier easier to work on. We made releases smaller, tested at the boundaries customers actually cross, and brought related packages together. Once we could change the system more confidently, we could work on the wait customers felt before the cashier was ready."
+        "Between March 2025 and November 2026, our Payment Experience team faced a series of connected engineering challenges while evolving a payment frontend used across web, mobile web, Android and iOS.",
+        "Each improvement exposed another constraint. Delivering changes more frequently required greater confidence in their behaviour. Maintaining that confidence became harder when related code and contracts lived across separate repositories. Improving the engineering workflow also gave us room to investigate the performance challenges experienced by customers in Brazil.",
+        "The presentation follows four dimensions of that journey: delivery, confidence, maintainability and performance."
       ],
       "takeaways": [
-        "Give branches their own preview deployments so people can try a change without waiting on shared staging.",
-        "Exercise the payment journey at its boundaries so a test can survive changes to the components inside it.",
-        "Bring the app, SDKs and shared types together when keeping their changes in step becomes a recurring cost."
+        "Improve delivery by reducing the waiting time between a ready change and production.",
+        "Build release confidence around customer journeys and system boundaries.",
+        "Reduce coordination costs by aligning repository architecture with how changes are made.",
+        "Improve customer performance by challenging when and where work happens."
       ],
-      "conclusion": "Understand the conditions that made each problem worth solving before choosing what to change.",
+      "conclusion": "The journey of the little mammoth reflects how our team learned to address the constraints that mattered at each stage. The right solution starts with understanding the right problem, measuring its impact and allowing the architecture to evolve with the needs of the product and its customers.",
       "relatedArticles": [
         "from-release-candidates-to-continuous-deployment-player-cashier-journey",
         "testing-payment-flows-with-outside-in-testing-part-2"
-      ]
+      ],
+      "introduction": "What does it take to evolve a payment experience while continuing to deliver value to customers? Through the story of a little mammoth with a big ambition, I share 20 months of engineering evolution within our Payment Experience team and the decisions that helped us improve how we delivered, tested, maintained and optimised Player Cashier.",
+      "sectionGroup": {
+        "title": "Four engineering dimensions",
+        "sections": [
+          {
+            "title": "Delivery — From release trains to continuous deployment",
+            "body": "We introduced feature branch deployments, moved towards trunk-based development and automated the remaining production deployment steps. These changes reduced the median time from merge to production from 139 hours to under 15 minutes.",
+            "resources": [
+              {
+                "appearanceId": "moving-fast-with-confidence-2026-02-20",
+                "title": "From release trains to continuous deployment."
+              }
+            ]
+          },
+          {
+            "title": "Confidence — From isolated checks to outside-in testing",
+            "body": "We evolved our testing strategy around customer journeys and system boundaries. The automated test suite grew from 61 test cases in November 2024 to 1,743 in the partial November 2026 snapshot, including 741 integration tests.",
+            "resources": [
+              {
+                "appearanceId": "jsmonthly-london-july-2026",
+                "title": "Outside-in testing strategy."
+              },
+              {
+                "appearanceId": "building-payment-confidence-2026-02-26",
+                "title": "Applying outside-in testing to payment flows."
+              }
+            ]
+          },
+          {
+            "title": "Maintainability — From separate repositories to an Nx monorepo",
+            "body": "We brought Player Cashier, its SDK and shared Types into an Nx workspace. This allowed related contract changes to be implemented and validated in a single pull request, reducing package coordination work. The presentation reports savings of 14.3 engineering hours per month."
+          },
+          {
+            "title": "Performance — From runtime-heavy startup to a shorter critical path",
+            "body": "We investigated the customer experience in Brazil, removed unnecessary startup dependencies, moved necessary requests earlier and shifted suitable rendering work to build time. The combined changes reduced P90 startup time from 16.8 seconds to 2.4 seconds.",
+            "resources": [
+              {
+                "appearanceId": "cityjs-london-2026",
+                "title": "Improving Vue.js rendering with hybrid SSG."
+              },
+              {
+                "appearanceId": "react-alicante-2026",
+                "title": "Optimising the payment iframe critical path."
+              }
+            ]
+          }
+        ]
+      }
     },
     "recording": {
       "status": "available",
@@ -1974,11 +2024,16 @@
       "sourceFolder": "halfstack-vienna-2026-11-16"
     },
     "format": "conference",
-    "shortTitle": "The Little iFrame at HalfStack Vienna"
+    "shortTitle": "The Little iFrame at HalfStack Vienna",
+    "seo": {
+      "title": "Scaling a Payment Frontend: 20 Months of Engineering Evolution — HalfStack Vienna 2026",
+      "description": "How our Payment Experience team evolved Player Cashier over 20 months through continuous deployment, outside-in testing, an Nx monorepo and web performance optimisation.",
+      "subject": "Engineering evolution of a production payment frontend across delivery, confidence, maintainability and performance"
+    }
   },
   {
     "id": "react-alicante-2026",
-    "slug": "react-alicante-2026",
+    "slug": "payment-iframe-performance",
     "title": "From Isolation to Acceleration: Building the fastest payment platform on an iFrame",
     "event": "React Alicante",
     "status": "delivered",
@@ -1989,18 +2044,31 @@
     "premise": "In Brazil, the 90th-percentile wait to use our payment iframe fell from around 16 seconds to under three. I show what we removed, what we started earlier and what we moved to build time.",
     "detail": {
       "background": [
-        "The same embedded cashier needed to work on the web, Android and iOS. Tests on fast devices had missed the cost of slow connections and less powerful phones in Brazil. Looking at the slower end of actual visits showed where our performance budget was going.",
-        "We went through what happened between opening the cashier and being able to use it. Some work could be dropped, some could start before the customer opened the cashier, and some could run when we built the site. Together those changes took the 90th-percentile wait from around 16 seconds to under three.",
+        "The same payment application served several markets and channels, but differences in network latency and device capabilities made its startup architecture particularly expensive for customers in Brazil.",
+        "We focused on three principles: remove unnecessary work, move necessary work earlier and move suitable work out of runtime. This involved removing blocking feature-flag requests from startup where appropriate, moving data retrieval earlier into the parent application and generating parts of the first screen at build time.",
+        "The combined changes reduced P90 startup time from around 16 seconds to under three. The improvement came from evolving the complete critical path rather than relying on one framework, rendering strategy or infrastructure change.",
         "My first conference talk in Spain. Thanks to Victoria Quirante and Ignacio Martín for inviting me to bring this story home."
       ],
       "takeaways": [
-        "Measure the opening journey on the devices and connections your customers use.",
-        "Keep only the requests the customer needs to take their first action.",
-        "Start necessary work earlier and move predictable work, such as pre-rendering, to build time."
+        "Map the complete startup journey across the iframe and its host application.",
+        "Account for the compounded cost of processing time and network latency.",
+        "Remove unnecessary waiting, start necessary work earlier and move suitable work to build time.",
+        "Validate improvements against real customer measurements."
       ],
       "conclusion": "Build for the devices, connections and customer journeys the system actually has to support. Measure again before deciding what to change next.",
       "relatedArticles": [
         "when-android-webview-breaks-first-oversized-cookies-redirects-and-a-silent-400"
+      ],
+      "introduction": "In Brazil, customers were waiting around 16 seconds at P90 before they could use our payment iframe. At React Alicante, I shared how we investigated that experience, challenged the application's startup dependencies and progressively moved work away from the customer’s critical path.",
+      "resources": [
+        {
+          "appearanceId": "cityjs-london-2026",
+          "title": "The earlier Vue.js hybrid rendering experiment."
+        },
+        {
+          "appearanceId": "halfstack-vienna-2026",
+          "title": "Twenty months of payment frontend engineering evolution."
+        }
       ]
     },
     "recording": {
@@ -2008,7 +2076,7 @@
       "watchUrl": "https://youtu.be/oW3AV8g2gSo",
       "youtubeId": "oW3AV8g2gSo",
       "thumbnail": {
-        "src": "/slides/from-isolation-to-acceleration-2026-09-25/01-opening.webp",
+        "src": "/slides/payment-iframe-performance-2026-09-25/01-opening.webp",
         "width": 720,
         "height": 405,
         "alt": "The React Alicante 2026 title slide for Eduardo’s talk about a payment iframe",
@@ -2028,14 +2096,14 @@
           "title": "From Isolation to Acceleration",
           "caption": "The talk follows what happened when an isolated payment frontend reached customers on slower devices and networks.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/01-opening.webp",
+            "src": "/slides/payment-iframe-performance-2026-09-25/01-opening.webp",
             "width": 720,
             "height": 405,
             "alt": "The React Alicante 2026 title slide for Eduardo’s talk about a payment iframe"
           },
           "download": {
             "id": "slide-opening",
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/01-from-isolation-to-acceleration-opening-2026-09-25.png",
+            "src": "/slides/payment-iframe-performance-2026-09-25/01-payment-iframe-performance-opening-2026-09-25.png",
             "bytes": 59614,
             "format": "png"
           }
@@ -2046,14 +2114,14 @@
           "title": "One isolated iframe",
           "caption": "The team wanted a shared payment experience with clearer security boundaries, fewer ties to the host and faster delivery.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/02-one-isolated-iframe.webp",
+            "src": "/slides/payment-iframe-performance-2026-09-25/02-one-isolated-iframe.webp",
             "width": 720,
             "height": 405,
             "alt": "A diagram of multiple devices connecting to one payment iframe beside three project goals"
           },
           "download": {
             "id": "slide-one-isolated-iframe",
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/02-from-isolation-to-acceleration-one-isolated-iframe-2026-09-25.png",
+            "src": "/slides/payment-iframe-performance-2026-09-25/02-payment-iframe-performance-one-isolated-iframe-2026-09-25.png",
             "bytes": 136576,
             "format": "png"
           }
@@ -2064,14 +2132,14 @@
           "title": "The rollout in Serbia, Poland and Brazil",
           "caption": "The rollout reached far more customers in Brazil. Comparing percentiles shows how the slower customer journeys diverged between markets.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/03-rollout-by-market.webp",
+            "src": "/slides/payment-iframe-performance-2026-09-25/03-rollout-by-market.webp",
             "width": 720,
             "height": 405,
             "alt": "A table comparing daily cashier opens and time until ready across the three markets"
           },
           "download": {
             "id": "slide-rollout-by-market",
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/03-from-isolation-to-acceleration-rollout-by-market-2026-09-25.png",
+            "src": "/slides/payment-iframe-performance-2026-09-25/03-payment-iframe-performance-rollout-by-market-2026-09-25.png",
             "bytes": 117345,
             "format": "png"
           },
@@ -2083,14 +2151,14 @@
           "title": "A surge of customers waiting",
           "caption": "Around one in four opens exceeded the budget. The tail made the wait visible alongside the healthier median.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/04-ten-second-budget.webp",
+            "src": "/slides/payment-iframe-performance-2026-09-25/04-ten-second-budget.webp",
             "width": 720,
             "height": 405,
             "alt": "Brazil readiness figures showing a 16.1-second P90 against a 10-second budget"
           },
           "download": {
             "id": "slide-ten-second-budget",
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/04-from-isolation-to-acceleration-ten-second-budget-2026-09-25.png",
+            "src": "/slides/payment-iframe-performance-2026-09-25/04-payment-iframe-performance-ten-second-budget-2026-09-25.png",
             "bytes": 108943,
             "format": "png"
           }
@@ -2101,14 +2169,14 @@
           "title": "What did we miss?",
           "caption": "The next checks move from the infrastructure dashboards towards the work a browser does before the cashier is usable.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/05-what-did-we-miss.webp",
+            "src": "/slides/payment-iframe-performance-2026-09-25/05-what-did-we-miss.webp",
             "width": 720,
             "height": 405,
             "alt": "A section marker that asks what the first investigation overlooked"
           },
           "download": {
             "id": "slide-what-did-we-miss",
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/05-from-isolation-to-acceleration-what-did-we-miss-2026-09-25.png",
+            "src": "/slides/payment-iframe-performance-2026-09-25/05-payment-iframe-performance-what-did-we-miss-2026-09-25.png",
             "bytes": 21696,
             "format": "png"
           }
@@ -2119,14 +2187,14 @@
           "title": "We went back to the data",
           "caption": "The first checks found healthy service and cache metrics. That was a reason to measure the customer’s path in more detail.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/06-infrastructure-checks.webp",
+            "src": "/slides/payment-iframe-performance-2026-09-25/06-infrastructure-checks.webp",
             "width": 720,
             "height": 405,
             "alt": "A magnifying glass over a checklist for the CDN, caching, backend and network"
           },
           "download": {
             "id": "slide-infrastructure-checks",
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/06-from-isolation-to-acceleration-infrastructure-checks-2026-09-25.png",
+            "src": "/slides/payment-iframe-performance-2026-09-25/06-payment-iframe-performance-infrastructure-checks-2026-09-25.png",
             "bytes": 90879,
             "format": "png"
           }
@@ -2137,14 +2205,14 @@
           "title": "The system view and the customer view",
           "caption": "Measure time until the experience is usable, including which phase is blocking and how that varies across devices and connections.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/07-measure-customer-view.webp",
+            "src": "/slides/payment-iframe-performance-2026-09-25/07-measure-customer-view.webp",
             "width": 720,
             "height": 405,
             "alt": "Two columns comparing available infrastructure metrics with unanswered questions about the customer wait"
           },
           "download": {
             "id": "slide-measure-customer-view",
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/07-from-isolation-to-acceleration-measure-customer-view-2026-09-25.png",
+            "src": "/slides/payment-iframe-performance-2026-09-25/07-payment-iframe-performance-measure-customer-view-2026-09-25.png",
             "bytes": 105681,
             "format": "png"
           }
@@ -2155,14 +2223,14 @@
           "title": "What is the customer reality in Brazil?",
           "caption": "The next comparison puts the architecture in the conditions where it had to operate.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/08-brazil-customer-reality.webp",
+            "src": "/slides/payment-iframe-performance-2026-09-25/08-brazil-customer-reality.webp",
             "width": 720,
             "height": 405,
             "alt": "A section marker introducing the devices and networks customers in Brazil used"
           },
           "download": {
             "id": "slide-brazil-customer-reality",
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/08-from-isolation-to-acceleration-brazil-customer-reality-2026-09-25.png",
+            "src": "/slides/payment-iframe-performance-2026-09-25/08-payment-iframe-performance-brazil-customer-reality-2026-09-25.png",
             "bytes": 91799,
             "format": "png"
           }
@@ -2173,14 +2241,14 @@
           "title": "Devices and networks in Brazil",
           "caption": "The sample shows a significant share of older Android web loads. Slower devices and longer network waits make each blocking step cost more.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/09-devices-and-network.webp",
+            "src": "/slides/payment-iframe-performance-2026-09-25/09-devices-and-network.webp",
             "width": 720,
             "height": 405,
             "alt": "Charts comparing older Android web loads and the Brazil-versus-Europe tail latency"
           },
           "download": {
             "id": "slide-devices-and-network",
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/09-from-isolation-to-acceleration-devices-and-network-2026-09-25.png",
+            "src": "/slides/payment-iframe-performance-2026-09-25/09-payment-iframe-performance-devices-and-network-2026-09-25.png",
             "bytes": 145750,
             "format": "png"
           }
@@ -2191,14 +2259,14 @@
           "title": "What has to happen before the cashier is ready?",
           "caption": "Break the opening into observable phases so you can see where the time accumulates before the first customer action.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/10-before-cashier-ready.webp",
+            "src": "/slides/payment-iframe-performance-2026-09-25/10-before-cashier-ready.webp",
             "width": 720,
             "height": 405,
             "alt": "A question slide introducing the cashier’s initialisation phases"
           },
           "download": {
             "id": "slide-before-cashier-ready",
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/10-from-isolation-to-acceleration-before-cashier-ready-2026-09-25.png",
+            "src": "/slides/payment-iframe-performance-2026-09-25/10-payment-iframe-performance-before-cashier-ready-2026-09-25.png",
             "bytes": 107116,
             "format": "png"
           }
@@ -2209,14 +2277,14 @@
           "title": "The cost of initialisation",
           "caption": "The same sequence was already present in other markets. Wider usage and slower conditions made its cost easier to see.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/11-cost-of-initialisation.webp",
+            "src": "/slides/payment-iframe-performance-2026-09-25/11-cost-of-initialisation.webp",
             "width": 720,
             "height": 405,
             "alt": "A slide about how the Brazil rollout exposed the cost of existing complexity"
           },
           "download": {
             "id": "slide-cost-of-initialisation",
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/11-from-isolation-to-acceleration-cost-of-initialisation-2026-09-25.png",
+            "src": "/slides/payment-iframe-performance-2026-09-25/11-payment-iframe-performance-cost-of-initialisation-2026-09-25.png",
             "bytes": 34504,
             "format": "png"
           }
@@ -2227,14 +2295,14 @@
           "title": "Four initialisation phases",
           "caption": "Each phase depended on the preceding one. Delays from browser work, host round trips and the slowest response compounded along the path.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/12-initialisation-phases.webp",
+            "src": "/slides/payment-iframe-performance-2026-09-25/12-initialisation-phases.webp",
             "width": 720,
             "height": 405,
             "alt": "A timeline through bootstrap, host synchronisation, retrieving data and composing the cashier"
           },
           "download": {
             "id": "slide-initialisation-phases",
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/12-from-isolation-to-acceleration-initialisation-phases-2026-09-25.png",
+            "src": "/slides/payment-iframe-performance-2026-09-25/12-payment-iframe-performance-initialisation-phases-2026-09-25.png",
             "bytes": 138712,
             "format": "png"
           },
@@ -2246,14 +2314,14 @@
           "title": "The stakes across markets",
           "caption": "The team still had other rollouts to deliver. Any change had to fit into that work and the needs of each market.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/13-rollout-stakes.webp",
+            "src": "/slides/payment-iframe-performance-2026-09-25/13-rollout-stakes.webp",
             "width": 720,
             "height": 405,
             "alt": "A rollout timeline showing Serbia, Poland and Brazil alongside three further markets"
           },
           "download": {
             "id": "slide-rollout-stakes",
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/13-from-isolation-to-acceleration-rollout-stakes-2026-09-25.png",
+            "src": "/slides/payment-iframe-performance-2026-09-25/13-payment-iframe-performance-rollout-stakes-2026-09-25.png",
             "bytes": 107583,
             "format": "png"
           }
@@ -2264,14 +2332,14 @@
           "title": "Improve Brazil while the rollout continues",
           "caption": "The team needed changes that shortened the opening sequence and let it continue delivering for other markets.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/14-brazil-performance-goal.webp",
+            "src": "/slides/payment-iframe-performance-2026-09-25/14-brazil-performance-goal.webp",
             "width": 720,
             "height": 405,
             "alt": "A question slide about improving Brazilian performance while delivering the other markets"
           },
           "download": {
             "id": "slide-brazil-performance-goal",
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/14-from-isolation-to-acceleration-brazil-performance-goal-2026-09-25.png",
+            "src": "/slides/payment-iframe-performance-2026-09-25/14-payment-iframe-performance-brazil-performance-goal-2026-09-25.png",
             "bytes": 99861,
             "format": "png"
           }
@@ -2282,14 +2350,14 @@
           "title": "Three critical path principles",
           "caption": "Use the three questions to decide what belongs between the customer opening the cashier and being able to use it.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/15-critical-path-principles.webp",
+            "src": "/slides/payment-iframe-performance-2026-09-25/15-critical-path-principles.webp",
             "width": 720,
             "height": 405,
             "alt": "Three cards for removing work, moving it earlier and moving predictable work out of runtime"
           },
           "download": {
             "id": "slide-critical-path-principles",
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/15-from-isolation-to-acceleration-critical-path-principles-2026-09-25.png",
+            "src": "/slides/payment-iframe-performance-2026-09-25/15-payment-iframe-performance-critical-path-principles-2026-09-25.png",
             "bytes": 101381,
             "format": "png"
           },
@@ -2301,14 +2369,14 @@
           "title": "Feature flags on the critical path",
           "caption": "The longest observed flag wait illustrates how waiting for a rare exception can add substantial cost to the common path.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/16-blocking-feature-flags.webp",
+            "src": "/slides/payment-iframe-performance-2026-09-25/16-blocking-feature-flags.webp",
             "width": 720,
             "height": 405,
             "alt": "Before timeline showing feature-flag resolution blocking readiness"
           },
           "download": {
             "id": "slide-blocking-feature-flags",
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/16-from-isolation-to-acceleration-blocking-feature-flags-2026-09-25.png",
+            "src": "/slides/payment-iframe-performance-2026-09-25/16-payment-iframe-performance-blocking-feature-flags-2026-09-25.png",
             "bytes": 99827,
             "format": "png"
           },
@@ -2320,14 +2388,14 @@
           "title": "Remove blocking flag checks from startup",
           "caption": "The payment attempt still has eligibility validation. Removing the startup wait means fewer people pay the cost before they can use the cashier.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/17-remove-blocking-flags.webp",
+            "src": "/slides/payment-iframe-performance-2026-09-25/17-remove-blocking-flags.webp",
             "width": 720,
             "height": 405,
             "alt": "After timeline moving the flag check outside the boot sequence while eligibility stays checked at payment"
           },
           "download": {
             "id": "slide-remove-blocking-flags",
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/17-from-isolation-to-acceleration-remove-blocking-flags-2026-09-25.png",
+            "src": "/slides/payment-iframe-performance-2026-09-25/17-payment-iframe-performance-remove-blocking-flags-2026-09-25.png",
             "bytes": 94415,
             "format": "png"
           }
@@ -2338,14 +2406,14 @@
           "title": "Keep protection and shorten the wait",
           "caption": "Trace where safeguards apply in the journey. This change kept the decision at the point where it was needed.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/18-keep-protection.webp",
+            "src": "/slides/payment-iframe-performance-2026-09-25/18-keep-protection.webp",
             "width": 720,
             "height": 405,
             "alt": "A summary slide on retaining safety while removing the wait for an exception"
           },
           "download": {
             "id": "slide-keep-protection",
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/18-from-isolation-to-acceleration-keep-protection-2026-09-25.png",
+            "src": "/slides/payment-iframe-performance-2026-09-25/18-payment-iframe-performance-keep-protection-2026-09-25.png",
             "bytes": 34439,
             "format": "png"
           }
@@ -2356,14 +2424,14 @@
           "title": "Data fetched during cashier startup",
           "caption": "Fetching this data during startup extends the time before the initial screen can be composed.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/19-in-frame-data-fetch.webp",
+            "src": "/slides/payment-iframe-performance-2026-09-25/19-in-frame-data-fetch.webp",
             "width": 720,
             "height": 405,
             "alt": "A timeline showing eligibility, balance and user details fetched inside the iframe"
           },
           "download": {
             "id": "slide-in-frame-data-fetch",
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/19-from-isolation-to-acceleration-in-frame-data-fetch-2026-09-25.png",
+            "src": "/slides/payment-iframe-performance-2026-09-25/19-payment-iframe-performance-in-frame-data-fetch-2026-09-25.png",
             "bytes": 90694,
             "format": "png"
           }
@@ -2374,14 +2442,14 @@
           "title": "Begin fetching in the parent page",
           "caption": "Starting in the parent page allows data fetching to overlap with cashier initialisation.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/20-parent-page-prefetch.webp",
+            "src": "/slides/payment-iframe-performance-2026-09-25/20-parent-page-prefetch.webp",
             "width": 720,
             "height": 405,
             "alt": "A timeline moving the data fetch into the parent page, with a wait still shown in the cashier"
           },
           "download": {
             "id": "slide-parent-page-prefetch",
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/20-from-isolation-to-acceleration-parent-page-prefetch-2026-09-25.png",
+            "src": "/slides/payment-iframe-performance-2026-09-25/20-payment-iframe-performance-parent-page-prefetch-2026-09-25.png",
             "bytes": 90431,
             "format": "png"
           },
@@ -2393,14 +2461,14 @@
           "title": "Fetch eligible data earlier",
           "caption": "With the data request starting earlier, the cashier can often use its result as soon as it needs it.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/21-prefetch-after-login.webp",
+            "src": "/slides/payment-iframe-performance-2026-09-25/21-prefetch-after-login.webp",
             "width": 720,
             "height": 405,
             "alt": "A timeline moving the parent-page fetch to login so it overlaps more of the journey"
           },
           "download": {
             "id": "slide-prefetch-after-login",
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/21-from-isolation-to-acceleration-prefetch-after-login-2026-09-25.png",
+            "src": "/slides/payment-iframe-performance-2026-09-25/21-payment-iframe-performance-prefetch-after-login-2026-09-25.png",
             "bytes": 89387,
             "format": "png"
           }
@@ -2411,14 +2479,14 @@
           "title": "Change when the cost is paid",
           "caption": "Moving work forward reduces how much of its waiting time falls between opening the cashier and using it.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/22-when-the-cost-is-paid.webp",
+            "src": "/slides/payment-iframe-performance-2026-09-25/22-when-the-cost-is-paid.webp",
             "width": 720,
             "height": 405,
             "alt": "A summary slide on starting necessary API work earlier"
           },
           "download": {
             "id": "slide-when-the-cost-is-paid",
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/22-from-isolation-to-acceleration-when-the-cost-is-paid-2026-09-25.png",
+            "src": "/slides/payment-iframe-performance-2026-09-25/22-payment-iframe-performance-when-the-cost-is-paid-2026-09-25.png",
             "bytes": 31979,
             "format": "png"
           }
@@ -2429,14 +2497,14 @@
           "title": "First-screen work at runtime",
           "caption": "Identify the parts of the first screen that can be prepared ahead of time. That helps separate predictable work from the work that needs live context.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/23-runtime-composition.webp",
+            "src": "/slides/payment-iframe-performance-2026-09-25/23-runtime-composition.webp",
             "width": 720,
             "height": 405,
             "alt": "A timeline showing translations and first-screen composition inside cashier startup"
           },
           "download": {
             "id": "slide-runtime-composition",
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/23-from-isolation-to-acceleration-runtime-composition-2026-09-25.png",
+            "src": "/slides/payment-iframe-performance-2026-09-25/23-payment-iframe-performance-runtime-composition-2026-09-25.png",
             "bytes": 95845,
             "format": "png"
           }
@@ -2447,14 +2515,14 @@
           "title": "Prepare the first screen at build time",
           "caption": "Build-time output gives the customer an earlier first screen while the cashier still performs the live setup it needs.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/24-build-time-rendering.webp",
+            "src": "/slides/payment-iframe-performance-2026-09-25/24-build-time-rendering.webp",
             "width": 720,
             "height": 405,
             "alt": "A timeline putting first-screen composition and translations at build time"
           },
           "download": {
             "id": "slide-build-time-rendering",
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/24-from-isolation-to-acceleration-build-time-rendering-2026-09-25.png",
+            "src": "/slides/payment-iframe-performance-2026-09-25/24-payment-iframe-performance-build-time-rendering-2026-09-25.png",
             "bytes": 96447,
             "format": "png"
           }
@@ -2465,14 +2533,14 @@
           "title": "Wrap the SPA with static generation",
           "caption": "The team could introduce a pre-rendered entry point while retaining the application and its existing interactions.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/25-wrap-spa-with-ssg.webp",
+            "src": "/slides/payment-iframe-performance-2026-09-25/25-wrap-spa-with-ssg.webp",
             "width": 720,
             "height": 405,
             "alt": "A summary slide describing a static generation layer around the existing SPA"
           },
           "download": {
             "id": "slide-wrap-spa-with-ssg",
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/25-from-isolation-to-acceleration-wrap-spa-with-ssg-2026-09-25.png",
+            "src": "/slides/payment-iframe-performance-2026-09-25/25-payment-iframe-performance-wrap-spa-with-ssg-2026-09-25.png",
             "bytes": 36240,
             "format": "png"
           },
@@ -2484,14 +2552,14 @@
           "title": "The result across the rollout",
           "caption": "The chart shows a sequence of improvements. Static generation was one change, and starting API work earlier helped the team sustain a P90 below three seconds.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/26-performance-result.webp",
+            "src": "/slides/payment-iframe-performance-2026-09-25/26-performance-result.webp",
             "width": 720,
             "height": 405,
             "alt": "A chart showing weekly P90 readiness and approved deposits around several release milestones"
           },
           "download": {
             "id": "slide-performance-result",
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/26-from-isolation-to-acceleration-performance-result-2026-09-25.png",
+            "src": "/slides/payment-iframe-performance-2026-09-25/26-payment-iframe-performance-performance-result-2026-09-25.png",
             "bytes": 108453,
             "format": "png"
           },
@@ -2503,14 +2571,14 @@
           "title": "Measure, understand, build, repeat",
           "caption": "Start with what the customer experiences, use evidence to choose a change, then measure what happened before deciding the next step.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/27-measure-understand-build-repeat.webp",
+            "src": "/slides/payment-iframe-performance-2026-09-25/27-measure-understand-build-repeat.webp",
             "width": 720,
             "height": 405,
             "alt": "A four-step framework with a feedback loop from the last step to the first"
           },
           "download": {
             "id": "slide-measure-understand-build-repeat",
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/27-from-isolation-to-acceleration-measure-understand-build-repeat-2026-09-25.png",
+            "src": "/slides/payment-iframe-performance-2026-09-25/27-payment-iframe-performance-measure-understand-build-repeat-2026-09-25.png",
             "bytes": 52895,
             "format": "png"
           }
@@ -2521,14 +2589,14 @@
           "title": "Build for the reality the system operates in",
           "caption": "The devices, connections and journeys your customers have are part of the problem you are building for.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/28-operating-reality.webp",
+            "src": "/slides/payment-iframe-performance-2026-09-25/28-operating-reality.webp",
             "width": 720,
             "height": 405,
             "alt": "A closing slide about understanding the conditions in which the software runs"
           },
           "download": {
             "id": "slide-operating-reality",
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/28-from-isolation-to-acceleration-operating-reality-2026-09-25.png",
+            "src": "/slides/payment-iframe-performance-2026-09-25/28-payment-iframe-performance-operating-reality-2026-09-25.png",
             "bytes": 39184,
             "format": "png"
           }
@@ -2539,29 +2607,34 @@
           "title": "Thanks and follow-up",
           "caption": "The related reading and contact links on the page offer ways to follow up on this talk.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/29-thanks.webp",
+            "src": "/slides/payment-iframe-performance-2026-09-25/29-thanks.webp",
             "width": 720,
             "height": 405,
             "alt": "Eduardo’s closing slide with his website, LinkedIn QR code, mentoring link and photo"
           },
           "download": {
             "id": "slide-thanks",
-            "src": "/slides/from-isolation-to-acceleration-2026-09-25/29-from-isolation-to-acceleration-thanks-2026-09-25.png",
+            "src": "/slides/payment-iframe-performance-2026-09-25/29-payment-iframe-performance-thanks-2026-09-25.png",
             "bytes": 314343,
             "format": "png"
           }
         }
       ],
-      "talkSlug": "from-isolation-to-acceleration",
+      "talkSlug": "payment-iframe-performance",
       "eventSlug": "react-alicante"
     },
     "format": "conference",
     "shortTitle": "From Isolation to Acceleration",
-    "workKey": "from-isolation-to-acceleration"
+    "workKey": "from-isolation-to-acceleration",
+    "seo": {
+      "title": "Optimising Payment iframe Performance: A Production Case Study — React Alicante 2026",
+      "description": "How we reduced payment iframe startup time in Brazil from around 16 seconds to under three by removing blocking work, prefetching data and using build-time rendering.",
+      "subject": "Production iframe startup performance and critical-path optimisation"
+    }
   },
   {
     "id": "jsmonthly-london-july-2026",
-    "slug": "jsmonthly-london-july-2026",
+    "slug": "outside-in-testing-at-system-boundaries",
     "title": "Building Confidence at the Boundaries: An Outside-In Testing Strategy",
     "event": "JS Monthly London",
     "status": "delivered",
@@ -2583,14 +2656,14 @@
           "title": "Building confidence at the boundaries",
           "caption": "The talk asks how a team can explain which parts of a real customer journey its tests protect.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/01-opening.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/01-opening.webp",
             "width": 720,
             "height": 405,
             "alt": "Title slide for Eduardo’s 23 July 2026 JS Monthly London talk"
           },
           "download": {
             "id": "slide-opening",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/01-building-confidence-at-the-boundaries-opening-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/01-outside-in-testing-at-system-boundaries-opening-2026-07-23.png",
             "bytes": 79721,
             "format": "png"
           }
@@ -2601,14 +2674,14 @@
           "title": "The confidence problem and the cashier journey",
           "caption": "The session moves from diagnosing the release problem to applying a testing strategy to payments.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/02-agenda.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/02-agenda.webp",
             "width": 720,
             "height": 405,
             "alt": "Agenda showing the confidence problem, testing strategy, cashier example and closing thoughts"
           },
           "download": {
             "id": "slide-agenda",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/02-building-confidence-at-the-boundaries-agenda-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/02-outside-in-testing-at-system-boundaries-agenda-2026-07-23.png",
             "bytes": 95800,
             "format": "png"
           }
@@ -2619,14 +2692,14 @@
           "title": "The confidence problem",
           "caption": "A team can have tests and still struggle to say which parts of a customer's journey will survive a release.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/03-confidence-problem.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/03-confidence-problem.webp",
             "width": 720,
             "height": 405,
             "alt": "Section divider introducing release confidence"
           },
           "download": {
             "id": "slide-confidence-problem",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/03-building-confidence-at-the-boundaries-confidence-problem-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/03-outside-in-testing-at-system-boundaries-confidence-problem-2026-07-23.png",
             "bytes": 95136,
             "format": "png"
           }
@@ -2637,14 +2710,14 @@
           "title": "We had automated tests",
           "caption": "Use those three questions to check whether your suite can explain the confidence it gives you.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/04-automated-tests.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/04-automated-tests.webp",
             "width": 720,
             "height": 405,
             "alt": "Questions about critical journeys, covered production risks and when a release was safe"
           },
           "download": {
             "id": "slide-automated-tests",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/04-building-confidence-at-the-boundaries-automated-tests-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/04-outside-in-testing-at-system-boundaries-automated-tests-2026-07-23.png",
             "bytes": 65538,
             "format": "png"
           }
@@ -2655,14 +2728,14 @@
           "title": "The melted ice-cream cone of testing",
           "caption": "The team relied on the people who knew the product best to join the dots. As the product grew, every release needed more of their time.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/05-melted-cone.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/05-melted-cone.webp",
             "width": 720,
             "height": 405,
             "alt": "An ice-cream cone with manual tests above unit and static checks, and end-to-end tests separate"
           },
           "download": {
             "id": "slide-melted-cone",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/05-building-confidence-at-the-boundaries-melted-cone-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/05-outside-in-testing-at-system-boundaries-melted-cone-2026-07-23.png",
             "bytes": 136073,
             "format": "png"
           }
@@ -2673,14 +2746,14 @@
           "title": "Three symptoms of fragile confidence",
           "caption": "The tests gave late feedback about the failures the team most needed to catch early.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/06-fragile-confidence.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/06-fragile-confidence.webp",
             "width": 720,
             "height": 405,
             "alt": "Diagram linking misaligned coverage, late feedback and failures between systems"
           },
           "download": {
             "id": "slide-fragile-confidence",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/06-building-confidence-at-the-boundaries-fragile-confidence-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/06-outside-in-testing-at-system-boundaries-fragile-confidence-2026-07-23.png",
             "bytes": 81053,
             "format": "png"
           }
@@ -2691,14 +2764,14 @@
           "title": "The customer sees a journey",
           "caption": "A customer experiences these choices as one flow. An isolated test of any individual control can miss whether the complete flow works.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/07-customer-journey.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/07-customer-journey.webp",
             "width": 720,
             "height": 405,
             "alt": "Deposit screen annotated with payment option, amount and action"
           },
           "download": {
             "id": "slide-customer-journey",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/07-building-confidence-at-the-boundaries-customer-journey-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/07-outside-in-testing-at-system-boundaries-customer-journey-2026-07-23.png",
             "bytes": 74901,
             "format": "png"
           },
@@ -2710,14 +2783,14 @@
           "title": "Why boundaries matter",
           "caption": "Start by writing down where control or data crosses a boundary. Each crossing is a place where a plausible failure can interrupt the customer.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/08-why-boundaries.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/08-why-boundaries.webp",
             "width": 720,
             "height": 405,
             "alt": "Six boundaries around a payment app, including context, APIs, providers, redirects, feature flags and the host"
           },
           "download": {
             "id": "slide-why-boundaries",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/08-building-confidence-at-the-boundaries-why-boundaries-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/08-outside-in-testing-at-system-boundaries-why-boundaries-2026-07-23.png",
             "bytes": 129300,
             "format": "png"
           },
@@ -2729,14 +2802,14 @@
           "title": "The question that shifted the strategy",
           "caption": "Pick the real journey before deciding which components, APIs or states a test needs to exercise.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/09-strategy-question.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/09-strategy-question.webp",
             "width": 720,
             "height": 405,
             "alt": "A prompt asking how to protect the journey customers actually experience"
           },
           "download": {
             "id": "slide-strategy-question",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/09-building-confidence-at-the-boundaries-strategy-question-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/09-outside-in-testing-at-system-boundaries-strategy-question-2026-07-23.png",
             "bytes": 65102,
             "format": "png"
           }
@@ -2747,14 +2820,14 @@
           "title": "Start with the customer experience",
           "caption": "The same order helps when planning tests. First describe the experience you need to protect, then work back to the technology that supports it.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/10-customer-first.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/10-customer-first.webp",
             "width": 720,
             "height": 405,
             "alt": "Slide attributing a customer-first design principle to Steve Jobs at WWDC 1997"
           },
           "download": {
             "id": "slide-customer-first",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/10-building-confidence-at-the-boundaries-customer-first-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/10-outside-in-testing-at-system-boundaries-customer-first-2026-07-23.png",
             "bytes": 72150,
             "format": "png"
           }
@@ -2765,14 +2838,14 @@
           "title": "The testing strategy",
           "caption": "The next slides contrast how suites distribute tests and how those tests can protect a specific customer risk.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/11-testing-strategy.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/11-testing-strategy.webp",
             "width": 720,
             "height": 405,
             "alt": "Section divider introducing the comparison of testing strategies"
           },
           "download": {
             "id": "slide-testing-strategy",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/11-building-confidence-at-the-boundaries-testing-strategy-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/11-outside-in-testing-at-system-boundaries-testing-strategy-2026-07-23.png",
             "bytes": 98060,
             "format": "png"
           }
@@ -2783,14 +2856,14 @@
           "title": "The pyramid of testing",
           "caption": "Keeping many checks close to the code gives fast feedback. A small number of broader tests can focus on behaviour that requires several parts to work together.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/12-testing-pyramid.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/12-testing-pyramid.webp",
             "width": 720,
             "height": 405,
             "alt": "Testing pyramid with unit tests at its base and progressively fewer service, UI and manual tests"
           },
           "download": {
             "id": "slide-testing-pyramid",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/12-building-confidence-at-the-boundaries-testing-pyramid-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/12-outside-in-testing-at-system-boundaries-testing-pyramid-2026-07-23.png",
             "bytes": 103970,
             "format": "png"
           },
@@ -2802,14 +2875,14 @@
           "title": "The ice-cream cone anti-pattern",
           "caption": "A suite skewed towards the top is often slower to diagnose. Failed checks arrive when a release already depends on people and a shared environment.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/13-cone-anti-pattern.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/13-cone-anti-pattern.webp",
             "width": 720,
             "height": 405,
             "alt": "Inverted testing pyramid dominated by manual tests and UI validation"
           },
           "download": {
             "id": "slide-cone-anti-pattern",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/13-building-confidence-at-the-boundaries-cone-anti-pattern-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/13-outside-in-testing-at-system-boundaries-cone-anti-pattern-2026-07-23.png",
             "bytes": 104089,
             "format": "png"
           },
@@ -2821,14 +2894,14 @@
           "title": "The testing trophy",
           "caption": "Integration checks can exercise realistic boundaries while keeping full-environment tests for a few journeys that truly need them.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/14-testing-trophy.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/14-testing-trophy.webp",
             "width": 720,
             "height": 405,
             "alt": "Trophy with a broad integration layer above static and unit checks and a small end-to-end layer"
           },
           "download": {
             "id": "slide-testing-trophy",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/14-building-confidence-at-the-boundaries-testing-trophy-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/14-outside-in-testing-at-system-boundaries-testing-trophy-2026-07-23.png",
             "bytes": 145154,
             "format": "png"
           },
@@ -2840,14 +2913,14 @@
           "title": "Playwright testing at scale",
           "caption": "The slide points to another talk for a closer look at the full-browser end of the suite. The deck marks the reference point at 6 minutes and 11 seconds.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/15-playwright-reference.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/15-playwright-reference.webp",
             "width": 720,
             "height": 405,
             "alt": "CityJS London 2025 video reference for Kate Marshalkina’s talk on Playwright"
           },
           "download": {
             "id": "slide-playwright-reference",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/15-building-confidence-at-the-boundaries-playwright-reference-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/15-outside-in-testing-at-system-boundaries-playwright-reference-2026-07-23.png",
             "bytes": 288347,
             "format": "png"
           }
@@ -2858,14 +2931,14 @@
           "title": "Inside-out and outside-in",
           "caption": "With outside-in testing, the user’s goal determines where you enter the application and which boundary responses you simulate.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/16-inside-out-outside-in.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/16-inside-out-outside-in.webp",
             "width": 720,
             "height": 405,
             "alt": "Comparison of a component-centred test path and a user-goal-to-outcome path"
           },
           "download": {
             "id": "slide-inside-out-outside-in",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/16-building-confidence-at-the-boundaries-inside-out-outside-in-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/16-outside-in-testing-at-system-boundaries-inside-out-outside-in-2026-07-23.png",
             "bytes": 130575,
             "format": "png"
           },
@@ -2877,14 +2950,14 @@
           "title": "Outside-in testing methodology",
           "caption": "Work through these steps for one critical journey first. It gives you a concrete list of protections you can explain to the team.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/17-methodology.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/17-methodology.webp",
             "width": 720,
             "height": 405,
             "alt": "Five steps from the journey to boundaries, critical path, integration checks, and unit and static support"
           },
           "download": {
             "id": "slide-methodology",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/17-building-confidence-at-the-boundaries-methodology-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/17-outside-in-testing-at-system-boundaries-methodology-2026-07-23.png",
             "bytes": 71323,
             "format": "png"
           }
@@ -2895,14 +2968,14 @@
           "title": "The operating model",
           "caption": "Add checks where failure would be observable and costly. The journey tells you how deep to go into the application for each check.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/18-operating-model.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/18-operating-model.webp",
             "width": 720,
             "height": 405,
             "alt": "Journey steps run above feature behaviour, boundary checks and code"
           },
           "download": {
             "id": "slide-operating-model",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/18-building-confidence-at-the-boundaries-operating-model-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/18-outside-in-testing-at-system-boundaries-operating-model-2026-07-23.png",
             "bytes": 96374,
             "format": "png"
           }
@@ -2913,14 +2986,14 @@
           "title": "The player cashier journey",
           "caption": "The payment example puts the method under more realistic constraints, including a host app and external providers.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/19-cashier-journey.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/19-cashier-journey.webp",
             "width": 720,
             "height": 405,
             "alt": "Section divider introducing the Player Cashier case study"
           },
           "download": {
             "id": "slide-cashier-journey",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/19-building-confidence-at-the-boundaries-cashier-journey-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/19-outside-in-testing-at-system-boundaries-cashier-journey-2026-07-23.png",
             "bytes": 66369,
             "format": "png"
           }
@@ -2931,14 +3004,14 @@
           "title": "What is the player cashier?",
           "caption": "The team owns the cashier experience within a larger product. Its tests need to start with the context the host passes in.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/20-what-is-cashier.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/20-what-is-cashier.webp",
             "width": 720,
             "height": 405,
             "alt": "A deposit form embedded in the host website"
           },
           "download": {
             "id": "slide-what-is-cashier",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/20-building-confidence-at-the-boundaries-what-is-cashier-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/20-outside-in-testing-at-system-boundaries-what-is-cashier-2026-07-23.png",
             "bytes": 62021,
             "format": "png"
           }
@@ -2949,14 +3022,14 @@
           "title": "The player cashier payment option",
           "caption": "Changing the selected provider or amount can change what the customer sees next. These are choices worth exercising together.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/21-cashier-payment-option.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/21-cashier-payment-option.webp",
             "width": 720,
             "height": 405,
             "alt": "Deposit screen highlighting the payment option, amount entry and deposit action"
           },
           "download": {
             "id": "slide-cashier-payment-option",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/21-building-confidence-at-the-boundaries-cashier-payment-option-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/21-outside-in-testing-at-system-boundaries-cashier-payment-option-2026-07-23.png",
             "bytes": 76568,
             "format": "png"
           }
@@ -2967,14 +3040,14 @@
           "title": "The stakes",
           "caption": "Customer paths vary by market and device. The snapshot explains why a single happy path on desktop would leave important risks uncovered.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/22-stakes.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/22-stakes.webp",
             "width": 720,
             "height": 405,
             "alt": "March 2026 snapshot of payment methods, channels, markets and deposit volumes"
           },
           "download": {
             "id": "slide-stakes",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/22-building-confidence-at-the-boundaries-stakes-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/22-outside-in-testing-at-system-boundaries-stakes-2026-07-23.png",
             "bytes": 96425,
             "format": "png"
           }
@@ -2985,14 +3058,14 @@
           "title": "What are the system boundaries?",
           "caption": "Once the boundaries are visible, each can become a test surface with known inputs, responses or failure behaviour.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/23-system-boundaries.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/23-system-boundaries.webp",
             "width": 720,
             "height": 405,
             "alt": "The cashier exchanges data with a host app, APIs, feature flags, providers and the browser"
           },
           "download": {
             "id": "slide-system-boundaries",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/23-building-confidence-at-the-boundaries-system-boundaries-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/23-outside-in-testing-at-system-boundaries-system-boundaries-2026-07-23.png",
             "bytes": 206522,
             "format": "png"
           },
@@ -3004,14 +3077,14 @@
           "title": "From customer journeys to actionable code",
           "caption": "Follow the flow from need to outcome. Use integration checks for the work the cashier coordinates, and reserve end-to-end checks for what requires the real environment.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/24-journey-to-code.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/24-journey-to-code.webp",
             "width": 720,
             "height": 405,
             "alt": "A payment journey mapped to the layers of the testing trophy"
           },
           "download": {
             "id": "slide-journey-to-code",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/24-building-confidence-at-the-boundaries-journey-to-code-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/24-outside-in-testing-at-system-boundaries-journey-to-code-2026-07-23.png",
             "bytes": 282557,
             "format": "png"
           }
@@ -3022,14 +3095,14 @@
           "title": "What changed?",
           "caption": "The case study connects feedback to actual customer risks. External contracts became test surfaces and integration checks ran before merge.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/25-what-changed.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/25-what-changed.webp",
             "width": 720,
             "height": 405,
             "alt": "Three rows mapping coverage, boundary failures and late feedback to new test practices"
           },
           "download": {
             "id": "slide-what-changed",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/25-building-confidence-at-the-boundaries-what-changed-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/25-outside-in-testing-at-system-boundaries-what-changed-2026-07-23.png",
             "bytes": 51814,
             "format": "png"
           }
@@ -3040,14 +3113,14 @@
           "title": "The deposit journey and the testing trophy",
           "caption": "Use the journey as a way to discuss which layer should protect each step, from choosing a payment option to seeing the deposit outcome.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/26-deposit-journey-trophy.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/26-deposit-journey-trophy.webp",
             "width": 720,
             "height": 405,
             "alt": "An illustrated deposit journey flowing through the layers of the testing trophy"
           },
           "download": {
             "id": "slide-deposit-journey-trophy",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/26-building-confidence-at-the-boundaries-deposit-journey-trophy-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/26-outside-in-testing-at-system-boundaries-deposit-journey-trophy-2026-07-23.png",
             "bytes": 520533,
             "format": "png"
           },
@@ -3059,14 +3132,14 @@
           "title": "Closing thoughts",
           "caption": "The closing section turns the cashier example into a way to assess the confidence any product team gets from its tests.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/27-closing.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/27-closing.webp",
             "width": 720,
             "height": 405,
             "alt": "Section divider introducing the wrap-up"
           },
           "download": {
             "id": "slide-closing",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/27-building-confidence-at-the-boundaries-closing-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/27-outside-in-testing-at-system-boundaries-closing-2026-07-23.png",
             "bytes": 76976,
             "format": "png"
           }
@@ -3077,14 +3150,14 @@
           "title": "Goodhart’s law",
           "caption": "It is easy to raise a count of tests or coverage without learning whether the customer can finish the journey.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/28-goodharts-law.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/28-goodharts-law.webp",
             "width": 720,
             "height": 405,
             "alt": "A quote about measures and targets alongside a KPI gauge illustration"
           },
           "download": {
             "id": "slide-goodharts-law",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/28-building-confidence-at-the-boundaries-goodharts-law-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/28-outside-in-testing-at-system-boundaries-goodharts-law-2026-07-23.png",
             "bytes": 105971,
             "format": "png"
           }
@@ -3095,14 +3168,14 @@
           "title": "When confidence becomes explainable",
           "caption": "The feedback matters when you can trace it back to the product, the person using it and the point where something could go wrong.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/29-confidence-loop.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/29-confidence-loop.webp",
             "width": 720,
             "height": 405,
             "alt": "A loop connecting customer, boundaries, tests and feedback alongside Eduardo’s closing observation"
           },
           "download": {
             "id": "slide-confidence-loop",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/29-building-confidence-at-the-boundaries-confidence-loop-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/29-outside-in-testing-at-system-boundaries-confidence-loop-2026-07-23.png",
             "bytes": 90070,
             "format": "png"
           },
@@ -3114,14 +3187,14 @@
           "title": "Key takeaways",
           "caption": "The trophy helps you choose where a test belongs. Outside-in thinking helps you decide what customer behaviour it should protect.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/30-takeaways.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/30-takeaways.webp",
             "width": 720,
             "height": 405,
             "alt": "Four steps showing product knowledge, boundaries, the critical journey and how to test it"
           },
           "download": {
             "id": "slide-takeaways",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/30-building-confidence-at-the-boundaries-takeaways-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/30-outside-in-testing-at-system-boundaries-takeaways-2026-07-23.png",
             "bytes": 59236,
             "format": "png"
           }
@@ -3132,14 +3205,14 @@
           "title": "Continue learning",
           "caption": "The Related reading links below the viewer give you the same articles without scanning the codes.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/31-further-reading.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/31-further-reading.webp",
             "width": 720,
             "height": 405,
             "alt": "Two article references with QR codes for the strategy and cashier case study"
           },
           "download": {
             "id": "slide-further-reading",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/31-building-confidence-at-the-boundaries-further-reading-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/31-outside-in-testing-at-system-boundaries-further-reading-2026-07-23.png",
             "bytes": 80660,
             "format": "png"
           }
@@ -3150,44 +3223,62 @@
           "title": "Thanks",
           "caption": "Use the event or contact links on this page to follow up on the session.",
           "preview": {
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/32-thanks.webp",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/32-thanks.webp",
             "width": 720,
             "height": 405,
             "alt": "Closing slide with Eduardo’s photo and links to his site, Blog, LinkedIn and mentoring"
           },
           "download": {
             "id": "slide-thanks",
-            "src": "/slides/building-confidence-at-the-boundaries-2026-07-23/32-building-confidence-at-the-boundaries-thanks-2026-07-23.png",
+            "src": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/32-outside-in-testing-at-system-boundaries-thanks-2026-07-23.png",
             "bytes": 163364,
             "format": "png"
           }
         }
       ],
-      "talkSlug": "building-confidence-at-the-boundaries",
+      "talkSlug": "outside-in-testing-at-system-boundaries",
       "eventSlug": "js-monthly-london"
     },
     "detail": {
       "background": [
-        "We had automated tests, but it was still hard to explain what made it safe to release a change to the cashier. A customer can cross the host app, feature flags, APIs and an external payment provider during a single deposit. The places where those systems met were where isolated checks gave us the least confidence.",
-        "I started with the deposit journey and worked back to the boundaries that could interrupt it. We could then exercise the cashier as a customer uses it, decide which responses to simulate and keep a smaller set of checks for things we needed to verify in the real environment."
+        "Our Payment Experience team needed greater confidence that changes would preserve the complete customer journey, rather than only the isolated behaviour of individual components or functions.",
+        "Starting from the deposit journey, we identified the boundaries between the cashier, its host application, backend APIs, feature flags and payment providers. Exercising the real application while controlling those external dependencies allowed us to build repeatable evidence of the behaviours we needed to protect.",
+        "The payment experience serves as a case study for a broader testing methodology that can help engineering teams align their automated tests with customer outcomes and continuous delivery."
       ],
       "takeaways": [
-        "Name the customer outcome and the failure you want a test to catch before deciding which layer it belongs in.",
-        "Treat host context, flags, contracts and provider handoffs as explicit test surfaces.",
-        "Run the integration checks before merge so the feedback arrives while the team can still act on it."
+        "Start with the customer journey rather than the implementation.",
+        "Identify the system boundaries that can interrupt that journey.",
+        "Exercise real application behaviour while controlling external dependencies.",
+        "Use automated evidence to build confidence in releasing changes."
       ],
       "conclusion": "The testing trophy helps you choose where a test belongs. Outside-in testing helps you decide which customer behaviour it should protect.",
       "relatedArticles": [
         "outside-in-testing-strategy-building-confidence-for-continuous-deployment",
         "testing-payment-flows-with-outside-in-testing-part-2"
+      ],
+      "introduction": "Having automated tests does not necessarily mean knowing whether it is safe to release a change. At JS Monthly London, I shared an outside-in testing strategy that starts with customer journeys and works inward towards the application boundaries and behaviours that matter.",
+      "resources": [
+        {
+          "appearanceId": "building-payment-confidence-2026-02-26",
+          "title": "A practical outside-in testing example for payment flows."
+        },
+        {
+          "appearanceId": "moving-fast-with-confidence-2026-02-20",
+          "title": "Building confidence for continuous deployment."
+        }
       ]
     },
     "format": "meetup",
-    "shortTitle": "Building Confidence at the Boundaries"
+    "shortTitle": "Building Confidence at the Boundaries",
+    "seo": {
+      "title": "Outside-In Testing: Building Confidence at System Boundaries — JS Monthly London 2026",
+      "description": "Learn how outside-in testing builds release confidence by starting with customer journeys and testing application boundaries, using a real payment experience as a case study.",
+      "subject": "Outside-in testing methodology and release confidence"
+    }
   },
   {
     "id": "cityjs-london-2026",
-    "slug": "cityjs-london-2026",
+    "slug": "vue-hybrid-static-rendering",
     "title": "From Isolation to Acceleration: Building the fastest payment platform on an iFrame",
     "event": "CityJS London",
     "status": "delivered",
@@ -3206,26 +3297,39 @@
     },
     "detail": {
       "background": [
-        "I walked through what happened after we put a shared Vue.js cashier inside an iframe. The boundary let us ship payment changes independently across desktop web, mobile web, Android and iOS. Each hand-off from the parent app still had a cost. In Brazil, the 90th-percentile load time had started at around 16 seconds.",
-        "The April deck follows the investigation from a browser profile to production Sentry traces. The CDN cache hit rate was above 99.5%, but P90 network round-trip time was 153 ms in Brazil and 59 ms in Europe. The same sequence of host context, feature flags and on-demand code made customers in Brazil pay for those round trips several times. We took experimentation off the critical path and reduced crawler noise in the measurements so we could see how real customers were doing.",
-        "I also shared an early hybrid static site generation (SSG) trial, rolled out at 50% in Brazil on 10 April. We generated the first screen at build time for each market, language and payment flow, then handed off to the Vue app to resolve live session data and payment options. In that comparison, P90 Largest Contentful Paint fell from 3.84 to 2.60 seconds. The three-day weighted P90 load time barely moved, from 6.59 to 6.62 seconds. Customers could see the cashier sooner while the app still had work to do before it was ready to use."
+        "Our investigation started with the customer experience in Brazil. Browser profiling, Sentry traces and system mapping revealed how serial network requests, feature flags and asynchronous component loading delayed the first useful screen.",
+        "Rather than replacing the application, we introduced a Vite SSG wrapper that generated the initial payment experience at build time. The browser could render useful HTML earlier, while hydration and client-side upgrades restored the live application and its runtime context.",
+        "The initial hybrid rendering experiment reduced P90 Largest Contentful Paint from 3.84 seconds to 2.60 seconds. However, the three-day weighted P90 overall load time remained broadly unchanged, moving from 6.59 to 6.62 seconds. This distinction helped us understand the remaining work rather than confuse earlier rendering with complete application readiness.",
+        "The trial rolled out at 50% in Brazil on 10 April. The CDN cache hit rate was above 99.5%, but P90 network round-trip time was 153 ms in Brazil and 59 ms in Europe. After reducing crawler and spam traffic, we used P90 to guide everyday decisions about customer waits, with P99 as a watchpoint."
       ],
       "takeaways": [
-        "Read a browser profile alongside real-user traces. HTML can arrive quickly while the customer still waits for the host app, feature flags or payment components.",
-        "Keep P99 as a watchpoint. After reducing crawler and spam traffic, we used P90 to guide everyday decisions about customer waits.",
-        "Measure when the main content appears and when the customer can act. A static first screen can improve what customers see while session data and payment options still load."
+        "Understand the customer's critical path before introducing architectural complexity.",
+        "Use hybrid static site generation to improve first-screen rendering without rewriting an existing Vue SPA.",
+        "Measure rendering performance separately from complete application readiness.",
+        "Introduce architectural improvements incrementally without disrupting ongoing product delivery."
       ],
       "conclusion": "The April trial gave us a way to bring the first screen forward while keeping the existing cashier in service. The September lightning talk at React Alicante steps back to show how that work fit into the wider rollout.",
       "relatedArticles": [
         "the-initialisation-trap-in-typescript",
         "leveraging-metrics-to-communicate-business-value"
+      ],
+      "introduction": "How do you improve the rendering performance of an existing Vue.js application without rewriting it? At CityJS London, I shared how we investigated the Player Cashier’s startup critical path and introduced hybrid static site generation to deliver useful content earlier while preserving the existing SPA architecture.",
+      "resources": [
+        {
+          "appearanceId": "react-alicante-2026",
+          "title": "The wider payment iframe performance rollout."
+        },
+        {
+          "appearanceId": "halfstack-vienna-2026",
+          "title": "The complete Player Cashier engineering journey."
+        }
       ]
     },
     "deck": {
       "appearanceId": "cityjs-london-2026",
       "id": "isolation-to-acceleration",
       "revision": "cityjs-london-apr-2026",
-      "talkSlug": "from-isolation-to-acceleration",
+      "talkSlug": "vue-hybrid-static-rendering",
       "sourceFolder": "from-isolation-to-acceleration-2026-04-17",
       "sourceFiles": [
         {
@@ -3334,14 +3438,14 @@
           "title": "From Isolation to Acceleration",
           "caption": "The opening slide of the CityJS London conference talk.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/01-opening.webp",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/01-opening.webp",
             "width": 1440,
             "height": 810,
             "alt": "Title slide for the payment iframe talk with Eduardo Aparicio Cárdenes and the date 17 April 2026"
           },
           "download": {
             "id": "slide-opening",
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/01-from-isolation-to-acceleration-opening-2026-04-17.png",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/01-vue-hybrid-static-rendering-opening-2026-04-17.png",
             "bytes": 650512,
             "format": "png"
           }
@@ -3352,14 +3456,14 @@
           "title": "Payment performance and deposit activity in Brazil",
           "caption": "The deck traces an overall fall in Brazilian P90 load time from around 16 seconds across successive changes. Deposit activity rose over the same period. The talk treats those trends as a correlation.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/02-brazil-performance-trend.webp",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/02-brazil-performance-trend.webp",
             "width": 1440,
             "height": 810,
             "alt": "Weekly chart of Brazilian cashier load times and deposit activity, annotated with releases and Android rollout milestones"
           },
           "download": {
             "id": "slide-brazil-performance-trend",
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/02-from-isolation-to-acceleration-brazil-performance-trend-2026-04-17.png",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/02-vue-hybrid-static-rendering-brazil-performance-trend-2026-04-17.png",
             "bytes": 815883,
             "format": "png"
           }
@@ -3370,14 +3474,14 @@
           "title": "From customer experience to architecture",
           "caption": "The talk starts with what customers experienced and works through prefetching, simplification and hybrid rendering.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/03-investigation-roadmap.webp",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/03-investigation-roadmap.webp",
             "width": 1440,
             "height": 810,
             "alt": "Agenda covering customer experience, system mapping, prioritisation and successive architecture changes"
           },
           "download": {
             "id": "slide-investigation-roadmap",
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/03-from-isolation-to-acceleration-investigation-roadmap-2026-04-17.png",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/03-vue-hybrid-static-rendering-investigation-roadmap-2026-04-17.png",
             "bytes": 771080,
             "format": "png"
           }
@@ -3388,14 +3492,14 @@
           "title": "Why we isolated the cashier",
           "caption": "The isolated app could ship changes across four channels independently. The host and iframe still had to exchange information during startup.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/04-cashier-isolation.webp",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/04-cashier-isolation.webp",
             "width": 1440,
             "height": 810,
             "alt": "An embedded deposit screen beside the four delivery channels and the goals of the iframe boundary"
           },
           "download": {
             "id": "slide-cashier-isolation",
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/04-from-isolation-to-acceleration-cashier-isolation-2026-04-17.png",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/04-vue-hybrid-static-rendering-cashier-isolation-2026-04-17.png",
             "bytes": 836335,
             "format": "png"
           }
@@ -3407,14 +3511,14 @@
           "caption": "Traffic and device figures explain why tuning the experience around Brazil mattered for this release.",
           "notes": "The slide reports roughly 1.3 million transactions a day and around 750,000 in Brazil. Mobile channels account for about 68%.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/05-operational-scale.webp",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/05-operational-scale.webp",
             "width": 1440,
             "height": 810,
             "alt": "March 2026 payment-scale figures and a market-share pie chart with Brazil as the largest segment"
           },
           "download": {
             "id": "slide-operational-scale",
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/05-from-isolation-to-acceleration-operational-scale-2026-04-17.png",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/05-vue-hybrid-static-rendering-operational-scale-2026-04-17.png",
             "bytes": 604194,
             "format": "png"
           }
@@ -3425,14 +3529,14 @@
           "title": "Mapping the whole system",
           "caption": "The investigation connects local profiling to what customers experienced across markets.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/06-system-mapping.webp",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/06-system-mapping.webp",
             "width": 1440,
             "height": 810,
             "alt": "Four steps connect browser profiling, app startup, regional latency and hidden waits"
           },
           "download": {
             "id": "slide-system-mapping",
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/06-from-isolation-to-acceleration-system-mapping-2026-04-17.png",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/06-vue-hybrid-static-rendering-system-mapping-2026-04-17.png",
             "bytes": 625500,
             "format": "png"
           }
@@ -3443,14 +3547,14 @@
           "title": "Following the waits in a browser profile",
           "caption": "A local profile helped locate the waits before we looked for the same sequence in production.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/07-browser-profile.webp",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/07-browser-profile.webp",
             "width": 1440,
             "height": 810,
             "alt": "Browser performance timeline with request and rendering work spread across startup"
           },
           "download": {
             "id": "slide-browser-profile",
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/07-from-isolation-to-acceleration-browser-profile-2026-04-17.png",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/07-vue-hybrid-static-rendering-browser-profile-2026-04-17.png",
             "bytes": 683386,
             "format": "png"
           }
@@ -3462,14 +3566,14 @@
           "caption": "A view of the full dependency chain makes it easier to ask what should block the first screen.",
           "notes": "Bootstrap uses URL and host context. Session data, flags and translations feed the stores. Payment methods are resolved and their UI is loaded before final rendering and readiness.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/08-startup-dependency-graph.webp",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/08-startup-dependency-graph.webp",
             "width": 1440,
             "height": 810,
             "alt": "Dependency graph from the first HTML through app context, stores, payment-method resolution and rendering"
           },
           "download": {
             "id": "slide-startup-dependency-graph",
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/08-from-isolation-to-acceleration-startup-dependency-graph-2026-04-17.png",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/08-vue-hybrid-static-rendering-startup-dependency-graph-2026-04-17.png",
             "bytes": 540696,
             "format": "png"
           }
@@ -3480,14 +3584,14 @@
           "title": "Why did the wait grow in Brazil?",
           "caption": "The team examined what had to finish in sequence before the cashier could respond.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/09-why-brazil.webp",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/09-why-brazil.webp",
             "width": 1440,
             "height": 810,
             "alt": "A question asking what the application serialises during startup"
           },
           "download": {
             "id": "slide-why-brazil",
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/09-from-isolation-to-acceleration-why-brazil-2026-04-17.png",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/09-vue-hybrid-static-rendering-why-brazil-2026-04-17.png",
             "bytes": 617110,
             "format": "png"
           }
@@ -3499,14 +3603,14 @@
           "caption": "Each sequential request cost more time in Brazil even though the CDN cache hit rate stayed above 99.5%.",
           "notes": "The deck reports Europe at 19 ms median and 59 ms P90, and Brazil at 98 ms median and 153 ms P90.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/10-regional-round-trip-time.webp",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/10-regional-round-trip-time.webp",
             "width": 1440,
             "height": 810,
             "alt": "Side-by-side network latency charts showing higher round-trip times for Brazil than Europe"
           },
           "download": {
             "id": "slide-regional-round-trip-time",
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/10-from-isolation-to-acceleration-regional-round-trip-time-2026-04-17.png",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/10-vue-hybrid-static-rendering-regional-round-trip-time-2026-04-17.png",
             "bytes": 691400,
             "format": "png"
           }
@@ -3517,14 +3621,14 @@
           "title": "Checking the pattern in Sentry",
           "caption": "Traces from actual visits showed the serial startup pattern across devices and connections.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/11-sentry-field-trace.webp",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/11-sentry-field-trace.webp",
             "width": 1440,
             "height": 810,
             "alt": "A production mobile trace with late payment resources and a long wait to render meaningful content"
           },
           "download": {
             "id": "slide-sentry-field-trace",
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/11-from-isolation-to-acceleration-sentry-field-trace-2026-04-17.png",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/11-vue-hybrid-static-rendering-sentry-field-trace-2026-04-17.png",
             "bytes": 754622,
             "format": "png"
           }
@@ -3535,14 +3639,14 @@
           "title": "Why fast HTML still meant a wait",
           "caption": "A spinner was visible while meaningful cashier UI was still waiting for resources.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/12-late-usable-cashier.webp",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/12-late-usable-cashier.webp",
             "width": 1440,
             "height": 810,
             "alt": "List of delays beside a Sentry trace, including backend calls, flags and on-demand Vue components"
           },
           "download": {
             "id": "slide-late-usable-cashier",
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/12-from-isolation-to-acceleration-late-usable-cashier-2026-04-17.png",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/12-vue-hybrid-static-rendering-late-usable-cashier-2026-04-17.png",
             "bytes": 875233,
             "format": "png"
           }
@@ -3553,14 +3657,14 @@
           "title": "The limits of the original migration design",
           "caption": "The isolation that made it easier to release the cashier left a startup cost to investigate.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/13-migration-trade-off.webp",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/13-migration-trade-off.webp",
             "width": 1440,
             "height": 810,
             "alt": "Two lines summarising a design optimised for migration and its cost to customers"
           },
           "download": {
             "id": "slide-migration-trade-off",
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/13-from-isolation-to-acceleration-migration-trade-off-2026-04-17.png",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/13-vue-hybrid-static-rendering-migration-trade-off-2026-04-17.png",
             "bytes": 625013,
             "format": "png"
           }
@@ -3572,14 +3676,14 @@
           "caption": "The team tracked request blocking, traffic quality, startup hand-offs and first-screen rendering separately.",
           "notes": "The plan moved experiments off the first view, reduced bot noise, brought minimum context forward and tried a hybrid wrapper for first paint. Deposit volume remained a separate business signal.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/14-prioritising-changes.webp",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/14-prioritising-changes.webp",
             "width": 1440,
             "height": 810,
             "alt": "Table mapping four startup or measurement issues to an intervention and a success measure"
           },
           "download": {
             "id": "slide-prioritising-changes",
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/14-from-isolation-to-acceleration-prioritising-changes-2026-04-17.png",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/14-vue-hybrid-static-rendering-prioritising-changes-2026-04-17.png",
             "bytes": 652971,
             "format": "png"
           }
@@ -3590,14 +3694,14 @@
           "title": "Removing flag and experimentation waits",
           "caption": "The deck reports roughly 1.5 to 3 seconds of improvement around P90 after this cleanup. Moving work to the parent also carried a coupling cost.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/15-flag-request-critical-path.webp",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/15-flag-request-critical-path.webp",
             "width": 1440,
             "height": 810,
             "alt": "Problem, decision and result panels for removing flag evaluation and experimentation from the critical path"
           },
           "download": {
             "id": "slide-flag-request-critical-path",
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/15-from-isolation-to-acceleration-flag-request-critical-path-2026-04-17.png",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/15-vue-hybrid-static-rendering-flag-request-critical-path-2026-04-17.png",
             "bytes": 744242,
             "format": "png"
           }
@@ -3608,14 +3712,14 @@
           "title": "Separating customer experience from crawler noise",
           "caption": "A web application firewall reduced crawler and spam noise. P90 became the working measure while P99 remained a watchpoint.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/16-measurement-noise.webp",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/16-measurement-noise.webp",
             "width": 1440,
             "height": 810,
             "alt": "A traffic chart and a comparison of bot filtering, P90 and P99"
           },
           "download": {
             "id": "slide-measurement-noise",
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/16-from-isolation-to-acceleration-measurement-noise-2026-04-17.png",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/16-vue-hybrid-static-rendering-measurement-noise-2026-04-17.png",
             "bytes": 668110,
             "format": "png"
           }
@@ -3627,14 +3731,14 @@
           "caption": "Passing the minimum context earlier and rendering useful HTML moved the first view forward. The SPA still needed to hydrate and finish runtime work.",
           "notes": "The trial compares Largest Contentful Paint, time to first byte and load duration at several percentiles. The three-day weighted P90 was essentially flat at 6.59 versus 6.62 seconds.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/17-shortening-initialisation.webp",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/17-shortening-initialisation.webp",
             "width": 1440,
             "height": 810,
             "alt": "A startup dependency diagram alongside changes to the first view and a table of trial metrics"
           },
           "download": {
             "id": "slide-shortening-initialisation",
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/17-from-isolation-to-acceleration-shortening-initialisation-2026-04-17.png",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/17-vue-hybrid-static-rendering-shortening-initialisation-2026-04-17.png",
             "bytes": 723916,
             "format": "png"
           }
@@ -3645,14 +3749,14 @@
           "title": "The April hybrid SSG rollout",
           "caption": "The talk records the initial rollout stage as of the London conference.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/18-hybrid-rollout.webp",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/18-hybrid-rollout.webp",
             "width": 1440,
             "height": 810,
             "alt": "Title card stating that the hybrid static site generation trial launched at 50% in Brazil on 10 April 2026"
           },
           "download": {
             "id": "slide-hybrid-rollout",
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/18-from-isolation-to-acceleration-hybrid-rollout-2026-04-17.png",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/18-vue-hybrid-static-rendering-hybrid-rollout-2026-04-17.png",
             "bytes": 636060,
             "format": "png"
           }
@@ -3663,14 +3767,14 @@
           "title": "Using route context to select the first screen",
           "caption": "The routing context selects prebuilt deposit or withdrawal content for a market and language.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/19-url-to-static-variant.webp",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/19-url-to-static-variant.webp",
             "width": 1440,
             "height": 810,
             "alt": "An example URL diagram separating deployment environment, market, locale and payment flow"
           },
           "download": {
             "id": "slide-url-to-static-variant",
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/19-from-isolation-to-acceleration-url-to-static-variant-2026-04-17.png",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/19-vue-hybrid-static-rendering-url-to-static-variant-2026-04-17.png",
             "bytes": 536572,
             "format": "png"
           }
@@ -3682,14 +3786,14 @@
           "caption": "The wrapper reused Vue startup to prepare a first view. Session-specific state and payment availability still resolved at runtime.",
           "notes": "Market, locale and payment type select a generated route. The existing app then resumes initialisation and adjusts to live customer context.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/20-ssg-wrapper-boundaries.webp",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/20-ssg-wrapper-boundaries.webp",
             "width": 1440,
             "height": 810,
             "alt": "A wrapper architecture diagram showing prebuilt jurisdiction routes alongside runtime context and payment dependencies"
           },
           "download": {
             "id": "slide-ssg-wrapper-boundaries",
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/20-from-isolation-to-acceleration-ssg-wrapper-boundaries-2026-04-17.png",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/20-vue-hybrid-static-rendering-ssg-wrapper-boundaries-2026-04-17.png",
             "bytes": 588763,
             "format": "png"
           }
@@ -3701,14 +3805,14 @@
           "caption": "Vite SSG put the first screen on the page earlier while the existing app took over after the initial paint.",
           "notes": "In the SPA sequence, the browser waited for parent synchronisation, dynamic imports and payment resolution before meaningful UI. In the hybrid sequence it could paint pre-rendered HTML first.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/21-first-paint-and-hydration.webp",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/21-first-paint-and-hydration.webp",
             "width": 1440,
             "height": 810,
             "alt": "Before-and-after timelines compare an empty SPA shell with useful HTML followed by hydration"
           },
           "download": {
             "id": "slide-first-paint-and-hydration",
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/21-from-isolation-to-acceleration-first-paint-and-hydration-2026-04-17.png",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/21-vue-hybrid-static-rendering-first-paint-and-hydration-2026-04-17.png",
             "bytes": 687561,
             "format": "png"
           }
@@ -3720,14 +3824,14 @@
           "caption": "The first screen improved more than the overall load-time distribution in this comparison.",
           "notes": "The three-day weighted P90 load time was 6.59 seconds for the SPA and 6.62 seconds for the hybrid version. The overall performance trend at the start of the talk spans multiple releases and changes.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/22-hybrid-trial-results.webp",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/22-hybrid-trial-results.webp",
             "width": 1440,
             "height": 810,
             "alt": "SPA and hybrid SSG performance charts with P90 Largest Contentful Paint falling from 3.84 to 2.60 seconds and three-day weighted P90 load time nearly flat"
           },
           "download": {
             "id": "slide-hybrid-trial-results",
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/22-from-isolation-to-acceleration-hybrid-trial-results-2026-04-17.png",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/22-vue-hybrid-static-rendering-hybrid-trial-results-2026-04-17.png",
             "bytes": 773034,
             "format": "png"
           }
@@ -3738,14 +3842,14 @@
           "title": "Lessons from the rollout",
           "caption": "Improve one step at a time and use the measurements from each release to decide where to work next.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/23-lessons-from-the-rollout.webp",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/23-lessons-from-the-rollout.webp",
             "width": 1440,
             "height": 810,
             "alt": "Six takeaways about customer conditions, measurement, early content and the cost of added complexity"
           },
           "download": {
             "id": "slide-lessons-from-the-rollout",
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/23-from-isolation-to-acceleration-lessons-from-the-rollout-2026-04-17.png",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/23-vue-hybrid-static-rendering-lessons-from-the-rollout-2026-04-17.png",
             "bytes": 604522,
             "format": "png"
           }
@@ -3756,19 +3860,24 @@
           "title": "Thanks and follow-up",
           "caption": "The final slide credits Eduardo and offers attendees a way to continue the conversation.",
           "preview": {
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/24-closing.webp",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/24-closing.webp",
             "width": 1440,
             "height": 810,
             "alt": "Closing slide with Eduardo’s portrait, a short introduction and a LinkedIn QR code"
           },
           "download": {
             "id": "slide-closing",
-            "src": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/24-from-isolation-to-acceleration-closing-2026-04-17.png",
+            "src": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/24-vue-hybrid-static-rendering-closing-2026-04-17.png",
             "bytes": 2030583,
             "format": "png"
           }
         }
       ]
+    },
+    "seo": {
+      "title": "Vue.js Web Performance with Hybrid Static Site Generation — CityJS London 2026",
+      "description": "Learn how we improved Vue.js rendering performance without rewriting our SPA, using a Vite SSG wrapper, pre-rendered HTML and client-side hydration.",
+      "subject": "Vue.js performance and hybrid static site generation"
     }
   },
   {
@@ -4751,6 +4860,16 @@
     "detail": {
       "background": [
         "The meetup session describes a package that brings TypeScript types, runtime validation, request code and versioning together. The idea is to make the contract testable before the frontend and backend meet in a release environment."
+      ],
+      "resources": [
+        {
+          "appearanceId": "cityjs-jsmonthly-april-2025",
+          "title": "Designing API contracts before implementation."
+        },
+        {
+          "appearanceId": "halfstack-london-2025",
+          "title": "Shared SDK generation, ownership and release."
+        }
       ]
     }
   },
@@ -4792,6 +4911,10 @@
         {
           "title": "The HalfStack talk on shared SDKs and release ownership",
           "href": "/speaker/halfstack-london-2025"
+        },
+        {
+          "appearanceId": "react-advanced-london-may-2025",
+          "title": "Testing generated API clients earlier — React Advanced London"
         }
       ]
     },
@@ -5739,6 +5862,12 @@
       "relatedArticles": [
         "from-release-candidates-to-continuous-deployment-player-cashier-journey",
         "outside-in-testing-strategy-building-confidence-for-continuous-deployment"
+      ],
+      "resources": [
+        {
+          "appearanceId": "halfstack-vienna-2026",
+          "title": "The wider engineering evolution and measured outcomes."
+        }
       ]
     }
   },
@@ -6486,6 +6615,12 @@
       "relatedArticles": [
         "outside-in-testing-strategy-building-confidence-for-continuous-deployment",
         "testing-payment-flows-with-outside-in-testing-part-2"
+      ],
+      "resources": [
+        {
+          "appearanceId": "jsmonthly-london-july-2026",
+          "title": "The outside-in testing methodology."
+        }
       ]
     },
     "shortTitle": "Building Payment Confidence"

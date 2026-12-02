@@ -40,8 +40,10 @@ test('retains public talk routes and media from the comparison ref', { skip: !re
     const current = appearances.find(({ id }) => id === old.id);
     assert(current, `Removed talk: ${old.id}`);
     if (current.slug !== old.slug) {
-      assert(redirectsPermanently('/speaker/' + old.slug, '/speaker/' + current.slug),
-        `Missing permanent redirect for the previous talk route: ${old.slug}`);
+      for (const suffix of ['', '/']) {
+        assert(redirectsPermanently('/speaker/' + old.slug + suffix, '/speaker/' + current.slug),
+          `Missing permanent redirect for the previous talk route: ${old.slug}${suffix}`);
+      }
     }
     if (old.sourceUrl) assert(current.sourceUrl, `Lost the source for ${old.id}`);
     if (old.recording?.watchUrl) assert(current.recording?.watchUrl, `Lost the recording for ${old.id}`);
@@ -197,7 +199,11 @@ test('delivers every talk and its available resources through the static export'
     assert.doesNotMatch(main, /<iframe|"@type":"VideoObject"/);
     if (video) assert(main.includes(`href="${video.watchUrl.replaceAll('&', '&amp;')}"`));
     if (talk.sourceUrl) assert(main.includes(talk.sourceUrl.replaceAll('&', '&amp;')));
-    for (const { href } of talk.detail?.resources ?? []) {
+    const resources = [...talk.detail?.resources ?? [],
+      ...talk.detail?.sectionGroup?.sections.flatMap((section) => section.resources ?? []) ?? []];
+    for (const resource of resources) {
+      const target = appearances.find(({ id }) => id === resource.appearanceId);
+      const href = resource.href ?? '/speaker/' + target.slug;
       assert(main.includes(`href="${href.replaceAll('&', '&amp;')}"`), `Missing talk resource: ${href}`);
     }
 

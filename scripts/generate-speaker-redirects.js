@@ -1,5 +1,8 @@
 const { readFileSync, writeFileSync } = require('node:fs');
 const path = require('node:path');
+const { movedPublicPaths } = require('./lib/speaker-compatibility');
+const { withDeckSlug } = require('./lib/speaker-slide-images');
+const publishedAliases = require('../content/speaker/url-migrations.json');
 
 // Preserve the original asset links for the three decks moved to numbered filenames.
 const legacyPaths = [
@@ -8,7 +11,7 @@ const legacyPaths = [
   { slug: 'jsmonthly-london-july-2026', revision: 'js-monthly-jul-2026', speakerMedia: true },
 ];
 
-function generateSpeakerRedirects(appearances) {
+function generateSpeakerRedirects(appearances, migrations = publishedAliases) {
   const rules = [];
   for (const { slug, revision, speakerMedia, openingCover } of legacyPaths) {
     const appearance = appearances.find((entry) => entry.id === slug);
@@ -16,7 +19,9 @@ function generateSpeakerRedirects(appearances) {
     if (!deck || deck.revision !== revision) continue;
 
     const from = `${slug}/${revision}`;
-    const dated = `/images/speaker/slides/${deck.talkSlug}/${deck.eventSlug}-${appearance.date}`;
+    const earlier = migrations.find(({ id }) => id === appearance.id);
+    const originalDeck = earlier?.deckSlug ? withDeckSlug(appearance, earlier.deckSlug).deck : deck;
+    const dated = `/images/speaker/slides/${originalDeck.talkSlug}/${deck.eventSlug}-${appearance.date}`;
     const roots = [`/images/speaker/slides/${from}`];
     if (speakerMedia) roots.push(`/speaker-media/${from}`);
     for (const root of roots) {
@@ -29,10 +34,10 @@ function generateSpeakerRedirects(appearances) {
     }
     const opening = deck.slides.find(({ id }) => id === 'opening');
     if (openingCover && opening) rules.push(`/images/speaker/${slug}.webp ${opening.preview.src} 301`);
-    for (const slide of deck.slides) {
-      for (const asset of [slide.preview, slide.download].filter(Boolean)) {
-        rules.push(`${dated}/${path.basename(asset.src)} ${asset.src} 301`);
-      }
+    for (const [index, original] of originalDeck.slides.entries()) {
+      const current = deck.slides[index];
+      rules.push(`${dated}/${path.basename(original.preview.src)} ${current.preview.src} 301`);
+      if (original.download) rules.push(`${dated}/${path.basename(original.download.src)} ${current.download.src} 301`);
     }
   }
 
@@ -42,6 +47,14 @@ function generateSpeakerRedirects(appearances) {
     for (const slide of vienna.slides) {
       const file = `${folder}.${String(slide.number).padStart(3, '0')}.jpeg`;
       rules.push(`/images/speaker/slides/${encodeURIComponent(folder)}/${encodeURIComponent(file)} ${slide.preview.src} 301`);
+    }
+  }
+  for (const { id, slug, deckSlug } of migrations) {
+    const current = appearances.find((appearance) => appearance.id === id);
+    if (!current) continue;
+    const previous = { ...(deckSlug ? withDeckSlug(current, deckSlug) : current), slug };
+    for (const [from, to] of movedPublicPaths(previous, current)) {
+      rules.push(`${from} ${to} 301`);
     }
   }
   return rules;

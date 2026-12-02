@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { appearanceFormat, appearances, familyLabels, getAppearanceDetail, talkPath } from '@/lib/speaker/appearances';
+import { appearanceFormat, appearances, familyLabels, getAppearanceById, talkPath } from '@/lib/speaker/appearances';
 import type { Appearance } from '@/lib/speaker/model';
 import editorial from '@/content/speaker/editorial.json';
 import { BLOG_AUTHOR_PATH } from '@/lib/blog/author';
@@ -14,7 +14,7 @@ import styles from './Speaker.module.scss';
 import { getSiteImageDimensions } from '@/lib/images/siteImageData';
 
 const archiveYear = ({ date }: Appearance) => date?.slice(0, 4) ?? 'undated';
-const featuredTalk = getAppearanceDetail(editorial.featured);
+const featuredTalk = getAppearanceById(editorial.featured);
 const speakingAppearances = appearances.filter(({ format }) => format !== 'demonstration');
 const years = Array.from(new Set(speakingAppearances.map(archiveYear)));
 const formatKey = (appearance: Appearance) => appearance.format ?? appearance.status;

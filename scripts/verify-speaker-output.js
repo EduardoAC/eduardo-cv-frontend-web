@@ -12,6 +12,7 @@ const { parseRedirects, planCompatibility, publicPaths, verifyCompatibility } = 
 
 const root = resolve(__dirname, '..');
 const cataloguePath = 'content/speaker/appearances.json';
+const migrationPath = 'content/speaker/url-migrations.json';
 const resolveRoute = ({ slug }) => '/speaker/' + slug;
 const authorPath = '/blog/author/eduardo-aparicio-cardenes#person';
 const token = (text, word) => (text ?? '').toLowerCase().split(/[\s,]+/).includes(word);
@@ -84,6 +85,8 @@ function verifyExport({ dir, appearances, origin, report }) {
     });
   });
   const byPath = new Map(appearances.map((entry) => [resolveRoute(entry), entry]));
+  const byId = new Map(appearances.map((entry) => [entry.id, entry]));
+  const projectLinks = new Set(site.page('/projects')?.links ?? []);
   const hub = site.page('/speaker');
   const hubLinks = new Set((hub?.links ?? []).flatMap((href) => {
     const { url, valid } = site.link(href, '/speaker');
@@ -161,6 +164,13 @@ function verifyExport({ dir, appearances, origin, report }) {
     }
     const titles = page.withTag('title').map(page.text);
     const descriptions = page.meta('description');
+    if (talk?.seo) {
+      const expectedTitle = `${talk.seo.title} | Eduardo Aparicio Cárdenes`;
+      if (titles[0] !== expectedTitle || descriptions[0] !== talk.seo.description) {
+        issue('SEO_METADATA', [expectedTitle, talk.seo.description], [titles[0], descriptions[0]],
+          'Publish the approved SEO fields with one author suffix.');
+      }
+    }
     for (const [field, values] of [['title', titles], ['description', descriptions]]) {
       if (values.length !== 1 || !values[0]?.trim()) {
         issue('SEO_METADATA', `one nonempty ${field}`, values, 'Supply unique, descriptive metadata.');
@@ -227,21 +237,37 @@ function verifyExport({ dir, appearances, origin, report }) {
       }));
     } else {
       const legacy = id === 'sharon-hack-the-visual-2015' && route === '/speaker/sharon-hack-the-visual-2015' && talk.format === 'demonstration';
-      if (indexable && !hubLinks.has(route)) {
-        issue('SPEAKER_DISCOVERY', 'a crawlable link from the speaking hub', 'no hub link', 'Link from the relevant hub or review indexability.',
-          'speaker.html', legacy ? 'warning' : 'error');
+      if (indexable && !hubLinks.has(route) && !(legacy && projectLinks.has(route))) {
+        issue('SPEAKER_DISCOVERY', 'a crawlable link from the relevant hub', 'no hub link', 'Link from the relevant hub or review indexability.',
+          legacy ? 'projects.html' : 'speaker.html', legacy ? 'warning' : 'error');
+      }
+      const groupedResources = [talk.detail?.resources ?? [],
+        ...(talk.detail?.sectionGroup?.sections.map(({ resources }) => resources ?? []) ?? [])];
+      for (const resources of groupedResources) {
+        const destinations = new Set();
+        for (const resource of resources) {
+          const target = byId.get(resource.appearanceId);
+          const href = resource.href ?? (target && resolveRoute(target));
+          if (!href || destinations.has(href) ||
+            !page.withTag('a').some((anchor) => anchor.attribs.href === href && page.text(anchor) === resource.title)) {
+            issue('SPEAKER_LINK', { href, title: resource.title }, 'missing or duplicated contextual link',
+              'Resolve the appearance ID and render the approved anchor once per section.');
+          }
+          destinations.add(href);
+        }
       }
       const requiredLinks = [
         ...(talk.sourceUrl ? [talk.sourceUrl] : []), ...(recording ? [recording.watchUrl] : []),
         ...(talk.detail?.relatedArticles ?? []).map((slug) => '/blog/' + slug),
-        ...(talk.detail?.resources ?? []).map(({ href }) => href),
         ...appearances.filter((entry) => talk.workKey && entry.id !== id && entry.workKey === talk.workKey).map(resolveRoute),
       ];
       for (const href of requiredLinks) {
         if (!page.links.includes(href)) issue('SPEAKER_LINK', href, 'missing anchor', 'Render the verified link in the initial HTML.');
       }
       const requiredCopy = [
-        talk.premise, ...(talk.detail?.background ?? []), ...(talk.detail?.takeaways ?? []), talk.detail?.conclusion,
+        talk.detail?.introduction ?? talk.premise, ...(talk.detail?.background ?? []),
+        ...(talk.detail?.sectionGroup?.sections.map(({ body }) => body) ?? []),
+        ...(talk.detail?.takeaways ?? []), talk.detail?.conclusion,
       ].filter(Boolean);
       const paragraphs = new Set([...page.withTag('p'), ...page.withTag('li')].map(page.text));
       for (const copy of requiredCopy) {
@@ -256,8 +282,10 @@ function verifyExport({ dir, appearances, origin, report }) {
         itemListElement: [['Home', origin + '/'], ['Speaking', origin + '/speaker'], [talk.shortTitle ?? talk.title, absolute]]
           .map(([name, item], index) => ({ '@type': 'ListItem', position: index + 1, name, item })),
       }));
+      const introduction = talk.detail?.introduction ?? talk.premise;
       requireEntity('CreativeWork', indexable && schema('CreativeWork', {
-        '@id': absolute + '#work', name: talk.title, ...(talk.premise === undefined ? {} : { description: talk.premise }), url: absolute,
+        '@id': absolute + '#work', name: talk.title, ...(introduction === undefined ? {} : { description: introduction }), url: absolute,
+        ...(talk.seo && { about: { '@type': 'Thing', name: talk.seo.subject } }),
         ...(talk.format === 'podcast' ? { contributor: { '@id': origin + authorPath } } :
           talk.format === 'demonstration' ? {} : { creator: { '@id': origin + authorPath } }),
         citation: [...(talk.sourceUrl ? [talk.sourceUrl] : []), ...(talk.detail?.relatedArticles ?? []).map((slug) => origin + '/blog/' + slug)],
@@ -331,7 +359,8 @@ function main() {
   const previousSource = ref ? compareRef(ref, cataloguePath) : undefined;
   const previous = previousSource ? JSON.parse(previousSource) : [];
   const previousRules = values['previous-redirects'] ? readFileSync(values['previous-redirects'], 'utf8') :
-    ref ? [compareRef(ref, 'public/_redirects'), ...generateSpeakerRedirects(previous)].filter(Boolean).join('\n') : undefined;
+    ref ? [compareRef(ref, 'public/_redirects'),
+      ...generateSpeakerRedirects(previous, JSON.parse(compareRef(ref, migrationPath) ?? '[]'))].filter(Boolean).join('\n') : undefined;
   let inventory;
   if (values.plan) {
     const plan = JSON.parse(readFileSync(values.plan, 'utf8'));

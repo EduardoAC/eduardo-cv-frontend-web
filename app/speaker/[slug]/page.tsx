@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation';
 import { BLOG_AUTHOR_PATH } from '@/lib/blog/author';
 import { getPostMetaBySlug } from '@/lib/blog/markdown';
 import Breadcrumbs from '@/components/blog/Breadcrumbs';
-import { appearanceFormat, appearances, familyLabels, getAppearanceDetail, talkPath } from '@/lib/speaker/appearances';
+import { appearanceFormat, appearances, familyLabels, getAppearanceById, getAppearanceDetail, talkPath } from '@/lib/speaker/appearances';
+import type { SpeakerResource } from '@/lib/speaker/model';
 import { getResourceAvailability, getTalkCover, isIndexableTalk } from '@/lib/speaker/resources';
 import { RecordingPanel } from '../RecordingPanel';
 import { ShareActions } from '../ShareActions';
@@ -27,9 +28,21 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const talk = getAppearanceDetail((await params).slug);
   if (!talk) notFound();
-  const metadata = speakerMetadata(talkPath(talk.slug), speakerAuthorTitle(talk.shortTitle ?? talk.title),
-    talk.premise ?? `${talk.title}, with Eduardo Aparicio Cárdenes.`, getTalkCover(talk));
+  const metadata = speakerMetadata(talkPath(talk.slug), speakerAuthorTitle(talk.seo?.title ?? talk.shortTitle ?? talk.title),
+    talk.seo?.description ?? talk.premise ?? `${talk.title}, with Eduardo Aparicio Cárdenes.`, getTalkCover(talk));
   return isIndexableTalk(talk) ? metadata : { ...metadata, robots: { index: false, follow: true } };
+}
+
+function ResourceLinks({ resources }: { resources: SpeakerResource[] }) {
+  return <ul>{resources.map((resource) => {
+    if ('href' in resource) {
+      return <li key={resource.href}><a href={resource.href}>{resource.title}</a></li>;
+    }
+    const target = getAppearanceById(resource.appearanceId);
+    return target && <li key={resource.appearanceId}>
+      <Link href={talkPath(target.slug)} prefetch={false}>{resource.title}</Link>
+    </li>;
+  })}</ul>;
 }
 
 export default async function TalkPage({ params }: Props) {
@@ -43,6 +56,8 @@ export default async function TalkPage({ params }: Props) {
   const scope = { talk_id: talk.familyKey, appearance_id: talk.id, work_id: talk.workKey, surface: 'talk_detail' } as const;
   const related = (talk.detail?.relatedArticles ?? []).map(getPostMetaBySlug).filter((post) => post !== null);
   const resources = talk.detail?.resources ?? [];
+  const introduction = talk.detail?.introduction ?? talk.premise;
+  const sectionGroup = talk.detail?.sectionGroup;
   const versions = talk.workKey ? appearances.filter(({ id, workKey }) => id !== talk.id && workKey === talk.workKey) : [];
   const breadcrumbs = [
     { label: 'Home', href: '/' },
@@ -60,7 +75,7 @@ export default async function TalkPage({ params }: Props) {
             <p>{appearanceFormat(talk)}</p>
           </div>
           <h1 id="talk-title">{talk.title}</h1>
-          {talk.premise && <p className={styles.talkPremise}>{talk.premise}</p>}
+          {introduction && <p className={styles.talkPremise}>{introduction}</p>}
           {pending && <ResourceAvailability appearance={talk} />}
           <div className={styles.actions}>
             <TalkActions appearance={talk} local />
@@ -87,6 +102,16 @@ export default async function TalkPage({ params }: Props) {
             <h2 id="talk-background">{talk.format === 'podcast' ? 'About the conversation' : talk.format === 'demonstration' ? 'Behind the demonstration' : 'Behind the talk'}</h2>
             {talk.detail.background.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           </section>
+          {sectionGroup && <section aria-labelledby="talk-sections">
+            <h2 id="talk-sections">{sectionGroup.title}</h2>
+            {sectionGroup.sections.map(({ title, body, resources }) => (
+              <div key={title} className={styles.resources}>
+                <h3>{title}</h3>
+                <p>{body}</p>
+                {!!resources?.length && <ResourceLinks resources={resources} />}
+              </div>
+            ))}
+          </section>}
           {!!talk.detail.takeaways?.length && (
             <section className={styles.takeaways} aria-labelledby="talk-takeaways">
               <h2 id="talk-takeaways">Key takeaways</h2>
@@ -116,7 +141,7 @@ export default async function TalkPage({ params }: Props) {
           {resources.length > 0 && (
             <section className={styles.resources} aria-labelledby="talk-resources">
               <h2 id="talk-resources">Resources</h2>
-              <ul>{resources.map(({ href, title }) => <li key={href}><a href={href}>{title}</a></li>)}</ul>
+              <ResourceLinks resources={resources} />
             </section>
           )}
           {related.length > 0 && (
@@ -142,7 +167,8 @@ export default async function TalkPage({ params }: Props) {
         '@type': 'CreativeWork',
         '@id': `${url}#work`,
         name: talk.title,
-        description: talk.premise,
+        description: introduction,
+        ...(talk.seo && { about: { '@type': 'Thing', name: talk.seo.subject } }),
         url,
         ...(talk.format === 'podcast' ? { contributor: { '@id': absoluteSpeakerUrl(`${BLOG_AUTHOR_PATH}#person`) } } :
           talk.format === 'demonstration' ? {} : { creator: { '@id': absoluteSpeakerUrl(`${BLOG_AUTHOR_PATH}#person`) } }),

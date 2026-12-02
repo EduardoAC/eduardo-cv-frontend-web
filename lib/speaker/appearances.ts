@@ -6,6 +6,7 @@ export const appearances = (inventory as Appearance[])
   .sort(compareAppearanceDates);
 
 export const details = appearances.filter(isIndexableTalk);
+export const getAppearanceById = (id: string) => appearances.find((appearance) => appearance.id === id);
 export const getAppearanceDetail = (slug: string) => appearances.find((appearance) => appearance.slug === slug);
 export const talkPath = (slug: string) => `/speaker/${slug}`;
 
