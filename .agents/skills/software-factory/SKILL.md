@@ -14,4 +14,4 @@ Identify the audience, job and reviewed starting point. Mark intentional changes
 
 Use [formal delivery](references/delivery.md) when a formal gate is needed. Otherwise record the smallest useful evidence against the final candidate. Keep private materials outside runtime assets. Report unresolved checks. Release actions need separate authorisation.
 
-After meaningful feedback or a repeated failure, use the [learning loop](references/delivery.md#learn-from-delivery). Keep durable rules in their owning skill or validator.
+At closeout, compare implementation, checks and owner feedback with the reviewed starting point. Keep local decisions local. Consolidate durable preferences, reusable practices and deterministic checks in the owning tracked context, skill or harness. Use [learn from delivery](references/delivery.md#learn-from-delivery) for a formal replay and verify that Git contains the operating guidance.

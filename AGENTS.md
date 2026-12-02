@@ -5,3 +5,5 @@ Use the relevant project skills in `.agents/skills`. Read the [project profile](
 Preserve owner edits and established patterns. Use [software-factory](.agents/skills/software-factory/SKILL.md) to scope changes and select native checks. For rendered changes, check affected routes and themes and protect shared surfaces. Keep private evidence outside runtime assets. Report the change, checks and unresolved issues briefly.
 
 For speaking appearances, recordings and slide decks, use [speaker-content](.agents/skills/speaker-content/SKILL.md).
+
+Before declaring completion, review implementation, checks and owner feedback for reusable findings. Refine the existing tracked skill, context, rule or harness when the evidence supports a change. Verify discovery and contents from Git. Keep private evidence outside that knowledge base. Include the changes in the validated, logically grouped commits for the delivery.

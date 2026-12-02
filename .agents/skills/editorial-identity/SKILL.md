@@ -13,7 +13,7 @@ Keep each page’s editorial role and carry the same approved context into share
 
 When adapting speaker notes, use the approved public story to explain how the experience changed Eduardo’s judgement. Keep rehearsal cues and incidental personal details private. Preserve the tension between a provocative title and the conclusion it earns, and identify hypothetical examples in the copy.
 
-Name the reader's transferable takeaway at the scope of the whole source. A methodology teaches a process, an implementation applies it in context, and a case study explains decisions across a journey. Preserve a personal or narrative thread that makes the work distinctive.
+Name the reader's transferable takeaway at the scope of the whole source. A methodology teaches a process, an implementation applies it in context, and a case study explains decisions across a journey. Identify who made the changes, what changed and what stayed shared. Preserve the personal thread, attribution and specific evidence that distinguish the work from its nearest neighbour.
 
 Ground outcome claims in the source, metric, population, time window and contributing changes. Keep an intermediate result and a combined rollout outcome distinct. Leave unsupported causality or generalisation out of titles, descriptions and copy.
 

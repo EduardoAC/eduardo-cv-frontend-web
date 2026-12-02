@@ -11,6 +11,6 @@ Keep editorial picks in configuration. Derive recent or available items from can
 
 Use the generated files as the SEO verification boundary. Reuse the [exported HTML reader](../../../scripts/lib/exported-html.js) for shared inspection. Keep appearance and compatibility rules with the speaking gate so editorial policy stays outside the general reader.
 
-Keep logical IDs stable across public naming changes. Resolve relationships by ID to the canonical route, and derive media paths in the existing generator. Preserve fragments and analytics identity. Keep historical page and media aliases in the existing hosting contract with direct destinations.
+Keep logical IDs, analytics scope and fragments stable across public naming changes. Resolve relationships by ID to canonical routes. Use the existing generator to derive media paths and redirect earlier aliases directly to final destinations. Verify migration plans against the actual previous export, including responsive variants and allowed originals.
 
 Give shared sections purpose-based fragment IDs and separate heading labels. Keep legacy anchors outside heading text to preserve its type styles. Verify affected entry points and failure paths. Keep validators outside the runtime graph.
