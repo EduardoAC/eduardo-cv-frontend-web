@@ -9,4 +9,6 @@ Trace entry points, data and runtime boundaries. Reuse existing primitives and k
 
 Keep editorial picks in configuration. Derive recent or available items from canonical dates and status at build time. Keep eligibility separate from optional preview artwork.
 
+Use the generated files as the SEO verification boundary. Reuse the [exported HTML reader](../../../scripts/lib/exported-html.js) for shared inspection. Keep appearance and compatibility rules with the speaking gate so editorial policy stays outside the general reader.
+
 Give shared sections purpose-based fragment IDs and separate heading labels. Keep legacy anchors outside heading text to preserve its type styles. Preserve published links and media IDs. Verify shared contracts on each affected entry point, including relevant error paths. Record material trade-offs and keep verification tooling outside the runtime graph.

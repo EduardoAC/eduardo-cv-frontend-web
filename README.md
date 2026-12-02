@@ -121,7 +121,7 @@ npx playwright install
 - Archive and tag routes are generated from shared logic in `lib/blog/archive.ts`. The current rules are `8` posts per archive page and a minimum of `2` posts before a tag gets its own archive.
 - Blog pages emit canonical URLs, Open Graph and Twitter metadata, JSON-LD, reading time, table-of-contents data, and related post links.
 - `app/sitemap.ts`, `app/robots.ts`, and `app/manifest.ts` keep discoverability assets inside the application build.
-- `postbuild` generates `dist/service-worker.js` and verifies exported blog output against route coverage, canonical links, hero image metadata, and lightweight size budgets.
+- `postbuild` generates the service worker and speaking redirects, then verifies the exported blog and speaking routes. See the [speaking publishing contract](docs/speaker-quality-contract.md) for checks and the dry-run migration workflow.
 - Sentry and Google Analytics are already wired into the application shell.
 
 ## Deployment
@@ -136,9 +136,10 @@ Deployment is currently handled through [`.github/workflows/deploy-cloudflare.ym
 4. runs `npm run worker:typecheck`
 5. runs the service worker migration tests
 6. runs `npm run build`
-7. runs `npm run generate-csp-hashes`
-8. deploys `./dist` to Cloudflare Pages
-9. deploys the subscription worker with Wrangler
+7. installs Chromium and runs `npm run test:speaker`
+8. runs `npm run generate-csp-hashes`
+9. deploys `./dist` to Cloudflare Pages
+10. deploys the subscription worker with Wrangler
 
 Environment details that matter:
 
@@ -155,7 +156,9 @@ The legacy hostname now redirects to `https://eduardoac.dev` and is no longer de
 | Script | Purpose |
 | --- | --- |
 | `npm run dev` | Starts the Next.js dev server after regenerating blog artefacts |
-| `npm run build` | Runs blog validation, builds the site, generates the service worker, and verifies the exported blog output |
+| `npm run build` | Validates source, builds the site and verifies the exported blog and speaking routes |
+| `npm run speaker:check` | Builds the static export and runs speaking acceptance and Chromium checks |
+| `npm run speaker:verify` | Rechecks the current speaking export without rebuilding. Use `-- --json` for findings or `-- --plan <file>` for a dry-run route move |
 | `npm run serve` | Serves the static `dist/` export locally |
 | `npm run lint` | Runs ESLint across the app, shared components, libraries, and instrumentation files |
 | `npm run typecheck` | Generates Next.js route types and runs `tsc --noEmit` |

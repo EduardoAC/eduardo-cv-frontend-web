@@ -1,0 +1,61 @@
+{
+  "reviewedRef": "9363b87fa1d6cbec5ff4ce03217b924924c8c348",
+  "source": [
+    ["slides and recording", "PASS"],
+    ["no optional media", "PASS"],
+    ["historical naming", "PASS"],
+    ["two events for one work", "PASS"],
+    ["distinct talks with identical original titles", "PASS"],
+    ["duplicate immutable identifier", "appearance IDs"],
+    ["duplicate public slug", "appearance routes"],
+    ["invalid new slug", "appearance routes"],
+    ["unsafe asset path", "Image needs a local file"],
+    ["missing preview", "Missing media"],
+    ["missing download", "Missing media"],
+    ["incorrect ordering", "Slide numbers must follow source order"],
+    ["incorrect preview association", "revision-specific preview"],
+    ["normalised filename collision", "Duplicate speaker asset directories"],
+    ["broken content relationship", "Unknown related article"]
+  ],
+  "export": [
+    ["missing route", "SEO_ROUTE"],
+    ["missing title", "SEO_METADATA"],
+    ["duplicate metadata", "SEO_METADATA_DUPLICATE"],
+    ["missing canonical", "SEO_CANONICAL"],
+    ["unintended canonical", "SEO_CANONICAL"],
+    ["canonical sitemap contradiction", "SEO_SITEMAP"],
+    ["missing sitemap entry", "SEO_SITEMAP"],
+    ["noindex included", "SEO_SITEMAP"],
+    ["blocked noindex", "SEO_ROBOTS"],
+    ["contradictory robots", "SEO_ROBOTS"],
+    ["broken link", "SEO_LINK"],
+    ["broken fragment", "SEO_LINK"],
+    ["unresolved heading reference", "SEO_ARIA"],
+    ["orphaned indexable talk", "SPEAKER_DISCOVERY"],
+    ["malformed JSON-LD", "SEO_SCHEMA"],
+    ["schema claim mismatch", "SPEAKER_SCHEMA"],
+    ["missing recording link", "SPEAKER_LINK"],
+    ["missing preview association", "SPEAKER_SLIDE"],
+    ["incorrect rendered slide ordering", "SPEAKER_SLIDE"],
+    ["extra public slide or private source", "SPEAKER_PUBLIC_ASSET"]
+  ],
+  "compatibility": [
+    ["complete direct mapping", "PASS"],
+    ["missing required mapping", "SEO_REDIRECT_MAPPING"],
+    ["loop", "SEO_REDIRECT_GRAPH"],
+    ["chain", "SEO_REDIRECT_GRAPH"],
+    ["destination collision", "SEO_REDIRECT_GRAPH"],
+    ["missing legacy download target", "SEO_REDIRECT_TARGET"]
+  ],
+  "editorial": [
+    ["technically valid misleading title", "REVIEW"],
+    ["unverified proposed performance claim", "REJECT"],
+    ["unsupported schema claims outside checked fields", "REJECT"],
+    ["potentially overlapping technical content", "REVIEW"],
+    ["video rich-result eligibility", "UNVERIFIED"]
+  ],
+  "delivery": [
+    ["unapproved visual change", "FAIL"],
+    ["performance budget regression", "INVESTIGATE"]
+  ]
+}

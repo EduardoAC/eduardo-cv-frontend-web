@@ -2,6 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readHtml } = require('./lib/exported-html');
 
 const {
   blogConfig,
@@ -38,15 +39,9 @@ const addWarning = (message) => {
 
 const validateCanonical = (routePath, html, baseUrl) => {
   const expectedCanonical = routeToAbsoluteUrl(routePath, baseUrl);
-  const canonicalMatch = html.match(/<link rel="canonical" href="([^"]+)"/i);
-
-  if (!canonicalMatch) {
-    addError(`${routePath}: missing canonical link in exported HTML.`);
-    return;
-  }
-
-  if (canonicalMatch[1] !== expectedCanonical) {
-    addError(`${routePath}: canonical link mismatch. Expected ${expectedCanonical}, received ${canonicalMatch[1]}.`);
+  const canonicals = readHtml(html).canonical;
+  if (canonicals.length !== 1 || canonicals[0] !== expectedCanonical) {
+    addError(`${routePath}: expected one canonical ${expectedCanonical}, received ${canonicals.join(', ') || 'none'}.`);
   }
 };
 

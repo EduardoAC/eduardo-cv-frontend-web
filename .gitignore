@@ -74,6 +74,9 @@ docs
 docs/*
 !docs/blog-image-validation-cleanup-summary.md
 !docs/image-audit-report.md
+!docs/speaker-quality-contract.md
+!docs/speaker-quality-report.md
+!docs/speaker-quality-pilot.json
 
 .scannerwork
 
