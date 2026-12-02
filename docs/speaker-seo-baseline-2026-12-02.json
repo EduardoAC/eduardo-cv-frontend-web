@@ -1,0 +1,2784 @@
+{
+  "revision": "459ada6197861de0fed20920f4606762fabf8226",
+  "auditDate": "2026-12-02",
+  "environment": "Darwin arm64; Node 24.12.0; npm 11.6.2; Next 16.1.6; Playwright 1.58.2; Chromium 145.0.7632.6",
+  "frameworkColumns": [
+    "technical",
+    "content",
+    "search intent and topical authority",
+    "information architecture",
+    "internal linking",
+    "entity authority",
+    "performance and UX",
+    "structured data"
+  ],
+  "semanticRatingsColumns": [
+    "factual fidelity",
+    "likely intent fit",
+    "descriptive clarity",
+    "differentiation",
+    "conciseness",
+    "consistency"
+  ],
+  "assetFileRowColumns": [
+    "slide id",
+    "review group",
+    "preview basename",
+    "preview score",
+    "responsive variant score (append -768w before .webp)",
+    "download relative filename",
+    "download score"
+  ],
+  "assetScoreGroups": {
+    "stage": [
+      5,
+      1,
+      2,
+      2,
+      5,
+      5
+    ],
+    "context": [
+      5,
+      3,
+      3,
+      3,
+      5,
+      5
+    ],
+    "subject": [
+      5,
+      4,
+      4,
+      4,
+      5,
+      5
+    ]
+  },
+  "scoringNotes": "Vectors are evidence-informed editorial judgements. Slide filename profiles use catalogue titles and captions, with caveats for context-dependent narrative labels and generic stage labels. The consistency grade assumes the native filename/order gate passes. Responsive and original download names deduct one or two readability levels respectively. Full slide re-review and query data were unavailable. Use null for unassessed SEO categories.",
+  "harness": {
+    "testsPassed": 69,
+    "frozenDeterministicMutationsDetected": 35,
+    "additionalDeterministicMutationsDetected": 3,
+    "protectedPixelMutationsDetected": 1,
+    "controlledAuditFalseNegatives": [
+      "removed sitemap closing tag",
+      "deleted three trailing slash mappings"
+    ],
+    "rules": {
+      "mode": "export",
+      "appearances": 15,
+      "redirects": 658,
+      "errors": 0,
+      "warnings": 2
+    },
+    "warnings": [
+      {
+        "rule": "SEO_LASTMOD",
+        "severity": "warning",
+        "id": "speaker",
+        "route": "/speaker",
+        "expected": "verified significant modification date, or omitted",
+        "observed": [
+          "2026-12-02T05:27:23.660Z"
+        ],
+        "action": "Use a significant content modification date or omit lastmod.",
+        "evidence": "sitemap.xml"
+      },
+      {
+        "rule": "SPEAKER_DISCOVERY",
+        "severity": "warning",
+        "id": "sharon-hack-the-visual-2015",
+        "route": "/speaker/sharon-hack-the-visual-2015",
+        "expected": "a crawlable link from the speaking hub",
+        "observed": "no hub link",
+        "action": "Link from the relevant hub or review indexability.",
+        "evidence": "speaker.html"
+      }
+    ],
+    "fullHarnessSeconds": 46.56,
+    "exportInventorySeconds": 0.49,
+    "protectedShaMatches": 24,
+    "titleProjection": {
+      "mode": "export",
+      "appearances": 15,
+      "redirects": 658,
+      "errors": 0,
+      "warnings": 2
+    },
+    "plannedRouteControl": {
+      "mode": "plan",
+      "appearances": 15,
+      "redirects": 658,
+      "errors": 0,
+      "warnings": 0
+    },
+    "assertions": {
+      "strictXmlControl": "Both unmodified sitemaps passed xmllint",
+      "strictXmlMutation": "Truncated sitemap failed xmllint, passed harness",
+      "missingSlashMutation": "Omitting all three trailing slash sources still passes planner"
+    }
+  },
+  "hub": {
+    "localTitle": "Technical Talks & Speaking | Eduardo Aparicio Cárdenes",
+    "localDescription": "Explore Eduardo Aparicio Cárdenes’ technical conference talks, recordings and slides on frontend architecture, web performance, software testing and continuous delivery.",
+    "canonical": "https://eduardoac.dev/speaker",
+    "productionHttp": 200,
+    "sitemapLocalTimestamp": "2026-12-02T05:27:23.660Z",
+    "sitemapProductionTimestamp": "2026-12-01T22:50:54.779Z",
+    "displayedProfessionalRole": "Staff Product Engineer",
+    "hubItems": 14
+  },
+  "productionObservations": {
+    "normalDetailResponses": 9,
+    "affected": [
+      {
+        "route": "/slides/building-confidence-at-the-boundaries-2026-07-23/01-opening.webp",
+        "canonical": {
+          "status": 404,
+          "cache": "HIT",
+          "age": 126388,
+          "ray": "a637ef9338992df0-AMS"
+        },
+        "noCache": {
+          "status": 404,
+          "cache": "HIT",
+          "ray": "a637ef9368a070c7-AMS"
+        },
+        "unusedQuery": {
+          "status": 200,
+          "cache": "MISS",
+          "ray": "a637ef93abde9723-AMS",
+          "contentType": "image/webp"
+        }
+      },
+      {
+        "route": "/slides/building-payment-confidence-2026-02-26/01-opening.webp",
+        "canonical": {
+          "status": 404,
+          "cache": "HIT",
+          "age": 126389,
+          "ray": "a637ef94ab5b8eab-AMS"
+        },
+        "noCache": {
+          "status": 404,
+          "cache": "HIT",
+          "ray": "a637ef94af8bb192-AMS"
+        },
+        "unusedQuery": {
+          "status": 200,
+          "cache": "MISS",
+          "ray": "a637ef9509aad655-AMS",
+          "contentType": "image/webp"
+        }
+      },
+      {
+        "route": "/slides/moving-fast-with-confidence-2026-02-20/01-opening.webp",
+        "canonical": {
+          "status": 404,
+          "cache": "HIT",
+          "age": 126388,
+          "ray": "a637ef93de0ea9bc-AMS"
+        },
+        "noCache": {
+          "status": 404,
+          "cache": "HIT",
+          "ray": "a637ef947a316655-AMS"
+        },
+        "unusedQuery": {
+          "status": 200,
+          "cache": "MISS",
+          "ray": "a637ef946cddfeac-AMS",
+          "contentType": "image/webp"
+        }
+      },
+      {
+        "route": "/slides/zero-incidents-aws-migration-2026-11-18/01-opening.webp",
+        "canonical": {
+          "status": 404,
+          "cache": "HIT",
+          "age": 126388,
+          "ray": "a637ef927d8e8459-AMS"
+        },
+        "noCache": {
+          "status": 404,
+          "cache": "HIT",
+          "ray": "a637ef92bef438ee-AMS"
+        },
+        "unusedQuery": {
+          "status": 200,
+          "cache": "MISS",
+          "ray": "a637ef935cd6c716-AMS",
+          "contentType": "image/webp"
+        }
+      },
+      {
+        "route": "/speaker/aws-ug-uk-2026",
+        "canonical": {
+          "status": 404,
+          "cache": "HIT",
+          "age": 126388,
+          "ray": "a637ef8e69d2d3db-AMS"
+        },
+        "noCache": {
+          "status": 404,
+          "cache": "HIT",
+          "ray": "a637ef8ed967c099-AMS"
+        },
+        "unusedQuery": {
+          "status": 200,
+          "cache": "MISS",
+          "ray": "a637ef8f8e3433a0-AMS",
+          "contentType": "text/html; charset=utf-8"
+        }
+      },
+      {
+        "route": "/speaker/building-payment-confidence-2026-02-26",
+        "canonical": {
+          "status": 404,
+          "cache": "HIT",
+          "age": 126388,
+          "ray": "a637ef917fc5e18e-AMS"
+        },
+        "noCache": {
+          "status": 404,
+          "cache": "HIT",
+          "ray": "a637ef924f87f4d1-AMS"
+        },
+        "unusedQuery": {
+          "status": 200,
+          "cache": "MISS",
+          "ray": "a637ef924e93929d-AMS",
+          "contentType": "text/html; charset=utf-8"
+        }
+      },
+      {
+        "route": "/speaker/halfstack-vienna-2026",
+        "canonical": {
+          "status": 404,
+          "cache": "HIT",
+          "age": 126388,
+          "ray": "a637ef8e98e7a9bc-AMS"
+        },
+        "noCache": {
+          "status": 404,
+          "cache": "HIT",
+          "ray": "a637ef8e68100d1a-AMS"
+        },
+        "unusedQuery": {
+          "status": 200,
+          "cache": "MISS",
+          "ray": "a637ef8e8f84c200-AMS",
+          "contentType": "text/html; charset=utf-8"
+        }
+      },
+      {
+        "route": "/speaker/moving-fast-with-confidence-2026-02-20",
+        "canonical": {
+          "status": 404,
+          "cache": "HIT",
+          "age": 126388,
+          "ray": "a637ef90f9dd0ae1-AMS"
+        },
+        "noCache": {
+          "status": 404,
+          "cache": "HIT",
+          "ray": "a637ef90fb811afd-AMS"
+        },
+        "unusedQuery": {
+          "status": 200,
+          "cache": "MISS",
+          "ray": "a637ef917f756656-AMS",
+          "contentType": "text/html; charset=utf-8"
+        }
+      },
+      {
+        "route": "/speaker/react-advanced-london-may-2025",
+        "canonical": {
+          "status": 404,
+          "cache": "HIT",
+          "age": 126388,
+          "ray": "a637ef9029ad992f-AMS"
+        },
+        "noCache": {
+          "status": 404,
+          "cache": "HIT",
+          "ray": "a637ef907b01feb3-AMS"
+        },
+        "unusedQuery": {
+          "status": 200,
+          "cache": "MISS",
+          "ray": "a637ef90badc0d28-AMS",
+          "contentType": "text/html; charset=utf-8"
+        }
+      },
+      {
+        "route": "/speaker/react-native-london-may-2025",
+        "canonical": {
+          "status": 404,
+          "cache": "HIT",
+          "age": 126388,
+          "ray": "a637ef8f6f1b3ec4-AMS"
+        },
+        "noCache": {
+          "status": 404,
+          "cache": "HIT",
+          "ray": "a637ef8fcf809875-AMS"
+        },
+        "unusedQuery": {
+          "status": 200,
+          "cache": "MISS",
+          "ray": "a637ef9008340e58-AMS",
+          "contentType": "text/html; charset=utf-8"
+        }
+      }
+    ],
+    "sampledAssetRequests": 30,
+    "redirects": [
+      {
+        "route": "/speaker/cityjs-jsmonthly-april-2025",
+        "status": 301,
+        "location": "/speaker/automating-api-contracts"
+      },
+      {
+        "route": "/speaker/cityjs-london-2026/",
+        "status": 308,
+        "location": "/speaker/cityjs-london-2026"
+      },
+      {
+        "route": "/speaker/cityjs-jsmonthly-april-2025/",
+        "status": 301,
+        "location": "/speaker/automating-api-contracts"
+      },
+      {
+        "route": "/speaker/react-alicante-2026/",
+        "status": 308,
+        "location": "/speaker/react-alicante-2026"
+      },
+      {
+        "route": "/speaker/halfstack-london-2025/",
+        "status": 308,
+        "location": "/speaker/halfstack-london-2025"
+      },
+      {
+        "route": "/images/speaker/slides/react-alicante-2026/react-alicante-sep-2026/react-alicante-2026-slide-opening-react-alicante-sep-2026.png",
+        "status": 301,
+        "location": "/slides/from-isolation-to-acceleration-2026-09-25/01-from-isolation-to-acceleration-opening-2026-09-25.png"
+      }
+    ],
+    "robotsContentEqual": true,
+    "sidebarNavContainsSpeaker": {
+      "/": true,
+      "/about": true,
+      "/speaker": true,
+      "/projects": true,
+      "/blog/author/eduardo-aparicio-cardenes": true
+    },
+    "workingSampledAssetRequests": 26,
+    "productionSitemapSpeakerEntries": 16
+  },
+  "scores": {
+    "categories": [
+      {
+        "weight": 20,
+        "earned": 14.266666666666667,
+        "samples": 15
+      },
+      {
+        "weight": 20,
+        "earned": 16.533333333333335,
+        "samples": 15
+      },
+      {
+        "weight": 15,
+        "earned": null,
+        "samples": 0
+      },
+      {
+        "weight": 10,
+        "earned": 7.866666666666666,
+        "samples": 15
+      },
+      {
+        "weight": 10,
+        "earned": 7.533333333333333,
+        "samples": 15
+      },
+      {
+        "weight": 10,
+        "earned": 8.133333333333333,
+        "samples": 15
+      },
+      {
+        "weight": 10,
+        "earned": 6.6,
+        "samples": 5
+      },
+      {
+        "weight": 5,
+        "earned": 4,
+        "samples": 15
+      }
+    ],
+    "earned": 64.93333333333334,
+    "assessable": 85,
+    "normalised": 76.4,
+    "projectedTitleOnly": 76.6,
+    "projectedProductionRecoveryOnly": 80.6,
+    "projectedRecoveryAndTitles": 80.9
+  },
+  "assessments": [
+    {
+      "id": "aws-ug-uk-2026",
+      "route": "/speaker/aws-ug-uk-2026",
+      "originalTitle": "Zero Incidents, €300M+ in Monthly Deposits: Migrating a Multi-Jurisdiction Frontend from Shared to Dedicated AWS",
+      "seoTitle": "Migrating a payment frontend to dedicated AWS | Eduardo Aparicio Cárdenes",
+      "description": "We moved a live payment frontend from shared AWS infrastructure to dedicated stacks, one jurisdiction at a time. Running both in parallel let us switch each market back without another release.",
+      "canonical": "https://eduardoac.dev/speaker/aws-ug-uk-2026",
+      "robots": [],
+      "date": "2026-11-18",
+      "status": "delivered",
+      "format": "meetup",
+      "topic": "aws-migration",
+      "event": "AWS User Group UK, London",
+      "officialSource": "https://awsuguk.org/videos/eduardo-aparicio-cardenes-18-11-2026/",
+      "recording": "https://awsuguk.org/videos/eduardo-aparicio-cardenes-18-11-2026/",
+      "indexationRecommendation": "keep after HTTP recovery",
+      "intentAndUniqueValue": "How to cut over payment infrastructure safely by market. Terraform, dual deployment and feature-flag rollback distinguish it from the accompanying AWS article.",
+      "outboundArticles": [
+        "frontend-infrastructure-at-scale-aws-s3-cloudfront-migration"
+      ],
+      "resources": [],
+      "inbound": [
+        "/blog/frontend-infrastructure-at-scale-aws-s3-cloudfront-migration",
+        "/my-experience",
+        "/speaker"
+      ],
+      "authorityAndSchema": {
+        "localSitemapImageCount": 48,
+        "authorEntities": [
+          "https://eduardoac.dev/blog/author/eduardo-aparicio-cardenes#person"
+        ],
+        "schemas": [
+          "BreadcrumbList",
+          "CreativeWork"
+        ],
+        "breadcrumb": [
+          "https://eduardoac.dev/",
+          "https://eduardoac.dev/speaker",
+          "https://eduardoac.dev/speaker/aws-ug-uk-2026"
+        ]
+      },
+      "production": {
+        "directStatus": 404,
+        "inspectedContentStatus": 200,
+        "metadataAndStructuredDataParity": {
+          "title": true,
+          "description": true,
+          "canonical": true,
+          "directives": true,
+          "schema": true
+        },
+        "sitemapImagesEqual": true,
+        "edge": "query MISS at AMS",
+        "inLiveSitemap": true,
+        "liveLastmod": null
+      },
+      "semantic": {
+        "title": {
+          "score": 95,
+          "ratings": [
+            5,
+            5,
+            5,
+            4,
+            4,
+            5
+          ]
+        },
+        "slug": {
+          "score": 75,
+          "ratings": [
+            5,
+            2,
+            3,
+            4,
+            5,
+            4
+          ]
+        },
+        "assetDirectory": {
+          "score": 87,
+          "ratings": [
+            5,
+            4,
+            4,
+            4,
+            4,
+            5
+          ]
+        }
+      },
+      "assessment": {
+        "points": [
+          9,
+          18,
+          null,
+          9,
+          8,
+          9,
+          null,
+          4
+        ],
+        "earned": 57,
+        "assessableWeight": 75,
+        "normalised": 76,
+        "confidence": "moderate editorial; high for observed static facts and sampled HTTP",
+        "unverified": [
+          "Google index selection and query outcomes",
+          "field performance and external backlink inventory",
+          "route-specific lab delivery"
+        ]
+      },
+      "deck": {
+        "directory": "/slides/zero-incidents-aws-migration-2026-11-18",
+        "slides": 48,
+        "pdf": null,
+        "files": [
+          ["opening", "stage", "01-opening.webp", 63, 61, "01-zero-incidents-aws-migration-opening-2026-11-18.png", 59],
+          ["before-we-start", "context", "02-before-we-start.webp", 78, 76, "02-zero-incidents-aws-migration-before-we-start-2026-11-18.png", 74],
+          ["one-web-app", "subject", "03-one-web-app.webp", 89, 87, "03-zero-incidents-aws-migration-one-web-app-2026-11-18.png", 85],
+          ["talk-map", "stage", "04-talk-map.webp", 63, 61, "04-zero-incidents-aws-migration-talk-map-2026-11-18.png", 59],
+          ["problem", "stage", "05-problem.webp", 63, 61, "05-zero-incidents-aws-migration-problem-2026-11-18.png", 59],
+          ["risks", "stage", "06-risks.webp", 63, 61, "06-zero-incidents-aws-migration-risks-2026-11-18.png", 59],
+          ["shared-accounts", "subject", "07-shared-accounts.webp", 89, 87, "07-zero-incidents-aws-migration-shared-accounts-2026-11-18.png", 85],
+          ["tenant-share", "subject", "08-tenant-share.webp", 89, 87, "08-zero-incidents-aws-migration-tenant-share-2026-11-18.png", 85],
+          ["access-boundaries", "subject", "09-access-boundaries.webp", 89, 87, "09-zero-incidents-aws-migration-access-boundaries-2026-11-18.png", 85],
+          ["speaker-introduction", "stage", "10-speaker-introduction.webp", 63, 61, "10-zero-incidents-aws-migration-speaker-introduction-2026-11-18.png", 59],
+          ["desired-architecture", "subject", "11-desired-architecture.webp", 89, 87, "11-zero-incidents-aws-migration-desired-architecture-2026-11-18.png", 85],
+          ["market-stacks", "subject", "12-market-stacks.webp", 89, 87, "12-zero-incidents-aws-migration-market-stacks-2026-11-18.png", 85],
+          ["pull-request-workflow", "subject", "13-pull-request-workflow.webp", 89, 87, "13-zero-incidents-aws-migration-pull-request-workflow-2026-11-18.png", 85],
+          ["migration-scope", "subject", "14-migration-scope.webp", 89, 87, "14-zero-incidents-aws-migration-migration-scope-2026-11-18.png", 85],
+          ["inventory", "stage", "15-inventory.webp", 63, 61, "15-zero-incidents-aws-migration-inventory-2026-11-18.png", 59],
+          ["coordination", "stage", "16-coordination.webp", 63, 61, "16-zero-incidents-aws-migration-coordination-2026-11-18.png", 59],
+          ["first-market", "context", "17-first-market.webp", 78, 76, "17-zero-incidents-aws-migration-first-market-2026-11-18.png", 74],
+          ["serbia-stack", "subject", "18-serbia-stack.webp", 89, 87, "18-zero-incidents-aws-migration-serbia-stack-2026-11-18.png", 85],
+          ["cloudfront-alias-constraint", "subject", "19-cloudfront-alias-constraint.webp", 89, 87, "19-zero-incidents-aws-migration-cloudfront-alias-constraint-2026-11-18.png", 85],
+          ["routing-options", "subject", "20-routing-options.webp", 89, 87, "20-zero-incidents-aws-migration-routing-options-2026-11-18.png", 85],
+          ["hosted-zones", "subject", "21-hosted-zones.webp", 89, 87, "21-zero-incidents-aws-migration-hosted-zones-2026-11-18.png", 85],
+          ["origin-changes", "subject", "22-origin-changes.webp", 89, 87, "22-zero-incidents-aws-migration-origin-changes-2026-11-18.png", 85],
+          ["three-paths", "context", "23-three-paths.webp", 78, 76, "23-zero-incidents-aws-migration-three-paths-2026-11-18.png", 74],
+          ["every-channel", "context", "24-every-channel.webp", 78, 76, "24-zero-incidents-aws-migration-every-channel-2026-11-18.png", 74],
+          ["transition-architecture", "subject", "25-transition-architecture.webp", 89, 87, "25-zero-incidents-aws-migration-transition-architecture-2026-11-18.png", 85],
+          ["dual-deploy", "subject", "26-dual-deploy.webp", 89, 87, "26-zero-incidents-aws-migration-dual-deploy-2026-11-18.png", 85],
+          ["serbia-rollout", "subject", "27-serbia-rollout.webp", 89, 87, "27-zero-incidents-aws-migration-serbia-rollout-2026-11-18.png", 85],
+          ["market-risk", "subject", "28-market-risk.webp", 89, 87, "28-zero-incidents-aws-migration-market-risk-2026-11-18.png", 85],
+          ["rollout-order", "subject", "29-rollout-order.webp", 89, 87, "29-zero-incidents-aws-migration-rollout-order-2026-11-18.png", 85],
+          ["watch-and-measure", "subject", "30-watch-and-measure.webp", 89, 87, "30-zero-incidents-aws-migration-watch-and-measure-2026-11-18.png", 85],
+          ["traffic-rise", "subject", "31-traffic-rise.webp", 89, 87, "31-zero-incidents-aws-migration-traffic-rise-2026-11-18.png", 85],
+          ["remaining-requests", "subject", "32-remaining-requests.webp", 89, 87, "32-zero-incidents-aws-migration-remaining-requests-2026-11-18.png", 85],
+          ["end-coexistence", "subject", "33-end-coexistence.webp", 89, 87, "33-zero-incidents-aws-migration-end-coexistence-2026-11-18.png", 85],
+          ["old-app-versions", "subject", "34-old-app-versions.webp", 89, 87, "34-zero-incidents-aws-migration-old-app-versions-2026-11-18.png", 85],
+          ["alias-cutover", "subject", "35-alias-cutover.webp", 89, 87, "35-zero-incidents-aws-migration-alias-cutover-2026-11-18.png", 85],
+          ["rehearsal-and-window", "subject", "36-rehearsal-and-window.webp", 89, 87, "36-zero-incidents-aws-migration-rehearsal-and-window-2026-11-18.png", 85],
+          ["script-and-record", "subject", "37-script-and-record.webp", 89, 87, "37-zero-incidents-aws-migration-script-and-record-2026-11-18.png", 85],
+          ["measured-cutover", "subject", "38-measured-cutover.webp", 89, 87, "38-zero-incidents-aws-migration-measured-cutover-2026-11-18.png", 85],
+          ["agreed-window", "subject", "39-agreed-window.webp", 89, 87, "39-zero-incidents-aws-migration-agreed-window-2026-11-18.png", 85],
+          ["disable-delete-retain", "subject", "40-disable-delete-retain.webp", 89, 87, "40-zero-incidents-aws-migration-disable-delete-retain-2026-11-18.png", 85],
+          ["teardown-evidence", "subject", "41-teardown-evidence.webp", 89, 87, "41-zero-incidents-aws-migration-teardown-evidence-2026-11-18.png", 85],
+          ["build-retention", "subject", "42-build-retention.webp", 89, 87, "42-zero-incidents-aws-migration-build-retention-2026-11-18.png", 85],
+          ["lessons", "stage", "43-lessons.webp", 63, 61, "43-zero-incidents-aws-migration-lessons-2026-11-18.png", 59],
+          ["outcomes", "stage", "44-outcomes.webp", 63, 61, "44-zero-incidents-aws-migration-outcomes-2026-11-18.png", 59],
+          ["what-went-wrong", "stage", "45-what-went-wrong.webp", 63, 61, "45-zero-incidents-aws-migration-what-went-wrong-2026-11-18.png", 59],
+          ["eight-steps", "context", "46-eight-steps.webp", 78, 76, "46-zero-incidents-aws-migration-eight-steps-2026-11-18.png", 74],
+          ["migration-insight", "subject", "47-migration-insight.webp", 89, 87, "47-zero-incidents-aws-migration-migration-insight-2026-11-18.png", 85],
+          ["questions", "stage", "48-questions.webp", 63, 61, "48-zero-incidents-aws-migration-questions-2026-11-18.png", 59]
+        ]
+      }
+    },
+    {
+      "id": "halfstack-vienna-2026",
+      "route": "/speaker/halfstack-vienna-2026",
+      "originalTitle": "The Little iFrame That Wanted to Become the Biggest Payment Platform",
+      "seoTitle": "The Little iFrame at HalfStack Vienna | Eduardo Aparicio Cárdenes",
+      "description": "Taking payments out of the host app was the start. Changing how we released, tested and maintained that iframe gave us room to grow.",
+      "canonical": "https://eduardoac.dev/speaker/halfstack-vienna-2026",
+      "robots": [],
+      "date": "2026-11-16",
+      "status": "delivered",
+      "format": "conference",
+      "topic": "payment-platform-evolution",
+      "event": "HalfStack Vienna",
+      "officialSource": "https://halfstackconf.com/vienna",
+      "recording": "https://www.wearedevelopers.com/videos/100640-the-little-iframe-that-wanted-to-become-the-biggest-payment-platform",
+      "indexationRecommendation": "keep after HTTP recovery",
+      "intentAndUniqueValue": "How a payment iframe evolved across delivery, testing and performance. It reprises Brazil material while covering a broader system evolution.",
+      "outboundArticles": [
+        "from-release-candidates-to-continuous-deployment-player-cashier-journey",
+        "testing-payment-flows-with-outside-in-testing-part-2"
+      ],
+      "resources": [],
+      "inbound": [
+        "/blog/from-release-candidates-to-continuous-deployment-player-cashier-journey",
+        "/blog/testing-payment-flows-with-outside-in-testing-part-2",
+        "/speaker"
+      ],
+      "authorityAndSchema": {
+        "localSitemapImageCount": 55,
+        "authorEntities": [
+          "https://eduardoac.dev/blog/author/eduardo-aparicio-cardenes#person"
+        ],
+        "schemas": [
+          "BreadcrumbList",
+          "CreativeWork"
+        ],
+        "breadcrumb": [
+          "https://eduardoac.dev/",
+          "https://eduardoac.dev/speaker",
+          "https://eduardoac.dev/speaker/halfstack-vienna-2026"
+        ]
+      },
+      "production": {
+        "directStatus": 404,
+        "inspectedContentStatus": 200,
+        "metadataAndStructuredDataParity": {
+          "title": true,
+          "description": true,
+          "canonical": true,
+          "directives": true,
+          "schema": true
+        },
+        "sitemapImagesEqual": true,
+        "edge": "query MISS at AMS",
+        "inLiveSitemap": true,
+        "liveLastmod": null
+      },
+      "semantic": {
+        "title": {
+          "score": 77,
+          "ratings": [
+            5,
+            2,
+            3,
+            4,
+            5,
+            5
+          ]
+        },
+        "slug": {
+          "score": 75,
+          "ratings": [
+            5,
+            2,
+            3,
+            4,
+            5,
+            4
+          ]
+        },
+        "assetDirectory": {
+          "score": 75,
+          "ratings": [
+            5,
+            2,
+            3,
+            4,
+            4,
+            5
+          ]
+        }
+      },
+      "assessment": {
+        "points": [
+          9,
+          18,
+          null,
+          8,
+          8,
+          9,
+          null,
+          4
+        ],
+        "earned": 56,
+        "assessableWeight": 75,
+        "normalised": 74.7,
+        "confidence": "moderate editorial; high for observed static facts and sampled HTTP",
+        "unverified": [
+          "Google index selection and query outcomes",
+          "field performance and external backlink inventory",
+          "route-specific lab delivery"
+        ]
+      },
+      "deck": {
+        "directory": "/slides/the-little-iframe-2026-11-16",
+        "slides": 55,
+        "pdf": null,
+        "files": [
+          ["opening", "stage", "01-opening.webp", 63, 61, "downloads/01-the-little-iframe-opening-2026-11-16.png", 59],
+          ["a-big-dream", "context", "02-a-big-dream.webp", 78, 76, "downloads/02-the-little-iframe-a-big-dream-2026-11-16.png", 74],
+          ["payment-platform-ambition", "subject", "03-payment-platform-ambition.webp", 89, 87, "downloads/03-the-little-iframe-payment-platform-ambition-2026-11-16.png", 85],
+          ["leaving-home", "context", "04-leaving-home.webp", 78, 76, "downloads/04-the-little-iframe-leaving-home-2026-11-16.png", 74],
+          ["racing-car", "context", "05-racing-car.webp", 78, 76, "downloads/05-the-little-iframe-racing-car-2026-11-16.png", 74],
+          ["at-the-start", "context", "06-at-the-start.webp", 78, 76, "downloads/06-the-little-iframe-at-the-start-2026-11-16.png", 74],
+          ["barely-moving", "context", "07-barely-moving.webp", 78, 76, "downloads/07-the-little-iframe-barely-moving-2026-11-16.png", 74],
+          ["keep-pedalling", "context", "08-keep-pedalling.webp", 78, 76, "downloads/08-the-little-iframe-keep-pedalling-2026-11-16.png", 74],
+          ["four-channels", "subject", "09-four-channels.webp", 89, 87, "downloads/09-the-little-iframe-four-channels-2026-11-16.png", 85],
+          ["release-train", "subject", "10-release-train.webp", 89, 87, "downloads/10-the-little-iframe-release-train-2026-11-16.png", 85],
+          ["release-train-examples", "subject", "11-release-train-examples.webp", 89, 87, "downloads/11-the-little-iframe-release-train-examples-2026-11-16.png", 85],
+          ["feature-branch-deployments", "subject", "12-feature-branch-deployments.webp", 89, 87, "downloads/12-the-little-iframe-feature-branch-deployments-2026-11-16.png", 85],
+          ["trunk-based-development", "subject", "13-trunk-based-development.webp", 89, 87, "downloads/13-the-little-iframe-trunk-based-development-2026-11-16.png", 85],
+          ["automated-deployment", "subject", "14-automated-deployment.webp", 89, 87, "downloads/14-the-little-iframe-automated-deployment-2026-11-16.png", 85],
+          ["release-cadence", "subject", "15-release-cadence.webp", 89, 87, "downloads/15-the-little-iframe-release-cadence-2026-11-16.png", 85],
+          ["merge-to-production", "subject", "16-merge-to-production.webp", 89, 87, "downloads/16-the-little-iframe-merge-to-production-2026-11-16.png", 85],
+          ["new-engine", "context", "17-new-engine.webp", 78, 76, "downloads/17-the-little-iframe-new-engine-2026-11-16.png", 74],
+          ["something-shook-loose", "context", "18-something-shook-loose.webp", 78, 76, "downloads/18-the-little-iframe-something-shook-loose-2026-11-16.png", 74],
+          ["growing-checklist", "context", "19-growing-checklist.webp", 78, 76, "downloads/19-the-little-iframe-growing-checklist-2026-11-16.png", 74],
+          ["starting-test-mix", "subject", "20-starting-test-mix.webp", 89, 87, "downloads/20-the-little-iframe-starting-test-mix-2026-11-16.png", 85],
+          ["outside-in-journey", "subject", "21-outside-in-journey.webp", 89, 87, "downloads/21-the-little-iframe-outside-in-journey-2026-11-16.png", 85],
+          ["controlled-boundaries", "subject", "22-controlled-boundaries.webp", 89, 87, "downloads/22-the-little-iframe-controlled-boundaries-2026-11-16.png", 85],
+          ["confidence-loop", "subject", "23-confidence-loop.webp", 89, 87, "downloads/23-the-little-iframe-confidence-loop-2026-11-16.png", 85],
+          ["test-mix-over-time", "subject", "24-test-mix-over-time.webp", 89, 87, "downloads/24-the-little-iframe-test-mix-over-time-2026-11-16.png", 85],
+          ["confidence-to-ship", "subject", "25-confidence-to-ship.webp", 89, 87, "downloads/25-the-little-iframe-confidence-to-ship-2026-11-16.png", 85],
+          ["test-area", "subject", "26-test-area.webp", 89, 87, "downloads/26-the-little-iframe-test-area-2026-11-16.png", 85],
+          ["separate-garages", "context", "27-separate-garages.webp", 78, 76, "downloads/27-the-little-iframe-separate-garages-2026-11-16.png", 74],
+          ["shared-workspace-plan", "subject", "28-shared-workspace-plan.webp", 89, 87, "downloads/28-the-little-iframe-shared-workspace-plan-2026-11-16.png", 85],
+          ["contract-before", "subject", "29-contract-before.webp", 89, 87, "downloads/29-the-little-iframe-contract-before-2026-11-16.png", 85],
+          ["contract-after", "subject", "30-contract-after.webp", 89, 87, "downloads/30-the-little-iframe-contract-after-2026-11-16.png", 85],
+          ["coordination-cost", "subject", "31-coordination-cost.webp", 89, 87, "downloads/31-the-little-iframe-coordination-cost-2026-11-16.png", 85],
+          ["coordination-savings", "subject", "32-coordination-savings.webp", 89, 87, "downloads/32-the-little-iframe-coordination-savings-2026-11-16.png", 85],
+          ["shared-factory", "context", "33-shared-factory.webp", 78, 76, "downloads/33-the-little-iframe-shared-factory-2026-11-16.png", 74],
+          ["complete-car", "context", "34-complete-car.webp", 78, 76, "downloads/34-the-little-iframe-complete-car-2026-11-16.png", 74],
+          ["a-hill-in-brazil", "context", "35-a-hill-in-brazil.webp", 78, 76, "downloads/35-the-little-iframe-a-hill-in-brazil-2026-11-16.png", 74],
+          ["under-the-bonnet", "context", "36-under-the-bonnet.webp", 78, 76, "downloads/36-the-little-iframe-under-the-bonnet-2026-11-16.png", 74],
+          ["brazil-customer-reality", "subject", "37-brazil-customer-reality.webp", 89, 87, "downloads/37-the-little-iframe-brazil-customer-reality-2026-11-16.png", 85],
+          ["initialisation-phases", "subject", "38-initialisation-phases.webp", 89, 87, "downloads/38-the-little-iframe-initialisation-phases-2026-11-16.png", 85],
+          ["critical-path-principles", "subject", "39-critical-path-principles.webp", 89, 87, "downloads/39-the-little-iframe-critical-path-principles-2026-11-16.png", 85],
+          ["blocking-flag-resolution", "subject", "40-blocking-flag-resolution.webp", 89, 87, "downloads/40-the-little-iframe-blocking-flag-resolution-2026-11-16.png", 85],
+          ["remove-startup-wait", "subject", "41-remove-startup-wait.webp", 89, 87, "downloads/41-the-little-iframe-remove-startup-wait-2026-11-16.png", 85],
+          ["keep-safety", "context", "42-keep-safety.webp", 78, 76, "downloads/42-the-little-iframe-keep-safety-2026-11-16.png", 74],
+          ["runtime-request", "subject", "43-runtime-request.webp", 89, 87, "downloads/43-the-little-iframe-runtime-request-2026-11-16.png", 85],
+          ["parent-request", "subject", "44-parent-request.webp", 89, 87, "downloads/44-the-little-iframe-parent-request-2026-11-16.png", 85],
+          ["earlier-parent-request", "subject", "45-earlier-parent-request.webp", 89, 87, "downloads/45-the-little-iframe-earlier-parent-request-2026-11-16.png", 85],
+          ["when-the-work-happens", "context", "46-when-the-work-happens.webp", 78, 76, "downloads/46-the-little-iframe-when-the-work-happens-2026-11-16.png", 74],
+          ["runtime-first-screen", "subject", "47-runtime-first-screen.webp", 89, 87, "downloads/47-the-little-iframe-runtime-first-screen-2026-11-16.png", 85],
+          ["build-time-first-screen", "subject", "48-build-time-first-screen.webp", 89, 87, "downloads/48-the-little-iframe-build-time-first-screen-2026-11-16.png", 85],
+          ["wrap-with-ssg", "subject", "49-wrap-with-ssg.webp", 89, 87, "downloads/49-the-little-iframe-wrap-with-ssg-2026-11-16.png", 85],
+          ["brazil-performance-result", "subject", "50-brazil-performance-result.webp", 89, 87, "downloads/50-the-little-iframe-brazil-performance-result-2026-11-16.png", 85],
+          ["ready-to-climb", "context", "51-ready-to-climb.webp", 78, 76, "downloads/51-the-little-iframe-ready-to-climb-2026-11-16.png", 74],
+          ["the-iframe-grew-up", "context", "52-the-iframe-grew-up.webp", 78, 76, "downloads/52-the-little-iframe-the-iframe-grew-up-2026-11-16.png", 74],
+          ["what-each-choice-changed", "context", "53-what-each-choice-changed.webp", 78, 76, "downloads/53-the-little-iframe-what-each-choice-changed-2026-11-16.png", 74],
+          ["understand-the-problem", "context", "54-understand-the-problem.webp", 78, 76, "downloads/54-the-little-iframe-understand-the-problem-2026-11-16.png", 74],
+          ["thanks", "stage", "55-thanks.webp", 63, 61, "downloads/55-the-little-iframe-thanks-2026-11-16.png", 59]
+        ]
+      }
+    },
+    {
+      "id": "react-alicante-2026",
+      "route": "/speaker/react-alicante-2026",
+      "originalTitle": "From Isolation to Acceleration: Building the fastest payment platform on an iFrame",
+      "seoTitle": "From Isolation to Acceleration | Eduardo Aparicio Cárdenes",
+      "description": "In Brazil, the 90th-percentile wait to use our payment iframe fell from around 16 seconds to under three. I show what we removed, what we started earlier and what we moved to build time.",
+      "canonical": "https://eduardoac.dev/speaker/react-alicante-2026",
+      "robots": [],
+      "date": "2026-09-25",
+      "status": "delivered",
+      "format": "conference",
+      "topic": "payment-performance",
+      "work": "from-isolation-to-acceleration",
+      "event": "React Alicante",
+      "officialSource": "https://frontieralicante.com/talks/2026",
+      "recording": "https://youtu.be/oW3AV8g2gSo",
+      "indexationRecommendation": "keep",
+      "intentAndUniqueValue": "Production payoff of moving work off the payment iframe critical path. The Brazil P90 rollout differs from the earlier CityJS first-screen trial.",
+      "outboundArticles": [
+        "when-android-webview-breaks-first-oversized-cookies-redirects-and-a-silent-400"
+      ],
+      "resources": [],
+      "inbound": [
+        "/blog/when-android-webview-breaks-first-oversized-cookies-redirects-and-a-silent-400",
+        "/speaker",
+        "/speaker/cityjs-london-2026"
+      ],
+      "authorityAndSchema": {
+        "localSitemapImageCount": 29,
+        "authorEntities": [
+          "https://eduardoac.dev/blog/author/eduardo-aparicio-cardenes#person"
+        ],
+        "schemas": [
+          "BreadcrumbList",
+          "CreativeWork"
+        ],
+        "breadcrumb": [
+          "https://eduardoac.dev/",
+          "https://eduardoac.dev/speaker",
+          "https://eduardoac.dev/speaker/react-alicante-2026"
+        ]
+      },
+      "production": {
+        "directStatus": 200,
+        "inspectedContentStatus": 200,
+        "metadataAndStructuredDataParity": {
+          "title": true,
+          "description": true,
+          "canonical": true,
+          "directives": true,
+          "schema": true
+        },
+        "sitemapImagesEqual": true,
+        "edge": "canonical URL",
+        "inLiveSitemap": true,
+        "liveLastmod": null
+      },
+      "semantic": {
+        "title": {
+          "score": 68,
+          "ratings": [
+            5,
+            2,
+            2,
+            3,
+            5,
+            4
+          ]
+        },
+        "slug": {
+          "score": 75,
+          "ratings": [
+            5,
+            2,
+            3,
+            4,
+            5,
+            4
+          ]
+        },
+        "assetDirectory": {
+          "score": 75,
+          "ratings": [
+            5,
+            2,
+            3,
+            4,
+            4,
+            5
+          ]
+        }
+      },
+      "assessment": {
+        "points": [
+          18,
+          19,
+          null,
+          8,
+          9,
+          9,
+          6,
+          4
+        ],
+        "earned": 73,
+        "assessableWeight": 85,
+        "normalised": 85.9,
+        "confidence": "moderate editorial; high for observed static facts and sampled HTTP",
+        "unverified": [
+          "Google index selection and query outcomes",
+          "field performance and external backlink inventory"
+        ]
+      },
+      "projectedTitle": {
+        "text": "Payment iframe performance in Brazil — React Alicante 2026",
+        "score": 95,
+        "ratings": [
+          5,
+          5,
+          5,
+          4,
+          4,
+          5
+        ]
+      },
+      "deck": {
+        "directory": "/slides/from-isolation-to-acceleration-2026-09-25",
+        "slides": 29,
+        "pdf": null,
+        "files": [
+          ["opening", "stage", "01-opening.webp", 63, null, "01-from-isolation-to-acceleration-opening-2026-09-25.png", 59],
+          ["one-isolated-iframe", "subject", "02-one-isolated-iframe.webp", 89, null, "02-from-isolation-to-acceleration-one-isolated-iframe-2026-09-25.png", 85],
+          ["rollout-by-market", "subject", "03-rollout-by-market.webp", 89, null, "03-from-isolation-to-acceleration-rollout-by-market-2026-09-25.png", 85],
+          ["ten-second-budget", "subject", "04-ten-second-budget.webp", 89, null, "04-from-isolation-to-acceleration-ten-second-budget-2026-09-25.png", 85],
+          ["what-did-we-miss", "context", "05-what-did-we-miss.webp", 78, null, "05-from-isolation-to-acceleration-what-did-we-miss-2026-09-25.png", 74],
+          ["infrastructure-checks", "subject", "06-infrastructure-checks.webp", 89, null, "06-from-isolation-to-acceleration-infrastructure-checks-2026-09-25.png", 85],
+          ["measure-customer-view", "subject", "07-measure-customer-view.webp", 89, null, "07-from-isolation-to-acceleration-measure-customer-view-2026-09-25.png", 85],
+          ["brazil-customer-reality", "subject", "08-brazil-customer-reality.webp", 89, null, "08-from-isolation-to-acceleration-brazil-customer-reality-2026-09-25.png", 85],
+          ["devices-and-network", "subject", "09-devices-and-network.webp", 89, null, "09-from-isolation-to-acceleration-devices-and-network-2026-09-25.png", 85],
+          ["before-cashier-ready", "subject", "10-before-cashier-ready.webp", 89, null, "10-from-isolation-to-acceleration-before-cashier-ready-2026-09-25.png", 85],
+          ["cost-of-initialisation", "subject", "11-cost-of-initialisation.webp", 89, null, "11-from-isolation-to-acceleration-cost-of-initialisation-2026-09-25.png", 85],
+          ["initialisation-phases", "subject", "12-initialisation-phases.webp", 89, null, "12-from-isolation-to-acceleration-initialisation-phases-2026-09-25.png", 85],
+          ["rollout-stakes", "subject", "13-rollout-stakes.webp", 89, null, "13-from-isolation-to-acceleration-rollout-stakes-2026-09-25.png", 85],
+          ["brazil-performance-goal", "subject", "14-brazil-performance-goal.webp", 89, null, "14-from-isolation-to-acceleration-brazil-performance-goal-2026-09-25.png", 85],
+          ["critical-path-principles", "subject", "15-critical-path-principles.webp", 89, null, "15-from-isolation-to-acceleration-critical-path-principles-2026-09-25.png", 85],
+          ["blocking-feature-flags", "subject", "16-blocking-feature-flags.webp", 89, null, "16-from-isolation-to-acceleration-blocking-feature-flags-2026-09-25.png", 85],
+          ["remove-blocking-flags", "subject", "17-remove-blocking-flags.webp", 89, null, "17-from-isolation-to-acceleration-remove-blocking-flags-2026-09-25.png", 85],
+          ["keep-protection", "context", "18-keep-protection.webp", 78, null, "18-from-isolation-to-acceleration-keep-protection-2026-09-25.png", 74],
+          ["in-frame-data-fetch", "subject", "19-in-frame-data-fetch.webp", 89, null, "19-from-isolation-to-acceleration-in-frame-data-fetch-2026-09-25.png", 85],
+          ["parent-page-prefetch", "subject", "20-parent-page-prefetch.webp", 89, null, "20-from-isolation-to-acceleration-parent-page-prefetch-2026-09-25.png", 85],
+          ["prefetch-after-login", "subject", "21-prefetch-after-login.webp", 89, null, "21-from-isolation-to-acceleration-prefetch-after-login-2026-09-25.png", 85],
+          ["when-the-cost-is-paid", "context", "22-when-the-cost-is-paid.webp", 78, null, "22-from-isolation-to-acceleration-when-the-cost-is-paid-2026-09-25.png", 74],
+          ["runtime-composition", "subject", "23-runtime-composition.webp", 89, null, "23-from-isolation-to-acceleration-runtime-composition-2026-09-25.png", 85],
+          ["build-time-rendering", "subject", "24-build-time-rendering.webp", 89, null, "24-from-isolation-to-acceleration-build-time-rendering-2026-09-25.png", 85],
+          ["wrap-spa-with-ssg", "subject", "25-wrap-spa-with-ssg.webp", 89, null, "25-from-isolation-to-acceleration-wrap-spa-with-ssg-2026-09-25.png", 85],
+          ["performance-result", "subject", "26-performance-result.webp", 89, null, "26-from-isolation-to-acceleration-performance-result-2026-09-25.png", 85],
+          ["measure-understand-build-repeat", "context", "27-measure-understand-build-repeat.webp", 78, null, "27-from-isolation-to-acceleration-measure-understand-build-repeat-2026-09-25.png", 74],
+          ["operating-reality", "context", "28-operating-reality.webp", 78, null, "28-from-isolation-to-acceleration-operating-reality-2026-09-25.png", 74],
+          ["thanks", "stage", "29-thanks.webp", 63, null, "29-from-isolation-to-acceleration-thanks-2026-09-25.png", 59]
+        ]
+      }
+    },
+    {
+      "id": "jsmonthly-london-july-2026",
+      "route": "/speaker/jsmonthly-london-july-2026",
+      "originalTitle": "Building Confidence at the Boundaries: An Outside-In Testing Strategy",
+      "seoTitle": "Building Confidence at the Boundaries | Eduardo Aparicio Cárdenes",
+      "description": "Build release confidence by testing the points where your application meets APIs, feature flags and payment providers.",
+      "canonical": "https://eduardoac.dev/speaker/jsmonthly-london-july-2026",
+      "robots": [],
+      "date": "2026-07-23",
+      "status": "delivered",
+      "format": "meetup",
+      "topic": "outside-in-testing",
+      "event": "JS Monthly London",
+      "officialSource": "https://londonjs.guild.host/presentations/building-confidence-g0q9e4",
+      "indexationRecommendation": "keep and recover opening image",
+      "intentAndUniqueValue": "A general outside-in testing method applied to payment boundaries. The February deck goes deeper on a worked deposit implementation.",
+      "outboundArticles": [
+        "outside-in-testing-strategy-building-confidence-for-continuous-deployment",
+        "testing-payment-flows-with-outside-in-testing-part-2"
+      ],
+      "resources": [],
+      "inbound": [
+        "/blog/outside-in-testing-strategy-building-confidence-for-continuous-deployment",
+        "/blog/testing-payment-flows-with-outside-in-testing-part-2",
+        "/speaker"
+      ],
+      "authorityAndSchema": {
+        "localSitemapImageCount": 32,
+        "authorEntities": [
+          "https://eduardoac.dev/blog/author/eduardo-aparicio-cardenes#person"
+        ],
+        "schemas": [
+          "BreadcrumbList",
+          "CreativeWork"
+        ],
+        "breadcrumb": [
+          "https://eduardoac.dev/",
+          "https://eduardoac.dev/speaker",
+          "https://eduardoac.dev/speaker/jsmonthly-london-july-2026"
+        ]
+      },
+      "production": {
+        "directStatus": 200,
+        "inspectedContentStatus": 200,
+        "metadataAndStructuredDataParity": {
+          "title": true,
+          "description": true,
+          "canonical": true,
+          "directives": true,
+          "schema": true
+        },
+        "sitemapImagesEqual": true,
+        "edge": "canonical URL",
+        "inLiveSitemap": true,
+        "liveLastmod": null
+      },
+      "semantic": {
+        "title": {
+          "score": 68,
+          "ratings": [
+            5,
+            2,
+            2,
+            3,
+            5,
+            4
+          ]
+        },
+        "slug": {
+          "score": 75,
+          "ratings": [
+            5,
+            2,
+            3,
+            4,
+            5,
+            4
+          ]
+        },
+        "assetDirectory": {
+          "score": 83,
+          "ratings": [
+            5,
+            3,
+            4,
+            4,
+            4,
+            5
+          ]
+        }
+      },
+      "assessment": {
+        "points": [
+          17,
+          19,
+          null,
+          8,
+          9,
+          9,
+          6,
+          4
+        ],
+        "earned": 72,
+        "assessableWeight": 85,
+        "normalised": 84.7,
+        "confidence": "moderate editorial; high for observed static facts and sampled HTTP",
+        "unverified": [
+          "Google index selection and query outcomes",
+          "field performance and external backlink inventory"
+        ]
+      },
+      "projectedTitle": {
+        "text": "Outside-in testing for payment journeys — JS Monthly London 2026",
+        "score": 98,
+        "ratings": [
+          5,
+          5,
+          5,
+          5,
+          4,
+          5
+        ]
+      },
+      "deck": {
+        "directory": "/slides/building-confidence-at-the-boundaries-2026-07-23",
+        "slides": 32,
+        "pdf": null,
+        "files": [
+          ["opening", "stage", "01-opening.webp", 63, null, "01-building-confidence-at-the-boundaries-opening-2026-07-23.png", 59],
+          ["agenda", "stage", "02-agenda.webp", 63, null, "02-building-confidence-at-the-boundaries-agenda-2026-07-23.png", 59],
+          ["confidence-problem", "subject", "03-confidence-problem.webp", 89, null, "03-building-confidence-at-the-boundaries-confidence-problem-2026-07-23.png", 85],
+          ["automated-tests", "subject", "04-automated-tests.webp", 89, null, "04-building-confidence-at-the-boundaries-automated-tests-2026-07-23.png", 85],
+          ["melted-cone", "context", "05-melted-cone.webp", 78, null, "05-building-confidence-at-the-boundaries-melted-cone-2026-07-23.png", 74],
+          ["fragile-confidence", "context", "06-fragile-confidence.webp", 78, null, "06-building-confidence-at-the-boundaries-fragile-confidence-2026-07-23.png", 74],
+          ["customer-journey", "subject", "07-customer-journey.webp", 89, null, "07-building-confidence-at-the-boundaries-customer-journey-2026-07-23.png", 85],
+          ["why-boundaries", "context", "08-why-boundaries.webp", 78, null, "08-building-confidence-at-the-boundaries-why-boundaries-2026-07-23.png", 74],
+          ["strategy-question", "context", "09-strategy-question.webp", 78, null, "09-building-confidence-at-the-boundaries-strategy-question-2026-07-23.png", 74],
+          ["customer-first", "context", "10-customer-first.webp", 78, null, "10-building-confidence-at-the-boundaries-customer-first-2026-07-23.png", 74],
+          ["testing-strategy", "subject", "11-testing-strategy.webp", 89, null, "11-building-confidence-at-the-boundaries-testing-strategy-2026-07-23.png", 85],
+          ["testing-pyramid", "subject", "12-testing-pyramid.webp", 89, null, "12-building-confidence-at-the-boundaries-testing-pyramid-2026-07-23.png", 85],
+          ["cone-anti-pattern", "subject", "13-cone-anti-pattern.webp", 89, null, "13-building-confidence-at-the-boundaries-cone-anti-pattern-2026-07-23.png", 85],
+          ["testing-trophy", "subject", "14-testing-trophy.webp", 89, null, "14-building-confidence-at-the-boundaries-testing-trophy-2026-07-23.png", 85],
+          ["playwright-reference", "subject", "15-playwright-reference.webp", 89, null, "15-building-confidence-at-the-boundaries-playwright-reference-2026-07-23.png", 85],
+          ["inside-out-outside-in", "subject", "16-inside-out-outside-in.webp", 89, null, "16-building-confidence-at-the-boundaries-inside-out-outside-in-2026-07-23.png", 85],
+          ["methodology", "stage", "17-methodology.webp", 63, null, "17-building-confidence-at-the-boundaries-methodology-2026-07-23.png", 59],
+          ["operating-model", "subject", "18-operating-model.webp", 89, null, "18-building-confidence-at-the-boundaries-operating-model-2026-07-23.png", 85],
+          ["cashier-journey", "subject", "19-cashier-journey.webp", 89, null, "19-building-confidence-at-the-boundaries-cashier-journey-2026-07-23.png", 85],
+          ["what-is-cashier", "subject", "20-what-is-cashier.webp", 89, null, "20-building-confidence-at-the-boundaries-what-is-cashier-2026-07-23.png", 85],
+          ["cashier-payment-option", "subject", "21-cashier-payment-option.webp", 89, null, "21-building-confidence-at-the-boundaries-cashier-payment-option-2026-07-23.png", 85],
+          ["stakes", "context", "22-stakes.webp", 78, null, "22-building-confidence-at-the-boundaries-stakes-2026-07-23.png", 74],
+          ["system-boundaries", "subject", "23-system-boundaries.webp", 89, null, "23-building-confidence-at-the-boundaries-system-boundaries-2026-07-23.png", 85],
+          ["journey-to-code", "subject", "24-journey-to-code.webp", 89, null, "24-building-confidence-at-the-boundaries-journey-to-code-2026-07-23.png", 85],
+          ["what-changed", "context", "25-what-changed.webp", 78, null, "25-building-confidence-at-the-boundaries-what-changed-2026-07-23.png", 74],
+          ["deposit-journey-trophy", "subject", "26-deposit-journey-trophy.webp", 89, null, "26-building-confidence-at-the-boundaries-deposit-journey-trophy-2026-07-23.png", 85],
+          ["closing", "stage", "27-closing.webp", 63, null, "27-building-confidence-at-the-boundaries-closing-2026-07-23.png", 59],
+          ["goodharts-law", "subject", "28-goodharts-law.webp", 89, null, "28-building-confidence-at-the-boundaries-goodharts-law-2026-07-23.png", 85],
+          ["confidence-loop", "subject", "29-confidence-loop.webp", 89, null, "29-building-confidence-at-the-boundaries-confidence-loop-2026-07-23.png", 85],
+          ["takeaways", "stage", "30-takeaways.webp", 63, null, "30-building-confidence-at-the-boundaries-takeaways-2026-07-23.png", 59],
+          ["further-reading", "stage", "31-further-reading.webp", 63, null, "31-building-confidence-at-the-boundaries-further-reading-2026-07-23.png", 59],
+          ["thanks", "stage", "32-thanks.webp", 63, null, "32-building-confidence-at-the-boundaries-thanks-2026-07-23.png", 59]
+        ]
+      }
+    },
+    {
+      "id": "cityjs-london-2026",
+      "route": "/speaker/cityjs-london-2026",
+      "originalTitle": "From Isolation to Acceleration: Building the fastest payment platform on an iFrame",
+      "seoTitle": "From Isolation to Acceleration at CityJS London 2026 | Eduardo Aparicio Cárdenes",
+      "description": "At CityJS London 2026, I shared how we traced slow payment iframe startup in Brazil and used hybrid static rendering to show the Vue.js cashier sooner.",
+      "canonical": "https://eduardoac.dev/speaker/cityjs-london-2026",
+      "robots": [],
+      "date": "2026-04-17",
+      "status": "delivered",
+      "format": "conference",
+      "topic": "payment-performance",
+      "work": "from-isolation-to-acceleration",
+      "event": "CityJS London",
+      "officialSource": "https://luma.com/wubadkjm",
+      "recording": "https://www.youtube.com/watch?v=_UNpsNR2kxU",
+      "indexationRecommendation": "keep",
+      "intentAndUniqueValue": "How hybrid static rendering made a Vue cashier visible sooner. April LCP and readiness contrast with the broader Alicante rollout.",
+      "outboundArticles": [
+        "the-initialisation-trap-in-typescript",
+        "leveraging-metrics-to-communicate-business-value"
+      ],
+      "resources": [],
+      "inbound": [
+        "/blog/leveraging-metrics-to-communicate-business-value",
+        "/blog/the-initialisation-trap-in-typescript",
+        "/speaker",
+        "/speaker/react-alicante-2026"
+      ],
+      "authorityAndSchema": {
+        "localSitemapImageCount": 24,
+        "authorEntities": [
+          "https://eduardoac.dev/blog/author/eduardo-aparicio-cardenes#person"
+        ],
+        "schemas": [
+          "BreadcrumbList",
+          "CreativeWork"
+        ],
+        "breadcrumb": [
+          "https://eduardoac.dev/",
+          "https://eduardoac.dev/speaker",
+          "https://eduardoac.dev/speaker/cityjs-london-2026"
+        ]
+      },
+      "production": {
+        "directStatus": 200,
+        "inspectedContentStatus": 200,
+        "metadataAndStructuredDataParity": {
+          "title": true,
+          "description": true,
+          "canonical": true,
+          "directives": true,
+          "schema": true
+        },
+        "sitemapImagesEqual": true,
+        "edge": "canonical URL",
+        "inLiveSitemap": true,
+        "liveLastmod": null
+      },
+      "semantic": {
+        "title": {
+          "score": 73,
+          "ratings": [
+            5,
+            2,
+            3,
+            4,
+            4,
+            4
+          ]
+        },
+        "slug": {
+          "score": 75,
+          "ratings": [
+            5,
+            2,
+            3,
+            4,
+            5,
+            4
+          ]
+        },
+        "assetDirectory": {
+          "score": 75,
+          "ratings": [
+            5,
+            2,
+            3,
+            4,
+            4,
+            5
+          ]
+        }
+      },
+      "assessment": {
+        "points": [
+          18,
+          19,
+          null,
+          8,
+          9,
+          8,
+          null,
+          4
+        ],
+        "earned": 66,
+        "assessableWeight": 75,
+        "normalised": 88,
+        "confidence": "moderate editorial; high for observed static facts and sampled HTTP",
+        "unverified": [
+          "Google index selection and query outcomes",
+          "field performance and external backlink inventory",
+          "route-specific lab delivery"
+        ]
+      },
+      "projectedTitle": {
+        "text": "Showing the Vue cashier sooner with hybrid static rendering — CityJS London 2026",
+        "score": 96,
+        "ratings": [
+          5,
+          5,
+          5,
+          5,
+          3,
+          5
+        ]
+      },
+      "deck": {
+        "directory": "/slides/from-isolation-to-acceleration-2026-04-17",
+        "slides": 24,
+        "pdf": null,
+        "files": [
+          ["opening", "stage", "01-opening.webp", 63, 61, "downloads/01-from-isolation-to-acceleration-opening-2026-04-17.png", 59],
+          ["brazil-performance-trend", "subject", "02-brazil-performance-trend.webp", 89, 87, "downloads/02-from-isolation-to-acceleration-brazil-performance-trend-2026-04-17.png", 85],
+          ["investigation-roadmap", "context", "03-investigation-roadmap.webp", 78, 76, "downloads/03-from-isolation-to-acceleration-investigation-roadmap-2026-04-17.png", 74],
+          ["cashier-isolation", "subject", "04-cashier-isolation.webp", 89, 87, "downloads/04-from-isolation-to-acceleration-cashier-isolation-2026-04-17.png", 85],
+          ["operational-scale", "context", "05-operational-scale.webp", 78, 76, "downloads/05-from-isolation-to-acceleration-operational-scale-2026-04-17.png", 74],
+          ["system-mapping", "subject", "06-system-mapping.webp", 89, 87, "downloads/06-from-isolation-to-acceleration-system-mapping-2026-04-17.png", 85],
+          ["browser-profile", "subject", "07-browser-profile.webp", 89, 87, "downloads/07-from-isolation-to-acceleration-browser-profile-2026-04-17.png", 85],
+          ["startup-dependency-graph", "subject", "08-startup-dependency-graph.webp", 89, 87, "downloads/08-from-isolation-to-acceleration-startup-dependency-graph-2026-04-17.png", 85],
+          ["why-brazil", "context", "09-why-brazil.webp", 78, 76, "downloads/09-from-isolation-to-acceleration-why-brazil-2026-04-17.png", 74],
+          ["regional-round-trip-time", "subject", "10-regional-round-trip-time.webp", 89, 87, "downloads/10-from-isolation-to-acceleration-regional-round-trip-time-2026-04-17.png", 85],
+          ["sentry-field-trace", "subject", "11-sentry-field-trace.webp", 89, 87, "downloads/11-from-isolation-to-acceleration-sentry-field-trace-2026-04-17.png", 85],
+          ["late-usable-cashier", "subject", "12-late-usable-cashier.webp", 89, 87, "downloads/12-from-isolation-to-acceleration-late-usable-cashier-2026-04-17.png", 85],
+          ["migration-trade-off", "subject", "13-migration-trade-off.webp", 89, 87, "downloads/13-from-isolation-to-acceleration-migration-trade-off-2026-04-17.png", 85],
+          ["prioritising-changes", "context", "14-prioritising-changes.webp", 78, 76, "downloads/14-from-isolation-to-acceleration-prioritising-changes-2026-04-17.png", 74],
+          ["flag-request-critical-path", "subject", "15-flag-request-critical-path.webp", 89, 87, "downloads/15-from-isolation-to-acceleration-flag-request-critical-path-2026-04-17.png", 85],
+          ["measurement-noise", "subject", "16-measurement-noise.webp", 89, 87, "downloads/16-from-isolation-to-acceleration-measurement-noise-2026-04-17.png", 85],
+          ["shortening-initialisation", "subject", "17-shortening-initialisation.webp", 89, 87, "downloads/17-from-isolation-to-acceleration-shortening-initialisation-2026-04-17.png", 85],
+          ["hybrid-rollout", "subject", "18-hybrid-rollout.webp", 89, 87, "downloads/18-from-isolation-to-acceleration-hybrid-rollout-2026-04-17.png", 85],
+          ["url-to-static-variant", "subject", "19-url-to-static-variant.webp", 89, 87, "downloads/19-from-isolation-to-acceleration-url-to-static-variant-2026-04-17.png", 85],
+          ["ssg-wrapper-boundaries", "subject", "20-ssg-wrapper-boundaries.webp", 89, 87, "downloads/20-from-isolation-to-acceleration-ssg-wrapper-boundaries-2026-04-17.png", 85],
+          ["first-paint-and-hydration", "subject", "21-first-paint-and-hydration.webp", 89, 87, "downloads/21-from-isolation-to-acceleration-first-paint-and-hydration-2026-04-17.png", 85],
+          ["hybrid-trial-results", "subject", "22-hybrid-trial-results.webp", 89, 87, "downloads/22-from-isolation-to-acceleration-hybrid-trial-results-2026-04-17.png", 85],
+          ["lessons-from-the-rollout", "context", "23-lessons-from-the-rollout.webp", 78, 76, "downloads/23-from-isolation-to-acceleration-lessons-from-the-rollout-2026-04-17.png", 74],
+          ["closing", "stage", "24-closing.webp", 63, 61, "downloads/24-from-isolation-to-acceleration-closing-2026-04-17.png", 59]
+        ]
+      }
+    },
+    {
+      "id": "halfstack-london-2025",
+      "route": "/speaker/halfstack-london-2025",
+      "originalTitle": "Shift left on API client generation",
+      "seoTitle": "Shift left on API client generation | Eduardo Aparicio Cárdenes",
+      "description": "Why build the same API client three times? I show how to share a TypeScript SDK generated from one OpenAPI contract and coordinate its release with GenX API.",
+      "canonical": "https://eduardoac.dev/speaker/halfstack-london-2025",
+      "robots": [],
+      "date": "2025-11-12",
+      "status": "delivered",
+      "format": "conference",
+      "topic": "api-contracts",
+      "event": "HalfStack London",
+      "officialSource": "https://halfstackconf.com/london/2025",
+      "indexationRecommendation": "keep",
+      "intentAndUniqueValue": "Ownership and release of a shared generated SDK. Orval demo and historical GenX API announcement differ from April’s contract-design walkthrough.",
+      "outboundArticles": [
+        "from-release-candidates-to-continuous-deployment-player-cashier-journey"
+      ],
+      "resources": [
+        "https://github.com/EduardoAC/contract-api-generation-orval-demo",
+        "https://genxapi.dev/",
+        "https://genxapi.dev/docs/ci-integration/",
+        "https://github.com/genxapi/genxapi",
+        "https://github.com/genxapi/genxapi-ecosystem-demo",
+        "https://github.com/genxapi",
+        "/projects#genx-api"
+      ],
+      "inbound": [
+        "/blog/from-release-candidates-to-continuous-deployment-player-cashier-journey",
+        "/speaker",
+        "/speaker/automating-api-contracts"
+      ],
+      "authorityAndSchema": {
+        "localSitemapImageCount": 19,
+        "authorEntities": [
+          "https://eduardoac.dev/blog/author/eduardo-aparicio-cardenes#person"
+        ],
+        "schemas": [
+          "BreadcrumbList",
+          "CreativeWork"
+        ],
+        "breadcrumb": [
+          "https://eduardoac.dev/",
+          "https://eduardoac.dev/speaker",
+          "https://eduardoac.dev/speaker/halfstack-london-2025"
+        ]
+      },
+      "production": {
+        "directStatus": 200,
+        "inspectedContentStatus": 200,
+        "metadataAndStructuredDataParity": {
+          "title": true,
+          "description": true,
+          "canonical": true,
+          "directives": true,
+          "schema": true
+        },
+        "sitemapImagesEqual": true,
+        "edge": "canonical URL",
+        "inLiveSitemap": true,
+        "liveLastmod": null
+      },
+      "semantic": {
+        "title": {
+          "score": 89,
+          "ratings": [
+            5,
+            4,
+            4,
+            4,
+            5,
+            5
+          ]
+        },
+        "slug": {
+          "score": 75,
+          "ratings": [
+            5,
+            2,
+            3,
+            4,
+            5,
+            4
+          ]
+        },
+        "assetDirectory": {
+          "score": 95,
+          "ratings": [
+            5,
+            5,
+            5,
+            4,
+            4,
+            5
+          ]
+        }
+      },
+      "assessment": {
+        "points": [
+          18,
+          19,
+          null,
+          9,
+          9,
+          9,
+          null,
+          4
+        ],
+        "earned": 68,
+        "assessableWeight": 75,
+        "normalised": 90.7,
+        "confidence": "moderate editorial; high for observed static facts and sampled HTTP",
+        "unverified": [
+          "Google index selection and query outcomes",
+          "field performance and external backlink inventory",
+          "route-specific lab delivery"
+        ]
+      },
+      "deck": {
+        "directory": "/slides/shift-left-on-api-client-generation-2025-11-12",
+        "slides": 19,
+        "pdf": null,
+        "files": [
+          ["opening", "stage", "01-opening.webp", 63, 61, "downloads/01-shift-left-on-api-client-generation-opening-2025-11-12.png", 59],
+          ["introducing-genx-api", "subject", "02-introducing-genx-api.webp", 89, 87, "downloads/02-shift-left-on-api-client-generation-introducing-genx-api-2025-11-12.png", 85],
+          ["three-apps-shared-services", "subject", "03-three-apps-shared-services.webp", 89, 87, "downloads/03-shift-left-on-api-client-generation-three-apps-shared-services-2025-11-12.png", 85],
+          ["repeated-integration-work", "subject", "04-repeated-integration-work.webp", 89, 87, "downloads/04-shift-left-on-api-client-generation-repeated-integration-work-2025-11-12.png", 85],
+          ["contract-driven-generation", "subject", "05-contract-driven-generation.webp", 89, 87, "downloads/05-shift-left-on-api-client-generation-contract-driven-generation-2025-11-12.png", 85],
+          ["orval-capabilities", "subject", "06-orval-capabilities.webp", 89, 87, "downloads/06-shift-left-on-api-client-generation-orval-capabilities-2025-11-12.png", 85],
+          ["benefits-of-generation", "context", "07-benefits-of-generation.webp", 78, 76, "downloads/07-shift-left-on-api-client-generation-benefits-of-generation-2025-11-12.png", 74],
+          ["coordination-after-generation", "subject", "08-coordination-after-generation.webp", 89, 87, "downloads/08-shift-left-on-api-client-generation-coordination-after-generation-2025-11-12.png", 85],
+          ["shared-sdk-packaging", "subject", "09-shared-sdk-packaging.webp", 89, 87, "downloads/09-shift-left-on-api-client-generation-shared-sdk-packaging-2025-11-12.png", 85],
+          ["adopting-a-shared-sdk", "context", "10-adopting-a-shared-sdk.webp", 78, 76, "downloads/10-shift-left-on-api-client-generation-adopting-a-shared-sdk-2025-11-12.png", 74],
+          ["ownership-and-releases", "subject", "11-ownership-and-releases.webp", 89, 87, "downloads/11-shift-left-on-api-client-generation-ownership-and-releases-2025-11-12.png", 85],
+          ["backend-development-workflow", "subject", "12-backend-development-workflow.webp", 89, 87, "downloads/12-shift-left-on-api-client-generation-backend-development-workflow-2025-11-12.png", 85],
+          ["from-packaging-to-orchestration", "subject", "13-from-packaging-to-orchestration.webp", 89, 87, "downloads/13-shift-left-on-api-client-generation-from-packaging-to-orchestration-2025-11-12.png", 85],
+          ["genx-orchestration-boundaries", "subject", "14-genx-orchestration-boundaries.webp", 89, 87, "downloads/14-shift-left-on-api-client-generation-genx-orchestration-boundaries-2025-11-12.png", 85],
+          ["generate-when-contracts-change", "subject", "15-generate-when-contracts-change.webp", 89, 87, "downloads/15-shift-left-on-api-client-generation-generate-when-contracts-change-2025-11-12.png", 85],
+          ["downstream-impact-and-governance", "subject", "16-downstream-impact-and-governance.webp", 89, 87, "downloads/16-shift-left-on-api-client-generation-downstream-impact-and-governance-2025-11-12.png", 85],
+          ["recap", "stage", "17-recap.webp", 63, 61, "downloads/17-shift-left-on-api-client-generation-recap-2025-11-12.png", 59],
+          ["original-announcement", "context", "18-original-announcement.webp", 78, 76, "downloads/18-shift-left-on-api-client-generation-original-announcement-2025-11-12.png", 74],
+          ["thanks", "stage", "19-thanks.webp", 63, 61, "downloads/19-shift-left-on-api-client-generation-thanks-2025-11-12.png", 59]
+        ]
+      }
+    },
+    {
+      "id": "react-native-london-may-2025",
+      "route": "/speaker/react-native-london-may-2025",
+      "originalTitle": "Makers don’t need guidelines — The hidden cost of free hacking",
+      "seoTitle": "Makers don’t need guidelines | Eduardo Aparicio Cárdenes",
+      "description": "Can you build a great app without guidelines? At React Native London, I shared what losing months of work on a university robot taught me about free hacking.",
+      "canonical": "https://eduardoac.dev/speaker/react-native-london-may-2025",
+      "robots": [],
+      "date": "2025-05-27",
+      "status": "delivered",
+      "format": "meetup",
+      "topic": "maker-mindset",
+      "event": "React Native London",
+      "officialSource": "https://www.guild.host/events/react-native-london-67hfek",
+      "indexationRecommendation": "keep after HTTP recovery",
+      "intentAndUniqueValue": "The cost of unstructured experimentation. A robotics data-loss story and real design guardrail examples justify an independent source.",
+      "outboundArticles": [
+        "outside-in-testing-strategy-building-confidence-for-continuous-deployment",
+        "stop-defaulting-to-options-objects-in-helper-functions-a-2026-decision-framework"
+      ],
+      "resources": [],
+      "inbound": [
+        "/about",
+        "/blog/outside-in-testing-strategy-building-confidence-for-continuous-deployment",
+        "/blog/stop-defaulting-to-options-objects-in-helper-functions-a-2026-decision-framework",
+        "/speaker"
+      ],
+      "authorityAndSchema": {
+        "localSitemapImageCount": 19,
+        "authorEntities": [
+          "https://eduardoac.dev/blog/author/eduardo-aparicio-cardenes#person"
+        ],
+        "schemas": [
+          "BreadcrumbList",
+          "CreativeWork"
+        ],
+        "breadcrumb": [
+          "https://eduardoac.dev/",
+          "https://eduardoac.dev/speaker",
+          "https://eduardoac.dev/speaker/react-native-london-may-2025"
+        ]
+      },
+      "production": {
+        "directStatus": 404,
+        "inspectedContentStatus": 200,
+        "metadataAndStructuredDataParity": {
+          "title": true,
+          "description": true,
+          "canonical": true,
+          "directives": true,
+          "schema": true
+        },
+        "sitemapImagesEqual": true,
+        "edge": "query MISS at AMS",
+        "inLiveSitemap": true,
+        "liveLastmod": null
+      },
+      "semantic": {
+        "title": {
+          "score": 75,
+          "ratings": [
+            5,
+            2,
+            3,
+            4,
+            5,
+            4
+          ]
+        },
+        "slug": {
+          "score": 75,
+          "ratings": [
+            5,
+            2,
+            3,
+            4,
+            5,
+            4
+          ]
+        },
+        "assetDirectory": {
+          "score": 75,
+          "ratings": [
+            5,
+            2,
+            3,
+            4,
+            4,
+            5
+          ]
+        }
+      },
+      "assessment": {
+        "points": [
+          9,
+          16,
+          null,
+          7,
+          8,
+          8,
+          null,
+          4
+        ],
+        "earned": 52,
+        "assessableWeight": 75,
+        "normalised": 69.3,
+        "confidence": "moderate editorial; high for observed static facts and sampled HTTP",
+        "unverified": [
+          "Google index selection and query outcomes",
+          "field performance and external backlink inventory",
+          "route-specific lab delivery"
+        ]
+      },
+      "deck": {
+        "directory": "/slides/makers-do-not-need-guidelines-2025-05-27",
+        "slides": 19,
+        "pdf": null,
+        "files": [
+          ["opening", "stage", "01-opening.webp", 63, 61, "downloads/01-makers-do-not-need-guidelines-opening-2025-05-27.png", 59],
+          ["opening-question", "context", "02-opening-question.webp", 78, 76, "downloads/02-makers-do-not-need-guidelines-opening-question-2025-05-27.png", 74],
+          ["first-answer", "context", "03-first-answer.webp", 78, 76, "downloads/03-makers-do-not-need-guidelines-first-answer-2025-05-27.png", 74],
+          ["university-robotics", "subject", "04-university-robotics.webp", 89, 87, "downloads/04-makers-do-not-need-guidelines-university-robotics-2025-05-27.png", 85],
+          ["writing-the-thesis", "subject", "05-writing-the-thesis.webp", 89, 87, "downloads/05-makers-do-not-need-guidelines-writing-the-thesis-2025-05-27.png", 85],
+          ["data-loss-and-recovery", "subject", "06-data-loss-and-recovery.webp", 89, 87, "downloads/06-makers-do-not-need-guidelines-data-loss-and-recovery-2025-05-27.png", 85],
+          ["cost-to-creative-momentum", "subject", "07-cost-to-creative-momentum.webp", 89, 87, "downloads/07-makers-do-not-need-guidelines-cost-to-creative-momentum-2025-05-27.png", 85],
+          ["beyond-a-thesis", "context", "08-beyond-a-thesis.webp", 78, 76, "downloads/08-makers-do-not-need-guidelines-beyond-a-thesis-2025-05-27.png", 74],
+          ["resilience-responsibility", "context", "09-resilience-responsibility.webp", 78, 76, "downloads/09-makers-do-not-need-guidelines-resilience-responsibility-2025-05-27.png", 74],
+          ["cost-of-free-hacking", "subject", "10-cost-of-free-hacking.webp", 89, 87, "downloads/10-makers-do-not-need-guidelines-cost-of-free-hacking-2025-05-27.png", 85],
+          ["guidelines-and-recovery", "subject", "11-guidelines-and-recovery.webp", 89, 87, "downloads/11-makers-do-not-need-guidelines-guidelines-and-recovery-2025-05-27.png", 85],
+          ["engineering-trade-offs", "subject", "12-engineering-trade-offs.webp", 89, 87, "downloads/12-makers-do-not-need-guidelines-engineering-trade-offs-2025-05-27.png", 85],
+          ["readability-and-speed", "subject", "13-readability-and-speed.webp", 89, 87, "downloads/13-makers-do-not-need-guidelines-readability-and-speed-2025-05-27.png", 85],
+          ["practical-guardrails", "subject", "14-practical-guardrails.webp", 89, 87, "downloads/14-makers-do-not-need-guidelines-practical-guardrails-2025-05-27.png", 85],
+          ["test-the-risk", "subject", "15-test-the-risk.webp", 89, 87, "downloads/15-makers-do-not-need-guidelines-test-the-risk-2025-05-27.png", 85],
+          ["component-api-choices", "subject", "16-component-api-choices.webp", 89, 87, "downloads/16-makers-do-not-need-guidelines-component-api-choices-2025-05-27.png", 85],
+          ["return-to-the-question", "context", "17-return-to-the-question.webp", 78, 76, "downloads/17-makers-do-not-need-guidelines-return-to-the-question-2025-05-27.png", 74],
+          ["closing-answer", "context", "18-closing-answer.webp", 78, 76, "downloads/18-makers-do-not-need-guidelines-closing-answer-2025-05-27.png", 74],
+          ["thanks", "stage", "19-thanks.webp", 63, 61, "downloads/19-makers-do-not-need-guidelines-thanks-2025-05-27.png", 59]
+        ]
+      }
+    },
+    {
+      "id": "react-advanced-london-may-2025",
+      "route": "/speaker/react-advanced-london-may-2025",
+      "originalTitle": "Shifting Left with Automated API Clients",
+      "seoTitle": "Shifting Left with Automated API Clients | Eduardo Aparicio Cárdenes",
+      "description": "Generate types, validation and client code together so frontend and backend teams can test the contract earlier.",
+      "canonical": "https://eduardoac.dev/speaker/react-advanced-london-may-2025",
+      "robots": [],
+      "date": "2025-05-22",
+      "status": "delivered",
+      "format": "meetup",
+      "topic": "api-contracts",
+      "event": "React Advanced London Meetup",
+      "officialSource": "https://londonjs.guild.host/presentations/shifting-left-with-automated-ikuvjh",
+      "indexationRecommendation": "review independently after HTTP recovery",
+      "intentAndUniqueValue": "Short source-backed explanation of packaging generated types, runtime validation and client code. April and HalfStack cover much of the same question in more depth.",
+      "outboundArticles": [],
+      "resources": [],
+      "inbound": [
+        "/speaker"
+      ],
+      "authorityAndSchema": {
+        "localSitemapImageCount": 0,
+        "authorEntities": [
+          "https://eduardoac.dev/blog/author/eduardo-aparicio-cardenes#person"
+        ],
+        "schemas": [
+          "BreadcrumbList",
+          "CreativeWork"
+        ],
+        "breadcrumb": [
+          "https://eduardoac.dev/",
+          "https://eduardoac.dev/speaker",
+          "https://eduardoac.dev/speaker/react-advanced-london-may-2025"
+        ]
+      },
+      "production": {
+        "directStatus": 404,
+        "inspectedContentStatus": 200,
+        "metadataAndStructuredDataParity": {
+          "title": true,
+          "description": true,
+          "canonical": true,
+          "directives": true,
+          "schema": true
+        },
+        "sitemapImagesEqual": true,
+        "edge": "query MISS at AMS",
+        "inLiveSitemap": true,
+        "liveLastmod": null
+      },
+      "semantic": {
+        "title": {
+          "score": 86,
+          "ratings": [
+            5,
+            4,
+            4,
+            3,
+            5,
+            5
+          ]
+        },
+        "slug": {
+          "score": 75,
+          "ratings": [
+            5,
+            2,
+            3,
+            4,
+            5,
+            4
+          ]
+        },
+        "assetDirectory": null
+      },
+      "assessment": {
+        "points": [
+          9,
+          10,
+          null,
+          7,
+          5,
+          8,
+          null,
+          4
+        ],
+        "earned": 43,
+        "assessableWeight": 75,
+        "normalised": 57.3,
+        "confidence": "moderate editorial; high for observed static facts and sampled HTTP",
+        "unverified": [
+          "Google index selection and query outcomes",
+          "field performance and external backlink inventory",
+          "route-specific lab delivery"
+        ]
+      }
+    },
+    {
+      "id": "cityjs-jsmonthly-april-2025",
+      "route": "/speaker/automating-api-contracts",
+      "originalTitle": "Automating API Contracts: Shifting Left for Faster Frontend & Backend Development",
+      "seoTitle": "Automating API Contracts | Eduardo Aparicio Cárdenes",
+      "description": "Can frontend and backend agree on an API before either team starts building? I show how OpenAPI and Orval turn that agreement into a shared TypeScript SDK.",
+      "canonical": "https://eduardoac.dev/speaker/automating-api-contracts",
+      "robots": [],
+      "date": "2025-04-23",
+      "status": "delivered",
+      "format": "meetup",
+      "topic": "api-contracts",
+      "event": "CityJS × JS Monthly, London",
+      "officialSource": "https://londonjs.guild.host/presentations/automating-api-contracts-npp77y",
+      "indexationRecommendation": "keep",
+      "intentAndUniqueValue": "Agree on the contract before implementation. OpenAPI, generated SDKs and mocks have concrete independent examples and a visible HalfStack follow-up.",
+      "outboundArticles": [
+        "outside-in-testing-strategy-building-confidence-for-continuous-deployment"
+      ],
+      "resources": [
+        "https://orval.dev/",
+        "/speaker/halfstack-london-2025"
+      ],
+      "inbound": [
+        "/blog/outside-in-testing-strategy-building-confidence-for-continuous-deployment",
+        "/speaker"
+      ],
+      "authorityAndSchema": {
+        "localSitemapImageCount": 24,
+        "authorEntities": [
+          "https://eduardoac.dev/blog/author/eduardo-aparicio-cardenes#person"
+        ],
+        "schemas": [
+          "BreadcrumbList",
+          "CreativeWork"
+        ],
+        "breadcrumb": [
+          "https://eduardoac.dev/",
+          "https://eduardoac.dev/speaker",
+          "https://eduardoac.dev/speaker/automating-api-contracts"
+        ]
+      },
+      "production": {
+        "directStatus": 200,
+        "inspectedContentStatus": 200,
+        "metadataAndStructuredDataParity": {
+          "title": true,
+          "description": true,
+          "canonical": true,
+          "directives": true,
+          "schema": true
+        },
+        "sitemapImagesEqual": true,
+        "edge": "canonical URL",
+        "inLiveSitemap": true,
+        "liveLastmod": null
+      },
+      "semantic": {
+        "title": {
+          "score": 93,
+          "ratings": [
+            5,
+            5,
+            4,
+            4,
+            5,
+            5
+          ]
+        },
+        "slug": {
+          "score": 93,
+          "ratings": [
+            5,
+            5,
+            4,
+            4,
+            5,
+            5
+          ]
+        },
+        "assetDirectory": {
+          "score": 91,
+          "ratings": [
+            5,
+            5,
+            4,
+            4,
+            4,
+            5
+          ]
+        }
+      },
+      "assessment": {
+        "points": [
+          18,
+          19,
+          null,
+          10,
+          9,
+          9,
+          null,
+          4
+        ],
+        "earned": 69,
+        "assessableWeight": 75,
+        "normalised": 92,
+        "confidence": "moderate editorial; high for observed static facts and sampled HTTP",
+        "unverified": [
+          "Google index selection and query outcomes",
+          "field performance and external backlink inventory",
+          "route-specific lab delivery"
+        ]
+      },
+      "deck": {
+        "directory": "/slides/automating-api-contracts-2025-04-23",
+        "slides": 24,
+        "pdf": null,
+        "files": [
+          ["opening", "stage", "01-opening.webp", 63, null, "downloads/01-automating-api-contracts-opening-2025-04-23.png", 59],
+          ["speaker-introduction", "stage", "02-speaker-introduction.webp", 63, null, "downloads/02-automating-api-contracts-speaker-introduction-2025-04-23.png", 59],
+          ["talk-outline", "stage", "03-talk-outline.webp", 63, null, "downloads/03-automating-api-contracts-talk-outline-2025-04-23.png", 59],
+          ["what-is-shift-left", "subject", "04-what-is-shift-left.webp", 89, null, "downloads/04-automating-api-contracts-what-is-shift-left-2025-04-23.png", 85],
+          ["moving-checks-earlier", "subject", "05-moving-checks-earlier.webp", 89, null, "downloads/05-automating-api-contracts-moving-checks-earlier-2025-04-23.png", 85],
+          ["cost-of-late-feedback", "subject", "06-cost-of-late-feedback.webp", 89, null, "downloads/06-automating-api-contracts-cost-of-late-feedback-2025-04-23.png", 85],
+          ["what-early-feedback-changes", "context", "07-what-early-feedback-changes.webp", 78, null, "downloads/07-automating-api-contracts-what-early-feedback-changes-2025-04-23.png", 74],
+          ["shift-left-examples", "subject", "08-shift-left-examples.webp", 89, null, "downloads/08-automating-api-contracts-shift-left-examples-2025-04-23.png", 85],
+          ["shift-left-trade-offs", "subject", "09-shift-left-trade-offs.webp", 89, null, "downloads/09-automating-api-contracts-shift-left-trade-offs-2025-04-23.png", 85],
+          ["contract-api-development", "subject", "10-contract-api-development.webp", 89, null, "downloads/10-automating-api-contracts-contract-api-development-2025-04-23.png", 85],
+          ["design-before-implementation", "subject", "11-design-before-implementation.webp", 89, null, "downloads/11-automating-api-contracts-design-before-implementation-2025-04-23.png", 85],
+          ["openapi-blueprint", "subject", "12-openapi-blueprint.webp", 89, null, "downloads/12-automating-api-contracts-openapi-blueprint-2025-04-23.png", 85],
+          ["list-users-example", "subject", "13-list-users-example.webp", 89, null, "downloads/13-automating-api-contracts-list-users-example-2025-04-23.png", 85],
+          ["client-generation", "subject", "14-client-generation.webp", 89, null, "downloads/14-automating-api-contracts-client-generation-2025-04-23.png", 85],
+          ["orval-typescript-client", "subject", "15-orval-typescript-client.webp", 89, null, "downloads/15-automating-api-contracts-orval-typescript-client-2025-04-23.png", 85],
+          ["orval-validation-and-mocks", "subject", "16-orval-validation-and-mocks.webp", 89, null, "downloads/16-automating-api-contracts-orval-validation-and-mocks-2025-04-23.png", 85],
+          ["beyond-orval", "context", "17-beyond-orval.webp", 78, null, "downloads/17-automating-api-contracts-beyond-orval-2025-04-23.png", 74],
+          ["pizza-ordering-services", "subject", "18-pizza-ordering-services.webp", 89, null, "downloads/18-automating-api-contracts-pizza-ordering-services-2025-04-23.png", 85],
+          ["one-schema-per-service", "subject", "19-one-schema-per-service.webp", 89, null, "downloads/19-automating-api-contracts-one-schema-per-service-2025-04-23.png", 85],
+          ["distributing-the-sdk", "subject", "20-distributing-the-sdk.webp", 89, null, "downloads/20-automating-api-contracts-distributing-the-sdk-2025-04-23.png", 85],
+          ["package-development-workflow", "subject", "21-package-development-workflow.webp", 89, null, "downloads/21-automating-api-contracts-package-development-workflow-2025-04-23.png", 85],
+          ["why-contract-automation-matters", "subject", "22-why-contract-automation-matters.webp", 89, null, "downloads/22-automating-api-contracts-why-contract-automation-matters-2025-04-23.png", 85],
+          ["dog-breeds-demo", "subject", "23-dog-breeds-demo.webp", 89, null, "downloads/23-automating-api-contracts-dog-breeds-demo-2025-04-23.png", 85],
+          ["thanks", "stage", "24-thanks.webp", 63, null, "downloads/24-automating-api-contracts-thanks-2025-04-23.png", 59]
+        ]
+      }
+    },
+    {
+      "id": "jsmonthly-london-october-2024",
+      "route": "/speaker/jsmonthly-london-october-2024",
+      "originalTitle": "Leveraging Metrics to Communicate Business Value",
+      "seoTitle": "Leveraging Metrics to Communicate Business Value | Eduardo Aparicio Cárdenes",
+      "description": "Use engineering measures to explain the business case for changes to incidents, design systems and technical debt.",
+      "canonical": "https://eduardoac.dev/speaker/jsmonthly-london-october-2024",
+      "robots": [],
+      "date": "2024-10-28",
+      "status": "delivered",
+      "format": "meetup",
+      "topic": "engineering-effectiveness",
+      "event": "JS Monthly London",
+      "officialSource": "https://guild.host/presentations/leveraging-metrics-to-hxmrj9",
+      "indexationRecommendation": "keep as event record; review standalone context",
+      "intentAndUniqueValue": "Event-specific context for engineering metrics. The companion article answers more of the how-to query.",
+      "outboundArticles": [
+        "leveraging-metrics-to-communicate-business-value"
+      ],
+      "resources": [],
+      "inbound": [
+        "/blog/leveraging-metrics-to-communicate-business-value",
+        "/speaker"
+      ],
+      "authorityAndSchema": {
+        "localSitemapImageCount": 0,
+        "authorEntities": [
+          "https://eduardoac.dev/blog/author/eduardo-aparicio-cardenes#person"
+        ],
+        "schemas": [
+          "BreadcrumbList",
+          "CreativeWork"
+        ],
+        "breadcrumb": [
+          "https://eduardoac.dev/",
+          "https://eduardoac.dev/speaker",
+          "https://eduardoac.dev/speaker/jsmonthly-london-october-2024"
+        ]
+      },
+      "production": {
+        "directStatus": 200,
+        "inspectedContentStatus": 200,
+        "metadataAndStructuredDataParity": {
+          "title": true,
+          "description": true,
+          "canonical": true,
+          "directives": true,
+          "schema": true
+        },
+        "sitemapImagesEqual": true,
+        "edge": "canonical URL",
+        "inLiveSitemap": true,
+        "liveLastmod": null
+      },
+      "semantic": {
+        "title": {
+          "score": 89,
+          "ratings": [
+            5,
+            4,
+            4,
+            4,
+            5,
+            5
+          ]
+        },
+        "slug": {
+          "score": 75,
+          "ratings": [
+            5,
+            2,
+            3,
+            4,
+            5,
+            4
+          ]
+        },
+        "assetDirectory": null
+      },
+      "assessment": {
+        "points": [
+          18,
+          13,
+          null,
+          7,
+          7,
+          8,
+          7,
+          4
+        ],
+        "earned": 64,
+        "assessableWeight": 85,
+        "normalised": 75.3,
+        "confidence": "moderate editorial; high for observed static facts and sampled HTTP",
+        "unverified": [
+          "Google index selection and query outcomes",
+          "field performance and external backlink inventory"
+        ]
+      }
+    },
+    {
+      "id": "moving-fast-with-confidence-2026-02-20",
+      "route": "/speaker/moving-fast-with-confidence-2026-02-20",
+      "originalTitle": "Moving fast with confidence in Player Cashier world",
+      "seoTitle": "Moving fast with confidence in Player Cashier world | Eduardo Aparicio Cárdenes",
+      "description": "How the Player Cashier team used branch deployments, outside-in testing and pull request checks to move towards continuous deployment.",
+      "canonical": "https://eduardoac.dev/speaker/moving-fast-with-confidence-2026-02-20",
+      "robots": [],
+      "date": "2026-02-20",
+      "status": "presentation",
+      "format": "dated-deck",
+      "topic": "continuous-deployment",
+      "indexationRecommendation": "keep after HTTP recovery",
+      "intentAndUniqueValue": "Historical record of the cashier delivery workflow and branch deployments. Own dated slides supply value beside the later release write-up.",
+      "outboundArticles": [
+        "from-release-candidates-to-continuous-deployment-player-cashier-journey",
+        "outside-in-testing-strategy-building-confidence-for-continuous-deployment"
+      ],
+      "resources": [],
+      "inbound": [
+        "/blog/from-release-candidates-to-continuous-deployment-player-cashier-journey",
+        "/blog/outside-in-testing-strategy-building-confidence-for-continuous-deployment",
+        "/speaker"
+      ],
+      "authorityAndSchema": {
+        "localSitemapImageCount": 19,
+        "authorEntities": [
+          "https://eduardoac.dev/blog/author/eduardo-aparicio-cardenes#person"
+        ],
+        "schemas": [
+          "BreadcrumbList",
+          "CreativeWork"
+        ],
+        "breadcrumb": [
+          "https://eduardoac.dev/",
+          "https://eduardoac.dev/speaker",
+          "https://eduardoac.dev/speaker/moving-fast-with-confidence-2026-02-20"
+        ]
+      },
+      "production": {
+        "directStatus": 404,
+        "inspectedContentStatus": 200,
+        "metadataAndStructuredDataParity": {
+          "title": true,
+          "description": true,
+          "canonical": true,
+          "directives": true,
+          "schema": true
+        },
+        "sitemapImagesEqual": true,
+        "edge": "query MISS at AMS",
+        "inLiveSitemap": true,
+        "liveLastmod": null
+      },
+      "semantic": {
+        "title": {
+          "score": 70,
+          "ratings": [
+            5,
+            2,
+            3,
+            3,
+            4,
+            4
+          ]
+        },
+        "slug": {
+          "score": 68,
+          "ratings": [
+            5,
+            2,
+            3,
+            3,
+            3,
+            4
+          ]
+        },
+        "assetDirectory": {
+          "score": 72,
+          "ratings": [
+            5,
+            2,
+            3,
+            3,
+            4,
+            5
+          ]
+        }
+      },
+      "assessment": {
+        "points": [
+          9,
+          16,
+          null,
+          8,
+          8,
+          6,
+          null,
+          4
+        ],
+        "earned": 51,
+        "assessableWeight": 75,
+        "normalised": 68,
+        "confidence": "moderate editorial; high for observed static facts and sampled HTTP",
+        "unverified": [
+          "Google index selection and query outcomes",
+          "field performance and external backlink inventory",
+          "route-specific lab delivery"
+        ]
+      },
+      "deck": {
+        "directory": "/slides/moving-fast-with-confidence-2026-02-20",
+        "slides": 19,
+        "pdf": null,
+        "files": [
+          ["opening", "stage", "01-opening.webp", 63, null, "downloads/01-moving-fast-with-confidence-opening-2026-02-20.png", 59],
+          ["agenda", "stage", "02-agenda.webp", 63, null, "downloads/02-moving-fast-with-confidence-agenda-2026-02-20.png", 59],
+          ["cashier-in-context", "subject", "03-cashier-in-context.webp", 89, null, "downloads/03-moving-fast-with-confidence-cashier-in-context-2026-02-20.png", 85],
+          ["iframe-boundary", "subject", "04-iframe-boundary.webp", 89, null, "downloads/04-moving-fast-with-confidence-iframe-boundary-2026-02-20.png", 85],
+          ["channels-and-markets", "subject", "05-channels-and-markets.webp", 89, null, "downloads/05-moving-fast-with-confidence-channels-and-markets-2026-02-20.png", 85],
+          ["delivery-journey", "subject", "06-delivery-journey.webp", 89, null, "downloads/06-moving-fast-with-confidence-delivery-journey-2026-02-20.png", 85],
+          ["old-lifecycle", "subject", "07-old-lifecycle.webp", 89, null, "downloads/07-moving-fast-with-confidence-old-lifecycle-2026-02-20.png", 85],
+          ["release-pull-request", "subject", "08-release-pull-request.webp", 89, null, "downloads/08-moving-fast-with-confidence-release-pull-request-2026-02-20.png", 85],
+          ["release-batch", "subject", "09-release-batch.webp", 89, null, "downloads/09-moving-fast-with-confidence-release-batch-2026-02-20.png", 85],
+          ["vision-milestone", "context", "10-vision-milestone.webp", 78, null, "downloads/10-moving-fast-with-confidence-vision-milestone-2026-02-20.png", 74],
+          ["continuous-deployment-goal", "subject", "11-continuous-deployment-goal.webp", 89, null, "downloads/11-moving-fast-with-confidence-continuous-deployment-goal-2026-02-20.png", 85],
+          ["foundations", "context", "12-foundations.webp", 78, null, "downloads/12-moving-fast-with-confidence-foundations-2026-02-20.png", 74],
+          ["current-practices", "context", "13-current-practices.webp", 78, null, "downloads/13-moving-fast-with-confidence-current-practices-2026-02-20.png", 74],
+          ["feature-environments", "subject", "14-feature-environments.webp", 89, null, "downloads/14-moving-fast-with-confidence-feature-environments-2026-02-20.png", 85],
+          ["outside-in-testing", "subject", "15-outside-in-testing.webp", 89, null, "downloads/15-moving-fast-with-confidence-outside-in-testing-2026-02-20.png", 85],
+          ["pr-validation", "subject", "16-pr-validation.webp", 89, null, "downloads/16-moving-fast-with-confidence-pr-validation-2026-02-20.png", 85],
+          ["delivery-milestone", "context", "17-delivery-milestone.webp", 78, null, "downloads/17-moving-fast-with-confidence-delivery-milestone-2026-02-20.png", 74],
+          ["results", "stage", "18-results.webp", 63, null, "downloads/18-moving-fast-with-confidence-results-2026-02-20.png", 59],
+          ["thanks", "stage", "19-thanks.webp", 63, null, "downloads/19-moving-fast-with-confidence-thanks-2026-02-20.png", 59]
+        ]
+      }
+    },
+    {
+      "id": "building-payment-confidence-2026-02-26",
+      "route": "/speaker/building-payment-confidence-2026-02-26",
+      "originalTitle": "Building Payment Confidence in Player.Cashier: Our Testing Journey (Outside-In Inspired)",
+      "seoTitle": "Building Payment Confidence | Eduardo Aparicio Cárdenes",
+      "description": "A worked deposit journey showing how the Player Cashier team tested runtime context, payment availability and the provider handoff.",
+      "canonical": "https://eduardoac.dev/speaker/building-payment-confidence-2026-02-26",
+      "robots": [],
+      "date": "2026-02-26",
+      "status": "presentation",
+      "format": "dated-deck",
+      "topic": "outside-in-testing",
+      "indexationRecommendation": "keep after HTTP recovery",
+      "intentAndUniqueValue": "A worked payment deposit path with paired browser and mocked-boundary examples. More implementation-specific than the July strategy deck.",
+      "outboundArticles": [
+        "outside-in-testing-strategy-building-confidence-for-continuous-deployment",
+        "testing-payment-flows-with-outside-in-testing-part-2"
+      ],
+      "resources": [],
+      "inbound": [
+        "/blog/outside-in-testing-strategy-building-confidence-for-continuous-deployment",
+        "/blog/testing-payment-flows-with-outside-in-testing-part-2",
+        "/speaker"
+      ],
+      "authorityAndSchema": {
+        "localSitemapImageCount": 38,
+        "authorEntities": [
+          "https://eduardoac.dev/blog/author/eduardo-aparicio-cardenes#person"
+        ],
+        "schemas": [
+          "BreadcrumbList",
+          "CreativeWork"
+        ],
+        "breadcrumb": [
+          "https://eduardoac.dev/",
+          "https://eduardoac.dev/speaker",
+          "https://eduardoac.dev/speaker/building-payment-confidence-2026-02-26"
+        ]
+      },
+      "production": {
+        "directStatus": 404,
+        "inspectedContentStatus": 200,
+        "metadataAndStructuredDataParity": {
+          "title": true,
+          "description": true,
+          "canonical": true,
+          "directives": true,
+          "schema": true
+        },
+        "sitemapImagesEqual": true,
+        "edge": "query MISS at AMS",
+        "inLiveSitemap": true,
+        "liveLastmod": null
+      },
+      "semantic": {
+        "title": {
+          "score": 79,
+          "ratings": [
+            5,
+            3,
+            3,
+            4,
+            5,
+            4
+          ]
+        },
+        "slug": {
+          "score": 81,
+          "ratings": [
+            5,
+            3,
+            4,
+            4,
+            3,
+            5
+          ]
+        },
+        "assetDirectory": {
+          "score": 87,
+          "ratings": [
+            5,
+            4,
+            4,
+            4,
+            4,
+            5
+          ]
+        }
+      },
+      "assessment": {
+        "points": [
+          9,
+          18,
+          null,
+          8,
+          8,
+          6,
+          null,
+          4
+        ],
+        "earned": 53,
+        "assessableWeight": 75,
+        "normalised": 70.7,
+        "confidence": "moderate editorial; high for observed static facts and sampled HTTP",
+        "unverified": [
+          "Google index selection and query outcomes",
+          "field performance and external backlink inventory",
+          "route-specific lab delivery"
+        ]
+      },
+      "deck": {
+        "directory": "/slides/building-payment-confidence-2026-02-26",
+        "slides": 38,
+        "pdf": null,
+        "files": [
+          ["opening", "stage", "01-opening.webp", 63, 61, "downloads/01-building-payment-confidence-opening-2026-02-26.png", 59],
+          ["testing-cone", "subject", "02-testing-cone.webp", 89, 87, "downloads/02-building-payment-confidence-testing-cone-2026-02-26.png", 85],
+          ["testing-trophy", "subject", "03-testing-trophy.webp", 89, 87, "downloads/03-building-payment-confidence-testing-trophy-2026-02-26.png", 85],
+          ["journey-to-code", "subject", "04-journey-to-code.webp", 89, 87, "downloads/04-building-payment-confidence-journey-to-code-2026-02-26.png", 85],
+          ["journey-trophy-illustration", "subject", "05-journey-trophy-illustration.webp", 89, 87, "downloads/05-building-payment-confidence-journey-trophy-illustration-2026-02-26.png", 85],
+          ["pre-and-post-deployment", "subject", "06-pre-and-post-deployment.webp", 89, 87, "downloads/06-building-payment-confidence-pre-and-post-deployment-2026-02-26.png", 85],
+          ["cashier-and-form", "subject", "07-cashier-and-form.webp", 89, 87, "downloads/07-building-payment-confidence-cashier-and-form-2026-02-26.png", 85],
+          ["cashier-in-context", "subject", "08-cashier-in-context.webp", 89, 87, "downloads/08-building-payment-confidence-cashier-in-context-2026-02-26.png", 85],
+          ["deposit-controls", "subject", "09-deposit-controls.webp", 89, 87, "downloads/09-building-payment-confidence-deposit-controls-2026-02-26.png", 85],
+          ["system-boundaries", "subject", "10-system-boundaries.webp", 89, 87, "downloads/10-building-payment-confidence-system-boundaries-2026-02-26.png", 85],
+          ["customer-journey-and-test", "subject", "11-customer-journey-and-test.webp", 89, 87, "downloads/11-building-payment-confidence-customer-journey-and-test-2026-02-26.png", 85],
+          ["runtime-context-pair", "subject", "12-runtime-context-pair.webp", 89, 87, "downloads/12-building-payment-confidence-runtime-context-pair-2026-02-26.png", 85],
+          ["runtime-context-browser", "subject", "13-runtime-context-browser.webp", 89, 87, "downloads/13-building-payment-confidence-runtime-context-browser-2026-02-26.png", 85],
+          ["runtime-context-test", "subject", "14-runtime-context-test.webp", 89, 87, "downloads/14-building-payment-confidence-runtime-context-test-2026-02-26.png", 85],
+          ["feature-flag-pair", "subject", "15-feature-flag-pair.webp", 89, 87, "downloads/15-building-payment-confidence-feature-flag-pair-2026-02-26.png", 85],
+          ["flag-dashboard-pair", "subject", "16-flag-dashboard-pair.webp", 89, 87, "downloads/16-building-payment-confidence-flag-dashboard-pair-2026-02-26.png", 85],
+          ["flag-dashboard-overview", "subject", "17-flag-dashboard-overview.webp", 89, 87, "downloads/17-building-payment-confidence-flag-dashboard-overview-2026-02-26.png", 85],
+          ["flag-targeting", "subject", "18-flag-targeting.webp", 89, 87, "downloads/18-building-payment-confidence-flag-targeting-2026-02-26.png", 85],
+          ["unavailable-method-pair", "subject", "19-unavailable-method-pair.webp", 89, 87, "downloads/19-building-payment-confidence-unavailable-method-pair-2026-02-26.png", 85],
+          ["unavailable-method-ui", "subject", "20-unavailable-method-ui.webp", 89, 87, "downloads/20-building-payment-confidence-unavailable-method-ui-2026-02-26.png", 85],
+          ["enabled-and-disabled-test", "subject", "21-enabled-and-disabled-test.webp", 89, 87, "downloads/21-building-payment-confidence-enabled-and-disabled-test-2026-02-26.png", 85],
+          ["payment-form-and-gaps", "subject", "22-payment-form-and-gaps.webp", 89, 87, "downloads/22-building-payment-confidence-payment-form-and-gaps-2026-02-26.png", 85],
+          ["payment-form-ui", "subject", "23-payment-form-ui.webp", 89, 87, "downloads/23-building-payment-confidence-payment-form-ui-2026-02-26.png", 85],
+          ["form-fields-and-links", "subject", "24-form-fields-and-links.webp", 89, 87, "downloads/24-building-payment-confidence-form-fields-and-links-2026-02-26.png", 85],
+          ["message-boundary-gap", "subject", "25-message-boundary-gap.webp", 89, 87, "downloads/25-building-payment-confidence-message-boundary-gap-2026-02-26.png", 85],
+          ["message-boundary-example", "subject", "26-message-boundary-example.webp", 89, 87, "downloads/26-building-payment-confidence-message-boundary-example-2026-02-26.png", 85],
+          ["amount-selection-pair", "subject", "27-amount-selection-pair.webp", 89, 87, "downloads/27-building-payment-confidence-amount-selection-pair-2026-02-26.png", 85],
+          ["quick-amount-ui", "subject", "28-quick-amount-ui.webp", 89, 87, "downloads/28-building-payment-confidence-quick-amount-ui-2026-02-26.png", 85],
+          ["quick-amount-test", "subject", "29-quick-amount-test.webp", 89, 87, "downloads/29-building-payment-confidence-quick-amount-test-2026-02-26.png", 85],
+          ["deposit-handoff-pair", "subject", "30-deposit-handoff-pair.webp", 89, 87, "downloads/30-building-payment-confidence-deposit-handoff-pair-2026-02-26.png", 85],
+          ["deposit-handoff-browser", "subject", "31-deposit-handoff-browser.webp", 89, 87, "downloads/31-building-payment-confidence-deposit-handoff-browser-2026-02-26.png", 85],
+          ["deposit-handoff-test", "subject", "32-deposit-handoff-test.webp", 89, 87, "downloads/32-building-payment-confidence-deposit-handoff-test-2026-02-26.png", 85],
+          ["mocked-adapter", "subject", "33-mocked-adapter.webp", 89, 87, "downloads/33-building-payment-confidence-mocked-adapter-2026-02-26.png", 85],
+          ["testing-shift", "context", "34-testing-shift.webp", 78, 76, "downloads/34-building-payment-confidence-testing-shift-2026-02-26.png", 74],
+          ["key-takeaway", "stage", "35-key-takeaway.webp", 63, 61, "downloads/35-building-payment-confidence-key-takeaway-2026-02-26.png", 59],
+          ["next-steps", "stage", "36-next-steps.webp", 63, 61, "downloads/36-building-payment-confidence-next-steps-2026-02-26.png", 59],
+          ["visual-and-accessibility", "subject", "37-visual-and-accessibility.webp", 89, 87, "downloads/37-building-payment-confidence-visual-and-accessibility-2026-02-26.png", 85],
+          ["questions-and-demo", "context", "38-questions-and-demo.webp", 78, 76, "downloads/38-building-payment-confidence-questions-and-demo-2026-02-26.png", 74]
+        ]
+      }
+    },
+    {
+      "id": "mentorship-at-scale",
+      "route": "/speaker/mentorship-at-scale",
+      "originalTitle": "Mentorship at Scale with Eduardo Aparicio Cardenes",
+      "seoTitle": "Mentorship at Scale | Eduardo Aparicio Cárdenes",
+      "description": "Dan Neciu and I talk about mentoring engineers through career changes, promotions and burnout.",
+      "canonical": "https://eduardoac.dev/speaker/mentorship-at-scale",
+      "robots": [],
+      "date": "2025-08-24",
+      "status": "published",
+      "format": "podcast",
+      "topic": "mentoring",
+      "event": "The Señor Developer",
+      "officialSource": "https://www.youtube.com/watch?v=e67nrLKoP-k",
+      "recording": "https://www.youtube.com/watch?v=e67nrLKoP-k",
+      "indexationRecommendation": "keep",
+      "intentAndUniqueValue": "A specific mentoring conversation about transitions, promotions and burnout. The reflection and related writing add a complementary perspective.",
+      "outboundArticles": [
+        "channeling-failure-into-success-mentoring-lessons-for-engineers",
+        "strategic-mentorship-maximising-impact-with-new-joiners"
+      ],
+      "resources": [],
+      "inbound": [
+        "/about",
+        "/blog/channeling-failure-into-success-mentoring-lessons-for-engineers",
+        "/blog/strategic-mentorship-maximising-impact-with-new-joiners",
+        "/speaker"
+      ],
+      "authorityAndSchema": {
+        "localSitemapImageCount": 0,
+        "authorEntities": [
+          "https://eduardoac.dev/blog/author/eduardo-aparicio-cardenes#person"
+        ],
+        "schemas": [
+          "BreadcrumbList",
+          "CreativeWork"
+        ],
+        "breadcrumb": [
+          "https://eduardoac.dev/",
+          "https://eduardoac.dev/speaker",
+          "https://eduardoac.dev/speaker/mentorship-at-scale"
+        ]
+      },
+      "production": {
+        "directStatus": 200,
+        "inspectedContentStatus": 200,
+        "metadataAndStructuredDataParity": {
+          "title": true,
+          "description": true,
+          "canonical": true,
+          "directives": true,
+          "schema": true
+        },
+        "sitemapImagesEqual": true,
+        "edge": "canonical URL",
+        "inLiveSitemap": true,
+        "liveLastmod": null
+      },
+      "semantic": {
+        "title": {
+          "score": 89,
+          "ratings": [
+            5,
+            4,
+            4,
+            4,
+            5,
+            5
+          ]
+        },
+        "slug": {
+          "score": 89,
+          "ratings": [
+            5,
+            4,
+            4,
+            4,
+            5,
+            5
+          ]
+        },
+        "assetDirectory": null
+      },
+      "assessment": {
+        "points": [
+          18,
+          16,
+          null,
+          9,
+          8,
+          8,
+          7,
+          4
+        ],
+        "earned": 70,
+        "assessableWeight": 85,
+        "normalised": 82.4,
+        "confidence": "moderate editorial; high for observed static facts and sampled HTTP",
+        "unverified": [
+          "Google index selection and query outcomes",
+          "field performance and external backlink inventory"
+        ]
+      }
+    },
+    {
+      "id": "can-ai-take-this",
+      "route": "/speaker/can-ai-take-this",
+      "originalTitle": "Ep 1: Can AI Take This? feat. Eduardo Aparicio Cardenes",
+      "seoTitle": "Can AI Take This? | Eduardo Aparicio Cárdenes",
+      "description": "Vishakha Motwani asked me a question for the first episode of her podcast: if AI can do more of the work, what’s still yours?",
+      "canonical": "https://eduardoac.dev/speaker/can-ai-take-this",
+      "robots": [],
+      "date": "2026-08-13",
+      "status": "published",
+      "format": "podcast",
+      "topic": "engineering-and-ai",
+      "event": "The Unfiltered Engineer",
+      "officialSource": "https://www.linkedin.com/posts/eacardenes_ep-1-can-ai-take-this-feat-eduardo-aparicio-activity-7493718985906057217-VBbU",
+      "recording": "https://www.youtube.com/watch?v=1viEqSEModc",
+      "indexationRecommendation": "keep; later test a more descriptive title if supported",
+      "intentAndUniqueValue": "Publisher episode and author context about engineering responsibility as AI tooling changes. Topic fit is broad and audience demand unmeasured.",
+      "outboundArticles": [],
+      "resources": [],
+      "inbound": [
+        "/speaker"
+      ],
+      "authorityAndSchema": {
+        "localSitemapImageCount": 1,
+        "authorEntities": [
+          "https://eduardoac.dev/blog/author/eduardo-aparicio-cardenes#person"
+        ],
+        "schemas": [
+          "BreadcrumbList",
+          "CreativeWork"
+        ],
+        "breadcrumb": [
+          "https://eduardoac.dev/",
+          "https://eduardoac.dev/speaker",
+          "https://eduardoac.dev/speaker/can-ai-take-this"
+        ]
+      },
+      "production": {
+        "directStatus": 200,
+        "inspectedContentStatus": 200,
+        "metadataAndStructuredDataParity": {
+          "title": true,
+          "description": true,
+          "canonical": true,
+          "directives": true,
+          "schema": true
+        },
+        "sitemapImagesEqual": true,
+        "edge": "canonical URL",
+        "inLiveSitemap": true,
+        "liveLastmod": null
+      },
+      "semantic": {
+        "title": {
+          "score": 75,
+          "ratings": [
+            5,
+            3,
+            2,
+            4,
+            5,
+            4
+          ]
+        },
+        "slug": {
+          "score": 71,
+          "ratings": [
+            5,
+            2,
+            2,
+            4,
+            5,
+            4
+          ]
+        },
+        "assetDirectory": null
+      },
+      "assessment": {
+        "points": [
+          18,
+          14,
+          null,
+          8,
+          6,
+          8,
+          null,
+          4
+        ],
+        "earned": 58,
+        "assessableWeight": 75,
+        "normalised": 77.3,
+        "confidence": "moderate editorial; high for observed static facts and sampled HTTP",
+        "unverified": [
+          "Google index selection and query outcomes",
+          "field performance and external backlink inventory",
+          "route-specific lab delivery"
+        ]
+      }
+    },
+    {
+      "id": "sharon-hack-the-visual-2015",
+      "route": "/speaker/sharon-hack-the-visual-2015",
+      "originalTitle": "Sharon",
+      "seoTitle": "Sharon | Eduardo Aparicio Cárdenes",
+      "description": "Our team demonstrated a way to interact with moving images, and won the event’s Interactive Visuals challenge.",
+      "canonical": "https://eduardoac.dev/speaker/sharon-hack-the-visual-2015",
+      "robots": [],
+      "date": "2015-06",
+      "status": "delivered",
+      "format": "demonstration",
+      "topic": "maker-mindset",
+      "event": "Hack The Visual",
+      "officialSource": "https://devpost.com/software/sharon",
+      "indexationRecommendation": "review discovery and independent placement",
+      "intentAndUniqueValue": "An identifiable historic demonstration and team credit. It is an orphan in the current internal link graph and better fits project discovery.",
+      "outboundArticles": [],
+      "resources": [],
+      "inbound": [],
+      "authorityAndSchema": {
+        "localSitemapImageCount": 1,
+        "authorEntities": [],
+        "schemas": [
+          "BreadcrumbList",
+          "CreativeWork"
+        ],
+        "breadcrumb": [
+          "https://eduardoac.dev/",
+          "https://eduardoac.dev/speaker",
+          "https://eduardoac.dev/speaker/sharon-hack-the-visual-2015"
+        ]
+      },
+      "production": {
+        "directStatus": 200,
+        "inspectedContentStatus": 200,
+        "metadataAndStructuredDataParity": {
+          "title": true,
+          "description": true,
+          "canonical": true,
+          "directives": true,
+          "schema": true
+        },
+        "sitemapImagesEqual": true,
+        "edge": "canonical URL",
+        "inLiveSitemap": true,
+        "liveLastmod": null
+      },
+      "semantic": {
+        "title": {
+          "score": 60,
+          "ratings": [
+            5,
+            1,
+            1,
+            3,
+            5,
+            4
+          ]
+        },
+        "slug": {
+          "score": 75,
+          "ratings": [
+            5,
+            2,
+            3,
+            4,
+            4,
+            5
+          ]
+        },
+        "assetDirectory": null
+      },
+      "assessment": {
+        "points": [
+          17,
+          14,
+          null,
+          4,
+          2,
+          8,
+          null,
+          4
+        ],
+        "earned": 49,
+        "assessableWeight": 75,
+        "normalised": 65.3,
+        "confidence": "moderate editorial; high for observed static facts and sampled HTTP",
+        "unverified": [
+          "Google index selection and query outcomes",
+          "field performance and external backlink inventory",
+          "route-specific lab delivery"
+        ]
+      }
+    }
+  ],
+  "performance": {
+    "method": "Chrome for Testing 145 from Playwright 1.58.2; fresh 390×844 light-theme loopback contexts, 3 samples per route, service workers and third parties blocked; loopback transfer bytes include headers",
+    "routes": {
+      "/speaker": [
+        {
+          "images": {
+            "requests": 5,
+            "transferBytes": 90480
+          },
+          "js": {
+            "requests": 11,
+            "transferBytes": 709005
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0,
+          "initialFrames": 0,
+          "imagesWithSizes": 6,
+          "imagesInDom": 6
+        },
+        {
+          "images": {
+            "requests": 5,
+            "transferBytes": 90480
+          },
+          "js": {
+            "requests": 11,
+            "transferBytes": 709005
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0,
+          "initialFrames": 0,
+          "imagesWithSizes": 6,
+          "imagesInDom": 6
+        },
+        {
+          "images": {
+            "requests": 5,
+            "transferBytes": 90480
+          },
+          "js": {
+            "requests": 11,
+            "transferBytes": 709005
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0,
+          "initialFrames": 0,
+          "imagesWithSizes": 6,
+          "imagesInDom": 6
+        }
+      ],
+      "/speaker/jsmonthly-london-july-2026": [
+        {
+          "images": {
+            "requests": 2,
+            "transferBytes": 28512
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730334
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.025991825009906017,
+          "initialFrames": 0,
+          "imagesWithSizes": 2,
+          "imagesInDom": 2
+        },
+        {
+          "images": {
+            "requests": 2,
+            "transferBytes": 28512
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730334
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.025991825009906017,
+          "initialFrames": 0,
+          "imagesWithSizes": 2,
+          "imagesInDom": 2
+        },
+        {
+          "images": {
+            "requests": 2,
+            "transferBytes": 28512
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730334
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.025991825009906017,
+          "initialFrames": 0,
+          "imagesWithSizes": 2,
+          "imagesInDom": 2
+        }
+      ],
+      "/speaker/react-alicante-2026": [
+        {
+          "images": {
+            "requests": 3,
+            "transferBytes": 42006
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730334
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.025481075644078074,
+          "initialFrames": 0,
+          "imagesWithSizes": 3,
+          "imagesInDom": 3
+        },
+        {
+          "images": {
+            "requests": 3,
+            "transferBytes": 42006
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730334
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.025481075644078074,
+          "initialFrames": 0,
+          "imagesWithSizes": 3,
+          "imagesInDom": 3
+        },
+        {
+          "images": {
+            "requests": 3,
+            "transferBytes": 42006
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730334
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.025481075644078074,
+          "initialFrames": 0,
+          "imagesWithSizes": 3,
+          "imagesInDom": 3
+        }
+      ],
+      "/speaker/mentorship-at-scale": [
+        {
+          "images": {
+            "requests": 1,
+            "transferBytes": 2994
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730334
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0,
+          "initialFrames": 0,
+          "imagesWithSizes": 1,
+          "imagesInDom": 1
+        },
+        {
+          "images": {
+            "requests": 1,
+            "transferBytes": 2994
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730334
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0,
+          "initialFrames": 0,
+          "imagesWithSizes": 1,
+          "imagesInDom": 1
+        },
+        {
+          "images": {
+            "requests": 1,
+            "transferBytes": 2994
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730334
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0,
+          "initialFrames": 0,
+          "imagesWithSizes": 1,
+          "imagesInDom": 1
+        }
+      ],
+      "/speaker/jsmonthly-london-october-2024": [
+        {
+          "images": {
+            "requests": 1,
+            "transferBytes": 2994
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730334
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.027561150917544526,
+          "initialFrames": 0,
+          "imagesWithSizes": 1,
+          "imagesInDom": 1
+        },
+        {
+          "images": {
+            "requests": 1,
+            "transferBytes": 2994
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730334
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.027561150917544526,
+          "initialFrames": 0,
+          "imagesWithSizes": 1,
+          "imagesInDom": 1
+        },
+        {
+          "images": {
+            "requests": 1,
+            "transferBytes": 2994
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730334
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.027561150917544526,
+          "initialFrames": 0,
+          "imagesWithSizes": 1,
+          "imagesInDom": 1
+        }
+      ]
+    },
+    "lighthouseMethod": "Lighthouse 13.6.0 with Headless Chrome 158, default simulated mobile, one run per route, requested analytics and YouTube hosts blocked; field Core Web Vitals unavailable",
+    "lighthouse": {
+      "/speaker/react-alicante-2026": {
+        "performanceScore": 76,
+        "largest-contentful-paint": 6497.917,
+        "cumulative-layout-shift": 0.025,
+        "total-blocking-time": 42.5
+      },
+      "/speaker/jsmonthly-london-july-2026": {
+        "performanceScore": 76,
+        "largest-contentful-paint": 6477.982,
+        "cumulative-layout-shift": 0.022,
+        "total-blocking-time": 87.5
+      }
+    }
+  },
+  "observationSource": "Full local export and public GET/HEAD sampling on 2 December 2026. Bad canonical keys and successful fresh keys were measured at Cloudflare AMS. Measurements do not represent other edge locations or indexing.",
+  "projectionMethod": {
+    "titleOnly": "Add one out of 20 content-quality points per affected page for clearer topical differentiation, averaged across 15 presentation records. Other category vectors stay constant.",
+    "productionRecoveryOnly": "Set technical score to 18 for each of the six canonical URLs once ordinary production GETs return stable 200 responses. The projection preserves any remaining asset penalties.",
+    "comparison": "Historical 79/100 covered 65% with no itemized scoring present. The tracked implementation report has 67/85 at 78.8%, with a smaller production HTTP sample. Neither source supports a change-over-time calculation on identical evidence."
+  }
+}

@@ -77,6 +77,8 @@ docs/*
 !docs/speaker-quality-contract.md
 !docs/speaker-quality-report.md
 !docs/speaker-quality-pilot.json
+!docs/speaker-seo-audit-2026-12-02.md
+!docs/speaker-seo-baseline-2026-12-02.json
 
 .scannerwork
 
