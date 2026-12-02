@@ -14,7 +14,9 @@ Before implementing a new appearance, compare it with the nearest existing talk 
 3. Run `npm run speaker:intake -- "<request.json>"` and review the compact dry run. For an in-scope add or update, repeat with `--apply`. Use the existing appearance ID to add a recording or attach its first deck. Inspect the diff.
 4. Run `npm run speaker:check` before committing or set `SPEAKER_BASE_REF` to the known pre-change ref. Use the visual and media ordering rules in speaker context and run the relevant browser checks. Report the route, verified assets and missing facts.
 
-For a proposed route move, use `npm run speaker:verify -- --plan <plan.json>` and the [dry-run example](../../../docs/speaker-quality-pilot.json). Keep the original title and appearance ID. Score proposed names against the [editorial scorecard](../../../docs/speaker-quality-contract.md#editorial-scorecard), and preserve public asset URLs where the migration does not move media.
+For a proposed route move, use `npm run speaker:verify -- --plan <plan.json>` and the [dry-run example](../../../docs/speaker-quality-pilot.json). Use `deckSlug` when the route plan also moves the slide directory. Keep the original title and appearance ID. Score proposed names against the [editorial scorecard](../../../docs/speaker-quality-contract.md#editorial-scorecard), and preserve public asset URLs where the migration does not move media.
+
+Use `seo.title` without the author suffix, plus `seo.description` and `seo.subject`, for approved search-specific metadata. Use `detail.introduction` for detail-page copy when the existing premise is part of protected speaking curation. Resolve contextual talk links by `appearanceId`.
 
 Use the same `workKey` for versions of one talk and keep `familyKey` for topic discovery. Use each dated deck to decide what that appearance uniquely teaches and to distinguish the scope, metric and time window of each reported result. Let the version links connect appearances, and use related reading for an article that takes a specific lesson further. Check both details and the speaker filter canonical when reviewing indexability.
 
