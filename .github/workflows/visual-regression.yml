@@ -40,6 +40,8 @@ jobs:
 
     - name: Build the application
       run: npm run build
+      env:
+        SPEAKER_BASE_REF: HEAD^1
 
     - name: Check speaking journeys and archive preservation
       run: npm run test:speaker

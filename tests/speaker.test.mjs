@@ -27,7 +27,7 @@ test('retains public talk routes and media from the comparison ref', { skip: !re
   const previous = JSON.parse(git('show', `${commit}:${cataloguePath}`));
   const redirects = asset('/_redirects').toString().split('\n').map((line) => line.trim().split(/\s+/));
   const redirectsPermanently = (source, destination) => redirects.some(([from, to, status]) =>
-    from === source && to === destination && status === '301');
+    from === source && to === destination && ['301', '308'].includes(status));
   const keepPublicAsset = (old, current) => {
     if (!old) return;
     assert(current?.src, `Lost asset ${old.src}`);

@@ -1,0 +1,15 @@
+{
+  "changes": [
+    { "id": "react-alicante-2026", "slug": "payment-iframe-performance-react-alicante-2026" },
+    { "id": "cityjs-london-2026", "slug": "spa-startup-ssg-cityjs-2026" },
+    { "id": "halfstack-london-2025", "slug": "api-client-generation-halfstack-2025" }
+  ],
+  "redirects": [
+    { "from": "/speaker/react-alicante-2026", "to": "/speaker/payment-iframe-performance-react-alicante-2026", "status": 301 },
+    { "from": "/speaker/react-alicante-2026/", "to": "/speaker/payment-iframe-performance-react-alicante-2026", "status": 301 },
+    { "from": "/speaker/cityjs-london-2026", "to": "/speaker/spa-startup-ssg-cityjs-2026", "status": 301 },
+    { "from": "/speaker/cityjs-london-2026/", "to": "/speaker/spa-startup-ssg-cityjs-2026", "status": 301 },
+    { "from": "/speaker/halfstack-london-2025", "to": "/speaker/api-client-generation-halfstack-2025", "status": 301 },
+    { "from": "/speaker/halfstack-london-2025/", "to": "/speaker/api-client-generation-halfstack-2025", "status": 301 }
+  ]
+}

@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
-const { readFile, stat } = require('node:fs/promises');
+const { readFile, realpath, stat } = require('node:fs/promises');
 const path = require('node:path');
-const { isDeepStrictEqual } = require('node:util');
+const { isDeepStrictEqual, parseArgs } = require('node:util');
 const sharp = require('sharp');
 const { assetDirectory, deckFilename, downloadFilename, isKey, previewFilename, smallPreviewPath } = require('./lib/speaker-slide-images');
 
@@ -9,13 +9,16 @@ const publicDir = path.join(__dirname, '../public');
 const isText = (value) => typeof value === 'string' && value.trim().length > 0;
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isTextList = (value) => Array.isArray(value) && value.every(isText);
-const isLocalFile = (src) => typeof src === 'string' && /^\/[a-z0-9][a-z0-9/_.-]*$/.test(src) && !src.includes('..');
+const isLocalFile = (src) => typeof src === 'string' && /^\/[a-z0-9][a-z0-9/_.-]*$/.test(src) && !src.includes('..') && !/(?:^|\/)\.(?:\/|$)|\/\//.test(src);
 
 async function locateMedia(src, roots) {
   for (const root of roots) {
     const file = path.join(root, src);
     try {
-      if ((await stat(file)).isFile()) return file;
+      if ((await stat(file)).isFile()) {
+        assert((await realpath(file)).startsWith((await realpath(root)) + path.sep), `Media escapes its asset directory: ${src}`);
+        return file;
+      }
     } catch (error) {
       if (error.code !== 'ENOENT') throw error;
     }
@@ -24,7 +27,11 @@ async function locateMedia(src, roots) {
 }
 
 function validateKeys(items, label) {
-  assert(items.every(isKey) && new Set(items).size === items.length, `Invalid or duplicate ${label}`);
+  const seen = new Set();
+  for (const key of items) {
+    assert(isKey(key) && !seen.has(key), `Invalid or duplicate ${label}: ${key}`);
+    seen.add(key);
+  }
 }
 
 function validateHttps(value, label) {
@@ -151,7 +158,11 @@ function validateCatalogueKeys(appearances) {
   validateKeys(appearances.map(({ id }) => id), 'appearance IDs');
   validateKeys(appearances.map(({ slug }) => slug), 'appearance routes');
   const decks = appearances.flatMap(({ deck, date }) => deck ? [assetDirectory(deck, date)] : []);
-  assert(new Set(decks).size === decks.length, 'Duplicate speaker asset directories');
+  const seen = new Set();
+  for (const directory of decks) {
+    assert(!seen.has(directory), `Duplicate speaker asset directories: ${directory}`);
+    seen.add(directory);
+  }
   return decks.length;
 }
 
@@ -165,20 +176,27 @@ function validateEditorial(appearances, { featured }) {
 }
 
 async function main() {
-  const appearances = require('../content/speaker/appearances.json');
+  const { values } = parseArgs({ options: {
+    id: { type: 'string' }, catalogue: { type: 'string' }, public: { type: 'string' },
+  } });
+  const appearances = values.catalogue ? JSON.parse(await readFile(values.catalogue, 'utf8')) : require('../content/speaker/appearances.json');
   const editorial = require('../content/speaker/editorial.json');
   const blog = require('../generated/blog-manifest.json');
   const articleSlugs = new Set(blog.map(({ slug }) => slug));
+  const roots = [values.public ? path.resolve(values.public) : publicDir];
+  const selected = values.id ? appearances.filter(({ id }) => id === values.id) : appearances;
+  assert(!values.id || selected.length, `Unknown appearance ID: ${values.id}`);
   const count = validateCatalogueKeys(appearances);
   validateEditorial(appearances, editorial);
-  for (const appearance of appearances) {
+  for (const appearance of selected) {
     try {
-      await validateAppearance(appearance, { roots: [publicDir], articleSlugs });
+      await validateAppearance(appearance, { roots, articleSlugs });
     } catch (error) {
-      throw new Error(`${appearance.slug}: ${error.message}`, { cause: error });
+      throw new Error(`[${appearance.id}] /speaker/${appearance.slug}: ${error.message}`, { cause: error });
     }
   }
-  console.log(`Validated ${appearances.length} speaker appearances and ${count} slide decks.`);
+  console.log(values.id ? `Validated ${values.id} and catalogue uniqueness.` :
+    `Validated ${appearances.length} speaker appearances and ${count} slide decks.`);
 }
 
 module.exports = { validateAppearance, validateCatalogueKeys };
