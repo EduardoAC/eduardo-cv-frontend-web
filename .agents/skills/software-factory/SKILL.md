@@ -14,4 +14,4 @@ Identify the audience, job and reviewed starting point. Mark intentional changes
 
 Use [formal delivery](references/delivery.md) when a formal gate is needed. Otherwise record the smallest useful evidence against the final candidate. Keep private materials outside runtime assets. Report unresolved checks. Release actions need separate authorisation.
 
-After meaningful feedback, compare rejected and owner-reviewed outcomes. On repeat reviews, start with feedback since the last review. Classify findings as personal preferences, reusable principles, local decisions, recurring anti-patterns or open questions. Update the owning skill, profile or page reference for durable findings and consolidate overlap. Exercise new checks on the current result and a representative failure. Apply the learning on the next relevant task.
+After meaningful feedback or a repeated failure, use the [learning loop](references/delivery.md#learn-from-delivery). Keep durable rules in their owning skill or validator.

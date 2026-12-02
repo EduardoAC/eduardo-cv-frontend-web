@@ -11,4 +11,6 @@ Keep editorial picks in configuration. Derive recent or available items from can
 
 Use the generated files as the SEO verification boundary. Reuse the [exported HTML reader](../../../scripts/lib/exported-html.js) for shared inspection. Keep appearance and compatibility rules with the speaking gate so editorial policy stays outside the general reader.
 
-Give shared sections purpose-based fragment IDs and separate heading labels. Keep legacy anchors outside heading text to preserve its type styles. Preserve published links and media IDs. Verify shared contracts on each affected entry point, including relevant error paths. Record material trade-offs and keep verification tooling outside the runtime graph.
+Keep logical IDs stable across public naming changes. Resolve relationships by ID to the canonical route, and derive media paths in the existing generator. Preserve fragments and analytics identity. Keep historical page and media aliases in the existing hosting contract with direct destinations.
+
+Give shared sections purpose-based fragment IDs and separate heading labels. Keep legacy anchors outside heading text to preserve its type styles. Verify affected entry points and failure paths. Keep validators outside the runtime graph.
