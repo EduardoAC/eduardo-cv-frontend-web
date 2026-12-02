@@ -36,6 +36,8 @@
     ["malformed JSON-LD", "SEO_SCHEMA"],
     ["schema claim mismatch", "SPEAKER_SCHEMA"],
     ["missing recording link", "SPEAKER_LINK"],
+    ["contextual link moved to another section", "SPEAKER_LINK"],
+    ["contextual destination repeated in one section", "SPEAKER_LINK"],
     ["missing preview association", "SPEAKER_SLIDE"],
     ["incorrect rendered slide ordering", "SPEAKER_SLIDE"],
     ["extra public slide or private source", "SPEAKER_PUBLIC_ASSET"]
@@ -47,6 +49,7 @@
     ["loop", "SEO_REDIRECT_GRAPH"],
     ["chain", "SEO_REDIRECT_GRAPH"],
     ["destination collision", "SEO_REDIRECT_GRAPH"],
+    ["missing migrated slide download mapping", "SEO_REDIRECT_MAPPING"],
     ["missing legacy download target", "SEO_REDIRECT_TARGET"]
   ],
   "editorial": [

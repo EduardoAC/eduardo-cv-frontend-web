@@ -16,6 +16,7 @@ const migrationPath = 'content/speaker/url-migrations.json';
 const resolveRoute = ({ slug }) => '/speaker/' + slug;
 const authorPath = '/blog/author/eduardo-aparicio-cardenes#person';
 const token = (text, word) => (text ?? '').toLowerCase().split(/[\s,]+/).includes(word);
+const plainText = (value) => value.replace(/\s+/g, ' ').trim();
 
 function parseSitemap(xml) {
   const strict = xmlParser(true, { xmlns: true });
@@ -241,17 +242,27 @@ function verifyExport({ dir, appearances, origin, report }) {
         issue('SPEAKER_DISCOVERY', 'a crawlable link from the relevant hub', 'no hub link', 'Link from the relevant hub or review indexability.',
           legacy ? 'projects.html' : 'speaker.html', legacy ? 'warning' : 'error');
       }
-      const groupedResources = [talk.detail?.resources ?? [],
-        ...(talk.detail?.sectionGroup?.sections.map(({ resources }) => resources ?? []) ?? [])];
-      for (const resources of groupedResources) {
+      const labelledSection = (id) => page.withTag('section').find(({ attribs }) => attribs['aria-labelledby'] === id);
+      const sectionGroup = labelledSection('talk-sections');
+      const headings = sectionGroup ? page.withTag('h3').filter(({ parent }) => parent?.parent === sectionGroup) : [];
+      const groupedResources = [{ title: 'Resources', resources: talk.detail?.resources, section: labelledSection('talk-resources') },
+        ...(talk.detail?.sectionGroup?.sections.map(({ title, resources }) => {
+          const matches = headings.filter((heading) => page.text(heading) === plainText(title));
+          return { title, resources, section: matches.length === 1 ? matches[0].parent : undefined };
+        }) ?? [])];
+      const staticAnchors = new Set(page.withTag('a'));
+      for (const { title, resources, section } of groupedResources) {
+        if (!resources?.length) continue;
+        const links = section ? DomUtils.findAll((node) => staticAnchors.has(node), section.children) : [];
         const destinations = new Set();
         for (const resource of resources) {
           const target = byId.get(resource.appearanceId);
           const href = resource.href ?? (target && resolveRoute(target));
-          if (!href || destinations.has(href) ||
-            !page.withTag('a').some((anchor) => anchor.attribs.href === href && page.text(anchor) === resource.title)) {
-            issue('SPEAKER_LINK', { href, title: resource.title }, 'missing or duplicated contextual link',
-              'Resolve the appearance ID and render the approved anchor once per section.');
+          const labels = links.filter(({ attribs }) => attribs.href === href).map(page.text);
+          if (!href || destinations.has(href) || !isDeepStrictEqual(labels, [plainText(resource.title)])) {
+            issue('SPEAKER_LINK', { section: title, href, label: resource.title },
+              { sectionFound: Boolean(section), labels, duplicateDeclaration: destinations.has(href) },
+              'Render the approved label and canonical destination once in its assigned section.');
           }
           destinations.add(href);
         }
@@ -271,11 +282,11 @@ function verifyExport({ dir, appearances, origin, report }) {
       ].filter(Boolean);
       const paragraphs = new Set([...page.withTag('p'), ...page.withTag('li')].map(page.text));
       for (const copy of requiredCopy) {
-        if (!paragraphs.has(copy.replace(/\s+/g, ' ').trim())) {
+        if (!paragraphs.has(plainText(copy))) {
           issue('SPEAKER_CONTENT', copy, 'missing static copy', 'Render the approved text in the initial HTML.');
         }
       }
-      if (page.withTag('h1').map(page.text).join() !== talk.title.replace(/\s+/g, ' ').trim()) {
+      if (page.withTag('h1').map(page.text).join() !== plainText(talk.title)) {
         issue('SPEAKER_TITLE', talk.title, page.withTag('h1').map(page.text), 'Preserve the original presentation title.');
       }
       requireEntity('BreadcrumbList', schema('BreadcrumbList', {
