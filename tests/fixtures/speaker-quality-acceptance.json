@@ -25,6 +25,7 @@
     ["unintended canonical", "SEO_CANONICAL"],
     ["canonical sitemap contradiction", "SEO_SITEMAP"],
     ["missing sitemap entry", "SEO_SITEMAP"],
+    ["unclosed sitemap XML", "SEO_SITEMAP_XML"],
     ["noindex included", "SEO_SITEMAP"],
     ["blocked noindex", "SEO_ROBOTS"],
     ["contradictory robots", "SEO_ROBOTS"],
@@ -42,6 +43,7 @@
   "compatibility": [
     ["complete direct mapping", "PASS"],
     ["missing required mapping", "SEO_REDIRECT_MAPPING"],
+    ["missing trailing slash alias", "SEO_REDIRECT_MAPPING"],
     ["loop", "SEO_REDIRECT_GRAPH"],
     ["chain", "SEO_REDIRECT_GRAPH"],
     ["destination collision", "SEO_REDIRECT_GRAPH"],

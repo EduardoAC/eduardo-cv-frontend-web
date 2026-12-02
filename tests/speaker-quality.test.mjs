@@ -7,6 +7,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { assertSameSection } from './lib/visual-section.mjs';
+import compatibility from '../scripts/lib/speaker-compatibility.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (file) => readFileSync(file, 'utf8');
@@ -162,6 +163,7 @@ test('acceptance · the export and plan CLI detect source-bypassing faults', asy
     'unintended canonical': rewrite(route, (html) => html.replace(canonical, `<link rel="canonical" href="${origin}/about">`)),
     'canonical sitemap contradiction': rewrite(sitemap, changeSitemap(from, (entry) => entry.replace(origin + from, origin + from + '.html'))),
     'missing sitemap entry': rewrite(sitemap, changeSitemap(from, '')),
+    'unclosed sitemap XML': rewrite(sitemap, (xml) => xml.replace('</urlset>', ''), 'catalogue'),
     'noindex included': (expected) => withNoIndex((next) => next(), (...args) => check(expected, noMedia.id, ...args)),
     'blocked noindex': (expected) => cleanNoindex((...args) => changedFile(join(dist, 'robots.txt'),
       (text) => text + `\nUser-agent: Googlebot\nDisallow: ${noMediaRoute}$\n`, () => check(expected, noMedia.id, ...args))),
@@ -209,13 +211,20 @@ test('acceptance · the export and plan CLI detect source-bypassing faults', asy
     check('PASS');
   });
 
-  const mappings = [{ from, to, status: 301 }, { from: from + '/', to, status: 301 }];
+  const historicalAliases = compatibility.parseRedirects(read(join(dist, '_redirects')))
+    .filter(({ to: destination }) => destination === from)
+    .map(({ from: historical, status }) => ({ from: historical, to, status }));
+  const mappings = [{ from, to, status: 301 }, { from: from + '/', to, status: 301 }, ...historicalAliases];
   const savePlan = (changes, redirects) => writeFileSync(planFile, JSON.stringify({ changes, redirects }));
   const change = { id: talk.id, slug: to.split('/').at(-1) };
   const graphCases = {
     'complete direct mapping': () => check('PASS', null, '--plan', planFile),
     'missing required mapping': (expected) => {
       savePlan([change], []);
+      check(expected, talk.id, '--plan', planFile);
+    },
+    'missing trailing slash alias': (expected) => {
+      savePlan([change], mappings.filter(({ from: source }) => source !== from + '/'));
       check(expected, talk.id, '--plan', planFile);
     },
     loop: (expected) => changedFile(join(dist, '_redirects'), (text) =>

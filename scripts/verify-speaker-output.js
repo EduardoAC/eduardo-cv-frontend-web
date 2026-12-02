@@ -5,6 +5,7 @@ const { existsSync, readFileSync, readdirSync } = require('node:fs');
 const { join, relative, resolve, sep } = require('node:path');
 const { isDeepStrictEqual, parseArgs } = require('node:util');
 const { DomUtils, parseDocument } = require('htmlparser2');
+const { parser: xmlParser } = require('sax');
 const { resolveExport } = require('./lib/exported-html');
 const { generateSpeakerRedirects } = require('./generate-speaker-redirects');
 const { parseRedirects, planCompatibility, publicPaths, verifyCompatibility } = require('./lib/speaker-compatibility');
@@ -16,6 +17,16 @@ const authorPath = '/blog/author/eduardo-aparicio-cardenes#person';
 const token = (text, word) => (text ?? '').toLowerCase().split(/[\s,]+/).includes(word);
 
 function parseSitemap(xml) {
+  const strict = xmlParser(true, { xmlns: true });
+  let depth = 0;
+  let roots = 0;
+  strict.onopentag = () => {
+    if (depth++ === 0 && ++roots !== 1) throw new Error('Multiple document elements');
+  };
+  strict.onclosetag = () => { depth -= 1; };
+  strict.onerror = (error) => { throw error; };
+  strict.ondoctype = () => { throw new Error('Unexpected XML document type'); };
+  strict.write(xml).close();
   const sitemap = parseDocument(xml, { xmlMode: true });
   const urlset = DomUtils.findOne((node) => node.name === 'urlset', sitemap.children);
   if (!urlset) throw new Error('Expected a sitemap urlset in sitemap.xml.');
@@ -52,7 +63,14 @@ function crawlAllowed(text, pathname) {
 
 function verifyExport({ dir, appearances, origin, report }) {
   const site = resolveExport(dir, origin);
-  const sitemap = parseSitemap(readFileSync(join(dir, 'sitemap.xml'), 'utf8'));
+  let sitemap;
+  try {
+    sitemap = parseSitemap(readFileSync(join(dir, 'sitemap.xml'), 'utf8'));
+  } catch (error) {
+    report('SEO_SITEMAP_XML', 'catalogue', '/sitemap.xml', 'well-formed sitemap XML', error.message,
+      'Regenerate the sitemap and correct malformed XML.', 'sitemap.xml');
+    return [];
+  }
   const robots = readFileSync(join(dir, 'robots.txt'), 'utf8');
   const headersPath = join(dir, '_headers');
   const headers = existsSync(headersPath) ? readFileSync(headersPath, 'utf8') : '';
