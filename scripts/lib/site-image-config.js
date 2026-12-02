@@ -1,10 +1,18 @@
 const speakerAppearances = require('../../content/speaker/appearances.json');
 
+const siteImageVariantOptions = { outputSubdirectory: 'generated/site-images', variantName: 'site' };
+const speakerCoverWidths = [400, 640, 960, 1280];
+const speakerCoverImages = ({ deck, cover, recording }) => ({
+  opening: deck?.slides[0]?.preview,
+  cover,
+  poster: recording?.thumbnail,
+});
+
 const SITE_IMAGE_SPECS = [
-  ...speakerAppearances.flatMap(({ cover, recording, deck }) => {
-    const sources = new Set([deck?.slides[0]?.preview.src, cover?.src, recording?.thumbnail?.src]);
+  ...speakerAppearances.flatMap((appearance) => {
+    const sources = new Set(Object.values(speakerCoverImages(appearance)).map((image) => image?.src));
     sources.delete(undefined);
-    return [...sources].map((source) => ({ source, widths: [400, 640, 960, 1280], usage: 'speaker-cover' }));
+    return [...sources].map((source) => ({ source, widths: speakerCoverWidths, usage: 'speaker-cover' }));
   }),
   {
     source: '/images/speaker/eduardo-speaking-welcome.webp',
@@ -204,4 +212,7 @@ const getSiteImageSpecs = () => SITE_IMAGE_SPECS;
 module.exports = {
   SITE_IMAGE_SPECS,
   getSiteImageSpecs,
+  siteImageVariantOptions,
+  speakerCoverImages,
+  speakerCoverWidths,
 };

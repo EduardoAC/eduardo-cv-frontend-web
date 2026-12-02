@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 
 const { buildVariantSet } = require('./lib/image-pipeline');
-const { getSiteImageSpecs } = require('./lib/site-image-config');
+const { getSiteImageSpecs, siteImageVariantOptions } = require('./lib/site-image-config');
 const { generateSpeakerSlidePreviews } = require('./lib/speaker-slide-images');
 
 const generatedDirectory = path.join(process.cwd(), 'generated');
@@ -53,8 +53,7 @@ const generateManifest = async () => {
     const asset = await buildVariantSet({
       sourcePath: spec.source,
       widths: spec.widths,
-      outputSubdirectory: path.join('generated', 'site-images'),
-      variantName: 'site',
+      ...siteImageVariantOptions,
       format: 'webp',
       quality: 82,
       allowUpscale: spec.allowUpscale,

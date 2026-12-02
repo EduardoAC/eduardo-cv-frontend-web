@@ -1,4 +1,6 @@
 const { exportPathname } = require('./exported-html');
+const { getVariantWidths, toPublicVariantPath } = require('./image-pipeline');
+const { siteImageVariantOptions, speakerCoverImages, speakerCoverWidths } = require('./site-image-config');
 const { isKey, smallPreviewPath, withDeckSlug } = require('./speaker-slide-images');
 
 const route = ({ slug }) => `/speaker/${slug}`;
@@ -7,7 +9,9 @@ const migrationIdentity = ({ familyKey, workKey, deck }) => ({
 });
 const permanent = (status) => status === 301 || status === 308;
 const canonicalPath = (url) => exportPathname(url);
-const isSpeakerPath = (path) => /^\/(?:speaker(?:\/|$)|slides\/|speaker-media\/|images\/speaker\/)/.test(path ?? '');
+const isGeneratedSpeakerCover = (path) => path.startsWith('/generated/site-images/slides/');
+const isSpeakerPath = (path) => /^\/(?:speaker(?:\/|$)|slides\/|speaker-media\/|images\/speaker\/)/.test(path ?? '') ||
+  isGeneratedSpeakerCover(path ?? '');
 
 function parseRedirects(text) {
   return text.split(/\r?\n/).flatMap((line, index) => {
@@ -30,6 +34,13 @@ function publicPaths(appearance) {
     paths.set(`preview/${slide.id}`, slide.preview.src);
     if (slide.preview.width > 768) paths.set(`responsive/${slide.id}`, smallPreviewPath(slide.preview.src));
     if (slide.download) paths.set(`download/${slide.id}`, slide.download.src);
+  }
+  for (const [role, image] of Object.entries(speakerCoverImages(appearance))) {
+    if (!image?.src.startsWith('/slides/')) continue;
+    for (const width of getVariantWidths(speakerCoverWidths, image.width)) {
+      const { publicPath } = toPublicVariantPath({ ...siteImageVariantOptions, sourcePath: image.src, width });
+      paths.set(`cover-variant/${role}/${width}`, publicPath);
+    }
   }
   return paths;
 }
@@ -180,4 +191,4 @@ function planCompatibility({ changes, proposed, appearances, redirects, file, re
   });
 }
 
-module.exports = { movedPublicPaths, parseRedirects, planCompatibility, publicPaths, verifyCompatibility };
+module.exports = { isGeneratedSpeakerCover, movedPublicPaths, parseRedirects, planCompatibility, publicPaths, verifyCompatibility };
