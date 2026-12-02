@@ -2,6 +2,9 @@ const { exportPathname } = require('./exported-html');
 const { isKey, smallPreviewPath, withDeckSlug } = require('./speaker-slide-images');
 
 const route = ({ slug }) => `/speaker/${slug}`;
+const migrationIdentity = ({ familyKey, workKey, deck }) => ({
+  familyKey, workKey, ...(deck && { 'deck.id': deck.id, 'deck.revision': deck.revision }),
+});
 const permanent = (status) => status === 301 || status === 308;
 const canonicalPath = (url) => exportPathname(url);
 const isSpeakerPath = (path) => /^\/(?:speaker(?:\/|$)|slides\/|speaker-media\/|images\/speaker\/)/.test(path ?? '');
@@ -104,6 +107,15 @@ function verifyCompatibility({ redirects, file, previous = [], appearances, repo
 
   for (const old of previous) {
     const current = currentById.get(old.id);
+    if (current && (old.slug !== current.slug || (old.deck && old.deck.talkSlug !== current.deck?.talkSlug))) {
+      const after = migrationIdentity(current);
+      for (const [field, value] of Object.entries(migrationIdentity(old))) {
+        if (value !== after[field]) {
+          issue('SPEAKER_IDENTITY', { from: route(old) }, { [field]: value ?? null }, { [field]: after[field] ?? null },
+            'Preserve the published analytics and deck identity during a URL migration.', old.id);
+        }
+      }
+    }
     for (const [oldPath, nextPath] of movedPublicPaths(old, current)) {
       required(oldPath, nextPath, old.id);
       if (!nextPath) continue;

@@ -223,6 +223,13 @@ test('acceptance · the export and plan CLI detect source-bypassing faults', asy
       () => check('SPEAKER_CONTENT', talk.id));
     check('PASS');
   });
+  await t.test('a playbook must preserve its native list order', () => {
+    const example = stock.find(({ detail }) => detail?.playbook);
+    const file = join(dist, 'speaker', example.slug + '.html');
+    changedFile(file, (html) => html.replace(/(<h2 id="talk-playbook">[^<]+<\/h2><ol>)(<li>[^<]+<\/li>)(<li>[^<]+<\/li>)/,
+      '$1$3$2'), () => check('SPEAKER_CONTENT', example.id));
+    check('PASS');
+  });
 
   const existingRules = compatibility.parseRedirects(read(join(dist, '_redirects')));
   const historicalAliases = existingRules
@@ -231,6 +238,11 @@ test('acceptance · the export and plan CLI detect source-bypassing faults', asy
   const mappings = [{ from, to, status: 301 }, { from: from + '/', to, status: 301 }, ...historicalAliases];
   const savePlan = (changes, redirects) => writeFileSync(planFile, JSON.stringify({ changes, redirects }));
   const change = { id: talk.id, slug: to.split('/').at(-1) };
+  const deckChange = { ...change, deckSlug: 'payment-iframe-fixture' };
+  const next = { ...slideImages.withDeckSlug(talk, deckChange.deckSlug), slug: deckChange.slug };
+  const moved = compatibility.movedPublicPaths(talk, next);
+  const mediaMappings = (paths) => [...Array.from(paths, ([from, to]) => ({ from, to, status: 301 })),
+    ...existingRules.filter(({ to }) => paths.has(to)).map((rule) => ({ ...rule, to: paths.get(rule.to) }))];
   const graphCases = {
     'complete direct mapping': () => check('PASS', null, '--plan', planFile),
     'missing required mapping': (expected) => {
@@ -250,18 +262,33 @@ test('acceptance · the export and plan CLI detect source-bypassing faults', asy
       check(expected, talk.id, '--plan', planFile);
     },
     'missing migrated slide download mapping': (expected) => {
-      const deckChange = { ...change, deckSlug: 'payment-iframe-fixture' };
-      const next = { ...slideImages.withDeckSlug(talk, deckChange.deckSlug), slug: deckChange.slug };
-      const moved = compatibility.movedPublicPaths(talk, next);
-      const aliases = existingRules.filter(({ to }) => moved.has(to));
-      const mediaMappings = [...moved].map(([from, to]) => ({ from, to, status: 301 }));
-      for (const alias of aliases) mediaMappings.push({ ...alias, to: moved.get(alias.to) });
       const download = talk.deck.slides.find((slide) => slide.download).download.src;
       assert.ok(moved.has(download), 'The plan must include published originals');
-      savePlan([deckChange], mediaMappings);
+      savePlan([deckChange], mediaMappings(moved));
       check('PASS', null, '--plan', planFile);
-      savePlan([deckChange], mediaMappings.filter(({ from }) => from !== download));
+      savePlan([deckChange], mediaMappings(moved).filter(({ from }) => from !== download));
       check(expected, talk.id, '--plan', planFile);
+    },
+    'missing migrated responsive preview mapping': (expected) => {
+      const responsiveChange = { id: peer.id, slug: 'hybrid-rendering-fixture', deckSlug: 'hybrid-rendering-fixture' };
+      const replacement = { ...slideImages.withDeckSlug(peer, responsiveChange.deckSlug), slug: responsiveChange.slug };
+      const paths = compatibility.movedPublicPaths(peer, replacement);
+      const responsive = slideImages.smallPreviewPath(peer.deck.slides.find(({ preview }) => preview.width > 768).preview.src);
+      assert.ok(paths.has(responsive), 'The plan must include published responsive previews');
+      savePlan([responsiveChange], mediaMappings(paths));
+      check('PASS', null, '--plan', planFile);
+      savePlan([responsiveChange], mediaMappings(paths).filter(({ from }) => from !== responsive));
+      check(expected, peer.id, '--plan', planFile);
+    },
+    'removed previously exported alias': (expected) => {
+      const redirects = join(dist, '_redirects');
+      const previous = join(folder, 'previous-redirects');
+      const alias = existingRules.find(({ from, to }) => from.startsWith('/images/speaker/slides/') && to === firstSlide.preview.src);
+      assert.ok(alias, 'Use an actual published alias');
+      writeFileSync(previous, read(redirects));
+      check('PASS', null, '--previous-redirects', previous);
+      changedFile(redirects, (text) => text.split('\n').filter((line) => !line.startsWith(alias.from + ' ')).join('\n'),
+        () => check(expected, 'historical alias', '--previous-redirects', previous));
     },
     'missing legacy download target': (expected) => changedFile(join(dist, '_redirects'), (text) =>
       text + '\n/slides/fixture-original.png /slides/fixture-missing.png 301\n', () => check(expected, 'hosting')),
@@ -275,6 +302,23 @@ test('acceptance · the export and plan CLI detect source-bypassing faults', asy
       check('PASS', null, '--plan', planFile);
     });
   }
+});
+
+test('acceptance · URL migration retains analytics and deck identity', () => {
+  const previous = stock.find(({ id }) => id === 'react-alicante-2026');
+  const current = { ...previous, slug: 'payment-iframe-identity-fixture' };
+  const redirects = Array.from(compatibility.movedPublicPaths(previous, current), ([from, to]) => ({ from, to, status: 301 }));
+  const check = (candidate) => {
+    const findings = [];
+    compatibility.verifyCompatibility({ redirects, previous: [previous], appearances: [candidate],
+      file: (path) => path === '/speaker/' + current.slug, report: (...finding) => findings.push(finding) });
+    return findings;
+  };
+  assert.deepEqual(check(current), []);
+  const changed = { ...current, familyKey: 'fixture', workKey: 'fixture',
+    deck: { ...current.deck, id: 'fixture', revision: 'fixture' } };
+  assert.deepEqual(check(changed).map(([rule, id, , expected]) => [rule, id, Object.keys(expected)[0]]),
+    ['familyKey', 'workKey', 'deck.id', 'deck.revision'].map((field) => ['SPEAKER_IDENTITY', previous.id, field]));
 });
 
 test('acceptance · a changed protected pixel fails the existing section comparator', async (t) => {

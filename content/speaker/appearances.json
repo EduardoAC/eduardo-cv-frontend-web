@@ -1,7 +1,7 @@
 [
   {
     "id": "aws-ug-uk-2026",
-    "slug": "aws-ug-uk-2026",
+    "slug": "aws-multi-tenant-frontend-migration-from-console-to-terraform",
     "title": "Zero Incidents, €300M+ in Monthly Deposits: Migrating a Multi-Jurisdiction Frontend from Shared to Dedicated AWS",
     "event": "AWS User Group UK, London",
     "status": "delivered",
@@ -11,19 +11,95 @@
     "sourceUrl": "https://awsuguk.org/videos/eduardo-aparicio-cardenes-18-11-2026/",
     "premise": "We moved a live payment frontend from shared AWS infrastructure to dedicated stacks, one jurisdiction at a time. Running both in parallel let us switch each market back without another release.",
     "detail": {
+      "introduction": [
+        "What started as a ticket to move our AWS configuration into Terraform became a 17-month journey to rethink how we owned, operated and evolved the frontend infrastructure behind Player Cashier.",
+        "At AWS User Group UK, I shared how our Payment Experience and Platform Infrastructure teams migrated a live, multi-tenant payment frontend from shared AWS infrastructure and manual console configuration to dedicated, jurisdiction-owned infrastructure managed through Terraform, without a production incident attributed to the migration."
+      ],
       "background": [
-        "One change to the shared S3 and CloudFront setup could affect several jurisdictions. We wanted each team to own its infrastructure and see what it cost, while customers continued to use the same payment frontend.",
-        "We built dedicated stacks in Terraform and sent each release to both environments. That gave us a chance to verify the new path in production before customers depended on it. For each jurisdiction, a feature flag let us change the route and switch it back without cutting another release.",
-        "I co-led the migration with Pavel Baturko and worked with Platform Infrastructure to plan the cutovers, validation and recovery."
+        "I co-led the migration with Pavel Baturko. Payment Experience and Platform Infrastructure worked together to plan the cutovers, validation and recovery."
       ],
+      "sectionGroup": {
+        "sections": [
+          {
+            "title": "From shared infrastructure to independent ownership",
+            "body": [
+              "Player Cashier is a single frontend application responsible for deposits and withdrawals across web and native mobile applications. As the payment experience expanded across jurisdictions, shared AWS accounts and infrastructure increasingly coupled markets and teams together.",
+              "Provisioning was largely manual, infrastructure ownership was difficult to establish, and shared resources widened the potential impact of configuration changes.",
+              "Together with Platform Infrastructure, we evolved that architecture towards dedicated Player Cashier AWS accounts and independent infrastructure stacks for each jurisdiction. Each market received its own S3 origin, CloudFront distribution, DNS boundaries, certificate and Content Security Policy, while appropriate platform-level capabilities remained shared.",
+              "The shared capabilities included AWS WAF and CloudFront Functions.",
+              "The objective was not simply to reproduce the existing infrastructure in another AWS account. It was to establish clearer ownership boundaries and make market infrastructure independently manageable."
+            ]
+          },
+          {
+            "title": "From AWS Console to Terraform",
+            "body": [
+              "The original infrastructure had evolved through manual configuration in the AWS Console. Market provisioning, configuration reviews and resource changes depended heavily on manual processes.",
+              "Moving to Terraform allowed us to define infrastructure through version-controlled code, review proposed changes before applying them and make market provisioning repeatable.",
+              "Infrastructure changes became reviewed pull requests rather than undocumented console operations. This improved traceability, reduced manual coordination and established a more sustainable operational model.",
+              "We deliberately avoided premature abstractions while learning which differences between markets represented genuine requirements and which were historical configuration drift.",
+              "Terraform became an operational and security control, not simply a provisioning tool."
+            ]
+          },
+          {
+            "title": "Designing the transition, not only the target",
+            "body": [
+              "Creating the new infrastructure was only part of the challenge. We also needed to move a live payment experience without exposing customers to unnecessary risk.",
+              "CloudFront's alternate-domain-name constraints prevented our original plan of gradually shifting traffic between distributions using the same hostname.",
+              "Instead, we introduced new delegated hostnames, deployed the same immutable application build to both infrastructure estates and used feature flags to select the delivery path for each jurisdiction and channel.",
+              "This allowed us to validate the new infrastructure in production, compare operational behaviour and roll customers back without requiring another application release."
+            ]
+          },
+          {
+            "title": "Moving customers safely",
+            "body": [
+              "We introduced the new infrastructure progressively, beginning with lower-risk jurisdictions and moving through web and native mobile channels.",
+              "Expansion depended on both infrastructure health and payment health. A successfully rendered application was not sufficient evidence that the underlying customer journey remained healthy.",
+              "Feature flags moved 97.2% of CDN requests to the new infrastructure in the measured seven-day sample. The remaining legacy traffic required a controlled CloudFront alias migration, with rehearsed tooling, agreed maintenance windows and independently measured cutover times."
+            ]
+          },
+          {
+            "title": "Finishing the migration",
+            "body": [
+              "The migration was not complete when most customers had moved.",
+              "We analysed remaining legacy traffic, identified undocumented consumers, transferred DNS ownership and retired obsolete infrastructure only when the evidence supported doing so.",
+              "The result was an independently owned frontend infrastructure model with smaller market-specific failure boundaries, reviewed infrastructure changes, clearer cost attribution and repeatable market provisioning.",
+              "The project closed without a production incident attributed to the migration or a required rollback. Planned interruptions on legacy hostnames were measured and communicated separately."
+            ]
+          }
+        ]
+      },
+      "playbook": {
+        "title": "Eight-step migration playbook",
+        "steps": [
+          "Inventory existing infrastructure before writing Terraform.",
+          "Establish one reviewed infrastructure stack per jurisdiction.",
+          "Identify the hardest technical migration constraint early.",
+          "Treat a new hostname as a new browser origin.",
+          "Dual-deploy and validate in production before switching customers.",
+          "Roll out by risk, monitoring infrastructure and business outcomes.",
+          "End coexistence through rehearsed and measured cutovers.",
+          "Prove legacy infrastructure is unused before removing it."
+        ]
+      },
       "takeaways": [
-        "Plan how the old and new systems will run together before designing the cutover.",
-        "Make rollback a routing decision that can be made for one jurisdiction at a time.",
-        "Check what happens to payments alongside infrastructure health before widening the rollout."
+        "Design the transition architecture, not only the target architecture.",
+        "Dual-deploy before switching traffic so migration becomes a routing decision rather than a deployment event.",
+        "Reduce failure boundaries through jurisdiction-owned Terraform infrastructure.",
+        "Roll out by risk and validate both infrastructure health and business outcomes.",
+        "Move infrastructure changes from manual console operations into reviewed pull requests."
       ],
-      "conclusion": "Find the hardest migration constraint while the plan is still easy to change. For us, it was how CloudFront assigns alternate names.",
+      "conclusion": "Migrating infrastructure is not only about reaching a better target architecture. It is also about establishing the ownership, operational controls and transition strategy that allow a live product to evolve safely.",
       "relatedArticles": [
-        "frontend-infrastructure-at-scale-aws-s3-cloudfront-migration"
+        {
+          "slug": "frontend-infrastructure-at-scale-aws-s3-cloudfront-migration",
+          "title": "The architectural decisions behind our AWS S3 and CloudFront migration"
+        }
+      ],
+      "resources": [
+        {
+          "appearanceId": "halfstack-vienna-2026",
+          "title": "The wider 20-month engineering evolution of Player Cashier"
+        }
       ]
     },
     "recording": {
@@ -31,7 +107,7 @@
       "watchUrl": "https://awsuguk.org/videos/eduardo-aparicio-cardenes-18-11-2026/",
       "youtubeId": "m8IV_1eVUmA",
       "thumbnail": {
-        "src": "/slides/zero-incidents-aws-migration-2026-11-18/01-opening.webp",
+        "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/01-opening.webp",
         "width": 960,
         "height": 540,
         "alt": "AWS migration opening slide with payment scale and outcomes, crediting Pavel Baturko",
@@ -51,14 +127,14 @@
           "title": "Zero incidents",
           "caption": "The deposits figure describes the live platform’s scale. The incident count describes the migration, which Eduardo co-led with Pavel Baturko.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/01-opening.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/01-opening.webp",
             "width": 960,
             "height": 540,
             "alt": "AWS migration opening slide with payment scale and outcomes, crediting Pavel Baturko"
           },
           "download": {
             "id": "slide-opening",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/01-zero-incidents-aws-migration-opening-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/01-aws-multi-tenant-frontend-migration-from-console-to-terraform-opening-2026-11-18.png",
             "bytes": 114097,
             "format": "png"
           }
@@ -69,14 +145,14 @@
           "title": "Before we start",
           "caption": "The talk describes choices made for one system and the trade-offs behind them. Use the constraints to decide what carries over to your own migration.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/02-before-we-start.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/02-before-we-start.webp",
             "width": 960,
             "height": 540,
             "alt": "Eduardo sets expectations for a frontend engineer’s migration story"
           },
           "download": {
             "id": "slide-before-we-start",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/02-zero-incidents-aws-migration-before-we-start-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/02-aws-multi-tenant-frontend-migration-from-console-to-terraform-before-we-start-2026-11-18.png",
             "bytes": 148954,
             "format": "png"
           }
@@ -87,14 +163,14 @@
           "title": "One web app, every channel, every market",
           "caption": "A single source build still reaches customers through several clients. The migration had to work for each channel and jurisdiction.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/03-one-web-app.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/03-one-web-app.webp",
             "width": 960,
             "height": 540,
             "alt": "Web, iOS and Android all load one cashier application served from S3 and CloudFront"
           },
           "download": {
             "id": "slide-one-web-app",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/03-zero-incidents-aws-migration-one-web-app-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/03-aws-multi-tenant-frontend-migration-from-console-to-terraform-one-web-app-2026-11-18.png",
             "bytes": 132311,
             "format": "png"
           }
@@ -105,14 +181,14 @@
           "title": "Ten chapters, one journey",
           "caption": "The talk spends most of its time on how to move a live system, from the first market to retiring the old infrastructure.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/04-talk-map.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/04-talk-map.webp",
             "width": 960,
             "height": 540,
             "alt": "Contents from the original shared setup to the lessons after teardown"
           },
           "download": {
             "id": "slide-talk-map",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/04-zero-incidents-aws-migration-talk-map-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/04-aws-multi-tenant-frontend-migration-from-console-to-terraform-talk-map-2026-11-18.png",
             "bytes": 103356,
             "format": "png"
           }
@@ -123,14 +199,14 @@
           "title": "The problem",
           "caption": "Start with who owned the old infrastructure, what its resources were shared with and where a mistake could spread.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/05-problem.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/05-problem.webp",
             "width": 960,
             "height": 540,
             "alt": "Chapter divider on the old payment infrastructure"
           },
           "download": {
             "id": "slide-problem",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/05-zero-incidents-aws-migration-problem-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/05-aws-multi-tenant-frontend-migration-from-console-to-terraform-problem-2026-11-18.png",
             "bytes": 26221,
             "format": "png"
           }
@@ -141,14 +217,14 @@
           "title": "What made the cashier hard to change",
           "caption": "These problems reinforced each other. A manual change was harder to review and could reach other applications or markets in the same account.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/06-risks.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/06-risks.webp",
             "width": 960,
             "height": 540,
             "alt": "Lists of risks around access, manual setup, ownership, cost, certificates and shared policies"
           },
           "download": {
             "id": "slide-risks",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/06-zero-incidents-aws-migration-risks-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/06-aws-multi-tenant-frontend-migration-from-console-to-terraform-risks-2026-11-18.png",
             "bytes": 154258,
             "format": "png"
           }
@@ -159,14 +235,14 @@
           "title": "Before the migration",
           "caption": "Several distributions could read from the same bucket. The resource diagram shows why a small upload could have a much wider effect.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/07-shared-accounts.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/07-shared-accounts.webp",
             "width": 960,
             "height": 540,
             "alt": "Diagram of central DNS, shared CloudFront distributions and regional storage"
           },
           "download": {
             "id": "slide-shared-accounts",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/07-zero-incidents-aws-migration-shared-accounts-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/07-aws-multi-tenant-frontend-migration-from-console-to-terraform-shared-accounts-2026-11-18.png",
             "bytes": 125606,
             "format": "png"
           },
@@ -178,14 +254,14 @@
           "title": "A small tenant in two shared accounts",
           "caption": "Counting resources understates the reach of shared storage. A single bucket distributed builds to several markets.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/08-tenant-share.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/08-tenant-share.webp",
             "width": 960,
             "height": 540,
             "alt": "Four charts showing the cashier’s share of CloudFront distributions and S3 buckets"
           },
           "download": {
             "id": "slide-tenant-share",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/08-zero-incidents-aws-migration-tenant-share-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/08-aws-multi-tenant-frontend-migration-from-console-to-terraform-tenant-share-2026-11-18.png",
             "bytes": 143383,
             "format": "png"
           }
@@ -196,14 +272,14 @@
           "title": "Who could change the payment estate",
           "caption": "Moving to dedicated accounts let the team keep access with the people who needed it for cashier operations.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/09-access-boundaries.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/09-access-boundaries.webp",
             "width": 960,
             "height": 540,
             "alt": "Before-and-after access counts for pre-production and production"
           },
           "download": {
             "id": "slide-access-boundaries",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/09-zero-incidents-aws-migration-access-boundaries-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/09-aws-multi-tenant-frontend-migration-from-console-to-terraform-access-boundaries-2026-11-18.png",
             "bytes": 126641,
             "format": "png"
           }
@@ -214,14 +290,14 @@
           "title": "A quick introduction",
           "caption": "Eduardo describes the migration from his work on the payment frontend and credits the collaboration with Platform Infrastructure.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/10-speaker-introduction.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/10-speaker-introduction.webp",
             "width": 960,
             "height": 540,
             "alt": "A photo of Eduardo, his role at the time of the talk, and a LinkedIn QR code"
           },
           "download": {
             "id": "slide-speaker-introduction",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/10-zero-incidents-aws-migration-speaker-introduction-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/10-aws-multi-tenant-frontend-migration-from-console-to-terraform-speaker-introduction-2026-11-18.png",
             "bytes": 393294,
             "format": "png"
           }
@@ -232,14 +308,14 @@
           "title": "The desired architecture",
           "caption": "The goal was to make each market’s infrastructure repeatable and give it a failure boundary of its own.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/11-desired-architecture.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/11-desired-architecture.webp",
             "width": 960,
             "height": 540,
             "alt": "Chapter divider introducing the target infrastructure"
           },
           "download": {
             "id": "slide-desired-architecture",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/11-zero-incidents-aws-migration-desired-architecture-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/11-aws-multi-tenant-frontend-migration-from-console-to-terraform-desired-architecture-2026-11-18.png",
             "bytes": 38445,
             "format": "png"
           }
@@ -250,14 +326,14 @@
           "title": "One stack per market",
           "caption": "Repeat a reviewed pattern while giving each jurisdiction its own delivery boundary, certificates and security headers.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/12-market-stacks.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/12-market-stacks.webp",
             "width": 960,
             "height": 540,
             "alt": "Market-specific DNS, CloudFront and S3 stacks in production and non-production"
           },
           "download": {
             "id": "slide-market-stacks",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/12-zero-incidents-aws-migration-market-stacks-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/12-aws-multi-tenant-frontend-migration-from-console-to-terraform-market-stacks-2026-11-18.png",
             "bytes": 142425,
             "format": "png"
           },
@@ -269,14 +345,14 @@
           "title": "From console to pull request",
           "caption": "A Terraform diff makes a change reviewable before it runs. Keeping the plan and history in Git also gives the team evidence afterwards.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/13-pull-request-workflow.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/13-pull-request-workflow.webp",
             "width": 960,
             "height": 540,
             "alt": "Before-and-after workflow from manual AWS console actions to a reviewed Terraform plan"
           },
           "download": {
             "id": "slide-pull-request-workflow",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/13-zero-incidents-aws-migration-pull-request-workflow-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/13-aws-multi-tenant-frontend-migration-from-console-to-terraform-pull-request-workflow-2026-11-18.png",
             "bytes": 146201,
             "format": "png"
           },
@@ -288,14 +364,14 @@
           "title": "The migration scope",
           "caption": "The migration scope includes customers’ existing entry points and every team needed to change them safely.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/14-migration-scope.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/14-migration-scope.webp",
             "width": 960,
             "height": 540,
             "alt": "Chapter divider listing markets, channels, CDNs, hostnames and teams"
           },
           "download": {
             "id": "slide-migration-scope",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/14-zero-incidents-aws-migration-migration-scope-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/14-aws-multi-tenant-frontend-migration-from-console-to-terraform-migration-scope-2026-11-18.png",
             "bytes": 36843,
             "format": "png"
           }
@@ -306,14 +382,14 @@
           "title": "Inventory of the shared estate",
           "caption": "Compare environments before encoding their differences in Terraform. Some differences will prove to be requirements and some will be historical accidents.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/15-inventory.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/15-inventory.webp",
             "width": 960,
             "height": 540,
             "alt": "Non-production and production inventories of distributions, buckets, certificates and policies"
           },
           "download": {
             "id": "slide-inventory",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/15-zero-incidents-aws-migration-inventory-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/15-aws-multi-tenant-frontend-migration-from-console-to-terraform-inventory-2026-11-18.png",
             "bytes": 119451,
             "format": "png"
           }
@@ -324,14 +400,14 @@
           "title": "The scope was people too",
           "caption": "A decision record serves a different job from a runbook. Give each group the specific decision, change or evidence it needs.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/16-coordination.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/16-coordination.webp",
             "width": 960,
             "height": 540,
             "alt": "Ten groups and the different documents used to coordinate their changes"
           },
           "download": {
             "id": "slide-coordination",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/16-zero-incidents-aws-migration-coordination-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/16-aws-multi-tenant-frontend-migration-from-console-to-terraform-coordination-2026-11-18.png",
             "bytes": 147113,
             "format": "png"
           }
@@ -342,14 +418,14 @@
           "title": "One market first",
           "caption": "Choose an early market where you can discover constraints before they affect the wider rollout.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/17-first-market.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/17-first-market.webp",
             "width": 960,
             "height": 540,
             "alt": "Chapter divider on the first Serbia rollout and a CloudFront constraint"
           },
           "download": {
             "id": "slide-first-market",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/17-zero-incidents-aws-migration-first-market-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/17-aws-multi-tenant-frontend-migration-from-console-to-terraform-first-market-2026-11-18.png",
             "bytes": 32771,
             "format": "png"
           }
@@ -360,14 +436,14 @@
           "title": "Serbia’s end-to-end stack",
           "caption": "This is the path customers would eventually use. The routing question was how to introduce it gradually alongside the legacy stack.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/18-serbia-stack.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/18-serbia-stack.webp",
             "width": 960,
             "height": 540,
             "alt": "Request path from web and apps through Route 53, CloudFront and a private S3 origin"
           },
           "download": {
             "id": "slide-serbia-stack",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/18-zero-incidents-aws-migration-serbia-stack-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/18-aws-multi-tenant-frontend-migration-from-console-to-terraform-serbia-stack-2026-11-18.png",
             "bytes": 138524,
             "format": "png"
           }
@@ -378,14 +454,14 @@
           "title": "The CloudFront rule that changed the plan",
           "caption": "The planned weighted DNS split needed both distributions to own the same alternate hostname. That constraint ruled out the original canary design.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/19-cloudfront-alias-constraint.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/19-cloudfront-alias-constraint.webp",
             "width": 960,
             "height": 540,
             "alt": "Diagram showing why the same alternate hostname cannot belong to two CloudFront distributions"
           },
           "download": {
             "id": "slide-cloudfront-alias-constraint",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/19-zero-incidents-aws-migration-cloudfront-alias-constraint-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/19-aws-multi-tenant-frontend-migration-from-console-to-terraform-cloudfront-alias-constraint-2026-11-18.png",
             "bytes": 134243,
             "format": "png"
           }
@@ -396,14 +472,14 @@
           "title": "Four ways forward",
           "caption": "The team accepted more work in clients to gain gradual rollout and straightforward rollback per market and channel.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/20-routing-options.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/20-routing-options.webp",
             "width": 960,
             "height": 540,
             "alt": "Comparison of redirects, edge routing, a one-time switch and new hostnames selected by flags"
           },
           "download": {
             "id": "slide-routing-options",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/20-zero-incidents-aws-migration-routing-options-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/20-aws-multi-tenant-frontend-migration-from-console-to-terraform-routing-options-2026-11-18.png",
             "bytes": 150502,
             "format": "png"
           }
@@ -414,14 +490,14 @@
           "title": "Why the team needed its own hosted zones",
           "caption": "Delegation let the cashier team manage new names and certificate validation while the parent zone remained under central ownership.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/21-hosted-zones.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/21-hosted-zones.webp",
             "width": 960,
             "height": 540,
             "alt": "DNS delegation diagram with separate production and non-production zones"
           },
           "download": {
             "id": "slide-hosted-zones",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/21-zero-incidents-aws-migration-hosted-zones-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/21-aws-multi-tenant-frontend-migration-from-console-to-terraform-hosted-zones-2026-11-18.png",
             "bytes": 154277,
             "format": "png"
           }
@@ -432,14 +508,14 @@
           "title": "What changes when the hostname changes",
           "caption": "Treat a new hostname as a new browser origin. Check assumptions at handoffs, including redirect URLs and app allowlists.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/22-origin-changes.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/22-origin-changes.webp",
             "width": 960,
             "height": 540,
             "alt": "Checklist for storage, cookies, postMessage, allowlists and environment detection"
           },
           "download": {
             "id": "slide-origin-changes",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/22-zero-incidents-aws-migration-origin-changes-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/22-aws-multi-tenant-frontend-migration-from-console-to-terraform-origin-changes-2026-11-18.png",
             "bytes": 180362,
             "format": "png"
           }
@@ -450,14 +526,14 @@
           "title": "Three paths to keep working",
           "caption": "Validate the journeys that enter, serve and return to the cashier. They change at different points in the migration.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/23-three-paths.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/23-three-paths.webp",
             "width": 960,
             "height": 540,
             "alt": "A flow diagram for runtime host selection, deployments and payment return URLs"
           },
           "download": {
             "id": "slide-three-paths",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/23-zero-incidents-aws-migration-three-paths-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/23-aws-multi-tenant-frontend-migration-from-console-to-terraform-three-paths-2026-11-18.png",
             "bytes": 157850,
             "format": "png"
           },
@@ -469,14 +545,14 @@
           "title": "One market, every channel",
           "caption": "A working web rollout supplied evidence before the team widened the change to the different mobile clients.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/24-every-channel.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/24-every-channel.webp",
             "width": 960,
             "height": 540,
             "alt": "Chapter divider on introducing Serbia by web and then native apps"
           },
           "download": {
             "id": "slide-every-channel",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/24-zero-incidents-aws-migration-every-channel-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/24-aws-multi-tenant-frontend-migration-from-console-to-terraform-every-channel-2026-11-18.png",
             "bytes": 34818,
             "format": "png"
           }
@@ -487,14 +563,14 @@
           "title": "Design the transition",
           "caption": "Define how the estates coexist, how you observe both, and how you move back before sending customers through the new path.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/25-transition-architecture.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/25-transition-architecture.webp",
             "width": 960,
             "height": 540,
             "alt": "Identical builds deployed to the old and new estates, with flags selecting the route"
           },
           "download": {
             "id": "slide-transition-architecture",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/25-zero-incidents-aws-migration-transition-architecture-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/25-aws-multi-tenant-frontend-migration-from-console-to-terraform-transition-architecture-2026-11-18.png",
             "bytes": 149142,
             "format": "png"
           },
@@ -506,14 +582,14 @@
           "title": "Dual-deploy before switching traffic",
           "caption": "Putting the same build in both places let the team change the route independently of the application release.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/26-dual-deploy.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/26-dual-deploy.webp",
             "width": 960,
             "height": 540,
             "alt": "A comparison of switching as part of deployment versus as a routing decision"
           },
           "download": {
             "id": "slide-dual-deploy",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/26-zero-incidents-aws-migration-dual-deploy-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/26-aws-multi-tenant-frontend-migration-from-console-to-terraform-dual-deploy-2026-11-18.png",
             "bytes": 127116,
             "format": "png"
           },
@@ -525,14 +601,14 @@
           "title": "Serbia in production",
           "caption": "Keep going only while infrastructure signals and payment behaviour both look healthy. A flag can move one channel back if either changes.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/27-serbia-rollout.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/27-serbia-rollout.webp",
             "width": 960,
             "height": 540,
             "alt": "Channel rollout and checks for infrastructure and payment health"
           },
           "download": {
             "id": "slide-serbia-rollout",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/27-zero-incidents-aws-migration-serbia-rollout-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/27-aws-multi-tenant-frontend-migration-from-console-to-terraform-serbia-rollout-2026-11-18.png",
             "bytes": 135785,
             "format": "png"
           }
@@ -543,14 +619,14 @@
           "title": "Every market, by risk",
           "caption": "Use a deliberate order to limit how many customers are exposed while you learn whether the plan holds.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/28-market-risk.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/28-market-risk.webp",
             "width": 960,
             "height": 540,
             "alt": "Chapter divider on sequencing the rollout from smaller markets to Brazil"
           },
           "download": {
             "id": "slide-market-risk",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/28-zero-incidents-aws-migration-market-risk-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/28-aws-multi-tenant-frontend-migration-from-console-to-terraform-market-risk-2026-11-18.png",
             "bytes": 30842,
             "format": "png"
           }
@@ -561,14 +637,14 @@
           "title": "Every other market, smallest first",
           "caption": "CDN request volume gave the team a practical proxy for exposure. The apps followed in groups after the web rollout.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/29-rollout-order.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/29-rollout-order.webp",
             "width": 960,
             "height": 540,
             "alt": "Traffic comparison and dated rollout groups across the jurisdictions"
           },
           "download": {
             "id": "slide-rollout-order",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/29-zero-incidents-aws-migration-rollout-order-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/29-aws-multi-tenant-frontend-migration-from-console-to-terraform-rollout-order-2026-11-18.png",
             "bytes": 116748,
             "format": "png"
           }
@@ -579,14 +655,14 @@
           "title": "Watch and measure",
           "caption": "Watching the new infrastructure fill up also tells you what the rollout mechanism still cannot reach.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/30-watch-and-measure.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/30-watch-and-measure.webp",
             "width": 960,
             "height": 540,
             "alt": "Chapter divider on both health signals and the legacy request tail"
           },
           "download": {
             "id": "slide-watch-and-measure",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/30-zero-incidents-aws-migration-watch-and-measure-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/30-aws-multi-tenant-frontend-migration-from-console-to-terraform-watch-and-measure-2026-11-18.png",
             "bytes": 31395,
             "format": "png"
           }
@@ -597,14 +673,14 @@
           "title": "The new estate filled up in three weeks",
           "caption": "Traffic moved as the clients received the flags. Keep a separate view of the holdouts before deciding when to retire the old path.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/31-traffic-rise.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/31-traffic-rise.webp",
             "width": 960,
             "height": 540,
             "alt": "Traffic chart marking the web, apps and legacy hostname changes"
           },
           "download": {
             "id": "slide-traffic-rise",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/31-zero-incidents-aws-migration-traffic-rise-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/31-aws-multi-tenant-frontend-migration-from-console-to-terraform-traffic-rise-2026-11-18.png",
             "bytes": 187262,
             "format": "png"
           }
@@ -615,14 +691,14 @@
           "title": "What stayed on the old hostnames",
           "caption": "Those percentages measure requests. Older apps, cached web views and saved links could still reach the legacy address.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/32-remaining-requests.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/32-remaining-requests.webp",
             "width": 960,
             "height": 540,
             "alt": "Bar comparing 97.2% of requests on the new estate with 2.8% still using old hostnames"
           },
           "download": {
             "id": "slide-remaining-requests",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/32-zero-incidents-aws-migration-remaining-requests-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/32-aws-multi-tenant-frontend-migration-from-console-to-terraform-remaining-requests-2026-11-18.png",
             "bytes": 118556,
             "format": "png"
           }
@@ -633,14 +709,14 @@
           "title": "End coexistence",
           "caption": "The rollout moved most requests. The team still needed a way to move the remaining old hostnames without locking out customers.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/33-end-coexistence.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/33-end-coexistence.webp",
             "width": 960,
             "height": 540,
             "alt": "Chapter divider on the controlled DNS migration and its rehearsal"
           },
           "download": {
             "id": "slide-end-coexistence",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/33-zero-incidents-aws-migration-end-coexistence-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/33-aws-multi-tenant-frontend-migration-from-console-to-terraform-end-coexistence-2026-11-18.png",
             "bytes": 33171,
             "format": "png"
           }
@@ -651,14 +727,14 @@
           "title": "Why old apps keep calling the old hostname",
           "caption": "A small share of customers continues to use older versions. Waiting for adoption alone leaves some customers on names you still need to serve.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/34-old-app-versions.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/34-old-app-versions.webp",
             "width": 960,
             "height": 540,
             "alt": "Measured version adoption alongside an illustrative sketch of remaining requests"
           },
           "download": {
             "id": "slide-old-app-versions",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/34-zero-incidents-aws-migration-old-app-versions-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/34-aws-multi-tenant-frontend-migration-from-console-to-terraform-old-app-versions-2026-11-18.png",
             "bytes": 178370,
             "format": "png"
           }
@@ -669,14 +745,14 @@
           "title": "The alias is the cutover",
           "caption": "The hostname’s association determines which distribution can answer. DNS alone cannot remove the interval in which no distribution owns the name.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/35-alias-cutover.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/35-alias-cutover.webp",
             "width": 960,
             "height": 540,
             "alt": "Options for moving CloudFront aliases and the effect of a gap between owners"
           },
           "download": {
             "id": "slide-alias-cutover",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/35-zero-incidents-aws-migration-alias-cutover-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/35-aws-multi-tenant-frontend-migration-from-console-to-terraform-alias-cutover-2026-11-18.png",
             "bytes": 156803,
             "format": "png"
           }
@@ -687,14 +763,14 @@
           "title": "Rehearsal and the migration window",
           "caption": "Use the same mechanism in rehearsal and production. Then use actual payment activity to find a lower-risk window for each market.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/36-rehearsal-and-window.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/36-rehearsal-and-window.webp",
             "width": 960,
             "height": 540,
             "alt": "Non-production rehearsals alongside a heatmap of payment activity by hour"
           },
           "download": {
             "id": "slide-rehearsal-and-window",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/36-zero-incidents-aws-migration-rehearsal-and-window-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/36-aws-multi-tenant-frontend-migration-from-console-to-terraform-rehearsal-and-window-2026-11-18.png",
             "bytes": 178486,
             "format": "png"
           }
@@ -705,14 +781,14 @@
           "title": "Script for the switch, Terraform for the record",
           "caption": "The script handled the part that needed strict timing between accounts. Reviewed Terraform changes recorded the target state afterwards.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/37-script-and-record.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/37-script-and-record.webp",
             "width": 960,
             "height": 540,
             "alt": "Before, during and after sequence for the cutover script and prepared Terraform changes"
           },
           "download": {
             "id": "slide-script-and-record",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/37-zero-incidents-aws-migration-script-and-record-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/37-aws-multi-tenant-frontend-migration-from-console-to-terraform-script-and-record-2026-11-18.png",
             "bytes": 154045,
             "format": "png"
           }
@@ -723,14 +799,14 @@
           "title": "What the cutover timings measured",
           "caption": "Keep the number for the old names distinct from the health of the primary names. The chart shows both the per-hostname interruption and the wider orchestration window.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/38-measured-cutover.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/38-measured-cutover.webp",
             "width": 960,
             "height": 540,
             "alt": "Comparison of alias transfer windows and measured unreachability on legacy names"
           },
           "download": {
             "id": "slide-measured-cutover",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/38-zero-incidents-aws-migration-measured-cutover-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/38-aws-multi-tenant-frontend-migration-from-console-to-terraform-measured-cutover-2026-11-18.png",
             "bytes": 123074,
             "format": "png"
           },
@@ -742,14 +818,14 @@
           "title": "Why the team waited",
           "caption": "Lower traffic made the earlier slot tempting. The team kept the timing it had agreed with the people supporting customers.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/39-agreed-window.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/39-agreed-window.webp",
             "width": 960,
             "height": 540,
             "alt": "Brazil cutover comparison between a quiet early time and the agreed morning window"
           },
           "download": {
             "id": "slide-agreed-window",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/39-zero-incidents-aws-migration-agreed-window-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/39-aws-multi-tenant-frontend-migration-from-console-to-terraform-agreed-window-2026-11-18.png",
             "bytes": 114181,
             "format": "png"
           }
@@ -760,14 +836,14 @@
           "title": "Disable, delete, retain",
           "caption": "Teardown is part of the migration. Gather evidence that the old infrastructure is unused and identify the artefacts you need to retain.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/40-disable-delete-retain.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/40-disable-delete-retain.webp",
             "width": 960,
             "height": 540,
             "alt": "Chapter divider on retiring the shared infrastructure"
           },
           "download": {
             "id": "slide-disable-delete-retain",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/40-zero-incidents-aws-migration-disable-delete-retain-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/40-aws-multi-tenant-frontend-migration-from-console-to-terraform-disable-delete-retain-2026-11-18.png",
             "bytes": 34371,
             "format": "png"
           }
@@ -778,14 +854,14 @@
           "title": "Finishing means deleting with evidence",
           "caption": "Request counts alone can be misleading. Analyse what is still reaching the legacy distribution, then disable it before deleting it.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/41-teardown-evidence.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/41-teardown-evidence.webp",
             "width": 960,
             "height": 540,
             "alt": "Legacy request log analysis and the order of checks before teardown"
           },
           "download": {
             "id": "slide-teardown-evidence",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/41-zero-incidents-aws-migration-teardown-evidence-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/41-aws-multi-tenant-frontend-migration-from-console-to-terraform-teardown-evidence-2026-11-18.png",
             "bytes": 169854,
             "format": "png"
           },
@@ -797,14 +873,14 @@
           "title": "Keeping old builds read-only",
           "caption": "The old artefacts let an auditor reconstruct what a customer could have seen on a past date. Shared builds followed the longest applicable retention period.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/42-build-retention.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/42-build-retention.webp",
             "width": 960,
             "height": 540,
             "alt": "Market retention periods and the rationale for preserving old builds"
           },
           "download": {
             "id": "slide-build-retention",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/42-zero-incidents-aws-migration-build-retention-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/42-aws-multi-tenant-frontend-migration-from-console-to-terraform-build-retention-2026-11-18.png",
             "bytes": 119349,
             "format": "png"
           }
@@ -815,14 +891,14 @@
           "title": "Lessons and conclusions",
           "caption": "The conclusion compares the original operational problems with the changes that addressed them, then records what the team would change.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/43-lessons.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/43-lessons.webp",
             "width": 960,
             "height": 540,
             "alt": "Chapter divider on outcomes, mistakes and the migration method"
           },
           "download": {
             "id": "slide-lessons",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/43-zero-incidents-aws-migration-lessons-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/43-aws-multi-tenant-frontend-migration-from-console-to-terraform-lessons-2026-11-18.png",
             "bytes": 37625,
             "format": "png"
           }
@@ -833,14 +909,14 @@
           "title": "How the original problems closed",
           "caption": "Review outcomes against the problems that justified the project. The table separates operational improvements from the timing of the hostname move.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/44-outcomes.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/44-outcomes.webp",
             "width": 960,
             "height": 540,
             "alt": "Table connecting shared access, manual changes, attribution and certificate renewal to the end state"
           },
           "download": {
             "id": "slide-outcomes",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/44-zero-incidents-aws-migration-outcomes-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/44-aws-multi-tenant-frontend-migration-from-console-to-terraform-outcomes-2026-11-18.png",
             "bytes": 135597,
             "format": "png"
           }
@@ -851,14 +927,14 @@
           "title": "Where the team got it wrong",
           "caption": "Start logging sooner, state time zones explicitly and verify the DNS change before disabling anything. These are changes the team would make next time.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/45-what-went-wrong.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/45-what-went-wrong.webp",
             "width": 960,
             "height": 540,
             "alt": "Paired mistakes and improvements from the migration"
           },
           "download": {
             "id": "slide-what-went-wrong",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/45-zero-incidents-aws-migration-what-went-wrong-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/45-aws-multi-tenant-frontend-migration-from-console-to-terraform-what-went-wrong-2026-11-18.png",
             "bytes": 173693,
             "format": "png"
           }
@@ -869,14 +945,14 @@
           "title": "Eight steps from inventory to teardown",
           "caption": "The sequence carries the work through transition and cleanup. It also highlights the decisions that need evidence before customers are moved.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/46-eight-steps.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/46-eight-steps.webp",
             "width": 960,
             "height": 540,
             "alt": "A checklist spanning target infrastructure, rollout strategy, monitoring and retirement"
           },
           "download": {
             "id": "slide-eight-steps",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/46-zero-incidents-aws-migration-eight-steps-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/46-aws-multi-tenant-frontend-migration-from-console-to-terraform-eight-steps-2026-11-18.png",
             "bytes": 163898,
             "format": "png"
           }
@@ -887,14 +963,14 @@
           "title": "Moving customers safely",
           "caption": "Look for the hardest constraint while the plan is still easy to change. For this team it was how CloudFront assigns alternate names.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/47-migration-insight.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/47-migration-insight.webp",
             "width": 960,
             "height": 540,
             "alt": "Closing slide about building the target and then migrating customers"
           },
           "download": {
             "id": "slide-migration-insight",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/47-zero-incidents-aws-migration-migration-insight-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/47-aws-multi-tenant-frontend-migration-from-console-to-terraform-migration-insight-2026-11-18.png",
             "bytes": 68316,
             "format": "png"
           }
@@ -905,24 +981,29 @@
           "title": "Questions and further reading",
           "caption": "The related article below goes deeper into the infrastructure choices and the rollout patterns behind this appearance.",
           "preview": {
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/48-questions.webp",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/48-questions.webp",
             "width": 960,
             "height": 540,
             "alt": "Closing slide with subjects for questions, article links and thanks to Pavel Baturko"
           },
           "download": {
             "id": "slide-questions",
-            "src": "/slides/zero-incidents-aws-migration-2026-11-18/48-zero-incidents-aws-migration-questions-2026-11-18.png",
+            "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/48-aws-multi-tenant-frontend-migration-from-console-to-terraform-questions-2026-11-18.png",
             "bytes": 110150,
             "format": "png"
           }
         }
       ],
-      "talkSlug": "zero-incidents-aws-migration",
+      "talkSlug": "aws-multi-tenant-frontend-migration-from-console-to-terraform",
       "eventSlug": "aws-user-group-uk"
     },
     "format": "meetup",
-    "shortTitle": "Migrating a payment frontend to dedicated AWS"
+    "shortTitle": "Migrating a payment frontend to dedicated AWS",
+    "seo": {
+      "title": "Multi-Tenant Frontend Migration on AWS: From Console to Terraform",
+      "description": "How we migrated a live payment frontend from shared, manually managed AWS infrastructure to dedicated, jurisdiction-owned Terraform stacks with zero production incidents.",
+      "subject": "Migrating multi-tenant frontend infrastructure on AWS from manual Console configuration to Terraform"
+    }
   },
   {
     "id": "halfstack-vienna-2026",
@@ -948,6 +1029,12 @@
         "Improve customer performance by challenging when and where work happens."
       ],
       "conclusion": "The journey of the little mammoth reflects how our team learned to address the constraints that mattered at each stage. The right solution starts with understanding the right problem, measuring its impact and allowing the architecture to evolve with the needs of the product and its customers.",
+      "resources": [
+        {
+          "appearanceId": "aws-ug-uk-2026",
+          "title": "From shared AWS infrastructure to dedicated, Terraform-managed frontend stacks"
+        }
+      ],
       "relatedArticles": [
         "from-release-candidates-to-continuous-deployment-player-cashier-journey",
         "testing-payment-flows-with-outside-in-testing-part-2"

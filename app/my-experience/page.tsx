@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Container from '@/components/layout/Container';
+import { getAppearanceById, talkPath } from '@/lib/speaker/appearances';
 import ExperienceBlock from './ExperienceBlock';
 import { experienceList } from './data';
 import styles from './MyExperience.module.scss';
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default function MyExperiencePage() {
+  const awsTalk = getAppearanceById('aws-ug-uk-2026');
   return (
     <article className={styles.my_experience}>
       <Container variant="default" padding="large" className="introduction">
@@ -26,7 +28,7 @@ export default function MyExperiencePage() {
           companies I have worked for, the positions I have held, and the
           projects I have been involved in.
         </p>
-        <p>I also shared <Link href="/speaker/aws-ug-uk-2026" prefetch={false}>how we moved the payment frontend to dedicated AWS infrastructure</Link> at AWS User Group UK.</p>
+        {awsTalk && <p>I also shared <Link href={talkPath(awsTalk.slug)} prefetch={false}>how we moved the payment frontend to dedicated AWS infrastructure</Link> at AWS User Group UK.</p>}
       </Container>
       <section className={styles.experience_timeline}>
         <Container variant="default" padding="medium">

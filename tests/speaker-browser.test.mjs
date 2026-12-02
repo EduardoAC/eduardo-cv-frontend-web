@@ -13,6 +13,7 @@ const speakingCatalogue = catalogue.filter(({ format }) => format !== 'demonstra
 const editorial = JSON.parse(await readFile(new URL('../content/speaker/editorial.json', import.meta.url)));
 const imageManifest = JSON.parse(await readFile(new URL('../generated/site-image-manifest.json', import.meta.url)));
 const talk = catalogue.find(({ id }) => id === 'jsmonthly-london-july-2026');
+const awsTalk = catalogue.find(({ id }) => id === 'aws-ug-uk-2026');
 const route = '/speaker/' + talk.slug;
 const [opening, next] = talk.deck.slides;
 const invitationName = 'Invite me to speak';
@@ -204,7 +205,7 @@ test('the archive keeps its hierarchy, chronology and shareable discovery in bot
     if (screenshotDir) {
       await page.goto(origin + '/speaker/building-payment-confidence-2026-02-26');
       await capture(page, `detail-${suffix}`);
-      await page.goto(origin + '/speaker/aws-ug-uk-2026');
+      await page.goto(origin + '/speaker/' + awsTalk.slug);
       await capture(page, `detail-aws-${suffix}`);
       await page.locator('#talk-background').evaluate((heading) => heading.scrollIntoView());
       await capture(page, `takeaways-${suffix}`);
@@ -345,7 +346,7 @@ test('talk pages put media first and embed podcast videos on request', async (t)
     const { slug } = item;
     await page.goto(origin + '/speaker/' + slug);
     const order = ['talk-title', ...(item.recording ? ['recording'] : []), ...(item.deck ? ['slides'] : []),
-      'talk-background', ...(item.detail.takeaways?.length ? ['talk-takeaways'] : []),
+      'talk-background', ...(item.detail.playbook ? ['talk-playbook'] : []), ...(item.detail.takeaways?.length ? ['talk-takeaways'] : []),
       ...(item.detail.conclusion ? ['talk-conclusion'] : []),
       ...(item.detail.relatedArticles ? ['talk-reading'] : [])];
     const actualOrder = await page.locator('main [id]').evaluateAll((nodes, ids) => nodes.map((node) => node.id).filter((id) => ids.includes(id)), order);
@@ -693,7 +694,7 @@ test('key Speaker and contact pages have no detected WCAG A/AA issues at the mob
     });
     await context.route('**/*', (r) => new URL(r.request().url()).origin === origin ? r.continue() : r.abort());
     const page = await context.newPage();
-    for (const path of ['/speaker', route + '#slides', '/speaker/react-native-london-may-2025#slides',
+    for (const path of ['/speaker', '/speaker/' + awsTalk.slug + '#talk-playbook', route + '#slides', '/speaker/react-native-london-may-2025#slides',
       '/speaker/halfstack-london-2025#slides', '/speaker/automating-api-contracts#slides', '/contact?subject=speaking']) {
       await page.goto(origin + path);
       await page.addScriptTag({ path: fileURLToPath(axe) });

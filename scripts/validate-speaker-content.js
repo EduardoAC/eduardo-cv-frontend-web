@@ -160,18 +160,28 @@ async function validateAppearance(appearance, { roots, articleSlugs, appearanceI
   if (detail !== undefined) {
     assert(isRecord(detail) && isTextList(detail.background) && detail.background.length > 0, 'Detail needs background');
     assert(detail.takeaways === undefined || isTextList(detail.takeaways), 'Invalid takeaways');
-    assert(detail.conclusion === undefined || isText(detail.conclusion), 'Conclusion must be nonempty text');
-    assert(detail.relatedArticles === undefined || isTextList(detail.relatedArticles), 'Invalid related articles');
-    for (const related of detail.relatedArticles ?? []) {
-      assert(articleSlugs.has(related), `Unknown related article: ${related}`);
+    if (detail.playbook !== undefined) {
+      const { title, steps } = detail.playbook ?? {};
+      assert(isText(title) && isTextList(steps) && steps.length > 0, 'An ordered playbook needs a title and steps');
     }
-    assert(detail.introduction === undefined || isText(detail.introduction), 'Invalid detail introduction');
+    assert(detail.conclusion === undefined || isText(detail.conclusion), 'Conclusion must be nonempty text');
+    assert(detail.relatedArticles === undefined || Array.isArray(detail.relatedArticles), 'Invalid related articles');
+    const relatedSlugs = new Set();
+    for (const related of detail.relatedArticles ?? []) {
+      assert(isText(related) || (isRecord(related) && isText(related.slug) && isText(related.title)), 'Invalid related article or label');
+      const slug = typeof related === 'string' ? related : related.slug;
+      assert(articleSlugs.has(slug), `Unknown related article: ${slug}`);
+      assert(!relatedSlugs.has(slug), `Duplicate related article: ${slug}`);
+      relatedSlugs.add(slug);
+    }
+    const hasParagraphs = (value) => isText(value) || (isTextList(value) && value.length > 0);
+    assert(detail.introduction === undefined || hasParagraphs(detail.introduction), 'Invalid detail introduction');
     if (detail.sectionGroup !== undefined) {
       const { title, sections } = detail.sectionGroup ?? {};
-      assert(isText(title) && Array.isArray(sections) && sections.length > 0, 'Detail section group needs a title and sections');
+      assert((title === undefined || isText(title)) && Array.isArray(sections) && sections.length > 0, 'Detail section group needs sections and an optional title');
       const titles = new Set();
       for (const section of sections) {
-        assert(isRecord(section) && isText(section.title) && isText(section.body) && !titles.has(section.title),
+        assert(isRecord(section) && isText(section.title) && hasParagraphs(section.body) && !titles.has(section.title),
           'Each detail section needs a unique title and text');
         titles.add(section.title);
         validateResources(section.resources, appearance.id, appearanceIds);
