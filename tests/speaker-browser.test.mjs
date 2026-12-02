@@ -13,6 +13,7 @@ const speakingCatalogue = catalogue.filter(({ format }) => format !== 'demonstra
 const editorial = JSON.parse(await readFile(new URL('../content/speaker/editorial.json', import.meta.url)));
 const imageManifest = JSON.parse(await readFile(new URL('../generated/site-image-manifest.json', import.meta.url)));
 const talk = catalogue.find(({ id }) => id === 'jsmonthly-london-july-2026');
+const awsTalk = catalogue.find(({ id }) => id === 'aws-ug-uk-2026');
 const route = '/speaker/' + talk.slug;
 const [opening, next] = talk.deck.slides;
 const invitationName = 'Invite me to speak';
@@ -204,7 +205,7 @@ test('the archive keeps its hierarchy, chronology and shareable discovery in bot
     if (screenshotDir) {
       await page.goto(origin + '/speaker/building-payment-confidence-2026-02-26');
       await capture(page, `detail-${suffix}`);
-      await page.goto(origin + '/speaker/aws-ug-uk-2026');
+      await page.goto(origin + '/speaker/' + awsTalk.slug);
       await capture(page, `detail-aws-${suffix}`);
       await page.locator('#talk-background').evaluate((heading) => heading.scrollIntoView());
       await capture(page, `takeaways-${suffix}`);
@@ -687,14 +688,13 @@ test('key Speaker and contact pages have no detected WCAG A/AA issues at the mob
   const origin = await preview(t);
   const browser = await chromium.launch();
   t.after(() => browser.close());
-  const aws = catalogue.find(({ id }) => id === 'aws-ug-uk-2026');
   for (const theme of ['light', 'dark']) {
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: theme, serviceWorkers: 'block',
     });
     await context.route('**/*', (r) => new URL(r.request().url()).origin === origin ? r.continue() : r.abort());
     const page = await context.newPage();
-    for (const path of ['/speaker', '/speaker/' + aws.slug + '#talk-playbook', route + '#slides', '/speaker/react-native-london-may-2025#slides',
+    for (const path of ['/speaker', '/speaker/' + awsTalk.slug + '#talk-playbook', route + '#slides', '/speaker/react-native-london-may-2025#slides',
       '/speaker/halfstack-london-2025#slides', '/speaker/automating-api-contracts#slides', '/contact?subject=speaking']) {
       await page.goto(origin + path);
       await page.addScriptTag({ path: fileURLToPath(axe) });

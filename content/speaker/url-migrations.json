@@ -13,5 +13,10 @@
     "id": "jsmonthly-london-july-2026",
     "slug": "jsmonthly-london-july-2026",
     "deckSlug": "building-confidence-at-the-boundaries"
+  },
+  {
+    "id": "aws-ug-uk-2026",
+    "slug": "aws-ug-uk-2026",
+    "deckSlug": "zero-incidents-aws-migration"
   }
 ]

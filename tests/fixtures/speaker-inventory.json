@@ -2,7 +2,7 @@
   "appearances": [
     {
       "id": "aws-ug-uk-2026",
-      "slug": "aws-ug-uk-2026",
+      "slug": "aws-multi-tenant-frontend-migration-from-console-to-terraform",
       "metadata": {
         "title": "Zero Incidents, €300M+ in Monthly Deposits: Migrating a Multi-Jurisdiction Frontend from Shared to Dedicated AWS",
         "status": "delivered",
