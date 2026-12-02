@@ -67,12 +67,13 @@ export type Appearance = {
   recording?: Recording;
   deck?: Deck;
   detail?: {
-    introduction?: string;
+    introduction?: string | string[];
     background: string[];
     sectionGroup?: {
-      title: string;
-      sections: { title: string; body: string; resources?: SpeakerResource[] }[];
+      title?: string;
+      sections: { title: string; body: string | string[]; resources?: SpeakerResource[] }[];
     };
+    playbook?: { title: string; steps: string[] };
     takeaways?: string[];
     conclusion?: string;
     relatedArticles?: string[];

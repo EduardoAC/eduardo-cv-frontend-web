@@ -223,6 +223,13 @@ test('acceptance · the export and plan CLI detect source-bypassing faults', asy
       () => check('SPEAKER_CONTENT', talk.id));
     check('PASS');
   });
+  await t.test('a playbook must preserve its native list order', () => {
+    const example = stock.find(({ detail }) => detail?.playbook);
+    const file = join(dist, 'speaker', example.slug + '.html');
+    changedFile(file, (html) => html.replace(/(<h2 id="talk-playbook">[^<]+<\/h2><ol>)(<li>[^<]+<\/li>)(<li>[^<]+<\/li>)/,
+      '$1$3$2'), () => check('SPEAKER_CONTENT', example.id));
+    check('PASS');
+  });
 
   const existingRules = compatibility.parseRedirects(read(join(dist, '_redirects')));
   const historicalAliases = existingRules

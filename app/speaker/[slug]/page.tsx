@@ -56,8 +56,15 @@ export default async function TalkPage({ params }: Props) {
   const scope = { talk_id: talk.familyKey, appearance_id: talk.id, work_id: talk.workKey, surface: 'talk_detail' } as const;
   const related = (talk.detail?.relatedArticles ?? []).map(getPostMetaBySlug).filter((post) => post !== null);
   const resources = talk.detail?.resources ?? [];
-  const introduction = talk.detail?.introduction ?? talk.premise;
+  const introduction = [talk.detail?.introduction ?? talk.premise ?? []].flat();
   const sectionGroup = talk.detail?.sectionGroup;
+  const sections = sectionGroup?.sections.map(({ title, body, resources }) => (
+    <div key={title} className={styles.resources}>
+      <h3>{title}</h3>
+      {[body].flat().map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+      {!!resources?.length && <ResourceLinks resources={resources} />}
+    </div>
+  ));
   const versions = talk.workKey ? appearances.filter(({ id, workKey }) => id !== talk.id && workKey === talk.workKey) : [];
   const breadcrumbs = [
     { label: 'Home', href: '/' },
@@ -75,7 +82,7 @@ export default async function TalkPage({ params }: Props) {
             <p>{appearanceFormat(talk)}</p>
           </div>
           <h1 id="talk-title">{talk.title}</h1>
-          {introduction && <p className={styles.talkPremise}>{introduction}</p>}
+          {introduction.map((paragraph) => <p key={paragraph} className={styles.talkPremise}>{paragraph}</p>)}
           {pending && <ResourceAvailability appearance={talk} />}
           <div className={styles.actions}>
             <TalkActions appearance={talk} local />
@@ -98,20 +105,21 @@ export default async function TalkPage({ params }: Props) {
         )}
 
         {talk.detail && <div className={styles.context}>
-          <section aria-labelledby="talk-background">
+          <section aria-labelledby="talk-background" className={sectionGroup && !sectionGroup.title ? styles.background : undefined}>
             <h2 id="talk-background">{talk.format === 'podcast' ? 'About the conversation' : talk.format === 'demonstration' ? 'Behind the demonstration' : 'Behind the talk'}</h2>
             {talk.detail.background.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            {!sectionGroup?.title && sections}
           </section>
-          {sectionGroup && <section aria-labelledby="talk-sections">
+          {sectionGroup?.title && <section aria-labelledby="talk-sections">
             <h2 id="talk-sections">{sectionGroup.title}</h2>
-            {sectionGroup.sections.map(({ title, body, resources }) => (
-              <div key={title} className={styles.resources}>
-                <h3>{title}</h3>
-                <p>{body}</p>
-                {!!resources?.length && <ResourceLinks resources={resources} />}
-              </div>
-            ))}
+            {sections}
           </section>}
+          {talk.detail.playbook && (
+            <section className={styles.playbook} aria-labelledby="talk-playbook">
+              <h2 id="talk-playbook">{talk.detail.playbook.title}</h2>
+              <ol>{talk.detail.playbook.steps.map((step) => <li key={step}>{step}</li>)}</ol>
+            </section>
+          )}
           {!!talk.detail.takeaways?.length && (
             <section className={styles.takeaways} aria-labelledby="talk-takeaways">
               <h2 id="talk-takeaways">Key takeaways</h2>
@@ -167,7 +175,7 @@ export default async function TalkPage({ params }: Props) {
         '@type': 'CreativeWork',
         '@id': `${url}#work`,
         name: talk.title,
-        description: introduction,
+        ...(introduction.length && { description: introduction.join(' ') }),
         ...(talk.seo && { about: { '@type': 'Thing', name: talk.seo.subject } }),
         url,
         ...(talk.format === 'podcast' ? { contributor: { '@id': absoluteSpeakerUrl(`${BLOG_AUTHOR_PATH}#person`) } } :

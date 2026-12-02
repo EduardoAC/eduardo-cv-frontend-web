@@ -11,17 +11,84 @@
     "sourceUrl": "https://awsuguk.org/videos/eduardo-aparicio-cardenes-18-11-2026/",
     "premise": "We moved a live payment frontend from shared AWS infrastructure to dedicated stacks, one jurisdiction at a time. Running both in parallel let us switch each market back without another release.",
     "detail": {
+      "introduction": [
+        "What started as a ticket to move our AWS configuration into Terraform became a 17-month journey to rethink how we owned, operated and evolved the frontend infrastructure behind Player Cashier.",
+        "At AWS User Group UK, I shared how our Payment Experience and Platform Infrastructure teams migrated a live, multi-tenant payment frontend from shared AWS infrastructure and manual console configuration to dedicated, jurisdiction-owned infrastructure managed through Terraform, without a production incident attributed to the migration."
+      ],
       "background": [
-        "One change to the shared S3 and CloudFront setup could affect several jurisdictions. We wanted each team to own its infrastructure and see what it cost, while customers continued to use the same payment frontend.",
-        "We built dedicated stacks in Terraform and sent each release to both environments. That gave us a chance to verify the new path in production before customers depended on it. For each jurisdiction, a feature flag let us change the route and switch it back without cutting another release.",
-        "I co-led the migration with Pavel Baturko and worked with Platform Infrastructure to plan the cutovers, validation and recovery."
+        "I co-led the migration with Pavel Baturko. Payment Experience and Platform Infrastructure worked together to plan the cutovers, validation and recovery."
       ],
+      "sectionGroup": {
+        "sections": [
+          {
+            "title": "From shared infrastructure to independent ownership",
+            "body": [
+              "Player Cashier is a single frontend application responsible for deposits and withdrawals across web and native mobile applications. As the payment experience expanded across jurisdictions, shared AWS accounts and infrastructure increasingly coupled markets and teams together.",
+              "Provisioning was largely manual, infrastructure ownership was difficult to establish, and shared resources widened the potential impact of configuration changes.",
+              "Together with Platform Infrastructure, we evolved that architecture towards dedicated Player Cashier AWS accounts and independent infrastructure stacks for each jurisdiction. Each market received its own S3 origin, CloudFront distribution, DNS boundaries, certificate and Content Security Policy, while appropriate platform-level capabilities remained shared.",
+              "The shared capabilities included AWS WAF and CloudFront Functions.",
+              "The objective was not simply to reproduce the existing infrastructure in another AWS account. It was to establish clearer ownership boundaries and make market infrastructure independently manageable."
+            ]
+          },
+          {
+            "title": "From AWS Console to Terraform",
+            "body": [
+              "The original infrastructure had evolved through manual configuration in the AWS Console. Market provisioning, configuration reviews and resource changes depended heavily on manual processes.",
+              "Moving to Terraform allowed us to define infrastructure through version-controlled code, review proposed changes before applying them and make market provisioning repeatable.",
+              "Infrastructure changes became reviewed pull requests rather than undocumented console operations. This improved traceability, reduced manual coordination and established a more sustainable operational model.",
+              "We deliberately avoided premature abstractions while learning which differences between markets represented genuine requirements and which were historical configuration drift.",
+              "Terraform became an operational and security control, not simply a provisioning tool."
+            ]
+          },
+          {
+            "title": "Designing the transition, not only the target",
+            "body": [
+              "Creating the new infrastructure was only part of the challenge. We also needed to move a live payment experience without exposing customers to unnecessary risk.",
+              "CloudFront's alternate-domain-name constraints prevented our original plan of gradually shifting traffic between distributions using the same hostname.",
+              "Instead, we introduced new delegated hostnames, deployed the same immutable application build to both infrastructure estates and used feature flags to select the delivery path for each jurisdiction and channel.",
+              "This allowed us to validate the new infrastructure in production, compare operational behaviour and roll customers back without requiring another application release."
+            ]
+          },
+          {
+            "title": "Moving customers safely",
+            "body": [
+              "We introduced the new infrastructure progressively, beginning with lower-risk jurisdictions and moving through web and native mobile channels.",
+              "Expansion depended on both infrastructure health and payment health. A successfully rendered application was not sufficient evidence that the underlying customer journey remained healthy.",
+              "Feature flags moved 97.2% of CDN requests to the new infrastructure in the measured seven-day sample. The remaining legacy traffic required a controlled CloudFront alias migration, with rehearsed tooling, agreed maintenance windows and independently measured cutover times."
+            ]
+          },
+          {
+            "title": "Finishing the migration",
+            "body": [
+              "The migration was not complete when most customers had moved.",
+              "We analysed remaining legacy traffic, identified undocumented consumers, transferred DNS ownership and retired obsolete infrastructure only when the evidence supported doing so.",
+              "The result was an independently owned frontend infrastructure model with smaller market-specific failure boundaries, reviewed infrastructure changes, clearer cost attribution and repeatable market provisioning.",
+              "The project closed without a production incident attributed to the migration or a required rollback. Planned interruptions on legacy hostnames were measured and communicated separately."
+            ]
+          }
+        ]
+      },
+      "playbook": {
+        "title": "Eight-step migration playbook",
+        "steps": [
+          "Inventory existing infrastructure before writing Terraform.",
+          "Establish one reviewed infrastructure stack per jurisdiction.",
+          "Identify the hardest technical migration constraint early.",
+          "Treat a new hostname as a new browser origin.",
+          "Dual-deploy and validate in production before switching customers.",
+          "Roll out by risk, monitoring infrastructure and business outcomes.",
+          "End coexistence through rehearsed and measured cutovers.",
+          "Prove legacy infrastructure is unused before removing it."
+        ]
+      },
       "takeaways": [
-        "Plan how the old and new systems will run together before designing the cutover.",
-        "Make rollback a routing decision that can be made for one jurisdiction at a time.",
-        "Check what happens to payments alongside infrastructure health before widening the rollout."
+        "Design the transition architecture, not only the target architecture.",
+        "Dual-deploy before switching traffic so migration becomes a routing decision rather than a deployment event.",
+        "Reduce failure boundaries through jurisdiction-owned Terraform infrastructure.",
+        "Roll out by risk and validate both infrastructure health and business outcomes.",
+        "Move infrastructure changes from manual console operations into reviewed pull requests."
       ],
-      "conclusion": "Find the hardest migration constraint while the plan is still easy to change. For us, it was how CloudFront assigns alternate names.",
+      "conclusion": "Migrating infrastructure is not only about reaching a better target architecture. It is also about establishing the ownership, operational controls and transition strategy that allow a live product to evolve safely.",
       "relatedArticles": [
         "frontend-infrastructure-at-scale-aws-s3-cloudfront-migration"
       ]
@@ -922,7 +989,12 @@
       "eventSlug": "aws-user-group-uk"
     },
     "format": "meetup",
-    "shortTitle": "Migrating a payment frontend to dedicated AWS"
+    "shortTitle": "Migrating a payment frontend to dedicated AWS",
+    "seo": {
+      "title": "Multi-Tenant Frontend Migration on AWS: From Console to Terraform",
+      "description": "How we migrated a live payment frontend from shared, manually managed AWS infrastructure to dedicated, jurisdiction-owned Terraform stacks with zero production incidents.",
+      "subject": "Migrating multi-tenant frontend infrastructure on AWS from manual Console configuration to Terraform"
+    }
   },
   {
     "id": "halfstack-vienna-2026",

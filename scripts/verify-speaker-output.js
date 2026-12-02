@@ -243,8 +243,23 @@ function verifyExport({ dir, appearances, origin, report }) {
           legacy ? 'projects.html' : 'speaker.html', legacy ? 'warning' : 'error');
       }
       const labelledSection = (id) => page.withTag('section').find(({ attribs }) => attribs['aria-labelledby'] === id);
-      const sectionGroup = labelledSection('talk-sections');
+      const sections = talk.detail?.sectionGroup;
+      const sectionGroup = labelledSection(sections?.title ? 'talk-sections' : 'talk-background');
       const headings = sectionGroup ? page.withTag('h3').filter(({ parent }) => parent?.parent === sectionGroup) : [];
+      if (sections && !isDeepStrictEqual(headings.map(page.text), sections.sections.map(({ title }) => plainText(title)))) {
+        issue('SPEAKER_CONTENT', sections.sections.map(({ title }) => title), headings.map(page.text), 'Render the detail headings in source order.');
+      }
+      if (talk.detail?.playbook) {
+        const { title, steps } = talk.detail.playbook;
+        const section = labelledSection('talk-playbook');
+        const heading = section?.children.find(({ name }) => name === 'h2');
+        const ordered = section?.children.find(({ name }) => name === 'ol');
+        const observed = { title: heading && page.text(heading), steps: ordered?.children.filter(({ name }) => name === 'li').map(page.text) };
+        const expected = { title: plainText(title), steps: steps.map(plainText) };
+        if (!isDeepStrictEqual(observed, expected)) {
+          issue('SPEAKER_CONTENT', expected, observed, 'Render the playbook as an ordered list in source order.');
+        }
+      }
       const groupedResources = [{ title: 'Resources', resources: talk.detail?.resources, section: labelledSection('talk-resources') },
         ...(talk.detail?.sectionGroup?.sections.map(({ title, resources }) => {
           const matches = headings.filter((heading) => page.text(heading) === plainText(title));
@@ -275,9 +290,10 @@ function verifyExport({ dir, appearances, origin, report }) {
       for (const href of requiredLinks) {
         if (!page.links.includes(href)) issue('SPEAKER_LINK', href, 'missing anchor', 'Render the verified link in the initial HTML.');
       }
+      const introduction = [talk.detail?.introduction ?? talk.premise ?? []].flat();
       const requiredCopy = [
-        talk.detail?.introduction ?? talk.premise, ...(talk.detail?.background ?? []),
-        ...(talk.detail?.sectionGroup?.sections.map(({ body }) => body) ?? []),
+        ...introduction, ...(talk.detail?.background ?? []),
+        ...(sections?.sections.flatMap(({ body }) => body) ?? []),
         ...(talk.detail?.takeaways ?? []), talk.detail?.conclusion,
       ].filter(Boolean);
       const paragraphs = new Set([...page.withTag('p'), ...page.withTag('li')].map(page.text));
@@ -293,9 +309,8 @@ function verifyExport({ dir, appearances, origin, report }) {
         itemListElement: [['Home', origin + '/'], ['Speaking', origin + '/speaker'], [talk.shortTitle ?? talk.title, absolute]]
           .map(([name, item], index) => ({ '@type': 'ListItem', position: index + 1, name, item })),
       }));
-      const introduction = talk.detail?.introduction ?? talk.premise;
       requireEntity('CreativeWork', indexable && schema('CreativeWork', {
-        '@id': absolute + '#work', name: talk.title, ...(introduction === undefined ? {} : { description: introduction }), url: absolute,
+        '@id': absolute + '#work', name: talk.title, ...(introduction.length && { description: introduction.join(' ') }), url: absolute,
         ...(talk.seo && { about: { '@type': 'Thing', name: talk.seo.subject } }),
         ...(talk.format === 'podcast' ? { contributor: { '@id': origin + authorPath } } :
           talk.format === 'demonstration' ? {} : { creator: { '@id': origin + authorPath } }),

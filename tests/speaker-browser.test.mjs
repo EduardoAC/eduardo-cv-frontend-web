@@ -345,7 +345,7 @@ test('talk pages put media first and embed podcast videos on request', async (t)
     const { slug } = item;
     await page.goto(origin + '/speaker/' + slug);
     const order = ['talk-title', ...(item.recording ? ['recording'] : []), ...(item.deck ? ['slides'] : []),
-      'talk-background', ...(item.detail.takeaways?.length ? ['talk-takeaways'] : []),
+      'talk-background', ...(item.detail.playbook ? ['talk-playbook'] : []), ...(item.detail.takeaways?.length ? ['talk-takeaways'] : []),
       ...(item.detail.conclusion ? ['talk-conclusion'] : []),
       ...(item.detail.relatedArticles ? ['talk-reading'] : [])];
     const actualOrder = await page.locator('main [id]').evaluateAll((nodes, ids) => nodes.map((node) => node.id).filter((id) => ids.includes(id)), order);
@@ -687,13 +687,14 @@ test('key Speaker and contact pages have no detected WCAG A/AA issues at the mob
   const origin = await preview(t);
   const browser = await chromium.launch();
   t.after(() => browser.close());
+  const aws = catalogue.find(({ id }) => id === 'aws-ug-uk-2026');
   for (const theme of ['light', 'dark']) {
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: theme, serviceWorkers: 'block',
     });
     await context.route('**/*', (r) => new URL(r.request().url()).origin === origin ? r.continue() : r.abort());
     const page = await context.newPage();
-    for (const path of ['/speaker', route + '#slides', '/speaker/react-native-london-may-2025#slides',
+    for (const path of ['/speaker', '/speaker/' + aws.slug + '#talk-playbook', route + '#slides', '/speaker/react-native-london-may-2025#slides',
       '/speaker/halfstack-london-2025#slides', '/speaker/automating-api-contracts#slides', '/contact?subject=speaking']) {
       await page.goto(origin + path);
       await page.addScriptTag({ path: fileURLToPath(axe) });
