@@ -165,9 +165,14 @@ async function validateAppearance(appearance, { roots, articleSlugs, appearanceI
       assert(isText(title) && isTextList(steps) && steps.length > 0, 'An ordered playbook needs a title and steps');
     }
     assert(detail.conclusion === undefined || isText(detail.conclusion), 'Conclusion must be nonempty text');
-    assert(detail.relatedArticles === undefined || isTextList(detail.relatedArticles), 'Invalid related articles');
+    assert(detail.relatedArticles === undefined || Array.isArray(detail.relatedArticles), 'Invalid related articles');
+    const relatedSlugs = new Set();
     for (const related of detail.relatedArticles ?? []) {
-      assert(articleSlugs.has(related), `Unknown related article: ${related}`);
+      assert(isText(related) || (isRecord(related) && isText(related.slug) && isText(related.title)), 'Invalid related article or label');
+      const slug = typeof related === 'string' ? related : related.slug;
+      assert(articleSlugs.has(slug), `Unknown related article: ${slug}`);
+      assert(!relatedSlugs.has(slug), `Duplicate related article: ${slug}`);
+      relatedSlugs.add(slug);
     }
     const hasParagraphs = (value) => isText(value) || (isTextList(value) && value.length > 0);
     assert(detail.introduction === undefined || hasParagraphs(detail.introduction), 'Invalid detail introduction');

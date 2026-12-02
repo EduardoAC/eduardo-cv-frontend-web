@@ -260,7 +260,11 @@ function verifyExport({ dir, appearances, origin, report }) {
           issue('SPEAKER_CONTENT', expected, observed, 'Render the playbook as an ordered list in source order.');
         }
       }
+      const articles = talk.detail?.relatedArticles ?? [];
+      const articlePath = (article) => '/blog/' + (typeof article === 'string' ? article : article.slug);
       const groupedResources = [{ title: 'Resources', resources: talk.detail?.resources, section: labelledSection('talk-resources') },
+        { title: 'Related reading', section: labelledSection('talk-reading'), resources: articles.filter((article) => typeof article !== 'string')
+          .map((article) => ({ href: articlePath(article), title: article.title })) },
         ...(talk.detail?.sectionGroup?.sections.map(({ title, resources }) => {
           const matches = headings.filter((heading) => page.text(heading) === plainText(title));
           return { title, resources, section: matches.length === 1 ? matches[0].parent : undefined };
@@ -284,7 +288,7 @@ function verifyExport({ dir, appearances, origin, report }) {
       }
       const requiredLinks = [
         ...(talk.sourceUrl ? [talk.sourceUrl] : []), ...(recording ? [recording.watchUrl] : []),
-        ...(talk.detail?.relatedArticles ?? []).map((slug) => '/blog/' + slug),
+        ...articles.map(articlePath),
         ...appearances.filter((entry) => talk.workKey && entry.id !== id && entry.workKey === talk.workKey).map(resolveRoute),
       ];
       for (const href of requiredLinks) {
@@ -314,7 +318,7 @@ function verifyExport({ dir, appearances, origin, report }) {
         ...(talk.seo && { about: { '@type': 'Thing', name: talk.seo.subject } }),
         ...(talk.format === 'podcast' ? { contributor: { '@id': origin + authorPath } } :
           talk.format === 'demonstration' ? {} : { creator: { '@id': origin + authorPath } }),
-        citation: [...(talk.sourceUrl ? [talk.sourceUrl] : []), ...(talk.detail?.relatedArticles ?? []).map((slug) => origin + '/blog/' + slug)],
+        citation: [...(talk.sourceUrl ? [talk.sourceUrl] : []), ...articles.map((article) => origin + articlePath(article))],
       }));
       for (const path of new Set([...publicPaths(talk).values()].filter((path) => path !== route))) {
         if (!site.file(path)) issue('SPEAKER_PUBLIC_ASSET', path, 'missing', 'Restore the approved export file.');

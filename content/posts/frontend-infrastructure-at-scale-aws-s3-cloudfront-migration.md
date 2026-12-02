@@ -404,4 +404,6 @@ In this migration, the important work was keeping the payment journey alive whil
 
 That is the part I will carry forward: once frontend infrastructure sits in the payment path, it is no longer only delivery. It is part of how you manage customer risk.
 
+[Watch the eight-step AWS frontend infrastructure migration playbook](/speaker/aws-multi-tenant-frontend-migration-from-console-to-terraform).
+
 If you are working through a similar frontend architecture or platform migration problem; it's something you are working through, feel free to connect with me on [LinkedIn](https://www.linkedin.com/in/eacardenes/) or through my [ADPList mentoring profile](https://adplist.org/mentors/eduardo-dev). I am always happy to compare notes with people dealing with these kinds of trade-offs in real systems.

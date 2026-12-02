@@ -76,7 +76,7 @@ export type Appearance = {
     playbook?: { title: string; steps: string[] };
     takeaways?: string[];
     conclusion?: string;
-    relatedArticles?: string[];
+    relatedArticles?: (string | { slug: string; title: string })[];
     resources?: SpeakerResource[];
   };
 };

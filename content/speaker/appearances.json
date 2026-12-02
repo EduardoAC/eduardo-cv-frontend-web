@@ -90,7 +90,16 @@
       ],
       "conclusion": "Migrating infrastructure is not only about reaching a better target architecture. It is also about establishing the ownership, operational controls and transition strategy that allow a live product to evolve safely.",
       "relatedArticles": [
-        "frontend-infrastructure-at-scale-aws-s3-cloudfront-migration"
+        {
+          "slug": "frontend-infrastructure-at-scale-aws-s3-cloudfront-migration",
+          "title": "The architectural decisions behind our AWS S3 and CloudFront migration"
+        }
+      ],
+      "resources": [
+        {
+          "appearanceId": "halfstack-vienna-2026",
+          "title": "The wider 20-month engineering evolution of Player Cashier"
+        }
       ]
     },
     "recording": {
@@ -1020,6 +1029,12 @@
         "Improve customer performance by challenging when and where work happens."
       ],
       "conclusion": "The journey of the little mammoth reflects how our team learned to address the constraints that mattered at each stage. The right solution starts with understanding the right problem, measuring its impact and allowing the architecture to evolve with the needs of the product and its customers.",
+      "resources": [
+        {
+          "appearanceId": "aws-ug-uk-2026",
+          "title": "From shared AWS infrastructure to dedicated, Terraform-managed frontend stacks"
+        }
+      ],
       "relatedArticles": [
         "from-release-candidates-to-continuous-deployment-player-cashier-journey",
         "testing-payment-flows-with-outside-in-testing-part-2"

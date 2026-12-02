@@ -54,7 +54,10 @@ export default async function TalkPage({ params }: Props) {
   const cover = getTalkCover(talk);
   const source = talk.sourceUrl !== video?.watchUrl ? talk.sourceUrl : undefined;
   const scope = { talk_id: talk.familyKey, appearance_id: talk.id, work_id: talk.workKey, surface: 'talk_detail' } as const;
-  const related = (talk.detail?.relatedArticles ?? []).map(getPostMetaBySlug).filter((post) => post !== null);
+  const related = (talk.detail?.relatedArticles ?? []).flatMap((article) => {
+    const post = getPostMetaBySlug(typeof article === 'string' ? article : article.slug);
+    return post ? [{ slug: post.slug, title: typeof article === 'string' ? post.title : article.title }] : [];
+  });
   const resources = talk.detail?.resources ?? [];
   const introduction = [talk.detail?.introduction ?? talk.premise ?? []].flat();
   const sectionGroup = talk.detail?.sectionGroup;
