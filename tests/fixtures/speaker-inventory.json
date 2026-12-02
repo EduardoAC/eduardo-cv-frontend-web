@@ -139,7 +139,7 @@
     },
     {
       "id": "react-alicante-2026",
-      "slug": "react-alicante-2026",
+      "slug": "payment-iframe-performance",
       "metadata": {
         "title": "From Isolation to Acceleration: Building the fastest payment platform on an iFrame",
         "status": "delivered",
@@ -185,7 +185,7 @@
     },
     {
       "id": "jsmonthly-london-july-2026",
-      "slug": "jsmonthly-london-july-2026",
+      "slug": "outside-in-testing-at-system-boundaries",
       "metadata": {
         "title": "Building Confidence at the Boundaries: An Outside-In Testing Strategy",
         "status": "delivered",
@@ -233,7 +233,7 @@
     },
     {
       "id": "cityjs-london-2026",
-      "slug": "cityjs-london-2026",
+      "slug": "vue-hybrid-static-rendering",
       "metadata": {
         "title": "From Isolation to Acceleration: Building the fastest payment platform on an iFrame",
         "status": "delivered",

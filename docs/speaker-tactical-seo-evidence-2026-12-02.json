@@ -1,0 +1,2038 @@
+{
+  "baseRevision": "459ada6197861de0fed20920f4606762fabf8226",
+  "productionSmoke": [
+    {
+      "path": "/speaker",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "final": "https://eduardoac.dev/speaker",
+      "hops": [
+        {
+          "status": "HTTP/2 200 ",
+          "cf-ray": "a6381e4279768a22-AMS",
+          "cf-cache-status": "EXPIRED",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-type": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "path": "/speaker/aws-ug-uk-2026",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "final": "https://eduardoac.dev/speaker/aws-ug-uk-2026",
+      "hops": [
+        {
+          "status": "HTTP/2 200 ",
+          "cf-ray": "a6381e4279f36d8e-AMS",
+          "cf-cache-status": "EXPIRED",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-type": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "path": "/speaker/halfstack-vienna-2026",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "final": "https://eduardoac.dev/speaker/halfstack-vienna-2026",
+      "hops": [
+        {
+          "status": "HTTP/2 200 ",
+          "cf-ray": "a6381e42abcb9fe2-AMS",
+          "cf-cache-status": "EXPIRED",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-type": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "path": "/speaker/react-alicante-2026",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "final": "https://eduardoac.dev/speaker/react-alicante-2026",
+      "hops": [
+        {
+          "status": "HTTP/2 200 ",
+          "cf-ray": "a6381e427f9612fa-AMS",
+          "cf-cache-status": "EXPIRED",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-type": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "path": "/speaker/jsmonthly-london-july-2026",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "final": "https://eduardoac.dev/speaker/jsmonthly-london-july-2026",
+      "hops": [
+        {
+          "status": "HTTP/2 200 ",
+          "cf-ray": "a6381e424ca8760b-AMS",
+          "cf-cache-status": "EXPIRED",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-type": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "path": "/speaker/cityjs-london-2026",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "final": "https://eduardoac.dev/speaker/cityjs-london-2026",
+      "hops": [
+        {
+          "status": "HTTP/2 200 ",
+          "cf-ray": "a6381e43ede0c118-AMS",
+          "cf-cache-status": "EXPIRED",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-type": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "path": "/speaker/halfstack-london-2025",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "final": "https://eduardoac.dev/speaker/halfstack-london-2025",
+      "hops": [
+        {
+          "status": "HTTP/2 200 ",
+          "cf-ray": "a6381e443eef1b02-AMS",
+          "cf-cache-status": "EXPIRED",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-type": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "path": "/speaker/react-native-london-may-2025",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "final": "https://eduardoac.dev/speaker/react-native-london-may-2025",
+      "hops": [
+        {
+          "status": "HTTP/2 200 ",
+          "cf-ray": "a6381e441831f3b9-AMS",
+          "cf-cache-status": "EXPIRED",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-type": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "path": "/speaker/react-advanced-london-may-2025",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "final": "https://eduardoac.dev/speaker/react-advanced-london-may-2025",
+      "hops": [
+        {
+          "status": "HTTP/2 200 ",
+          "cf-ray": "a6381e447d300e35-AMS",
+          "cf-cache-status": "EXPIRED",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-type": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "path": "/speaker/automating-api-contracts",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "final": "https://eduardoac.dev/speaker/automating-api-contracts",
+      "hops": [
+        {
+          "status": "HTTP/2 200 ",
+          "cf-ray": "a6381e444e88a2f7-AMS",
+          "cf-cache-status": "EXPIRED",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-type": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "path": "/speaker/jsmonthly-london-october-2024",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "final": "https://eduardoac.dev/speaker/jsmonthly-london-october-2024",
+      "hops": [
+        {
+          "status": "HTTP/2 200 ",
+          "cf-ray": "a6381e459fbd1c77-AMS",
+          "cf-cache-status": "EXPIRED",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-type": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "path": "/speaker/moving-fast-with-confidence-2026-02-20",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "final": "https://eduardoac.dev/speaker/moving-fast-with-confidence-2026-02-20",
+      "hops": [
+        {
+          "status": "HTTP/2 200 ",
+          "cf-ray": "a6381e45bcad91f5-AMS",
+          "cf-cache-status": "EXPIRED",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-type": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "path": "/speaker/building-payment-confidence-2026-02-26",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "final": "https://eduardoac.dev/speaker/building-payment-confidence-2026-02-26",
+      "hops": [
+        {
+          "status": "HTTP/2 200 ",
+          "cf-ray": "a6381e45ec6670b6-AMS",
+          "cf-cache-status": "EXPIRED",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-type": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "path": "/speaker/mentorship-at-scale",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "final": "https://eduardoac.dev/speaker/mentorship-at-scale",
+      "hops": [
+        {
+          "status": "HTTP/2 200 ",
+          "cf-ray": "a6381e45fae2f5ee-AMS",
+          "cf-cache-status": "EXPIRED",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-type": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "path": "/speaker/can-ai-take-this",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "final": "https://eduardoac.dev/speaker/can-ai-take-this",
+      "hops": [
+        {
+          "status": "HTTP/2 200 ",
+          "cf-ray": "a6381e4658b903d0-AMS",
+          "cf-cache-status": "EXPIRED",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-type": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "path": "/speaker/sharon-hack-the-visual-2015",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "final": "https://eduardoac.dev/speaker/sharon-hack-the-visual-2015",
+      "hops": [
+        {
+          "status": "HTTP/2 200 ",
+          "cf-ray": "a6381e478a90acfd-AMS",
+          "cf-cache-status": "EXPIRED",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-type": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "path": "/slides/zero-incidents-aws-migration-2026-11-18/01-opening.webp",
+      "status": 200,
+      "type": "image/webp",
+      "final": "https://eduardoac.dev/slides/zero-incidents-aws-migration-2026-11-18/01-opening.webp",
+      "hops": [
+        {
+          "status": "HTTP/2 200 ",
+          "cf-ray": "a6381e479eb0dce7-AMS",
+          "cf-cache-status": "EXPIRED",
+          "cache-control": "public, max-age=2678400",
+          "cdn-cache-control": "public, max-age=604800",
+          "content-type": "image/webp"
+        }
+      ]
+    },
+    {
+      "path": "/slides/building-confidence-at-the-boundaries-2026-07-23/01-opening.webp",
+      "status": 200,
+      "type": "image/webp",
+      "final": "https://eduardoac.dev/slides/building-confidence-at-the-boundaries-2026-07-23/01-opening.webp",
+      "hops": [
+        {
+          "status": "HTTP/2 200 ",
+          "cf-ray": "a6381e47bae866f1-AMS",
+          "cf-cache-status": "EXPIRED",
+          "cache-control": "public, max-age=2678400",
+          "cdn-cache-control": "public, max-age=604800",
+          "content-type": "image/webp"
+        }
+      ]
+    },
+    {
+      "path": "/slides/moving-fast-with-confidence-2026-02-20/01-opening.webp",
+      "status": 200,
+      "type": "image/webp",
+      "final": "https://eduardoac.dev/slides/moving-fast-with-confidence-2026-02-20/01-opening.webp",
+      "hops": [
+        {
+          "status": "HTTP/2 200 ",
+          "cf-ray": "a6381e47baa50c49-AMS",
+          "cf-cache-status": "EXPIRED",
+          "cache-control": "public, max-age=2678400",
+          "cdn-cache-control": "public, max-age=604800",
+          "content-type": "image/webp"
+        }
+      ]
+    },
+    {
+      "path": "/slides/building-payment-confidence-2026-02-26/01-opening.webp",
+      "status": 200,
+      "type": "image/webp",
+      "final": "https://eduardoac.dev/slides/building-payment-confidence-2026-02-26/01-opening.webp",
+      "hops": [
+        {
+          "status": "HTTP/2 200 ",
+          "cf-ray": "a6381e47fc54e8e1-AMS",
+          "cf-cache-status": "EXPIRED",
+          "cache-control": "public, max-age=2678400",
+          "cdn-cache-control": "public, max-age=604800",
+          "content-type": "image/webp"
+        }
+      ]
+    }
+  ],
+  "approvedEditorial": [
+    {
+      "id": "halfstack-vienna-2026",
+      "before": {
+        "route": "/speaker/halfstack-vienna-2026",
+        "meta": {
+          "title": "The Little iFrame at HalfStack Vienna | Eduardo Aparicio Cárdenes",
+          "description": "Taking payments out of the host app was the start. Changing how we released, tested and maintained that iframe gave us room to grow.",
+          "alternate": "https://eduardoac.dev/speaker/halfstack-vienna-2026",
+          "openGraphTitle": "The Little iFrame at HalfStack Vienna | Eduardo Aparicio Cárdenes",
+          "openGraphDescription": "Taking payments out of the host app was the start. Changing how we released, tested and maintained that iframe gave us room to grow.",
+          "openGraphUrl": "https://eduardoac.dev/speaker/halfstack-vienna-2026",
+          "openGraphImage": "https://eduardoac.dev/slides/the-little-iframe-2026-11-16/01-opening.webp",
+          "twitterTitle": "The Little iFrame at HalfStack Vienna | Eduardo Aparicio Cárdenes",
+          "twitterDescription": "Taking payments out of the host app was the start. Changing how we released, tested and maintained that iframe gave us room to grow.",
+          "twitterImage": "https://eduardoac.dev/slides/the-little-iframe-2026-11-16/01-opening.webp"
+        },
+        "visibleTitle": "The Little iFrame That Wanted to Become the Biggest Payment Platform",
+        "introduction": "Taking payments out of the host app was the start. Changing how we released, tested and maintained that iframe gave us room to grow.",
+        "background": [
+          "Putting the cashier in an iframe gave the payment experience its own boundary. It still inherited a manual release process and depended on QA to exercise journeys that crossed into the host app, APIs and payment providers.",
+          "This talk follows the changes that made the cashier easier to work on. We made releases smaller, tested at the boundaries customers actually cross, and brought related packages together. Once we could change the system more confidently, we could work on the wait customers felt before the cashier was ready."
+        ],
+        "takeaways": [
+          "Give branches their own preview deployments so people can try a change without waiting on shared staging.",
+          "Exercise the payment journey at its boundaries so a test can survive changes to the components inside it.",
+          "Bring the app, SDKs and shared types together when keeping their changes in step becomes a recurring cost."
+        ],
+        "conclusion": "Understand the conditions that made each problem worth solving before choosing what to change."
+      },
+      "after": {
+        "route": "/speaker/halfstack-vienna-2026",
+        "meta": {
+          "title": "Scaling a Payment Frontend: 20 Months of Engineering Evolution — HalfStack Vienna 2026 | Eduardo Aparicio Cárdenes",
+          "description": "How our Payment Experience team evolved Player Cashier over 20 months through continuous deployment, outside-in testing, an Nx monorepo and web performance optimisation.",
+          "alternate": "https://eduardoac.dev/speaker/halfstack-vienna-2026",
+          "openGraphTitle": "Scaling a Payment Frontend: 20 Months of Engineering Evolution — HalfStack Vienna 2026 | Eduardo Aparicio Cárdenes",
+          "openGraphDescription": "How our Payment Experience team evolved Player Cashier over 20 months through continuous deployment, outside-in testing, an Nx monorepo and web performance optimisation.",
+          "openGraphUrl": "https://eduardoac.dev/speaker/halfstack-vienna-2026",
+          "openGraphImage": "https://eduardoac.dev/slides/the-little-iframe-2026-11-16/01-opening.webp",
+          "twitterTitle": "Scaling a Payment Frontend: 20 Months of Engineering Evolution — HalfStack Vienna 2026 | Eduardo Aparicio Cárdenes",
+          "twitterDescription": "How our Payment Experience team evolved Player Cashier over 20 months through continuous deployment, outside-in testing, an Nx monorepo and web performance optimisation.",
+          "twitterImage": "https://eduardoac.dev/slides/the-little-iframe-2026-11-16/01-opening.webp"
+        },
+        "visibleTitle": "The Little iFrame That Wanted to Become the Biggest Payment Platform",
+        "background": [
+          "Between March 2025 and November 2026, our Payment Experience team faced a series of connected engineering challenges while evolving a payment frontend used across web, mobile web, Android and iOS.",
+          "Each improvement exposed another constraint. Delivering changes more frequently required greater confidence in their behaviour. Maintaining that confidence became harder when related code and contracts lived across separate repositories. Improving the engineering workflow also gave us room to investigate the performance challenges experienced by customers in Brazil.",
+          "The presentation follows four dimensions of that journey: delivery, confidence, maintainability and performance."
+        ],
+        "takeaways": [
+          "Improve delivery by reducing the waiting time between a ready change and production.",
+          "Build release confidence around customer journeys and system boundaries.",
+          "Reduce coordination costs by aligning repository architecture with how changes are made.",
+          "Improve customer performance by challenging when and where work happens."
+        ],
+        "conclusion": "The journey of the little mammoth reflects how our team learned to address the constraints that mattered at each stage. The right solution starts with understanding the right problem, measuring its impact and allowing the architecture to evolve with the needs of the product and its customers.",
+        "relatedArticles": [
+          "from-release-candidates-to-continuous-deployment-player-cashier-journey",
+          "testing-payment-flows-with-outside-in-testing-part-2"
+        ],
+        "introduction": "What does it take to evolve a payment experience while continuing to deliver value to customers? Through the story of a little mammoth with a big ambition, I share 20 months of engineering evolution within our Payment Experience team and the decisions that helped us improve how we delivered, tested, maintained and optimised Player Cashier.",
+        "sectionGroup": {
+          "title": "Four engineering dimensions",
+          "sections": [
+            {
+              "title": "Delivery — From release trains to continuous deployment",
+              "body": "We introduced feature branch deployments, moved towards trunk-based development and automated the remaining production deployment steps. These changes reduced the median time from merge to production from 139 hours to under 15 minutes.",
+              "resources": [
+                {
+                  "appearanceId": "moving-fast-with-confidence-2026-02-20",
+                  "title": "From release trains to continuous deployment."
+                }
+              ]
+            },
+            {
+              "title": "Confidence — From isolated checks to outside-in testing",
+              "body": "We evolved our testing strategy around customer journeys and system boundaries. The automated test suite grew from 61 test cases in November 2024 to 1,743 in the partial November 2026 snapshot, including 741 integration tests.",
+              "resources": [
+                {
+                  "appearanceId": "jsmonthly-london-july-2026",
+                  "title": "Outside-in testing strategy."
+                },
+                {
+                  "appearanceId": "building-payment-confidence-2026-02-26",
+                  "title": "Applying outside-in testing to payment flows."
+                }
+              ]
+            },
+            {
+              "title": "Maintainability — From separate repositories to an Nx monorepo",
+              "body": "We brought Player Cashier, its SDK and shared Types into an Nx workspace. This allowed related contract changes to be implemented and validated in a single pull request, reducing package coordination work. The presentation reports savings of 14.3 engineering hours per month."
+            },
+            {
+              "title": "Performance — From runtime-heavy startup to a shorter critical path",
+              "body": "We investigated the customer experience in Brazil, removed unnecessary startup dependencies, moved necessary requests earlier and shifted suitable rendering work to build time. The combined changes reduced P90 startup time from 16.8 seconds to 2.4 seconds.",
+              "resources": [
+                {
+                  "appearanceId": "cityjs-london-2026",
+                  "title": "Improving Vue.js rendering with hybrid SSG."
+                },
+                {
+                  "appearanceId": "react-alicante-2026",
+                  "title": "Optimising the payment iframe critical path."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "react-alicante-2026",
+      "before": {
+        "route": "/speaker/react-alicante-2026",
+        "meta": {
+          "title": "From Isolation to Acceleration | Eduardo Aparicio Cárdenes",
+          "description": "In Brazil, the 90th-percentile wait to use our payment iframe fell from around 16 seconds to under three. I show what we removed, what we started earlier and what we moved to build time.",
+          "alternate": "https://eduardoac.dev/speaker/react-alicante-2026",
+          "openGraphTitle": "From Isolation to Acceleration | Eduardo Aparicio Cárdenes",
+          "openGraphDescription": "In Brazil, the 90th-percentile wait to use our payment iframe fell from around 16 seconds to under three. I show what we removed, what we started earlier and what we moved to build time.",
+          "openGraphUrl": "https://eduardoac.dev/speaker/react-alicante-2026",
+          "openGraphImage": "https://eduardoac.dev/slides/from-isolation-to-acceleration-2026-09-25/01-opening.webp",
+          "twitterTitle": "From Isolation to Acceleration | Eduardo Aparicio Cárdenes",
+          "twitterDescription": "In Brazil, the 90th-percentile wait to use our payment iframe fell from around 16 seconds to under three. I show what we removed, what we started earlier and what we moved to build time.",
+          "twitterImage": "https://eduardoac.dev/slides/from-isolation-to-acceleration-2026-09-25/01-opening.webp"
+        },
+        "visibleTitle": "From Isolation to Acceleration: Building the fastest payment platform on an iFrame",
+        "introduction": "In Brazil, the 90th-percentile wait to use our payment iframe fell from around 16 seconds to under three. I show what we removed, what we started earlier and what we moved to build time.",
+        "background": [
+          "The same embedded cashier needed to work on the web, Android and iOS. Tests on fast devices had missed the cost of slow connections and less powerful phones in Brazil. Looking at the slower end of actual visits showed where our performance budget was going.",
+          "We went through what happened between opening the cashier and being able to use it. Some work could be dropped, some could start before the customer opened the cashier, and some could run when we built the site. Together those changes took the 90th-percentile wait from around 16 seconds to under three.",
+          "My first conference talk in Spain. Thanks to Victoria Quirante and Ignacio Martín for inviting me to bring this story home."
+        ],
+        "takeaways": [
+          "Measure the opening journey on the devices and connections your customers use.",
+          "Keep only the requests the customer needs to take their first action.",
+          "Start necessary work earlier and move predictable work, such as pre-rendering, to build time."
+        ],
+        "conclusion": "Build for the devices, connections and customer journeys the system actually has to support. Measure again before deciding what to change next."
+      },
+      "after": {
+        "route": "/speaker/payment-iframe-performance",
+        "meta": {
+          "title": "Optimising Payment iframe Performance: A Production Case Study — React Alicante 2026 | Eduardo Aparicio Cárdenes",
+          "description": "How we reduced payment iframe startup time in Brazil from around 16 seconds to under three by removing blocking work, prefetching data and using build-time rendering.",
+          "alternate": "https://eduardoac.dev/speaker/payment-iframe-performance",
+          "openGraphTitle": "Optimising Payment iframe Performance: A Production Case Study — React Alicante 2026 | Eduardo Aparicio Cárdenes",
+          "openGraphDescription": "How we reduced payment iframe startup time in Brazil from around 16 seconds to under three by removing blocking work, prefetching data and using build-time rendering.",
+          "openGraphUrl": "https://eduardoac.dev/speaker/payment-iframe-performance",
+          "openGraphImage": "https://eduardoac.dev/slides/payment-iframe-performance-2026-09-25/01-opening.webp",
+          "twitterTitle": "Optimising Payment iframe Performance: A Production Case Study — React Alicante 2026 | Eduardo Aparicio Cárdenes",
+          "twitterDescription": "How we reduced payment iframe startup time in Brazil from around 16 seconds to under three by removing blocking work, prefetching data and using build-time rendering.",
+          "twitterImage": "https://eduardoac.dev/slides/payment-iframe-performance-2026-09-25/01-opening.webp"
+        },
+        "visibleTitle": "From Isolation to Acceleration: Building the fastest payment platform on an iFrame",
+        "background": [
+          "The same payment application served several markets and channels, but differences in network latency and device capabilities made its startup architecture particularly expensive for customers in Brazil.",
+          "We focused on three principles: remove unnecessary work, move necessary work earlier and move suitable work out of runtime. This involved removing blocking feature-flag requests from startup where appropriate, moving data retrieval earlier into the parent application and generating parts of the first screen at build time.",
+          "The combined changes reduced P90 startup time from around 16 seconds to under three. The improvement came from evolving the complete critical path rather than relying on one framework, rendering strategy or infrastructure change.",
+          "My first conference talk in Spain. Thanks to Victoria Quirante and Ignacio Martín for inviting me to bring this story home."
+        ],
+        "takeaways": [
+          "Map the complete startup journey across the iframe and its host application.",
+          "Account for the compounded cost of processing time and network latency.",
+          "Remove unnecessary waiting, start necessary work earlier and move suitable work to build time.",
+          "Validate improvements against real customer measurements."
+        ],
+        "conclusion": "Build for the devices, connections and customer journeys the system actually has to support. Measure again before deciding what to change next.",
+        "relatedArticles": [
+          "when-android-webview-breaks-first-oversized-cookies-redirects-and-a-silent-400"
+        ],
+        "introduction": "In Brazil, customers were waiting around 16 seconds at P90 before they could use our payment iframe. At React Alicante, I shared how we investigated that experience, challenged the application's startup dependencies and progressively moved work away from the customer’s critical path.",
+        "resources": [
+          {
+            "appearanceId": "cityjs-london-2026",
+            "title": "The earlier Vue.js hybrid rendering experiment."
+          },
+          {
+            "appearanceId": "halfstack-vienna-2026",
+            "title": "Twenty months of payment frontend engineering evolution."
+          }
+        ]
+      }
+    },
+    {
+      "id": "jsmonthly-london-july-2026",
+      "before": {
+        "route": "/speaker/jsmonthly-london-july-2026",
+        "meta": {
+          "title": "Building Confidence at the Boundaries | Eduardo Aparicio Cárdenes",
+          "description": "Build release confidence by testing the points where your application meets APIs, feature flags and payment providers.",
+          "alternate": "https://eduardoac.dev/speaker/jsmonthly-london-july-2026",
+          "openGraphTitle": "Building Confidence at the Boundaries | Eduardo Aparicio Cárdenes",
+          "openGraphDescription": "Build release confidence by testing the points where your application meets APIs, feature flags and payment providers.",
+          "openGraphUrl": "https://eduardoac.dev/speaker/jsmonthly-london-july-2026",
+          "openGraphImage": "https://eduardoac.dev/slides/building-confidence-at-the-boundaries-2026-07-23/01-opening.webp",
+          "twitterTitle": "Building Confidence at the Boundaries | Eduardo Aparicio Cárdenes",
+          "twitterDescription": "Build release confidence by testing the points where your application meets APIs, feature flags and payment providers.",
+          "twitterImage": "https://eduardoac.dev/slides/building-confidence-at-the-boundaries-2026-07-23/01-opening.webp"
+        },
+        "visibleTitle": "Building Confidence at the Boundaries: An Outside-In Testing Strategy",
+        "introduction": "Build release confidence by testing the points where your application meets APIs, feature flags and payment providers.",
+        "background": [
+          "We had automated tests, but it was still hard to explain what made it safe to release a change to the cashier. A customer can cross the host app, feature flags, APIs and an external payment provider during a single deposit. The places where those systems met were where isolated checks gave us the least confidence.",
+          "I started with the deposit journey and worked back to the boundaries that could interrupt it. We could then exercise the cashier as a customer uses it, decide which responses to simulate and keep a smaller set of checks for things we needed to verify in the real environment."
+        ],
+        "takeaways": [
+          "Name the customer outcome and the failure you want a test to catch before deciding which layer it belongs in.",
+          "Treat host context, flags, contracts and provider handoffs as explicit test surfaces.",
+          "Run the integration checks before merge so the feedback arrives while the team can still act on it."
+        ],
+        "conclusion": "The testing trophy helps you choose where a test belongs. Outside-in testing helps you decide which customer behaviour it should protect."
+      },
+      "after": {
+        "route": "/speaker/outside-in-testing-at-system-boundaries",
+        "meta": {
+          "title": "Outside-In Testing: Building Confidence at System Boundaries — JS Monthly London 2026 | Eduardo Aparicio Cárdenes",
+          "description": "Learn how outside-in testing builds release confidence by starting with customer journeys and testing application boundaries, using a real payment experience as a case study.",
+          "alternate": "https://eduardoac.dev/speaker/outside-in-testing-at-system-boundaries",
+          "openGraphTitle": "Outside-In Testing: Building Confidence at System Boundaries — JS Monthly London 2026 | Eduardo Aparicio Cárdenes",
+          "openGraphDescription": "Learn how outside-in testing builds release confidence by starting with customer journeys and testing application boundaries, using a real payment experience as a case study.",
+          "openGraphUrl": "https://eduardoac.dev/speaker/outside-in-testing-at-system-boundaries",
+          "openGraphImage": "https://eduardoac.dev/slides/outside-in-testing-at-system-boundaries-2026-07-23/01-opening.webp",
+          "twitterTitle": "Outside-In Testing: Building Confidence at System Boundaries — JS Monthly London 2026 | Eduardo Aparicio Cárdenes",
+          "twitterDescription": "Learn how outside-in testing builds release confidence by starting with customer journeys and testing application boundaries, using a real payment experience as a case study.",
+          "twitterImage": "https://eduardoac.dev/slides/outside-in-testing-at-system-boundaries-2026-07-23/01-opening.webp"
+        },
+        "visibleTitle": "Building Confidence at the Boundaries: An Outside-In Testing Strategy",
+        "background": [
+          "Our Payment Experience team needed greater confidence that changes would preserve the complete customer journey, rather than only the isolated behaviour of individual components or functions.",
+          "Starting from the deposit journey, we identified the boundaries between the cashier, its host application, backend APIs, feature flags and payment providers. Exercising the real application while controlling those external dependencies allowed us to build repeatable evidence of the behaviours we needed to protect.",
+          "The payment experience serves as a case study for a broader testing methodology that can help engineering teams align their automated tests with customer outcomes and continuous delivery."
+        ],
+        "takeaways": [
+          "Start with the customer journey rather than the implementation.",
+          "Identify the system boundaries that can interrupt that journey.",
+          "Exercise real application behaviour while controlling external dependencies.",
+          "Use automated evidence to build confidence in releasing changes."
+        ],
+        "conclusion": "The testing trophy helps you choose where a test belongs. Outside-in testing helps you decide which customer behaviour it should protect.",
+        "relatedArticles": [
+          "outside-in-testing-strategy-building-confidence-for-continuous-deployment",
+          "testing-payment-flows-with-outside-in-testing-part-2"
+        ],
+        "introduction": "Having automated tests does not necessarily mean knowing whether it is safe to release a change. At JS Monthly London, I shared an outside-in testing strategy that starts with customer journeys and works inward towards the application boundaries and behaviours that matter.",
+        "resources": [
+          {
+            "appearanceId": "building-payment-confidence-2026-02-26",
+            "title": "A practical outside-in testing example for payment flows."
+          },
+          {
+            "appearanceId": "moving-fast-with-confidence-2026-02-20",
+            "title": "Building confidence for continuous deployment."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cityjs-london-2026",
+      "before": {
+        "route": "/speaker/cityjs-london-2026",
+        "meta": {
+          "title": "From Isolation to Acceleration at CityJS London 2026 | Eduardo Aparicio Cárdenes",
+          "description": "At CityJS London 2026, I shared how we traced slow payment iframe startup in Brazil and used hybrid static rendering to show the Vue.js cashier sooner.",
+          "alternate": "https://eduardoac.dev/speaker/cityjs-london-2026",
+          "openGraphTitle": "From Isolation to Acceleration at CityJS London 2026 | Eduardo Aparicio Cárdenes",
+          "openGraphDescription": "At CityJS London 2026, I shared how we traced slow payment iframe startup in Brazil and used hybrid static rendering to show the Vue.js cashier sooner.",
+          "openGraphUrl": "https://eduardoac.dev/speaker/cityjs-london-2026",
+          "openGraphImage": "https://eduardoac.dev/slides/from-isolation-to-acceleration-2026-04-17/01-opening.webp",
+          "twitterTitle": "From Isolation to Acceleration at CityJS London 2026 | Eduardo Aparicio Cárdenes",
+          "twitterDescription": "At CityJS London 2026, I shared how we traced slow payment iframe startup in Brazil and used hybrid static rendering to show the Vue.js cashier sooner.",
+          "twitterImage": "https://eduardoac.dev/slides/from-isolation-to-acceleration-2026-04-17/01-opening.webp"
+        },
+        "visibleTitle": "From Isolation to Acceleration: Building the fastest payment platform on an iFrame",
+        "introduction": "At CityJS London 2026, I shared how we traced slow payment iframe startup in Brazil and used hybrid static rendering to show the Vue.js cashier sooner.",
+        "background": [
+          "I walked through what happened after we put a shared Vue.js cashier inside an iframe. The boundary let us ship payment changes independently across desktop web, mobile web, Android and iOS. Each hand-off from the parent app still had a cost. In Brazil, the 90th-percentile load time had started at around 16 seconds.",
+          "The April deck follows the investigation from a browser profile to production Sentry traces. The CDN cache hit rate was above 99.5%, but P90 network round-trip time was 153 ms in Brazil and 59 ms in Europe. The same sequence of host context, feature flags and on-demand code made customers in Brazil pay for those round trips several times. We took experimentation off the critical path and reduced crawler noise in the measurements so we could see how real customers were doing.",
+          "I also shared an early hybrid static site generation (SSG) trial, rolled out at 50% in Brazil on 10 April. We generated the first screen at build time for each market, language and payment flow, then handed off to the Vue app to resolve live session data and payment options. In that comparison, P90 Largest Contentful Paint fell from 3.84 to 2.60 seconds. The three-day weighted P90 load time barely moved, from 6.59 to 6.62 seconds. Customers could see the cashier sooner while the app still had work to do before it was ready to use."
+        ],
+        "takeaways": [
+          "Read a browser profile alongside real-user traces. HTML can arrive quickly while the customer still waits for the host app, feature flags or payment components.",
+          "Keep P99 as a watchpoint. After reducing crawler and spam traffic, we used P90 to guide everyday decisions about customer waits.",
+          "Measure when the main content appears and when the customer can act. A static first screen can improve what customers see while session data and payment options still load."
+        ],
+        "conclusion": "The April trial gave us a way to bring the first screen forward while keeping the existing cashier in service. The September lightning talk at React Alicante steps back to show how that work fit into the wider rollout."
+      },
+      "after": {
+        "route": "/speaker/vue-hybrid-static-rendering",
+        "meta": {
+          "title": "Vue.js Web Performance with Hybrid Static Site Generation — CityJS London 2026 | Eduardo Aparicio Cárdenes",
+          "description": "Learn how we improved Vue.js rendering performance without rewriting our SPA, using a Vite SSG wrapper, pre-rendered HTML and client-side hydration.",
+          "alternate": "https://eduardoac.dev/speaker/vue-hybrid-static-rendering",
+          "openGraphTitle": "Vue.js Web Performance with Hybrid Static Site Generation — CityJS London 2026 | Eduardo Aparicio Cárdenes",
+          "openGraphDescription": "Learn how we improved Vue.js rendering performance without rewriting our SPA, using a Vite SSG wrapper, pre-rendered HTML and client-side hydration.",
+          "openGraphUrl": "https://eduardoac.dev/speaker/vue-hybrid-static-rendering",
+          "openGraphImage": "https://eduardoac.dev/slides/vue-hybrid-static-rendering-2026-04-17/01-opening.webp",
+          "twitterTitle": "Vue.js Web Performance with Hybrid Static Site Generation — CityJS London 2026 | Eduardo Aparicio Cárdenes",
+          "twitterDescription": "Learn how we improved Vue.js rendering performance without rewriting our SPA, using a Vite SSG wrapper, pre-rendered HTML and client-side hydration.",
+          "twitterImage": "https://eduardoac.dev/slides/vue-hybrid-static-rendering-2026-04-17/01-opening.webp"
+        },
+        "visibleTitle": "From Isolation to Acceleration: Building the fastest payment platform on an iFrame",
+        "background": [
+          "Our investigation started with the customer experience in Brazil. Browser profiling, Sentry traces and system mapping revealed how serial network requests, feature flags and asynchronous component loading delayed the first useful screen.",
+          "Rather than replacing the application, we introduced a Vite SSG wrapper that generated the initial payment experience at build time. The browser could render useful HTML earlier, while hydration and client-side upgrades restored the live application and its runtime context.",
+          "The initial hybrid rendering experiment reduced P90 Largest Contentful Paint from 3.84 seconds to 2.60 seconds. However, the three-day weighted P90 overall load time remained broadly unchanged, moving from 6.59 to 6.62 seconds. This distinction helped us understand the remaining work rather than confuse earlier rendering with complete application readiness.",
+          "The trial rolled out at 50% in Brazil on 10 April. The CDN cache hit rate was above 99.5%, but P90 network round-trip time was 153 ms in Brazil and 59 ms in Europe. After reducing crawler and spam traffic, we used P90 to guide everyday decisions about customer waits, with P99 as a watchpoint."
+        ],
+        "takeaways": [
+          "Understand the customer's critical path before introducing architectural complexity.",
+          "Use hybrid static site generation to improve first-screen rendering without rewriting an existing Vue SPA.",
+          "Measure rendering performance separately from complete application readiness.",
+          "Introduce architectural improvements incrementally without disrupting ongoing product delivery."
+        ],
+        "conclusion": "The April trial gave us a way to bring the first screen forward while keeping the existing cashier in service. The September lightning talk at React Alicante steps back to show how that work fit into the wider rollout.",
+        "relatedArticles": [
+          "the-initialisation-trap-in-typescript",
+          "leveraging-metrics-to-communicate-business-value"
+        ],
+        "introduction": "How do you improve the rendering performance of an existing Vue.js application without rewriting it? At CityJS London, I shared how we investigated the Player Cashier’s startup critical path and introduced hybrid static site generation to deliver useful content earlier while preserving the existing SPA architecture.",
+        "resources": [
+          {
+            "appearanceId": "react-alicante-2026",
+            "title": "The wider payment iframe performance rollout."
+          },
+          {
+            "appearanceId": "halfstack-vienna-2026",
+            "title": "The complete Player Cashier engineering journey."
+          }
+        ]
+      }
+    }
+  ],
+  "addedContextualLinks": [
+    {
+      "from": "/speaker/halfstack-vienna-2026",
+      "to": "/speaker/moving-fast-with-confidence-2026-02-20",
+      "text": "From release trains to continuous deployment."
+    },
+    {
+      "from": "/speaker/halfstack-vienna-2026",
+      "to": "/speaker/outside-in-testing-at-system-boundaries",
+      "text": "Outside-in testing strategy."
+    },
+    {
+      "from": "/speaker/halfstack-vienna-2026",
+      "to": "/speaker/building-payment-confidence-2026-02-26",
+      "text": "Applying outside-in testing to payment flows."
+    },
+    {
+      "from": "/speaker/halfstack-vienna-2026",
+      "to": "/speaker/vue-hybrid-static-rendering",
+      "text": "Improving Vue.js rendering with hybrid SSG."
+    },
+    {
+      "from": "/speaker/halfstack-vienna-2026",
+      "to": "/speaker/payment-iframe-performance",
+      "text": "Optimising the payment iframe critical path."
+    },
+    {
+      "from": "/speaker/payment-iframe-performance",
+      "to": "/speaker/vue-hybrid-static-rendering",
+      "text": "The earlier Vue.js hybrid rendering experiment."
+    },
+    {
+      "from": "/speaker/payment-iframe-performance",
+      "to": "/speaker/halfstack-vienna-2026",
+      "text": "Twenty months of payment frontend engineering evolution."
+    },
+    {
+      "from": "/speaker/outside-in-testing-at-system-boundaries",
+      "to": "/speaker/building-payment-confidence-2026-02-26",
+      "text": "A practical outside-in testing example for payment flows."
+    },
+    {
+      "from": "/speaker/outside-in-testing-at-system-boundaries",
+      "to": "/speaker/moving-fast-with-confidence-2026-02-20",
+      "text": "Building confidence for continuous deployment."
+    },
+    {
+      "from": "/speaker/vue-hybrid-static-rendering",
+      "to": "/speaker/payment-iframe-performance",
+      "text": "The wider payment iframe performance rollout."
+    },
+    {
+      "from": "/speaker/vue-hybrid-static-rendering",
+      "to": "/speaker/halfstack-vienna-2026",
+      "text": "The complete Player Cashier engineering journey."
+    },
+    {
+      "from": "/speaker/react-advanced-london-may-2025",
+      "to": "/speaker/automating-api-contracts",
+      "text": "Designing API contracts before implementation."
+    },
+    {
+      "from": "/speaker/react-advanced-london-may-2025",
+      "to": "/speaker/halfstack-london-2025",
+      "text": "Shared SDK generation, ownership and release."
+    },
+    {
+      "from": "/speaker/automating-api-contracts",
+      "to": "/speaker/react-advanced-london-may-2025",
+      "text": "Testing generated API clients earlier — React Advanced London"
+    },
+    {
+      "from": "/speaker/moving-fast-with-confidence-2026-02-20",
+      "to": "/speaker/halfstack-vienna-2026",
+      "text": "The wider engineering evolution and measured outcomes."
+    },
+    {
+      "from": "/speaker/building-payment-confidence-2026-02-26",
+      "to": "/speaker/outside-in-testing-at-system-boundaries",
+      "text": "The outside-in testing methodology."
+    }
+  ],
+  "currentInbound": {
+    "/speaker/aws-ug-uk-2026": [
+      "/blog/frontend-infrastructure-at-scale-aws-s3-cloudfront-migration",
+      "/my-experience",
+      "/speaker"
+    ],
+    "/speaker/halfstack-vienna-2026": [
+      "/blog/from-release-candidates-to-continuous-deployment-player-cashier-journey",
+      "/blog/testing-payment-flows-with-outside-in-testing-part-2",
+      "/speaker",
+      "/speaker/moving-fast-with-confidence-2026-02-20",
+      "/speaker/payment-iframe-performance",
+      "/speaker/vue-hybrid-static-rendering"
+    ],
+    "/speaker/payment-iframe-performance": [
+      "/blog/when-android-webview-breaks-first-oversized-cookies-redirects-and-a-silent-400",
+      "/speaker",
+      "/speaker/halfstack-vienna-2026",
+      "/speaker/vue-hybrid-static-rendering"
+    ],
+    "/speaker/outside-in-testing-at-system-boundaries": [
+      "/blog/outside-in-testing-strategy-building-confidence-for-continuous-deployment",
+      "/blog/testing-payment-flows-with-outside-in-testing-part-2",
+      "/speaker",
+      "/speaker/building-payment-confidence-2026-02-26",
+      "/speaker/halfstack-vienna-2026"
+    ],
+    "/speaker/vue-hybrid-static-rendering": [
+      "/blog/leveraging-metrics-to-communicate-business-value",
+      "/blog/the-initialisation-trap-in-typescript",
+      "/speaker",
+      "/speaker/halfstack-vienna-2026",
+      "/speaker/payment-iframe-performance"
+    ],
+    "/speaker/halfstack-london-2025": [
+      "/blog/from-release-candidates-to-continuous-deployment-player-cashier-journey",
+      "/speaker",
+      "/speaker/automating-api-contracts",
+      "/speaker/react-advanced-london-may-2025"
+    ],
+    "/speaker/react-native-london-may-2025": [
+      "/about",
+      "/blog/outside-in-testing-strategy-building-confidence-for-continuous-deployment",
+      "/blog/stop-defaulting-to-options-objects-in-helper-functions-a-2026-decision-framework",
+      "/speaker"
+    ],
+    "/speaker/react-advanced-london-may-2025": [
+      "/speaker",
+      "/speaker/automating-api-contracts"
+    ],
+    "/speaker/automating-api-contracts": [
+      "/blog/outside-in-testing-strategy-building-confidence-for-continuous-deployment",
+      "/speaker",
+      "/speaker/react-advanced-london-may-2025"
+    ],
+    "/speaker/jsmonthly-london-october-2024": [
+      "/blog/leveraging-metrics-to-communicate-business-value",
+      "/speaker"
+    ],
+    "/speaker/moving-fast-with-confidence-2026-02-20": [
+      "/blog/from-release-candidates-to-continuous-deployment-player-cashier-journey",
+      "/blog/outside-in-testing-strategy-building-confidence-for-continuous-deployment",
+      "/speaker",
+      "/speaker/halfstack-vienna-2026",
+      "/speaker/outside-in-testing-at-system-boundaries"
+    ],
+    "/speaker/building-payment-confidence-2026-02-26": [
+      "/blog/outside-in-testing-strategy-building-confidence-for-continuous-deployment",
+      "/blog/testing-payment-flows-with-outside-in-testing-part-2",
+      "/speaker",
+      "/speaker/halfstack-vienna-2026",
+      "/speaker/outside-in-testing-at-system-boundaries"
+    ],
+    "/speaker/mentorship-at-scale": [
+      "/about",
+      "/blog/channeling-failure-into-success-mentoring-lessons-for-engineers",
+      "/blog/strategic-mentorship-maximising-impact-with-new-joiners",
+      "/speaker"
+    ],
+    "/speaker/can-ai-take-this": [
+      "/speaker"
+    ],
+    "/speaker/sharon-hack-the-visual-2015": [
+      "/projects"
+    ]
+  },
+  "verification": {
+    "matchedOriginalHeadingsAndBreadcrumbLabels": 15,
+    "unrelatedMetadataEqual": 11,
+    "byteIdenticalMovedMedia": 194,
+    "previousRuleCount": 658,
+    "candidateRuleCount": 858,
+    "olderAliasesRetargeted": 309,
+    "pages": 102,
+    "nonSpeakingMetadataUnchanged": 86,
+    "retired": [
+      "speaker/cityjs-london-2026.html",
+      "speaker/jsmonthly-london-july-2026.html",
+      "speaker/react-alicante-2026.html"
+    ],
+    "added": [
+      "speaker/outside-in-testing-at-system-boundaries.html",
+      "speaker/payment-iframe-performance.html",
+      "speaker/vue-hybrid-static-rendering.html"
+    ],
+    "wranglerPagesDev": {
+      "aliasesChecked": 509,
+      "destinationsChecked": 197,
+      "badRedirects": [],
+      "badTargets": []
+    },
+    "protectedScreenshotDigests": [
+      [
+        "protected-archive-1440-dark.png",
+        "856d88af825f225fb40e5b5512b5f532f9e2aaeef5f7f75c7c6ecf25aebd999d",
+        "856d88af825f225fb40e5b5512b5f532f9e2aaeef5f7f75c7c6ecf25aebd999d"
+      ],
+      [
+        "protected-archive-1440-light.png",
+        "cb161caa898b45e0e7d8acd2f3d63c4f7dfb0b19cecb37fb7135cb7bcf00ad5f",
+        "cb161caa898b45e0e7d8acd2f3d63c4f7dfb0b19cecb37fb7135cb7bcf00ad5f"
+      ],
+      [
+        "protected-archive-320-dark.png",
+        "a2a4bb78f4954927131bd5f1da22d49e815e14d48621557fb8291f7be29049d9",
+        "a2a4bb78f4954927131bd5f1da22d49e815e14d48621557fb8291f7be29049d9"
+      ],
+      [
+        "protected-archive-320-light.png",
+        "6342d889e104e1a585cad3a27c95ac4e7e0548431d1cb1aab165376c87bdc5f4",
+        "6342d889e104e1a585cad3a27c95ac4e7e0548431d1cb1aab165376c87bdc5f4"
+      ],
+      [
+        "protected-archive-390-dark.png",
+        "9db23f39d40dcb1fa666453b66f48f6807c6d04e004344f18ed01f7d12d19a56",
+        "9db23f39d40dcb1fa666453b66f48f6807c6d04e004344f18ed01f7d12d19a56"
+      ],
+      [
+        "protected-archive-390-light.png",
+        "07573f74a2d76cc2d1c52d41d79237d2d3e71707803a6881a29d73a94108100c",
+        "07573f74a2d76cc2d1c52d41d79237d2d3e71707803a6881a29d73a94108100c"
+      ],
+      [
+        "protected-archive-768-dark.png",
+        "88005403d99697d7c1535f121e11815361c72f8da14148ccc54d4f4197882dbb",
+        "88005403d99697d7c1535f121e11815361c72f8da14148ccc54d4f4197882dbb"
+      ],
+      [
+        "protected-archive-768-light.png",
+        "a4d3fa67beead72f44381d6da86bac65c988c266a1d9e90fdadbbc7e887f1145",
+        "a4d3fa67beead72f44381d6da86bac65c988c266a1d9e90fdadbbc7e887f1145"
+      ],
+      [
+        "protected-archive-filtered-1440-dark.png",
+        "2cd2d7183e28afce21f1899e52942bde1c471f1ce9ab5f86a50556f9732713e3",
+        "2cd2d7183e28afce21f1899e52942bde1c471f1ce9ab5f86a50556f9732713e3"
+      ],
+      [
+        "protected-archive-filtered-1440-light.png",
+        "f882fef36040c23536ac979058f9436c50d8f141f18dfb64ba4e23637211b8bd",
+        "f882fef36040c23536ac979058f9436c50d8f141f18dfb64ba4e23637211b8bd"
+      ],
+      [
+        "protected-archive-filtered-320-dark.png",
+        "baf39c283eeb5605836131c7714843bed5c0cc9cdb982478eb1a189255752c6b",
+        "baf39c283eeb5605836131c7714843bed5c0cc9cdb982478eb1a189255752c6b"
+      ],
+      [
+        "protected-archive-filtered-320-light.png",
+        "edc0afd1a6854de84b717f6d9f9fb21557944efb43eeca499ec6aa1c59dd6a12",
+        "edc0afd1a6854de84b717f6d9f9fb21557944efb43eeca499ec6aa1c59dd6a12"
+      ],
+      [
+        "protected-archive-filtered-390-dark.png",
+        "aa8fb8535763385326162999275d251dac4c801ae6cb4f6aa3f649b316f1e69f",
+        "aa8fb8535763385326162999275d251dac4c801ae6cb4f6aa3f649b316f1e69f"
+      ],
+      [
+        "protected-archive-filtered-390-light.png",
+        "a6ddf41ff0a964ca123c66d8165d475984dcee32999882137a7773ffd528b22e",
+        "a6ddf41ff0a964ca123c66d8165d475984dcee32999882137a7773ffd528b22e"
+      ],
+      [
+        "protected-archive-filtered-768-dark.png",
+        "28b9622b2b9974438d15d009f07abb937db7a99b3c09a687b209a328b093e7fb",
+        "28b9622b2b9974438d15d009f07abb937db7a99b3c09a687b209a328b093e7fb"
+      ],
+      [
+        "protected-archive-filtered-768-light.png",
+        "5d0864779c21b12c72b5be67af4f26a2e30a7732977c0c37c39a0bd935cdcc2d",
+        "5d0864779c21b12c72b5be67af4f26a2e30a7732977c0c37c39a0bd935cdcc2d"
+      ],
+      [
+        "protected-invitation-1440-dark.png",
+        "f976bf76a3eab02953c54e2e54a5864d9176197197c5aa205930a70e2c271f1b",
+        "f976bf76a3eab02953c54e2e54a5864d9176197197c5aa205930a70e2c271f1b"
+      ],
+      [
+        "protected-invitation-1440-light.png",
+        "874787b4f290e25f92aab1acdfb93808d90e9dd981d28a3cb20a9170f660b7ef",
+        "874787b4f290e25f92aab1acdfb93808d90e9dd981d28a3cb20a9170f660b7ef"
+      ],
+      [
+        "protected-invitation-320-dark.png",
+        "b0ba589c04609f0b635dd9168966b7c5f91740c1d454278d5e24c52a84426147",
+        "b0ba589c04609f0b635dd9168966b7c5f91740c1d454278d5e24c52a84426147"
+      ],
+      [
+        "protected-invitation-320-light.png",
+        "adeda7290d650344e6ca38094bf76983f5e88000172309108d315e2fe52e8997",
+        "adeda7290d650344e6ca38094bf76983f5e88000172309108d315e2fe52e8997"
+      ],
+      [
+        "protected-invitation-390-dark.png",
+        "8369ada6d04db199050d2eb6b02e6c5bf435de8ae61494e39526f45814a7bbfd",
+        "8369ada6d04db199050d2eb6b02e6c5bf435de8ae61494e39526f45814a7bbfd"
+      ],
+      [
+        "protected-invitation-390-light.png",
+        "a3f9da82085035e02e221c6ae2e913b4c28d1bf488451bec421cfd9521125924",
+        "a3f9da82085035e02e221c6ae2e913b4c28d1bf488451bec421cfd9521125924"
+      ],
+      [
+        "protected-invitation-768-dark.png",
+        "3da9aa16195769c8af63cf01f4255f381accec2a2c73da605fa39284bd9a13db",
+        "3da9aa16195769c8af63cf01f4255f381accec2a2c73da605fa39284bd9a13db"
+      ],
+      [
+        "protected-invitation-768-light.png",
+        "d9a1f754b246f3ea26342a41bc5e017c7566a91f2121c2d8c5295f43464d3431",
+        "d9a1f754b246f3ea26342a41bc5e017c7566a91f2121c2d8c5295f43464d3431"
+      ]
+    ],
+    "detailVisualSampleCount": 48,
+    "harnessTestsPassed": 71,
+    "harnessWallSeconds": 44.54,
+    "controlledMutations": [
+      "unclosed sitemap XML rejected as SEO_SITEMAP_XML",
+      "omitted trailing-slash alias rejected as SEO_REDIRECT_MAPPING",
+      "omitted CityJS responsive WebP alias rejected as SEO_REDIRECT_MAPPING"
+    ],
+    "plannerControl": {
+      "mode": "plan",
+      "appearances": 15,
+      "redirects": 658,
+      "errors": 0,
+      "warnings": 0
+    },
+    "candidateExport": {
+      "mode": "export",
+      "appearances": 15,
+      "redirects": 858,
+      "errors": 0,
+      "warnings": 1
+    }
+  },
+  "newDirectAliases": [
+    {"from": "/speaker/react-alicante-2026", "to": "/speaker/payment-iframe-performance", "status": 301},
+    {"from": "/speaker/react-alicante-2026/", "to": "/speaker/payment-iframe-performance", "status": 301},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/01-opening.webp", "to": "/slides/payment-iframe-performance-2026-09-25/01-opening.webp", "status": 301, "sha256": "a5c068cfa04a7ccdb376c144c1715e785874dd4bee098ab45e988843be012413"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/01-from-isolation-to-acceleration-opening-2026-09-25.png", "to": "/slides/payment-iframe-performance-2026-09-25/01-payment-iframe-performance-opening-2026-09-25.png", "status": 301, "sha256": "c171e3934d380152b382b2555b32c778f363e73b2c5b1d273e3006efb55b8bb9"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/02-one-isolated-iframe.webp", "to": "/slides/payment-iframe-performance-2026-09-25/02-one-isolated-iframe.webp", "status": 301, "sha256": "f1f76f84fd78d7ac7397150c515db032c633169d599adce8f0ec48feaf6ea4f7"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/02-from-isolation-to-acceleration-one-isolated-iframe-2026-09-25.png", "to": "/slides/payment-iframe-performance-2026-09-25/02-payment-iframe-performance-one-isolated-iframe-2026-09-25.png", "status": 301, "sha256": "2c1c45eeab981cf11849d9b0ddb9d65fb372bc2d8153df3b972558a18c2af84c"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/03-rollout-by-market.webp", "to": "/slides/payment-iframe-performance-2026-09-25/03-rollout-by-market.webp", "status": 301, "sha256": "1475ba74e9321ed60a957878744a34a711446cea359182f0f46e874018123f48"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/03-from-isolation-to-acceleration-rollout-by-market-2026-09-25.png", "to": "/slides/payment-iframe-performance-2026-09-25/03-payment-iframe-performance-rollout-by-market-2026-09-25.png", "status": 301, "sha256": "9972154d389bf2cac2d36f2c66b5a9aa8f39039738429a13d0b9a05f4adfe701"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/04-ten-second-budget.webp", "to": "/slides/payment-iframe-performance-2026-09-25/04-ten-second-budget.webp", "status": 301, "sha256": "4bc514b08578b0f3e292c4d2d007762abd135a65db0b596bf58fbb176903e8d0"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/04-from-isolation-to-acceleration-ten-second-budget-2026-09-25.png", "to": "/slides/payment-iframe-performance-2026-09-25/04-payment-iframe-performance-ten-second-budget-2026-09-25.png", "status": 301, "sha256": "625ec4ebf7bd43cfd1839b8df53873ad95b1ea84ba79e52491b83eb0ee65ea3b"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/05-what-did-we-miss.webp", "to": "/slides/payment-iframe-performance-2026-09-25/05-what-did-we-miss.webp", "status": 301, "sha256": "c133cd8a27811a92b17ec9a55a32091dbfacec9ebccd188f6dbcd058899b6e1d"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/05-from-isolation-to-acceleration-what-did-we-miss-2026-09-25.png", "to": "/slides/payment-iframe-performance-2026-09-25/05-payment-iframe-performance-what-did-we-miss-2026-09-25.png", "status": 301, "sha256": "41ff4a511f779031620a8d32494a44cbbe8ed9d39dd3b6b335d77f44a0f62efa"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/06-infrastructure-checks.webp", "to": "/slides/payment-iframe-performance-2026-09-25/06-infrastructure-checks.webp", "status": 301, "sha256": "16a4a7c1b46665bd0dfa94f3f0c4f3c9005adae0d37437c0a02155816383db10"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/06-from-isolation-to-acceleration-infrastructure-checks-2026-09-25.png", "to": "/slides/payment-iframe-performance-2026-09-25/06-payment-iframe-performance-infrastructure-checks-2026-09-25.png", "status": 301, "sha256": "4a82be3fb9e2d4f945dd3fa26101863f43c2be2d52bc28c23d4a7b84ca47e6c9"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/07-measure-customer-view.webp", "to": "/slides/payment-iframe-performance-2026-09-25/07-measure-customer-view.webp", "status": 301, "sha256": "430a0150a58f1b634faac96a38162ffc4e7ceda3308e4c5573415113ef39743e"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/07-from-isolation-to-acceleration-measure-customer-view-2026-09-25.png", "to": "/slides/payment-iframe-performance-2026-09-25/07-payment-iframe-performance-measure-customer-view-2026-09-25.png", "status": 301, "sha256": "f888068d5e009d02fb2fe43dd1725934c3e263e493f3e5fd33e40fc3aeb89271"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/08-brazil-customer-reality.webp", "to": "/slides/payment-iframe-performance-2026-09-25/08-brazil-customer-reality.webp", "status": 301, "sha256": "ac3b6a34234ce3544811e76a60c0e2ca698bb3fcc4dfc29115d20de8d41795df"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/08-from-isolation-to-acceleration-brazil-customer-reality-2026-09-25.png", "to": "/slides/payment-iframe-performance-2026-09-25/08-payment-iframe-performance-brazil-customer-reality-2026-09-25.png", "status": 301, "sha256": "3f6cda16c1564aaee3699a9584baf978779cddc73a023b676aeb3b923e0c02e9"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/09-devices-and-network.webp", "to": "/slides/payment-iframe-performance-2026-09-25/09-devices-and-network.webp", "status": 301, "sha256": "c592807affd6030c744a878c06c718625b8da9fb9c4108c57d734f46c6b9e684"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/09-from-isolation-to-acceleration-devices-and-network-2026-09-25.png", "to": "/slides/payment-iframe-performance-2026-09-25/09-payment-iframe-performance-devices-and-network-2026-09-25.png", "status": 301, "sha256": "99b3bae78f2dff30e139fc5d6cf8ac3d6e0105950e46a25165bc2f7c264aca00"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/10-before-cashier-ready.webp", "to": "/slides/payment-iframe-performance-2026-09-25/10-before-cashier-ready.webp", "status": 301, "sha256": "ee3c489eb558269dc6ae3bd690cff7ffee799e0b20897d7487417a56163fb854"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/10-from-isolation-to-acceleration-before-cashier-ready-2026-09-25.png", "to": "/slides/payment-iframe-performance-2026-09-25/10-payment-iframe-performance-before-cashier-ready-2026-09-25.png", "status": 301, "sha256": "559c45ea018f1ce4a90c02b0ced283adefeedfb3e11e2b982f47d7e5d6d5def7"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/11-cost-of-initialisation.webp", "to": "/slides/payment-iframe-performance-2026-09-25/11-cost-of-initialisation.webp", "status": 301, "sha256": "c69fa49006b43479486f36677e28fef3842e08f6c61bfa19b44c2a82d317f138"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/11-from-isolation-to-acceleration-cost-of-initialisation-2026-09-25.png", "to": "/slides/payment-iframe-performance-2026-09-25/11-payment-iframe-performance-cost-of-initialisation-2026-09-25.png", "status": 301, "sha256": "60a4d63d6e13dbb89b760488691926048a9727bb977bdd224eeb0f7ab89a762f"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/12-initialisation-phases.webp", "to": "/slides/payment-iframe-performance-2026-09-25/12-initialisation-phases.webp", "status": 301, "sha256": "d826a62195574621cce8305f64d551c0a8a95bff7c8bdcecf774ba145e897e49"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/12-from-isolation-to-acceleration-initialisation-phases-2026-09-25.png", "to": "/slides/payment-iframe-performance-2026-09-25/12-payment-iframe-performance-initialisation-phases-2026-09-25.png", "status": 301, "sha256": "24086967d5bff0fb50a5c9bb24d056661b6a297cccbb7eca7d90743372a6710c"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/13-rollout-stakes.webp", "to": "/slides/payment-iframe-performance-2026-09-25/13-rollout-stakes.webp", "status": 301, "sha256": "dbf359c8259be0ba3d27facc84155c921d49faca77994211a0e55c05648e6230"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/13-from-isolation-to-acceleration-rollout-stakes-2026-09-25.png", "to": "/slides/payment-iframe-performance-2026-09-25/13-payment-iframe-performance-rollout-stakes-2026-09-25.png", "status": 301, "sha256": "39eb25c315f6d61e697d788dbd6d9d0422a52d01eeefb34e22c4f3e5f33ffac4"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/14-brazil-performance-goal.webp", "to": "/slides/payment-iframe-performance-2026-09-25/14-brazil-performance-goal.webp", "status": 301, "sha256": "80dbd8b9a7b65a66a725437db0f102d60601a9cbcc6e6d040c5c9de19cf9d87b"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/14-from-isolation-to-acceleration-brazil-performance-goal-2026-09-25.png", "to": "/slides/payment-iframe-performance-2026-09-25/14-payment-iframe-performance-brazil-performance-goal-2026-09-25.png", "status": 301, "sha256": "0d62d0dd4e92ef19d98a81c835c355037acd7d5c375209e4b1fad9b53ca4ce48"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/15-critical-path-principles.webp", "to": "/slides/payment-iframe-performance-2026-09-25/15-critical-path-principles.webp", "status": 301, "sha256": "b766a2b4762155833f1f40e7cf8af13a70ca79d1b98257aaaf6585af6ca2a97c"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/15-from-isolation-to-acceleration-critical-path-principles-2026-09-25.png", "to": "/slides/payment-iframe-performance-2026-09-25/15-payment-iframe-performance-critical-path-principles-2026-09-25.png", "status": 301, "sha256": "9366b137ca5cd6ad6a8d33db67c8c2c6b4a8d02117a4e1d7412e2b17adc3460f"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/16-blocking-feature-flags.webp", "to": "/slides/payment-iframe-performance-2026-09-25/16-blocking-feature-flags.webp", "status": 301, "sha256": "f98c96186e9b5be4cb9d221a7fdd32b7810aeef99ea9965b378994b3220e7a67"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/16-from-isolation-to-acceleration-blocking-feature-flags-2026-09-25.png", "to": "/slides/payment-iframe-performance-2026-09-25/16-payment-iframe-performance-blocking-feature-flags-2026-09-25.png", "status": 301, "sha256": "8cb170761d83112b9792a72e2a0216d24a5709958cd449622ff8608ca5356c66"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/17-remove-blocking-flags.webp", "to": "/slides/payment-iframe-performance-2026-09-25/17-remove-blocking-flags.webp", "status": 301, "sha256": "80a3d40c1f28f7932a8ad307dad5b0fb38084df737f117567a49495717029bf7"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/17-from-isolation-to-acceleration-remove-blocking-flags-2026-09-25.png", "to": "/slides/payment-iframe-performance-2026-09-25/17-payment-iframe-performance-remove-blocking-flags-2026-09-25.png", "status": 301, "sha256": "d88e3be612d5f29c16e18c8ab41deb03e6bb84f7aae9897b993e065b34767978"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/18-keep-protection.webp", "to": "/slides/payment-iframe-performance-2026-09-25/18-keep-protection.webp", "status": 301, "sha256": "b877e7b1622f2647b3b9f3b5f0a9f83b49b4c27461f15d315d1797610ff0d306"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/18-from-isolation-to-acceleration-keep-protection-2026-09-25.png", "to": "/slides/payment-iframe-performance-2026-09-25/18-payment-iframe-performance-keep-protection-2026-09-25.png", "status": 301, "sha256": "cb030920eeb21f13cc77eab3c7dda5714e77473ff3fccb8dbb91784c38be0eb0"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/19-in-frame-data-fetch.webp", "to": "/slides/payment-iframe-performance-2026-09-25/19-in-frame-data-fetch.webp", "status": 301, "sha256": "d8b23e0f566df7fa2515441e6f5975cf2647f7cb240a9dc71ad8c668d26ccc56"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/19-from-isolation-to-acceleration-in-frame-data-fetch-2026-09-25.png", "to": "/slides/payment-iframe-performance-2026-09-25/19-payment-iframe-performance-in-frame-data-fetch-2026-09-25.png", "status": 301, "sha256": "414fb9ab6710bab1fc83ac4b5fcd772e9a983215fc27d49d22214474cb9c38cc"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/20-parent-page-prefetch.webp", "to": "/slides/payment-iframe-performance-2026-09-25/20-parent-page-prefetch.webp", "status": 301, "sha256": "59a0312ca64304803ae96d68554e56b3e0a569992782feb7ccb28903d3b31145"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/20-from-isolation-to-acceleration-parent-page-prefetch-2026-09-25.png", "to": "/slides/payment-iframe-performance-2026-09-25/20-payment-iframe-performance-parent-page-prefetch-2026-09-25.png", "status": 301, "sha256": "42e36f14262b275ce26e856a0a7b2b578d8e1fe608d5e3e4feacf7247aea62cf"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/21-prefetch-after-login.webp", "to": "/slides/payment-iframe-performance-2026-09-25/21-prefetch-after-login.webp", "status": 301, "sha256": "fb43590769a1919db2ade9f0f0f7879650f995f0cae0596955e27a14ff2de38f"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/21-from-isolation-to-acceleration-prefetch-after-login-2026-09-25.png", "to": "/slides/payment-iframe-performance-2026-09-25/21-payment-iframe-performance-prefetch-after-login-2026-09-25.png", "status": 301, "sha256": "78cc80499e235bc949a0e7999c05fdec69ac78fcf7831b76c3e8dfcc1f4e8391"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/22-when-the-cost-is-paid.webp", "to": "/slides/payment-iframe-performance-2026-09-25/22-when-the-cost-is-paid.webp", "status": 301, "sha256": "b91b02d905bc0b418fb6f859a2f2156072d2fb949bfd9921fbafdf22d6d7efdc"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/22-from-isolation-to-acceleration-when-the-cost-is-paid-2026-09-25.png", "to": "/slides/payment-iframe-performance-2026-09-25/22-payment-iframe-performance-when-the-cost-is-paid-2026-09-25.png", "status": 301, "sha256": "5f8ce2023e5ad1973b54dcee3fe7ddc9a4e61acdcf3bd3ae15ca44e79b7b2e26"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/23-runtime-composition.webp", "to": "/slides/payment-iframe-performance-2026-09-25/23-runtime-composition.webp", "status": 301, "sha256": "314f0c99c5fa3833d38402bb9b4f7592574e71fd746c17428729568fa0894551"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/23-from-isolation-to-acceleration-runtime-composition-2026-09-25.png", "to": "/slides/payment-iframe-performance-2026-09-25/23-payment-iframe-performance-runtime-composition-2026-09-25.png", "status": 301, "sha256": "22ee01b45da24442915571c0cea423d5b6427deb7d987c6c1416b830e78d0780"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/24-build-time-rendering.webp", "to": "/slides/payment-iframe-performance-2026-09-25/24-build-time-rendering.webp", "status": 301, "sha256": "423fd5c180e65d30c8ac7ab1007d3a0fe5b37e9d30dd5399961469eb7d6d12ac"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/24-from-isolation-to-acceleration-build-time-rendering-2026-09-25.png", "to": "/slides/payment-iframe-performance-2026-09-25/24-payment-iframe-performance-build-time-rendering-2026-09-25.png", "status": 301, "sha256": "0195cfb4563f22b7d8ab3298b847f26155ffe19dcef8b7d0e8dd8d9a6d65b9bc"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/25-wrap-spa-with-ssg.webp", "to": "/slides/payment-iframe-performance-2026-09-25/25-wrap-spa-with-ssg.webp", "status": 301, "sha256": "1bcdb995ee1d6469d9c4684afc5fc128b03ab0c58b9381168f5d077fc4a884a7"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/25-from-isolation-to-acceleration-wrap-spa-with-ssg-2026-09-25.png", "to": "/slides/payment-iframe-performance-2026-09-25/25-payment-iframe-performance-wrap-spa-with-ssg-2026-09-25.png", "status": 301, "sha256": "b13bfd00eed669f09a4b47e0153dc68189b139dec09687212d3684000cc905a7"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/26-performance-result.webp", "to": "/slides/payment-iframe-performance-2026-09-25/26-performance-result.webp", "status": 301, "sha256": "b0a1f1fd122d664d3e11aaae8f23ce105db03ca2bb209e78f0a1e3242bec912e"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/26-from-isolation-to-acceleration-performance-result-2026-09-25.png", "to": "/slides/payment-iframe-performance-2026-09-25/26-payment-iframe-performance-performance-result-2026-09-25.png", "status": 301, "sha256": "1d2acb9000ed5eb2452ac21f6a6171d27d62f203e4ff9006bcc7085221ea8f3e"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/27-measure-understand-build-repeat.webp", "to": "/slides/payment-iframe-performance-2026-09-25/27-measure-understand-build-repeat.webp", "status": 301, "sha256": "5d352497f35655c67fbac80e9abf851d0d089449858fbe9943c77f8bc5b0a154"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/27-from-isolation-to-acceleration-measure-understand-build-repeat-2026-09-25.png", "to": "/slides/payment-iframe-performance-2026-09-25/27-payment-iframe-performance-measure-understand-build-repeat-2026-09-25.png", "status": 301, "sha256": "f169f5782a94720d7971fb5bb59be7c3ce5d510bd15b267e928aed9c5f46cbd4"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/28-operating-reality.webp", "to": "/slides/payment-iframe-performance-2026-09-25/28-operating-reality.webp", "status": 301, "sha256": "ec34c750aacabb5587e379d40a7df4bbab2ad9653ad6b049735eaff65d1c744e"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/28-from-isolation-to-acceleration-operating-reality-2026-09-25.png", "to": "/slides/payment-iframe-performance-2026-09-25/28-payment-iframe-performance-operating-reality-2026-09-25.png", "status": 301, "sha256": "4f1a80b538ae9fe81d405858c2897b16f0ab85bde3bcdc998425337e7dd29dcb"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/29-thanks.webp", "to": "/slides/payment-iframe-performance-2026-09-25/29-thanks.webp", "status": 301, "sha256": "2408cf7b13fd5e1a1547004ea5fe7299d4c4476960bcf417d76384493a134dd2"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-09-25/29-from-isolation-to-acceleration-thanks-2026-09-25.png", "to": "/slides/payment-iframe-performance-2026-09-25/29-payment-iframe-performance-thanks-2026-09-25.png", "status": 301, "sha256": "0c2183da1c0f6516041f3438ed5cf3d17d0e2685b117e04faeec044123450888"},
+    {"from": "/speaker/jsmonthly-london-july-2026", "to": "/speaker/outside-in-testing-at-system-boundaries", "status": 301},
+    {"from": "/speaker/jsmonthly-london-july-2026/", "to": "/speaker/outside-in-testing-at-system-boundaries", "status": 301},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/01-opening.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/01-opening.webp", "status": 301, "sha256": "8312a4d74bd08287e1e270f9e41fe8a8c4c7209646d2fda95319dac42ac30df2"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/01-building-confidence-at-the-boundaries-opening-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/01-outside-in-testing-at-system-boundaries-opening-2026-07-23.png", "status": 301, "sha256": "c22f7131169bd4859cf3a89763e6debe00eafe9f352571be4e9f649b6d800bf4"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/02-agenda.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/02-agenda.webp", "status": 301, "sha256": "95e6824b991a9ca96f075aa84c4fef826dd62cee40774a05bef58d31cc5eb911"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/02-building-confidence-at-the-boundaries-agenda-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/02-outside-in-testing-at-system-boundaries-agenda-2026-07-23.png", "status": 301, "sha256": "2d40e3514bbbdd9c36f688db86d2a3d7a0e05d790e4ea6d0d62535a801c17225"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/03-confidence-problem.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/03-confidence-problem.webp", "status": 301, "sha256": "9fe6af1d6c3dd9285e3b3ad48e0d89e971d3476868464f5c6fbedd6d29ab293b"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/03-building-confidence-at-the-boundaries-confidence-problem-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/03-outside-in-testing-at-system-boundaries-confidence-problem-2026-07-23.png", "status": 301, "sha256": "921a4aa355ae1b59aa5e40928ad0868e5c5b0a08f98f9d49cc797584db03ea96"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/04-automated-tests.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/04-automated-tests.webp", "status": 301, "sha256": "bf1275eda2454047ee19da92e51ba33c6af5bbc9ed4f75bb885bc376da961190"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/04-building-confidence-at-the-boundaries-automated-tests-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/04-outside-in-testing-at-system-boundaries-automated-tests-2026-07-23.png", "status": 301, "sha256": "1738c5b31bdc36a6616a0b1bc106f523c27b99002dcc7761539d75f27bf5d88f"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/05-melted-cone.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/05-melted-cone.webp", "status": 301, "sha256": "d3b5315df6ce06401464b48d6e2ba443687547963e7b575eb5c5f0bbc7cdb6cc"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/05-building-confidence-at-the-boundaries-melted-cone-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/05-outside-in-testing-at-system-boundaries-melted-cone-2026-07-23.png", "status": 301, "sha256": "2f9fb42dfa2a824e9cfd4f73f36dcaf47e9cbba3b6c53260d42b0895212b52af"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/06-fragile-confidence.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/06-fragile-confidence.webp", "status": 301, "sha256": "d2b0135cbe7ebc22c7cfea73cadfb54d7246a15a7d32125b9a98deeba6ff4dd5"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/06-building-confidence-at-the-boundaries-fragile-confidence-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/06-outside-in-testing-at-system-boundaries-fragile-confidence-2026-07-23.png", "status": 301, "sha256": "a5e0b49df02153070579fa345fafb7ed575c2da4ff99c46179d795c727b0e81e"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/07-customer-journey.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/07-customer-journey.webp", "status": 301, "sha256": "22f6ba00628fa9a5afe30d5d18fd13bce403bad994fb0705a7fbcb871765b181"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/07-building-confidence-at-the-boundaries-customer-journey-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/07-outside-in-testing-at-system-boundaries-customer-journey-2026-07-23.png", "status": 301, "sha256": "5e19c317ba0a93206a0fbf14fefa6d1c451480b2edfd473bb6f3c56e9941412c"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/08-why-boundaries.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/08-why-boundaries.webp", "status": 301, "sha256": "670fe061462aa12f8dc3374e7973751eeaa781c122695bde458955a1af78d26a"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/08-building-confidence-at-the-boundaries-why-boundaries-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/08-outside-in-testing-at-system-boundaries-why-boundaries-2026-07-23.png", "status": 301, "sha256": "d7d7c89db41be2670fd401a33c56d2782f25529345005ef7c2c573fde3509dd0"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/09-strategy-question.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/09-strategy-question.webp", "status": 301, "sha256": "f4fbd65c6b91bc2d9e3a5d19eb30710c410b53dac0a706ab28ea3be91a2a3b2d"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/09-building-confidence-at-the-boundaries-strategy-question-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/09-outside-in-testing-at-system-boundaries-strategy-question-2026-07-23.png", "status": 301, "sha256": "eb58273541625d1965b62bdef85efde6862ea3738b6ce4afff640a911c0349f2"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/10-customer-first.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/10-customer-first.webp", "status": 301, "sha256": "a35773b42e9f422749c9ab001c3a3868cdf3a2ab200dc5e79c407d806f255060"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/10-building-confidence-at-the-boundaries-customer-first-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/10-outside-in-testing-at-system-boundaries-customer-first-2026-07-23.png", "status": 301, "sha256": "26873929cc189059c4cf37741a223085202c7b2dc78c2e92549eaa3cf856396e"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/11-testing-strategy.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/11-testing-strategy.webp", "status": 301, "sha256": "7a6eec64fa28b26a114f160f0a22e5b61a629781027d992514a90730a95b274d"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/11-building-confidence-at-the-boundaries-testing-strategy-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/11-outside-in-testing-at-system-boundaries-testing-strategy-2026-07-23.png", "status": 301, "sha256": "3e6e130ae70223bc1b3471f2b1c17df3c47ed743165d54f9df60ae1460b6c57d"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/12-testing-pyramid.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/12-testing-pyramid.webp", "status": 301, "sha256": "a405e810f4380b273d611089d2a77d722ceedea7c05fafb09a869b1a389f1383"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/12-building-confidence-at-the-boundaries-testing-pyramid-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/12-outside-in-testing-at-system-boundaries-testing-pyramid-2026-07-23.png", "status": 301, "sha256": "8d4ecd36013bb407fab01aeb4b030542369cf3c08189819bd7f923ef66feb2c8"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/13-cone-anti-pattern.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/13-cone-anti-pattern.webp", "status": 301, "sha256": "cdf2f7eefc0a194fe6921b42b0a50769d3deeaf607dca2938dd6c8b48e1ddb3c"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/13-building-confidence-at-the-boundaries-cone-anti-pattern-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/13-outside-in-testing-at-system-boundaries-cone-anti-pattern-2026-07-23.png", "status": 301, "sha256": "830d68c4d6edf2db9710913fb3dca21747623c06794144af9832546b0f8f8901"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/14-testing-trophy.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/14-testing-trophy.webp", "status": 301, "sha256": "e792042e3a0fedbfc0799b8152b9797ce7e25f82dd75d1e5f337c061b525aca3"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/14-building-confidence-at-the-boundaries-testing-trophy-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/14-outside-in-testing-at-system-boundaries-testing-trophy-2026-07-23.png", "status": 301, "sha256": "d4622ce414580b4e20256eb2ced2ec48bddc17e1df26b6d837cdeb93718e1367"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/15-playwright-reference.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/15-playwright-reference.webp", "status": 301, "sha256": "75f1356cb3c35684692d3c2fdcd45b8878afe65b91a6fabd3b4e92cb6423b015"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/15-building-confidence-at-the-boundaries-playwright-reference-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/15-outside-in-testing-at-system-boundaries-playwright-reference-2026-07-23.png", "status": 301, "sha256": "d168333f73201c93f2d0bc1b6717d0eb3c100319c25a11fc27d681496c69628e"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/16-inside-out-outside-in.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/16-inside-out-outside-in.webp", "status": 301, "sha256": "35d85741649f7c3c32e7215dd6cfd6b97fd690163be4eeaa69c07fb59b7b260b"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/16-building-confidence-at-the-boundaries-inside-out-outside-in-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/16-outside-in-testing-at-system-boundaries-inside-out-outside-in-2026-07-23.png", "status": 301, "sha256": "06f1ac1629150dfecdb834b4c19bf02e78469249d8260193f711a275869cb1fc"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/17-methodology.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/17-methodology.webp", "status": 301, "sha256": "74b1150e072acd72c1052876d92490b1ecb072bd7a4860f0b037ccfafb904f99"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/17-building-confidence-at-the-boundaries-methodology-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/17-outside-in-testing-at-system-boundaries-methodology-2026-07-23.png", "status": 301, "sha256": "d0377730f50d288f0214af132b76243908f4816e34a76e3e73c3a8f24414c7fc"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/18-operating-model.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/18-operating-model.webp", "status": 301, "sha256": "699569ac01a15358981f3e1febc54a5f898e4c8fc5184bc9f6660ff674e35c90"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/18-building-confidence-at-the-boundaries-operating-model-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/18-outside-in-testing-at-system-boundaries-operating-model-2026-07-23.png", "status": 301, "sha256": "b8f94ad871b6e93b1e167f87e79d28ae8330684ac21a0b2bf6c249aec0863d32"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/19-cashier-journey.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/19-cashier-journey.webp", "status": 301, "sha256": "364827e6e5df02d374bb7d81169a022d79a41b5d70c84eb76ef2a06fa70dbbc1"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/19-building-confidence-at-the-boundaries-cashier-journey-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/19-outside-in-testing-at-system-boundaries-cashier-journey-2026-07-23.png", "status": 301, "sha256": "c15500ec94d1e3ff88a097098bc7302108590e4a442d5b07a66e9389a3404cfb"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/20-what-is-cashier.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/20-what-is-cashier.webp", "status": 301, "sha256": "f9b2e06a2320207cd501e78d48d0433c0538808f1b1b4c53891573b11228ebd6"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/20-building-confidence-at-the-boundaries-what-is-cashier-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/20-outside-in-testing-at-system-boundaries-what-is-cashier-2026-07-23.png", "status": 301, "sha256": "ea0a900cb99289be546d2c49357804880f88b3753d76c20c5e802d8f2b9b226f"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/21-cashier-payment-option.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/21-cashier-payment-option.webp", "status": 301, "sha256": "63c166a9a8e5aed33e7850603d07a2866343fff9412358d6b65d7ade72e0868b"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/21-building-confidence-at-the-boundaries-cashier-payment-option-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/21-outside-in-testing-at-system-boundaries-cashier-payment-option-2026-07-23.png", "status": 301, "sha256": "435ecb5d2c8970ab4249d525bd52811769527d2377998b7551f723c29ce2d502"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/22-stakes.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/22-stakes.webp", "status": 301, "sha256": "1c28dc3392760daf2e86b3a4fbf148076463c06b2e86e10dfd79d52bebca6386"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/22-building-confidence-at-the-boundaries-stakes-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/22-outside-in-testing-at-system-boundaries-stakes-2026-07-23.png", "status": 301, "sha256": "1d6ea6a879114ac108b2ac72a67dcba6cbe33c1ffb17a9d8dc7a795370cb31ff"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/23-system-boundaries.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/23-system-boundaries.webp", "status": 301, "sha256": "7bfe79c19c42c428c78b3030c5fec0f62c4d5286612ce2feffdc420e63d58d1c"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/23-building-confidence-at-the-boundaries-system-boundaries-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/23-outside-in-testing-at-system-boundaries-system-boundaries-2026-07-23.png", "status": 301, "sha256": "e12ec699f66728d2098501207ac9b3313fc01984aa7a7eb90839610ef620b418"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/24-journey-to-code.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/24-journey-to-code.webp", "status": 301, "sha256": "c7b260308609a5088a2c736bf49e9bb6efcdaf336ce2d8fa80439d3a34631be8"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/24-building-confidence-at-the-boundaries-journey-to-code-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/24-outside-in-testing-at-system-boundaries-journey-to-code-2026-07-23.png", "status": 301, "sha256": "5d9bcb3ddb32ae07d9b03f306fd78c32a8675b8247129b542f3b4ad6f44cbe6c"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/25-what-changed.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/25-what-changed.webp", "status": 301, "sha256": "723a3385f028b109535e42246121beb7f8b9ccbd2467847a3cffbb7fc7f35154"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/25-building-confidence-at-the-boundaries-what-changed-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/25-outside-in-testing-at-system-boundaries-what-changed-2026-07-23.png", "status": 301, "sha256": "005c8efcb8159a19fec8147b2df2bea28ac53d16552846bf2fe06abdc279470d"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/26-deposit-journey-trophy.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/26-deposit-journey-trophy.webp", "status": 301, "sha256": "b58f0ebe55f59e762ed50104f93e26accd8f212cc166a9e7dbd55faf81ca91c7"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/26-building-confidence-at-the-boundaries-deposit-journey-trophy-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/26-outside-in-testing-at-system-boundaries-deposit-journey-trophy-2026-07-23.png", "status": 301, "sha256": "3665e585bb5b63445b953ef5a98172e37bf81f09ed88ae3baab6ee0e98f1f94c"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/27-closing.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/27-closing.webp", "status": 301, "sha256": "6593a3d5daf2c915396615b96ae1122abf8cf79e2f81dd589617043164ad8308"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/27-building-confidence-at-the-boundaries-closing-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/27-outside-in-testing-at-system-boundaries-closing-2026-07-23.png", "status": 301, "sha256": "b3f21691729a8c3871f3456cd9ee28ae5d081f8437bd12f517ee3d93a09fae69"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/28-goodharts-law.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/28-goodharts-law.webp", "status": 301, "sha256": "8e25146bbac2e7cf922e60df43d9f59a7bd2b35354f6a1324d959f58f54e38d3"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/28-building-confidence-at-the-boundaries-goodharts-law-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/28-outside-in-testing-at-system-boundaries-goodharts-law-2026-07-23.png", "status": 301, "sha256": "3eb4ba17260d35eefb1369e70980886e9081f9b8002f7bf8df6204e62924a1e6"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/29-confidence-loop.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/29-confidence-loop.webp", "status": 301, "sha256": "d266f44879091156012f130a48f96f05b46668543b25bbc3c4fe9c370c1957ae"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/29-building-confidence-at-the-boundaries-confidence-loop-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/29-outside-in-testing-at-system-boundaries-confidence-loop-2026-07-23.png", "status": 301, "sha256": "a05f83fc90d6f22e1ef7a2e4509f6423b5c2d11fe47e8cffddd2aa6aa708b8b7"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/30-takeaways.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/30-takeaways.webp", "status": 301, "sha256": "cf4d234a80829982cdf9d49d4d4525066111ebbe68768936e0c98ea2c2a8416d"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/30-building-confidence-at-the-boundaries-takeaways-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/30-outside-in-testing-at-system-boundaries-takeaways-2026-07-23.png", "status": 301, "sha256": "178571bb76a84459e8c905215c5d0e52117786fecb370e00c3fb394887cfa338"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/31-further-reading.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/31-further-reading.webp", "status": 301, "sha256": "509ffd6e91d99a92cf41e17c2be628d26cefca8da18c7fcb48b1c0c257eda1b2"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/31-building-confidence-at-the-boundaries-further-reading-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/31-outside-in-testing-at-system-boundaries-further-reading-2026-07-23.png", "status": 301, "sha256": "fafdd5babce96cc2fedbeb2bc1cc57d881bb6e8beb5c5e63ae8f679244e6435f"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/32-thanks.webp", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/32-thanks.webp", "status": 301, "sha256": "c7d64303e18039ee929ee30a630f8ea33ccc101e403f639d881df4a22299677a"},
+    {"from": "/slides/building-confidence-at-the-boundaries-2026-07-23/32-building-confidence-at-the-boundaries-thanks-2026-07-23.png", "to": "/slides/outside-in-testing-at-system-boundaries-2026-07-23/32-outside-in-testing-at-system-boundaries-thanks-2026-07-23.png", "status": 301, "sha256": "39031ab442931efc2458ff3b6ae7befae6ea56210755e17eb1a3280b448090e2"},
+    {"from": "/speaker/cityjs-london-2026", "to": "/speaker/vue-hybrid-static-rendering", "status": 301},
+    {"from": "/speaker/cityjs-london-2026/", "to": "/speaker/vue-hybrid-static-rendering", "status": 301},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/01-opening.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/01-opening.webp", "status": 301, "sha256": "cc6044201940caf0a7b7c098004919cd5e8892425845495c9b1e7fdcf7fabc47"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/01-opening-768w.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/01-opening-768w.webp", "status": 301, "sha256": "90ea7bf62b2cb1143db46e8d253ebef71a6ce72b28da839c313d6066f01d10e3"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/01-from-isolation-to-acceleration-opening-2026-04-17.png", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/01-vue-hybrid-static-rendering-opening-2026-04-17.png", "status": 301, "sha256": "b6ffecf107906c755a0ffad02822b185743a3080bf7ec49d8722c8aac17dac4e"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/02-brazil-performance-trend.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/02-brazil-performance-trend.webp", "status": 301, "sha256": "0f9efb8ecbfba1004c8e5b6a010e82322f2a8f600b4afd6baba6135e1a11672c"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/02-brazil-performance-trend-768w.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/02-brazil-performance-trend-768w.webp", "status": 301, "sha256": "89ef967b1b0a384fa2b045f5c3329dc068fa3f53882abf6742978c0ed9eed8fb"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/02-from-isolation-to-acceleration-brazil-performance-trend-2026-04-17.png", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/02-vue-hybrid-static-rendering-brazil-performance-trend-2026-04-17.png", "status": 301, "sha256": "9a0bc6c6a87c303440859e82e297ae83292975982cf757c3659105eaba0ef49d"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/03-investigation-roadmap.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/03-investigation-roadmap.webp", "status": 301, "sha256": "73eceb36b9507d6df9fe4ff48a2a37e2bfcbfb838132a11791ca1672dfc8c670"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/03-investigation-roadmap-768w.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/03-investigation-roadmap-768w.webp", "status": 301, "sha256": "2ccdf6da494dc38dfe925af6c30cb69ae9513ec56a1a6859f5a3742b7030da05"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/03-from-isolation-to-acceleration-investigation-roadmap-2026-04-17.png", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/03-vue-hybrid-static-rendering-investigation-roadmap-2026-04-17.png", "status": 301, "sha256": "759f5c6423142122fee25a67804171b4199414d85296b0d2de74a0e22d5df0e0"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/04-cashier-isolation.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/04-cashier-isolation.webp", "status": 301, "sha256": "a808edb1da82729cce79c30bae024055a24ccf38f0a0142c1efb981a94c5cb26"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/04-cashier-isolation-768w.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/04-cashier-isolation-768w.webp", "status": 301, "sha256": "336e11bd78790210864ca7d820d1e17679c50b6fc7056e06017846c4e15a244b"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/04-from-isolation-to-acceleration-cashier-isolation-2026-04-17.png", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/04-vue-hybrid-static-rendering-cashier-isolation-2026-04-17.png", "status": 301, "sha256": "9230cef525ef7c29b3a72dc2d3a2ca5a708b8a787d268c55358ed5bc21d3ddbb"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/05-operational-scale.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/05-operational-scale.webp", "status": 301, "sha256": "e13613fcec1ce06fa37531b317a4081a2928cfab6efd6d4b3e60a77e4f35bc05"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/05-operational-scale-768w.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/05-operational-scale-768w.webp", "status": 301, "sha256": "8be47c953fa5049dba5d04c53376967def12bd0bbaf49180b221867d3e8b8d5d"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/05-from-isolation-to-acceleration-operational-scale-2026-04-17.png", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/05-vue-hybrid-static-rendering-operational-scale-2026-04-17.png", "status": 301, "sha256": "a3efedf1585de4d6c6063c9619269c497457f1706a22bb991ad815686e5da6b6"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/06-system-mapping.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/06-system-mapping.webp", "status": 301, "sha256": "7c4676566f15d81f57e4dc1d02b3de4c2fa245ecd8942a5b1c629415ce62d56a"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/06-system-mapping-768w.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/06-system-mapping-768w.webp", "status": 301, "sha256": "b685649d5bffde2249e7dc05dcd3eed0afc76851ac095abcdd3fc4d9a92f8f4b"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/06-from-isolation-to-acceleration-system-mapping-2026-04-17.png", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/06-vue-hybrid-static-rendering-system-mapping-2026-04-17.png", "status": 301, "sha256": "59f1b6c7e9d1b65ddfbd951f16e68aa21b5e60da8547dd201c811a762549c52c"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/07-browser-profile.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/07-browser-profile.webp", "status": 301, "sha256": "f3d0c7481c86c3e5d04ec6dcc61fc1c95e438552a921855c30f000a38b15fc34"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/07-browser-profile-768w.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/07-browser-profile-768w.webp", "status": 301, "sha256": "656df968ac5bcebf47ad5628384991231b60628111e6d6358eec740152260128"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/07-from-isolation-to-acceleration-browser-profile-2026-04-17.png", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/07-vue-hybrid-static-rendering-browser-profile-2026-04-17.png", "status": 301, "sha256": "97015131dc2446aebdd3b07b548895fbd783ca5f2466a9d312091ad8026a8187"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/08-startup-dependency-graph.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/08-startup-dependency-graph.webp", "status": 301, "sha256": "d20894a50336eeaeb4ff44cfde31fa1325197110125edc38eff238e4917ac694"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/08-startup-dependency-graph-768w.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/08-startup-dependency-graph-768w.webp", "status": 301, "sha256": "cd348c0090b6d73b527907db26d0ed5a367deaad457a08b652d44908cc32ed8f"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/08-from-isolation-to-acceleration-startup-dependency-graph-2026-04-17.png", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/08-vue-hybrid-static-rendering-startup-dependency-graph-2026-04-17.png", "status": 301, "sha256": "ecdd565e40b5dd38fe3daf865b29cfb93bf83a350b1b62e2a0cf328237b0d283"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/09-why-brazil.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/09-why-brazil.webp", "status": 301, "sha256": "b84eb476fb938bf3c71040de78fc47ead1fcf9cf269c40999a3eb3dc465224e2"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/09-why-brazil-768w.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/09-why-brazil-768w.webp", "status": 301, "sha256": "02bd26e529485d36d802ceb0fa51dcb5a3f086771d74249bc3ba139f311b798b"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/09-from-isolation-to-acceleration-why-brazil-2026-04-17.png", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/09-vue-hybrid-static-rendering-why-brazil-2026-04-17.png", "status": 301, "sha256": "737936a64bdab3f4cf83440fb1c9daa41d72734f2a01a2589ec50afc80414f17"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/10-regional-round-trip-time.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/10-regional-round-trip-time.webp", "status": 301, "sha256": "58f13a98842aad626f9d88580ef6a03e44d7161308d5391a08467b3ca73d1195"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/10-regional-round-trip-time-768w.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/10-regional-round-trip-time-768w.webp", "status": 301, "sha256": "94449d773984ba1183661dc3f46d6b734ba813c20b767138237b937a8486e1cd"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/10-from-isolation-to-acceleration-regional-round-trip-time-2026-04-17.png", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/10-vue-hybrid-static-rendering-regional-round-trip-time-2026-04-17.png", "status": 301, "sha256": "35cf4d16c788ecee797d02961b1f31cdbda24c449dbfc85427988f3583735f96"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/11-sentry-field-trace.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/11-sentry-field-trace.webp", "status": 301, "sha256": "2e7c0cb92920f1388b5fa2274ac995cb454f836abda761bd6223be6f25a5b42b"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/11-sentry-field-trace-768w.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/11-sentry-field-trace-768w.webp", "status": 301, "sha256": "02cc1de559901ca3667900519f89593a082ccd98d63a239c5af2ea436fe8a43b"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/11-from-isolation-to-acceleration-sentry-field-trace-2026-04-17.png", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/11-vue-hybrid-static-rendering-sentry-field-trace-2026-04-17.png", "status": 301, "sha256": "4284bf209a0c7bbbfb929918920e5e6ca4360ed72eddbfc9af9bb328610887be"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/12-late-usable-cashier.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/12-late-usable-cashier.webp", "status": 301, "sha256": "b7e7a452f395af9b116e61723606da007598a8cd5c8d6510201e1909a9edaa12"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/12-late-usable-cashier-768w.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/12-late-usable-cashier-768w.webp", "status": 301, "sha256": "d52dfbdb3793c0c0761dbb6860dda701493a2da9028189ec6a494cf3bbfdaa6e"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/12-from-isolation-to-acceleration-late-usable-cashier-2026-04-17.png", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/12-vue-hybrid-static-rendering-late-usable-cashier-2026-04-17.png", "status": 301, "sha256": "84e91f1fce2dcd861bf693e2f1d2f72277153e8b77ed8008299550dc1682c26f"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/13-migration-trade-off.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/13-migration-trade-off.webp", "status": 301, "sha256": "809a300da18ce62094b6d1c59790b899a39af358265a7bc9a1099cc004e764be"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/13-migration-trade-off-768w.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/13-migration-trade-off-768w.webp", "status": 301, "sha256": "536edec675d38f29ea1ed8407e4168726cd4e108299e8e3cbd1acf3df466699d"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/13-from-isolation-to-acceleration-migration-trade-off-2026-04-17.png", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/13-vue-hybrid-static-rendering-migration-trade-off-2026-04-17.png", "status": 301, "sha256": "dec666caa8118d2b94ec0d588d155065746991d9c1f10efb09d5b0226c386b99"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/14-prioritising-changes.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/14-prioritising-changes.webp", "status": 301, "sha256": "be899ef03bdc681ece834cf5dbfcc0fa23c6708dc87212e2ce5e1533c75692d7"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/14-prioritising-changes-768w.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/14-prioritising-changes-768w.webp", "status": 301, "sha256": "f34e97cd1263152bb7ac0d5d8bf7f39fbf53a3f2cd20d6fdc741e2605ca055bd"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/14-from-isolation-to-acceleration-prioritising-changes-2026-04-17.png", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/14-vue-hybrid-static-rendering-prioritising-changes-2026-04-17.png", "status": 301, "sha256": "db61fbd03ab960451c6ce3b1452d4a7107b9114544064f77f771171ee2ab4f23"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/15-flag-request-critical-path.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/15-flag-request-critical-path.webp", "status": 301, "sha256": "1bde7c5000b6506a5e48adb48698ee8fe5f6d395f833e297d701b41f89e92ff9"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/15-flag-request-critical-path-768w.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/15-flag-request-critical-path-768w.webp", "status": 301, "sha256": "1dcd60eb0f10be857703b5e3363c8915fa67f4aa2776ebe657f15e83c7bdf2b4"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/15-from-isolation-to-acceleration-flag-request-critical-path-2026-04-17.png", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/15-vue-hybrid-static-rendering-flag-request-critical-path-2026-04-17.png", "status": 301, "sha256": "691871697a04fbeb6d6bbe85cefca474b2f54e278ab3f280ef2ca56d5da93cca"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/16-measurement-noise.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/16-measurement-noise.webp", "status": 301, "sha256": "6e123cefbacce0cb6e4c8ebc7a00d8c996e9f88431e054019a78a5cf37774be8"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/16-measurement-noise-768w.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/16-measurement-noise-768w.webp", "status": 301, "sha256": "39d9986a088b9a0ee884f7cdfee968467dcf0159da9b29c2f1f4e46629829380"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/16-from-isolation-to-acceleration-measurement-noise-2026-04-17.png", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/16-vue-hybrid-static-rendering-measurement-noise-2026-04-17.png", "status": 301, "sha256": "7b1ffbeaa3a403f2ab53694f9052a0fbcd439c72c7a7315f90402260f2472ce2"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/17-shortening-initialisation.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/17-shortening-initialisation.webp", "status": 301, "sha256": "1cac1877e220e4c6c3d34bbd9b702bcc3665c0371aafa2fdb467af0280332df4"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/17-shortening-initialisation-768w.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/17-shortening-initialisation-768w.webp", "status": 301, "sha256": "e2bdcfd881a61690c0f9ca806b1c0dce751d34a3c6a150af4d1d6dd27a554ee3"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/17-from-isolation-to-acceleration-shortening-initialisation-2026-04-17.png", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/17-vue-hybrid-static-rendering-shortening-initialisation-2026-04-17.png", "status": 301, "sha256": "827eb03fdae1350dc04c58147c653116109563be27aa6c37d2503e1a329255bd"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/18-hybrid-rollout.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/18-hybrid-rollout.webp", "status": 301, "sha256": "ce5c1f6a02ebae1daa9f3d6a87dac67051e34e81c85999ab69c396150ebb6646"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/18-hybrid-rollout-768w.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/18-hybrid-rollout-768w.webp", "status": 301, "sha256": "6c0072ce0b7243cf53524763970d37ec6609909fe8778878fc9a1bbef3829609"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/18-from-isolation-to-acceleration-hybrid-rollout-2026-04-17.png", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/18-vue-hybrid-static-rendering-hybrid-rollout-2026-04-17.png", "status": 301, "sha256": "d32437c60d617099d7604518ba77c14a723324c896db4fd2f7f2a9a66a1c168f"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/19-url-to-static-variant.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/19-url-to-static-variant.webp", "status": 301, "sha256": "c10fd204b7ac86f320a7fa755d35a43815348f320a4f5f426a7f070228f37e81"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/19-url-to-static-variant-768w.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/19-url-to-static-variant-768w.webp", "status": 301, "sha256": "08f7cc92b709b486b6f69c713bdaeeee296df231f27957c7405b9fbff59e0489"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/19-from-isolation-to-acceleration-url-to-static-variant-2026-04-17.png", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/19-vue-hybrid-static-rendering-url-to-static-variant-2026-04-17.png", "status": 301, "sha256": "419fba6574943825d1ab4a0ff4d205f85f318efe1959d8fe2c130bce0c8030bf"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/20-ssg-wrapper-boundaries.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/20-ssg-wrapper-boundaries.webp", "status": 301, "sha256": "6a5b80483e06e7c947c494aeabb38223c9dad0cad7d26d2fa00210bc0912dc71"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/20-ssg-wrapper-boundaries-768w.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/20-ssg-wrapper-boundaries-768w.webp", "status": 301, "sha256": "e3154b61e9dc2f572e4d076e42de44602c6115cf34c13dece67352475dd5faba"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/20-from-isolation-to-acceleration-ssg-wrapper-boundaries-2026-04-17.png", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/20-vue-hybrid-static-rendering-ssg-wrapper-boundaries-2026-04-17.png", "status": 301, "sha256": "c44679d9d6bec5768b22918bd91da6d08ffc6729deef10276b3cbd5e4f642067"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/21-first-paint-and-hydration.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/21-first-paint-and-hydration.webp", "status": 301, "sha256": "03ba356b4032f64c52238056b85d2c37a074e1c114cc1d7947005334db0464c9"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/21-first-paint-and-hydration-768w.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/21-first-paint-and-hydration-768w.webp", "status": 301, "sha256": "8c3f9cc7a9d51813af4b3fd7fd1f2334784e038c4408a40cb5008871f5d78416"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/21-from-isolation-to-acceleration-first-paint-and-hydration-2026-04-17.png", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/21-vue-hybrid-static-rendering-first-paint-and-hydration-2026-04-17.png", "status": 301, "sha256": "26d2b5e470978f7b0dd31a7b2abf9a3a2bdcdd250ded4e6913690eb48b9b1055"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/22-hybrid-trial-results.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/22-hybrid-trial-results.webp", "status": 301, "sha256": "a3be550c771179f969872d3b2f0be4dcb9a0dbd66d74bc9bf330b06f2bcf50a4"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/22-hybrid-trial-results-768w.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/22-hybrid-trial-results-768w.webp", "status": 301, "sha256": "c6548cfb7d394d78d7c839d40f57890182b73c92595faf6d4b16c4b40bc64dcd"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/22-from-isolation-to-acceleration-hybrid-trial-results-2026-04-17.png", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/22-vue-hybrid-static-rendering-hybrid-trial-results-2026-04-17.png", "status": 301, "sha256": "5c335b984e68fc3f84e1461ed1424589eea2fc5ce02a921065c71cd51f6c5397"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/23-lessons-from-the-rollout.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/23-lessons-from-the-rollout.webp", "status": 301, "sha256": "eefe077d903806327bda95444905b424ffde2ff9b87f6c6c3a036a4d126acdf9"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/23-lessons-from-the-rollout-768w.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/23-lessons-from-the-rollout-768w.webp", "status": 301, "sha256": "ce2f39dd2d503e73046a53f6e29e5f1fbf5896ba114939483752ab4e9046ca9a"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/23-from-isolation-to-acceleration-lessons-from-the-rollout-2026-04-17.png", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/23-vue-hybrid-static-rendering-lessons-from-the-rollout-2026-04-17.png", "status": 301, "sha256": "c82c1c898584cbd8caa12c0612c7b845132ef16715616e02993fb2f7bbc50849"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/24-closing.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/24-closing.webp", "status": 301, "sha256": "03d9af575d0c707fbbc6fcc245940760227f689f0e397e65b6d3f2335273da43"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/24-closing-768w.webp", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/24-closing-768w.webp", "status": 301, "sha256": "a531b92d6057b21b35af9b53b8635c69d59b06d4a218f00c3cf21b17ea45b58b"},
+    {"from": "/slides/from-isolation-to-acceleration-2026-04-17/downloads/24-from-isolation-to-acceleration-closing-2026-04-17.png", "to": "/slides/vue-hybrid-static-rendering-2026-04-17/downloads/24-vue-hybrid-static-rendering-closing-2026-04-17.png", "status": 301, "sha256": "a5ce7bb37ff7a7313f384de01a59bc63026866c83823f7f0bddf19d5c2924134"}
+  ],
+  "performance": {
+    "baseline": {
+      "/speaker": [
+        {
+          "images": {
+            "requests": 5,
+            "transferBytes": 90480
+          },
+          "js": {
+            "requests": 11,
+            "transferBytes": 709005
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0,
+          "initialFrames": 0
+        },
+        {
+          "images": {
+            "requests": 5,
+            "transferBytes": 90480
+          },
+          "js": {
+            "requests": 11,
+            "transferBytes": 709005
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0,
+          "initialFrames": 0
+        },
+        {
+          "images": {
+            "requests": 5,
+            "transferBytes": 90480
+          },
+          "js": {
+            "requests": 11,
+            "transferBytes": 709005
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0,
+          "initialFrames": 0
+        }
+      ],
+      "/speaker/jsmonthly-london-july-2026": [
+        {
+          "images": {
+            "requests": 2,
+            "transferBytes": 28512
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730334
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.025991825009906017,
+          "initialFrames": 0
+        },
+        {
+          "images": {
+            "requests": 2,
+            "transferBytes": 28512
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730334
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.025991825009906017,
+          "initialFrames": 0
+        },
+        {
+          "images": {
+            "requests": 2,
+            "transferBytes": 28512
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730334
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.025991825009906017,
+          "initialFrames": 0
+        }
+      ],
+      "/speaker/react-alicante-2026": [
+        {
+          "images": {
+            "requests": 3,
+            "transferBytes": 42006
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730334
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.025481075644078074,
+          "initialFrames": 0
+        },
+        {
+          "images": {
+            "requests": 3,
+            "transferBytes": 42006
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730334
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.025481075644078074,
+          "initialFrames": 0
+        },
+        {
+          "images": {
+            "requests": 3,
+            "transferBytes": 42006
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730334
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.025481075644078074,
+          "initialFrames": 0
+        }
+      ],
+      "/speaker/cityjs-london-2026": [
+        {
+          "images": {
+            "requests": 3,
+            "transferBytes": 26866
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730334
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.025481075644078074,
+          "initialFrames": 0
+        },
+        {
+          "images": {
+            "requests": 3,
+            "transferBytes": 26866
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730334
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.025481075644078074,
+          "initialFrames": 0
+        },
+        {
+          "images": {
+            "requests": 3,
+            "transferBytes": 26866
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730334
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.025481075644078074,
+          "initialFrames": 0
+        }
+      ],
+      "/speaker/halfstack-vienna-2026": [
+        {
+          "images": {
+            "requests": 3,
+            "transferBytes": 54306
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730334
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.02696854960299634,
+          "initialFrames": 0
+        },
+        {
+          "images": {
+            "requests": 3,
+            "transferBytes": 54306
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730334
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.02696854960299634,
+          "initialFrames": 0
+        },
+        {
+          "images": {
+            "requests": 3,
+            "transferBytes": 54306
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730334
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.02696854960299634,
+          "initialFrames": 0
+        }
+      ]
+    },
+    "candidate": {
+      "/speaker": [
+        {
+          "images": {
+            "requests": 5,
+            "transferBytes": 90480
+          },
+          "js": {
+            "requests": 11,
+            "transferBytes": 708988
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0,
+          "initialFrames": 0
+        },
+        {
+          "images": {
+            "requests": 5,
+            "transferBytes": 90480
+          },
+          "js": {
+            "requests": 11,
+            "transferBytes": 708988
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0,
+          "initialFrames": 0
+        },
+        {
+          "images": {
+            "requests": 5,
+            "transferBytes": 90480
+          },
+          "js": {
+            "requests": 11,
+            "transferBytes": 708988
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0,
+          "initialFrames": 0
+        }
+      ],
+      "/speaker/jsmonthly-london-july-2026": [
+        {
+          "images": {
+            "requests": 2,
+            "transferBytes": 28512
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730317
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.00865573052820363,
+          "initialFrames": 0
+        },
+        {
+          "images": {
+            "requests": 2,
+            "transferBytes": 28512
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730317
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.00865573052820363,
+          "initialFrames": 0
+        },
+        {
+          "images": {
+            "requests": 2,
+            "transferBytes": 28512
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730317
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.00865573052820363,
+          "initialFrames": 0
+        }
+      ],
+      "/speaker/react-alicante-2026": [
+        {
+          "images": {
+            "requests": 3,
+            "transferBytes": 42006
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730317
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.020824635424855686,
+          "initialFrames": 0
+        },
+        {
+          "images": {
+            "requests": 3,
+            "transferBytes": 42006
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730317
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.020824635424855686,
+          "initialFrames": 0
+        },
+        {
+          "images": {
+            "requests": 3,
+            "transferBytes": 42006
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730317
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.020824635424855686,
+          "initialFrames": 0
+        }
+      ],
+      "/speaker/cityjs-london-2026": [
+        {
+          "images": {
+            "requests": 3,
+            "transferBytes": 26866
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730317
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.020824635424855686,
+          "initialFrames": 0
+        },
+        {
+          "images": {
+            "requests": 3,
+            "transferBytes": 26866
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730317
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.020824635424855686,
+          "initialFrames": 0
+        },
+        {
+          "images": {
+            "requests": 3,
+            "transferBytes": 26866
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730317
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.020824635424855686,
+          "initialFrames": 0
+        }
+      ],
+      "/speaker/halfstack-vienna-2026": [
+        {
+          "images": {
+            "requests": 3,
+            "transferBytes": 54306
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730317
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.017720341945374092,
+          "initialFrames": 0
+        },
+        {
+          "images": {
+            "requests": 3,
+            "transferBytes": 54306
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730317
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.017720341945374092,
+          "initialFrames": 0
+        },
+        {
+          "images": {
+            "requests": 3,
+            "transferBytes": 54306
+          },
+          "js": {
+            "requests": 13,
+            "transferBytes": 730317
+          },
+          "downloads": {
+            "requests": 0,
+            "transferBytes": 0
+          },
+          "shiftSum": 0.017720341945374092,
+          "initialFrames": 0
+        }
+      ]
+    }
+  },
+  "lighthouse": {
+    "lighthouse-candidate-react-alicante-2026": {
+      "version": "13.6.0",
+      "performance": 76,
+      "largest-contentful-paint": 6492.606,
+      "cumulative-layout-shift": 0.02,
+      "total-blocking-time": 46.5
+    },
+    "lighthouse-baseline-react-alicante-2026": {
+      "version": "13.6.0",
+      "performance": 76,
+      "largest-contentful-paint": 6566.341,
+      "cumulative-layout-shift": 0.025,
+      "total-blocking-time": 54
+    },
+    "lighthouse-baseline-jsmonthly-london-july-2026": {
+      "version": "13.6.0",
+      "performance": 76,
+      "largest-contentful-paint": 6455.013,
+      "cumulative-layout-shift": 0.022,
+      "total-blocking-time": 57
+    },
+    "lighthouse-candidate-jsmonthly-london-july-2026": {
+      "version": "13.6.0",
+      "performance": 75,
+      "largest-contentful-paint": 6646.554,
+      "cumulative-layout-shift": 0.009,
+      "total-blocking-time": 99
+    }
+  },
+  "semanticScores": {
+    "halfstack-vienna-2026": {
+      "before": {
+        "title": {
+          "score": 77,
+          "ratings": [
+            5,
+            2,
+            3,
+            4,
+            5,
+            5
+          ]
+        },
+        "slug": {
+          "score": 75,
+          "ratings": [
+            5,
+            2,
+            3,
+            4,
+            5,
+            4
+          ]
+        },
+        "assetDirectory": {
+          "score": 75,
+          "ratings": [
+            5,
+            2,
+            3,
+            4,
+            4,
+            5
+          ]
+        }
+      },
+      "after": {
+        "title": {
+          "ratings": [
+            5,
+            5,
+            5,
+            5,
+            3,
+            5
+          ],
+          "score": 96.0
+        },
+        "slug": {
+          "score": 75,
+          "ratings": [
+            5,
+            2,
+            3,
+            4,
+            5,
+            4
+          ]
+        },
+        "assetDirectory": {
+          "score": 75,
+          "ratings": [
+            5,
+            2,
+            3,
+            4,
+            4,
+            5
+          ]
+        }
+      }
+    },
+    "react-alicante-2026": {
+      "before": {
+        "title": {
+          "score": 68,
+          "ratings": [
+            5,
+            2,
+            2,
+            3,
+            5,
+            4
+          ]
+        },
+        "slug": {
+          "score": 75,
+          "ratings": [
+            5,
+            2,
+            3,
+            4,
+            5,
+            4
+          ]
+        },
+        "assetDirectory": {
+          "score": 75,
+          "ratings": [
+            5,
+            2,
+            3,
+            4,
+            4,
+            5
+          ]
+        }
+      },
+      "after": {
+        "title": {
+          "ratings": [
+            5,
+            5,
+            5,
+            4,
+            3,
+            5
+          ],
+          "score": 93.0
+        },
+        "slug": {
+          "ratings": [
+            5,
+            5,
+            5,
+            4,
+            5,
+            4
+          ],
+          "score": 95.0
+        },
+        "assetDirectory": {
+          "ratings": [
+            5,
+            5,
+            5,
+            5,
+            4,
+            5
+          ],
+          "score": 98.0
+        }
+      }
+    },
+    "jsmonthly-london-july-2026": {
+      "before": {
+        "title": {
+          "score": 68,
+          "ratings": [
+            5,
+            2,
+            2,
+            3,
+            5,
+            4
+          ]
+        },
+        "slug": {
+          "score": 75,
+          "ratings": [
+            5,
+            2,
+            3,
+            4,
+            5,
+            4
+          ]
+        },
+        "assetDirectory": {
+          "score": 83,
+          "ratings": [
+            5,
+            3,
+            4,
+            4,
+            4,
+            5
+          ]
+        }
+      },
+      "after": {
+        "title": {
+          "ratings": [
+            5,
+            5,
+            5,
+            5,
+            3,
+            5
+          ],
+          "score": 96.0
+        },
+        "slug": {
+          "ratings": [
+            5,
+            5,
+            5,
+            5,
+            4,
+            4
+          ],
+          "score": 96.0
+        },
+        "assetDirectory": {
+          "ratings": [
+            5,
+            5,
+            5,
+            5,
+            3,
+            5
+          ],
+          "score": 96.0
+        }
+      }
+    },
+    "cityjs-london-2026": {
+      "before": {
+        "title": {
+          "score": 73,
+          "ratings": [
+            5,
+            2,
+            3,
+            4,
+            4,
+            4
+          ]
+        },
+        "slug": {
+          "score": 75,
+          "ratings": [
+            5,
+            2,
+            3,
+            4,
+            5,
+            4
+          ]
+        },
+        "assetDirectory": {
+          "score": 75,
+          "ratings": [
+            5,
+            2,
+            3,
+            4,
+            4,
+            5
+          ]
+        }
+      },
+      "after": {
+        "title": {
+          "ratings": [
+            5,
+            5,
+            5,
+            5,
+            3,
+            5
+          ],
+          "score": 96.0
+        },
+        "slug": {
+          "ratings": [
+            5,
+            5,
+            5,
+            4,
+            5,
+            4
+          ],
+          "score": 95.0
+        },
+        "assetDirectory": {
+          "ratings": [
+            5,
+            5,
+            5,
+            5,
+            4,
+            5
+          ],
+          "score": 98.0
+        }
+      }
+    }
+  },
+  "overallScore": {
+    "coverage": 85,
+    "auditPoints": 64.9333,
+    "auditScore": 76.4,
+    "recoveredBeforePoints": 68.6,
+    "recoveredBeforeScore": 80.7,
+    "projectedCandidatePoints": 70.0,
+    "projectedCandidateScore": 82.4,
+    "technicalPointsForObservedRecovery": 3.6666666666666665,
+    "candidateContentPoints": 0.26666666666666666,
+    "candidateLinkPoints": 0.9333333333333333,
+    "candidateArchitecturePoints": 0.2,
+    "linkingPointChangesByPresentation": {
+      "halfstack-vienna-2026": 2,
+      "react-alicante-2026": 1,
+      "cityjs-london-2026": 1,
+      "jsmonthly-london-july-2026": 1,
+      "building-payment-confidence-2026-02-26": 1,
+      "moving-fast-with-confidence-2026-02-20": 1,
+      "react-advanced-london-may-2025": 2,
+      "cityjs-jsmonthly-april-2025": 1,
+      "sharon-hack-the-visual-2015": 4
+    },
+    "assumptions": [
+      "Canonical availability verified only on pre-change public URLs at the Amsterdam edge.",
+      "Candidate technical score remains fixed until public deployment. Content adds one point per approved revised detail. Linking increases reflect verified contextual paths, including Sharon’s new project discovery.",
+      "The entity, performance, structured-data and search-intent coverage and points are held fixed. Search Console data and field CWV unavailable."
+    ]
+  }
+}

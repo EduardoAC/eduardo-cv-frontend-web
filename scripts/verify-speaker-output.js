@@ -5,17 +5,30 @@ const { existsSync, readFileSync, readdirSync } = require('node:fs');
 const { join, relative, resolve, sep } = require('node:path');
 const { isDeepStrictEqual, parseArgs } = require('node:util');
 const { DomUtils, parseDocument } = require('htmlparser2');
+const { parser: xmlParser } = require('sax');
 const { resolveExport } = require('./lib/exported-html');
 const { generateSpeakerRedirects } = require('./generate-speaker-redirects');
 const { parseRedirects, planCompatibility, publicPaths, verifyCompatibility } = require('./lib/speaker-compatibility');
 
 const root = resolve(__dirname, '..');
 const cataloguePath = 'content/speaker/appearances.json';
+const migrationPath = 'content/speaker/url-migrations.json';
 const resolveRoute = ({ slug }) => '/speaker/' + slug;
 const authorPath = '/blog/author/eduardo-aparicio-cardenes#person';
 const token = (text, word) => (text ?? '').toLowerCase().split(/[\s,]+/).includes(word);
+const plainText = (value) => value.replace(/\s+/g, ' ').trim();
 
 function parseSitemap(xml) {
+  const strict = xmlParser(true, { xmlns: true });
+  let depth = 0;
+  let roots = 0;
+  strict.onopentag = () => {
+    if (depth++ === 0 && ++roots !== 1) throw new Error('Multiple document elements');
+  };
+  strict.onclosetag = () => { depth -= 1; };
+  strict.onerror = (error) => { throw error; };
+  strict.ondoctype = () => { throw new Error('Unexpected XML document type'); };
+  strict.write(xml).close();
   const sitemap = parseDocument(xml, { xmlMode: true });
   const urlset = DomUtils.findOne((node) => node.name === 'urlset', sitemap.children);
   if (!urlset) throw new Error('Expected a sitemap urlset in sitemap.xml.');
@@ -52,7 +65,14 @@ function crawlAllowed(text, pathname) {
 
 function verifyExport({ dir, appearances, origin, report }) {
   const site = resolveExport(dir, origin);
-  const sitemap = parseSitemap(readFileSync(join(dir, 'sitemap.xml'), 'utf8'));
+  let sitemap;
+  try {
+    sitemap = parseSitemap(readFileSync(join(dir, 'sitemap.xml'), 'utf8'));
+  } catch (error) {
+    report('SEO_SITEMAP_XML', 'catalogue', '/sitemap.xml', 'well-formed sitemap XML', error.message,
+      'Regenerate the sitemap and correct malformed XML.', 'sitemap.xml');
+    return [];
+  }
   const robots = readFileSync(join(dir, 'robots.txt'), 'utf8');
   const headersPath = join(dir, '_headers');
   const headers = existsSync(headersPath) ? readFileSync(headersPath, 'utf8') : '';
@@ -66,6 +86,8 @@ function verifyExport({ dir, appearances, origin, report }) {
     });
   });
   const byPath = new Map(appearances.map((entry) => [resolveRoute(entry), entry]));
+  const byId = new Map(appearances.map((entry) => [entry.id, entry]));
+  const projectLinks = new Set(site.page('/projects')?.links ?? []);
   const hub = site.page('/speaker');
   const hubLinks = new Set((hub?.links ?? []).flatMap((href) => {
     const { url, valid } = site.link(href, '/speaker');
@@ -143,6 +165,13 @@ function verifyExport({ dir, appearances, origin, report }) {
     }
     const titles = page.withTag('title').map(page.text);
     const descriptions = page.meta('description');
+    if (talk?.seo) {
+      const expectedTitle = `${talk.seo.title} | Eduardo Aparicio Cárdenes`;
+      if (titles[0] !== expectedTitle || descriptions[0] !== talk.seo.description) {
+        issue('SEO_METADATA', [expectedTitle, talk.seo.description], [titles[0], descriptions[0]],
+          'Publish the approved SEO fields with one author suffix.');
+      }
+    }
     for (const [field, values] of [['title', titles], ['description', descriptions]]) {
       if (values.length !== 1 || !values[0]?.trim()) {
         issue('SEO_METADATA', `one nonempty ${field}`, values, 'Supply unique, descriptive metadata.');
@@ -209,37 +238,65 @@ function verifyExport({ dir, appearances, origin, report }) {
       }));
     } else {
       const legacy = id === 'sharon-hack-the-visual-2015' && route === '/speaker/sharon-hack-the-visual-2015' && talk.format === 'demonstration';
-      if (indexable && !hubLinks.has(route)) {
-        issue('SPEAKER_DISCOVERY', 'a crawlable link from the speaking hub', 'no hub link', 'Link from the relevant hub or review indexability.',
-          'speaker.html', legacy ? 'warning' : 'error');
+      if (indexable && !hubLinks.has(route) && !(legacy && projectLinks.has(route))) {
+        issue('SPEAKER_DISCOVERY', 'a crawlable link from the relevant hub', 'no hub link', 'Link from the relevant hub or review indexability.',
+          legacy ? 'projects.html' : 'speaker.html', legacy ? 'warning' : 'error');
+      }
+      const labelledSection = (id) => page.withTag('section').find(({ attribs }) => attribs['aria-labelledby'] === id);
+      const sectionGroup = labelledSection('talk-sections');
+      const headings = sectionGroup ? page.withTag('h3').filter(({ parent }) => parent?.parent === sectionGroup) : [];
+      const groupedResources = [{ title: 'Resources', resources: talk.detail?.resources, section: labelledSection('talk-resources') },
+        ...(talk.detail?.sectionGroup?.sections.map(({ title, resources }) => {
+          const matches = headings.filter((heading) => page.text(heading) === plainText(title));
+          return { title, resources, section: matches.length === 1 ? matches[0].parent : undefined };
+        }) ?? [])];
+      const staticAnchors = new Set(page.withTag('a'));
+      for (const { title, resources, section } of groupedResources) {
+        if (!resources?.length) continue;
+        const links = section ? DomUtils.findAll((node) => staticAnchors.has(node), section.children) : [];
+        const destinations = new Set();
+        for (const resource of resources) {
+          const target = byId.get(resource.appearanceId);
+          const href = resource.href ?? (target && resolveRoute(target));
+          const labels = links.filter(({ attribs }) => attribs.href === href).map(page.text);
+          if (!href || destinations.has(href) || !isDeepStrictEqual(labels, [plainText(resource.title)])) {
+            issue('SPEAKER_LINK', { section: title, href, label: resource.title },
+              { sectionFound: Boolean(section), labels, duplicateDeclaration: destinations.has(href) },
+              'Render the approved label and canonical destination once in its assigned section.');
+          }
+          destinations.add(href);
+        }
       }
       const requiredLinks = [
         ...(talk.sourceUrl ? [talk.sourceUrl] : []), ...(recording ? [recording.watchUrl] : []),
         ...(talk.detail?.relatedArticles ?? []).map((slug) => '/blog/' + slug),
-        ...(talk.detail?.resources ?? []).map(({ href }) => href),
         ...appearances.filter((entry) => talk.workKey && entry.id !== id && entry.workKey === talk.workKey).map(resolveRoute),
       ];
       for (const href of requiredLinks) {
         if (!page.links.includes(href)) issue('SPEAKER_LINK', href, 'missing anchor', 'Render the verified link in the initial HTML.');
       }
       const requiredCopy = [
-        talk.premise, ...(talk.detail?.background ?? []), ...(talk.detail?.takeaways ?? []), talk.detail?.conclusion,
+        talk.detail?.introduction ?? talk.premise, ...(talk.detail?.background ?? []),
+        ...(talk.detail?.sectionGroup?.sections.map(({ body }) => body) ?? []),
+        ...(talk.detail?.takeaways ?? []), talk.detail?.conclusion,
       ].filter(Boolean);
       const paragraphs = new Set([...page.withTag('p'), ...page.withTag('li')].map(page.text));
       for (const copy of requiredCopy) {
-        if (!paragraphs.has(copy.replace(/\s+/g, ' ').trim())) {
+        if (!paragraphs.has(plainText(copy))) {
           issue('SPEAKER_CONTENT', copy, 'missing static copy', 'Render the approved text in the initial HTML.');
         }
       }
-      if (page.withTag('h1').map(page.text).join() !== talk.title.replace(/\s+/g, ' ').trim()) {
+      if (page.withTag('h1').map(page.text).join() !== plainText(talk.title)) {
         issue('SPEAKER_TITLE', talk.title, page.withTag('h1').map(page.text), 'Preserve the original presentation title.');
       }
       requireEntity('BreadcrumbList', schema('BreadcrumbList', {
         itemListElement: [['Home', origin + '/'], ['Speaking', origin + '/speaker'], [talk.shortTitle ?? talk.title, absolute]]
           .map(([name, item], index) => ({ '@type': 'ListItem', position: index + 1, name, item })),
       }));
+      const introduction = talk.detail?.introduction ?? talk.premise;
       requireEntity('CreativeWork', indexable && schema('CreativeWork', {
-        '@id': absolute + '#work', name: talk.title, ...(talk.premise === undefined ? {} : { description: talk.premise }), url: absolute,
+        '@id': absolute + '#work', name: talk.title, ...(introduction === undefined ? {} : { description: introduction }), url: absolute,
+        ...(talk.seo && { about: { '@type': 'Thing', name: talk.seo.subject } }),
         ...(talk.format === 'podcast' ? { contributor: { '@id': origin + authorPath } } :
           talk.format === 'demonstration' ? {} : { creator: { '@id': origin + authorPath } }),
         citation: [...(talk.sourceUrl ? [talk.sourceUrl] : []), ...(talk.detail?.relatedArticles ?? []).map((slug) => origin + '/blog/' + slug)],
@@ -313,7 +370,8 @@ function main() {
   const previousSource = ref ? compareRef(ref, cataloguePath) : undefined;
   const previous = previousSource ? JSON.parse(previousSource) : [];
   const previousRules = values['previous-redirects'] ? readFileSync(values['previous-redirects'], 'utf8') :
-    ref ? [compareRef(ref, 'public/_redirects'), ...generateSpeakerRedirects(previous)].filter(Boolean).join('\n') : undefined;
+    ref ? [compareRef(ref, 'public/_redirects'),
+      ...generateSpeakerRedirects(previous, JSON.parse(compareRef(ref, migrationPath) ?? '[]'))].filter(Boolean).join('\n') : undefined;
   let inventory;
   if (values.plan) {
     const plan = JSON.parse(readFileSync(values.plan, 'utf8'));

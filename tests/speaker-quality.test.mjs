@@ -7,6 +7,8 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { assertSameSection } from './lib/visual-section.mjs';
+import compatibility from '../scripts/lib/speaker-compatibility.js';
+import slideImages from '../scripts/lib/speaker-slide-images.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (file) => readFileSync(file, 'utf8');
@@ -101,9 +103,9 @@ test('acceptance · content intake reports the affected ID and rejects controlle
       check(all, talk.id, expected);
     },
   };
+  check(stock, talk.id, 'PASS');
   for (const [name, expected] of acceptance.source) {
     await t.test(name, () => {
-      check(stock, talk.id, 'PASS');
       mutations[name](structuredClone(stock), expected);
       check(stock, talk.id, 'PASS');
     });
@@ -153,6 +155,12 @@ test('acceptance · the export and plan CLI detect source-bypassing faults', asy
     (checkValid) => changedFile(sitemap, changeSitemap(noMediaRoute, ''), checkValid), checkOutcome);
   const firstSlide = talk.deck.slides[0];
   const secondSlide = talk.deck.slides[1];
+  const vienna = stock.find(({ id }) => id === 'halfstack-vienna-2026');
+  const viennaPage = join(dist, 'speaker', `${vienna.slug}.html`);
+  const [delivery, confidence] = vienna.detail.sectionGroup.sections;
+  const reference = delivery.resources[0];
+  const destination = stock.find(({ id }) => id === reference.appearanceId);
+  const approvedAnchor = new RegExp(`<a\\b[^>]* href="/speaker/${RegExp.escape(destination.slug)}"[^>]*>${RegExp.escape(reference.title)}</a>`);
   const orphan = (html) => html.replaceAll(`href="${from}"`, 'href="/speaker"');
   const cases = {
     'missing route': rewrite(route, null),
@@ -162,6 +170,7 @@ test('acceptance · the export and plan CLI detect source-bypassing faults', asy
     'unintended canonical': rewrite(route, (html) => html.replace(canonical, `<link rel="canonical" href="${origin}/about">`)),
     'canonical sitemap contradiction': rewrite(sitemap, changeSitemap(from, (entry) => entry.replace(origin + from, origin + from + '.html'))),
     'missing sitemap entry': rewrite(sitemap, changeSitemap(from, '')),
+    'unclosed sitemap XML': rewrite(sitemap, (xml) => xml.replace('</urlset>', ''), 'catalogue'),
     'noindex included': (expected) => withNoIndex((next) => next(), (...args) => check(expected, noMedia.id, ...args)),
     'blocked noindex': (expected) => cleanNoindex((...args) => changedFile(join(dist, 'robots.txt'),
       (text) => text + `\nUser-agent: Googlebot\nDisallow: ${noMediaRoute}$\n`, () => check(expected, noMedia.id, ...args))),
@@ -173,6 +182,12 @@ test('acceptance · the export and plan CLI detect source-bypassing faults', asy
     'malformed JSON-LD': rewrite(route, (html) => html.replace('application/ld+json">', 'application/ld+json">{')),
     'schema claim mismatch': rewrite(route, (html) => html.replace('"@type":"CreativeWork"', '"@type":"CreativeWork","award":"Unverified fixture"')),
     'missing recording link': rewrite(route, (html) => html.replaceAll(`href="${talk.recording.watchUrl}"`, 'href="https://example.com/other"')),
+    'contextual link moved to another section': rewrite(viennaPage, (html) => {
+      const link = html.match(approvedAnchor)[0];
+      return html.replace(link, '').replace(`<h3>${confidence.title}</h3>`, (heading) => heading + link);
+    }, vienna.id),
+    'contextual destination repeated in one section': rewrite(viennaPage, (html) => html.replace(approvedAnchor,
+      (link) => link + link.replace(reference.title, 'A second label for the same destination')), vienna.id),
     'missing preview association': rewrite(route, (html) => html.replace(`href="${firstSlide.preview.src}"`, `href="${secondSlide.preview.src}"`)),
     'incorrect rendered slide ordering': rewrite(route, (html) => html.replace(`id="slide-${firstSlide.id}"`, 'id="slide-fixture"')
       .replace(`id="slide-${secondSlide.id}"`, `id="slide-${firstSlide.id}"`).replace('id="slide-fixture"', `id="slide-${secondSlide.id}"`)),
@@ -183,9 +198,9 @@ test('acceptance · the export and plan CLI detect source-bypassing faults', asy
     },
   };
   await t.test('valid crawlable noindex page with no optional media', () => cleanNoindex((...args) => check('PASS', null, ...args)));
+  check('PASS');
   for (const [name, expected] of acceptance.export) {
     await t.test(name, () => {
-      check('PASS');
       cases[name](expected);
       check('PASS');
     });
@@ -209,13 +224,21 @@ test('acceptance · the export and plan CLI detect source-bypassing faults', asy
     check('PASS');
   });
 
-  const mappings = [{ from, to, status: 301 }, { from: from + '/', to, status: 301 }];
+  const existingRules = compatibility.parseRedirects(read(join(dist, '_redirects')));
+  const historicalAliases = existingRules
+    .filter(({ to: destination }) => destination === from)
+    .map(({ from: historical, status }) => ({ from: historical, to, status }));
+  const mappings = [{ from, to, status: 301 }, { from: from + '/', to, status: 301 }, ...historicalAliases];
   const savePlan = (changes, redirects) => writeFileSync(planFile, JSON.stringify({ changes, redirects }));
   const change = { id: talk.id, slug: to.split('/').at(-1) };
   const graphCases = {
     'complete direct mapping': () => check('PASS', null, '--plan', planFile),
     'missing required mapping': (expected) => {
       savePlan([change], []);
+      check(expected, talk.id, '--plan', planFile);
+    },
+    'missing trailing slash alias': (expected) => {
+      savePlan([change], mappings.filter(({ from: source }) => source !== from + '/'));
       check(expected, talk.id, '--plan', planFile);
     },
     loop: (expected) => changedFile(join(dist, '_redirects'), (text) =>
@@ -226,13 +249,27 @@ test('acceptance · the export and plan CLI detect source-bypassing faults', asy
       savePlan([{ ...change, slug: noMedia.slug }], mappings);
       check(expected, talk.id, '--plan', planFile);
     },
+    'missing migrated slide download mapping': (expected) => {
+      const deckChange = { ...change, deckSlug: 'payment-iframe-fixture' };
+      const next = { ...slideImages.withDeckSlug(talk, deckChange.deckSlug), slug: deckChange.slug };
+      const moved = compatibility.movedPublicPaths(talk, next);
+      const aliases = existingRules.filter(({ to }) => moved.has(to));
+      const mediaMappings = [...moved].map(([from, to]) => ({ from, to, status: 301 }));
+      for (const alias of aliases) mediaMappings.push({ ...alias, to: moved.get(alias.to) });
+      const download = talk.deck.slides.find((slide) => slide.download).download.src;
+      assert.ok(moved.has(download), 'The plan must include published originals');
+      savePlan([deckChange], mediaMappings);
+      check('PASS', null, '--plan', planFile);
+      savePlan([deckChange], mediaMappings.filter(({ from }) => from !== download));
+      check(expected, talk.id, '--plan', planFile);
+    },
     'missing legacy download target': (expected) => changedFile(join(dist, '_redirects'), (text) =>
       text + '\n/slides/fixture-original.png /slides/fixture-missing.png 301\n', () => check(expected, 'hosting')),
   };
+  savePlan([change], mappings);
+  check('PASS', null, '--plan', planFile);
   for (const [name, expected] of acceptance.compatibility) {
     await t.test(name, () => {
-      savePlan([change], mappings);
-      check('PASS', null, '--plan', planFile);
       graphCases[name](expected);
       savePlan([change], mappings);
       check('PASS', null, '--plan', planFile);

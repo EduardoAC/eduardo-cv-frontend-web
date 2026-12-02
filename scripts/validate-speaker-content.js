@@ -104,8 +104,26 @@ async function validateDeck(deck, { id: appearanceId, date }, roots) {
   if (deck.pdf) await validateAsset(deck.pdf, root, deckFilename(deck, date), 'pdf', roots);
 }
 
-async function validateAppearance(appearance, { roots, articleSlugs, before }) {
-  const { status, format, title, shortTitle, event, location, premise, sourceUrl, familyKey, workKey, cover, recording, deck, detail, slug } = appearance;
+function validateResources(resources, appearanceId, appearanceIds) {
+  assert(resources === undefined || Array.isArray(resources), 'Talk resources must be a list');
+  const destinations = new Set();
+  for (const resource of resources ?? []) {
+    assert(isRecord(resource) && isText(resource.title), 'Talk resources need a title');
+    const { href, appearanceId: targetId } = resource;
+    if (targetId !== undefined) {
+      assert(href === undefined && targetId !== appearanceId && appearanceIds.has(targetId), `Invalid related appearance: ${targetId}`);
+    } else {
+      assert(isText(href), 'Talk resources need a URL or an appearance ID');
+      if (!/^\/(?!\/)[^\s\\]*$/.test(href)) validateHttps(href, 'talk resource URL');
+    }
+    const destination = targetId === undefined ? href : `appearance:${targetId}`;
+    assert(!destinations.has(destination), 'Duplicate talk resource destination');
+    destinations.add(destination);
+  }
+}
+
+async function validateAppearance(appearance, { roots, articleSlugs, appearanceIds, before }) {
+  const { status, format, title, shortTitle, seo, event, location, premise, sourceUrl, familyKey, workKey, cover, recording, deck, detail, slug } = appearance;
   assert(!['index', 'index.html'].includes(slug), 'Route collides with the speaker index');
   assert((status === 'delivered' || (status === 'presentation' && deck) ||
     (status === 'published' && format === 'podcast' && sourceUrl && recording?.status === 'available')) &&
@@ -114,6 +132,10 @@ async function validateAppearance(appearance, { roots, articleSlugs, before }) {
   assert(format !== 'podcast' || status === 'published', 'Podcast releases require published status');
   assert(workKey === undefined || isKey(workKey), 'Invalid work identifier');
   assert([shortTitle, event, location, premise].every((value) => value === undefined || isText(value)), 'Invalid presentation metadata');
+  if (seo !== undefined) {
+    assert(isRecord(seo) && [seo.title, seo.description, seo.subject].every(isText) &&
+      !seo.title.includes(' | Eduardo Aparicio Cárdenes'), 'SEO needs a title without the author suffix, a description and a subject');
+  }
   validateDate(appearance);
   if (sourceUrl !== undefined) validateHttps(sourceUrl, 'appearance source');
   if (cover !== undefined && !isDeepStrictEqual(cover, before?.cover)) await validateImage(cover, roots);
@@ -143,14 +165,19 @@ async function validateAppearance(appearance, { roots, articleSlugs, before }) {
     for (const related of detail.relatedArticles ?? []) {
       assert(articleSlugs.has(related), `Unknown related article: ${related}`);
     }
-    assert(detail.resources === undefined || Array.isArray(detail.resources), 'Talk resources must be a list');
-    const resourceUrls = new Set();
-    for (const resource of detail.resources ?? []) {
-      assert(isRecord(resource) && isText(resource.title) && isText(resource.href), 'Talk resources need a title and URL');
-      assert(!resourceUrls.has(resource.href), 'Duplicate talk resource URL');
-      resourceUrls.add(resource.href);
-      if (!/^\/(?!\/)[^\s\\]*$/.test(resource.href)) validateHttps(resource.href, 'talk resource URL');
+    assert(detail.introduction === undefined || isText(detail.introduction), 'Invalid detail introduction');
+    if (detail.sectionGroup !== undefined) {
+      const { title, sections } = detail.sectionGroup ?? {};
+      assert(isText(title) && Array.isArray(sections) && sections.length > 0, 'Detail section group needs a title and sections');
+      const titles = new Set();
+      for (const section of sections) {
+        assert(isRecord(section) && isText(section.title) && isText(section.body) && !titles.has(section.title),
+          'Each detail section needs a unique title and text');
+        titles.add(section.title);
+        validateResources(section.resources, appearance.id, appearanceIds);
+      }
     }
+    validateResources(detail.resources, appearance.id, appearanceIds);
   }
 }
 
@@ -167,7 +194,7 @@ function validateCatalogueKeys(appearances) {
 }
 
 function validateEditorial(appearances, { featured }) {
-  const appearance = appearances.find((item) => item.slug === featured);
+  const appearance = appearances.find((item) => item.id === featured);
   assert(appearance && appearance.format !== 'demonstration' && isText(appearance.premise),
     `Featured appearance needs to be a talk or conversation with a description: ${featured}`);
   assert(appearance.deck?.slides[0] || appearance.cover ||
@@ -183,6 +210,7 @@ async function main() {
   const editorial = require('../content/speaker/editorial.json');
   const blog = require('../generated/blog-manifest.json');
   const articleSlugs = new Set(blog.map(({ slug }) => slug));
+  const appearanceIds = new Set(appearances.map(({ id }) => id));
   const roots = [values.public ? path.resolve(values.public) : publicDir];
   const selected = values.id ? appearances.filter(({ id }) => id === values.id) : appearances;
   assert(!values.id || selected.length, `Unknown appearance ID: ${values.id}`);
@@ -190,7 +218,7 @@ async function main() {
   validateEditorial(appearances, editorial);
   for (const appearance of selected) {
     try {
-      await validateAppearance(appearance, { roots, articleSlugs });
+      await validateAppearance(appearance, { roots, articleSlugs, appearanceIds });
     } catch (error) {
       throw new Error(`[${appearance.id}] /speaker/${appearance.slug}: ${error.message}`, { cause: error });
     }

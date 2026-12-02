@@ -26,6 +26,34 @@ const writeSmallPreview = (source, output) => sharp(source).autoOrient()
   .resize({ width: 768, withoutEnlargement: true }).webp({ quality: 87 }).toFile(output);
 const sourceChecksum = async (filename) => createHash('sha256').update(await readFile(filename)).digest('hex');
 
+function withDeckSlug(appearance, talkSlug) {
+  const { deck, date } = appearance;
+  if (!deck || deck.talkSlug === talkSlug) return appearance;
+  const next = { ...deck, talkSlug };
+  const directory = `/${assetDirectory(next, date)}/`;
+  const paths = new Map();
+  const move = (asset, filename) => {
+    const src = directory + filename;
+    paths.set(asset.src, src);
+    return { ...asset, src };
+  };
+  next.slides = deck.slides.map((slide) => ({
+    ...slide, preview: move(slide.preview, previewFilename(slide, next)),
+    ...(slide.download && { download: move(slide.download, downloadFilename(next, date, slide)) }),
+  }));
+  if (deck.pdf) next.pdf = move(deck.pdf, deckFilename(next, date));
+  const result = { ...appearance, deck: next };
+  if (paths.has(appearance.cover?.src)) {
+    result.cover = { ...appearance.cover, src: paths.get(appearance.cover.src) };
+  }
+  if (paths.has(appearance.recording?.thumbnail?.src)) {
+    const { recording } = appearance;
+    result.recording = { ...recording, thumbnail: { ...recording.thumbnail, src: paths.get(recording.thumbnail.src) } };
+  }
+  return result;
+}
+
+
 async function listSlideFiles(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
   return entries.filter((entry) => entry.isFile() && /^[^.].*\.(png|jpe?g)$/i.test(entry.name))
@@ -106,5 +134,5 @@ async function generateSpeakerSlidePreviews(publicDir) {
 
 module.exports = {
   assetDirectory, deckFilename, downloadFilename, isKey, isSlideNumber, listSlideFiles,
-  previewFilename, slideFilename, smallPreviewPath, sourceChecksum, writePreview, writeSmallPreview, generateSpeakerSlidePreviews,
+  previewFilename, slideFilename, smallPreviewPath, sourceChecksum, writePreview, writeSmallPreview, generateSpeakerSlidePreviews, withDeckSlug,
 };

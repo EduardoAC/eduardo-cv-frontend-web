@@ -1,5 +1,5 @@
 const { exportPathname } = require('./exported-html');
-const { isKey, smallPreviewPath } = require('./speaker-slide-images');
+const { isKey, smallPreviewPath, withDeckSlug } = require('./speaker-slide-images');
 
 const route = ({ slug }) => `/speaker/${slug}`;
 const permanent = (status) => status === 301 || status === 308;
@@ -29,6 +29,18 @@ function publicPaths(appearance) {
     if (slide.download) paths.set(`download/${slide.id}`, slide.download.src);
   }
   return paths;
+}
+
+function movedPublicPaths(previous, current) {
+  const next = publicPaths(current);
+  const changes = new Map();
+  for (const [key, from] of publicPaths(previous)) {
+    const to = next.get(key);
+    if (from === to) continue;
+    changes.set(from, to);
+    if (key === 'detail' && to) changes.set(from + '/', to);
+  }
+  return changes;
 }
 
 function pathPattern(path) {
@@ -92,10 +104,7 @@ function verifyCompatibility({ redirects, file, previous = [], appearances, repo
 
   for (const old of previous) {
     const current = currentById.get(old.id);
-    const replacements = publicPaths(current);
-    for (const [key, oldPath] of publicPaths(old)) {
-      const nextPath = replacements.get(key);
-      if (oldPath === nextPath) continue;
+    for (const [oldPath, nextPath] of movedPublicPaths(old, current)) {
       required(oldPath, nextPath, old.id);
       if (!nextPath) continue;
       if (predecessors.has(nextPath) && predecessors.get(nextPath) !== old.id) {
@@ -117,29 +126,36 @@ function planCompatibility({ changes, proposed, appearances, redirects, file, re
     throw new Error('A plan requires nonempty changes and a redirects array.');
   }
   const requested = new Map();
-  const ids = new Set(appearances.map(({ id }) => id));
-  const activePaths = new Set(appearances.map(route));
-  for (const { id, slug } of changes) {
-    if (!ids.has(id) || requested.has(id) || !isKey(slug) || slug === 'index') {
-      report('SEO_REDIRECT_MAPPING', id, slug, 'one valid public slug for an existing ID', slug, 'Correct the migration plan.', 'changes');
+  const byId = new Map(appearances.map((appearance) => [appearance.id, appearance]));
+  const oldPaths = new Set(appearances.flatMap((entry) => [...publicPaths(entry).values()]));
+  const newPaths = new Set();
+  for (const { id, slug, deckSlug } of changes) {
+    const current = byId.get(id);
+    if (!current || requested.has(id) || !isKey(slug) || slug === 'index' ||
+      (deckSlug !== undefined && (!current.deck || !isKey(deckSlug)))) {
+      report('SEO_REDIRECT_MAPPING', id, slug, 'one valid public slug and optional deck slug for an existing ID',
+        { slug, deckSlug }, 'Correct the migration plan.', 'changes');
       continue;
     }
-    const destination = `/speaker/${slug}`;
-    const current = appearances.find((appearance) => appearance.id === id);
-    if (route(current) === destination || activePaths.has(destination) || file(destination)) {
-      report('SEO_REDIRECT_GRAPH', id, destination, 'an unused new route', destination, 'Choose a unique destination or retain the original route.', 'changes');
+    const candidate = { ...(deckSlug ? withDeckSlug(current, deckSlug) : current), slug };
+    const destinations = new Set(movedPublicPaths(current, candidate).values());
+    const collision = [...destinations].find((path) => oldPaths.has(path) || newPaths.has(path) || file(path));
+    if (current.slug === slug || collision) {
+      report('SEO_REDIRECT_GRAPH', id, collision ?? route(candidate), 'unused new destinations',
+        collision ?? slug, 'Choose unique destinations or retain the original route.', 'changes');
       continue;
     }
-    requested.set(id, slug);
-    activePaths.add(destination);
+    requested.set(id, candidate);
+    for (const activePath of destinations) newPaths.add(activePath);
   }
 
-  const next = appearances.map((entry) => requested.has(entry.id) ? { ...entry, slug: requested.get(entry.id) } : entry);
-  const oldRoutes = new Set(appearances.filter(({ id }) => requested.has(id)).flatMap((entry) => [route(entry), route(entry) + '/']));
+  const next = appearances.map((entry) => requested.get(entry.id) ?? entry);
+  const moved = new Map([...requested].flatMap(([id, candidate]) => [...movedPublicPaths(byId.get(id), candidate)]));
+  const historical = new Map(redirects.map(({ from, to }) => [from, to]));
   for (const { from } of proposed) {
-    const allowed = oldRoutes.has(from) || redirects.some((entry) => entry.from === from && oldRoutes.has(entry.to));
-    if (!allowed) report('SEO_REDIRECT_MAPPING', 'plan', from, 'a moved route or its existing alias', from,
-      'Only declare rules for the planned route changes. Existing assets stay in place.', 'redirects');
+    const allowed = moved.has(from) || moved.has(historical.get(from));
+    if (!allowed) report('SEO_REDIRECT_MAPPING', 'plan', from, 'a moved public path or its existing alias', from,
+      'Only declare rules for the planned changes.', 'redirects');
   }
   const added = new Set(proposed.map(({ from }) => from));
   verifyCompatibility({
@@ -147,9 +163,9 @@ function planCompatibility({ changes, proposed, appearances, redirects, file, re
     previousRedirects: redirects,
     previous: appearances,
     appearances: next,
-    file: (path) => oldRoutes.has(path) ? undefined : activePaths.has(path) ? true : file(path),
+    file: (path) => moved.has(path) ? undefined : newPaths.has(path) ? true : file(path),
     report,
   });
 }
 
-module.exports = { parseRedirects, planCompatibility, publicPaths, verifyCompatibility };
+module.exports = { movedPublicPaths, parseRedirects, planCompatibility, publicPaths, verifyCompatibility };

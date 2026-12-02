@@ -6,4 +6,8 @@ Check the final diff and run the closest native checks against the production ex
 
 For publishing gates, freeze literal fixture outcomes before implementation. Replay a source defect and a generated-output defect through the executable entry point, and check restoration. Compare gate runtime separately from end-to-end work and disclose missing telemetry.
 
-When validating a learning, use a reviewed capture or unchanged control, then replay an observed failure in a temporary fixture. Record what the check caught and what still relies on judgement. Shorten the next brief with a reference to the existing guidance rather than copying the retrospective into the task.
+## Learn from delivery
+
+1. Run the existing gate and trace a meaningful correction or failure to its evidence. Identify missing or incorrect guidance, a code defect or unavailable evidence. Separate durable preferences and project conventions from one-off decisions.
+2. Freeze representative inputs and expected outcomes before refining the guidance. Replay verified defects and passing controls through the nearest native command. Keep editorial examples separate. Compare the same unseen inputs and rubric where practical.
+3. Change the smallest rule in the owning skill or validator and remove duplicate wording. Record the observed results, manual interventions and measured cost. Use compact summaries first and load detailed inventories only for diagnosis. Disclose absent telemetry and evaluator independence.

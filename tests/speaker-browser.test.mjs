@@ -12,7 +12,7 @@ const catalogue = JSON.parse(await readFile(new URL('../content/speaker/appearan
 const speakingCatalogue = catalogue.filter(({ format }) => format !== 'demonstration');
 const editorial = JSON.parse(await readFile(new URL('../content/speaker/editorial.json', import.meta.url)));
 const imageManifest = JSON.parse(await readFile(new URL('../generated/site-image-manifest.json', import.meta.url)));
-const talk = catalogue.find(({ slug }) => slug === 'jsmonthly-london-july-2026');
+const talk = catalogue.find(({ id }) => id === 'jsmonthly-london-july-2026');
 const route = '/speaker/' + talk.slug;
 const [opening, next] = talk.deck.slides;
 const invitationName = 'Invite me to speak';
@@ -230,7 +230,7 @@ test('the editorial lead and latest recorded talks retain accessible previews', 
   const origin = await preview(t);
   const browser = await chromium.launch();
   t.after(() => browser.close());
-  const featured = catalogue.find(({ slug }) => slug === editorial.featured);
+  const featured = catalogue.find(({ id }) => id === editorial.featured);
   const latestRecordings = speakingCatalogue.filter(({ id, date, recording }) =>
     id !== featured.id && date && recording?.status === 'available',
   ).toSorted((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
@@ -339,9 +339,10 @@ test('talk pages put media first and embed podcast videos on request', async (t)
     return url.origin === origin ? r.continue() : r.abort();
   });
   const page = await context.newPage();
-  for (const slug of ['aws-ug-uk-2026', 'building-payment-confidence-2026-02-26', 'cityjs-london-2026',
-    'react-native-london-may-2025', 'halfstack-london-2025', 'automating-api-contracts', 'mentorship-at-scale', 'can-ai-take-this']) {
-    const item = catalogue.find((candidate) => candidate.slug === slug);
+  for (const id of ['aws-ug-uk-2026', 'building-payment-confidence-2026-02-26', 'cityjs-london-2026', 'halfstack-vienna-2026',
+    'react-native-london-may-2025', 'halfstack-london-2025', 'cityjs-jsmonthly-april-2025', 'mentorship-at-scale', 'can-ai-take-this']) {
+    const item = catalogue.find((candidate) => candidate.id === id);
+    const { slug } = item;
     await page.goto(origin + '/speaker/' + slug);
     const order = ['talk-title', ...(item.recording ? ['recording'] : []), ...(item.deck ? ['slides'] : []),
       'talk-background', ...(item.detail.takeaways?.length ? ['talk-takeaways'] : []),
@@ -425,7 +426,7 @@ test('the CityJS archive entry leads to the April slides and the September appea
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   await context.route('**/*', (request) => new URL(request.request().url()).origin === origin ? request.continue() : request.abort());
   const page = await context.newPage();
-  const cityjs = catalogue.find(({ slug }) => slug === 'cityjs-london-2026');
+  const cityjs = catalogue.find(({ id }) => id === 'cityjs-london-2026');
   const cityjsPath = `/speaker/${cityjs.slug}`;
   await page.goto(origin + '/speaker?topic=payment-performance#archive');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/speaker$/);
@@ -444,7 +445,7 @@ test('the CityJS archive entry leads to the April slides and the September appea
   await expect(page.locator('#slides [data-slide-id]')).toHaveAttribute('data-slide-id', cityjs.deck.slides[0].id);
   const versions = page.getByRole('region', { name: 'Other versions of this talk' });
   await versions.getByRole('link', { name: 'React Alicante' }).click();
-  await expect(page).toHaveURL(origin + '/speaker/react-alicante-2026');
+  await expect(page).toHaveURL(origin + '/speaker/' + catalogue.find(({ id }) => id === 'react-alicante-2026').slug);
   await expect(versions.getByRole('link', { name: 'CityJS London' })).toHaveAttribute('href', cityjsPath);
 });
 
