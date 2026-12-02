@@ -606,6 +606,7 @@ test('organisers can open the mobile navigation and retry an actual speaking enq
   const send = form.getByRole('button', { name: 'Send message' });
   await send.click();
   await expect(page.locator('#contact-form').getByRole('alert')).toHaveText(/could not be sent/);
+  assert.equal(attempts, 1, 'The first submission must reach the email worker before retrying');
   await expect(form.getByLabel('Message')).toHaveValue('A local test of the speaking form.');
   await send.click();
   await expect(page.getByRole('status').filter({ hasText: 'Your message was sent' })).toBeVisible();
