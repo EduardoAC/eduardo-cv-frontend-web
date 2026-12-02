@@ -5,7 +5,7 @@ description: Diagnose technical SEO or performance regressions using served resp
 
 # Web quality
 
-- Semantic naming, metadata, indexability or URL migrations → [SEO](references/seo.md).
+- Semantic naming, metadata, indexability or URL migrations → [SEO](references/seo.md), including [worked URL examples](references/seo.md#worked-url-examples).
 - Resource weight, rendering or responsiveness budgets → [performance](references/performance.md).
 
 Identify the route, metric and comparison conditions. Use actual responses, browser output and native validators. Pair SEO and delivery changes with checks for the visible content, imagery and working actions they might affect. Report observed results and gaps separately from expectations.

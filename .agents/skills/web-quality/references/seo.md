@@ -23,6 +23,26 @@ Use the established weights. Rate each criterion from 0 to 5 and sum `weight × 
 
 These anchors retain the previous weights and scale. For migration recommendations, use 90/100 and full factual accuracy as editorial review guidance alongside a concrete benefit that justifies moving. Apply approved naming as reviewed and verify its publication contract. Editorial scores estimate relevance and fidelity. Report organic visibility and field outcomes only when measured.
 
+## Worked URL examples
+
+For a new speaking page, write a lowercase, hyphen-separated slug around the technical subject a visitor would recognise. Include the platform, method or scope where it distinguishes the work. Include an event or date when it identifies the resource readers are seeking. Keep the appearance ID and original conference title separate from the public slug. For dated deck directories, keep the revision date with the technical stem.
+
+| Reader need | Before | Reviewed path | Editorial URL score |
+| --- | --- | --- | ---: |
+| AWS migration across tenants and infrastructure management models | `/speaker/aws-ug-uk-2026` | `/speaker/aws-multi-tenant-frontend-migration-from-console-to-terraform` | 75 → 98 |
+| Earlier first render through a specific Vue approach | `/speaker/cityjs-london-2026` | `/speaker/vue-hybrid-static-rendering` | 75 → 95 |
+| Production improvements across the payment iframe critical path | `/speaker/react-alicante-2026` | `/speaker/payment-iframe-performance` | 75 → 95 |
+| A transferable testing method and where to apply it | `/speaker/jsmonthly-london-july-2026` | `/speaker/outside-in-testing-at-system-boundaries` | 75 → 96 |
+| A contract-first workflow | `/speaker/cityjs-jsmonthly-april-2025` | `/speaker/automating-api-contracts` | 93 for the reviewed path |
+
+In the AWS example, `aws` identifies the platform, `multi-tenant-frontend` identifies the architecture, and `migration-from-console-to-terraform` identifies the change in operating model. Each part earns its place in the long slug. The talk explains how the team moved to dedicated accounts and Terraform, including cutover and retirement. The [AWS article](../../../../content/posts/frontend-infrastructure-at-scale-aws-s3-cloudfront-migration.md) gives the architectural rationale. Its descriptive URL serves that distinct purpose. CityJS and Alicante show how to distinguish two talks about the same system by naming the rendering method for one and the wider production problem for the other.
+
+The AWS SEO title moved from “Migrating a payment frontend to dedicated AWS” to “Multi-Tenant Frontend Migration on AWS: From Console to Terraform” and scored 89 → 98. The deck directory moved from `/slides/zero-incidents-aws-migration-2026-11-18/` to `/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/` and scored 87 → 96. These scores describe editorial fit. Measure organic search outcomes separately. [AWS audit and scorecard](../../../../docs/speaker-aws-seo-2026-12-02.md#url-review) · [Earlier migration scores](../../../../docs/speaker-tactical-seo-2026-12-02.md#comparable-scores)
+
+Retaining a URL can also be the right editorial decision. `/speaker/halfstack-vienna-2026` stayed stable at 75 while its revised SEO title reached 96. `/speaker/mentorship-at-scale` already names a recognisable topic and episode at 89. Use the evidence of reader benefit and compatibility costs to decide whether to move a page.
+
+For an approved move, check both old page variants, earlier aliases, slide fragments and the actual exported media URLs, including rendered `srcset` assets. The AWS review identified 13 generated cover URLs across four migrations and added direct mappings. Verify the new canonical and its references on the candidate. Record public HTTP results separately so a passing local preview cannot be mistaken for a live migration. [Verification evidence](../../../../docs/speaker-aws-seo-2026-12-02.md#compatibility-and-quality)
+
 ## Check the export
 
 For speaking, run `npm run speaker:verify -- --json` against the real static export. Use `--inventory` to capture metadata, sitemap, links and schema evidence. Use `--base-ref <reviewed-ref>` for compatibility and `--previous-redirects <old-export/_redirects>` when the hosting rules changed. See the [publishing contract](../../../../docs/speaker-quality-contract.md).
