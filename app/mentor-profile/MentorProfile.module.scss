@@ -61,6 +61,8 @@
   .actions { margin-block-start: 0.45rem; }
 }
 
+.hero:not(:has(.heroMedia)) .heroCopy { max-inline-size: 47rem; }
+
 .eyebrow {
   color: var(--color-text-secondary);
   font-size: 0.76rem;
@@ -138,11 +140,10 @@
 
 .play {
   position: absolute;
-  inset: 50% auto auto 50%;
-  translate: -50% -50%;
+  inset: auto 0.65rem 0.65rem auto;
   display: grid;
   place-items: center;
-  inline-size: 3.2rem;
+  inline-size: clamp(2.55rem, 3.5vw, 3.1rem);
   aspect-ratio: 1;
   border: 1px solid #fff;
   border-radius: 50%;
@@ -159,23 +160,42 @@
 }
 
 .impact {
-  @include editorial.archive-panel;
   display: grid;
   gap: var(--mentor-gap);
-  padding: clamp(1rem, 3.5vw, 2.15rem);
-
-  h2 { font-size: clamp(1.2rem, 1.08rem + 0.45vw, 1.48rem); }
+  border-block: 1px solid var(--color-border-subtle);
+  padding-block: clamp(1.2rem, 3vw, 2rem);
   p { margin-block-start: 0.25rem; }
+}
+
+.icon {
+  display: block;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .metrics {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem var(--mentor-gap);
   margin: 0;
 
-  div { border-inline-start: 2px solid var(--color-border-subtle); padding-inline-start: 0.85rem; }
+  div {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding-block-start: 1.9rem;
+    text-align: center;
+  }
+
+  .icon { position: absolute; inset-block-start: 0; inset-inline: calc(50% - 0.75rem) auto; }
   dt { color: var(--color-text-secondary); font-size: 0.875rem; }
   dd {
+    order: -1;
     margin: 0;
     color: var(--color-text-heading);
     font-size: clamp(1.4rem, 1.1rem + 1.6vw, 2.35rem);
@@ -228,42 +248,39 @@
 
 .helpGrid li {
   padding: clamp(0.9rem, 2.3vw, 1.55rem);
-  border-block-start: 3px solid var(--color-accent);
+
+  .icon { margin-block-end: 0.65rem; }
 }
 
 .helpGrid h3,
 .approachGrid h3 { margin-block-end: 0.42rem; }
 
 .approachGrid li {
-  position: relative;
-  padding-block-start: 0.3rem;
+  border-block-start: 1px solid var(--color-border-subtle);
+  padding-block-start: 0.65rem;
 }
 
 .stepNumber {
-  position: relative;
-  display: grid;
-  place-items: center;
-  inline-size: 2.3rem;
-  aspect-ratio: 1;
-  margin-block-end: 0.7rem;
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 50%;
-  background: var(--color-surface-subtle);
-  color: var(--color-text-heading);
+  display: block;
+  margin-block-end: 0.3rem;
+  color: var(--color-link);
+  font-size: 1.36rem;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
+.stepCaption { font-weight: 650; }
+
 .recognition {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem var(--mentor-gap);
-  padding: clamp(0.9rem, 2.3vw, 1.45rem);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 0.85rem;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 0.7rem;
+  padding-block-start: 0.85rem;
+  border-block-start: 1px solid var(--color-border-subtle);
 
   h3 { margin-block-end: 0.3rem; }
+  .action { margin-block: 0.65rem 0.3rem; }
 }
 
 .recording {
@@ -302,8 +319,20 @@
   > a { font-weight: 600; }
 }
 
+.bookingMedia {
+  inline-size: min(100%, 22rem);
+  justify-self: center;
+
+  img { border-radius: 0; object-fit: contain; }
+}
+
+@media (max-width: 32.999rem) {
+  .metrics div:last-child { grid-column: 1 / -1; }
+}
+
 @media (min-width: 33rem) {
   .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .metrics div + div { border-inline-start: 1px solid var(--color-border-subtle); }
 }
 
 @media (min-width: 37rem) {
@@ -313,20 +342,14 @@
 }
 
 @media (min-width: 54rem) {
-  .hero { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+  .hero:has(.heroMedia) { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
   .hero h1 { font-size: clamp(3.6rem, 5vw, 4.12rem); }
   .heroMedia { justify-self: end; }
   .heroMedia img { aspect-ratio: 4 / 5; }
-  .impact { grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr); align-items: center; }
   .storyCard { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; }
   .recording { grid-template-columns: minmax(0, 38%) minmax(0, 1fr); }
   .booking { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
   .approachGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
-  .approachGrid li:not(:last-child)::before {
-    content: '';
-    position: absolute;
-    inset: 1.45rem calc(-1 * var(--mentor-gap)) auto 2rem;
-    border-block-start: 1px solid var(--color-border-subtle);
-  }
+  .approachGrid :is(li, h3, p) { text-align: center; }
 }

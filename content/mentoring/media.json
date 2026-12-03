@@ -1,11 +1,4 @@
 {
-  "hero": {
-    "src": "/images/mentoring/mentoring-notebook.webp",
-    "width": 880,
-    "height": 1000,
-    "alt": "",
-    "origin": "Site-authored editorial illustration"
-  },
   "story": {
     "src": "/images/mentoring/unfiltered-engineer-editorial.webp",
     "width": 1280,

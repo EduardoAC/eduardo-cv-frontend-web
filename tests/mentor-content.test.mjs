@@ -27,7 +27,9 @@ const publicAsset = (path) => new URL('../public' + path, import.meta.url);
 
 test('mentor media uses local dimensioned originals with recorded provenance', async () => {
   const media = readJson('../content/mentoring/media.json');
-  assert.deepEqual(Object.keys(media), ['hero', 'story', 'recording', 'booking', 'strategic_mentorship', 'channeling_failure']);
+  for (const slot of ['story', 'recording', 'booking', 'strategic_mentorship', 'channeling_failure']) assert.ok(media[slot]);
+  assert.match(media.booking.src, /mentor-booking-illustration\.webp$/);
+  assert.equal((await sharp(readFileSync(publicAsset(media.booking.src))).metadata()).hasAlpha, true);
   for (const { src, width, height, origin } of Object.values(media)) {
     assert.match(src, /^\/images\/[^?#]+$/);
     assert.doesNotMatch(src, /graduation/);

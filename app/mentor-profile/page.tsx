@@ -3,11 +3,12 @@ import Image from 'next/image';
 import { BLOG_AUTHOR_PERSON_PATH } from '@/lib/blog/author';
 import { AUTHOR_NAME } from '@/lib/identity';
 import { getSiteImageDimensions } from '@/lib/images/siteImageData';
-import { bookingEvidence, featuredMentoringStory, mentoringExcellenceLetter } from '@/lib/mentoring/evidence';
+import { bookingEvidence, earlierMentoringClubLetter, featuredMentoringStory, mentoringExcellenceLetter } from '@/lib/mentoring/evidence';
 import {
   approvedMedia, approachSteps, helpTopics, mentoringArticles, mentoringRecording, platformNames, type MentorImage,
 } from './data';
 import styles from './MentorProfile.module.scss';
+import { MentorIcon } from './MentorIcon';
 import ReviewsGrid from './ReviewsGrid';
 import { TrackedMentorLink } from './TrackedMentorLink';
 import { legacyArchive } from './testimonials';
@@ -72,9 +73,11 @@ export default function MentorProfilePage() {
           </div>
           <p className={styles.supporting}>One-to-one mentorship</p>
         </div>
-        <figure className={styles.heroMedia}>
-          <MentorMedia image={approvedMedia.hero} sizes="(min-width: 78rem) 390px, (min-width: 54rem) 35vw, 90vw" preload />
-        </figure>
+        {approvedMedia.hero && (
+          <figure className={styles.heroMedia}>
+            <MentorMedia image={approvedMedia.hero} sizes="(min-width: 78rem) 390px, (min-width: 54rem) 35vw, 90vw" preload />
+          </figure>
+        )}
       </header>
 
       <section id="mentoring-impact" className={styles.impact} aria-labelledby="impact-title">
@@ -83,9 +86,9 @@ export default function MentorProfilePage() {
           <p className={styles.supporting}>The Mentoring Club · <time dateTime={letter.issuedOn}>20 July 2025</time></p>
         </div>
         <dl className={styles.metrics}>
-          <div><dt>Sessions conducted</dt><dd>{letter.sessionsConducted}</dd></div>
-          <div><dt>Average feedback</dt><dd>{letter.averageFeedback.value.toFixed(1)} / {letter.averageFeedback.scale.toFixed(1)}</dd></div>
-          <div><dt>Mentor since</dt><dd><time dateTime={letter.mentorSince}>Oct 2023</time></dd></div>
+          <div><dt><MentorIcon name="sessions" />Sessions conducted</dt><dd>{letter.sessionsConducted}</dd></div>
+          <div><dt><MentorIcon name="star" />Average feedback</dt><dd>{letter.averageFeedback.value.toFixed(1)} / {letter.averageFeedback.scale.toFixed(1)}</dd></div>
+          <div><dt><MentorIcon name="calendar" />Mentor since</dt><dd><time dateTime={letter.mentorSince}>Oct 2023</time></dd></div>
         </dl>
       </section>
 
@@ -110,8 +113,9 @@ export default function MentorProfilePage() {
       <section id="how-i-can-help" className={styles.section} aria-labelledby="help-title">
         <h2 id="help-title">How can I help you grow?</h2>
         <ul className={styles.helpGrid} role="list">
-          {helpTopics.map(([title, copy]) => (
+          {helpTopics.map(([icon, title, copy]) => (
             <li key={title}>
+              <MentorIcon name={icon} />
               <h3>{title}</h3>
               <p>{copy}</p>
             </li>
@@ -123,21 +127,15 @@ export default function MentorProfilePage() {
         <h2 id="approach-title">My approach to mentorship</h2>
         <p>Everyone&apos;s journey is different. I adapt each session to where you are, what you need and where you want to go.</p>
         <ol className={styles.approachGrid} role="list">
-          {approachSteps.map(([title, copy], index) => (
+          {approachSteps.map(([title, caption, copy], index) => (
             <li key={title}>
-              <span className={styles.stepNumber} aria-hidden="true">{index + 1}</span>
+              <span className={styles.stepNumber} aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
               <h3>{title}</h3>
+              <p className={styles.stepCaption}>{caption}</p>
               <p>{copy}</p>
             </li>
           ))}
         </ol>
-        <aside className={styles.recognition} aria-labelledby="recognition-title">
-          <div>
-            <h3 id="recognition-title">Mentoring recognition</h3>
-            <p>{letter.badges.join(' · ')}<br />The Mentoring Club · <time dateTime={letter.issuedOn}>20 July 2025</time></p>
-          </div>
-          <a className={styles.action} href={letter.file}>{letter.description} (PDF)</a>
-        </aside>
       </section>
 
       <section id="mentoring-resources" className={styles.section} aria-labelledby="resources-title">
@@ -149,7 +147,7 @@ export default function MentorProfilePage() {
             <span className={styles.play} aria-hidden="true" />
           </TrackedMentorLink>
           <div className={styles.recordingCopy}>
-            <p className={styles.eyebrow}>Recording</p>
+            <p className={styles.eyebrow}>Podcast · {mentoringRecording.durationMinutes} min</p>
             <h3 id="mentorship-recording-title">{mentoringRecording.title}</h3>
             <p>{mentoringRecording.description}</p>
             <TrackedMentorLink className={styles.action} href={mentoringRecording.href} action={recordingAction}>Watch the conversation</TrackedMentorLink>
@@ -168,6 +166,16 @@ export default function MentorProfilePage() {
             </article>
           ))}
         </div>
+        <aside className={styles.recognition} aria-labelledby="recognition-title">
+          <MentorIcon name="award" />
+          <div>
+            <h3 id="recognition-title">Mentoring recognition</h3>
+            <p><strong>{letter.badges.join(' · ')}</strong></p>
+            <p>Recognised for mentoring by The Mentoring Club. Mentor since <time dateTime={letter.mentorSince}>4 October 2023</time>, as documented in the confirmation letter dated <time dateTime={earlierMentoringClubLetter.issuedOn}>20 April 2025</time>.</p>
+            <a className={styles.action} href={letter.file}>View {letter.description}</a>
+            <p className={styles.supporting}>PDF · <time dateTime={letter.issuedOn}>20 July 2025</time></p>
+          </div>
+        </aside>
       </section>
 
       <section id="testimonials" tabIndex={-1} className={styles.section} aria-labelledby="testimonials-title">
@@ -179,8 +187,8 @@ export default function MentorProfilePage() {
       <section id="booking" tabIndex={-1} className={styles.booking} aria-labelledby="booking-title">
         <div className={styles.bookingCopy}>
           <h2 id="booking-title">Let&apos;s work on your next challenge.</h2>
-          <p>Whether you&apos;re navigating a career decision, preparing for an interview or tackling a technical challenge, I&apos;d love to hear from you.</p>
-          {profileConfirmed && !platforms.length && <p>Visit my ADPList mentoring profile to check for availability.</p>}
+          <p>Whether you&apos;re navigating a career decision, preparing for an interview or tackling a technical challenge, I&apos;d love to help you find your next step.</p>
+          {profileConfirmed && !platforms.length && <p>Find a time that works for you on ADPList.</p>}
           <div className={styles.actions}>
             {platforms.map((id, index) => (
               <TrackedMentorLink className={index === 0 ? styles.primaryAction : styles.action} href={bookingEvidence[id].href} key={id}
@@ -190,12 +198,12 @@ export default function MentorProfilePage() {
             ))}
             {profileConfirmed && !platforms.includes('adplist') && (
               <TrackedMentorLink className={platforms.length ? styles.action : styles.primaryAction} href={adplistProfile}
-                action={{ name: 'mentor_booking_platform_click', value: 'adplist' }}>View my ADPList mentoring profile</TrackedMentorLink>
+                action={{ name: 'mentor_booking_platform_click', value: 'adplist' }}>Book a mentoring session</TrackedMentorLink>
             )}
-            <TrackedMentorLink className={platforms.length || profileConfirmed ? styles.action : styles.primaryAction}
-              href="/contact" action={{ name: 'mentor_contact_click' }}>Contact me</TrackedMentorLink>
+            <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
           </div>
-          <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+          <TrackedMentorLink className={platforms.length || profileConfirmed ? undefined : styles.primaryAction}
+            href="/contact" action={{ name: 'mentor_contact_click' }}>Contact me</TrackedMentorLink>
         </div>
         <figure className={styles.bookingMedia}>
           <MentorMedia image={approvedMedia.booking} sizes="(min-width: 77rem) 420px, (min-width: 54rem) 36vw, 85vw" />
