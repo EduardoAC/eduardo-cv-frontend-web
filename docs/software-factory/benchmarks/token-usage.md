@@ -64,18 +64,18 @@ For the next targeted review, reuse one export inventory for the H1, search and 
 
 | Field | Value |
 |---|---|
-| Task and status | Verified SEO factory iteration · PROVISIONAL |
+| Task and status | Verified SEO factory iteration · REJECT |
 | Branch | feature/speaker-engineering-authority-and-metadata |
 | Original baseline | 1b7436b3873c4b62a59f1b7423d7c1fc03876d29 |
-| Latest measured revision | 002329ba61a3cd5193f7d2c8c28553e4a114d505 |
+| Latest measured revision | dc74487f2e429435dc8eacf16d296423bc3289c5 |
 | Model / reasoning | gpt-6.1-sol / high, observed in turn telemetry |
-| Input | 4,273,778 |
-| Cached input | 4,056,320, included in input |
-| Output | 13,866 |
-| Reasoning | 720, included in output |
-| Total | 4,287,644 |
-| Calls / elapsed | 20 recorded primary tool calls / 398.6 seconds |
-| Boundary | Prior usage event 2026-12-03T09:01:51.144Z through 2026-12-03T09:20:43.968Z; subtract all 11,802,259 earlier tokens |
+| Input | 4,735,470 |
+| Cached input | 4,517,120, included in input |
+| Output | 15,594 |
+| Reasoning | 1,033, included in output |
+| Total | 4,751,064 |
+| Calls / elapsed | 22 recorded primary tool calls / 442.2 seconds |
+| Boundary | Prior usage event 2026-12-03T09:01:51.144Z through 2026-12-03T09:21:27.542Z; subtract all 11,802,259 earlier tokens |
 | Measurement | Cumulative Codex usage-event differences from the same primary rollout; no additional paid sessions |
 | Verified work | One exact HTML correction, skills and auditor integration, title controls, eight design and two held-out evaluations, 16-page discovery report |
 | Limitations | Phase boundaries follow available usage events, with combined validation/discovery in initial execution. Guardian usage unavailable. Current benchmark write, final commit and response lie after cutoff. No comparable model/effort baseline, monetary cost or efficiency gain claimed. |
@@ -83,5 +83,6 @@ For the next targeted review, reuse one export inventory for the H1, search and 
 | Non-overlapping phase | Total tokens | Cutoff |
 |---|---:|---|
 | initial-execution-validation-discovery | 4,287,644 | 2026-12-03T09:20:43.968Z |
+| outcome-audit-round-0 | 463,420 | 2026-12-03T09:21:27.542Z |
 
 Initial execution encountered protected skill-file write restrictions and a patch context failure. These were tooling corrections before a working guidance candidate, with no failed title or semantic implementation attempt. The supplied audit skill was committed before the guidance commit because the protected write failed. The contract and acceptance thresholds stayed fixed. Quality and repair verdicts are recorded in the outcome report.
