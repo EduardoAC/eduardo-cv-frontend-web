@@ -19,3 +19,13 @@ At closeout, compare implementation, checks and owner feedback with the reviewed
 ## Pull request descriptions
 
 Use `## Changelog` followed by `## Why (Rationale)` in every pull request description. List the changes and relevant verification under Changelog. Explain the problem or goal, why the approach addresses it, and any remaining uncertainty relevant to review under Why (Rationale).
+
+## Verified iterations
+
+Freeze scope, approved decisions, paths, baseline, owner edits, acceptance gates and usage boundary before implementation. Prefer deterministic extraction and the cheapest available model that satisfies the contract. Record the actual runtime and escalate bounded ambiguity. Markdown routing cannot change models or authorise paid sessions.
+
+Keep page-specific approvals in the content source of truth and durable decision handling in project context. Verify generated artefacts against the contract. Freeze cases and held-outs before guidance changes. Use the same model, effort and rubric for comparisons where practical, and disclose self-review or unavailable comparable replay.
+
+Commit implementation, skill validation and discovery recommendations sequentially. Invoke [factory-outcome-audit](../factory-outcome-audit/SKILL.md) as a distinct read-only acceptance phase for formal delivery. Supply the original baseline, candidate SHA, frozen gates, owner edits and evidence. Route confirmed defects to implementation within the caller's shared repair budget, preserve verdicts and re-audit against the original baseline. Reconcile evidence-only final commits against the accepted candidate.
+
+Measure incremental usage with non-overlapping phase boundaries and record failed attempts and verified outcomes. Lower consumption alone does not establish efficiency.
