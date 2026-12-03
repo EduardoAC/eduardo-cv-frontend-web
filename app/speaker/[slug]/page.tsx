@@ -22,6 +22,8 @@ type Props = { params: Promise<{ slug: string }> };
 
 export const dynamicParams = false;
 
+const standaloneMetadataTitleIds = new Set(['halfstack-vienna-2026', 'react-alicante-2026', 'cityjs-london-2026']);
+
 export function generateStaticParams() {
   return appearances.map(({ slug }) => ({ slug }));
 }
@@ -30,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const talk = getAppearanceDetail((await params).slug);
   if (!talk) notFound();
   const editorialTitle = talk.seo?.title ?? talk.shortTitle ?? talk.title;
-  const metadataTitle = talk.id === 'halfstack-vienna-2026' ? editorialTitle : speakerAuthorTitle(editorialTitle);
+  const metadataTitle = standaloneMetadataTitleIds.has(talk.id) ? editorialTitle : speakerAuthorTitle(editorialTitle);
   const metadata = speakerMetadata(talkPath(talk.slug), metadataTitle,
     talk.seo?.description ?? talk.premise ?? `${talk.title}, with Eduardo Aparicio Cárdenes.`, getTalkCover(talk));
   return isIndexableTalk(talk) ? metadata : { ...metadata, robots: { index: false, follow: true } };

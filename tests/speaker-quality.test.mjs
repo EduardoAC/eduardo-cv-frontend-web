@@ -328,11 +328,12 @@ test('acceptance · the export and plan CLI detect source-bypassing faults', asy
   }
 });
 
-test('acceptance · approved metadata titles survive rendering and rejected variants fail the export guard', async (t) => {
+test('acceptance · approved metadata survives rendering and exact title drift fails the export guard', async (t) => {
   const { dist } = temporaryExport(t);
-  for (const [id, approval] of Object.entries(acceptance.approvedHtmlTitles)) {
+  for (const [id, approval] of Object.entries(acceptance.approvedMetadata)) {
     const talk = stock.find((entry) => entry.id === id);
     assert.equal(talk.seo.title, approval.title);
+    assert.equal(talk.seo.description, approval.description);
     const file = join(dist, 'speaker', talk.slug + '.html');
     const result = run('verify-speaker-output.js', '--dist', dist, '--inventory');
     assert.equal(result.status, 0, result.output);
@@ -340,28 +341,30 @@ test('acceptance · approved metadata titles survive rendering and rejected vari
     assert.equal(page.title, approval.title);
     assert.deepEqual(page.h1, [talk.title]);
     assert.deepEqual(page.canonical, [origin + '/speaker/' + talk.slug]);
-    assert.equal(page.description, talk.seo.description);
+    assert.equal(page.description, approval.description);
     for (const platform of ['og', 'twitter']) {
       assert.deepEqual(page.social[platform + ':title'], [approval.title]);
+      assert.deepEqual(page.social[platform + ':description'], [approval.description]);
     }
     for (const rejected of approval.rejected) {
-      await t.test(rejected, () => changedFile(file,
-        (html) => html.replace(/<title>[^<]+<\/title>/, '<title>' + rejected + '</title>'), () => {
-          const failed = run('verify-speaker-output.js', '--dist', dist, '--json');
-          assert.equal(failed.status, 1, failed.output);
-          assert(JSON.parse(failed.stdout).findings.some((finding) => finding.id === id && finding.rule === 'SEO_METADATA'));
-        }));
-      await t.test('social drift · ' + rejected, () => changedFile(file,
-        (html) => html.replace(/(<meta property="og:title" content=")[^"]+/, '$1' + rejected), () => {
-          const failed = run('verify-speaker-output.js', '--dist', dist, '--json');
-          assert.equal(failed.status, 1, failed.output);
-          assert(JSON.parse(failed.stdout).findings.some((finding) => finding.id === id && finding.rule === 'SEO_SOCIAL'));
-        }));
+      const driftCases = [
+        ['HTML title', /<title>[^<]+<\/title>/, `<title>${rejected}</title>`, 'SEO_METADATA'],
+        ['Open Graph title', /(<meta property="og:title" content=")[^"]+/, `$1${rejected}`, 'SEO_SOCIAL'],
+        ['Twitter title', /(<meta name="twitter:title" content=")[^"]+/, `$1${rejected}`, 'SEO_SOCIAL'],
+      ];
+      for (const [channel, pattern, replacement, rule] of driftCases) {
+        await t.test(`${channel} drift · ${rejected}`, () => changedFile(file,
+          (html) => html.replace(pattern, replacement), () => {
+            const failed = run('verify-speaker-output.js', '--dist', dist, '--json');
+            assert.equal(failed.status, 1, failed.output);
+            assert(JSON.parse(failed.stdout).findings.some((finding) => finding.id === id && finding.rule === rule));
+          }));
+      }
     }
   }
 });
 
-test('acceptance · inventory exposes rendered headings and inherited social metadata', () => {
+test('acceptance · inventory exposes page-specific metadata while retaining default author branding', () => {
   const result = run('verify-speaker-output.js', '--inventory');
   assert.equal(result.status, 0, result.output);
   const { inventory } = JSON.parse(result.stdout);
@@ -371,18 +374,21 @@ test('acceptance · inventory exposes rendered headings and inherited social met
   assert.notEqual(peers[0].seo.title, peers[1].seo.title);
   for (const { id, slug, title, seo } of peers) {
     const record = inventory.find((entry) => entry.id === id);
-    const titleWithAuthor = `${seo.title} | Eduardo Aparicio Cárdenes`;
+    const expectedTitle = acceptance.approvedMetadata[id]?.title ?? `${seo.title} | Eduardo Aparicio Cárdenes`;
     assert.equal(record.route, '/speaker/' + slug);
     assert.deepEqual(record.h1, [title]);
     assert.deepEqual(record.canonical, [origin + record.route]);
-    assert.equal(record.title, titleWithAuthor);
+    assert.equal(record.title, expectedTitle);
     assert.equal(record.description, seo.description);
     assert.deepEqual(record.social['og:url'], record.canonical);
     for (const platform of ['og', 'twitter']) {
-      assert.deepEqual(record.social[platform + ':title'], [titleWithAuthor]);
+      assert.deepEqual(record.social[platform + ':title'], [expectedTitle]);
       assert.deepEqual(record.social[platform + ':description'], [seo.description]);
     }
   }
+  const unrelated = stock.find(({ id }) => id === 'halfstack-london-2025');
+  const unrelatedRecord = inventory.find(({ id }) => id === unrelated.id);
+  assert.equal(unrelatedRecord.title, `${unrelated.seo.title} | Eduardo Aparicio Cárdenes`);
 });
 
 test('acceptance · discovery evidence structure requires a comparison and actionable source context', () => {

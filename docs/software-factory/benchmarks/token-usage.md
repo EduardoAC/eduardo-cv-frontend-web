@@ -148,3 +148,54 @@ Source confidence and impact confidence are reported separately. Missing analyti
 Phases are non-overlapping and sum to the incremental total. Cached input and reasoning are subsets, not extra costs added to the token total. Same-context scenario success establishes absolute observed behaviour and does not establish independent generalisation, organic growth or model efficiency. The prior iteration differs in scope and acceptance fixtures, so raw totals are not an efficiency benchmark. A future owner-authorised cheaper-model experiment should reuse the frozen inputs/rubric and compare accepted outcomes, false RETAIN, unsupported changes, first-pass acceptance, failed gates and rework tokens.
 
 [Outcome audit](../../audits/2026-12-03-seo-v2-outcome.md) · [Capability evidence](../../audits/2026-12-03-seo-v2-evaluations.md) · [Discovery report](../../audits/2026-12-03-seo-v2-discovery.md)
+
+## 2026-12-03 · speaker-performance-metadata-2026-12-03
+
+| Field | Value |
+|---|---|
+| Task / verdict | Approved speaking performance metadata · BLOCKED at M08 because per-task usage telemetry is unavailable; product output gates M01–M07 pass. |
+| Branch | `feature/speaker-performance-metadata` |
+| Protected baseline | `82befba3f6358ecd3090bf2f0e753b96733544f7` |
+| Audited implementation candidate | `18a50b682eb8a3bf753964ca6a617b2a89597239` |
+| Implementation revisions | `c8d0ba3` acceptance freeze; `3607a9c` Alicante; `18a50b6` CityJS. Evidence-only report and benchmark commits are after the cutoff. |
+| Model / effort | GPT-6-based Codex per session context; exact served model and reasoning effort unavailable. No model-selection control or additional agent session was available. |
+| Input tokens | Unavailable; not zero. No per-session usage events were exposed. |
+| Cached input tokens | Unavailable; subset of input and not added separately. |
+| Uncached input tokens | Unavailable. |
+| Output tokens | Unavailable. |
+| Reasoning tokens | Unavailable; subset semantics cannot be reconciled without source telemetry. |
+| Incremental total | Unavailable; no estimate or efficiency claim. |
+| Measurement source | Session tool set exposed no primary-session token events or reliable per-task usage counter. Transcript reconstruction cannot provide exact token accounting. |
+| Boundary | This user's implementation request through 2026-12-03T11:44:02Z; exact start time was not captured. Benchmark/report commits, final reconciliation and response occur after cutoff. |
+| Calls / elapsed | Unavailable from a reliable primary-session meter; not inferred from visible tool calls. |
+| Phase counts | Unavailable. |
+| Checks and outcomes | Node 24.14.0; native export 15 appearances and 1,017 redirects with 0 errors/warnings; independent HTML title/description extraction exact; 16-entry inventory changed only in the six approved metadata fields on Alicante and CityJS; speaker suite 110/110; lint and typecheck pass. |
+| Rework | 0 product correction rounds. Browser tests initially hit sandbox loopback `EPERM`, then the full suite passed when rerun with local-server access. Type generation's tracked route-reference change was restored to baseline. |
+| Efficiency interpretation | The requested reduction in reasoning effort or tokens is not measurable here. No cost-per-outcome or model-efficiency improvement is claimed; comparable usage telemetry is required. |
+
+This entry preserves the requested incremental benchmark boundary and explicitly records the unavailable counters. It does not treat missing telemetry as zero or compare incomparable prior iterations.
+
+## 2026-12-03 · speaker-performance-metadata-value-audit
+
+| Field | Value |
+|---|---|
+| Task / verdict | Targeted metadata value and outcome audit · PASS at M01–M08; editorial assessment recorded separately. |
+| Branch | `feature/speaker-performance-metadata` |
+| Original main baseline | `82befba3f6358ecd3090bf2f0e753b96733544f7` |
+| Audited implementation candidate | `18a50b682eb8a3bf753964ca6a617b2a89597239`; evidence-only branch tip at audit start: `69097f5b2428f07c19ad88ffe6dbd474d94f4622`. |
+| Model / effort | GPT-6-based Codex per execution context; served variant and reasoning effort unavailable. No separate model execution was available; this is a same-context read-only review. |
+| Input tokens | Unavailable; not zero. The session exposed no primary-session token events. |
+| Cached input tokens | Unavailable; would be a subset of input, not an additional total. |
+| Uncached input tokens | Unavailable. |
+| Output tokens | Unavailable. |
+| Reasoning tokens | Unavailable; no per-session accounting source was exposed. |
+| Incremental total | Unavailable; no estimate or efficiency claim. |
+| Measurement source | Available tool metadata did not expose task-level token or reasoning counters. Transcript reconstruction was not used as token accounting. |
+| Boundary | Audit verification complete through `2026-12-03T12:01:50Z`; exact audit start time is unavailable. Artifact commits and final reconciliation follow this evidence snapshot. |
+| Tool calls / elapsed | Unavailable from a reliable task-level meter; not inferred from the visible transcript. |
+| Checks | Reused the frozen baseline and prior full validation evidence. Fresh generated HTML parse matched all 18 title/description channels; current export verifier reported 15 appearances, 1,017 redirects, 0 errors/warnings; both changed appearance validators passed under Node 24.14.0. |
+| Rework | No product corrections or re-audit rounds. One audit retry used the shell-default Node 18 and stopped at the runtime API mismatch; the same targeted checks passed with the repository-compatible Node 24.14.0. |
+| Efficiency interpretation | The frozen inventory, acceptance contract, focused harness, project skills and prior audits bounded this review to the two changed presentations and preserved-value checks. This is a process observation, not evidence of causal token savings; incomparable task scope and unavailable usage counters prevent a measured efficiency claim. |
+| Report | `docs/audits/2026-12-03-speaking-performance-metadata-value-audit.md` |
+
+Missing counters are explicitly unavailable rather than recorded as zero. The benchmark requirement is met as a transparent incremental entry; it supports no claim about rankings, traffic, click-through rate, recording views, or reduced model cost.
