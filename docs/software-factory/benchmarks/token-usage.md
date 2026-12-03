@@ -174,3 +174,28 @@ Phases are non-overlapping and sum to the incremental total. Cached input and re
 | Efficiency interpretation | The requested reduction in reasoning effort or tokens is not measurable here. No cost-per-outcome or model-efficiency improvement is claimed; comparable usage telemetry is required. |
 
 This entry preserves the requested incremental benchmark boundary and explicitly records the unavailable counters. It does not treat missing telemetry as zero or compare incomparable prior iterations.
+
+## 2026-12-03 · speaker-performance-metadata-value-audit
+
+| Field | Value |
+|---|---|
+| Task / verdict | Targeted metadata value and outcome audit · PASS at M01–M08; editorial assessment recorded separately. |
+| Branch | `feature/speaker-performance-metadata` |
+| Original main baseline | `82befba3f6358ecd3090bf2f0e753b96733544f7` |
+| Audited implementation candidate | `18a50b682eb8a3bf753964ca6a617b2a89597239`; evidence-only branch tip at audit start: `69097f5b2428f07c19ad88ffe6dbd474d94f4622`. |
+| Model / effort | GPT-6-based Codex per execution context; served variant and reasoning effort unavailable. No separate model execution was available; this is a same-context read-only review. |
+| Input tokens | Unavailable; not zero. The session exposed no primary-session token events. |
+| Cached input tokens | Unavailable; would be a subset of input, not an additional total. |
+| Uncached input tokens | Unavailable. |
+| Output tokens | Unavailable. |
+| Reasoning tokens | Unavailable; no per-session accounting source was exposed. |
+| Incremental total | Unavailable; no estimate or efficiency claim. |
+| Measurement source | Available tool metadata did not expose task-level token or reasoning counters. Transcript reconstruction was not used as token accounting. |
+| Boundary | Audit verification complete through `2026-12-03T12:01:50Z`; exact audit start time is unavailable. Artifact commits and final reconciliation follow this evidence snapshot. |
+| Tool calls / elapsed | Unavailable from a reliable task-level meter; not inferred from the visible transcript. |
+| Checks | Reused the frozen baseline and prior full validation evidence. Fresh generated HTML parse matched all 18 title/description channels; current export verifier reported 15 appearances, 1,017 redirects, 0 errors/warnings; both changed appearance validators passed under Node 24.14.0. |
+| Rework | No product corrections or re-audit rounds. One audit retry used the shell-default Node 18 and stopped at the runtime API mismatch; the same targeted checks passed with the repository-compatible Node 24.14.0. |
+| Efficiency interpretation | The frozen inventory, acceptance contract, focused harness, project skills and prior audits bounded this review to the two changed presentations and preserved-value checks. This is a process observation, not evidence of causal token savings; incomparable task scope and unavailable usage counters prevent a measured efficiency claim. |
+| Report | `docs/audits/2026-12-03-speaking-performance-metadata-value-audit.md` |
+
+Missing counters are explicitly unavailable rather than recorded as zero. The benchmark requirement is met as a transparent incremental entry; it supports no claim about rankings, traffic, click-through rate, recording views, or reduced model cost.
