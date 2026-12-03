@@ -9,6 +9,7 @@ import {
 } from '../lib/mentoring/testimonials.ts';
 import {
   bookingEvidence,
+  earlierMentoringClubLetter,
   featuredMentoringStory,
   impactEvidence,
   mentoringExcellenceLetter,
@@ -23,6 +24,19 @@ const { legacyRecords, approvedPortraits } = readJson('../app/mentor-profile/tes
 const reconcile = (input = archive, records = legacyRecords, portraits = approvedPortraits) =>
   reconcileLegacyTestimonials(input, records, portraits);
 const publicAsset = (path) => new URL('../public' + path, import.meta.url);
+
+test('mentor media uses local dimensioned originals with recorded provenance', async () => {
+  const media = readJson('../content/mentoring/media.json');
+  assert.deepEqual(Object.keys(media), ['hero', 'story', 'recording', 'booking', 'strategic_mentorship', 'channeling_failure']);
+  for (const { src, width, height, origin } of Object.values(media)) {
+    assert.match(src, /^\/images\/[^?#]+$/);
+    assert.doesNotMatch(src, /graduation/);
+    assert.ok(origin);
+    const actual = await sharp(readFileSync(publicAsset(src))).metadata();
+    assert.equal(actual.width, width, src);
+    assert.equal(actual.height, height, src);
+  }
+});
 
 test('reconciles the frozen archive exactly, with stable unique anchors and original attribution', () => {
   const records = reconcile();
@@ -129,6 +143,10 @@ test('keeps historical letter evidence distinct from proposed metrics, booking a
   const letter = mentoringExcellenceLetter;
   assert.equal(letter.issuedOn, '2025-07-20');
   assert.equal(letter.sessionsConducted, 35);
+  assert.equal(letter.mentorSince, '2023-10-04');
+  assert.equal(earlierMentoringClubLetter.status, 'owner-transcription');
+  assert.equal(earlierMentoringClubLetter.issuedOn, '2025-04-20');
+  assert.equal(earlierMentoringClubLetter.sessionsConducted, 30);
   assert.deepEqual(letter.averageFeedback, { value: 5, scale: 5, responseCount: null });
   assert.deepEqual(letter.badges, ['Certified Mentor', 'Outstanding Mentor']);
   assert.equal(readFileSync(publicAsset(letter.file), { encoding: 'latin1' }).slice(0, 5), '%PDF-');

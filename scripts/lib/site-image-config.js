@@ -1,4 +1,5 @@
 const speakerAppearances = require('../../content/speaker/appearances.json');
+const mentoringMedia = require('../../content/mentoring/media.json');
 
 const siteImageVariantOptions = { outputSubdirectory: 'generated/site-images', variantName: 'site' };
 const speakerCoverWidths = [400, 640, 960, 1280];
@@ -9,6 +10,11 @@ const speakerCoverImages = ({ deck, cover, recording }) => ({
 });
 
 const SITE_IMAGE_SPECS = [
+  ...Object.entries(mentoringMedia).map(([role, image]) => ({
+    source: image.src,
+    widths: role === 'booking' ? [160, 245, 340, 540] : [320, 490, 640, 800, 960],
+    usage: 'mentor-' + role,
+  })),
   ...speakerAppearances.flatMap((appearance) => {
     const sources = new Set(Object.values(speakerCoverImages(appearance)).map((image) => image?.src));
     sources.delete(undefined);

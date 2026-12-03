@@ -1,0 +1,44 @@
+{
+  "hero": {
+    "src": "/images/mentoring/mentoring-notebook.webp",
+    "width": 880,
+    "height": 1000,
+    "alt": "",
+    "origin": "Site-authored editorial illustration"
+  },
+  "story": {
+    "src": "/images/mentoring/unfiltered-engineer-artwork.webp",
+    "width": 1200,
+    "height": 675,
+    "alt": "",
+    "origin": "Site-authored episode illustration"
+  },
+  "recording": {
+    "src": "/images/mentoring/mentorship-at-scale-artwork.webp",
+    "width": 1200,
+    "height": 675,
+    "alt": "",
+    "origin": "Site-authored episode illustration"
+  },
+  "booking": {
+    "src": "/images/mentoring/mentoring-calendar.webp",
+    "width": 720,
+    "height": 560,
+    "alt": "",
+    "origin": "Site-authored editorial illustration"
+  },
+  "strategic_mentorship": {
+    "src": "/images/blog/strategic-mentorship-maximising-impact-with-new-joiners/hero-strategic-mentorship-maximising-impact-with-new-joiners.jpeg",
+    "width": 800,
+    "height": 450,
+    "alt": "",
+    "origin": "Existing cover of the linked site article"
+  },
+  "channeling_failure": {
+    "src": "/images/blog/channeling-failure-into-success-mentoring-lessong-for-engineers.webp",
+    "width": 1536,
+    "height": 1024,
+    "alt": "",
+    "origin": "Existing cover of the linked site article"
+  }
+}

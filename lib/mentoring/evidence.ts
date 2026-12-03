@@ -23,6 +23,17 @@ export const impactEvidence: Readonly<Record<ImpactMetric, ImpactEvidence>> = {
   'adplist-recognition': { status: 'pending', needs: 'Award with date, category and geographic scope' },
 };
 
+// The original image is not available in the checkout. Keep the owner's
+// transcription separate from the locally verified letter below.
+export const earlierMentoringClubLetter = {
+  status: 'owner-transcription',
+  issuedOn: '2025-04-20',
+  mentorSince: '2023-10-04',
+  sessionsConducted: 30,
+  averageFeedback: { value: 5, scale: 5, responseCount: null },
+  badges: ['Certified Mentor', 'Outstanding Mentor'],
+} as const;
+
 export const mentoringExcellenceLetter = {
   status: 'verified-historical',
   platform: 'mentoring-club',
@@ -30,6 +41,7 @@ export const mentoringExcellenceLetter = {
   description: 'Mentoring Excellence Letter',
   preview: '/images/mentor-profile/certified-mentor-light.png',
   issuedOn: '2025-07-20',
+  mentorSince: '2023-10-04',
   checkedOn: '2026-12-03',
   sessionsConducted: 35,
   averageFeedback: { value: 5, scale: 5, responseCount: null },
@@ -54,6 +66,7 @@ export const featuredMentoringStory = {
 type BookingEvidence = {
   status: 'active' | 'unknown' | 'retired';
   href: string;
+  profileConfirmed?: boolean;
   checkedOn: string;
   observation: string;
 };
@@ -62,6 +75,7 @@ export const bookingEvidence: Readonly<Record<'adplist' | 'mentoring-club', Book
   adplist: {
     status: 'unknown',
     href: 'https://adplist.org/mentors/eduardo-dev',
+    profileConfirmed: true,
     checkedOn: '2026-12-03',
     observation: 'Public profile and 45-minute mentorship listing were reachable. Eligibility and slots were unverified.',
   },
