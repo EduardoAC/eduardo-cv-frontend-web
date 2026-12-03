@@ -19,6 +19,8 @@ Ground outcome claims in the source, metric, population, time window and contrib
 
 When an issuer provides more than one historical snapshot, retain the dates and scopes separately. Tie each published number to the specific evidence the reader can inspect. Record whether the source was reviewed directly or supplied as a transcription. A later snapshot alone gives no basis for a current or cross-platform total.
 
+For recovered photos, bind the original source association to the subject and stable content ID before checking bytes or suitability. Record association, accessibility and permission separately. An image URL supplied alongside several people can point to a different person than intended.
+
 Use recovered drafts for motivations and transitions. Ground historical coverage in the final presentation, and verify current functionality against current project documentation. Label related work from a different event or period so a thematic connection does not become a chronology claim. Keep proposals at the strength their sources support. Attribute direct speech only when the source verifies the wording.
 
 Confirm formal role names, employers and dates in Experience. Describe scope with supported work and specify when Staff or Principal experience refers to past roles. Use Home for positioning, About for a personal narrative, Experience for formal history, the author profile for writing credibility and Speaking for the topics and decisions readers can learn from. Reuse verified identity in social metadata and entity markup.
