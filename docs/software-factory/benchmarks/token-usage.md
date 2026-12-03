@@ -118,3 +118,33 @@ Initial execution encountered protected skill-file write restrictions and a patc
 | Efficiency interpretation | No cost-per-outcome or model-efficiency improvement inferred from this differently scoped iteration. Monetary cost unavailable. |
 
 Source confidence and impact confidence are reported separately. Missing analytics does not prevent a source-backed discovery hypothesis. The evaluation is same-context and has no independent capability-lift claim. [Opportunity report](../../audits/2026-12-03-speaking-discovery-opportunities.md) · [Outcome audit](../../audits/2026-12-03-discovery-intelligence-outcome.md)
+
+## 2026-12-03 · seo-factory-v2-2026-12-03
+
+| Field | Value |
+|---|---|
+| Task / verdict | Strategic discovery intelligence integration · PASS at eight mandatory gates after evidence-only reconciliation |
+| Branch | feature/speaker-engineering-authority-and-metadata |
+| Protected baseline | 18cd0c0cb7a8b3f2cbd9641cf1a0ce745dd25590 |
+| Audited candidate | fc3c1e9 |
+| Implementation/evidence revisions | f1ddcc8 skills; 3436c75 fixtures/harness; fc3c1e9 discovery/snapshot. Final evidence commit is identified in the final response. |
+| Model / effort | gpt-6.1-sol / high, observed in primary turn context |
+| Input tokens | 4,185,102 |
+| Cached input tokens | 4,163,712, included in input |
+| Output tokens | 17,117 |
+| Reasoning tokens | 3,027, included in output |
+| Incremental total | 4,202,219 |
+| Measurement | Cumulative primary-session Codex usage-event differences; 24,433,089 previous tokens subtracted |
+| Boundary | 2026-12-03T10:40:21.139Z through 2026-12-03T10:52:48.054Z |
+| Calls / elapsed | 13 primary tool calls / 438.4 seconds since this request |
+| Initial integration/evaluation/discovery phase | 3,526,297 tokens through 2026-12-03T10:51:17.928Z |
+| Separate outcome audit/reporting phase | 675,922 tokens after that boundary through the final snapshot |
+| Tests and scenarios | Quality suite 78/78, targeted audit replay passes. Development 8/8 and fresh held-outs 2/2 under four hard checks; five semantic negative controls rejected. Native export 15 appearances and 1,017 redirect rules, zero errors/warnings. |
+| Accepted outcome coverage | Protected output and all 16 records matched. Eight mandatory gates accepted with final reconciliation. No production mutation. |
+| Rework | No confirmed mandatory failure or corrective round. One targeted fresh-query retry diagnosed mixed production responses. |
+| Source / coverage | Session usage events cover discovery, integration, evaluation, source/public checks, fresh audit and outcome reporting. Phase partitions follow available usage events, not precise tool CPU time. |
+| Limits | Current benchmark write, final evidence commit, reconciliation and final response occur after the cutoff. Guardian usage and finer-grained phase totals unavailable. No paid extra sessions, old/new model replay, cheaper-model equivalence or monetary-cost estimate. |
+
+Phases are non-overlapping and sum to the incremental total. Cached input and reasoning are subsets, not extra costs added to the token total. Same-context scenario success establishes absolute observed behaviour and does not establish independent generalisation, organic growth or model efficiency. The prior iteration differs in scope and acceptance fixtures, so raw totals are not an efficiency benchmark. A future owner-authorised cheaper-model experiment should reuse the frozen inputs/rubric and compare accepted outcomes, false RETAIN, unsupported changes, first-pass acceptance, failed gates and rework tokens.
+
+[Outcome audit](../../audits/2026-12-03-seo-v2-outcome.md) · [Capability evidence](../../audits/2026-12-03-seo-v2-evaluations.md) · [Discovery report](../../audits/2026-12-03-seo-v2-discovery.md)
