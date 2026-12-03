@@ -5,6 +5,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+import { DomUtils } from 'htmlparser2';
+import exportedHtml from '../scripts/lib/exported-html.js';
 import { getLatestRecordedTalks, getResourceAvailability, getTalkCover, isIndexableTalk } from '../lib/speaker/resources.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -227,6 +229,21 @@ test('delivers every talk and its available resources through the static export'
         assert.equal(pdf.byteLength, slides.pdf.bytes);
         assert(main.includes(`href="${slides.pdf.src}"`));
       }
+    }
+  }
+});
+
+test('articles link back to appearances for both plain slugs and labelled references', () => {
+  const site = exportedHtml.resolveExport(exportDir, 'https://eduardoac.dev');
+  for (const { slug, detail } of appearances) {
+    for (const article of detail?.relatedArticles ?? []) {
+      const articleSlug = typeof article === 'string' ? article : article.slug;
+      const postRoute = `/blog/${articleSlug}`;
+      const talkRoute = `/speaker/${slug}`;
+      const post = site.page(postRoute);
+      const articleContent = post?.withTag('article')[0];
+      const anchors = articleContent ? DomUtils.findAll((node) => node.name === 'a' && node.attribs.href === talkRoute, articleContent.children) : [];
+      assert.equal(anchors.length, 1, `${postRoute} should link once to ${talkRoute}`);
     }
   }
 });

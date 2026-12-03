@@ -64,7 +64,9 @@ export default function BlogPost({
   const heroImage = getImageContext(post, 'hero');
   const fallbackHeroImage = getFallbackImageContext(post);
   const displayAuthor = getCanonicalBlogAuthorName(post.author);
-  const speakingAppearances = appearances.filter(({ detail }) => detail?.relatedArticles?.includes(post.slug));
+  const speakingAppearances = appearances.filter(({ slug, detail }) =>
+    detail?.relatedArticles?.some((article) => (typeof article === 'string' ? article : article.slug) === post.slug) &&
+    !post.html.includes(`href="${talkPath(slug)}"`));
   const shouldShowTableOfContents = post.toc.length > 0;
   const topicName = getResolvedTopicName(post);
   const topicHref = post.topicSlug ? buildTopicPath(post.topicSlug) : null;
