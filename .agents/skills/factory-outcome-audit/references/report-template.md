@@ -47,6 +47,8 @@ Compare baseline and improved runs only if genuinely comparable; report evaluate
 
 ## SEO/editorial recommendations (when applicable)
 
+Assess strategic investigation separately from inventory coverage. For each significant opportunity include the current implementation, a justified alternative, comparative judgement, reader/author value, evidence, downside, confidence, effort and a measurable hypothesis. Explain RETAIN and distinguish editorial evidence from unavailable analytics.
+
 | Page/route | Actual title and description | Exact proposed values or RETAIN | Meaning/branding trade-off | Intent and viewing hook | Evidence/confidence | Effort and acceptance | Measurement |
 |---|---|---|---|---|---|---|---|
 
