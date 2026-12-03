@@ -27,7 +27,7 @@ Use the [web-quality editorial scorecard](../.agents/skills/web-quality/referenc
 
 `sharon-hack-the-visual-2015` is a public, indexable project demonstration. Its discovery path is the hackathon card on Projects, and the curated speaking archive excludes demonstrations. The verifier accepts this path for Sharon’s exact ID, route and format. Losing both discovery links produces a warning for this entry. Canonical, sitemap, robots and schema checks still apply.
 
-The static `/speaker` sitemap entry inherits a build-time timestamp from the shared route list. `SEO_LASTMOD` reports this inherited hub entry as a warning while the public sitemap is preserved. Speaking details need an omitted timestamp until a verified modification-date source is supported. Revisit the hub exception when a site-wide sitemap update can remove the build timestamps or supply significant edit dates.
+Speaking canonicals omit `lastmod` until a significant modification date is supported. The verifier warns on a legacy hub timestamp when comparing previous exports.
 
 ## Run the gate
 

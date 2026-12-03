@@ -36,7 +36,7 @@ const staticRoutes: Array<{
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages = staticRoutes.map(({ path, priority }) => ({
     url: `${baseUrl}${path}`,
-    lastModified: new Date(),
+    ...(path !== '/speaker' && { lastModified: new Date() }),
     changeFrequency: 'monthly' as const,
     priority,
   }));

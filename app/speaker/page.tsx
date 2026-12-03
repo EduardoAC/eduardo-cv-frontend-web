@@ -26,7 +26,7 @@ const formats = Array.from(new Map(speakingAppearances.map((appearance) => [
   formatKey(appearance), { key: formatKey(appearance), label: appearanceFormat(appearance) },
 ])).values());
 
-export const metadata = speakerMetadata('/speaker', speakerAuthorTitle('Technical Talks & Speaking'), speakerDescription,
+export const metadata = speakerMetadata('/speaker', speakerAuthorTitle('Technical Conference Talks, Recordings and Slides'), speakerDescription,
   featuredTalk && getTalkCover(featuredTalk));
 
 const introSpeakerImage = '/images/speaker/eduardo-aparicio-cardenes-react-alicante-2026.webp'
