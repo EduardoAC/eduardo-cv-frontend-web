@@ -75,3 +75,7 @@ April's CityJS × JS Monthly slides 10–23 show contract design, generation and
 ## P2-03 · Four historical appearances
 
 React Advanced uses its published abstract for the generated package's contents. October JS Monthly links its event framing to a worked CI cost example in Eduardo's companion article. The mentoring and AI episodes describe selected topics from their publishers' notes. The two slide-free meetups remain concise historical records. This pass cites the companion article and publisher material without adding transcripts, quotations or unverified event claims. [React Advanced](https://londonjs.guild.host/presentations/shifting-left-with-automated-ikuvjh) · [October JS Monthly](https://guild.host/presentations/leveraging-metrics-to-hxmrj9) · [Mentorship](https://www.youtube.com/watch?v=e67nrLKoP-k) · [Can AI Take This?](https://www.youtube.com/watch?v=1viEqSEModc)
+
+## P2-04 · Topic connections
+
+Use the existing article collections as broader reading paths. Payment platform evolution and the AWS migration lead to frontend architecture. Payment performance leads to web performance. Outside-in testing and continuous deployment lead to testing and delivery confidence. API contracts and metrics lead to developer experience; mentoring leads to engineering leadership. The remaining families retain their authored resource paths. The archive keeps its finer topic filters and shareable query state under the `/speaker` canonical.
