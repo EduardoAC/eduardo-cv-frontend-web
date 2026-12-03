@@ -2123,8 +2123,8 @@
     "format": "conference",
     "shortTitle": "The Little iFrame at HalfStack Vienna",
     "seo": {
-      "title": "Scaling a Payment Frontend Over 20 Months",
-      "description": "How our Payment Experience team evolved Player Cashier over 20 months through continuous deployment, outside-in testing, an Nx monorepo and web performance optimisation.",
+      "title": "20 Months of Payment Platform Engineering",
+      "description": "How our team took a payment iframe from release trains to continuous deployment, tested real journeys, moved shared code into Nx and cut startup time in Brazil.",
       "subject": "Engineering evolution of a production payment frontend across delivery, confidence, maintainability and performance"
     }
   },
@@ -4485,7 +4485,7 @@
     },
     "seo": {
       "title": "Automating Shared API Client Releases with GenX API",
-      "description": "How Orval, npm and GenX API can turn an OpenAPI contract into one versioned TypeScript SDK for web, mobile and back office teams.",
+      "description": "How a change to an OpenAPI contract could trigger a shared TypeScript SDK release from backend CI, and where GenX API fits in that workflow.",
       "subject": "Shared TypeScript SDK generation, package ownership and release automation"
     }
   },
@@ -4960,7 +4960,7 @@
     },
     "seo": {
       "title": "Developer Freedom and Engineering Standards in React Native",
-      "description": "What rebuilding a university robotics project taught me about preserving room to experiment while giving a React Native team shared conventions.",
+      "description": "What rebuilding a university robotics project taught me about room to experiment, and how shared conventions and automated checks help preserve it in React Native.",
       "subject": "Engineering guardrails that preserve room for experimentation"
     }
   },
@@ -4992,8 +4992,8 @@
       ]
     },
     "seo": {
-      "title": "Shifting Left with Generated TypeScript API Clients",
-      "description": "React Advanced London meetup on making APIs testable sooner with generated TypeScript types, runtime validation and a versioned client package.",
+      "title": "Using Generated TypeScript API Clients",
+      "description": "The React Advanced London meetup abstract describes a versioned npm client with TypeScript types, Zod validation and React Query integration.",
       "subject": "Consumption and versioning of generated TypeScript API client packages"
     }
   },
@@ -5584,7 +5584,7 @@
       ]
     },
     "seo": {
-      "title": "Automating API Contracts with OpenAPI and Orval",
+      "title": "Contract-First Collaboration with OpenAPI and Orval",
       "description": "Use an OpenAPI contract to agree on API behaviour early and generate typed clients, validation and mocks that frontend and backend teams can test in parallel.",
       "subject": "Contract-first design and generation for parallel frontend and backend development"
     }
@@ -6010,7 +6010,7 @@
     },
     "seo": {
       "title": "From Release Candidates to Continuous Deployment",
-      "description": "February slides on how the Player Cashier team used feature branch deployments, customer journey checks and a releasable main branch for faster feedback.",
+      "description": "The February slides trace the move from bundled release candidates to branch previews, earlier checks, a releasable main branch and a continuous deployment pilot.",
       "subject": "Branch deployments and release readiness for a payment frontend"
     }
   },
@@ -6772,8 +6772,8 @@
     },
     "shortTitle": "Building Payment Confidence",
     "seo": {
-      "title": "Outside-In Integration Testing for Payment Flows",
-      "description": "Follow a worked deposit journey from runtime context and feature flags to the provider handoff, with repeatable tests around the cashier’s boundaries.",
+      "title": "Outside-In Integration Testing for a Deposit Flow",
+      "description": "See how we tested a deposit through the real cashier with controlled host and API responses, from feature flags and form states to the provider handoff.",
       "subject": "Outside-in integration testing for a worked payment deposit journey"
     }
   },
