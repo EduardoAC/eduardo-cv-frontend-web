@@ -210,11 +210,12 @@ function verifyExport({ dir, appearances, origin, report }) {
     }
     const titles = page.withTag('title').map(page.text);
     const descriptions = page.meta('description');
+    const h1 = page.withTag('h1').map(page.text);
     if (talk?.seo) {
-      const expectedTitle = `${talk.seo.title} | Eduardo Aparicio Cárdenes`;
+      const expectedTitle = talk.id === 'halfstack-vienna-2026' ? talk.seo.title : `${talk.seo.title} | Eduardo Aparicio Cárdenes`;
       if (titles[0] !== expectedTitle || descriptions[0] !== talk.seo.description) {
         issue('SEO_METADATA', [expectedTitle, talk.seo.description], [titles[0], descriptions[0]],
-          'Publish the approved SEO fields with one author suffix.');
+          'Publish the approved editorial title and caller branding.');
       }
     }
     for (const [field, values] of [['title', titles], ['description', descriptions]]) {
@@ -229,11 +230,15 @@ function verifyExport({ dir, appearances, origin, report }) {
       if (indexable) seenMetadata.set(key, route);
     }
 
-    for (const [key, expected] of [['og:url', [absolute]], ['og:title', titles], ['og:description', descriptions],
-      ['twitter:title', titles], ['twitter:description', descriptions]]) {
-      if (!isDeepStrictEqual(page.meta(key), expected)) issue('SEO_SOCIAL', expected, page.meta(key), `Align ${key} with page metadata.`);
+    const socialFields = ['og:url', 'og:title', 'og:description', 'og:image',
+      'twitter:title', 'twitter:description', 'twitter:image', 'twitter:card'];
+    const social = Object.fromEntries(socialFields.map((field) => [field, page.meta(field)]));
+    const socialTitles = titles;
+    for (const [key, expected] of [['og:url', [absolute]], ['og:title', socialTitles], ['og:description', descriptions],
+      ['twitter:title', socialTitles], ['twitter:description', descriptions]]) {
+      if (!isDeepStrictEqual(social[key], expected)) issue('SEO_SOCIAL', expected, social[key], `Align ${key} with page metadata.`);
     }
-    for (const image of [...page.meta('og:image'), ...page.meta('twitter:image')]) {
+    for (const image of [...social['og:image'], ...social['twitter:image']]) {
       if (!site.link(image, route).valid) issue('SEO_SOCIAL', 'a local exported social image', image, 'Point social metadata to the public image.');
     }
     for (const href of new Set(page.links)) {
@@ -352,8 +357,8 @@ function verifyExport({ dir, appearances, origin, report }) {
           issue('SPEAKER_CONTENT', copy, 'missing static copy', 'Render the approved text in the initial HTML.');
         }
       }
-      if (page.withTag('h1').map(page.text).join() !== plainText(talk.title)) {
-        issue('SPEAKER_TITLE', talk.title, page.withTag('h1').map(page.text), 'Preserve the original presentation title.');
+      if (!isDeepStrictEqual(h1, [plainText(talk.title)])) {
+        issue('SPEAKER_TITLE', talk.title, h1, 'Preserve the original presentation title as the single H1.');
       }
       const crumbLabel = talk.shortTitle ?? talk.title;
       const expectedCrumbs = [['Home', '/', null], ['Speaking', '/speaker', null], [crumbLabel, null, 'page']];
@@ -408,7 +413,7 @@ function verifyExport({ dir, appearances, origin, report }) {
         }
       }
     }
-    inventory.push({ id, route, title: titles[0], description: descriptions[0], canonical: page.canonical, directives,
+    inventory.push({ id, route, h1, title: titles[0], description: descriptions[0], social, canonical: page.canonical, directives,
       sitemap: matches, schema: entities, internalLinks: [...new Set(page.links.filter((href) => site.link(href, route).url))],
       hubLinked: hubLinks.has(route), ...(talk && { familyKey: talk.familyKey, workKey: talk.workKey,
         publicPaths: Object.fromEntries(publicPaths(talk)), recording: recording?.watchUrl }) });

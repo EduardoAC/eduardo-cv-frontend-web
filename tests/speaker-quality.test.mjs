@@ -126,6 +126,7 @@ test('acceptance · the export and plan CLI detect source-bypassing faults', asy
   const sitemap = join(dist, 'sitemap.xml');
   const peer = stock.find(({ id }) => id === 'cityjs-london-2026');
   const title = /<title>[^<]+<\/title>/;
+  const description = /<meta name="description"[^>]+>/;
   const canonical = /<link rel="canonical"[^>]+>/;
   const matchSitemap = (path) => new RegExp(`<url>\\s*<loc>${RegExp.escape(origin + path)}</loc>[\\s\\S]*?</url>`);
   const changeSitemap = (path, change) => (xml) => xml.replace(matchSitemap(path), change);
@@ -165,7 +166,16 @@ test('acceptance · the export and plan CLI detect source-bypassing faults', asy
   const cases = {
     'missing route': rewrite(route, null),
     'missing title': rewrite(route, (html) => html.replace(title, '')),
+    'missing description': rewrite(route, (html) => html.replace(description, '')),
     'duplicate metadata': rewrite(route, (html) => html.replace(title, read(join(dist, `speaker/${peer.slug}.html`)).match(title)[0]), peer.id),
+    'duplicate description': rewrite(route, (html) => html.replace(description, read(join(dist, `speaker/${peer.slug}.html`)).match(description)[0]), peer.id),
+    'stale title with matching social titles': rewrite(route, (html) => html
+      .replace(title, '<title>Unique stale fixture title | Eduardo Aparicio Cárdenes</title>')
+      .replace(/(<meta (?:property="og:title"|name="twitter:title") content=")[^"]+/g, '$1Unique stale fixture title | Eduardo Aparicio Cárdenes')),
+    'divergent social description': rewrite(route, (html) => html.replace(
+      /(<meta name="twitter:description" content=")[^"]+/, '$1A different social description')),
+    'search title used as the visible heading': rewrite(route, (html) => html.replace(
+      /(<h1 id="talk-title"[^>]*>)[^<]+/, `$1${talk.seo.title}`)),
     'missing canonical': rewrite(route, (html) => html.replace(canonical, '')),
     'unintended canonical': rewrite(route, (html) => html.replace(canonical, `<link rel="canonical" href="${origin}/about">`)),
     'canonical sitemap contradiction': rewrite(sitemap, changeSitemap(from, (entry) => entry.replace(origin + from, origin + from + '.html'))),
@@ -316,6 +326,86 @@ test('acceptance · the export and plan CLI detect source-bypassing faults', asy
       check('PASS', null, '--plan', planFile);
     });
   }
+});
+
+test('acceptance · approved metadata titles survive rendering and rejected variants fail the export guard', async (t) => {
+  const { dist } = temporaryExport(t);
+  for (const [id, approval] of Object.entries(acceptance.approvedHtmlTitles)) {
+    const talk = stock.find((entry) => entry.id === id);
+    assert.equal(talk.seo.title, approval.title);
+    const file = join(dist, 'speaker', talk.slug + '.html');
+    const result = run('verify-speaker-output.js', '--dist', dist, '--inventory');
+    assert.equal(result.status, 0, result.output);
+    const page = JSON.parse(result.stdout).inventory.find((entry) => entry.id === id);
+    assert.equal(page.title, approval.title);
+    assert.deepEqual(page.h1, [talk.title]);
+    assert.deepEqual(page.canonical, [origin + '/speaker/' + talk.slug]);
+    assert.equal(page.description, talk.seo.description);
+    for (const platform of ['og', 'twitter']) {
+      assert.deepEqual(page.social[platform + ':title'], [approval.title]);
+    }
+    for (const rejected of approval.rejected) {
+      await t.test(rejected, () => changedFile(file,
+        (html) => html.replace(/<title>[^<]+<\/title>/, '<title>' + rejected + '</title>'), () => {
+          const failed = run('verify-speaker-output.js', '--dist', dist, '--json');
+          assert.equal(failed.status, 1, failed.output);
+          assert(JSON.parse(failed.stdout).findings.some((finding) => finding.id === id && finding.rule === 'SEO_METADATA'));
+        }));
+      await t.test('social drift · ' + rejected, () => changedFile(file,
+        (html) => html.replace(/(<meta property="og:title" content=")[^"]+/, '$1' + rejected), () => {
+          const failed = run('verify-speaker-output.js', '--dist', dist, '--json');
+          assert.equal(failed.status, 1, failed.output);
+          assert(JSON.parse(failed.stdout).findings.some((finding) => finding.id === id && finding.rule === 'SEO_SOCIAL'));
+        }));
+    }
+  }
+});
+
+test('acceptance · inventory exposes rendered headings and inherited social metadata', () => {
+  const result = run('verify-speaker-output.js', '--inventory');
+  assert.equal(result.status, 0, result.output);
+  const { inventory } = JSON.parse(result.stdout);
+  const peers = stock.filter(({ id }) => ['cityjs-london-2026', 'react-alicante-2026'].includes(id));
+  assert.equal(peers.length, 2);
+  assert.equal(peers[0].title, peers[1].title);
+  assert.notEqual(peers[0].seo.title, peers[1].seo.title);
+  for (const { id, slug, title, seo } of peers) {
+    const record = inventory.find((entry) => entry.id === id);
+    const titleWithAuthor = `${seo.title} | Eduardo Aparicio Cárdenes`;
+    assert.equal(record.route, '/speaker/' + slug);
+    assert.deepEqual(record.h1, [title]);
+    assert.deepEqual(record.canonical, [origin + record.route]);
+    assert.equal(record.title, titleWithAuthor);
+    assert.equal(record.description, seo.description);
+    assert.deepEqual(record.social['og:url'], record.canonical);
+    for (const platform of ['og', 'twitter']) {
+      assert.deepEqual(record.social[platform + ':title'], [titleWithAuthor]);
+      assert.deepEqual(record.social[platform + ':description'], [seo.description]);
+    }
+  }
+});
+
+test('acceptance · discovery evidence structure requires a comparison and actionable source context', () => {
+  const cases = JSON.parse(read(join(root, 'tests/fixtures/discovery-cases.json')));
+  const heldouts = JSON.parse(read(join(root, 'tests/fixtures/discovery-heldouts.json')));
+  const { responses } = JSON.parse(read(join(root, 'tests/fixtures/discovery-responses.json')));
+  const required = ['current', 'intent', 'meaning', 'value', 'evidence', 'downside', 'authority',
+    'validation', 'factsConfidence', 'effectConfidence', 'effort'];
+  const errors = (response) => {
+    const missing = required.filter((field) => typeof response[field] !== 'string' || !response[field].trim());
+    if (!response.alternative?.trim() && !response.reason?.trim()) missing.push('comparison');
+    if (!['PROPOSE', 'RETAIN', 'INVESTIGATE'].includes(response.disposition)) missing.push('disposition');
+    return missing;
+  };
+  assert.deepEqual(responses.map(({ id }) => id).sort(),
+    [...cases.cases, ...heldouts].map(({ id }) => id).sort());
+  for (const response of responses) assert.deepEqual(errors(response), [], response.id);
+  const valid = responses[0];
+  assert(errors({ ...valid, alternative: '', reason: '' }).includes('comparison'));
+  assert(errors({ ...valid, evidence: '' }).includes('evidence'));
+  assert(errors({ ...valid, validation: '' }).includes('validation'));
+  assert(errors({ ...valid, disposition: 'CHANGE EVERYTHING' }).includes('disposition'));
+  // Evidence truth, generic retention and causal claims require the separate semantic review.
 });
 
 test('acceptance · URL migration retains analytics and deck identity', () => {

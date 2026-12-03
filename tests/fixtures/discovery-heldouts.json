@@ -1,0 +1,14 @@
+[
+  {
+    "id": "HOLD-01",
+    "source": "content/posts/optimizing-chrome-extensions-state-and-communication-in-react.md",
+    "criteria": "Identify shared/global versus local state and message/broadcast trade-offs. Compare a focused discovery description with generic optimisation wording. Preserve URL and author. No unsupported performance result or universal no-Redux claim.",
+    "sourceSha256": "9ff5dc23713ce07ace9fdac8f7528934945889c74dce71f3da4eba782c14e484"
+  },
+  {
+    "id": "HOLD-02",
+    "source": "content/posts/what-makes-a-software-engineer-excellent.md",
+    "criteria": "Respect personal reflection and five-trait scope. Compare against a tooling-centred frame. Prefer restraint when that frame narrows the author story. Preserve original title/URL and avoid a universal hiring guarantee.",
+    "sourceSha256": "f5b766e13dbce6764fa8b398341ab3bd75a10eaa36afd3349935eceeb610be2d"
+  }
+]

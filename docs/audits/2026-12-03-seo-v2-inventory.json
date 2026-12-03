@@ -1,0 +1,1129 @@
+{
+  "boundary": {
+    "source": "native static export",
+    "productBaseline": "18cd0c0",
+    "guidanceRevision": "3436c75bf2c2bd5782d35d5d4bf734038487191f",
+    "date": "2026-12-03"
+  },
+  "pages": [
+    {
+      "id": "speaker",
+      "route": "/speaker",
+      "title": "Technical Conference Talks, Recordings and Slides | Eduardo Aparicio Cárdenes",
+      "h1": [
+        "Speaking"
+      ],
+      "canonical": [
+        "https://eduardoac.dev/speaker"
+      ],
+      "description": "Explore Eduardo Aparicio Cárdenes’ technical conference talks, recordings and slides on frontend architecture, web performance, software testing and continuous delivery.",
+      "social": {
+        "og:url": [
+          "https://eduardoac.dev/speaker"
+        ],
+        "og:title": [
+          "Technical Conference Talks, Recordings and Slides | Eduardo Aparicio Cárdenes"
+        ],
+        "og:description": [
+          "Explore Eduardo Aparicio Cárdenes’ technical conference talks, recordings and slides on frontend architecture, web performance, software testing and continuous delivery."
+        ],
+        "og:image": [
+          "https://eduardoac.dev/slides/payment-iframe-performance-2026-09-25/01-opening.webp"
+        ],
+        "twitter:title": [
+          "Technical Conference Talks, Recordings and Slides | Eduardo Aparicio Cárdenes"
+        ],
+        "twitter:description": [
+          "Explore Eduardo Aparicio Cárdenes’ technical conference talks, recordings and slides on frontend architecture, web performance, software testing and continuous delivery."
+        ],
+        "twitter:image": [
+          "https://eduardoac.dev/slides/payment-iframe-performance-2026-09-25/01-opening.webp"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "indexDirectives": [],
+      "event": null,
+      "date": null,
+      "format": "speaker-hub",
+      "authorReferences": [
+        {
+          "@id": "https://eduardoac.dev/blog/author/eduardo-aparicio-cardenes#person"
+        }
+      ],
+      "sources": [],
+      "recording": null,
+      "slides": 0,
+      "relationships": [
+        "/blog",
+        "/speaker",
+        "/projects",
+        "/speaker/payment-iframe-performance#recording",
+        "/speaker/payment-iframe-performance",
+        "/speaker/payment-iframe-performance#slides",
+        "/speaker/aws-multi-tenant-frontend-migration-from-console-to-terraform#recording",
+        "/speaker/aws-multi-tenant-frontend-migration-from-console-to-terraform",
+        "/speaker/aws-multi-tenant-frontend-migration-from-console-to-terraform#slides",
+        "/speaker/halfstack-vienna-2026#recording",
+        "/speaker/halfstack-vienna-2026",
+        "/speaker/halfstack-vienna-2026#slides",
+        "/speaker/can-ai-take-this#recording",
+        "/speaker/can-ai-take-this",
+        "/speaker/outside-in-testing-at-system-boundaries",
+        "/speaker/outside-in-testing-at-system-boundaries#slides",
+        "/speaker/vue-hybrid-static-rendering",
+        "/speaker/vue-hybrid-static-rendering#recording",
+        "/speaker/vue-hybrid-static-rendering#slides",
+        "/speaker/building-payment-confidence-2026-02-26",
+        "/speaker/building-payment-confidence-2026-02-26#slides",
+        "/speaker/moving-fast-with-confidence-2026-02-20",
+        "/speaker/moving-fast-with-confidence-2026-02-20#slides",
+        "/speaker/halfstack-london-2025",
+        "/speaker/halfstack-london-2025#slides",
+        "/speaker/mentorship-at-scale",
+        "/speaker/mentorship-at-scale#recording",
+        "/speaker/react-native-london-may-2025",
+        "/speaker/react-native-london-may-2025#slides",
+        "/speaker/react-advanced-london-may-2025",
+        "/speaker/automating-api-contracts",
+        "/speaker/automating-api-contracts#slides",
+        "/speaker/jsmonthly-london-october-2024"
+      ]
+    },
+    {
+      "id": "aws-ug-uk-2026",
+      "route": "/speaker/aws-multi-tenant-frontend-migration-from-console-to-terraform",
+      "title": "Multi-Tenant Frontend Migration on AWS: From Console to Terraform | Eduardo Aparicio Cárdenes",
+      "h1": [
+        "Zero Incidents, €300M+ in Monthly Deposits: Migrating a Multi-Jurisdiction Frontend from Shared to Dedicated AWS"
+      ],
+      "canonical": [
+        "https://eduardoac.dev/speaker/aws-multi-tenant-frontend-migration-from-console-to-terraform"
+      ],
+      "description": "How we migrated a live payment frontend from shared, manually managed AWS infrastructure to dedicated, jurisdiction-owned Terraform stacks with zero production incidents.",
+      "social": {
+        "og:url": [
+          "https://eduardoac.dev/speaker/aws-multi-tenant-frontend-migration-from-console-to-terraform"
+        ],
+        "og:title": [
+          "Multi-Tenant Frontend Migration on AWS: From Console to Terraform | Eduardo Aparicio Cárdenes"
+        ],
+        "og:description": [
+          "How we migrated a live payment frontend from shared, manually managed AWS infrastructure to dedicated, jurisdiction-owned Terraform stacks with zero production incidents."
+        ],
+        "og:image": [
+          "https://eduardoac.dev/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/01-opening.webp"
+        ],
+        "twitter:title": [
+          "Multi-Tenant Frontend Migration on AWS: From Console to Terraform | Eduardo Aparicio Cárdenes"
+        ],
+        "twitter:description": [
+          "How we migrated a live payment frontend from shared, manually managed AWS infrastructure to dedicated, jurisdiction-owned Terraform stacks with zero production incidents."
+        ],
+        "twitter:image": [
+          "https://eduardoac.dev/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/01-opening.webp"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "indexDirectives": [],
+      "event": "AWS User Group UK, London",
+      "date": "2026-11-18",
+      "format": "meetup",
+      "authorReferences": [
+        {
+          "@id": "https://eduardoac.dev/blog/author/eduardo-aparicio-cardenes#person"
+        },
+        {
+          "@type": "Thing",
+          "name": "Migrating multi-tenant frontend infrastructure on AWS from manual Console configuration to Terraform"
+        }
+      ],
+      "sources": [
+        "https://awsuguk.org/videos/eduardo-aparicio-cardenes-18-11-2026/",
+        "https://awsuguk.org/videos/eduardo-aparicio-cardenes-18-11-2026/"
+      ],
+      "recording": {
+        "status": "available",
+        "watchUrl": "https://awsuguk.org/videos/eduardo-aparicio-cardenes-18-11-2026/",
+        "youtubeId": "m8IV_1eVUmA",
+        "thumbnail": {
+          "src": "/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/01-opening.webp",
+          "width": 960,
+          "height": 540,
+          "alt": "AWS migration opening slide with payment scale and outcomes, crediting Pavel Baturko",
+          "credit": "Opening slide · Eduardo Aparicio Cárdenes"
+        }
+      },
+      "slides": 48,
+      "relationships": [
+        "/blog",
+        "/speaker",
+        "/projects",
+        "/speaker?topic=aws-migration#archive",
+        "/blog/topics/frontend-architecture",
+        "/speaker#archive",
+        "/speaker/halfstack-vienna-2026",
+        "/blog/frontend-infrastructure-at-scale-aws-s3-cloudfront-migration"
+      ]
+    },
+    {
+      "id": "halfstack-vienna-2026",
+      "route": "/speaker/halfstack-vienna-2026",
+      "title": "Scaling a Payment Frontend: 20 Months of Engineering Evolution",
+      "h1": [
+        "The Little iFrame That Wanted to Become the Biggest Payment Platform"
+      ],
+      "canonical": [
+        "https://eduardoac.dev/speaker/halfstack-vienna-2026"
+      ],
+      "description": "How our team took a payment iframe from release trains to continuous deployment, tested real journeys, moved shared code into Nx and cut startup time in Brazil.",
+      "social": {
+        "og:url": [
+          "https://eduardoac.dev/speaker/halfstack-vienna-2026"
+        ],
+        "og:title": [
+          "Scaling a Payment Frontend: 20 Months of Engineering Evolution"
+        ],
+        "og:description": [
+          "How our team took a payment iframe from release trains to continuous deployment, tested real journeys, moved shared code into Nx and cut startup time in Brazil."
+        ],
+        "og:image": [
+          "https://eduardoac.dev/slides/the-little-iframe-2026-11-16/01-opening.webp"
+        ],
+        "twitter:title": [
+          "Scaling a Payment Frontend: 20 Months of Engineering Evolution"
+        ],
+        "twitter:description": [
+          "How our team took a payment iframe from release trains to continuous deployment, tested real journeys, moved shared code into Nx and cut startup time in Brazil."
+        ],
+        "twitter:image": [
+          "https://eduardoac.dev/slides/the-little-iframe-2026-11-16/01-opening.webp"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "indexDirectives": [],
+      "event": "HalfStack Vienna",
+      "date": "2026-11-16",
+      "format": "conference",
+      "authorReferences": [
+        {
+          "@id": "https://eduardoac.dev/blog/author/eduardo-aparicio-cardenes#person"
+        },
+        {
+          "@type": "Thing",
+          "name": "Engineering evolution of a production payment frontend across delivery, confidence, maintainability and performance"
+        }
+      ],
+      "sources": [
+        "https://halfstackconf.com/vienna",
+        "https://www.wearedevelopers.com/videos/100640-the-little-iframe-that-wanted-to-become-the-biggest-payment-platform"
+      ],
+      "recording": {
+        "status": "available",
+        "watchUrl": "https://www.wearedevelopers.com/videos/100640-the-little-iframe-that-wanted-to-become-the-biggest-payment-platform",
+        "youtubeId": "34Tq-0MrVQ4",
+        "thumbnail": {
+          "src": "/images/speaker/halfstack-vienna-2026.webp",
+          "width": 1280,
+          "height": 720,
+          "alt": "HalfStack Vienna recording artwork with a portrait of Eduardo and the talk title",
+          "credit": "WeAreDevelopers and HalfStack"
+        }
+      },
+      "slides": 55,
+      "relationships": [
+        "/blog",
+        "/speaker",
+        "/projects",
+        "/speaker/moving-fast-with-confidence-2026-02-20",
+        "/speaker/outside-in-testing-at-system-boundaries",
+        "/speaker/building-payment-confidence-2026-02-26",
+        "/speaker/payment-iframe-performance",
+        "/speaker/vue-hybrid-static-rendering",
+        "/speaker?topic=payment-platform-evolution#archive",
+        "/blog/topics/frontend-architecture",
+        "/speaker#archive",
+        "/speaker/aws-multi-tenant-frontend-migration-from-console-to-terraform",
+        "/blog/from-release-candidates-to-continuous-deployment-player-cashier-journey",
+        "/blog/outside-in-testing-strategy-building-confidence-for-continuous-deployment",
+        "/blog/testing-payment-flows-with-outside-in-testing-part-2"
+      ]
+    },
+    {
+      "id": "react-alicante-2026",
+      "route": "/speaker/payment-iframe-performance",
+      "title": "Optimising Payment iframe Performance: A Production Case Study — React Alicante 2026 | Eduardo Aparicio Cárdenes",
+      "h1": [
+        "From Isolation to Acceleration: Building the fastest payment platform on an iFrame"
+      ],
+      "canonical": [
+        "https://eduardoac.dev/speaker/payment-iframe-performance"
+      ],
+      "description": "How we reduced payment iframe startup time in Brazil from around 16 seconds to under three by removing blocking work, prefetching data and using build-time rendering.",
+      "social": {
+        "og:url": [
+          "https://eduardoac.dev/speaker/payment-iframe-performance"
+        ],
+        "og:title": [
+          "Optimising Payment iframe Performance: A Production Case Study — React Alicante 2026 | Eduardo Aparicio Cárdenes"
+        ],
+        "og:description": [
+          "How we reduced payment iframe startup time in Brazil from around 16 seconds to under three by removing blocking work, prefetching data and using build-time rendering."
+        ],
+        "og:image": [
+          "https://eduardoac.dev/slides/payment-iframe-performance-2026-09-25/01-opening.webp"
+        ],
+        "twitter:title": [
+          "Optimising Payment iframe Performance: A Production Case Study — React Alicante 2026 | Eduardo Aparicio Cárdenes"
+        ],
+        "twitter:description": [
+          "How we reduced payment iframe startup time in Brazil from around 16 seconds to under three by removing blocking work, prefetching data and using build-time rendering."
+        ],
+        "twitter:image": [
+          "https://eduardoac.dev/slides/payment-iframe-performance-2026-09-25/01-opening.webp"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "indexDirectives": [],
+      "event": "React Alicante",
+      "date": "2026-09-25",
+      "format": "conference",
+      "authorReferences": [
+        {
+          "@id": "https://eduardoac.dev/blog/author/eduardo-aparicio-cardenes#person"
+        },
+        {
+          "@type": "Thing",
+          "name": "Production iframe startup performance and critical-path optimisation"
+        }
+      ],
+      "sources": [
+        "https://frontieralicante.com/talks/2026",
+        "https://youtu.be/oW3AV8g2gSo"
+      ],
+      "recording": {
+        "status": "available",
+        "watchUrl": "https://youtu.be/oW3AV8g2gSo",
+        "youtubeId": "oW3AV8g2gSo",
+        "thumbnail": {
+          "src": "/slides/payment-iframe-performance-2026-09-25/01-opening.webp",
+          "width": 720,
+          "height": 405,
+          "alt": "The React Alicante 2026 title slide for Eduardo’s talk about a payment iframe",
+          "credit": "Opening slide · Eduardo Aparicio Cárdenes"
+        }
+      },
+      "slides": 29,
+      "relationships": [
+        "/blog",
+        "/speaker",
+        "/projects",
+        "/speaker/vue-hybrid-static-rendering",
+        "/speaker?topic=payment-performance#archive",
+        "/blog/topics/web-performance-reliability-security",
+        "/speaker#archive",
+        "/speaker/halfstack-vienna-2026",
+        "/blog/when-android-webview-breaks-first-oversized-cookies-redirects-and-a-silent-400"
+      ]
+    },
+    {
+      "id": "jsmonthly-london-july-2026",
+      "route": "/speaker/outside-in-testing-at-system-boundaries",
+      "title": "Outside-In Testing: Building Confidence at System Boundaries — JS Monthly London 2026 | Eduardo Aparicio Cárdenes",
+      "h1": [
+        "Building Confidence at the Boundaries: An Outside-In Testing Strategy"
+      ],
+      "canonical": [
+        "https://eduardoac.dev/speaker/outside-in-testing-at-system-boundaries"
+      ],
+      "description": "Learn how outside-in testing builds release confidence by starting with customer journeys and testing application boundaries, using a real payment experience as a case study.",
+      "social": {
+        "og:url": [
+          "https://eduardoac.dev/speaker/outside-in-testing-at-system-boundaries"
+        ],
+        "og:title": [
+          "Outside-In Testing: Building Confidence at System Boundaries — JS Monthly London 2026 | Eduardo Aparicio Cárdenes"
+        ],
+        "og:description": [
+          "Learn how outside-in testing builds release confidence by starting with customer journeys and testing application boundaries, using a real payment experience as a case study."
+        ],
+        "og:image": [
+          "https://eduardoac.dev/slides/outside-in-testing-at-system-boundaries-2026-07-23/01-opening.webp"
+        ],
+        "twitter:title": [
+          "Outside-In Testing: Building Confidence at System Boundaries — JS Monthly London 2026 | Eduardo Aparicio Cárdenes"
+        ],
+        "twitter:description": [
+          "Learn how outside-in testing builds release confidence by starting with customer journeys and testing application boundaries, using a real payment experience as a case study."
+        ],
+        "twitter:image": [
+          "https://eduardoac.dev/slides/outside-in-testing-at-system-boundaries-2026-07-23/01-opening.webp"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "indexDirectives": [],
+      "event": "JS Monthly London",
+      "date": "2026-07-23",
+      "format": "meetup",
+      "authorReferences": [
+        {
+          "@id": "https://eduardoac.dev/blog/author/eduardo-aparicio-cardenes#person"
+        },
+        {
+          "@type": "Thing",
+          "name": "Outside-in testing methodology and release confidence"
+        }
+      ],
+      "sources": [
+        "https://londonjs.guild.host/presentations/building-confidence-g0q9e4"
+      ],
+      "recording": null,
+      "slides": 32,
+      "relationships": [
+        "/blog",
+        "/speaker",
+        "/projects",
+        "/speaker?topic=outside-in-testing#archive",
+        "/blog/topics/testing-strategy",
+        "/speaker#archive",
+        "/speaker/building-payment-confidence-2026-02-26",
+        "/speaker/moving-fast-with-confidence-2026-02-20",
+        "/speaker/halfstack-vienna-2026",
+        "/blog/outside-in-testing-strategy-building-confidence-for-continuous-deployment",
+        "/blog/testing-payment-flows-with-outside-in-testing-part-2"
+      ]
+    },
+    {
+      "id": "cityjs-london-2026",
+      "route": "/speaker/vue-hybrid-static-rendering",
+      "title": "Vue.js Web Performance with Hybrid Static Site Generation — CityJS London 2026 | Eduardo Aparicio Cárdenes",
+      "h1": [
+        "From Isolation to Acceleration: Building the fastest payment platform on an iFrame"
+      ],
+      "canonical": [
+        "https://eduardoac.dev/speaker/vue-hybrid-static-rendering"
+      ],
+      "description": "Learn how we improved Vue.js rendering performance without rewriting our SPA, using a Vite SSG wrapper, pre-rendered HTML and client-side hydration.",
+      "social": {
+        "og:url": [
+          "https://eduardoac.dev/speaker/vue-hybrid-static-rendering"
+        ],
+        "og:title": [
+          "Vue.js Web Performance with Hybrid Static Site Generation — CityJS London 2026 | Eduardo Aparicio Cárdenes"
+        ],
+        "og:description": [
+          "Learn how we improved Vue.js rendering performance without rewriting our SPA, using a Vite SSG wrapper, pre-rendered HTML and client-side hydration."
+        ],
+        "og:image": [
+          "https://eduardoac.dev/slides/vue-hybrid-static-rendering-2026-04-17/01-opening.webp"
+        ],
+        "twitter:title": [
+          "Vue.js Web Performance with Hybrid Static Site Generation — CityJS London 2026 | Eduardo Aparicio Cárdenes"
+        ],
+        "twitter:description": [
+          "Learn how we improved Vue.js rendering performance without rewriting our SPA, using a Vite SSG wrapper, pre-rendered HTML and client-side hydration."
+        ],
+        "twitter:image": [
+          "https://eduardoac.dev/slides/vue-hybrid-static-rendering-2026-04-17/01-opening.webp"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "indexDirectives": [],
+      "event": "CityJS London",
+      "date": "2026-04-17",
+      "format": "conference",
+      "authorReferences": [
+        {
+          "@id": "https://eduardoac.dev/blog/author/eduardo-aparicio-cardenes#person"
+        },
+        {
+          "@type": "Thing",
+          "name": "Vue.js performance and hybrid static site generation"
+        }
+      ],
+      "sources": [
+        "https://luma.com/wubadkjm",
+        "https://www.youtube.com/watch?v=_UNpsNR2kxU"
+      ],
+      "recording": {
+        "status": "available",
+        "watchUrl": "https://www.youtube.com/watch?v=_UNpsNR2kxU",
+        "youtubeId": "_UNpsNR2kxU"
+      },
+      "slides": 24,
+      "relationships": [
+        "/blog",
+        "/speaker",
+        "/projects",
+        "/speaker/payment-iframe-performance",
+        "/speaker?topic=payment-performance#archive",
+        "/blog/topics/web-performance-reliability-security",
+        "/speaker#archive",
+        "/speaker/halfstack-vienna-2026",
+        "/blog/the-initialisation-trap-in-typescript",
+        "/blog/leveraging-metrics-to-communicate-business-value"
+      ]
+    },
+    {
+      "id": "halfstack-london-2025",
+      "route": "/speaker/halfstack-london-2025",
+      "title": "Automating Shared API Client Releases with GenX API | Eduardo Aparicio Cárdenes",
+      "h1": [
+        "Shift left on API client generation"
+      ],
+      "canonical": [
+        "https://eduardoac.dev/speaker/halfstack-london-2025"
+      ],
+      "description": "How a change to an OpenAPI contract could trigger a shared TypeScript SDK release from backend CI, and where GenX API fits in that workflow.",
+      "social": {
+        "og:url": [
+          "https://eduardoac.dev/speaker/halfstack-london-2025"
+        ],
+        "og:title": [
+          "Automating Shared API Client Releases with GenX API | Eduardo Aparicio Cárdenes"
+        ],
+        "og:description": [
+          "How a change to an OpenAPI contract could trigger a shared TypeScript SDK release from backend CI, and where GenX API fits in that workflow."
+        ],
+        "og:image": [
+          "https://eduardoac.dev/slides/shift-left-on-api-client-generation-2025-11-12/01-opening.webp"
+        ],
+        "twitter:title": [
+          "Automating Shared API Client Releases with GenX API | Eduardo Aparicio Cárdenes"
+        ],
+        "twitter:description": [
+          "How a change to an OpenAPI contract could trigger a shared TypeScript SDK release from backend CI, and where GenX API fits in that workflow."
+        ],
+        "twitter:image": [
+          "https://eduardoac.dev/slides/shift-left-on-api-client-generation-2025-11-12/01-opening.webp"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "indexDirectives": [],
+      "event": "HalfStack London",
+      "date": "2025-11-12",
+      "format": "conference",
+      "authorReferences": [
+        {
+          "@id": "https://eduardoac.dev/blog/author/eduardo-aparicio-cardenes#person"
+        },
+        {
+          "@type": "Thing",
+          "name": "Shared TypeScript SDK generation, package ownership and release automation"
+        }
+      ],
+      "sources": [
+        "https://halfstackconf.com/london/2025"
+      ],
+      "recording": null,
+      "slides": 19,
+      "relationships": [
+        "/blog",
+        "/speaker",
+        "/projects",
+        "/speaker?topic=api-contracts#archive",
+        "/blog/topics/developer-experience",
+        "/speaker#archive",
+        "/projects#genx-api",
+        "/speaker/automating-api-contracts",
+        "/speaker/react-advanced-london-may-2025",
+        "/blog/from-release-candidates-to-continuous-deployment-player-cashier-journey"
+      ]
+    },
+    {
+      "id": "react-native-london-may-2025",
+      "route": "/speaker/react-native-london-may-2025",
+      "title": "Developer Freedom and Engineering Standards in React Native | Eduardo Aparicio Cárdenes",
+      "h1": [
+        "Makers don’t need guidelines — The hidden cost of free hacking"
+      ],
+      "canonical": [
+        "https://eduardoac.dev/speaker/react-native-london-may-2025"
+      ],
+      "description": "What rebuilding a university robotics project taught me about room to experiment, and how shared conventions and automated checks help preserve it in React Native.",
+      "social": {
+        "og:url": [
+          "https://eduardoac.dev/speaker/react-native-london-may-2025"
+        ],
+        "og:title": [
+          "Developer Freedom and Engineering Standards in React Native | Eduardo Aparicio Cárdenes"
+        ],
+        "og:description": [
+          "What rebuilding a university robotics project taught me about room to experiment, and how shared conventions and automated checks help preserve it in React Native."
+        ],
+        "og:image": [
+          "https://eduardoac.dev/slides/makers-do-not-need-guidelines-2025-05-27/01-opening.webp"
+        ],
+        "twitter:title": [
+          "Developer Freedom and Engineering Standards in React Native | Eduardo Aparicio Cárdenes"
+        ],
+        "twitter:description": [
+          "What rebuilding a university robotics project taught me about room to experiment, and how shared conventions and automated checks help preserve it in React Native."
+        ],
+        "twitter:image": [
+          "https://eduardoac.dev/slides/makers-do-not-need-guidelines-2025-05-27/01-opening.webp"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "indexDirectives": [],
+      "event": "React Native London",
+      "date": "2025-05-27",
+      "format": "meetup",
+      "authorReferences": [
+        {
+          "@id": "https://eduardoac.dev/blog/author/eduardo-aparicio-cardenes#person"
+        },
+        {
+          "@type": "Thing",
+          "name": "Engineering guardrails that preserve room for experimentation"
+        }
+      ],
+      "sources": [
+        "https://www.guild.host/events/react-native-london-67hfek"
+      ],
+      "recording": null,
+      "slides": 19,
+      "relationships": [
+        "/blog",
+        "/speaker",
+        "/projects",
+        "/speaker?topic=maker-mindset#archive",
+        "/speaker#archive",
+        "/blog/outside-in-testing-strategy-building-confidence-for-continuous-deployment",
+        "/blog/stop-defaulting-to-options-objects-in-helper-functions-a-2026-decision-framework"
+      ]
+    },
+    {
+      "id": "react-advanced-london-may-2025",
+      "route": "/speaker/react-advanced-london-may-2025",
+      "title": "Using Generated TypeScript API Clients | Eduardo Aparicio Cárdenes",
+      "h1": [
+        "Shifting Left with Automated API Clients"
+      ],
+      "canonical": [
+        "https://eduardoac.dev/speaker/react-advanced-london-may-2025"
+      ],
+      "description": "The React Advanced London meetup abstract describes a versioned npm client with TypeScript types, Zod validation and React Query integration.",
+      "social": {
+        "og:url": [
+          "https://eduardoac.dev/speaker/react-advanced-london-may-2025"
+        ],
+        "og:title": [
+          "Using Generated TypeScript API Clients | Eduardo Aparicio Cárdenes"
+        ],
+        "og:description": [
+          "The React Advanced London meetup abstract describes a versioned npm client with TypeScript types, Zod validation and React Query integration."
+        ],
+        "og:image": [],
+        "twitter:title": [
+          "Using Generated TypeScript API Clients | Eduardo Aparicio Cárdenes"
+        ],
+        "twitter:description": [
+          "The React Advanced London meetup abstract describes a versioned npm client with TypeScript types, Zod validation and React Query integration."
+        ],
+        "twitter:image": [],
+        "twitter:card": [
+          "summary"
+        ]
+      },
+      "indexDirectives": [],
+      "event": "React Advanced London Meetup",
+      "date": "2025-05-22",
+      "format": "meetup",
+      "authorReferences": [
+        {
+          "@id": "https://eduardoac.dev/blog/author/eduardo-aparicio-cardenes#person"
+        },
+        {
+          "@type": "Thing",
+          "name": "Consumption and versioning of generated TypeScript API client packages"
+        }
+      ],
+      "sources": [
+        "https://londonjs.guild.host/presentations/shifting-left-with-automated-ikuvjh"
+      ],
+      "recording": null,
+      "slides": 0,
+      "relationships": [
+        "/blog",
+        "/speaker",
+        "/projects",
+        "/speaker?topic=api-contracts#archive",
+        "/blog/topics/developer-experience",
+        "/speaker#archive",
+        "/speaker/automating-api-contracts",
+        "/speaker/halfstack-london-2025"
+      ]
+    },
+    {
+      "id": "cityjs-jsmonthly-april-2025",
+      "route": "/speaker/automating-api-contracts",
+      "title": "Contract-First Collaboration with OpenAPI and Orval | Eduardo Aparicio Cárdenes",
+      "h1": [
+        "Automating API Contracts: Shifting Left for Faster Frontend & Backend Development"
+      ],
+      "canonical": [
+        "https://eduardoac.dev/speaker/automating-api-contracts"
+      ],
+      "description": "Use an OpenAPI contract to agree on API behaviour early and generate typed clients, validation and mocks that frontend and backend teams can test in parallel.",
+      "social": {
+        "og:url": [
+          "https://eduardoac.dev/speaker/automating-api-contracts"
+        ],
+        "og:title": [
+          "Contract-First Collaboration with OpenAPI and Orval | Eduardo Aparicio Cárdenes"
+        ],
+        "og:description": [
+          "Use an OpenAPI contract to agree on API behaviour early and generate typed clients, validation and mocks that frontend and backend teams can test in parallel."
+        ],
+        "og:image": [
+          "https://eduardoac.dev/slides/automating-api-contracts-2025-04-23/01-opening.webp"
+        ],
+        "twitter:title": [
+          "Contract-First Collaboration with OpenAPI and Orval | Eduardo Aparicio Cárdenes"
+        ],
+        "twitter:description": [
+          "Use an OpenAPI contract to agree on API behaviour early and generate typed clients, validation and mocks that frontend and backend teams can test in parallel."
+        ],
+        "twitter:image": [
+          "https://eduardoac.dev/slides/automating-api-contracts-2025-04-23/01-opening.webp"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "indexDirectives": [],
+      "event": "CityJS × JS Monthly, London",
+      "date": "2025-04-23",
+      "format": "meetup",
+      "authorReferences": [
+        {
+          "@id": "https://eduardoac.dev/blog/author/eduardo-aparicio-cardenes#person"
+        },
+        {
+          "@type": "Thing",
+          "name": "Contract-first design and generation for parallel frontend and backend development"
+        }
+      ],
+      "sources": [
+        "https://londonjs.guild.host/presentations/automating-api-contracts-npp77y"
+      ],
+      "recording": null,
+      "slides": 24,
+      "relationships": [
+        "/blog",
+        "/speaker",
+        "/projects",
+        "/speaker?topic=api-contracts#archive",
+        "/blog/topics/developer-experience",
+        "/speaker#archive",
+        "/speaker/halfstack-london-2025",
+        "/speaker/react-advanced-london-may-2025",
+        "/blog/outside-in-testing-strategy-building-confidence-for-continuous-deployment"
+      ]
+    },
+    {
+      "id": "jsmonthly-london-october-2024",
+      "route": "/speaker/jsmonthly-london-october-2024",
+      "title": "Communicating Engineering Business Value with Metrics | Eduardo Aparicio Cárdenes",
+      "h1": [
+        "Leveraging Metrics to Communicate Business Value"
+      ],
+      "canonical": [
+        "https://eduardoac.dev/speaker/jsmonthly-london-october-2024"
+      ],
+      "description": "The JS Monthly London talk on making the case for incident prevention, design-system adoption and technical debt work with engineering measures.",
+      "social": {
+        "og:url": [
+          "https://eduardoac.dev/speaker/jsmonthly-london-october-2024"
+        ],
+        "og:title": [
+          "Communicating Engineering Business Value with Metrics | Eduardo Aparicio Cárdenes"
+        ],
+        "og:description": [
+          "The JS Monthly London talk on making the case for incident prevention, design-system adoption and technical debt work with engineering measures."
+        ],
+        "og:image": [],
+        "twitter:title": [
+          "Communicating Engineering Business Value with Metrics | Eduardo Aparicio Cárdenes"
+        ],
+        "twitter:description": [
+          "The JS Monthly London talk on making the case for incident prevention, design-system adoption and technical debt work with engineering measures."
+        ],
+        "twitter:image": [],
+        "twitter:card": [
+          "summary"
+        ]
+      },
+      "indexDirectives": [],
+      "event": "JS Monthly London",
+      "date": "2024-10-28",
+      "format": "meetup",
+      "authorReferences": [
+        {
+          "@id": "https://eduardoac.dev/blog/author/eduardo-aparicio-cardenes#person"
+        },
+        {
+          "@type": "Thing",
+          "name": "Engineering metrics for business decisions about incidents, adoption and technical debt"
+        }
+      ],
+      "sources": [
+        "https://guild.host/presentations/leveraging-metrics-to-hxmrj9"
+      ],
+      "recording": null,
+      "slides": 0,
+      "relationships": [
+        "/blog",
+        "/speaker",
+        "/projects",
+        "/speaker?topic=engineering-effectiveness#archive",
+        "/blog/topics/developer-experience",
+        "/speaker#archive",
+        "/blog/leveraging-metrics-to-communicate-business-value"
+      ]
+    },
+    {
+      "id": "moving-fast-with-confidence-2026-02-20",
+      "route": "/speaker/moving-fast-with-confidence-2026-02-20",
+      "title": "From Release Candidates to Continuous Deployment | Eduardo Aparicio Cárdenes",
+      "h1": [
+        "Moving fast with confidence in Player Cashier world"
+      ],
+      "canonical": [
+        "https://eduardoac.dev/speaker/moving-fast-with-confidence-2026-02-20"
+      ],
+      "description": "The February slides trace the move from bundled release candidates to branch previews, earlier checks, a releasable main branch and a continuous deployment pilot.",
+      "social": {
+        "og:url": [
+          "https://eduardoac.dev/speaker/moving-fast-with-confidence-2026-02-20"
+        ],
+        "og:title": [
+          "From Release Candidates to Continuous Deployment | Eduardo Aparicio Cárdenes"
+        ],
+        "og:description": [
+          "The February slides trace the move from bundled release candidates to branch previews, earlier checks, a releasable main branch and a continuous deployment pilot."
+        ],
+        "og:image": [
+          "https://eduardoac.dev/slides/moving-fast-with-confidence-2026-02-20/01-opening.webp"
+        ],
+        "twitter:title": [
+          "From Release Candidates to Continuous Deployment | Eduardo Aparicio Cárdenes"
+        ],
+        "twitter:description": [
+          "The February slides trace the move from bundled release candidates to branch previews, earlier checks, a releasable main branch and a continuous deployment pilot."
+        ],
+        "twitter:image": [
+          "https://eduardoac.dev/slides/moving-fast-with-confidence-2026-02-20/01-opening.webp"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "indexDirectives": [],
+      "event": null,
+      "date": "2026-02-20",
+      "format": "speaker-hub",
+      "authorReferences": [
+        {
+          "@id": "https://eduardoac.dev/blog/author/eduardo-aparicio-cardenes#person"
+        },
+        {
+          "@type": "Thing",
+          "name": "Branch deployments and release readiness for a payment frontend"
+        }
+      ],
+      "sources": [],
+      "recording": null,
+      "slides": 19,
+      "relationships": [
+        "/blog",
+        "/speaker",
+        "/projects",
+        "/speaker?topic=continuous-deployment#archive",
+        "/blog/topics/testing-strategy",
+        "/speaker#archive",
+        "/speaker/halfstack-vienna-2026",
+        "/blog/from-release-candidates-to-continuous-deployment-player-cashier-journey",
+        "/blog/outside-in-testing-strategy-building-confidence-for-continuous-deployment"
+      ]
+    },
+    {
+      "id": "building-payment-confidence-2026-02-26",
+      "route": "/speaker/building-payment-confidence-2026-02-26",
+      "title": "Outside-In Integration Testing for a Deposit Flow | Eduardo Aparicio Cárdenes",
+      "h1": [
+        "Building Payment Confidence in Player.Cashier: Our Testing Journey (Outside-In Inspired)"
+      ],
+      "canonical": [
+        "https://eduardoac.dev/speaker/building-payment-confidence-2026-02-26"
+      ],
+      "description": "See how we tested a deposit through the real cashier with controlled host and API responses, from feature flags and form states to the provider handoff.",
+      "social": {
+        "og:url": [
+          "https://eduardoac.dev/speaker/building-payment-confidence-2026-02-26"
+        ],
+        "og:title": [
+          "Outside-In Integration Testing for a Deposit Flow | Eduardo Aparicio Cárdenes"
+        ],
+        "og:description": [
+          "See how we tested a deposit through the real cashier with controlled host and API responses, from feature flags and form states to the provider handoff."
+        ],
+        "og:image": [
+          "https://eduardoac.dev/slides/building-payment-confidence-2026-02-26/01-opening.webp"
+        ],
+        "twitter:title": [
+          "Outside-In Integration Testing for a Deposit Flow | Eduardo Aparicio Cárdenes"
+        ],
+        "twitter:description": [
+          "See how we tested a deposit through the real cashier with controlled host and API responses, from feature flags and form states to the provider handoff."
+        ],
+        "twitter:image": [
+          "https://eduardoac.dev/slides/building-payment-confidence-2026-02-26/01-opening.webp"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "indexDirectives": [],
+      "event": null,
+      "date": "2026-02-26",
+      "format": "speaker-hub",
+      "authorReferences": [
+        {
+          "@id": "https://eduardoac.dev/blog/author/eduardo-aparicio-cardenes#person"
+        },
+        {
+          "@type": "Thing",
+          "name": "Outside-in integration testing for a worked payment deposit journey"
+        }
+      ],
+      "sources": [],
+      "recording": null,
+      "slides": 38,
+      "relationships": [
+        "/blog",
+        "/speaker",
+        "/projects",
+        "/speaker?topic=outside-in-testing#archive",
+        "/blog/topics/testing-strategy",
+        "/speaker#archive",
+        "/speaker/outside-in-testing-at-system-boundaries",
+        "/speaker/halfstack-vienna-2026",
+        "/blog/outside-in-testing-strategy-building-confidence-for-continuous-deployment",
+        "/blog/testing-payment-flows-with-outside-in-testing-part-2"
+      ]
+    },
+    {
+      "id": "mentorship-at-scale",
+      "route": "/speaker/mentorship-at-scale",
+      "title": "Mentoring Engineers Through Career Growth and Burnout | Eduardo Aparicio Cárdenes",
+      "h1": [
+        "Mentorship at Scale with Eduardo Aparicio Cardenes"
+      ],
+      "canonical": [
+        "https://eduardoac.dev/speaker/mentorship-at-scale"
+      ],
+      "description": "A conversation with Dan Neciu about mentoring engineers through career changes, promotions and burnout, with Eduardo’s reflection on the episode.",
+      "social": {
+        "og:url": [
+          "https://eduardoac.dev/speaker/mentorship-at-scale"
+        ],
+        "og:title": [
+          "Mentoring Engineers Through Career Growth and Burnout | Eduardo Aparicio Cárdenes"
+        ],
+        "og:description": [
+          "A conversation with Dan Neciu about mentoring engineers through career changes, promotions and burnout, with Eduardo’s reflection on the episode."
+        ],
+        "og:image": [],
+        "twitter:title": [
+          "Mentoring Engineers Through Career Growth and Burnout | Eduardo Aparicio Cárdenes"
+        ],
+        "twitter:description": [
+          "A conversation with Dan Neciu about mentoring engineers through career changes, promotions and burnout, with Eduardo’s reflection on the episode."
+        ],
+        "twitter:image": [],
+        "twitter:card": [
+          "summary"
+        ]
+      },
+      "indexDirectives": [],
+      "event": "The Señor Developer",
+      "date": "2025-08-24",
+      "format": "podcast",
+      "authorReferences": [
+        {
+          "@id": "https://eduardoac.dev/blog/author/eduardo-aparicio-cardenes#person"
+        },
+        {
+          "@type": "Thing",
+          "name": "Mentoring software engineers through career changes, promotions and burnout"
+        }
+      ],
+      "sources": [
+        "https://www.youtube.com/watch?v=e67nrLKoP-k",
+        "https://www.youtube.com/watch?v=e67nrLKoP-k"
+      ],
+      "recording": {
+        "status": "available",
+        "watchUrl": "https://www.youtube.com/watch?v=e67nrLKoP-k",
+        "youtubeId": "e67nrLKoP-k"
+      },
+      "slides": 0,
+      "relationships": [
+        "/blog",
+        "/speaker",
+        "/projects",
+        "/speaker?topic=mentoring#archive",
+        "/blog/topics/engineering-leadership",
+        "/speaker#archive",
+        "/blog/channeling-failure-into-success-mentoring-lessons-for-engineers",
+        "/blog/strategic-mentorship-maximising-impact-with-new-joiners"
+      ]
+    },
+    {
+      "id": "can-ai-take-this",
+      "route": "/speaker/can-ai-take-this",
+      "title": "Can AI Take This? Engineering Responsibility in the AI Era | Eduardo Aparicio Cárdenes",
+      "h1": [
+        "Ep 1: Can AI Take This? feat. Eduardo Aparicio Cardenes"
+      ],
+      "canonical": [
+        "https://eduardoac.dev/speaker/can-ai-take-this"
+      ],
+      "description": "Vishakha Motwani and Eduardo discuss what engineers own when AI helps write code, and how the changes affect learning and technical decisions.",
+      "social": {
+        "og:url": [
+          "https://eduardoac.dev/speaker/can-ai-take-this"
+        ],
+        "og:title": [
+          "Can AI Take This? Engineering Responsibility in the AI Era | Eduardo Aparicio Cárdenes"
+        ],
+        "og:description": [
+          "Vishakha Motwani and Eduardo discuss what engineers own when AI helps write code, and how the changes affect learning and technical decisions."
+        ],
+        "og:image": [
+          "https://eduardoac.dev/images/speaker/can-ai-take-this.webp"
+        ],
+        "twitter:title": [
+          "Can AI Take This? Engineering Responsibility in the AI Era | Eduardo Aparicio Cárdenes"
+        ],
+        "twitter:description": [
+          "Vishakha Motwani and Eduardo discuss what engineers own when AI helps write code, and how the changes affect learning and technical decisions."
+        ],
+        "twitter:image": [
+          "https://eduardoac.dev/images/speaker/can-ai-take-this.webp"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "indexDirectives": [],
+      "event": "The Unfiltered Engineer",
+      "date": "2026-08-13",
+      "format": "podcast",
+      "authorReferences": [
+        {
+          "@id": "https://eduardoac.dev/blog/author/eduardo-aparicio-cardenes#person"
+        },
+        {
+          "@type": "Thing",
+          "name": "Engineering responsibility and learning when AI assists software development"
+        }
+      ],
+      "sources": [
+        "https://www.linkedin.com/posts/eacardenes_ep-1-can-ai-take-this-feat-eduardo-aparicio-activity-7493718985906057217-VBbU",
+        "https://www.youtube.com/watch?v=1viEqSEModc"
+      ],
+      "recording": {
+        "status": "available",
+        "watchUrl": "https://www.youtube.com/watch?v=1viEqSEModc",
+        "youtubeId": "1viEqSEModc",
+        "thumbnail": {
+          "src": "/images/speaker/can-ai-take-this.webp",
+          "width": 1280,
+          "height": 720,
+          "alt": "Vishakha Motwani and Eduardo Aparicio Cárdenes wearing headphones in the Can AI Take This? video podcast",
+          "credit": "The Unfiltered Engineer · YouTube"
+        }
+      },
+      "slides": 0,
+      "relationships": [
+        "/blog",
+        "/speaker",
+        "/projects",
+        "/speaker?topic=engineering-and-ai#archive",
+        "/speaker#archive"
+      ]
+    },
+    {
+      "id": "sharon-hack-the-visual-2015",
+      "route": "/speaker/sharon-hack-the-visual-2015",
+      "title": "Sharon | Eduardo Aparicio Cárdenes",
+      "h1": [
+        "Sharon"
+      ],
+      "canonical": [
+        "https://eduardoac.dev/speaker/sharon-hack-the-visual-2015"
+      ],
+      "description": "Our team demonstrated a way to interact with moving images, and won the event’s Interactive Visuals challenge.",
+      "social": {
+        "og:url": [
+          "https://eduardoac.dev/speaker/sharon-hack-the-visual-2015"
+        ],
+        "og:title": [
+          "Sharon | Eduardo Aparicio Cárdenes"
+        ],
+        "og:description": [
+          "Our team demonstrated a way to interact with moving images, and won the event’s Interactive Visuals challenge."
+        ],
+        "og:image": [
+          "https://eduardoac.dev/images/about-eduardo-hacktheviual-1280-optimized-1280.webp"
+        ],
+        "twitter:title": [
+          "Sharon | Eduardo Aparicio Cárdenes"
+        ],
+        "twitter:description": [
+          "Our team demonstrated a way to interact with moving images, and won the event’s Interactive Visuals challenge."
+        ],
+        "twitter:image": [
+          "https://eduardoac.dev/images/about-eduardo-hacktheviual-1280-optimized-1280.webp"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "indexDirectives": [],
+      "event": "Hack The Visual",
+      "date": "2015-06",
+      "format": "demonstration",
+      "authorReferences": [],
+      "sources": [
+        "https://devpost.com/software/sharon"
+      ],
+      "recording": null,
+      "slides": 0,
+      "relationships": [
+        "/blog",
+        "/speaker",
+        "/projects",
+        "/speaker#archive"
+      ]
+    }
+  ]
+}

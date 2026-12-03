@@ -20,7 +20,12 @@
   "export": [
     ["missing route", "SEO_ROUTE"],
     ["missing title", "SEO_METADATA"],
+    ["missing description", "SEO_METADATA"],
     ["duplicate metadata", "SEO_METADATA_DUPLICATE"],
+    ["duplicate description", "SEO_METADATA_DUPLICATE"],
+    ["stale title with matching social titles", "SEO_METADATA"],
+    ["divergent social description", "SEO_SOCIAL"],
+    ["search title used as the visible heading", "SPEAKER_TITLE"],
     ["missing canonical", "SEO_CANONICAL"],
     ["unintended canonical", "SEO_CANONICAL"],
     ["canonical sitemap contradiction", "SEO_SITEMAP"],
@@ -69,5 +74,16 @@
   "delivery": [
     ["unapproved visual change", "FAIL"],
     ["performance budget regression", "INVESTIGATE"]
-  ]
+  ],
+  "approvedHtmlTitles": {
+    "halfstack-vienna-2026": {
+      "title": "Scaling a Payment Frontend: 20 Months of Engineering Evolution",
+      "rejected": [
+        "Scaling a Payment Frontend Over 20 Months",
+        "20 Months of Payment Platform Engineering",
+        "Scaling a Payment Frontend: 20 Months of Engineering Evolution — HalfStack Vienna 2026",
+        "Scaling a Payment Frontend: 20 Months of Engineering Evolution | Eduardo Aparicio Cárdenes"
+      ]
+    }
+  }
 }

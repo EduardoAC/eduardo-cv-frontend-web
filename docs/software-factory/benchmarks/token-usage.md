@@ -30,3 +30,121 @@ Append one measured entry per completed task. Record the provider accounting bou
 The provider recorded 3,092,615 tokens per completed improvement check and 3,779,863 per application/content commit. These ratios include cached context and the whole measured delivery, including tests and reporting. The main rework came from checking generated backlinks after inspecting the source, which removed four draft duplicate links, and restoring the backlink for a labelled reference exposed by the holistic review. Separate rework and phase token totals are unavailable.
 
 Future runs can start with one compact exported inventory, inspect both ends of affected links, and reuse the captured baseline and focused CLI fixtures before the full gate. Keep repeated build output private and surface summaries and errors. These choices reduce repeated inspection opportunities; this single observation provides the comparison point for a subsequent measured run. [Final validation and outcome](../../audits/2026-12-03-speaking-ecosystem-seo-outcomes.md#final-validation-replay)
+
+## 2026-12-03 · Targeted speaking engineering authority and metadata
+
+| Field | Value |
+|---|---|
+| Branch | `feature/speaker-engineering-authority-and-metadata` |
+| Factory version | `b90d70f` |
+| Model | `gpt-6.2-sol` in the primary session and both editorial replay sessions |
+| Reasoning effort | `xhigh` in all three measured sessions |
+| Input tokens | 10,775,227 |
+| Cached input tokens | 10,595,328 (included in input) |
+| Output tokens | 50,247 |
+| Reasoning output tokens | 17,661 (included in output) |
+| Total tokens | 10,825,474 |
+| Derived uncached input | 179,899 |
+| Model switches and sessions | Zero recorded switches. Primary delivery 10,655,166 tokens. Revised-guidance replay 99,614. Original-guidance replay 70,694. |
+| Execution time | 22 min 53 s from primary session start to the last measured usage event at 08:59:32.242 GMT. The two replay sessions ran within that interval. |
+| Tool invocations | 87 recorded calls across the three sessions, including 82 in the primary session. A wrapper call can contain parallel operations or shell subprocesses. |
+| Completed improvements | Two implementation work packages. Vienna narrative and relationships, and differentiated metadata across seven audited presentations. |
+| Implementation commits | Two application content commits, `bfbe607` and `ee5f106`. The outcome, guidance and harness commits are counted separately. |
+| Tests and quality outcome | 104/104 final tests passed. Build, lint and typecheck passed. The export verified 15 appearances and 1,017 rules with zero errors or warnings. All 36 protected captures matched. One justified specialist relationship was added, and four titles and six descriptions changed across the seven pages. |
+| Rework | The first browser baseline was repeated with approval for loopback access. The inventory assertion reproduced the missing field before the harness fix. |
+| Measurement source | Latest cumulative Codex Desktop rollout usage event for each measured session, with tool call counts through the same event. Quality evidence comes from the native export and test output. |
+| Measurement coverage | The primary session began at 08:36:38.857 GMT. Coverage includes discovery, supplied audit review, source verification, implementation, testing, outcome reporting, factory guidance, the harness and the final acceptance replay. Two isolated editorial sessions are counted once each. |
+| Limitations | The benchmark write, its commit, subsequent branch review and final response fall after the snapshot. Approval-review usage could not be attributed to this delivery. Disjoint phase and rework token totals are unavailable. |
+
+The prior broad speaking delivery recorded 34,018,769 primary-session tokens. This primary session recorded 10,655,166, 68.7% lower, with a narrower scope, supplied targeted context and an established native gate. The provider recorded 5,412,737 tokens per implementation work package and the same per application content commit in this run, including both replay sessions and shared delivery work. The prior entry used 11 completed checks and nine application content commits. The differently scoped denominators limit the comparison. The revised guidance replay used more tokens than the original-guidance replay in this pair. Different evaluators and response lengths limit the inference.
+
+For the next targeted review, reuse one export inventory for the H1, search and social comparison, record a source cue and reader question per candidate, and replay the closest fixture before the full browser suite. Compare ordinary and fresh-query public requests when the delivered metadata differs from the reviewed export. [Outcome and factory replay](../../audits/2026-12-03-speaking-targeted-seo-outcomes.md)
+
+## 2026-12-03 · seo-verified-2026-12-03
+
+| Field | Value |
+|---|---|
+| Task and status | Verified SEO factory iteration · PASS |
+| Branch | feature/speaker-engineering-authority-and-metadata |
+| Original baseline | 1b7436b3873c4b62a59f1b7423d7c1fc03876d29 |
+| Accepted candidate | 8268592, PASS at 10/10 mandatory gates; later commits must contain evidence only |
+| Checks and rework | Build/lint/typecheck passed. Final re-audit 113/113 tests and 24 protected captures passed. Round 0 REJECT for one held-out evidence error, corrected in round 1 with two fresh cases. Owner refinement superseded the separate social-title approval. |
+| Latest measured evidence revision | 9746fb13c006be3e6c8c335982d3e8b089d5a763 |
+| Model / reasoning | gpt-6.1-sol / high, observed in turn telemetry |
+| Input | 8,397,242 |
+| Cached input | 8,165,888, included in input |
+| Output | 27,431 |
+| Reasoning | 3,055, included in output |
+| Total | 8,424,673 |
+| Calls / elapsed | 36 recorded primary tool calls / 784.8 seconds |
+| Boundary | Prior usage event 2026-12-03T09:01:51.144Z through 2026-12-03T09:27:10.172Z; subtract all 11,802,259 earlier tokens |
+| Measurement | Cumulative Codex usage-event differences from the same primary rollout; no additional paid sessions |
+| Verified work | Consistent approved Vienna metadata title, minimal caller branding, unused task-specific override removed, skills/auditor integration, eight negative controls, eight design cases and two fresh held-outs, 16-page discovery report |
+| Limitations | Phase boundaries follow available usage events, with combined validation/discovery in initial execution. Guardian usage unavailable. Current benchmark write, final commit and response lie after cutoff. No comparable model/effort baseline, monetary cost or efficiency gain claimed. |
+
+| Non-overlapping phase | Total tokens | Cutoff |
+|---|---:|---|
+| initial-execution-validation-discovery | 4,287,644 | 2026-12-03T09:20:43.968Z |
+| outcome-audit-round-0 | 463,420 | 2026-12-03T09:21:27.542Z |
+| repair-round-1 | 469,329 | 2026-12-03T09:22:21.903Z |
+| owner-refinement-implementation-validation | 1,948,225 | 2026-12-03T09:25:11.599Z |
+| outcome-reaudit-and-reporting | 1,256,055 | 2026-12-03T09:27:10.172Z |
+
+Initial execution encountered protected skill-file write restrictions and a patch context failure. These were tooling corrections before a working guidance candidate. The later F01 source-evidence correction is recorded separately. The supplied audit skill was committed before the guidance commit because the protected write failed. The acceptance thresholds stayed fixed, and the later explicit owner refinement amended the title/channel requirements before re-audit. Quality and repair verdicts are recorded in the outcome report.
+
+## 2026-12-03 · discovery-intelligence-2026-12-03
+
+| Field | Value |
+|---|---|
+| Task | Refine discovery intelligence while preserving accepted product |
+| Branch | feature/speaker-engineering-authority-and-metadata |
+| Accepted product baseline | b9f7e0e0394f2b63ca882d94246dfc49405231a1 |
+| Audited discovery candidate | d4bf257 · PASS at six of six gates |
+| Factory/evidence revisions | 5b03559 guidance and evaluations; d4bf257 opportunities; 60b6f76 outcome audit |
+| Model / reasoning | gpt-6.1-sol / high, observed in turn telemetry |
+| Input tokens | 2,811,651 |
+| Cached input tokens | 2,786,048, included in input |
+| Output tokens | 15,932 |
+| Reasoning tokens | 2,512, included in output |
+| Incremental total | 2,827,583 |
+| Measurement source | Differences between cumulative Codex primary-session usage events |
+| Boundary | 2026-12-03T09:28:20.012Z through 2026-12-03T10:39:22.681Z; subtract all 21,001,200 prior tokens |
+| Calls / elapsed | 10 primary tool calls / 463.9 seconds since this user request |
+| Verified outcomes | Six existing skill/reference refinements, six source-based design evaluations, hub plus 15 descendants and six recordings reviewed, seven concrete examples investigated, strategic report and separate self-review |
+| Checks | Product diff empty; native export passes with zero errors/warnings; 16 metadata records unchanged and report fields matched; three missing-image findings verified; tracked skill/reference resolution passed |
+| Rework | One environment recovery from unsupported default Node 18 to required Node 24.14.0. No mandatory audit repair. One carried-forward corrective round remains unused. |
+| Coverage and limits | Entire iteration through source investigation, guidance, evaluation, report and separate outcome pass. Disjoint phase counters unavailable. Guardian usage unavailable. No additional paid model session or comparable before/after model evaluation. |
+| Cutoff exclusions | Benchmark write, its commit, final Git reconciliation and response occur after the snapshot |
+| Efficiency interpretation | No cost-per-outcome or model-efficiency improvement inferred from this differently scoped iteration. Monetary cost unavailable. |
+
+Source confidence and impact confidence are reported separately. Missing analytics does not prevent a source-backed discovery hypothesis. The evaluation is same-context and has no independent capability-lift claim. [Opportunity report](../../audits/2026-12-03-speaking-discovery-opportunities.md) · [Outcome audit](../../audits/2026-12-03-discovery-intelligence-outcome.md)
+
+## 2026-12-03 · seo-factory-v2-2026-12-03
+
+| Field | Value |
+|---|---|
+| Task / verdict | Strategic discovery intelligence integration · PASS at eight mandatory gates after evidence-only reconciliation |
+| Branch | feature/speaker-engineering-authority-and-metadata |
+| Protected baseline | 18cd0c0cb7a8b3f2cbd9641cf1a0ce745dd25590 |
+| Audited candidate | fc3c1e9 |
+| Implementation/evidence revisions | f1ddcc8 skills; 3436c75 fixtures/harness; fc3c1e9 discovery/snapshot. Final evidence commit is identified in the final response. |
+| Model / effort | gpt-6.1-sol / high, observed in primary turn context |
+| Input tokens | 4,185,102 |
+| Cached input tokens | 4,163,712, included in input |
+| Output tokens | 17,117 |
+| Reasoning tokens | 3,027, included in output |
+| Incremental total | 4,202,219 |
+| Measurement | Cumulative primary-session Codex usage-event differences; 24,433,089 previous tokens subtracted |
+| Boundary | 2026-12-03T10:40:21.139Z through 2026-12-03T10:52:48.054Z |
+| Calls / elapsed | 13 primary tool calls / 438.4 seconds since this request |
+| Initial integration/evaluation/discovery phase | 3,526,297 tokens through 2026-12-03T10:51:17.928Z |
+| Separate outcome audit/reporting phase | 675,922 tokens after that boundary through the final snapshot |
+| Tests and scenarios | Quality suite 78/78, targeted audit replay passes. Development 8/8 and fresh held-outs 2/2 under four hard checks; five semantic negative controls rejected. Native export 15 appearances and 1,017 redirect rules, zero errors/warnings. |
+| Accepted outcome coverage | Protected output and all 16 records matched. Eight mandatory gates accepted with final reconciliation. No production mutation. |
+| Rework | No confirmed mandatory failure or corrective round. One targeted fresh-query retry diagnosed mixed production responses. |
+| Source / coverage | Session usage events cover discovery, integration, evaluation, source/public checks, fresh audit and outcome reporting. Phase partitions follow available usage events, not precise tool CPU time. |
+| Limits | Current benchmark write, final evidence commit, reconciliation and final response occur after the cutoff. Guardian usage and finer-grained phase totals unavailable. No paid extra sessions, old/new model replay, cheaper-model equivalence or monetary-cost estimate. |
+
+Phases are non-overlapping and sum to the incremental total. Cached input and reasoning are subsets, not extra costs added to the token total. Same-context scenario success establishes absolute observed behaviour and does not establish independent generalisation, organic growth or model efficiency. The prior iteration differs in scope and acceptance fixtures, so raw totals are not an efficiency benchmark. A future owner-authorised cheaper-model experiment should reuse the frozen inputs/rubric and compare accepted outcomes, false RETAIN, unsupported changes, first-pass acceptance, failed gates and rework tokens.
+
+[Outcome audit](../../audits/2026-12-03-seo-v2-outcome.md) · [Capability evidence](../../audits/2026-12-03-seo-v2-evaluations.md) · [Discovery report](../../audits/2026-12-03-seo-v2-discovery.md)
