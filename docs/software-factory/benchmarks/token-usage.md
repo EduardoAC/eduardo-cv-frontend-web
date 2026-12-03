@@ -91,3 +91,30 @@ For the next targeted review, reuse one export inventory for the H1, search and 
 | outcome-reaudit-and-reporting | 1,256,055 | 2026-12-03T09:27:10.172Z |
 
 Initial execution encountered protected skill-file write restrictions and a patch context failure. These were tooling corrections before a working guidance candidate. The later F01 source-evidence correction is recorded separately. The supplied audit skill was committed before the guidance commit because the protected write failed. The acceptance thresholds stayed fixed, and the later explicit owner refinement amended the title/channel requirements before re-audit. Quality and repair verdicts are recorded in the outcome report.
+
+## 2026-12-03 · discovery-intelligence-2026-12-03
+
+| Field | Value |
+|---|---|
+| Task | Refine discovery intelligence while preserving accepted product |
+| Branch | feature/speaker-engineering-authority-and-metadata |
+| Accepted product baseline | b9f7e0e0394f2b63ca882d94246dfc49405231a1 |
+| Audited discovery candidate | d4bf257 · PASS at six of six gates |
+| Factory/evidence revisions | 5b03559 guidance and evaluations; d4bf257 opportunities; 60b6f76 outcome audit |
+| Model / reasoning | gpt-6.1-sol / high, observed in turn telemetry |
+| Input tokens | 2,811,651 |
+| Cached input tokens | 2,786,048, included in input |
+| Output tokens | 15,932 |
+| Reasoning tokens | 2,512, included in output |
+| Incremental total | 2,827,583 |
+| Measurement source | Differences between cumulative Codex primary-session usage events |
+| Boundary | 2026-12-03T09:28:20.012Z through 2026-12-03T10:39:22.681Z; subtract all 21,001,200 prior tokens |
+| Calls / elapsed | 10 primary tool calls / 463.9 seconds since this user request |
+| Verified outcomes | Six existing skill/reference refinements, six source-based design evaluations, hub plus 15 descendants and six recordings reviewed, seven concrete examples investigated, strategic report and separate self-review |
+| Checks | Product diff empty; native export passes with zero errors/warnings; 16 metadata records unchanged and report fields matched; three missing-image findings verified; tracked skill/reference resolution passed |
+| Rework | One environment recovery from unsupported default Node 18 to required Node 24.14.0. No mandatory audit repair. One carried-forward corrective round remains unused. |
+| Coverage and limits | Entire iteration through source investigation, guidance, evaluation, report and separate outcome pass. Disjoint phase counters unavailable. Guardian usage unavailable. No additional paid model session or comparable before/after model evaluation. |
+| Cutoff exclusions | Benchmark write, its commit, final Git reconciliation and response occur after the snapshot |
+| Efficiency interpretation | No cost-per-outcome or model-efficiency improvement inferred from this differently scoped iteration. Monetary cost unavailable. |
+
+Source confidence and impact confidence are reported separately. Missing analytics does not prevent a source-backed discovery hypothesis. The evaluation is same-context and has no independent capability-lift claim. [Opportunity report](../../audits/2026-12-03-speaking-discovery-opportunities.md) · [Outcome audit](../../audits/2026-12-03-discovery-intelligence-outcome.md)
