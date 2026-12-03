@@ -1018,9 +1018,9 @@
     "premise": "Taking payments out of the host app was the start. Changing how we released, tested and maintained that iframe gave us room to grow.",
     "detail": {
       "background": [
-        "Between March 2025 and November 2026, our Payment Experience team faced a series of connected engineering challenges while evolving a payment frontend used across web, mobile web, Android and iOS.",
-        "Each improvement exposed another constraint. Delivering changes more frequently required greater confidence in their behaviour. Maintaining that confidence became harder when related code and contracts lived across separate repositories. Improving the engineering workflow also gave us room to investigate the performance challenges experienced by customers in Brazil.",
-        "At Vienna I followed those constraints in the order we met them. Two days later at AWS User Group UK, I shared a separate infrastructure case study about moving the frontend from shared AWS resources to dedicated Terraform stacks."
+        "Moving payments into an iframe gave us one cashier across web, mobile web, Android and iOS. We still inherited the website’s release process, and every change had to keep working across those hosts.",
+        "At Vienna I followed four constraints that shaped the work. Faster delivery made the cost of manual validation more visible. Repeatable tests helped us trust changes earlier, and a shared workspace made it easier to validate changes to related packages together. The final chapter follows a different kind of wait, the one customers experienced when opening the cashier in Brazil.",
+        "Two days later at AWS User Group UK, I shared a separate case study on moving the same frontend from shared AWS resources to dedicated Terraform stacks."
       ],
       "takeaways": [
         "Improve delivery by reducing the waiting time between a ready change and production.",
@@ -1028,7 +1028,7 @@
         "Reduce coordination costs by aligning repository architecture with how changes are made.",
         "Improve customer performance by challenging when and where work happens."
       ],
-      "conclusion": "The journey of the little mammoth reflects how our team learned to address the constraints that mattered at each stage. The right solution starts with understanding the right problem, measuring its impact and allowing the architecture to evolve with the needs of the product and its customers.",
+      "conclusion": "The little mammoth’s journey changed how I look at our work. Before choosing a tool or a new architecture, I ask what’s holding people up, what has to keep working and how we’ll know if the change helped.",
       "resources": [
         {
           "appearanceId": "aws-ug-uk-2026",
@@ -1036,52 +1036,62 @@
         }
       ],
       "relatedArticles": [
-        "from-release-candidates-to-continuous-deployment-player-cashier-journey",
-        "testing-payment-flows-with-outside-in-testing-part-2"
+        {
+          "slug": "from-release-candidates-to-continuous-deployment-player-cashier-journey",
+          "title": "How we rolled out branch previews, trunk-based development and deployment automation"
+        },
+        {
+          "slug": "outside-in-testing-strategy-building-confidence-for-continuous-deployment",
+          "title": "Outside-in testing, Part 1 — Choosing the journeys and boundaries to test"
+        },
+        {
+          "slug": "testing-payment-flows-with-outside-in-testing-part-2",
+          "title": "Outside-in testing, Part 2 — A code walkthrough of the cashier’s boundaries"
+        }
       ],
-      "introduction": "What does it take to evolve a payment experience while continuing to deliver value to customers? Through the story of a little mammoth with a big ambition, I share 20 months of engineering evolution within our Payment Experience team and the decisions that helped us improve how we delivered, tested, maintained and optimised Player Cashier.",
+      "introduction": "At HalfStack Vienna, I told the story of a little mammoth with a big ambition. It follows 20 months of work by our Payment Experience team, from separating the cashier into an iframe to making it quicker to change and quicker for customers to use.",
       "sectionGroup": {
-        "title": "Four engineering dimensions",
+        "title": "How the cashier evolved",
         "sections": [
           {
             "title": "Delivery — From release trains to continuous deployment",
-            "body": "Feature branch deployments gave us earlier feedback on individual changes while shared services could still move. Trunk-based development brought changes together on one main branch. Automating the remaining production step brought the median time from merge to production down from 139 hours to under 15 minutes.",
+            "body": "Shared QA and bundled releases left finished changes waiting. Feature branch deployments let QA and product review an exact cashier build before merge, even as the shared services could change. We moved to one releasable main branch and then automated production activation. Median time from merge to production fell from 139 hours to under 15 minutes.",
             "resources": [
               {
                 "appearanceId": "moving-fast-with-confidence-2026-02-20",
-                "title": "The February slides on branch deployments and release readiness"
+                "title": "The February slides on validating changes before merge"
               }
             ]
           },
           {
-            "title": "Confidence — From isolated checks to outside-in testing",
-            "body": "We evolved our testing strategy around customer journeys and system boundaries. The automated test suite grew from 61 test cases in November 2024 to 1,743 in the partial November 2026 snapshot, including 741 integration tests.",
+            "title": "Confidence — Testing real journeys before release",
+            "body": "As we shipped more often, the manual checklist grew. With outside-in testing we could run the real cashier while controlling the host, backend, feature flags and payment provider. Repeatable journey checks gave us feedback before merge and let QA focus on scenarios that needed human judgement. The web suite grew from 61 automated cases in November 2024 to 1,743 in the partial November 2026 snapshot, including 741 integration tests.",
             "resources": [
               {
                 "appearanceId": "jsmonthly-london-july-2026",
-                "title": "The outside-in testing strategy at system boundaries"
+                "title": "JS Monthly’s guide to outside-in testing at system boundaries"
               },
               {
                 "appearanceId": "building-payment-confidence-2026-02-26",
-                "title": "The worked deposit testing example from February"
+                "title": "A worked deposit integration test from the February slides"
               }
             ]
           },
           {
             "title": "Maintainability — From separate repositories to an Nx monorepo",
-            "body": "We moved Player Cashier, its SDK and shared types into an Nx workspace. We could change and validate a shared contract in one pull request while the host website kept its own release cycle. The talk estimates 14.3 engineering hours saved per month based on package coordination work."
+            "body": "A change to shared types still meant coordinating versions across repositories before we could test the app and SDK together. Putting the cashier, SDK and types in one Nx workspace let us review and validate a contract change in one pull request. The host website and native apps kept their own release cycles. We estimated that package coordination represented about 14.3 engineering hours per month."
           },
           {
-            "title": "Performance — From runtime-heavy startup to a shorter critical path",
-            "body": "In Brazil we moved exception checks to the point where they mattered, began necessary requests earlier and prepared the first screen at build time. Across those changes, observed P90 startup time in Brazil went from 16.8 seconds to 2.4 seconds.",
+            "title": "Performance — Shortening the path to a usable cashier",
+            "body": "In Brazil, delays across the iframe’s startup steps added up. We removed a frontend availability wait while keeping backend eligibility checks at the payment attempt, started essential requests earlier in the host and pre-rendered the first screen in the existing Vue app. The first screen could appear while the cashier was still initialising. Across those changes, weekly P90 time until the cashier was ready in Brazil fell from 16.8 to 2.4 seconds.",
             "resources": [
               {
-                "appearanceId": "cityjs-london-2026",
-                "title": "The earlier Vue hybrid static rendering experiment at CityJS"
+                "appearanceId": "react-alicante-2026",
+                "title": "React Alicante’s walkthrough of the wider iframe performance rollout"
               },
               {
-                "appearanceId": "react-alicante-2026",
-                "title": "The wider payment iframe performance rollout at React Alicante"
+                "appearanceId": "cityjs-london-2026",
+                "title": "The CityJS experiment on rendering the first screen in Vue"
               }
             ]
           }
