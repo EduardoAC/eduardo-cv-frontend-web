@@ -12,4 +12,6 @@ Strategic discovery and brand-exposure audits use the [discovery method](referen
 
 Identify the route, metric and comparison conditions. Use actual responses, browser output and native validators. Pair SEO and delivery changes with checks for the visible content, imagery and working actions they might affect. Report observed results and gaps separately from expectations.
 
+Run native image validation for optional media branches before the release build. Pass dimensions explicitly at the image render point when the source validator checks props without resolving object spreads.
+
 Keep meaningful copy, media descriptions and direct links in semantic static HTML. Align canonical metadata and structured collections with the visible page. Verify key fragment targets without JavaScript. Check rendered media, accessible names and keyboard access. Prioritise the first meaningful image and use responsive or deferred assets for later previews. Compare equivalent exports and separate transfer, lab timings and user behaviour.

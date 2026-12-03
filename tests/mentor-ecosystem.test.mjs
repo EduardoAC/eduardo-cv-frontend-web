@@ -65,6 +65,17 @@ test('robots policy has a single source in development and export', () => {
   assert(!existsSync(new URL('../public/robots.txt', import.meta.url)), 'A public copy conflicts with the generated robots route in development');
 });
 
+test('the visual preview loads the primary Inter font', async t => {
+  const { page } = await browserPreview(t, { javaScriptEnabled: false });
+  await served(page, route);
+  const primaryFontLoaded = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return Array.from(document.fonts).some(font =>
+      font.status === 'loaded' && /Inter/i.test(font.family) && !/Fallback/i.test(font.family));
+  });
+  assert(primaryFontLoaded, 'The preview fell back from the primary Inter font');
+});
+
 test('mentor metadata, indexability and contextual resource paths agree in served HTML', async t => {
   const { page, requests } = await browserPreview(t, { javaScriptEnabled: false });
   const { parsed } = await served(page, route);
