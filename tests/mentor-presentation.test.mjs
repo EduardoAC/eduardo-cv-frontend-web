@@ -14,6 +14,21 @@ const text = DomUtils.textContent;
 const hero = id('top');
 const resource = id('mentoring-resources');
 const [recording, ...articles] = findAll(resource, 'article');
+const story = id('featured-story');
+const mediaSlots = [hero, story, recording, ...articles, id('booking')]
+  .map(slot => [slot.attribs?.id ?? text(find(slot, 'h3')), findAll(slot, 'img')]);
+
+function verifyRequiredMedia(slots) {
+  for (const [name, images] of slots) {
+    assert.equal(images.length, 1, `One visual in ${name}`);
+    const [image] = images;
+    assert.match(image.attribs.src, /^\/(?:images|generated\/site-images)\//);
+    assert.doesNotMatch(image.attribs.src, /graduation/i);
+    assert.equal(image.attribs.alt, '', 'Decorative artwork is omitted from the accessible reading order');
+    assert.ok(Number(image.attribs.width) > 0 && Number(image.attribs.height) > 0);
+    assert.ok(image.attribs.srcset?.includes('w,'));
+  }
+}
 
 const snapshot = {
   sections: page.withTag('main')[0].children.filter(node => node.attribs?.id).map(node => node.attribs.id),
@@ -36,18 +51,7 @@ test('preserves the ordered mentor sections, full hero and recording plus two ar
 });
 
 test('renders six local responsive visuals and actionable no-JS recording previews', () => {
-  const story = id('featured-story');
-  const slots = [hero, story, recording, ...articles, id('booking')];
-  for (const slot of slots) {
-    const images = findAll(slot, 'img');
-    assert.equal(images.length, 1, `One visual in ${slot.attribs?.id ?? text(find(slot, 'h3'))}`);
-    const [image] = images;
-    assert.match(image.attribs.src, /^\/(?:images|generated\/site-images)\//);
-    assert.doesNotMatch(image.attribs.src, /graduation/i);
-    assert.equal(image.attribs.alt, '', 'Decorative artwork is omitted from the accessible reading order');
-    assert.ok(Number(image.attribs.width) > 0 && Number(image.attribs.height) > 0);
-    assert.ok(image.attribs.srcset?.includes('w,'));
-  }
+  verifyRequiredMedia(mediaSlots);
   for (const [section, href] of [[story, '/speaker/can-ai-take-this#recording'], [recording, snapshot.recording.href]]) {
     const links = findAll(section, 'a');
     assert.equal(links.length, 2);
@@ -56,6 +60,14 @@ test('renders six local responsive visuals and actionable no-JS recording previe
     assert.match(preview?.attribs['aria-label'], /^Open recording/);
   }
   assert.ok(articles.every(card => text(findAll(card, 'p')[1]).length > 40));
+});
+
+test('preserved text cannot compensate for stripped required media', () => {
+  const textOnly = mediaSlots.map(([name]) => [name, []]);
+  verifyMentorComposition(snapshot);
+  assert.throws(() => verifyRequiredMedia(textOnly), /One visual in top/);
+  const posterless = mediaSlots.map(([name, images]) => [name, name === 'Mentorship at Scale' ? [] : images]);
+  assert.throws(() => verifyRequiredMedia(posterless), /One visual in Mentorship at Scale/);
 });
 
 test('scopes historical metrics and separates certificate and current booking evidence', () => {
