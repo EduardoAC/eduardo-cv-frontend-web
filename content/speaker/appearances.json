@@ -2724,8 +2724,8 @@
     "shortTitle": "From Isolation to Acceleration",
     "workKey": "from-isolation-to-acceleration",
     "seo": {
-      "title": "Optimising Payment iframe Performance: A Production Case Study — React Alicante 2026",
-      "description": "How we reduced payment iframe startup time in Brazil from around 16 seconds to under three by removing blocking work, prefetching data and using build-time rendering.",
+      "title": "Optimising the Payment Frontend Critical Path: From 16s to Under 3s",
+      "description": "Discover how we reduced P90 payment frontend startup time in Brazil from 16 seconds to under three by eliminating blocking operations, parallelising requests and introducing hybrid static rendering.",
       "subject": "Production iframe startup performance and critical-path optimisation"
     }
   },

@@ -15,6 +15,7 @@ const cataloguePath = 'content/speaker/appearances.json';
 const migrationPath = 'content/speaker/url-migrations.json';
 const resolveRoute = ({ slug }) => '/speaker/' + slug;
 const authorPath = '/blog/author/eduardo-aparicio-cardenes#person';
+const standaloneMetadataTitleIds = new Set(['halfstack-vienna-2026', 'react-alicante-2026']);
 const token = (text, word) => (text ?? '').toLowerCase().split(/[\s,]+/).includes(word);
 const plainText = (value) => value.replace(/\s+/g, ' ').trim();
 
@@ -212,10 +213,10 @@ function verifyExport({ dir, appearances, origin, report }) {
     const descriptions = page.meta('description');
     const h1 = page.withTag('h1').map(page.text);
     if (talk?.seo) {
-      const expectedTitle = talk.id === 'halfstack-vienna-2026' ? talk.seo.title : `${talk.seo.title} | Eduardo Aparicio Cárdenes`;
+      const expectedTitle = standaloneMetadataTitleIds.has(talk.id) ? talk.seo.title : `${talk.seo.title} | Eduardo Aparicio Cárdenes`;
       if (titles[0] !== expectedTitle || descriptions[0] !== talk.seo.description) {
         issue('SEO_METADATA', [expectedTitle, talk.seo.description], [titles[0], descriptions[0]],
-          'Publish the approved editorial title and caller branding.');
+          'Publish the exact approved editorial title and description.');
       }
     }
     for (const [field, values] of [['title', titles], ['description', descriptions]]) {
