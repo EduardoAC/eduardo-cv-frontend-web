@@ -23,10 +23,12 @@ export const impactEvidence: Readonly<Record<ImpactMetric, ImpactEvidence>> = {
   'adplist-recognition': { status: 'pending', needs: 'Award with date, category and geographic scope' },
 };
 
-// The original image is not available in the checkout. Keep the owner's
-// transcription separate from the locally verified letter below.
+// The owner supplied this confirmation as an image for evidence review.
+// Only the July letter below is published on the site.
 export const earlierMentoringClubLetter = {
-  status: 'owner-transcription',
+  status: 'verified-historical',
+  platform: 'mentoring-club',
+  checkedOn: '2026-12-03',
   issuedOn: '2025-04-20',
   mentorSince: '2023-10-04',
   sessionsConducted: 30,

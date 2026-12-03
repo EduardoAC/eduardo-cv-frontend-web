@@ -144,7 +144,8 @@ test('keeps historical letter evidence distinct from proposed metrics, booking a
   assert.equal(letter.issuedOn, '2025-07-20');
   assert.equal(letter.sessionsConducted, 35);
   assert.equal(letter.mentorSince, '2023-10-04');
-  assert.equal(earlierMentoringClubLetter.status, 'owner-transcription');
+  assert.equal(earlierMentoringClubLetter.status, 'verified-historical');
+  assert.equal(earlierMentoringClubLetter.platform, 'mentoring-club');
   assert.equal(earlierMentoringClubLetter.issuedOn, '2025-04-20');
   assert.equal(earlierMentoringClubLetter.sessionsConducted, 30);
   assert.deepEqual(letter.averageFeedback, { value: 5, scale: 5, responseCount: null });
