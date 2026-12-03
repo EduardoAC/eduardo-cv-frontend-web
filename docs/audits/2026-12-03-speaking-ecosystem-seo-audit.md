@@ -47,3 +47,7 @@ For an authorised production recovery, purge these exact URLs on `eduardoac.dev`
 ## P1-01 · Directed connections
 
 The rendered baseline already covered 12 of the 13 directed requirements. Three articles and the metrics piece emit a server-rendered Related talks anchor via the catalogue, so those links are easy to miss in a Markdown-only review. The candidate closes the sole gap from the GenX API project card to HalfStack London. The other direction already leads directly to `/projects#genx-api`. Alicante and CityJS expose both editorial resources and existing version navigation, with different labels for those purposes.
+
+## P1-02 · HalfStack Vienna sources
+
+The Vienna deck preserves the story's order. Slides 9–16 document branch deployments, trunk and merge-to-production latency. Slides 18–25 show validation and the partial November test snapshot. Slides 27–32 show the monorepo and how package coordination was estimated. Slides 35–50 establish the Brazil measurement and show the combined startup changes. Vienna already linked the six named talks and two technical articles. The revised case study brings the decisions and remaining dependencies into the narrative, marks the 18 November AWS presentation as a separate case, and adds the two missing return paths from the testing talks. Published numbers retain their metric scope. [Vienna recording](https://www.wearedevelopers.com/videos/100640-the-little-iframe-that-wanted-to-become-the-biggest-payment-platform) · [AWS appearance](https://awsuguk.org/videos/eduardo-aparicio-cardenes-18-11-2026/)

@@ -1020,7 +1020,7 @@
       "background": [
         "Between March 2025 and November 2026, our Payment Experience team faced a series of connected engineering challenges while evolving a payment frontend used across web, mobile web, Android and iOS.",
         "Each improvement exposed another constraint. Delivering changes more frequently required greater confidence in their behaviour. Maintaining that confidence became harder when related code and contracts lived across separate repositories. Improving the engineering workflow also gave us room to investigate the performance challenges experienced by customers in Brazil.",
-        "The presentation follows four dimensions of that journey: delivery, confidence, maintainability and performance."
+        "At Vienna I followed those constraints in the order we met them. Two days later at AWS User Group UK, I shared a separate infrastructure case study about moving the frontend from shared AWS resources to dedicated Terraform stacks."
       ],
       "takeaways": [
         "Improve delivery by reducing the waiting time between a ready change and production.",
@@ -1032,7 +1032,7 @@
       "resources": [
         {
           "appearanceId": "aws-ug-uk-2026",
-          "title": "From shared AWS infrastructure to dedicated, Terraform-managed frontend stacks"
+          "title": "The separate AWS Console to Terraform migration case study"
         }
       ],
       "relatedArticles": [
@@ -1045,11 +1045,11 @@
         "sections": [
           {
             "title": "Delivery — From release trains to continuous deployment",
-            "body": "We introduced feature branch deployments, moved towards trunk-based development and automated the remaining production deployment steps. These changes reduced the median time from merge to production from 139 hours to under 15 minutes.",
+            "body": "Feature branch deployments gave us earlier feedback on individual changes while shared services could still move. Trunk-based development brought changes together on one main branch. Automating the remaining production step brought the median time from merge to production down from 139 hours to under 15 minutes.",
             "resources": [
               {
                 "appearanceId": "moving-fast-with-confidence-2026-02-20",
-                "title": "From release trains to continuous deployment."
+                "title": "The February slides on branch deployments and release readiness"
               }
             ]
           },
@@ -1059,29 +1059,29 @@
             "resources": [
               {
                 "appearanceId": "jsmonthly-london-july-2026",
-                "title": "Outside-in testing strategy."
+                "title": "The outside-in testing strategy at system boundaries"
               },
               {
                 "appearanceId": "building-payment-confidence-2026-02-26",
-                "title": "Applying outside-in testing to payment flows."
+                "title": "The worked deposit testing example from February"
               }
             ]
           },
           {
             "title": "Maintainability — From separate repositories to an Nx monorepo",
-            "body": "We brought Player Cashier, its SDK and shared Types into an Nx workspace. This allowed related contract changes to be implemented and validated in a single pull request, reducing package coordination work. The presentation reports savings of 14.3 engineering hours per month."
+            "body": "We moved Player Cashier, its SDK and shared types into an Nx workspace. We could change and validate a shared contract in one pull request while the host website kept its own release cycle. The talk estimates 14.3 engineering hours saved per month based on package coordination work."
           },
           {
             "title": "Performance — From runtime-heavy startup to a shorter critical path",
-            "body": "We investigated the customer experience in Brazil, removed unnecessary startup dependencies, moved necessary requests earlier and shifted suitable rendering work to build time. The combined changes reduced P90 startup time from 16.8 seconds to 2.4 seconds.",
+            "body": "In Brazil we moved exception checks to the point where they mattered, began necessary requests earlier and prepared the first screen at build time. Across those changes, observed P90 startup time in Brazil went from 16.8 seconds to 2.4 seconds.",
             "resources": [
               {
                 "appearanceId": "cityjs-london-2026",
-                "title": "Improving Vue.js rendering with hybrid SSG."
+                "title": "The earlier Vue hybrid static rendering experiment at CityJS"
               },
               {
                 "appearanceId": "react-alicante-2026",
-                "title": "Optimising the payment iframe critical path."
+                "title": "The wider payment iframe performance rollout at React Alicante"
               }
             ]
           }
@@ -3352,6 +3352,10 @@
         {
           "appearanceId": "moving-fast-with-confidence-2026-02-20",
           "title": "Building confidence for continuous deployment."
+        },
+        {
+          "appearanceId": "halfstack-vienna-2026",
+          "title": "How outside-in testing supported the wider payment engineering journey"
         }
       ]
     },
@@ -6707,6 +6711,10 @@
         {
           "appearanceId": "jsmonthly-london-july-2026",
           "title": "The outside-in testing methodology."
+        },
+        {
+          "appearanceId": "halfstack-vienna-2026",
+          "title": "How the payment testing strategy evolved after this February snapshot"
         }
       ]
     },
