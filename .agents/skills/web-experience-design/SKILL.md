@@ -11,4 +11,6 @@ Preserve the visual entry points. Check for approved artwork from the original s
 
 Keep metadata order predictable and action labels readable when controls reflow. Match the style of adjacent controls, distinguish the primary action and preserve touch targets. Use native links for destinations and buttons for actions. Verify rendered heading weight and body typography, keyboard focus, wrapping and reduced motion in both themes. Use visual-regression for evidence. Seek owner review of substantial composition changes.
 
+For primary actions and selected filters, pair foreground and background tokens for each theme. Check contrast in the rendered normal and selected states. A passing light-theme state does not establish dark-theme contrast when the accent token changes.
+
 For discovery reviews, connect the visible reason to watch or read with the [SEO discovery method](../web-quality/references/discovery.md), keeping engagement measurements consent-aware.
