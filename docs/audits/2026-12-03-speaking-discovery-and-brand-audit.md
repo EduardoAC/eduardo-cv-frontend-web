@@ -52,7 +52,7 @@ Purpose is hub. Primary intent is discover eduardo’s speaking material. Second
 
 Evidence is app/speaker/page.tsx and archive configuration. External source is No external event source recorded. Confidence is high for the published subject and local fields. Relevant relationships are /speaker/payment-iframe-performance#recording, /speaker/payment-iframe-performance, /speaker/payment-iframe-performance#slides, /speaker/aws-multi-tenant-frontend-migration-from-console-to-terraform#recording, /speaker/aws-multi-tenant-frontend-migration-from-console-to-terraform, /speaker/aws-multi-tenant-frontend-migration-from-console-to-terraform#slides, /speaker/halfstack-vienna-2026#recording, /speaker/halfstack-vienna-2026, /speaker/halfstack-vienna-2026#slides, /speaker/can-ai-take-this#recording, /speaker/can-ai-take-this, /speaker/outside-in-testing-at-system-boundaries, /speaker/outside-in-testing-at-system-boundaries#slides, /speaker/vue-hybrid-static-rendering, /speaker/vue-hybrid-static-rendering#recording, /speaker/vue-hybrid-static-rendering#slides, /speaker/building-payment-confidence-2026-02-26, /speaker/building-payment-confidence-2026-02-26#slides, /speaker/moving-fast-with-confidence-2026-02-20, /speaker/moving-fast-with-confidence-2026-02-20#slides, /speaker/halfstack-london-2025, /speaker/halfstack-london-2025#slides, /speaker/mentorship-at-scale, /speaker/mentorship-at-scale#recording, /speaker/react-native-london-may-2025, /speaker/react-native-london-may-2025#slides, /speaker/react-advanced-london-may-2025, /speaker/automating-api-contracts, /speaker/automating-api-contracts#slides, /speaker/jsmonthly-london-october-2024.
 
-Recommendation is RETAIN each current HTML, description and social value. A rewrite has insufficient demonstrated benefit here. Effort is zero pending new source or audience evidence. 
+Recommendation is RETAIN each current HTML, description and social value. A rewrite has insufficient demonstrated benefit here. Effort is zero pending new source or audience evidence.
 Brand trade-off is preserving author recognition in social/visible attribution while the technical title helps readers identify the subject. Acceptance for a later change requires source fidelity, approval compliance, unchanged canonical/H1/media and rendered channel verification. Measure the page’s technical and branded query cohorts, qualified visits and available slide/player/enquiry interactions using the common plan below.
 
 ### /speaker/aws-multi-tenant-frontend-migration-from-console-to-terraform
@@ -78,7 +78,7 @@ Purpose is implementation. Primary intent is multi-tenant frontend migration fro
 
 Evidence is content/speaker/appearances.json record aws-ug-uk-2026, approved deck slides 1–48. External source is https://awsuguk.org/videos/eduardo-aparicio-cardenes-18-11-2026/. Confidence is high for the published subject and local fields. Relevant relationships are /blog/frontend-infrastructure-at-scale-aws-s3-cloudfront-migration, /speaker/halfstack-vienna-2026.
 
-Recommendation is RETAIN each current HTML, description and social value. A rewrite has insufficient demonstrated benefit here. Effort is zero pending new source or audience evidence. 
+Recommendation is RETAIN each current HTML, description and social value. A rewrite has insufficient demonstrated benefit here. Effort is zero pending new source or audience evidence.
 Brand trade-off is preserving author recognition in social/visible attribution while the technical title helps readers identify the subject. Acceptance for a later change requires source fidelity, approval compliance, unchanged canonical/H1/media and rendered channel verification. Measure the page’s technical and branded query cohorts, qualified visits and available slide/player/enquiry interactions using the common plan below.
 
 ### /speaker/halfstack-vienna-2026
@@ -130,7 +130,7 @@ Purpose is case study. Primary intent is shortening the payment iframe critical 
 
 Evidence is content/speaker/appearances.json record react-alicante-2026, approved deck slides 1–29. External source is https://frontieralicante.com/talks/2026. Confidence is high for the published subject and local fields. Relevant relationships are /blog/when-android-webview-breaks-first-oversized-cookies-redirects-and-a-silent-400, /speaker/vue-hybrid-static-rendering, /speaker/halfstack-vienna-2026.
 
-Recommendation is RETAIN each current HTML, description and social value. A rewrite has insufficient demonstrated benefit here. Effort is zero pending new source or audience evidence. 
+Recommendation is RETAIN each current HTML, description and social value. A rewrite has insufficient demonstrated benefit here. Effort is zero pending new source or audience evidence.
 Brand trade-off is preserving author recognition in social/visible attribution while the technical title helps readers identify the subject. Acceptance for a later change requires source fidelity, approval compliance, unchanged canonical/H1/media and rendered channel verification. Measure the page’s technical and branded query cohorts, qualified visits and available slide/player/enquiry interactions using the common plan below.
 
 ### /speaker/outside-in-testing-at-system-boundaries
@@ -156,7 +156,7 @@ Purpose is specialist explanation. Primary intent is outside-in testing at syste
 
 Evidence is content/speaker/appearances.json record jsmonthly-london-july-2026, approved deck slides 1–32. External source is https://londonjs.guild.host/presentations/building-confidence-g0q9e4. Confidence is high for the published subject and local fields. Relevant relationships are /blog/outside-in-testing-strategy-building-confidence-for-continuous-deployment, /blog/testing-payment-flows-with-outside-in-testing-part-2, /speaker/building-payment-confidence-2026-02-26, /speaker/moving-fast-with-confidence-2026-02-20, /speaker/halfstack-vienna-2026.
 
-Recommendation is RETAIN each current HTML, description and social value. A rewrite has insufficient demonstrated benefit here. Effort is zero pending new source or audience evidence. 
+Recommendation is RETAIN each current HTML, description and social value. A rewrite has insufficient demonstrated benefit here. Effort is zero pending new source or audience evidence.
 Brand trade-off is preserving author recognition in social/visible attribution while the technical title helps readers identify the subject. Acceptance for a later change requires source fidelity, approval compliance, unchanged canonical/H1/media and rendered channel verification. Measure the page’s technical and branded query cohorts, qualified visits and available slide/player/enquiry interactions using the common plan below.
 
 ### /speaker/vue-hybrid-static-rendering
@@ -182,7 +182,7 @@ Purpose is implementation. Primary intent is earlier vue first-screen rendering 
 
 Evidence is content/speaker/appearances.json record cityjs-london-2026, approved deck slides 1–24. External source is https://luma.com/wubadkjm. Confidence is high for the published subject and local fields. Relevant relationships are /blog/the-initialisation-trap-in-typescript, /blog/leveraging-metrics-to-communicate-business-value, /speaker/payment-iframe-performance, /speaker/halfstack-vienna-2026.
 
-Report-only description proposal is “How we wrapped an existing Vue SPA with static generation to render the first screen earlier, and measured rendering separately from full cashier readiness.” Retain HTML title and social title. Social description may use the same proposed description after approval. This adds the experiment’s measurement distinction. Effort is small. 
+Report-only description proposal is “How we wrapped an existing Vue SPA with static generation to render the first screen earlier, and measured rendering separately from full cashier readiness.” Retain HTML title and social title. Social description may use the same proposed description after approval. This adds the experiment’s measurement distinction. Effort is small.
 Brand trade-off is preserving author recognition in social/visible attribution while the technical title helps readers identify the subject. Acceptance for a later change requires source fidelity, approval compliance, unchanged canonical/H1/media and rendered channel verification. Measure the page’s technical and branded query cohorts, qualified visits and available slide/player/enquiry interactions using the common plan below.
 
 ### /speaker/halfstack-london-2025
@@ -208,7 +208,7 @@ Purpose is implementation. Primary intent is shared generated sdk ownership and 
 
 Evidence is content/speaker/appearances.json record halfstack-london-2025, approved deck slides 1–19. External source is https://halfstackconf.com/london/2025. Confidence is high for the published subject and local fields. Relevant relationships are /blog/from-release-candidates-to-continuous-deployment-player-cashier-journey, /speaker/automating-api-contracts, /speaker/react-advanced-london-may-2025.
 
-Recommendation is RETAIN each current HTML, description and social value. A rewrite has insufficient demonstrated benefit here. Effort is zero pending new source or audience evidence. 
+Recommendation is RETAIN each current HTML, description and social value. A rewrite has insufficient demonstrated benefit here. Effort is zero pending new source or audience evidence.
 Brand trade-off is preserving author recognition in social/visible attribution while the technical title helps readers identify the subject. Acceptance for a later change requires source fidelity, approval compliance, unchanged canonical/H1/media and rendered channel verification. Measure the page’s technical and branded query cohorts, qualified visits and available slide/player/enquiry interactions using the common plan below.
 
 ### /speaker/react-native-london-may-2025
@@ -234,7 +234,7 @@ Purpose is case study. Primary intent is balancing experimentation and engineeri
 
 Evidence is content/speaker/appearances.json record react-native-london-may-2025, approved deck slides 1–19. External source is https://www.guild.host/events/react-native-london-67hfek. Confidence is high for the published subject and local fields. Relevant relationships are /blog/outside-in-testing-strategy-building-confidence-for-continuous-deployment, /blog/stop-defaulting-to-options-objects-in-helper-functions-a-2026-decision-framework.
 
-Recommendation is RETAIN each current HTML, description and social value. A rewrite has insufficient demonstrated benefit here. Effort is zero pending new source or audience evidence. 
+Recommendation is RETAIN each current HTML, description and social value. A rewrite has insufficient demonstrated benefit here. Effort is zero pending new source or audience evidence.
 Brand trade-off is preserving author recognition in social/visible attribution while the technical title helps readers identify the subject. Acceptance for a later change requires source fidelity, approval compliance, unchanged canonical/H1/media and rendered channel verification. Measure the page’s technical and branded query cohorts, qualified visits and available slide/player/enquiry interactions using the common plan below.
 
 ### /speaker/react-advanced-london-may-2025
@@ -260,7 +260,7 @@ Purpose is event-focused record. Primary intent is consuming generated typescrip
 
 Evidence is content/speaker/appearances.json record react-advanced-london-may-2025 and existing authored summary. External source is https://londonjs.guild.host/presentations/shifting-left-with-automated-ikuvjh. Confidence is moderate, with exact transcript coverage unavailable. Relevant relationships are /speaker/automating-api-contracts, /speaker/halfstack-london-2025.
 
-Recommendation is RETAIN each current HTML, description and social value. A rewrite has insufficient demonstrated benefit here. Effort is zero pending new source or audience evidence. 
+Recommendation is RETAIN each current HTML, description and social value. A rewrite has insufficient demonstrated benefit here. Effort is zero pending new source or audience evidence.
 Brand trade-off is preserving author recognition in social/visible attribution while the technical title helps readers identify the subject. Acceptance for a later change requires source fidelity, approval compliance, unchanged canonical/H1/media and rendered channel verification. Measure the page’s technical and branded query cohorts, qualified visits and available slide/player/enquiry interactions using the common plan below.
 
 ### /speaker/automating-api-contracts
@@ -286,7 +286,7 @@ Purpose is specialist explanation. Primary intent is contract-first frontend/bac
 
 Evidence is content/speaker/appearances.json record cityjs-jsmonthly-april-2025, approved deck slides 1–24. External source is https://londonjs.guild.host/presentations/automating-api-contracts-npp77y. Confidence is high for the published subject and local fields. Relevant relationships are /blog/outside-in-testing-strategy-building-confidence-for-continuous-deployment, /speaker/halfstack-london-2025, /speaker/react-advanced-london-may-2025.
 
-Recommendation is RETAIN each current HTML, description and social value. A rewrite has insufficient demonstrated benefit here. Effort is zero pending new source or audience evidence. 
+Recommendation is RETAIN each current HTML, description and social value. A rewrite has insufficient demonstrated benefit here. Effort is zero pending new source or audience evidence.
 Brand trade-off is preserving author recognition in social/visible attribution while the technical title helps readers identify the subject. Acceptance for a later change requires source fidelity, approval compliance, unchanged canonical/H1/media and rendered channel verification. Measure the page’s technical and branded query cohorts, qualified visits and available slide/player/enquiry interactions using the common plan below.
 
 ### /speaker/jsmonthly-london-october-2024
@@ -312,7 +312,7 @@ Purpose is event-focused record. Primary intent is explaining engineering busine
 
 Evidence is content/speaker/appearances.json record jsmonthly-london-october-2024 and existing authored summary. External source is https://guild.host/presentations/leveraging-metrics-to-hxmrj9. Confidence is moderate, with exact transcript coverage unavailable. Relevant relationships are /blog/leveraging-metrics-to-communicate-business-value.
 
-Recommendation is RETAIN each current HTML, description and social value. A rewrite has insufficient demonstrated benefit here. Effort is zero pending new source or audience evidence. 
+Recommendation is RETAIN each current HTML, description and social value. A rewrite has insufficient demonstrated benefit here. Effort is zero pending new source or audience evidence.
 Brand trade-off is preserving author recognition in social/visible attribution while the technical title helps readers identify the subject. Acceptance for a later change requires source fidelity, approval compliance, unchanged canonical/H1/media and rendered channel verification. Measure the page’s technical and branded query cohorts, qualified visits and available slide/player/enquiry interactions using the common plan below.
 
 ### /speaker/moving-fast-with-confidence-2026-02-20
@@ -338,7 +338,7 @@ Purpose is implementation. Primary intent is transition from release candidates 
 
 Evidence is content/speaker/appearances.json record moving-fast-with-confidence-2026-02-20, approved deck slides 1–19. External source is No external event source recorded. Confidence is high for the published subject and local fields. Relevant relationships are /blog/from-release-candidates-to-continuous-deployment-player-cashier-journey, /blog/outside-in-testing-strategy-building-confidence-for-continuous-deployment, /speaker/halfstack-vienna-2026.
 
-Recommendation is RETAIN each current HTML, description and social value. A rewrite has insufficient demonstrated benefit here. Effort is zero pending new source or audience evidence. 
+Recommendation is RETAIN each current HTML, description and social value. A rewrite has insufficient demonstrated benefit here. Effort is zero pending new source or audience evidence.
 Brand trade-off is preserving author recognition in social/visible attribution while the technical title helps readers identify the subject. Acceptance for a later change requires source fidelity, approval compliance, unchanged canonical/H1/media and rendered channel verification. Measure the page’s technical and branded query cohorts, qualified visits and available slide/player/enquiry interactions using the common plan below.
 
 ### /speaker/building-payment-confidence-2026-02-26
@@ -364,7 +364,7 @@ Purpose is implementation. Primary intent is integration-testing a deposit flow.
 
 Evidence is content/speaker/appearances.json record building-payment-confidence-2026-02-26, approved deck slides 1–38. External source is No external event source recorded. Confidence is high for the published subject and local fields. Relevant relationships are /blog/outside-in-testing-strategy-building-confidence-for-continuous-deployment, /blog/testing-payment-flows-with-outside-in-testing-part-2, /speaker/outside-in-testing-at-system-boundaries, /speaker/halfstack-vienna-2026.
 
-Recommendation is RETAIN each current HTML, description and social value. A rewrite has insufficient demonstrated benefit here. Effort is zero pending new source or audience evidence. 
+Recommendation is RETAIN each current HTML, description and social value. A rewrite has insufficient demonstrated benefit here. Effort is zero pending new source or audience evidence.
 Brand trade-off is preserving author recognition in social/visible attribution while the technical title helps readers identify the subject. Acceptance for a later change requires source fidelity, approval compliance, unchanged canonical/H1/media and rendered channel verification. Measure the page’s technical and branded query cohorts, qualified visits and available slide/player/enquiry interactions using the common plan below.
 
 ### /speaker/mentorship-at-scale
@@ -390,7 +390,7 @@ Purpose is podcast. Primary intent is mentoring through growth and burnout. Seco
 
 Evidence is content/speaker/appearances.json record mentorship-at-scale and existing authored summary. External source is https://www.youtube.com/watch?v=e67nrLKoP-k. Confidence is moderate, with exact transcript coverage unavailable. Relevant relationships are /blog/channeling-failure-into-success-mentoring-lessons-for-engineers, /blog/strategic-mentorship-maximising-impact-with-new-joiners.
 
-Recommendation is RETAIN each current HTML, description and social value. A rewrite has insufficient demonstrated benefit here. Effort is zero pending new source or audience evidence. 
+Recommendation is RETAIN each current HTML, description and social value. A rewrite has insufficient demonstrated benefit here. Effort is zero pending new source or audience evidence.
 Brand trade-off is preserving author recognition in social/visible attribution while the technical title helps readers identify the subject. Acceptance for a later change requires source fidelity, approval compliance, unchanged canonical/H1/media and rendered channel verification. Measure the page’s technical and branded query cohorts, qualified visits and available slide/player/enquiry interactions using the common plan below.
 
 ### /speaker/can-ai-take-this
@@ -416,7 +416,7 @@ Purpose is podcast. Primary intent is engineering responsibility as ai contribut
 
 Evidence is content/speaker/appearances.json record can-ai-take-this and existing authored summary. External source is https://www.linkedin.com/posts/eacardenes_ep-1-can-ai-take-this-feat-eduardo-aparicio-activity-7493718985906057217-VBbU. Confidence is moderate, with exact transcript coverage unavailable. Relevant relationships are the archive and topic navigation.
 
-Recommendation is RETAIN each current HTML, description and social value. A rewrite has insufficient demonstrated benefit here. Effort is zero pending new source or audience evidence. 
+Recommendation is RETAIN each current HTML, description and social value. A rewrite has insufficient demonstrated benefit here. Effort is zero pending new source or audience evidence.
 Brand trade-off is preserving author recognition in social/visible attribution while the technical title helps readers identify the subject. Acceptance for a later change requires source fidelity, approval compliance, unchanged canonical/H1/media and rendered channel verification. Measure the page’s technical and branded query cohorts, qualified visits and available slide/player/enquiry interactions using the common plan below.
 
 ### /speaker/sharon-hack-the-visual-2015
@@ -442,7 +442,7 @@ Purpose is event-focused demonstration. Primary intent is historical interactive
 
 Evidence is content/speaker/appearances.json record sharon-hack-the-visual-2015 and existing authored summary. External source is https://devpost.com/software/sharon. Confidence is moderate, with exact transcript coverage unavailable. Relevant relationships are the archive and topic navigation.
 
-Recommendation is RETAIN each current HTML, description and social value. A rewrite has insufficient demonstrated benefit here. Effort is zero pending new source or audience evidence. 
+Recommendation is RETAIN each current HTML, description and social value. A rewrite has insufficient demonstrated benefit here. Effort is zero pending new source or audience evidence.
 Brand trade-off is preserving author recognition in social/visible attribution while the technical title helps readers identify the subject. Acceptance for a later change requires source fidelity, approval compliance, unchanged canonical/H1/media and rendered channel verification. Measure the page’s technical and branded query cohorts, qualified visits and available slide/player/enquiry interactions using the common plan below.
 
 ## Measurement and evidence limits

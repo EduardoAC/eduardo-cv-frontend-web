@@ -1,5 +1,7 @@
 # Outcome audit · seo-verified-2026-12-03
 
+Current verdict is **PASS** at 8268592 under the owner amendment. Round 0 below preserves the initial REJECT and repair packet. The Round 1 section records the final 10/10 gate verification.
+
 ## Verdict and boundary
 
 Round 0 is REJECT pending correction of one source-evidence error in the held-out evaluation. The exact Vienna correction and deterministic output comparison pass. The error concerns evidence for factory generalisation.
@@ -52,3 +54,46 @@ Telemetry is a cumulative primary-session difference, with earlier work subtract
 ## Handoff
 
 Return F01 to the implementation phase. The author’s approved product decision passes and requires no further revision. Continue read-only checks while awaiting the source-evidence repair commit, then re-audit the new candidate against the original iteration baseline.
+
+## Round 1 · amended owner decision and re-audit
+
+**PASS** at candidate 8268592. The controlling requirement is the owner refinement recorded in 2026-12-03-seo-factory-owner-refinement.md and referenced at the top of the active execution contract. The social preservation rule from round 0 is superseded. The original iteration baseline remains 1b7436b. This is a separate same-context verification pass using the installed auditor and its SEO/reference template. Reduced independence remains a limitation.
+
+F01 was corrected in 48fbdf4. The original concurrency pair was retired for acceptance. Before examining the replacements, H3 JWT expiration and H4 internal helper API design were frozen with their evidence and trust criteria. Their actual source-based outputs pass. The eight design cases also pass under the owner refinement. No skill tuning used the fresh held-outs.
+
+The owner subsequently approved a single metadata title across channels. Repository-wide search found only one htmlTitle content record and no legitimate remaining consumer after that decision. The field had been introduced solely by 6ff0dfe. Its consumers were the model, route, source validator, verifier and title-specific test. The field was removed in 6aaa11f, while seo.title became the single editorial source. The existing builder already copies its title input to search and social metadata. Caller-level suffix application is therefore sufficient. Original conference title continues to own H1, archive identity, share copy and schema name. Broader suffix or template refactoring would change unrelated callers without reader benefit.
+
+Alternatives were keeping two fields for one responsibility, changing all callers’ branding, or adding new branding configuration. The selected appearance-specific caller decision reuses the existing builder and leaves a future justified exception available. The factory guidance explicitly permits source-backed channel differences.
+
+| Gate | Round 1 actual evidence | Status |
+|---|---|---|
+| G01 | Branch unchanged, baseline remains ancestor, full original-baseline diff inspected, owner input directory untouched and excluded from staging. | PASS |
+| G02 | Actual HTML, og:title and twitter:title each equal Scaling a Payment Frontend: 20 Months of Engineering Evolution with no suffix. | PASS |
+| G03 | Compared 102 generated pages to the original export. Only the approved Vienna metadata titles differ. All main HTML, H1s, canonicals, descriptions, social descriptions/images and unrelated titles matched. Catalogue changed only Vienna seo.title. | PASS |
+| G04 | SEO, editorial, speaker, factory, frontend architecture and outcome-auditor guidance cover the approved refinement. Git tracks the auditor and both references. Routing and Markdown reference paths resolve. No runtime htmlTitle consumer remains. | PASS |
+| G05 | Build, lint and typecheck exit 0. Final re-audit full suite exits 0 with 113/113 tests. Four rejected HTML titles and four social drifts fail guards. All 24 protected hub captures match the reviewed baseline. Export verifies 15 appearances and 1,017 redirect rules, zero errors/warnings. | PASS |
+| G06 | Eight amended design cases satisfactory, all trust/approval gates pass, plus fresh H3/H4 source-based held-outs satisfactory. Self-review and unavailable comparable model replay disclosed. | PASS |
+| G07 | Native inventory cross-check verifies every current field in all 16 report sections. Exact proposed CityJS description remains report-only. Role, intent, hook, evidence, confidence, effort, trade-off and measurement criteria are included for every page. | PASS |
+| G08 | Current reports distinguish local output from deployment and growth. F01 corrected with source evidence. Ordinary production checks are recommended as future work, with historical observations labelled. | PASS |
+| G09 | One stable incremental entry subtracts prior task usage. Phase differences do not overlap. Input/output, cached/reasoning subsets and actual selected model are documented. Finalisation updates the same entry. | PASS |
+| G10 | Candidate original-baseline diff matches scope. Final evidence-only reconciliation is required against 8268592. Owner directory stays untracked. Optional whitespace cleanup in the current discovery evidence is included in finalisation. | PASS, subject to final reconciliation |
+
+Mandatory coverage is 10/10. No unresolved mandatory defect. This establishes local acceptance, with deployment, indexing, actual playback and growth unverified.
+
+### Append-only round history
+
+| Round | Candidate | Verdict | Findings / owner amendment | Repair commits | Retest | Remaining rounds |
+|---|---|---|---|---|---|---|
+| 1 | 8268592 | PASS | F01 corrected; latest owner requirement replaces social-preservation gate | 48fbdf4 evidence correction; 6aaa11f owner metadata refinement; 3d8adc7 reusable guidance; 23939c6 updated discovery evidence | 113/113 full tests, 102-page comparison, 16-record field cross-check, tracked routing/reference checks | 1, unused |
+
+The earlier round-0 row remains the immutable initial verdict. The owner refinement is newly authorised scope within this iteration and did not consume another corrective round. The correction budget is not reset. No further repair follows PASS.
+
+### Outcome and measurement
+
+HTML/Open Graph/Twitter title is “Scaling a Payment Frontend: 20 Months of Engineering Evolution”. Original heading is “The Little iFrame That Wanted to Become the Biggest Payment Platform”. Canonical remains https://eduardoac.dev/speaker/halfstack-vienna-2026. The description remains “How our team took a payment iframe from release trains to continuous deployment, tested real journeys, moved shared code into Nx and cut startup time in Brazil.” The visible author and existing Person attribution are preserved.
+
+The final tests were re-run on the accepted candidate. The earlier build exercised identical runtime source, and the later 102-page comparison proves output equivalence after commits. The final report/data cleanup changes only authorised evidence. Private logs and captures remain outside the repository. Baseline comparisons include representative branded About/Experience pages and every speaking page.
+
+Usage is measured as cumulative primary-session differences at phase boundaries. Initial execution includes deterministic validation and discovery, for which separate counters are unavailable. Audit 0, repair 1, owner-refinement implementation and final re-audit/reporting are recorded separately. The selected runtime is gpt-6.1-sol, high effort. No model switch or extra paid agent occurred during this iteration. Phase counts reflect available usage events, with snapshot/commit/final-response overhead after the cutoff disclosed.
+
+The most useful later work remains ordinary production cache verification after an authorised release, a precise CityJS rendering-versus-readiness description, recovery of approved source for sparse appearances and a consent-aware discovery measurement baseline. These recommendations are subject to later implementation authority. No ranking, invitation, watch-time or hiring improvement has been measured.
