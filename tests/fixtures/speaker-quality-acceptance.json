@@ -75,4 +75,16 @@
     ["unapproved visual change", "FAIL"],
     ["performance budget regression", "INVESTIGATE"]
   ]
+,
+  "approvedHtmlTitles": {
+    "halfstack-vienna-2026": {
+      "title": "Scaling a Payment Frontend: 20 Months of Engineering Evolution",
+      "rejected": [
+        "Scaling a Payment Frontend Over 20 Months",
+        "20 Months of Payment Platform Engineering",
+        "Scaling a Payment Frontend: 20 Months of Engineering Evolution — HalfStack Vienna 2026",
+        "Scaling a Payment Frontend: 20 Months of Engineering Evolution | Eduardo Aparicio Cárdenes"
+      ]
+    }
+  }
 }

@@ -328,6 +328,33 @@ test('acceptance · the export and plan CLI detect source-bypassing faults', asy
   }
 });
 
+test('acceptance · approved HTML titles survive rendering and rejected variants fail the export guard', async (t) => {
+  const { dist } = temporaryExport(t);
+  for (const [id, approval] of Object.entries(acceptance.approvedHtmlTitles)) {
+    const talk = stock.find((entry) => entry.id === id);
+    assert.equal(talk.seo.htmlTitle, approval.title);
+    const file = join(dist, 'speaker', talk.slug + '.html');
+    const result = run('verify-speaker-output.js', '--dist', dist, '--inventory');
+    assert.equal(result.status, 0, result.output);
+    const page = JSON.parse(result.stdout).inventory.find((entry) => entry.id === id);
+    assert.equal(page.title, approval.title);
+    assert.deepEqual(page.h1, [talk.title]);
+    assert.deepEqual(page.canonical, [origin + '/speaker/' + talk.slug]);
+    assert.equal(page.description, talk.seo.description);
+    for (const platform of ['og', 'twitter']) {
+      assert.deepEqual(page.social[platform + ':title'], [talk.seo.title + ' | Eduardo Aparicio Cárdenes']);
+    }
+    for (const rejected of approval.rejected) {
+      await t.test(rejected, () => changedFile(file,
+        (html) => html.replace(/<title>[^<]+<\/title>/, '<title>' + rejected + '</title>'), () => {
+          const failed = run('verify-speaker-output.js', '--dist', dist, '--json');
+          assert.equal(failed.status, 1, failed.output);
+          assert(JSON.parse(failed.stdout).findings.some((finding) => finding.id === id && finding.rule === 'SEO_METADATA'));
+        }));
+    }
+  }
+});
+
 test('acceptance · inventory exposes rendered headings and inherited social metadata', () => {
   const result = run('verify-speaker-output.js', '--inventory');
   assert.equal(result.status, 0, result.output);
