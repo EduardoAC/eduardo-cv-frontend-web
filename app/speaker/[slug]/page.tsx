@@ -31,6 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!talk) notFound();
   const metadata = speakerMetadata(talkPath(talk.slug), speakerAuthorTitle(talk.seo?.title ?? talk.shortTitle ?? talk.title),
     talk.seo?.description ?? talk.premise ?? `${talk.title}, with Eduardo Aparicio Cárdenes.`, getTalkCover(talk));
+  if (talk.seo?.htmlTitle) metadata.title = { absolute: talk.seo.htmlTitle };
   return isIndexableTalk(talk) ? metadata : { ...metadata, robots: { index: false, follow: true } };
 }
 

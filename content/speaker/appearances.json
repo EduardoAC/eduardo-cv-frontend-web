@@ -2124,6 +2124,7 @@
     "shortTitle": "The Little iFrame at HalfStack Vienna",
     "seo": {
       "title": "20 Months of Payment Platform Engineering",
+      "htmlTitle": "Scaling a Payment Frontend: 20 Months of Engineering Evolution",
       "description": "How our team took a payment iframe from release trains to continuous deployment, tested real journeys, moved shared code into Nx and cut startup time in Brazil.",
       "subject": "Engineering evolution of a production payment frontend across delivery, confidence, maintainability and performance"
     }

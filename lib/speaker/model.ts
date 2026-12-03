@@ -54,7 +54,7 @@ export type Appearance = {
   format?: 'conference' | 'meetup' | 'podcast' | 'demonstration';
   title: string;
   shortTitle?: string;
-  seo?: { title: string; description: string; subject: string };
+  seo?: { title: string; htmlTitle?: string; description: string; subject: string };
   event?: string;
   location?: string;
   date?: string;

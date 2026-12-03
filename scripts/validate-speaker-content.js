@@ -133,6 +133,7 @@ async function validateAppearance(appearance, { roots, articleSlugs, appearanceI
   assert(workKey === undefined || isKey(workKey), 'Invalid work identifier');
   assert([shortTitle, event, location, premise].every((value) => value === undefined || isText(value)), 'Invalid presentation metadata');
   if (seo !== undefined) {
+    assert(seo.htmlTitle === undefined || isText(seo.htmlTitle), 'HTML title override must be nonempty text');
     assert(isRecord(seo) && [seo.title, seo.description, seo.subject].every(isText) &&
       !seo.title.includes(' | Eduardo Aparicio Cárdenes'), 'SEO needs a title without the author suffix, a description and a subject');
   }
