@@ -565,21 +565,25 @@ test('organisers can open the mobile navigation and retry an actual speaking enq
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block',
   });
-  let attempts = 0;
   const sent = [];
+  const enquiry = {
+    kind: 'contact', subject: 'Speaking enquiry', name: 'Audit Visitor',
+    email: 'audit@example.test', message: 'A local test of the speaking form.',
+  };
   await context.route('**/*', async (r) => {
     const request = r.request();
     const url = new URL(request.url());
-    if (request.method() === 'POST' && url.pathname.startsWith('/subscribe')) {
-      attempts += 1;
-      sent.push(request.postDataJSON());
-      await r.fulfill({
-        status: 200,
-        json: attempts === 1 ? { success: true } : { success: true, contactAccepted: true },
-        headers: { 'Access-Control-Allow-Origin': origin },
-      });
-    } else if (url.origin === origin) await r.continue();
-    else await r.abort();
+    if (url.origin === origin) return r.continue();
+    if (request.method() !== 'POST' || request.resourceType() !== 'fetch' ||
+        request.headers()['content-type'] !== 'application/json') return r.abort();
+    const body = request.postDataJSON();
+    if (body?.kind !== enquiry.kind) return r.abort();
+    sent.push(body);
+    return r.fulfill({
+      status: 200,
+      json: sent.length === 1 ? { success: true } : { success: true, contactAccepted: true },
+      headers: { 'Access-Control-Allow-Origin': origin },
+    });
   });
   const page = await context.newPage();
   await page.goto(origin + '/');
@@ -600,19 +604,17 @@ test('organisers can open the mobile navigation and retry an actual speaking enq
   await invitation.getByRole('link', { name: enquiryName }).click();
   const form = page.getByRole('form', { name: 'Speaking enquiry' });
   await expect(form).toBeVisible();
-  await form.getByLabel('Name').fill('Audit Visitor');
-  await form.getByLabel('Email').fill('audit@example.test');
-  await form.getByLabel('Message').fill('A local test of the speaking form.');
+  await form.getByLabel('Name').fill(enquiry.name);
+  await form.getByLabel('Email').fill(enquiry.email);
+  await form.getByLabel('Message').fill(enquiry.message);
   const send = form.getByRole('button', { name: 'Send message' });
   await send.click();
   await expect(page.locator('#contact-form').getByRole('alert')).toHaveText(/could not be sent/);
-  assert.equal(attempts, 1, 'The first submission must reach the email worker before retrying');
-  await expect(form.getByLabel('Message')).toHaveValue('A local test of the speaking form.');
+  assert.equal(sent.length, 1, 'The first submission must reach the email worker before retrying');
+  await expect(form.getByLabel('Message')).toHaveValue(enquiry.message);
   await send.click();
   await expect(page.getByRole('status').filter({ hasText: 'Your message was sent' })).toBeVisible();
-  assert.equal(attempts, 2);
-  assert.equal(sent[0].kind, 'contact');
-  assert.equal(sent[0].subject, 'Speaking enquiry');
+  assert.deepEqual(sent, [enquiry, enquiry]);
   await context.close();
 });
 
