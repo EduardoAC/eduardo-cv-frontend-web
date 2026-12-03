@@ -49,6 +49,8 @@ For speaking, run `npm run speaker:verify -- --json` against the real static exp
 
 Compare the initial HTML from the reviewed and candidate exports. For a metadata edit, record the route, H1, canonical, title, description and inherited social text. Reuse that inventory for the outcome report. Check uniqueness and the approved rendered values with the gate, and review scope, overlap and evidence against the visible content with editorial judgement. Check status, redirects, robots, sitemap and structured data where affected. Record public responses separately from the local export and reserve ranking claims for measured results. [Google Search Central](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)
 
+Check that each machine-readable URL has a single source. A static public file and a framework-generated route for the same path can conflict in development even when the export looks correct. Verify the ordinary response in both modes when changing route ownership.
+
 ## Audit a connected content area
 
 1. Save the reviewed export and run the native inventory. Compare neighbouring pages by the question they answer and the evidence they offer. Shared context can serve an overview, method, worked implementation or historical record. Use page/query data to assess observed competition.
