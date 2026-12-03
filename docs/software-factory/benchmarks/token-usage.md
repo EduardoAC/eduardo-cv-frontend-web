@@ -148,3 +148,29 @@ Source confidence and impact confidence are reported separately. Missing analyti
 Phases are non-overlapping and sum to the incremental total. Cached input and reasoning are subsets, not extra costs added to the token total. Same-context scenario success establishes absolute observed behaviour and does not establish independent generalisation, organic growth or model efficiency. The prior iteration differs in scope and acceptance fixtures, so raw totals are not an efficiency benchmark. A future owner-authorised cheaper-model experiment should reuse the frozen inputs/rubric and compare accepted outcomes, false RETAIN, unsupported changes, first-pass acceptance, failed gates and rework tokens.
 
 [Outcome audit](../../audits/2026-12-03-seo-v2-outcome.md) · [Capability evidence](../../audits/2026-12-03-seo-v2-evaluations.md) · [Discovery report](../../audits/2026-12-03-seo-v2-discovery.md)
+
+## 2026-12-03 · speaker-performance-metadata-2026-12-03
+
+| Field | Value |
+|---|---|
+| Task / verdict | Approved speaking performance metadata · BLOCKED at M08 because per-task usage telemetry is unavailable; product output gates M01–M07 pass. |
+| Branch | `feature/speaker-performance-metadata` |
+| Protected baseline | `82befba3f6358ecd3090bf2f0e753b96733544f7` |
+| Audited implementation candidate | `18a50b682eb8a3bf753964ca6a617b2a89597239` |
+| Implementation revisions | `c8d0ba3` acceptance freeze; `3607a9c` Alicante; `18a50b6` CityJS. Evidence-only report and benchmark commits are after the cutoff. |
+| Model / effort | GPT-6-based Codex per session context; exact served model and reasoning effort unavailable. No model-selection control or additional agent session was available. |
+| Input tokens | Unavailable; not zero. No per-session usage events were exposed. |
+| Cached input tokens | Unavailable; subset of input and not added separately. |
+| Uncached input tokens | Unavailable. |
+| Output tokens | Unavailable. |
+| Reasoning tokens | Unavailable; subset semantics cannot be reconciled without source telemetry. |
+| Incremental total | Unavailable; no estimate or efficiency claim. |
+| Measurement source | Session tool set exposed no primary-session token events or reliable per-task usage counter. Transcript reconstruction cannot provide exact token accounting. |
+| Boundary | This user's implementation request through 2026-12-03T11:44:02Z; exact start time was not captured. Benchmark/report commits, final reconciliation and response occur after cutoff. |
+| Calls / elapsed | Unavailable from a reliable primary-session meter; not inferred from visible tool calls. |
+| Phase counts | Unavailable. |
+| Checks and outcomes | Node 24.14.0; native export 15 appearances and 1,017 redirects with 0 errors/warnings; independent HTML title/description extraction exact; 16-entry inventory changed only in the six approved metadata fields on Alicante and CityJS; speaker suite 110/110; lint and typecheck pass. |
+| Rework | 0 product correction rounds. Browser tests initially hit sandbox loopback `EPERM`, then the full suite passed when rerun with local-server access. Type generation's tracked route-reference change was restored to baseline. |
+| Efficiency interpretation | The requested reduction in reasoning effort or tokens is not measurable here. No cost-per-outcome or model-efficiency improvement is claimed; comparable usage telemetry is required. |
+
+This entry preserves the requested incremental benchmark boundary and explicitly records the unavailable counters. It does not treat missing telemetry as zero or compare incomparable prior iterations.
