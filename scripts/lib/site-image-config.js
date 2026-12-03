@@ -12,7 +12,7 @@ const speakerCoverImages = ({ deck, cover, recording }) => ({
 const SITE_IMAGE_SPECS = [
   ...Object.entries(mentoringMedia).map(([role, image]) => ({
     source: image.src,
-    widths: role === 'booking' ? [160, 245, 340, 540] : [320, 490, 640, 800, 960],
+    widths: role === 'booking' ? [320, 432, 640, 864] : [320, 490, 640, 800, 960],
     usage: 'mentor-' + role,
   })),
   ...speakerAppearances.flatMap((appearance) => {

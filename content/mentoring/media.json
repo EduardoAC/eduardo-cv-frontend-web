@@ -7,25 +7,25 @@
     "origin": "Site-authored editorial illustration"
   },
   "story": {
-    "src": "/images/mentoring/unfiltered-engineer-artwork.webp",
-    "width": 1200,
-    "height": 675,
+    "src": "/images/mentoring/unfiltered-engineer-editorial.webp",
+    "width": 1280,
+    "height": 720,
     "alt": "",
-    "origin": "Site-authored episode illustration"
+    "origin": "Owner-supplied original editorial cover from the V3 design pack"
   },
   "recording": {
-    "src": "/images/mentoring/mentorship-at-scale-artwork.webp",
-    "width": 1200,
-    "height": 675,
+    "src": "/images/mentoring/mentorship-at-scale-editorial.webp",
+    "width": 1280,
+    "height": 720,
     "alt": "",
-    "origin": "Site-authored episode illustration"
+    "origin": "Owner-supplied original editorial cover from the V3 design pack"
   },
   "booking": {
-    "src": "/images/mentoring/mentoring-calendar.webp",
-    "width": 720,
-    "height": 560,
+    "src": "/images/mentoring/mentor-booking-illustration.webp",
+    "width": 864,
+    "height": 790,
     "alt": "",
-    "origin": "Site-authored editorial illustration"
+    "origin": "Owner-supplied transparent mentoring illustration from the V3 design pack"
   },
   "strategic_mentorship": {
     "src": "/images/blog/strategic-mentorship-maximising-impact-with-new-joiners/hero-strategic-mentorship-maximising-impact-with-new-joiners.jpeg",
