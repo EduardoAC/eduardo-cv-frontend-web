@@ -3,10 +3,9 @@ import Image from 'next/image';
 import styles from './MentorProfile.module.scss';
 import { mentorPlatforms, certificate } from './data';
 import ReviewsGrid from './ReviewsGrid';
-import adplistReviews from './adplist-reviews.json';
-import mentoringClubReviews from './mentoring-club-reviews.json';
 import BookingModalClient from './BookingModalClient';
 import Container from '@/components/layout/Container';
+import { legacyArchive } from './testimonials';
 
 const platformLogoMeta: Record<string, { width: number; height: number }> = {
   ADPList: { width: 909, height: 256 },
@@ -67,11 +66,9 @@ export default function MentorProfilePage() {
       </section>
 
       {mentorPlatforms.map(platform => {
-        let reviews = null;
-        if (platform.name === 'ADPList') reviews = adplistReviews;
-        if (platform.name === 'Mentoring Club') reviews = mentoringClubReviews;
+        const reviews = legacyArchive.filter(review => review.source.platform === platform.id);
         return (
-          <section key={platform.name} className={styles.platformSection}>
+          <section key={platform.id} className={styles.platformSection}>
             <div className={styles.platformHeader}>
               <Image
                 src={platform.logo}
@@ -86,7 +83,7 @@ export default function MentorProfilePage() {
               </h2>
             </div>
             <p>{platform.description}</p>
-            {reviews && (
+            {reviews.length > 0 && (
               <div className={styles.reviewsSection}>
                 <h3>Reviews</h3>
                 <ReviewsGrid reviews={reviews} />

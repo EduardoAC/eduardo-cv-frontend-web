@@ -1,0 +1,29 @@
+{
+  "legacyRecords": [
+    {"id": "adplist-01", "platform": "adplist", "sha256": "b0cbe3575f7dc6689aee3d9389083b1734b131a555af1176e1cb927c91c8f417", "publication": "legacy-only", "categories": ["career-growth"]},
+    {"id": "adplist-02", "platform": "adplist", "sha256": "2d8e29ea4928159710239df2f2380eb6a761c921145ae3ce2e0e2f44a60cd0a9", "publication": "legacy-only", "categories": ["career-growth"]},
+    {"id": "adplist-03", "platform": "adplist", "sha256": "03db9a6763198a86f1928769b94aee5f4c61eef4478445b466e2481a5267ab6b", "publication": "legacy-only", "categories": ["personal-growth"]},
+    {"id": "adplist-04", "platform": "adplist", "sha256": "7083122498be5341d7fc23214288b05389bd367abdcaf69dab68a2c32a715afe", "publication": "legacy-only", "categories": ["interviews"]},
+    {"id": "adplist-05", "platform": "adplist", "sha256": "c3af7143ea4c0fe7b75e5cd9ac2c32660440fd3bc948eabf4749e6b7121df962", "publication": "legacy-only", "categories": ["interviews"]},
+    {"id": "adplist-06", "platform": "adplist", "sha256": "574a561c720766d1c15a37c25a801acafad0212ba09ae3af4bacc09d75e2c37c", "publication": "legacy-only", "categories": ["career-growth"]},
+    {"id": "adplist-07", "platform": "adplist", "sha256": "0f0feae213e96b09ff40c96564600fb6e3341dbd3c969b9c808431707454dec2", "publication": "legacy-only", "categories": []},
+    {"id": "adplist-08", "platform": "adplist", "sha256": "5989be2a4d9b36b3078af17a0823178fda20b711b7347915dc5c40aa7879cdfd", "publication": "legacy-only", "categories": ["career-growth"]},
+    {"id": "mentoring-club-01", "platform": "mentoring-club", "sha256": "ffb613b8e44d2b289f24cf514d5f3da67cdf28906bef25e07d3e0a98575325fa", "publication": "legacy-only", "categories": []},
+    {"id": "mentoring-club-02", "platform": "mentoring-club", "sha256": "7f8e078dbb80e1c5b226e45ead27edd4816e0309054eb327b65f3802f9357d8d", "publication": "legacy-only", "categories": []},
+    {"id": "mentoring-club-03", "platform": "mentoring-club", "sha256": "c0f3047a31ad9053be38437fad3c6be19b916f6da1ee023d781f54d1a9cf9fd2", "publication": "legacy-only", "categories": ["career-growth"]},
+    {"id": "mentoring-club-04", "platform": "mentoring-club", "sha256": "228d328133ba9a2a276aaeffa97eb0efa06eaf46de9fd2452534fa145b48e761", "publication": "legacy-only", "categories": []},
+    {"id": "mentoring-club-05", "platform": "mentoring-club", "sha256": "01124b91eb52634430beb50ebfd6c118ab38341a4d6fd2e6c9778a7192ec3e8b", "publication": "legacy-only", "categories": []},
+    {"id": "mentoring-club-06", "platform": "mentoring-club", "sha256": "c8e8e98530d78cc7ce6b9eeb0619be6f60b25fee356ea029d61959d0248af0a7", "publication": "legacy-only", "categories": []},
+    {"id": "mentoring-club-07", "platform": "mentoring-club", "sha256": "23a6c41ccfbba09742be175171a637f6b158e7bb5033cf6c0ea249239652a599", "publication": "legacy-only", "categories": ["technical-skills"]},
+    {"id": "mentoring-club-08", "platform": "mentoring-club", "sha256": "7508115e9d5f97833a32d5616b16ab5161f65bfaa49ea2a661d4e19e187328f4", "publication": "legacy-only", "categories": []},
+    {"id": "mentoring-club-09", "platform": "mentoring-club", "sha256": "5fead24be9b55988041271796e91ab444bce8cb33b37e07eed98fa9de42f509c", "publication": "legacy-only", "categories": []},
+    {"id": "mentoring-club-10", "platform": "mentoring-club", "sha256": "d66b1cef5d9f6248204a22d8c98947f18c3427ff47a215ce337881369855e53e", "publication": "legacy-only", "categories": ["personal-growth"], "languages": ["en", "es"]},
+    {"id": "mentoring-club-11", "platform": "mentoring-club", "sha256": "c49ad5eeb25141fb29021ba7caed5a316f216999bdbaf98497db4c6a57591144", "publication": "legacy-only", "categories": []},
+    {"id": "mentoring-club-12", "platform": "mentoring-club", "sha256": "a445bba6e4151abaf2225c3483ac19cfb8c51332c24cdf29494516ebc6ce142b", "publication": "legacy-only", "categories": ["technical-skills"]},
+    {"id": "mentoring-club-13", "platform": "mentoring-club", "sha256": "4ae88618bde718708a233582ef8f781c0f1dc26b3c7fdab9d56e43418f1fdc1f", "publication": "legacy-only", "categories": ["interviews"]},
+    {"id": "mentoring-club-14", "platform": "mentoring-club", "sha256": "1e075957cabd17bc18817366f43674fcd744076c60bdf2a0d8f5f76742421941", "publication": "legacy-only", "categories": ["technical-skills"]},
+    {"id": "mentoring-club-15", "platform": "mentoring-club", "sha256": "34bdd3e3d66880066931927d27827240c6660453eb8ee5d0cf71002bfbe6d5ec", "publication": "legacy-only", "categories": []},
+    {"id": "mentoring-club-16", "platform": "mentoring-club", "sha256": "3692cb06210359c27e3619f4dc16e74794eedb7b7dd97a724e9b2a29cfc463a7", "publication": "legacy-only", "categories": []}
+  ],
+  "approvedPortraits": {}
+}
