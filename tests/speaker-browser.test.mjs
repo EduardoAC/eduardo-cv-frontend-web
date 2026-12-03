@@ -578,7 +578,7 @@ test('organisers can open the mobile navigation and retry an actual speaking enq
         request.headers()['content-type'] !== 'application/json') return r.abort();
     const body = request.postDataJSON();
     if (body?.kind !== enquiry.kind) return r.abort();
-    sent.push(body);
+    sent.push({ url: url.href, body });
     return r.fulfill({
       status: 200,
       json: sent.length === 1 ? { success: true } : { success: true, contactAccepted: true },
@@ -614,7 +614,9 @@ test('organisers can open the mobile navigation and retry an actual speaking enq
   await expect(form.getByLabel('Message')).toHaveValue(enquiry.message);
   await send.click();
   await expect(page.getByRole('status').filter({ hasText: 'Your message was sent' })).toBeVisible();
-  assert.deepEqual(sent, [enquiry, enquiry]);
+  assert.deepEqual(sent.map(({ body }) => body), [enquiry, enquiry]);
+  const expectedWorkerUrl = process.env.SPEAKER_EXPECTED_EMAIL_WORKER_URL ?? sent[0].url;
+  assert(sent.every(({ url }) => url === expectedWorkerUrl), 'Both submissions must reach the expected email worker URL');
   await context.close();
 });
 
