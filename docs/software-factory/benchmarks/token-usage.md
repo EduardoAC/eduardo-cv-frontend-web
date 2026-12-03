@@ -30,3 +30,32 @@ Append one measured entry per completed task. Record the provider accounting bou
 The provider recorded 3,092,615 tokens per completed improvement check and 3,779,863 per application/content commit. These ratios include cached context and the whole measured delivery, including tests and reporting. The main rework came from checking generated backlinks after inspecting the source, which removed four draft duplicate links, and restoring the backlink for a labelled reference exposed by the holistic review. Separate rework and phase token totals are unavailable.
 
 Future runs can start with one compact exported inventory, inspect both ends of affected links, and reuse the captured baseline and focused CLI fixtures before the full gate. Keep repeated build output private and surface summaries and errors. These choices reduce repeated inspection opportunities; this single observation provides the comparison point for a subsequent measured run. [Final validation and outcome](../../audits/2026-12-03-speaking-ecosystem-seo-outcomes.md#final-validation-replay)
+
+## 2026-12-03 · Targeted speaking engineering authority and metadata
+
+| Field | Value |
+|---|---|
+| Branch | `feature/speaker-engineering-authority-and-metadata` |
+| Factory version | `b90d70f` |
+| Model | `gpt-6.2-sol` in the primary session and both editorial replay sessions |
+| Reasoning effort | `xhigh` in all three measured sessions |
+| Input tokens | 10,775,227 |
+| Cached input tokens | 10,595,328 (included in input) |
+| Output tokens | 50,247 |
+| Reasoning output tokens | 17,661 (included in output) |
+| Total tokens | 10,825,474 |
+| Derived uncached input | 179,899 |
+| Model switches and sessions | Zero recorded switches. Primary delivery 10,655,166 tokens. Revised-guidance replay 99,614. Original-guidance replay 70,694. |
+| Execution time | 22 min 53 s from primary session start to the last measured usage event at 08:59:32.242 GMT. The two replay sessions ran within that interval. |
+| Tool invocations | 87 recorded calls across the three sessions, including 82 in the primary session. A wrapper call can contain parallel operations or shell subprocesses. |
+| Completed improvements | Two implementation work packages. Vienna narrative and relationships, and differentiated metadata across seven audited presentations. |
+| Implementation commits | Two application content commits, `bfbe607` and `ee5f106`. The outcome, guidance and harness commits are counted separately. |
+| Tests and quality outcome | 104/104 final tests passed. Build, lint and typecheck passed. The export verified 15 appearances and 1,017 rules with zero errors or warnings. All 36 protected captures matched. One justified specialist relationship was added, and four titles and six descriptions changed across the seven pages. |
+| Rework | The first browser baseline was repeated with approval for loopback access. The inventory assertion reproduced the missing field before the harness fix. |
+| Measurement source | Latest cumulative Codex Desktop rollout usage event for each measured session, with tool call counts through the same event. Quality evidence comes from the native export and test output. |
+| Measurement coverage | The primary session began at 08:36:38.857 GMT. Coverage includes discovery, supplied audit review, source verification, implementation, testing, outcome reporting, factory guidance, the harness and the final acceptance replay. Two isolated editorial sessions are counted once each. |
+| Limitations | The benchmark write, its commit, subsequent branch review and final response fall after the snapshot. Approval-review usage could not be attributed to this delivery. Disjoint phase and rework token totals are unavailable. |
+
+The prior broad speaking delivery recorded 34,018,769 primary-session tokens. This primary session recorded 10,655,166, 68.7% lower, with a narrower scope, supplied targeted context and an established native gate. The provider recorded 5,412,737 tokens per implementation work package and the same per application content commit in this run, including both replay sessions and shared delivery work. The prior entry used 11 completed checks and nine application content commits. The differently scoped denominators limit the comparison. The revised guidance replay used more tokens than the original-guidance replay in this pair. Different evaluators and response lengths limit the inference.
+
+For the next targeted review, reuse one export inventory for the H1, search and social comparison, record a source cue and reader question per candidate, and replay the closest fixture before the full browser suite. Compare ordinary and fresh-query public requests when the delivered metadata differs from the reviewed export. [Outcome and factory replay](../../audits/2026-12-03-speaking-targeted-seo-outcomes.md)
