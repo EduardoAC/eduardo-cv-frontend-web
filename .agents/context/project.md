@@ -10,6 +10,8 @@ Use the nearest live pattern for the job. [Home](../../app/page.tsx) introduces 
 
 Use the [Mentor profile handoff](mentor-profile-implementation.md) for the approved section compositions, source and permissions evidence, and current review phase.
 
+On 3 December 2026, Eduardo amended Mentor Q04 to permit a text-led hero until a suitable contemporary personal portrait with confirmed publication rights is available. Preserve the full approved introduction and both actions. The graduation portrait remains out of scope while approval is unresolved. Add an approved future portrait through the Mentor media configuration. The pack's dedicated text-led recording row applies when cleared artwork is unavailable.
+
 Experience is the source of formal roles. Home and author pages can describe engineering scope supported by that record. Speaking has focused archive families. Reuse canonical blog topics for broader reading and connect resources where readers can follow a decision across formats.
 
 Approved exact decisions take precedence over editorial defaults. Store page-specific wording in its content record and verify generated output. Assess discovery through readers finding, watching, exploring and recognising the work, with rankings, engagement and opportunities measured separately when data is available.

@@ -1,12 +1,12 @@
 # Mentor profile implementation handoff
 
-**Phase 1 accepted at `3379965`.** Continue sequentially on `feature/mentor-profile-experience` under the autonomous implementation brief. Phase 0 accepted baseline `16e187f` follows verified main `c78f4bbc08e18f8bf811198376b5c7eda45b9cb5`. The owner pack stays local. Node 24.14.0 is the validated runtime.
+**Phase 2 accepted at `e961210` with the owner’s Q04 amendment.** Continue sequentially on `feature/mentor-profile-experience` under the autonomous implementation brief. Phase 0 accepted baseline `16e187f` follows verified main `c78f4bbc08e18f8bf811198376b5c7eda45b9cb5`. The owner pack stays local. Node 24.14.0 is the validated runtime.
 
 ## Phase 1 implementation and evidence
 
 - `app/mentor-profile/testimonial-catalogue.json` binds 24 immutable IDs to exact legacy record fingerprints, publication states and categories. `lib/mentoring/testimonials.ts` validates identity, date, source and asset rules. The default public projection accepts approved records only. The existing route opts into continued legacy display. Keep that distinction and never include pending or withdrawn records. All 24 source rows retain their original role/date/quote/rating, including repeat sessions, two rating-only rows and the bilingual record.
 - The route replaced 24 external avatar references with decorative initials and added 24 permanent `#testimonial-…` anchors. The approved local photo map is empty. On a direct visit the old CSS reveal opens a targeted collapsed card without JS. The phase retained grouping, layout, certificate and existing booking interaction. Thirteen records have carefully scoped outcome categories. Leave the other eleven accessible under All.
-- `lib/mentoring/evidence.ts` keeps the historical letter, six pending impact candidates, source-backed featured story and separately unknown booking eligibility. Confirm approved portrait and recording artwork before Phase 2 visual acceptance. The text-led row is the proposed fallback when recording art is unavailable. Featured-story artwork and the exact quote remain pending.
+- `lib/mentoring/evidence.ts` keeps the historical letter, six pending impact candidates, source-backed featured story and separately unknown booking eligibility. The accepted Phase 2 uses the authorised text-led hero and the pack’s text-led recording row. Add approved future artwork via the route media map. Featured-story artwork and the exact quote remain pending.
 - Q02, Q03 (data), Q06 (Phase 1 evidence) and focused Q09 passed. Six native tests cover all rows, reordering, mutations, duplicates, privacy and assets. TypeScript, scoped ESLint and the real local Next no-JS check passed. Review was same-context. No full build or baseline recapture. [Phase 1 report](../../docs/audits/2026-12-03-mentor-profile-phase-1.md) · [Frozen evidence](/private/tmp/mentor-phase1-2026-12-03.0TFBhS/freeze-sha256.txt)
 
 ## Preserve and reconcile
@@ -20,21 +20,34 @@
 
 **Hero → Mentoring impact → Featured mentoring story → How can I help you grow? → My approach to mentorship → Mentoring beyond the session → What mentees say → Booking.** Reopen both owner-selected PNGs and the full concept. The selected compositions and CONTENT.md govern acceptance. The concept shows hierarchy. Real site styling supplies type, colour, spacing and responsive behaviour.
 
-- **Hero.** Retain the eyebrow, H1, both exact paragraphs, a real personal portrait alongside the desktop copy, and both CTAs to `#booking` and `#testimonials`. Stack text then photo on small screens. The mentor card is illustrated. The local graduation portrait is historical and the Alicante photograph is an event image. Confirm an approved contemporary portrait and crop. Include the language detail only when currently verified.
+- **Hero.** Retain the eyebrow, H1, both exact paragraphs and both CTAs to `#booking` and `#testimonials`. Stack text then photo on small screens. The mentor card is illustrated. The local graduation portrait is historical and the Alicante photograph is an event image. Use the authorised text-led hero until a contemporary portrait and crop are approved for reuse. Include the language detail only when currently verified.
 - **Impact.** None of the six proposed KPI values qualifies as stated. Preserve the planned second position and get owner review for the pack’s conditional zero-metric treatment if needed. The existing 20 July 2025 Mentoring Club letter documents 35 historical sessions, Certified Mentor and Outstanding Mentor badges, and an average of 5.0/5.0 with unknown response denominator. Preserve the letter and omit unsupported current or aggregate claims.
 - **Featured story.** Keep it separate. `/speaker/can-ai-take-this#recording` supports the first-guest relationship and August 2026. Its local 1280×720 publisher thumbnail shows both people. Confirm permission for this reuse or an authentic preferred still. No authorised Vishakha quote or individual source was located. Use the sourced story and recording link with the pack’s permission fallback.
-- **Resources.** Dedicated Mentorship at Scale media/text recording row, then exactly two equal Article cards on desktop. Stack in the same order on mobile. The export verifies `/speaker/mentorship-at-scale#recording` and both canonical titles/paths in CONTENT.md. Obtain an approved 16:9 thumbnail. No local poster was found. Bring the pack’s text-led row fallback to Eduardo if artwork cannot be cleared. Keep both cards, full text and order. No idle player.
+- **Resources.** Dedicated Mentorship at Scale media/text recording row, then exactly two equal Article cards on desktop. Stack in the same order on mobile. The export verifies `/speaker/mentorship-at-scale#recording` and both canonical titles/paths in CONTENT.md. No permitted poster was found. Use the accepted text-led recording row, with a 16:9 image slot when approved art becomes available. Keep both cards, full text and order. No idle player.
 - **Booking.** ADPList’s public profile and 45-minute listing were reachable. Live slots and eligibility were unverified. Mentoring Club’s saved profile timed out. Keep the Club attribution and omit its booking CTA until verified. Use the pack’s contact fallback if there is no confirmed booking destination.
 
 Use the Speaking hero’s measure, featured media-left layout, and archive and invitation spacing. Reuse the responsive image pipeline, theme tokens and `styles/utilities/_editorial.scss` primitives. Keep mentor curation and archive behaviour local to the route. Protect Speaking archive, filtered archive and invitation if shared styling changes.
 
-## Next approval and checks
+## Phase 2 acceptance and next dispatch
 
-1. **Phase 2.** Test exact hero and resource composition, separate story, hierarchy, filter and reveal keyboard behaviour, no-JS reading and deep links. Use both themes at 375, 768 and 1440 CSS px plus 320px reflow and 200% zoom. Shortened hero copy and link-list resources should fail Q04.
-2. **Phases 3–4.** Verify scoped metadata, internal links and consent-aware dispatch, then freeze integrated release evidence. Phase 4 updates existing tracked guidance in a separate learning commit. Candidate lessons are to verify local text, local media and usage rights separately, and to test exact owner copy and section composition against simplified wireframes. Phase 1 found that date-format preservation needs source-specific fixtures even on a compatible runtime, and verified that content hashes plus separate immutable anchors catch source drift without renumbering links. Carry those checks into the integrated review. Validate visual negative controls before changing reusable design guidance.
+Q02, Q03, amended Q04, Q05, Q06 and focused Q09 passed on the frozen local candidate. Six responsive theme checks, three negative controls and exact fidelity for 24 archive records passed in same-context review. No images were added. Factory commit `22b22bd` records the dark-theme contrast correction validated against the original axe result. [Phase 2 accepted report](../../docs/audits/2026-12-03-mentor-profile-phase-2.md) · [Frozen evidence](/private/tmp/mentor-phase2-accept-2026-12-03.on7WJJ/freeze-sha256.txt)
+
+Continue using **Phase 3 — Ecosystem integration** in `mentor-profile-factory/LAUNCH-PROMPTS.md` and `phases/03-ecosystem.md`. The route and public IDs are frozen. Preserve Speaking and About behaviours, real recording/article links, native contact fallback and full no-JavaScript archive. Read the updated design skill when touching visual affordances.
 
 **Phase 0 replay reference. Q01 PASS.** Raw evidence is stored outside the checkout. The ignored [Phase 0 report](../../docs/audits/2026-12-03-mentor-profile-phase-0.md) and [evidence manifest](/private/tmp/mentor-phase0-2026-12-03.8395Av/evidence-sha256.txt) record precise sources, runtime, usage and capture settings. Manifest SHA-256 `1db156f06c117eab599ec0443ca0efa9c786f7d2c615a5248a5042959ad30295`. The source arrays, baseline SHA and checks above remain available for replay if temporary files expire.
 
 Measured primary usage through `2026-12-03T17:59:57.281Z` was 5,580,033 provider tokens at `gpt-6.2-sol` / `xhigh`, including cached input. The report records the full split and cutoff. Review was same-context.
 
 Phase 1 measured primary usage was 6,282,751 provider tokens at `gpt-6.2-sol` / `xhigh` through `2026-12-03T18:14:58.233Z`. See the phase report for the split and limitations.
+
+## Primary usage ledger
+
+Windows are separate local provider deltas. Cached input is included in totals. Closeout, gaps between windows and separate approval review are excluded. See the phase reports for category splits and precise cutoffs.
+
+| Window | Total |
+|---|---:|
+| Phase 0 | 5,580,033 |
+| Phase 1 | 6,282,751 |
+| Phase 2 initial implementation and audit | 7,393,599 |
+| Phase 2 orchestration recheck | 3,185,062 |
+| Phase 2 amendment, acceptance and learning | 3,696,757 |
