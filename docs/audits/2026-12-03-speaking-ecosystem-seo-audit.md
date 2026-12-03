@@ -63,3 +63,11 @@ All six watch destinations returned HTTP 200 and all six configured YouTube IDs 
 ## P1-05 · Entity model
 
 The blog author profile remains the canonical `ProfilePage` for `/blog/author/eduardo-aparicio-cardenes#person`. Projects now emits that Person under the same ID, and `BlogPosting` uses the ID for both its named author and publisher relationship. The speaking collection and presentations continue to reference the same entity. Podcast pages describe Eduardo as a contributor to a `PodcastEpisode`; presentations remain `CreativeWork`. Links to the original source, published recording and companion articles appear as deduplicated citations. Omit an article modification date when there is only a publication date. Keep the existing dedicated author profile, and avoid duplicating it on About. The implementation adds no Event schedule, recording duration or video rich-result claim. [Google ProfilePage](https://developers.google.com/search/docs/appearance/structured-data/profile-page) · [Schema.org PodcastEpisode](https://schema.org/PodcastEpisode)
+
+## P2-01 · Breadcrumb verification
+
+All 15 appearance pages already have the shared Home → Speaking → current breadcrumb, visible page labels, crawlable anchors and aligned JSON-LD. Chromium checked keyboard focus order and fit on the Alicante, React Advanced and Mentorship pages at 320px and 1440px in both themes. Retain the shared presentation.
+
+## P2-02 · API generation progression
+
+April's CityJS × JS Monthly slides 10–23 show contract design, generation and mock responses. May's React Advanced organiser abstract describes a packaged TypeScript client with validation, request code and versioning. November's HalfStack slides 8–18 cover shared ownership, packaging and release coordination with GenX API. The April and May pages already led onward. HalfStack now links back to both stages. Cross-reference by appearance ID, leaving the React Advanced page at the depth its organiser evidence supports. [React Advanced abstract](https://londonjs.guild.host/presentations/shifting-left-with-automated-ikuvjh)

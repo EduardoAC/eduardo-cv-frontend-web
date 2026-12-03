@@ -4031,6 +4031,14 @@
         {
           "title": "GenX API in my project portfolio",
           "href": "/projects#genx-api"
+        },
+        {
+          "appearanceId": "cityjs-jsmonthly-april-2025",
+          "title": "Start with writing the OpenAPI contract and using it for types and mocks"
+        },
+        {
+          "appearanceId": "react-advanced-london-may-2025",
+          "title": "Explore consuming the generated client as a versioned package"
         }
       ]
     },
@@ -4965,11 +4973,11 @@
       "resources": [
         {
           "appearanceId": "cityjs-jsmonthly-april-2025",
-          "title": "Designing API contracts before implementation."
+          "title": "Start with contract-first design and mock responses in April"
         },
         {
           "appearanceId": "halfstack-london-2025",
-          "title": "Shared SDK generation, ownership and release."
+          "title": "Continue with package ownership and release automation at HalfStack London"
         }
       ]
     },
@@ -5015,12 +5023,12 @@
           "href": "https://orval.dev/"
         },
         {
-          "title": "The HalfStack talk on shared SDKs and release ownership",
-          "href": "/speaker/halfstack-london-2025"
+          "appearanceId": "halfstack-london-2025",
+          "title": "How HalfStack London approached shared SDK ownership and release"
         },
         {
           "appearanceId": "react-advanced-london-may-2025",
-          "title": "Testing generated API clients earlier — React Advanced London"
+          "title": "How the May meetup approached consuming and validating generated clients"
         }
       ]
     },
