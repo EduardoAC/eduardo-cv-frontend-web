@@ -1,12 +1,9 @@
-import React, { useId } from 'react';
 import Image from 'next/image';
+import { Fragment } from 'react';
 import type { PublicTestimonial } from '@/lib/mentoring/testimonials';
+import TestimonialsArchive from './TestimonialsArchive';
+import { platformNames } from './data';
 import styles from './ReviewsGrid.module.scss';
-
-interface ReviewsGridProps {
-  reviews: PublicTestimonial[];
-  initialCount?: number;
-}
 
 function ReviewerAvatar({ name, portrait }: PublicTestimonial['author']) {
   if (portrait) {
@@ -20,76 +17,59 @@ function ReviewerAvatar({ name, portrait }: PublicTestimonial['author']) {
   return <span aria-hidden="true" className={`${styles.avatar} ${styles.avatarFallback}`}>{initials}</span>;
 }
 
-function Stars({ rating }: { rating: number }) {
+function ReviewText({ text, languages }: Pick<PublicTestimonial, 'text' | 'languages'>) {
+  if (!text.trim()) return null;
+  const parts = text.split(/(\n\s*\n)/);
   return (
-    <div style={{ display: 'flex', gap: 2, marginTop: 4, marginBottom: 4 }}>
-      {[...Array(5)].map((_, i) => (
-        <svg
-          key={i}
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill={i < rating ? '#FFD700' : 'none'}
-          stroke="#FFD700"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          style={{ marginRight: 2 }}
-        >
-          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-        </svg>
-      ))}
-    </div>
+    <blockquote className={styles.quote}>
+      {languages?.length === (parts.length + 1) / 2
+        ? parts.map((part, i) => i % 2 === 0
+          ? <span key={i} lang={languages[i / 2]}>{part}</span>
+          : <Fragment key={i}>{part}</Fragment>)
+        : text}
+    </blockquote>
   );
 }
 
-export default function ReviewsGrid({ reviews, initialCount = 3 }: ReviewsGridProps) {
-  const hasMore = reviews.length > initialCount;
-  const toggleId = useId();
+function ReviewCard({ review }: { review: PublicTestimonial }) {
+  const { author, date, originalTags, rating, source } = review;
+  const platform = platformNames[source.platform];
   return (
-    <div className={styles.reviewsGridWrapper}>
-      <input type="checkbox" id={toggleId} className={styles.toggleCheckbox} />
-      <div className={styles.gridWrapper}>
-        <div className={`snap-grid ${styles.grid}`}> 
-          {reviews.map((review, idx) => (
-            <div
-              className={
-                idx < initialCount
-                  ? `snap-col snap-col-sm-6 snap-col-md-4 snap-col-lg-3 ${styles.card}`
-                  : `snap-col snap-col-sm-6 snap-col-md-4 snap-col-lg-3 ${styles.card} ${styles.hiddenReview}`
-              }
-              id={review.anchor}
-              key={review.id}
-            >
-              <div className={styles.avatarRow}>
-                <ReviewerAvatar {...review.author} />
-                <div>
-                  <div className={styles.name}>{review.author.name}</div>
-                  <div className={styles.title}>{review.author.role}</div>
-                  {review.date && <time className={styles.date} dateTime={review.date.iso}>{review.date.label}</time>}
-                </div>
-              </div>
-              <div className={styles.text}>{review.text}</div>
-              {review.rating && (
-                <Stars rating={review.rating.value} />
-              )}
-              {review.originalTags.length > 0 && (
-                <div className={styles.badges}>
-                  {review.originalTags.map((badge, i) => (
-                    <span className={styles.badge} key={i}>{badge}</span>
-                  ))}
-                </div>
-              )}
-            </div>
-          ))}
+    <article className={styles.card} aria-labelledby={review.anchor + '-name'}>
+      <header className={styles.author}>
+        <ReviewerAvatar {...author} />
+        <div>
+          <h3 id={review.anchor + '-name'}>{author.name}</h3>
+          {author.role && <p>{author.role}</p>}
         </div>
-      </div>
-      {hasMore && (
-        <label htmlFor={toggleId} className={`${styles.seeMoreBtn} text-align-center`}>
-          <span className={styles.showMoreText}>See more</span>
-          <span className={styles.showLessText}>See less</span>
-        </label>
+      </header>
+      <ReviewText text={review.text} languages={review.languages} />
+      {rating && (
+        <p className={styles.rating}>
+          <span className={styles.srOnly}>{rating.value} out of {rating.scale}</span>
+          <span aria-hidden="true">{'★'.repeat(rating.value)}{'☆'.repeat(rating.scale - rating.value)}</span>
+        </p>
       )}
-    </div>
+      {originalTags.length > 0 && (
+        <ul className={styles.tags} aria-label="Original review tags">
+          {originalTags.map((tag, index) => <li key={tag + index}>{tag}</li>)}
+        </ul>
+      )}
+      <footer className={styles.source}>
+        {source.link
+          ? <a href={source.link.href}>{source.link.kind === 'review' ? 'Read the review on ' : 'View profile on '}{platform}</a>
+          : <span>{platform}</span>}
+        {date && <><span aria-hidden="true">·</span><time dateTime={date.iso}>{date.label}</time></>}
+        <a href={'#' + review.anchor} aria-label={'Link to testimonial by ' + author.name}>Permalink</a>
+      </footer>
+    </article>
   );
-} 
+}
+
+export default function ReviewsGrid({ reviews }: { reviews: readonly PublicTestimonial[] }) {
+  const ordered = [...reviews].sort((left, right) =>
+    (right.date?.iso ?? '').localeCompare(left.date?.iso ?? '') || left.id.localeCompare(right.id));
+  return <TestimonialsArchive items={ordered.map(review => ({
+    anchor: review.anchor, categories: review.categories, content: <ReviewCard review={review} />,
+  }))} />;
+}

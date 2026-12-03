@@ -1,122 +1,124 @@
-.grid {}
+@use '../../styles/utilities/editorial';
 
-.card {
-  background: var(--color-surface-elevated);
-  border-radius: 16px;
-  box-shadow: var(--shadow-soft);
-  padding: 1.5rem;
-  margin-bottom: 2rem;
-  display: flex;
-  flex-direction: column;
-  min-height: 260px;
-  border: 1px solid var(--color-border-subtle);
-  scroll-margin-block-start: 5rem;
+.archive {
+  display: grid;
+  gap: var(--mentor-gap);
+  list-style: none;
+  padding: 0;
+
+  > li {
+    min-inline-size: 0;
+    scroll-margin-block-start: 5rem;
+  }
 }
 
-.avatarRow {
+.card {
+  display: grid;
+  align-content: start;
+  gap: 0.82rem;
+  block-size: 100%;
+  min-inline-size: 0;
+  padding: clamp(1rem, 2vw, 1.4rem);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 0.85rem;
+  background: var(--color-surface-elevated);
+  overflow-wrap: anywhere;
+}
+
+.author {
   display: flex;
+  gap: 0.8rem;
   align-items: center;
-  gap: 1rem;
-  margin-bottom: 1rem;
+
+  h3 { font-size: 1.09rem; }
+  p { margin-block-start: 0.15rem; font-size: 0.9rem; }
 }
 
 .avatar {
-  width: 56px;
-  height: 56px;
-  flex-shrink: 0;
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+  flex: 0 0 3.25rem;
   border-radius: 50%;
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-surface-subtle);
   object-fit: cover;
-  background: var(--color-surface);
-  border: 2px solid var(--color-border-primary);
 }
 
 .avatarFallback {
   display: grid;
   place-items: center;
-  color: var(--color-text-secondary);
-  font-weight: 600;
+  font-weight: 650;
+  color: var(--color-text-heading);
 }
 
-.name {
-  font-weight: bold;
-  font-size: 1.1rem;
-}
-
-.title {
-  font-size: 0.95rem;
-  color: var(--color-text-secondary);
-}
-
-.date {
-  display: block;
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
-}
-
-.text {
-  margin: 1rem 0;
-  font-size: 1rem;
+.quote {
+  white-space: pre-line;
   color: var(--color-text-primary);
+
+  &::before, &::after { content: none; }
 }
 
-.badges {
+.source,
+.tags,
+.filters,
+.reveal {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
+  align-items: center;
+  gap: 0.45rem 0.6rem;
 }
 
-.badge {
-  background: var(--snap-tag-bg, #f3f4f6);
-  color: var(--snap-tag-color, #374151);
-  border-radius: 12px;
-  padding: 0.25rem 0.75rem;
+.source {
+  padding-block-start: 0.7rem;
+  border-block-start: 1px solid var(--color-border-subtle);
+  color: var(--color-text-secondary);
   font-size: 0.85rem;
-  font-weight: 500;
+
+  a:last-child { margin-inline-start: auto; }
+}
+
+.tags {
+  list-style: none;
+  padding: 0;
+  font-size: 0.79rem;
+
+  li {
+    padding: 0.18rem 0.52rem;
+    background: var(--color-surface-subtle);
+    color: var(--color-text-secondary);
+    border-radius: 999rem;
+  }
+}
+
+.rating { color: var(--color-text-heading); }
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
 }
+.count { font-size: 0.875rem; }
 
-.seeMoreBtn {
-  margin: 1.5rem auto 0 auto;
-  display: block;
+.filters button,
+.reveal button {
+  @include editorial.action;
+}
+
+.filters button[aria-pressed='true'] {
   background: var(--color-accent);
-  color: var(--color-accent-contrast);
-  border: none;
-  border-radius: 8px;
-  padding: 0.6rem 1.5rem;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-.seeMoreBtn:hover, .seeMoreBtn:focus {
-  background: var(--color-accent-hover);
-} 
+  color: light-dark(var(--color-accent-contrast), var(--color-text-inverse));
+  border-color: var(--color-accent);
 
-.reviewsGridWrapper {
-  position: relative;
+  &:hover {
+    background: var(--color-accent-hover);
+    color: var(--color-accent-contrast);
+  }
 }
 
-.toggleCheckbox {
-  display: none;
-}
+.reveal { justify-content: center; }
 
-.hiddenReview {
-  display: none;
+@media (min-width: 43rem) {
+  .archive { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-
-.hiddenReview:target,
-.toggleCheckbox:checked ~ .gridWrapper .grid .hiddenReview {
-  display: block;
-}
-
-.showLessText {
-  display: none;
-}
-
-.toggleCheckbox:checked ~ .seeMoreBtn .showMoreText {
-  display: none;
-}
-.toggleCheckbox:checked ~ .seeMoreBtn .showLessText {
-  display: inline;
-} 
