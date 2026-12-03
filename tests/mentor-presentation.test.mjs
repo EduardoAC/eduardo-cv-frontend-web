@@ -22,6 +22,11 @@ const help = findAll(id('how-i-can-help'), 'li');
 const approach = findAll(id('approach'), 'li');
 const booking = id('booking');
 
+function verifyBookingAction(links) {
+  assert.deepEqual(links[0], ['Book a mentoring session', 'https://adplist.org/mentors/eduardo-dev'], 'Booking intent and destination');
+  assert.deepEqual(links.map(([, href]) => href), ['https://adplist.org/mentors/eduardo-dev', '#top', '/contact']);
+}
+
 function verifyRequiredMedia(slots) {
   for (const [name, images] of slots) {
     assert.equal(images.length, 1, `One visual in ${name}`);
@@ -96,10 +101,9 @@ test('scopes historical metrics and separates certificate and current booking ev
   assert.ok(find(recognition, 'a').attribs.href.endsWith('mentoring-excellence-letter.pdf'));
   assert.equal(resource.children.filter(node => node.type === 'tag').at(-1), recognition);
   assert.match(text(booking), /Find a time that works for you on ADPList/);
-  assert.equal(text(find(booking, 'a')), 'Book a mentoring session');
-  assert.deepEqual(findAll(booking, 'a').map(link => link.attribs.href), [
-    'https://adplist.org/mentors/eduardo-dev', '#top', '/contact',
-  ]);
+  const links = findAll(booking, 'a').map(link => [text(link), link.attribs.href]);
+  verifyBookingAction(links);
+  assert.throws(() => verifyBookingAction([['Get in touch', links[0][1]], ...links.slice(1)]), /Booking intent and destination/);
 });
 
 test('gives all four help areas visible icons and preserves the numbered approach with captions', () => {
