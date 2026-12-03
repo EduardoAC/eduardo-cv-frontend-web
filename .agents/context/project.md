@@ -8,6 +8,8 @@ Prefer names that tell readers what they can learn. Preserve the author's origin
 
 Use the nearest live pattern for the job. [Home](../../app/page.tsx) introduces Eduardo and routes visitors onward. [About](../../app/about/page.tsx) is the reference for personal narrative. The [Blog](../../app/blog/page.tsx) pairs editorial discovery with technical depth. [Projects](../../app/projects/page.tsx) shows work and its context. Open the [Speaking reference](speaker.md#visual-references) for its curation, media and approved sections.
 
+Use the [Mentor profile handoff](mentor-profile-implementation.md) for the approved section compositions, source and permissions evidence, and current review phase.
+
 Experience is the source of formal roles. Home and author pages can describe engineering scope supported by that record. Speaking has focused archive families. Reuse canonical blog topics for broader reading and connect resources where readers can follow a decision across formats.
 
 Approved exact decisions take precedence over editorial defaults. Store page-specific wording in its content record and verify generated output. Assess discovery through readers finding, watching, exploring and recognising the work, with rankings, engagement and opportunities measured separately when data is available.
