@@ -9,4 +9,6 @@ Use native captures. Compare against the reviewed revision and name the protecte
 
 When typography is part of the comparison, verify that the browser loaded the intended primary font. The font readiness promise can resolve with a fallback after a request failure. Treat screenshots captured in that state as diagnostic evidence.
 
+Use stable IDs, landmarks or native elements for cross-revision comparisons. Generated component class names can change during redesigns while the underlying content stays intact. When checking network regressions, intercept outgoing requests locally and compare observed destinations against a verified baseline. Record any retained infrastructure endpoint and investigate new hosts. An intercepted request shows an attempt rather than delivery.
+
 Compare protected regions for every affected caller. Check semantic roles, computed typography, geometry or interaction state when the intended outcome is measurable. Review whole-page hierarchy, imagery, spacing and reading order in context. Record the baseline digest and any tolerance or missing evidence. Replacement baselines require explicit approval.
