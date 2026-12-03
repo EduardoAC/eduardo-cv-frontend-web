@@ -24,3 +24,5 @@ Confirm formal role names, employers and dates in Experience. Describe scope wit
 Use the original title for the appearance and a separate search title when it clarifies technical value. Link to the reader’s next useful question. Start with the original deck or recording and attribute details from an organiser or publisher description. A concise historical record fits limited source evidence.
 
 Treat E-E-A-T as an editorial trust framework, with no directly measurable Google score. Communicate technical direction through constraints, decisions, trade-offs, collaboration and contextualised outcomes. Keep technical scope and formal roles accurate.
+
+Use a single editorial source when metadata channels serve the same purpose, with branding handled independently where supported. Preserve approved channel exceptions when their reader purpose differs. An editorial correction alone does not justify a shared architecture refactor. Retain the original conference identity separately.

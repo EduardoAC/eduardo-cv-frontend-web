@@ -29,3 +29,5 @@ Keep page-specific approvals in the content source of truth and durable decision
 Commit implementation, skill validation and discovery recommendations sequentially. Invoke [factory-outcome-audit](../factory-outcome-audit/SKILL.md) as a distinct read-only acceptance phase for formal delivery. Supply the original baseline, candidate SHA, frozen gates, owner edits and evidence. Route confirmed defects to implementation within the caller's shared repair budget, preserve verdicts and re-audit against the original baseline. Reconcile evidence-only final commits against the accepted candidate.
 
 Measure incremental usage with non-overlapping phase boundaries and record failed attempts and verified outcomes. Lower consumption alone does not establish efficiency.
+
+When owner requirements change, amend the active acceptance contract before re-audit and retain prior verdicts. Investigate consumers and blast radius before refactoring. Reuse existing capabilities and prefer the smallest sufficient correction. Preserve legitimate exceptions, with evidence for any new abstraction. Check the generated result across every affected surface and protected caller.
