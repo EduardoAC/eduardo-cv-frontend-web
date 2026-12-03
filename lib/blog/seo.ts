@@ -1,4 +1,5 @@
 import type { BlogPost, BlogPostMeta } from './markdown';
+import { AUTHOR_NAME } from '../identity';
 import { getAbsoluteBlogAssetUrl, getBlogAuthor, getBlogPostUrl } from './author';
 import {
   createBlogBreadcrumbItems,
@@ -60,7 +61,7 @@ const generateOpenGraph = (post: BlogPost | BlogPostMeta, baseUrl: string) => {
     title: post.title,
     description: post.description,
     url,
-    siteName: 'Eduardo Aparicio Cardenes',
+    siteName: AUTHOR_NAME,
     images: image ? [
       {
         url: getAbsoluteBlogAssetUrl(image.url, baseUrl),
@@ -170,7 +171,7 @@ export const generateMetaTags = (post: BlogPost | BlogPostMeta, baseUrl: string)
   const keywords = Array.from(new Set([topicName, ...post.tags].filter(Boolean))).join(', ');
 
   return {
-    title: `${post.title} | Eduardo Aparicio Cardenes`,
+    title: `${post.title} | ${AUTHOR_NAME}`,
     description: post.description,
     keywords,
     author: author.name,

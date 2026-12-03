@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { AUTHOR_NAME, AUTHOR_POSITIONING } from '@/lib/identity'
 import { getSiteImageDimensions } from '@/lib/images/siteImageData'
 import { HOME_HERO_IMAGE_SIZES } from '@/lib/images/siteSizes'
 import styles from './Introduction.module.scss'
@@ -14,7 +15,7 @@ export default function Introduction() {
     <section className={styles.introduction}>
       <Image
         src={heroImageSrc}
-        alt="Portrait of Eduardo Aparicio Cardenes standing outdoors"
+        alt={`Portrait of ${AUTHOR_NAME} standing outdoors`}
         width={heroImageDimensions.width}
         height={heroImageDimensions.height}
         sizes={HOME_HERO_IMAGE_SIZES}
@@ -23,9 +24,9 @@ export default function Introduction() {
       />
       <div className={styles['title-block']}>
         <h1>
-          Eduardo Aparicio Cardenes
+          {AUTHOR_NAME}
           <div className={`${styles.subtitle}`}>
-            Software Architect, Frontend Engineer, Mentor and speaker
+            {AUTHOR_POSITIONING}
           </div>
         </h1>
         <p className={`hidden-sm heading3 color-text-emphasis`}>One place that define my worker soul and share it with you</p>

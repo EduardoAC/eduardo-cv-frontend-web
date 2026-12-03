@@ -1,3 +1,4 @@
+import { AUTHOR_EXPERIENCE, AUTHOR_NAME } from '../identity';
 import {
   createBlogBreadcrumbItems,
   createBreadcrumbStructuredData,
@@ -7,15 +8,15 @@ import { getAllPosts, type BlogPostMeta } from './markdown';
 
 const DEFAULT_BASE_URL = 'https://eduardoac.dev';
 
-export const BLOG_AUTHOR_NAME = 'Eduardo Aparicio Cardenes';
+export const BLOG_AUTHOR_NAME = AUTHOR_NAME;
 export const BLOG_AUTHOR_SLUG = 'eduardo-aparicio-cardenes';
 export const BLOG_AUTHOR_PATH = `/blog/author/${BLOG_AUTHOR_SLUG}`;
 
 const BLOG_AUTHOR_JOB_TITLE = 'Senior Frontend Engineer at super.xyz';
 const BLOG_AUTHOR_BIO =
-  'Eduardo Aparicio Cardenes is a Senior Frontend Engineer at super.xyz (formerly happening.xyz), former Principal Frontend Engineer, speaker, mentor, and the creator of GenX API. He writes about frontend architecture, testing strategy, web performance, and payment systems, drawing on hands-on experience building reliable product journeys and developer tooling at scale.';
+  `${AUTHOR_NAME} is a hands-on product engineer with ${AUTHOR_EXPERIENCE}, including Staff and Principal roles. He writes about frontend architecture, testing, web performance and payments, drawing on his work on production platforms and developer tools such as GenX API.`;
 const BLOG_AUTHOR_DESCRIPTION =
-  'Technical author profile for Eduardo Aparicio Cardenes, Senior Frontend Engineer at super.xyz, covering frontend architecture, testing strategy, web performance, and payment systems.';
+  `Technical writing by ${AUTHOR_NAME}, a product engineer with Staff and Principal experience in frontend architecture, testing, web performance and payments.`;
 const BLOG_AUTHOR_IMAGE_PATH = '/images/profiles/eduardo-aparicio-cardenes-homepage-490px.webp';
 const BLOG_AUTHOR_SAME_AS = [
   'https://github.com/EduardoAC',
@@ -37,7 +38,8 @@ const BLOG_AUTHOR_TOPIC_LINKS = [
 ] as const;
 const BLOG_AUTHOR_CREDIBILITY_POINTS = [
   'Senior Frontend Engineer at super.xyz',
-  'Former Principal Frontend Engineer',
+  'Former Staff Frontend Engineer at OakNorth',
+  'Former Principal Software Engineer at Skimlinks',
   'Creator of GenX API',
   'Speaker and mentor',
 ] as const;

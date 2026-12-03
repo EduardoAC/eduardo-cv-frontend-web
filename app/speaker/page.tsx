@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
+import { AUTHOR_NAME, AUTHOR_POSITIONING } from '@/lib/identity';
 import { appearanceFormat, appearances, familyLabels, getAppearanceById, talkPath } from '@/lib/speaker/appearances';
 import type { Appearance } from '@/lib/speaker/model';
 import editorial from '@/content/speaker/editorial.json';
@@ -101,8 +102,8 @@ export default function SpeakerPage() {
               <h1 id="speaker-title">Speaking</h1>
 
               <div className={styles.introByline}>
-                <p>Eduardo Aparicio Cárdenes</p>
-                <p>Staff Product Engineer</p>
+                <p>{AUTHOR_NAME}</p>
+                <p>{AUTHOR_POSITIONING}</p>
               </div>
             </div>
 

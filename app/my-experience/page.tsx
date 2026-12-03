@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { AUTHOR_NAME } from '@/lib/identity';
 import Container from '@/components/layout/Container';
 import { getAppearanceById, talkPath } from '@/lib/speaker/appearances';
 import ExperienceBlock from './ExperienceBlock';
@@ -7,8 +8,8 @@ import { experienceList } from './data';
 import styles from './MyExperience.module.scss';
 
 export const metadata: Metadata = {
-  title: 'My Work Experience - Eduardo Aparicio Cardenes',
-  description: 'My Work Experience',
+  title: `My Work Experience | ${AUTHOR_NAME}`,
+  description: 'My engineering work across payments, frontend platforms and software architecture, including Staff and Principal roles.',
 };
 
 export default function MyExperiencePage() {
@@ -18,10 +19,9 @@ export default function MyExperiencePage() {
       <Container variant="default" padding="large" className="introduction">
         <h1 className='heading1'>My Work Experience</h1>
         <p>
-          I have been working in the web development industry for over a decade.
-          During this time, I have had the opportunity to work with amazing
-          companies and teams, learning and growing both professionally and
-          personally.
+          I’ve worked in software engineering since 2008. At Super I led frontend delivery
+          for payments across web and native apps. My earlier Staff and Principal roles covered
+          design systems, browser extensions and technical direction across teams.
         </p>
         <p>
           Here you can find a timeline of my work experience, including the

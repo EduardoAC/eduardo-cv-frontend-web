@@ -1,0 +1,32 @@
+# Speaking ecosystem audit context · 3 December 2026
+
+The supplied audit reported a strong hub and spoke structure, 14 discoverable appearances, 10 slide decks and substantial original engineering content. It identified uneven author positioning, gaps in reciprocal links and semantic differentiation, migration uncertainty, interaction-dependent recordings and opportunities for connected learning. Its editorial estimate was 55/65 (84.6/100), with an illustrative 61/65 target (93.8/100). These historical figures cover five of eight weighted categories and carry no inference about Google rankings.
+
+## Reviewed starting point
+
+Clean `main` at `6926e20f22abab71c089d4342c81d5b313130d1f`. Next.js App Router exports static HTML to `dist`. The catalogue resolves stable appearance IDs to canonical slugs, the sitemap derives from indexable appearances, and Cloudflare Pages receives generated migration rules. The fresh export verified all 15 detail routes (14 speaking appearances and one project demonstration), 10 decks, 1,017 redirect rules, canonical/robots/sitemap alignment, media and the existing JSON-LD. The sole speaking warning was a build-time `/speaker` sitemap `lastmod`. The baseline browser and About suites passed all 19 tests, including both themes, archive filtering, slide navigation, downloads, playback on demand and accessible enquiry. The existing `ProfilePage`, `BlogPosting`, `CollectionPage`, `CreativeWork` and breadcrumbs provide a useful starting point.
+
+| Finding | Revalidation |
+|---|---|
+| URL migrations | The four canonical slugs below exist and all four appear in the live sitemap. A public GET sweep found four canonical 404 cache hits and four stale slashless legacy 200s with old canonicals. Trailing-slash legacy URLs returned 301. Fresh query keys produced four canonical 200 misses with correct canonicals and four slashless legacy 301 misses. This reproduces stale CDN responses while confirming working deployment routes on fresh keys. Cache operations require separate release authority. |
+| Content and links | Vienna already has four narrative sections, two companion articles and links to all six named presentations. The export has 14 archive rows and a separate Projects discovery path for Sharon. Test the directed article, talk and project relationships individually. |
+| Metadata and entities | The four protected technical titles are already distinctive. Several records fall back to official or short titles. Speaker and home copy imply different current roles from the experience chronology. Canonical Person references exist, with several independently authored shapes. |
+| Recordings | Six catalogue recordings have external watch destinations. An initial HTML link and a player that requires interaction provide different forms of discovery. Video indexation, query competition, traffic, field vitals and hiring outcomes require external evidence. |
+
+Protected routes under `/speaker` are `aws-multi-tenant-frontend-migration-from-console-to-terraform`, `vue-hybrid-static-rendering`, `payment-iframe-performance` and `outside-in-testing-at-system-boundaries`. The AWS slug records the move from Console-managed infrastructure to Terraform for multi-tenant frontends. Preserve the flat hub, official titles, featured talk, recordings, carousel, imagery, chronological archive, invitation, fragment links, slide downloads and consent settings. Prefer direct relationships and existing discovery controls over additional landing pages.
+
+## Editorial authority
+
+Use first-hand work, production constraints, trade-offs and verifiable outcomes. Preserve team attribution, original event material and chronology. Record the metric, population and applicable changes when citing results. Keep the CityJS rendering experiment distinct from Alicante’s broader rollout. Link articles, appearances, experience and projects where they answer a subsequent reader question. Leave dates, titles, metrics, transcripts and other unverified details absent. Publish only material already approved for public use. Assess authority through editorial and technical evidence.
+
+## Professional identity decision
+
+Use **hands-on product engineer with Staff and Principal engineering experience** as the positioning. The career timeline dates professional engineering to August 2008 and records Senior Frontend Engineer at Super, Staff Frontend Engineer at OakNorth and Principal Software Engineer at Skimlinks. It documents hands-on payments work, cross-team delivery, architecture and mentoring. The home and author pages describe the work and experience. Speaking establishes that same context briefly and gives space to talks and learning. About retains its personal narrative; Experience carries role detail.
+
+| Considered | Decision |
+|---|---|
+| Senior Frontend Engineer | Accurate formal role at Super. Use it with the employer in professional history; the site-wide summary also reflects previous responsibilities. |
+| Staff Product Engineer | Reads as a current title and differs from the documented Staff role. |
+| Staff-level Product Engineer | Describes scope but leaves prior formal Staff and Principal evidence implicit. |
+| Principal Frontend Engineer | Conveys a specialism, but the Skimlinks title is Principal Software Engineer and the work spans frontend, infrastructure and product delivery. |
+| Product engineer with Staff and Principal experience | Supports Staff and Principal searches with verifiable history, while retaining the hands-on product focus. |
