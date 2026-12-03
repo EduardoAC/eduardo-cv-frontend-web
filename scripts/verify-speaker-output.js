@@ -63,6 +63,50 @@ function crawlAllowed(text, pathname) {
   return !matches.length || matches.some(({ allow, pattern }) => allow && pattern.length === longest);
 }
 
+function readGraph(page) {
+  try {
+    return (page?.withTag('script') ?? []).filter(({ attribs }) => attribs.type === 'application/ld+json').flatMap((script) => {
+      const value = JSON.parse(DomUtils.textContent(script));
+      return Array.isArray(value?.['@graph']) ? value['@graph'] : [value];
+    });
+  } catch {
+    return [];
+  }
+}
+
+function verifyAuthorReferences(site, origin, appearances, report) {
+  const profileRoute = authorPath.split('#')[0];
+  const personId = origin + authorPath;
+  const profilePage = site.page(profileRoute);
+  const profiles = readGraph(profilePage).filter((entity) => entity?.['@type'] === 'ProfilePage');
+  const person = profiles[0]?.mainEntity;
+  const issue = (route, expected, observed) => report('SEO_AUTHOR', 'author', route, expected, observed,
+    'Use the canonical author identity and align it with the visible profile.', `${route.slice(1)}.html`);
+  if (profiles.length !== 1 || person?.['@type'] !== 'Person' || person['@id'] !== personId ||
+      person.url !== origin + profileRoute || !isDeepStrictEqual(profilePage.withTag('h1').map(profilePage.text), [person.name]) ||
+      !person.jobTitle || !profilePage.withTag('li').some((node) => profilePage.text(node) === person.jobTitle)) {
+    issue(profileRoute, { personId, name: 'visible profile heading', jobTitle: 'visible formal role' }, person ?? 'missing');
+    return;
+  }
+  const projects = readGraph(site.page('/projects'));
+  const people = projects.filter((entity) => entity?.['@type'] === 'Person');
+  const collection = projects.find((entity) => entity?.['@type'] === 'CollectionPage');
+  if (people.length !== 1 || !isDeepStrictEqual(people[0], person) || collection?.about?.['@id'] !== personId) {
+    issue('/projects', person, { people, about: collection?.about });
+  }
+  const articles = new Set(appearances.flatMap(({ detail }) => (detail?.relatedArticles ?? [])
+    .map((article) => typeof article === 'string' ? article : article.slug)));
+  for (const slug of articles) {
+    const route = '/blog/' + slug;
+    const posts = readGraph(site.page(route)).filter((entity) => entity?.['@type'] === 'BlogPosting');
+    const { author, publisher } = posts[0] ?? {};
+    if (posts.length !== 1 || author?.['@type'] !== 'Person' || author['@id'] !== personId || author.name !== person.name ||
+        author.url !== person.url || publisher?.['@id'] !== personId) {
+      issue(route, { personId, author: person.name, publisher: personId }, { author, publisher });
+    }
+  }
+}
+
 function verifyExport({ dir, appearances, origin, report }) {
   const site = resolveExport(dir, origin);
   let sitemap;
@@ -85,6 +129,7 @@ function verifyExport({ dir, appearances, origin, report }) {
       return value ? [{ matcher, value }] : [];
     });
   });
+  verifyAuthorReferences(site, origin, appearances, report);
   const byPath = new Map(appearances.map((entry) => [resolveRoute(entry), entry]));
   const byId = new Map(appearances.map((entry) => [entry.id, entry]));
   const projectLinks = new Set(site.page('/projects')?.links ?? []);
@@ -310,10 +355,25 @@ function verifyExport({ dir, appearances, origin, report }) {
       if (page.withTag('h1').map(page.text).join() !== plainText(talk.title)) {
         issue('SPEAKER_TITLE', talk.title, page.withTag('h1').map(page.text), 'Preserve the original presentation title.');
       }
+      const crumbLabel = talk.shortTitle ?? talk.title;
+      const expectedCrumbs = [['Home', '/', null], ['Speaking', '/speaker', null], [crumbLabel, null, 'page']];
+      const breadcrumbNavs = page.withTag('nav').filter(({ attribs }) => attribs['aria-label'] === 'Breadcrumb');
+      const renderedCrumbs = breadcrumbNavs.flatMap((nav) => DomUtils.findAll((node) => node.name === 'li', nav.children))
+        .map((node) => [page.text(node), DomUtils.findOne((child) => child.name === 'a', node.children)?.attribs.href ?? null,
+          DomUtils.findOne((child) => Boolean(child.attribs['aria-current']), node.children)?.attribs['aria-current'] ?? null]);
+      if (breadcrumbNavs.length !== 1 || !isDeepStrictEqual(renderedCrumbs, expectedCrumbs)) {
+        issue('SEO_BREADCRUMB', expectedCrumbs, renderedCrumbs, 'Align the visible breadcrumb labels, links and current page with the exported hierarchy.');
+      }
       requireEntity('BreadcrumbList', schema('BreadcrumbList', {
-        itemListElement: [['Home', origin + '/'], ['Speaking', origin + '/speaker'], [talk.shortTitle ?? talk.title, absolute]]
-          .map(([name, item], index) => ({ '@type': 'ListItem', position: index + 1, name, item })),
+        itemListElement: expectedCrumbs.map(([name, href], index) => ({
+          '@type': 'ListItem', position: index + 1, name, item: href ? origin + href : absolute,
+        })),
       }));
+      const recordingPanel = page.withTag('section').find(({ attribs }) => attribs.id === 'recording');
+      if (recordingPanel && DomUtils.findOne((node) => node.name === 'iframe' || node.name === 'video', recordingPanel.children)) {
+        issue('SPEAKER_RECORDING', 'the publisher anchor and an idle facade', 'an embedded player in the initial response',
+          'Render the player after explicit activation.');
+      }
       requireEntity(workType, indexable && schema(workType, {
         '@id': absolute + '#work', name: talk.title, ...(introduction.length && { description: introduction.join(' ') }), url: absolute,
         ...(talk.seo && { about: { '@type': 'Thing', name: talk.seo.subject } }),

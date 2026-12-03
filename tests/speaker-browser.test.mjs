@@ -340,10 +340,18 @@ test('talk pages put media first and embed podcast videos on request', async (t)
     return url.origin === origin ? r.continue() : r.abort();
   });
   const page = await context.newPage();
+  const playerRequests = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (/(^|\.)(youtube(?:-nocookie)?\.com|youtu\.be|ytimg\.com|googlevideo\.com)$/i.test(url.hostname)) {
+      playerRequests.push(url.href);
+    }
+  });
   for (const id of ['aws-ug-uk-2026', 'building-payment-confidence-2026-02-26', 'cityjs-london-2026', 'halfstack-vienna-2026',
     'react-native-london-may-2025', 'halfstack-london-2025', 'cityjs-jsmonthly-april-2025', 'mentorship-at-scale', 'can-ai-take-this']) {
     const item = catalogue.find((candidate) => candidate.id === id);
     const { slug } = item;
+    const priorPlayerRequests = playerRequests.length;
     await page.goto(origin + '/speaker/' + slug);
     const order = ['talk-title', ...(item.recording ? ['recording'] : []), ...(item.deck ? ['slides'] : []),
       'talk-background', ...(item.detail.playbook ? ['talk-playbook'] : []), ...(item.detail.takeaways?.length ? ['talk-takeaways'] : []),
@@ -404,6 +412,7 @@ test('talk pages put media first and embed podcast videos on request', async (t)
       const size = await reading.evaluate((el) => getComputedStyle(el).fontSize);
       await expect(reading.getByRole('link').first()).toHaveCSS('font-size', size);
     }
+    assert.equal(playerRequests.length, priorPlayerRequests, `${id} should keep the initial player idle`);
     if (item.format === 'podcast') {
       const episode = page.getByRole('region', { name: 'Episode' });
       await expect(episode.getByRole('link', { name: /watch on the publisher/i })).toHaveAttribute('href', item.recording.watchUrl);
@@ -411,8 +420,17 @@ test('talk pages put media first and embed podcast videos on request', async (t)
       if (cover) await expectResponsivePreview(episode.getByRole('img', { name: cover.alt }), cover.src);
       await expect(episode.locator('iframe')).toHaveCount(0);
       await capture(page, `podcast-${slug}`);
-      await episode.getByRole('button', { name: 'Load YouTube player' }).click();
-      await expect(episode.locator('iframe')).toHaveAttribute('src', `https://www.youtube-nocookie.com/embed/${item.recording.youtubeId}`);
+      const stage = episode.locator('figure > div');
+      const before = await stage.boundingBox();
+      const playerUrl = `https://www.youtube-nocookie.com/embed/${item.recording.youtubeId}`;
+      await Promise.all([
+        page.waitForRequest(playerUrl),
+        episode.getByRole('button', { name: 'Load YouTube player' }).click(),
+      ]);
+      await expect(episode.locator('iframe')).toHaveAttribute('src', playerUrl);
+      const after = await stage.boundingBox();
+      assert.equal(after.width, before.width);
+      assert.equal(after.height, before.height);
       assert.equal(context.pages().length, 1);
       await expect(page).toHaveURL(origin + '/speaker/' + slug);
     }

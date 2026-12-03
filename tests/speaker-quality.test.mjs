@@ -182,6 +182,14 @@ test('acceptance · the export and plan CLI detect source-bypassing faults', asy
     'malformed JSON-LD': rewrite(route, (html) => html.replace('application/ld+json">', 'application/ld+json">{')),
     'schema claim mismatch': rewrite(route, (html) => html.replace('"@type":"CreativeWork"', '"@type":"CreativeWork","award":"Unverified fixture"')),
     'missing recording link': rewrite(route, (html) => html.replaceAll(`href="${talk.recording.watchUrl}"`, 'href="https://example.com/other"')),
+    'misaligned visible breadcrumb': rewrite(route, (html) => html.replace('aria-label="Breadcrumb"', 'aria-label="Wrong hierarchy"')),
+    'player before activation': rewrite(route, (html) => html.replace('id="talk-recording">Recording</h2>',
+      'id="talk-recording">Recording</h2><iframe src="https://example.com/fixture" title="Fixture player"></iframe>')),
+    'disconnected project author': rewrite(join(dist, 'projects.html'), (html) => html.replaceAll(
+      '/blog/author/eduardo-aparicio-cardenes#person', '/projects#other-person'), 'author'),
+    'disconnected article publisher': rewrite(join(dist, 'blog', 'leveraging-metrics-to-communicate-business-value.html'),
+      (html) => html.replace('"publisher":{"@id":"' + origin + '/blog/author/eduardo-aparicio-cardenes#person"}',
+        '"publisher":{"@id":"' + origin + '/projects#other-person"}'), 'author'),
     'contextual link moved to another section': rewrite(viennaPage, (html) => {
       const link = html.match(approvedAnchor)[0];
       return html.replace(link, '').replace(`<h3>${confidence.title}</h3>`, (heading) => heading + link);

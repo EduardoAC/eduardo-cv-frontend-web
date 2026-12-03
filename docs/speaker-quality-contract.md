@@ -35,6 +35,12 @@ Speaking canonicals omit `lastmod` until a significant modification date is supp
 - Use `npm run speaker:check` for the production export, acceptance tests and browser journeys. `npm run build` includes the static verification step. `npm run speaker:verify -- --json` reuses an existing export for quick diagnosis. Use `--inventory` for an audit snapshot.
 - Use `npm run speaker:verify -- --plan <plan.json>` against the pre-change export. Start with the [route-only example](speaker-quality-pilot.json) and include `deckSlug` for a slide directory move. Keep the appearance ID stable and record former slugs in `content/speaker/url-migrations.json` so the existing generator emits the Cloudflare Pages rules. The two controlled fixtures cover malformed sitemap XML and a missing trailing-slash alias. [Cloudflare Pages redirects](https://developers.cloudflare.com/pages/configuration/redirects/)
 
+## Verify cross-page relationships
+
+The export verifies the author profile and Projects against the shared Person ID. For each catalogue-linked article it checks the named `BlogPosting` author and publisher reference. The visible breadcrumb must agree with its structured breadcrumb. Initial recording markup must expose the publisher link with an idle facade. The browser suite observes YouTube-family requests and verifies stable player geometry after explicit activation. The article export test covers plain and labelled references, including an existing directly authored anchor. Source attribution, useful link placement and accurate technical scope remain editorial review items.
+
+The controlled acceptance suite includes missing and conflicting canonicals, sitemap and robots drift, direct redirect mapping, unsupported schema and public-media faults. It also replays a changed breadcrumb, premature player, disconnected Projects identity and disconnected article publisher. Compare visual and delivery evidence separately with the same reviewed export.
+
 ## Verify a migration release
 
 1. Retain the reviewed pre-change export’s `_redirects`. Run `npm run speaker:verify -- --base-ref <reviewed-ref> --previous-redirects <old-export/_redirects>` against the candidate to check prior aliases as served by that export, including aliases whose destination moved again.
