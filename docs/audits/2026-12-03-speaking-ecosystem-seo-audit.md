@@ -71,3 +71,7 @@ All 15 appearance pages already have the shared Home → Speaking → current br
 ## P2-02 · API generation progression
 
 April's CityJS × JS Monthly slides 10–23 show contract design, generation and mock responses. May's React Advanced organiser abstract describes a packaged TypeScript client with validation, request code and versioning. November's HalfStack slides 8–18 cover shared ownership, packaging and release coordination with GenX API. The April and May pages already led onward. HalfStack now links back to both stages. Cross-reference by appearance ID, leaving the React Advanced page at the depth its organiser evidence supports. [React Advanced abstract](https://londonjs.guild.host/presentations/shifting-left-with-automated-ikuvjh)
+
+## P2-03 · Four historical appearances
+
+React Advanced uses its published abstract for the generated package's contents. October JS Monthly links its event framing to a worked CI cost example in Eduardo's companion article. The mentoring and AI episodes describe selected topics from their publishers' notes. The two slide-free meetups remain concise historical records. This pass cites the companion article and publisher material without adding transcripts, quotations or unverified event claims. [React Advanced](https://londonjs.guild.host/presentations/shifting-left-with-automated-ikuvjh) · [October JS Monthly](https://guild.host/presentations/leveraging-metrics-to-hxmrj9) · [Mentorship](https://www.youtube.com/watch?v=e67nrLKoP-k) · [Can AI Take This?](https://www.youtube.com/watch?v=1viEqSEModc)

@@ -4968,7 +4968,7 @@
     "format": "meetup",
     "detail": {
       "background": [
-        "The meetup session describes a package that brings TypeScript types, runtime validation, request code and versioning together. The idea is to make the contract testable before the frontend and backend meet in a release environment."
+        "The meetup description focuses on what frontend teams get from an npm package generated from the API contract. It describes TypeScript types, Zod validation for forms and responses, Axios and React Query for requests and caching, and automated versioning. The package gives both teams an interface they can test while the frontend and backend are still changing."
       ],
       "resources": [
         {
@@ -5594,10 +5594,14 @@
     "detail": {
       "background": [
         "I shared how I use engineering measures to earn support for work that can otherwise be hard to make visible, from incident prevention to design-system adoption and technical debt.",
-        "The companion article develops the examples and describes how to connect a technical measure to a decision someone in the business needs to make."
+        "The companion article develops the examples and describes how to connect a technical measure to a decision someone in the business needs to make.",
+        "If you’re following up from the meetup, the companion article shows how to make that conversation concrete. One example compares the cost of rerunning unreliable CI tests with the wider infrastructure budget so a team can decide whether to prioritise fixing the tests."
       ],
       "relatedArticles": [
-        "leveraging-metrics-to-communicate-business-value"
+        {
+          "slug": "leveraging-metrics-to-communicate-business-value",
+          "title": "Worked examples of measuring and communicating engineering impact"
+        }
       ]
     },
     "seo": {
@@ -6782,6 +6786,7 @@
     "detail": {
       "background": [
         "This was the first podcast I recorded. I left the conversation thinking about what I could have said better, especially when it came to explaining what good engineering mentoring feels like from the other side.",
+        "Dan’s episode notes point to mock interviews, frontend system design and what changes as an engineer moves into Staff or Principal work. Those are good places to start if you’re preparing for a mentoring conversation about your next role.",
         "I wrote about that reaction in the days after the recording. The episode and the article make a useful pair: one is the conversation itself, the other is what I learnt by reflecting on it."
       ],
       "relatedArticles": [
@@ -6823,7 +6828,8 @@
     "detail": {
       "background": [
         "I knew Vishakha through mentoring. I was excited to be her first guest and see her turn the questions engineers ask each other into a series for the wider community.",
-        "We talk about the lessons I’ve carried from building software and mentoring people, and what engineers still need to take responsibility for as their tools change."
+        "We talk about the lessons I’ve carried from building software and mentoring people, and what engineers still need to take responsibility for as their tools change.",
+        "Vishakha’s episode notes point to questions about who is accountable for AI-assisted code, how reviewing it changes the work and what newer engineers still need to practise. That connects the discussion about tools to the everyday work of reviewing and maintaining software."
       ]
     },
     "slug": "can-ai-take-this",
