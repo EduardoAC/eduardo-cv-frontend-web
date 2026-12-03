@@ -18,4 +18,6 @@ Keep the conference `title` and appearance ID. Use `seo.title` without the autho
 
 For approved page or deck moves, use the [speaking migration contract](../../../docs/speaker-quality-contract.md#verify-a-migration-release). Reuse archive rows and detail sections during intake. Shared layout changes have their own scope.
 
-Confirm reciprocal links on the rendered article and talk. A catalogue reference may be a slug or an object with a custom label. Both identify the same article and should create a backlink when the article body lacks a direct link. Preserve the authored anchor when it already serves that purpose.
+Check both rendered pages before adding a link. Put a specialist explanation next to the decision it answers. Label links to earlier implementations, later related work, companion articles or a project by what readers can learn there. Add a return path when the overview answers a useful next question. Review repeated destinations across neighbouring sections for redundant reading paths.
+
+A catalogue article reference may be a slug or a labelled object. Both can generate a return link when the article body lacks a direct link. Account for that effect before adding the reference and preserve an authored anchor when it already serves that purpose.
