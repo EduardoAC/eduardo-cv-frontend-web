@@ -1,6 +1,6 @@
 import type { BlogPost, BlogPostMeta } from './markdown';
 import { AUTHOR_NAME } from '../identity';
-import { getAbsoluteBlogAssetUrl, getBlogAuthor, getBlogPostUrl } from './author';
+import { getAbsoluteBlogAssetUrl, getBlogAuthor, getBlogAuthorPerson, getBlogPostUrl } from './author';
 import {
   createBlogBreadcrumbItems,
   createBreadcrumbStructuredData,
@@ -96,7 +96,7 @@ const generateTwitterCard = (post: BlogPost | BlogPostMeta, baseUrl: string) => 
 };
 
 const generateStructuredData = (post: BlogPost | BlogPostMeta, baseUrl: string) => {
-  const author = getBlogAuthor(baseUrl);
+  const author = getBlogAuthorPerson(baseUrl);
   const url = getBlogPostUrl(post.slug, baseUrl);
   const image = getSeoImage(post);
   const topicName = getResolvedTopicName(post);
@@ -124,23 +124,9 @@ const generateStructuredData = (post: BlogPost | BlogPostMeta, baseUrl: string) 
     headline: post.title,
     description: post.description,
     image: image ? getAbsoluteBlogAssetUrl(image.url, baseUrl) : undefined,
-    author: {
-      '@type': 'Person',
-      '@id': `${author.url}#person`,
-      name: author.name,
-      url: author.url,
-      image: getAbsoluteBlogAssetUrl(author.image.src, baseUrl),
-      sameAs: author.sameAs,
-      jobTitle: author.jobTitle,
-    },
-    publisher: {
-      '@type': 'Person',
-      name: author.name,
-      url: author.url,
-      image: getAbsoluteBlogAssetUrl(author.image.src, baseUrl),
-    },
+    author: { '@type': author['@type'], '@id': author['@id'], name: author.name, url: author.url },
+    publisher: { '@id': author['@id'] },
     datePublished: seoDateTime,
-    dateModified: seoDateTime,
     url,
     mainEntityOfPage: {
       '@type': 'WebPage',

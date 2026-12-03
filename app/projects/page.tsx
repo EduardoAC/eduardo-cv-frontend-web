@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { AUTHOR_NAME } from '@/lib/identity';
-import { getBlogAuthor } from '@/lib/blog/author';
+import { getBlogAuthorPerson } from '@/lib/blog/author';
 import ProjectsPage from './ProjectsPage';
 import { getVisibleProjectEntries } from './data';
 
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
 };
 
 const buildStructuredData = () => {
-  const author = getBlogAuthor(baseUrl);
+  const author = getBlogAuthorPerson(baseUrl);
   const visibleProjects = getVisibleProjectEntries();
 
   return {
@@ -73,7 +73,7 @@ const buildStructuredData = () => {
           '@id': `${pageUrl}#itemlist`,
         },
         about: {
-          '@id': `${pageUrl}#person`,
+          '@id': author['@id'],
         },
       },
       {
@@ -113,17 +113,7 @@ const buildStructuredData = () => {
           },
         })),
       },
-      {
-        '@type': 'Person',
-        '@id': `${pageUrl}#person`,
-        name: author.name,
-        url: author.url,
-        image: `${baseUrl}${author.image.src}`,
-        sameAs: author.sameAs,
-        jobTitle: author.jobTitle,
-        description: author.bio,
-        knowsAbout: author.expertise,
-      },
+      author,
     ],
   };
 };

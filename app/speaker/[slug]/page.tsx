@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { BLOG_AUTHOR_PATH } from '@/lib/blog/author';
+import { BLOG_AUTHOR_PERSON_PATH } from '@/lib/blog/author';
 import { getPostMetaBySlug } from '@/lib/blog/markdown';
 import Breadcrumbs from '@/components/blog/Breadcrumbs';
 import { appearanceFormat, appearances, familyLabels, getAppearanceById, getAppearanceDetail, talkPath } from '@/lib/speaker/appearances';
@@ -175,15 +175,17 @@ export default async function TalkPage({ params }: Props) {
       }} />
       {isIndexableTalk(talk) && <SpeakerJsonLd data={{
         '@context': 'https://schema.org',
-        '@type': 'CreativeWork',
+        '@type': talk.format === 'podcast' ? 'PodcastEpisode' : 'CreativeWork',
         '@id': `${url}#work`,
         name: talk.title,
         ...(introduction.length && { description: introduction.join(' ') }),
         ...(talk.seo && { about: { '@type': 'Thing', name: talk.seo.subject } }),
         url,
-        ...(talk.format === 'podcast' ? { contributor: { '@id': absoluteSpeakerUrl(`${BLOG_AUTHOR_PATH}#person`) } } :
-          talk.format === 'demonstration' ? {} : { creator: { '@id': absoluteSpeakerUrl(`${BLOG_AUTHOR_PATH}#person`) } }),
-        citation: [...(talk.sourceUrl ? [talk.sourceUrl] : []), ...related.map(({ slug }) => absoluteSpeakerUrl(`/blog/${slug}`))],
+        ...(talk.format === 'podcast' ? { contributor: { '@id': absoluteSpeakerUrl(BLOG_AUTHOR_PERSON_PATH) } } :
+          talk.format === 'demonstration' ? {} : { creator: { '@id': absoluteSpeakerUrl(BLOG_AUTHOR_PERSON_PATH) } }),
+        citation: Array.from(new Set([
+          talk.sourceUrl, video?.watchUrl, ...related.map(({ slug }) => absoluteSpeakerUrl(`/blog/${slug}`)),
+        ].filter(Boolean))),
       }} />}
     </main>
   );

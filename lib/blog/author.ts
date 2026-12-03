@@ -11,6 +11,7 @@ const DEFAULT_BASE_URL = 'https://eduardoac.dev';
 export const BLOG_AUTHOR_NAME = AUTHOR_NAME;
 export const BLOG_AUTHOR_SLUG = 'eduardo-aparicio-cardenes';
 export const BLOG_AUTHOR_PATH = `/blog/author/${BLOG_AUTHOR_SLUG}`;
+export const BLOG_AUTHOR_PERSON_PATH = `${BLOG_AUTHOR_PATH}#person`;
 
 const BLOG_AUTHOR_JOB_TITLE = 'Senior Frontend Engineer at super.xyz';
 const BLOG_AUTHOR_BIO =
@@ -140,6 +141,21 @@ export const getBlogAuthor = (baseUrl: string = DEFAULT_BASE_URL): BlogAuthorPro
   topicLinks: BLOG_AUTHOR_TOPIC_LINKS.map((link) => ({ ...link })),
 });
 
+export const getBlogAuthorPerson = (baseUrl: string = DEFAULT_BASE_URL) => {
+  const author = getBlogAuthor(baseUrl);
+  return {
+    '@type': 'Person',
+    '@id': getAbsoluteBlogAssetUrl(BLOG_AUTHOR_PERSON_PATH, baseUrl),
+    name: author.name,
+    url: author.url,
+    image: getAbsoluteBlogAssetUrl(author.image.src, baseUrl),
+    sameAs: author.sameAs,
+    description: author.bio,
+    jobTitle: author.jobTitle,
+    knowsAbout: author.expertise,
+  };
+};
+
 export const getBlogAuthorStructuredData = (baseUrl: string = DEFAULT_BASE_URL) => {
   const author = getBlogAuthor(baseUrl);
   const breadcrumbs = createBlogBreadcrumbItems([
@@ -154,17 +170,7 @@ export const getBlogAuthorStructuredData = (baseUrl: string = DEFAULT_BASE_URL) 
     url: author.url,
     name: `${author.name} | Blog Author`,
     description: author.description,
-    mainEntity: {
-      '@type': 'Person',
-      '@id': `${author.url}#person`,
-      name: author.name,
-      url: author.url,
-      image: getAbsoluteBlogAssetUrl(author.image.src, baseUrl),
-      sameAs: author.sameAs,
-      description: author.bio,
-      jobTitle: author.jobTitle,
-      knowsAbout: author.expertise,
-    },
+    mainEntity: getBlogAuthorPerson(baseUrl),
   };
 
   return createStructuredDataGraph([

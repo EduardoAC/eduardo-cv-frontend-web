@@ -222,7 +222,8 @@ function verifyExport({ dir, appearances, origin, report }) {
       }
     };
     const schema = (type, fields) => ({ '@context': 'https://schema.org', '@type': type, ...fields });
-    const expectedTypes = talk ? ['BreadcrumbList', ...(indexable ? ['CreativeWork'] : [])] : ['CollectionPage'];
+    const workType = talk?.format === 'podcast' ? 'PodcastEpisode' : 'CreativeWork';
+    const expectedTypes = talk ? ['BreadcrumbList', ...(indexable ? [workType] : [])] : ['CollectionPage'];
     for (const entity of entities) {
       if (!expectedTypes.includes(entity['@type'])) issue('SPEAKER_SCHEMA', expectedTypes, entity['@type'], 'Verify the facts before extending the structured-data contract.');
     }
@@ -313,12 +314,12 @@ function verifyExport({ dir, appearances, origin, report }) {
         itemListElement: [['Home', origin + '/'], ['Speaking', origin + '/speaker'], [talk.shortTitle ?? talk.title, absolute]]
           .map(([name, item], index) => ({ '@type': 'ListItem', position: index + 1, name, item })),
       }));
-      requireEntity('CreativeWork', indexable && schema('CreativeWork', {
+      requireEntity(workType, indexable && schema(workType, {
         '@id': absolute + '#work', name: talk.title, ...(introduction.length && { description: introduction.join(' ') }), url: absolute,
         ...(talk.seo && { about: { '@type': 'Thing', name: talk.seo.subject } }),
         ...(talk.format === 'podcast' ? { contributor: { '@id': origin + authorPath } } :
           talk.format === 'demonstration' ? {} : { creator: { '@id': origin + authorPath } }),
-        citation: [...(talk.sourceUrl ? [talk.sourceUrl] : []), ...articles.map((article) => origin + articlePath(article))],
+        citation: [...new Set([talk.sourceUrl, recording?.watchUrl, ...articles.map((article) => origin + articlePath(article))].filter(Boolean))],
       }));
       for (const path of new Set([...publicPaths(talk).values()].filter((path) => path !== route))) {
         if (!site.file(path)) issue('SPEAKER_PUBLIC_ASSET', path, 'missing', 'Restore the approved export file.');
