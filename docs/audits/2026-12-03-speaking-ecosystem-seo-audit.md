@@ -30,3 +30,16 @@ Use **hands-on product engineer with Staff and Principal engineering experience*
 | Staff-level Product Engineer | Describes scope but leaves prior formal Staff and Principal evidence implicit. |
 | Principal Frontend Engineer | Conveys a specialism, but the Skimlinks title is Principal Software Engineer and the work spans frontend, infrastructure and product delivery. |
 | Product engineer with Staff and Principal experience | Supports Staff and Principal searches with verifiable history, while retaining the hands-on product focus. |
+
+## P0 · Verified edge-cache recovery procedure
+
+At the sampled public edge, ordinary GETs returned stale cached responses for all eight URLs below. The fresh-key control returned the intended deployment behaviour. Both legacy variants are present as direct 301s in the reviewed export, so changing slugs or adding another redirect would leave the observed cached responses in place.
+
+| Stale legacy 200 | Stale canonical 404 |
+|---|---|
+| `/speaker/aws-ug-uk-2026` | `/speaker/aws-multi-tenant-frontend-migration-from-console-to-terraform` |
+| `/speaker/react-alicante-2026` | `/speaker/payment-iframe-performance` |
+| `/speaker/jsmonthly-london-july-2026` | `/speaker/outside-in-testing-at-system-boundaries` |
+| `/speaker/cityjs-london-2026` | `/speaker/vue-hybrid-static-rendering` |
+
+For an authorised production recovery, purge these exact URLs on `eduardoac.dev` using the site's configured cache key. If assets fail the same ordinary/fresh test, include those exact paths. Verify ordinary GETs immediately and after cache fill. Each legacy variant should return one permanent redirect directly to a canonical 200; the target should self-canonicalise and be listed in the public sitemap. Inspect the hub's delivered links and sample each affected opening preview and download. A fresh-query 200 alone leaves the incident open. [Cloudflare single-file purge](https://developers.cloudflare.com/cache/how-to/purge-cache/purge-by-single-file/)
