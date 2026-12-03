@@ -17,6 +17,7 @@
     "blog:validate": "node scripts/generate-blog-manifest.js && node scripts/validate-blog-content.js",
     "speaker:validate": "node scripts/generate-site-image-manifest.js && node scripts/generate-blog-manifest.js && node scripts/validate-speaker-content.js",
     "speaker:verify": "node scripts/verify-speaker-output.js",
+    "speaker:performance": "node scripts/measure-speaker-performance.mjs",
     "speaker:intake": "node scripts/speaker-intake.mjs",
     "speaker:check": "npm run build && npm run test:speaker",
     "blog:verify": "node scripts/verify-blog-output.js",
