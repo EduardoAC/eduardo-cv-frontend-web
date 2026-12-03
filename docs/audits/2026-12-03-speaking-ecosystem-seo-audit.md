@@ -43,3 +43,7 @@ At the sampled public edge, ordinary GETs returned stale cached responses for al
 | `/speaker/cityjs-london-2026` | `/speaker/vue-hybrid-static-rendering` |
 
 For an authorised production recovery, purge these exact URLs on `eduardoac.dev` using the site's configured cache key. If assets fail the same ordinary/fresh test, include those exact paths. Verify ordinary GETs immediately and after cache fill. Each legacy variant should return one permanent redirect directly to a canonical 200; the target should self-canonicalise and be listed in the public sitemap. Inspect the hub's delivered links and sample each affected opening preview and download. A fresh-query 200 alone leaves the incident open. [Cloudflare single-file purge](https://developers.cloudflare.com/cache/how-to/purge-cache/purge-by-single-file/)
+
+## P1-01 · Directed connections
+
+The rendered baseline already covered 12 of the 13 directed requirements. Three articles and the metrics piece emit a server-rendered Related talks anchor via the catalogue, so those links are easy to miss in a Markdown-only review. The candidate closes the sole gap from the GenX API project card to HalfStack London. The other direction already leads directly to `/projects#genx-api`. Alicante and CityJS expose both editorial resources and existing version navigation, with different labels for those purposes.
