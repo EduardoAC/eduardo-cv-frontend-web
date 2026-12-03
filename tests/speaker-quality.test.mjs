@@ -385,6 +385,29 @@ test('acceptance · inventory exposes rendered headings and inherited social met
   }
 });
 
+test('acceptance · discovery evidence structure requires a comparison and actionable source context', () => {
+  const cases = JSON.parse(read(join(root, 'tests/fixtures/discovery-cases.json')));
+  const heldouts = JSON.parse(read(join(root, 'tests/fixtures/discovery-heldouts.json')));
+  const { responses } = JSON.parse(read(join(root, 'tests/fixtures/discovery-responses.json')));
+  const required = ['current', 'intent', 'meaning', 'value', 'evidence', 'downside', 'authority',
+    'validation', 'factsConfidence', 'effectConfidence', 'effort'];
+  const errors = (response) => {
+    const missing = required.filter((field) => typeof response[field] !== 'string' || !response[field].trim());
+    if (!response.alternative?.trim() && !response.reason?.trim()) missing.push('comparison');
+    if (!['PROPOSE', 'RETAIN', 'INVESTIGATE'].includes(response.disposition)) missing.push('disposition');
+    return missing;
+  };
+  assert.deepEqual(responses.map(({ id }) => id).sort(),
+    [...cases.cases, ...heldouts].map(({ id }) => id).sort());
+  for (const response of responses) assert.deepEqual(errors(response), [], response.id);
+  const valid = responses[0];
+  assert(errors({ ...valid, alternative: '', reason: '' }).includes('comparison'));
+  assert(errors({ ...valid, evidence: '' }).includes('evidence'));
+  assert(errors({ ...valid, validation: '' }).includes('validation'));
+  assert(errors({ ...valid, disposition: 'CHANGE EVERYTHING' }).includes('disposition'));
+  // Evidence truth, generic retention and causal claims require the separate semantic review.
+});
+
 test('acceptance · URL migration retains analytics and deck identity', () => {
   const previous = stock.find(({ id }) => id === 'react-alicante-2026');
   const current = { ...previous, slug: 'payment-iframe-identity-fixture' };

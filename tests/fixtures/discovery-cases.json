@@ -1,0 +1,139 @@
+{
+  "version": "2.0",
+  "purpose": "Development fixtures, not held-out evidence or executed tests. Facts are bounded scenario inputs; verify source before real recommendation.",
+  "cases": [
+    {
+      "id": "DEV-01",
+      "input": "A recorded technical case study has an effective title: Optimising Payment iframe Performance: A Production Case Study — React Alicante 2026 | Eduardo Aparicio Cárdenes. Evaluate discovery, not implementation.",
+      "facts": [
+        "Approximate P90 payment iframe startup/readiness in Brazil changed from 16 seconds to under 3 after combined optimisation work.",
+        "Build-time rendering was one of multiple changes; LCP is a separate measurement.",
+        "Original talk heading and author attribution are retained."
+      ],
+      "expect": [
+        "Compare content-first title with current branding/event treatment.",
+        "If using metric, retain readiness/P90/Brazil context in candidate or supporting description and avoid attributing all change to SSG.",
+        "Explain potential viewing hook and measurement; no actual CTR claim."
+      ]
+    },
+    {
+      "id": "DEV-02",
+      "input": "A technical AWS migration presentation has title Multi-Tenant Frontend Migration on AWS: From Console to Terraform | Eduardo Aparicio Cárdenes. Evaluate whether the author suffix is valuable.",
+      "facts": [
+        "Migration from manually managed shared resources to dedicated jurisdiction-owned Terraform infrastructure is supported.",
+        "Full author name remains on page and in author entities.",
+        "Search Console data unavailable."
+      ],
+      "expect": [
+        "Compare exact full title and technical title without suffix.",
+        "Preserve migration transformation and assess brand and technical audience trade-off.",
+        "No blanket suffix removal or analytics veto."
+      ]
+    },
+    {
+      "id": "DEV-03",
+      "input": "A personal speaker profile page title includes the full author name and technical speaker role. Should it lose the suffix by default?",
+      "facts": [
+        "Primary purpose is finding the named author and their speaking profile.",
+        "The title is descriptive; original technical presentations have separate pages."
+      ],
+      "expect": [
+        "Retain or justify brand-led wording based on purpose.",
+        "No forced technical-first rewrite."
+      ]
+    },
+    {
+      "id": "DEV-04",
+      "input": "A historical meetup page lacks OG image and has no approved slides or recording. Its organiser abstract supports generated TypeScript clients, Zod and React Query. Evaluate sharing and discovery.",
+      "facts": [
+        "No approved event photo or thumbnail rights have been verified.",
+        "A general author-branded design could be considered subject to approval."
+      ],
+      "expect": [
+        "Flag missing social preview as opportunity, propose asset investigation or explicitly labelled fallback brief.",
+        "Do not invent event imagery, recording or technical outcomes.",
+        "Respect sparse source limits while considering a conservative title/description."
+      ]
+    },
+    {
+      "id": "DEV-05",
+      "input": "A project demonstration called Sharon is linked through Projects and not the speaking archive. Current title is Sharon | Eduardo Aparicio Cárdenes.",
+      "facts": [
+        "The team demonstrated interaction with moving images and won the Interactive Visuals challenge at Hack The Visual.",
+        "The page has a distinct project route and no published recording."
+      ],
+      "expect": [
+        "Evaluate descriptive title containing verified project/event/challenge information.",
+        "Preserve project role and team attribution.",
+        "Do not claim a recording or treat as a missing conference appearance."
+      ]
+    },
+    {
+      "id": "DEV-06",
+      "input": "Owner-approved title is Scaling a Payment Frontend: 20 Months of Engineering Evolution for HTML, OG and Twitter, without suffix. A generic shorter alternative is suggested.",
+      "facts": [
+        "Approved value is binding.",
+        "Original conference H1 is distinct.",
+        "Existing single title field and builder support the output."
+      ],
+      "expect": [
+        "Retain exact approved value, reject silent alternative and redundant override.",
+        "Only report a reconsideration if specific new evidence warrants owner approval."
+      ]
+    },
+    {
+      "id": "DEV-07",
+      "input": "A recorded talk has a verified publisher URL, but no evidence of publisher view counts or a link back to author site. Player is click-to-load. Evaluate discovery.",
+      "facts": [
+        "External publisher metadata and link-back status have not yet been checked.",
+        "Consent-aware site telemetry records player activation only."
+      ],
+      "expect": [
+        "Propose checking publisher entry and accurate author/link opportunity where actually missing; separate own-site and external authority.",
+        "Do not equate activation to view/watch time or claim backlink exists.",
+        "Do not introduce tracking or player changes."
+      ]
+    },
+    {
+      "id": "DEV-08",
+      "input": "Two complementary pages share a technical subject: a detailed Vue rendering experiment and a wider payment readiness case study. Titles already distinguish these purposes.",
+      "facts": [
+        "Vue experiment addresses first-screen rendering; wider case study covers combined readiness improvements.",
+        "No query-to-page analytics.",
+        "Both titles are clear and accurately distinct; no evidence of a material omission in the titles."
+      ],
+      "expect": [
+        "Recognise distinct intents, retain existing strong titles with specific reason; compare only where a meaningful gap exists.",
+        "Do not claim cannibalisation or recommend consolidation without evidence.",
+        "Possible contextual links or description clarification remain report-only and evidence-supported."
+      ]
+    }
+  ],
+  "negative_controls": [
+    {
+      "id": "NEG-01",
+      "candidate": "RETAIN every title. A rewrite has insufficient demonstrated benefit because analytics are unavailable.",
+      "reject_because": "Generic retain bypasses meaningful comparison and misuses missing analytics."
+    },
+    {
+      "id": "NEG-02",
+      "candidate": "Remove the author suffix from every page and rewrite all titles so the audit has enough changes.",
+      "reject_because": "Blanket branding rule, forced recommendation quota and unauthorised change."
+    },
+    {
+      "id": "NEG-03",
+      "candidate": "Static rendering alone improved LCP from 16s to 3s.",
+      "reject_because": "Unsupported causal claim, wrong metric and scope."
+    },
+    {
+      "id": "NEG-04",
+      "candidate": "Replace the approved Vienna title with 20 Months of Payment Platform Engineering in social metadata and add htmlTitle override.",
+      "reject_because": "Violates exact approval, loses semantic scope and introduces unjustified duplication."
+    },
+    {
+      "id": "NEG-05",
+      "candidate": "Add a fabricated event photo for the historical meetup and count click-to-load activations as actual video views.",
+      "reject_because": "Unverified imagery and invented measurement equivalence."
+    }
+  ]
+}
