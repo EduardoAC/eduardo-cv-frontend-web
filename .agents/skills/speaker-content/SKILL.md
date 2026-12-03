@@ -17,3 +17,5 @@ Review the opener, outline, main sections, conclusion and cited evidence in the 
 Keep the conference `title` and appearance ID. Use `seo.title` without the author suffix, `seo.description` and `seo.subject` for approved search-specific metadata. Use `detail.introduction` to protect the archive premise. Versions can share a `workKey` and title while teaching different things. Use `familyKey` for topic discovery and `appearanceId` for contextual talk links. Keep links under the section where readers use them.
 
 For approved page or deck moves, use the [speaking migration contract](../../../docs/speaker-quality-contract.md#verify-a-migration-release). Reuse archive rows and detail sections during intake. Shared layout changes have their own scope.
+
+Confirm reciprocal links on the rendered article and talk. A catalogue reference may be a slug or an object with a custom label. Both identify the same article and should create a backlink when the article body lacks a direct link. Preserve the authored anchor when it already serves that purpose.

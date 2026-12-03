@@ -7,3 +7,5 @@
 Prefer names that tell readers what they can learn. Preserve the author's original titles and historical event labels where they carry identity. A longer search title or path earns its length when the wording expresses a meaningful technical distinction. Compare the closest site resources before naming a new one, and favour focused edits that preserve established public links and working experiences.
 
 Use the nearest live pattern for the job. [Home](../../app/page.tsx) introduces Eduardo and routes visitors onward. [About](../../app/about/page.tsx) is the reference for personal narrative. The [Blog](../../app/blog/page.tsx) pairs editorial discovery with technical depth. [Projects](../../app/projects/page.tsx) shows work and its context. Open the [Speaking reference](speaker.md#visual-references) for its curation, media and approved sections.
+
+Experience is the source of formal roles. Home and author pages can describe engineering scope supported by that record. Speaking has focused archive families. Reuse canonical blog topics for broader reading and connect resources where readers can follow a decision across formats.
