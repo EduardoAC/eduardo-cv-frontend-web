@@ -3976,8 +3976,8 @@
       ]
     },
     "seo": {
-      "title": "Vue.js Web Performance with Hybrid Static Site Generation — CityJS London 2026",
-      "description": "Learn how we improved Vue.js rendering performance without rewriting our SPA, using a Vite SSG wrapper, pre-rendered HTML and client-side hydration.",
+      "title": "Improving Vue SPA Performance with Hybrid Static Site Generation",
+      "description": "How we wrapped an existing Vue SPA with static generation to render the first screen earlier, and measured rendering separately from full cashier readiness.",
       "subject": "Vue.js performance and hybrid static site generation"
     }
   },

@@ -15,7 +15,7 @@ const cataloguePath = 'content/speaker/appearances.json';
 const migrationPath = 'content/speaker/url-migrations.json';
 const resolveRoute = ({ slug }) => '/speaker/' + slug;
 const authorPath = '/blog/author/eduardo-aparicio-cardenes#person';
-const standaloneMetadataTitleIds = new Set(['halfstack-vienna-2026', 'react-alicante-2026']);
+const standaloneMetadataTitleIds = new Set(['halfstack-vienna-2026', 'react-alicante-2026', 'cityjs-london-2026']);
 const token = (text, word) => (text ?? '').toLowerCase().split(/[\s,]+/).includes(word);
 const plainText = (value) => value.replace(/\s+/g, ' ').trim();
 

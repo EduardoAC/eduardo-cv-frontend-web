@@ -22,7 +22,7 @@ type Props = { params: Promise<{ slug: string }> };
 
 export const dynamicParams = false;
 
-const standaloneMetadataTitleIds = new Set(['halfstack-vienna-2026', 'react-alicante-2026']);
+const standaloneMetadataTitleIds = new Set(['halfstack-vienna-2026', 'react-alicante-2026', 'cityjs-london-2026']);
 
 export function generateStaticParams() {
   return appearances.map(({ slug }) => ({ slug }));

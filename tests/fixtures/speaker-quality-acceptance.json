@@ -92,6 +92,13 @@
       "rejected": [
         "Optimising the Payment Frontend Critical Path: From 16s to Under 3s | Eduardo Aparicio Cárdenes"
       ]
+    },
+    "cityjs-london-2026": {
+      "title": "Improving Vue SPA Performance with Hybrid Static Site Generation",
+      "description": "How we wrapped an existing Vue SPA with static generation to render the first screen earlier, and measured rendering separately from full cashier readiness.",
+      "rejected": [
+        "Improving Vue SPA Performance with Hybrid Static Site Generation | Eduardo Aparicio Cárdenes"
+      ]
     }
   }
 }
