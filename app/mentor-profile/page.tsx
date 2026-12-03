@@ -44,8 +44,8 @@ const pageSchema = {
 };
 
 function MentorMedia({ image, sizes, preload }: { image: MentorImage; sizes: string; preload?: boolean }) {
-  return <Image src={image.src} alt={image.alt} sizes={sizes} preload={preload}
-    {...getSiteImageDimensions(image.src, image)} />;
+  const { width, height } = getSiteImageDimensions(image.src, image);
+  return <Image src={image.src} width={width} height={height} alt={image.alt} sizes={sizes} preload={preload} />;
 }
 
 export default function MentorProfilePage() {

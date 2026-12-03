@@ -7,7 +7,8 @@ import styles from './ReviewsGrid.module.scss';
 
 function ReviewerAvatar({ name, portrait }: PublicTestimonial['author']) {
   if (portrait) {
-    return <Image {...portrait} alt="" sizes="56px" loading="lazy" className={styles.avatar} />;
+    return <Image src={portrait.src} width={portrait.width} height={portrait.height}
+      alt="" sizes="56px" loading="lazy" className={styles.avatar} />;
   }
 
   const parts = name.trim().split(/\s+/);
