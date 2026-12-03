@@ -1,6 +1,6 @@
 # Mentor profile implementation handoff
 
-**Phase 2 accepted at `e961210` with the owner’s Q04 amendment.** Continue sequentially on `feature/mentor-profile-experience` under the autonomous implementation brief. Phase 0 accepted baseline `16e187f` follows verified main `c78f4bbc08e18f8bf811198376b5c7eda45b9cb5`. The owner pack stays local. Node 24.14.0 is the validated runtime.
+**Phase 3 accepted at `4c91aaf`.** Phase 2 remains accepted at `e961210` with the owner’s Q04 amendment. Continue sequentially on `feature/mentor-profile-experience` under the autonomous implementation brief. Phase 0 accepted baseline `16e187f` follows verified main `c78f4bbc08e18f8bf811198376b5c7eda45b9cb5`. The owner pack stays local. Node 24.14.0 is the validated runtime.
 
 ## Phase 1 implementation and evidence
 
@@ -32,7 +32,11 @@ Use the Speaking hero’s measure, featured media-left layout, and archive and i
 
 Q02, Q03, amended Q04, Q05, Q06 and focused Q09 passed on the frozen local candidate. Six responsive theme checks, three negative controls and exact fidelity for 24 archive records passed in same-context review. No images were added. Factory commit `22b22bd` records the dark-theme contrast correction validated against the original axe result. [Phase 2 accepted report](../../docs/audits/2026-12-03-mentor-profile-phase-2.md) · [Frozen evidence](/private/tmp/mentor-phase2-accept-2026-12-03.on7WJJ/freeze-sha256.txt)
 
-Continue using **Phase 3 — Ecosystem integration** in `mentor-profile-factory/LAUNCH-PROMPTS.md` and `phases/03-ecosystem.md`. The route and public IDs are frozen. Preserve Speaking and About behaviours, real recording/article links, native contact fallback and full no-JavaScript archive. Read the updated design skill when touching visual affordances.
+## Phase 3 acceptance and next dispatch
+
+Q07, Q08 and focused Q09 passed. Article commits `e03d9f2`, robots ownership `fdc7b0d`, metadata and consent actions `4c91aaf`. Factory commit `c438658` records the reproduced duplicate route failure. Existing Speaking and About source stayed intact. The 11 observed local commands used only consented action, bounded category/reveal/resource/platform values, and stable surface. No click counts were reported as booking outcomes. [Phase 3 report](../../docs/audits/2026-12-03-mentor-profile-phase-3.md) · [Frozen evidence](/private/tmp/mentor-phase3-2026-12-03/freeze-sha256.txt)
+
+Continue using **Phase 4 — Release readiness and learning** in `mentor-profile-factory/LAUNCH-PROMPTS.md` and `phases/04-release-readiness.md`. Validate the complete static export, new SEO rule and contrast guidance. Use archived font bytes with the required CSS separator so the output actually serves local fonts. Preserve frozen phase results and report production and sync as unexecuted.
 
 **Phase 0 replay reference. Q01 PASS.** Raw evidence is stored outside the checkout. The ignored [Phase 0 report](../../docs/audits/2026-12-03-mentor-profile-phase-0.md) and [evidence manifest](/private/tmp/mentor-phase0-2026-12-03.8395Av/evidence-sha256.txt) record precise sources, runtime, usage and capture settings. Manifest SHA-256 `1db156f06c117eab599ec0443ca0efa9c786f7d2c615a5248a5042959ad30295`. The source arrays, baseline SHA and checks above remain available for replay if temporary files expire.
 
@@ -51,3 +55,4 @@ Windows are separate local provider deltas. Cached input is included in totals. 
 | Phase 2 initial implementation and audit | 7,393,599 |
 | Phase 2 orchestration recheck | 3,185,062 |
 | Phase 2 amendment, acceptance and learning | 3,696,757 |
+| Phase 3 implementation, correction, acceptance and learning | 8,440,387 |
