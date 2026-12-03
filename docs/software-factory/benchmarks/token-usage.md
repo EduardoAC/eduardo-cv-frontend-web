@@ -64,20 +64,22 @@ For the next targeted review, reuse one export inventory for the H1, search and 
 
 | Field | Value |
 |---|---|
-| Task and status | Verified SEO factory iteration · PROVISIONAL |
+| Task and status | Verified SEO factory iteration · PASS |
 | Branch | feature/speaker-engineering-authority-and-metadata |
 | Original baseline | 1b7436b3873c4b62a59f1b7423d7c1fc03876d29 |
-| Latest measured revision | 23939c6949c0d8fde4c2fb73ad2a0228eb2978fe |
+| Accepted candidate | 8268592, PASS at 10/10 mandatory gates; later commits must contain evidence only |
+| Checks and rework | Build/lint/typecheck passed. Final re-audit 113/113 tests and 24 protected captures passed. Round 0 REJECT for one held-out evidence error, corrected in round 1 with two fresh cases. Owner refinement superseded the separate social-title approval. |
+| Latest measured evidence revision | 9746fb13c006be3e6c8c335982d3e8b089d5a763 |
 | Model / reasoning | gpt-6.1-sol / high, observed in turn telemetry |
-| Input | 7,145,073 |
-| Cached input | 6,918,272, included in input |
-| Output | 23,545 |
-| Reasoning | 2,317, included in output |
-| Total | 7,168,618 |
-| Calls / elapsed | 31 recorded primary tool calls / 666.2 seconds |
-| Boundary | Prior usage event 2026-12-03T09:01:51.144Z through 2026-12-03T09:25:11.599Z; subtract all 11,802,259 earlier tokens |
+| Input | 8,397,242 |
+| Cached input | 8,165,888, included in input |
+| Output | 27,431 |
+| Reasoning | 3,055, included in output |
+| Total | 8,424,673 |
+| Calls / elapsed | 36 recorded primary tool calls / 784.8 seconds |
+| Boundary | Prior usage event 2026-12-03T09:01:51.144Z through 2026-12-03T09:27:10.172Z; subtract all 11,802,259 earlier tokens |
 | Measurement | Cumulative Codex usage-event differences from the same primary rollout; no additional paid sessions |
-| Verified work | One exact HTML correction, skills and auditor integration, title controls, eight design and two held-out evaluations, 16-page discovery report |
+| Verified work | Consistent approved Vienna metadata title, minimal caller branding, unused task-specific override removed, skills/auditor integration, eight negative controls, eight design cases and two fresh held-outs, 16-page discovery report |
 | Limitations | Phase boundaries follow available usage events, with combined validation/discovery in initial execution. Guardian usage unavailable. Current benchmark write, final commit and response lie after cutoff. No comparable model/effort baseline, monetary cost or efficiency gain claimed. |
 
 | Non-overlapping phase | Total tokens | Cutoff |
@@ -86,5 +88,6 @@ For the next targeted review, reuse one export inventory for the H1, search and 
 | outcome-audit-round-0 | 463,420 | 2026-12-03T09:21:27.542Z |
 | repair-round-1 | 469,329 | 2026-12-03T09:22:21.903Z |
 | owner-refinement-implementation-validation | 1,948,225 | 2026-12-03T09:25:11.599Z |
+| outcome-reaudit-and-reporting | 1,256,055 | 2026-12-03T09:27:10.172Z |
 
-Initial execution encountered protected skill-file write restrictions and a patch context failure. These were tooling corrections before a working guidance candidate, with no failed title or semantic implementation attempt. The supplied audit skill was committed before the guidance commit because the protected write failed. The contract and acceptance thresholds stayed fixed. Quality and repair verdicts are recorded in the outcome report.
+Initial execution encountered protected skill-file write restrictions and a patch context failure. These were tooling corrections before a working guidance candidate. The later F01 source-evidence correction is recorded separately. The supplied audit skill was committed before the guidance commit because the protected write failed. The acceptance thresholds stayed fixed, and the later explicit owner refinement amended the title/channel requirements before re-audit. Quality and repair verdicts are recorded in the outcome report.
