@@ -6,4 +6,6 @@ Preserve owner edits and established patterns. Use [software-factory](.agents/sk
 
 For speaking appearances, recordings and slide decks, use [speaker-content](.agents/skills/speaker-content/SKILL.md).
 
+Use the [Software Factory pull request format](.agents/skills/software-factory/SKILL.md#pull-request-descriptions) for every PR description.
+
 Before declaring completion, review implementation, checks and owner feedback for reusable findings. Refine the existing tracked skill, context, rule or harness when the evidence supports a change. Verify discovery and contents from Git. Keep private evidence outside that knowledge base. Include the changes in the validated, logically grouped commits for the delivery.

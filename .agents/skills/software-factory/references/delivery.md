@@ -4,7 +4,9 @@ Record the reviewed revision, audience, routes, expected changes and protections
 
 Check the final diff and run the closest native checks against the production export. Use screenshots and human review for identity and composition. Review comprehensive changes independently. If the factory bundle is installed, use its example contract and `begin` and `gate` commands. Keep the run private and distinguish tokens, page weight and time.
 
-For CI-only browser failures, compare build-time inputs as well as test inputs. Rebuild the export with a synthetic equivalent of the failing configuration before replaying the browser check.
+For CI-only browser failures, compare build-time inputs as well as test inputs. Rebuild the real export with synthetic equivalents, including an empty value and a valid override when they select different endpoints. Choose an override path that exposes assumptions about the default route.
+
+Stub the external request at the browser boundary. Identify it by the configured endpoint or the observable request contract. Assert that the first attempt reached the boundary before testing error recovery, then verify that both attempts used the expected URL and payload. Keep the full suite on the default export and run the affected journey on the override export.
 
 For publishing gates, freeze literal fixture outcomes before implementation. Replay a source defect and a generated-output defect through the executable entry point, and check restoration. Compare gate runtime separately from end-to-end work and disclose missing telemetry.
 

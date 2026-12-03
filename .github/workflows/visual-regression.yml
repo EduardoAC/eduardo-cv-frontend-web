@@ -39,6 +39,14 @@ jobs:
     - name: Install Playwright browsers
       run: npx playwright install --with-deps
 
+    - name: Check speaking enquiry with a configured Worker
+      run: |
+        npm run build
+        SPEAKER_EXPECTED_EMAIL_WORKER_URL="$NEXT_PUBLIC_EMAIL_WORKER_URL" node --test --test-name-pattern='organisers can open' tests/speaker-browser.test.mjs
+      env:
+        SPEAKER_BASE_REF: HEAD^1
+        NEXT_PUBLIC_EMAIL_WORKER_URL: https://email-worker.example.test/
+
     - name: Build the application
       run: npm run build
       env:
@@ -50,6 +58,7 @@ jobs:
       run: npm run test:speaker
       env:
         SPEAKER_BASE_REF: HEAD^1
+        SPEAKER_EXPECTED_EMAIL_WORKER_URL: https://subscription-handler.eduardoac.dev/subscribe
         SPEAKER_SCREENSHOT_DIR: ${{ runner.temp }}/speaker-screenshots
 
     - name: Upload Speaker review screenshots
