@@ -1,6 +1,6 @@
 # Mentor profile implementation handoff
 
-**Phase 3 accepted at `4c91aaf`.** Phase 2 remains accepted at `e961210` with the owner’s Q04 amendment. Continue sequentially on `feature/mentor-profile-experience` under the autonomous implementation brief. Phase 0 accepted baseline `16e187f` follows verified main `c78f4bbc08e18f8bf811198376b5c7eda45b9cb5`. The owner pack stays local. Node 24.14.0 is the validated runtime.
+**Phase 4 and final integrated local acceptance passed at runtime commit `1e1121a`.** Phase 3 was accepted at `4c91aaf`. Phase 2 remains accepted at `e961210` with the owner’s Q04 amendment. Continue sequentially on `feature/mentor-profile-experience` under the autonomous implementation brief. Phase 0 accepted baseline `16e187f` follows verified main `c78f4bbc08e18f8bf811198376b5c7eda45b9cb5`. The owner pack stays local. Node 24.14.0 is the validated runtime.
 
 ## Phase 1 implementation and evidence
 
@@ -36,7 +36,13 @@ Q02, Q03, amended Q04, Q05, Q06 and focused Q09 passed on the frozen local candi
 
 Q07, Q08 and focused Q09 passed. Article commits `e03d9f2`, robots ownership `fdc7b0d`, metadata and consent actions `4c91aaf`. Factory commit `c438658` records the reproduced duplicate route failure. Existing Speaking and About source stayed intact. The 11 observed local commands used only consented action, bounded category/reveal/resource/platform values, and stable surface. No click counts were reported as booking outcomes. [Phase 3 report](../../docs/audits/2026-12-03-mentor-profile-phase-3.md) · [Frozen evidence](/private/tmp/mentor-phase3-2026-12-03/freeze-sha256.txt)
 
-Continue using **Phase 4 — Release readiness and learning** in `mentor-profile-factory/LAUNCH-PROMPTS.md` and `phases/04-release-readiness.md`. Validate the complete static export, new SEO rule and contrast guidance. Use archived font bytes with the required CSS separator so the output actually serves local fonts. Preserve frozen phase results and report production and sync as unexecuted.
+## Phase 4 release checkpoint
+
+Q01–Q10 PASS in same-context integrated review. Q11 NOT RUN and Q12 DEFERRED. The final native export passed image validation after explicit dimensions reached the image render points. The export has all 24 exact testimonial records, all six reviewed viewport/theme combinations, consent-gated events and 24 byte-identical protected Speaking screenshots. The historical crawler policy is byte-identical. The font guard and factory guidance commit is `a0e422f`; earlier factory changes `22b22bd` and `c438658` remain valid. Full export and runtime inputs are unchanged by those final guidance/test files.
+
+Release evidence includes the scoped 90/100 UX assessment (37/100 baseline), corrections and exact gate matrix. Contact, initials and text-led hero, recording and story are accepted fallbacks pending evidence for the optional alternatives. [Release report](../../docs/audits/2026-12-03-mentor-profile-release-readiness.md) · [Frozen evidence](/private/tmp/mentor-phase4-2026-12-03.lWak4d/freeze-sha256.txt) · [Export manifest](/private/tmp/mentor-phase4-2026-12-03.lWak4d/export-sha256.txt)
+
+**Next authorised action is the owner’s deployment decision.** Only after actual deployment, use **Phase 5 — After deployment** in `mentor-profile-factory/LAUNCH-PROMPTS.md` with `phases/05-production.md` to validate ordinary delivery, sitemap and redirects, cache-aware status and scoped analytics. Phase 6 requires separate external integration approval.
 
 **Phase 0 replay reference. Q01 PASS.** Raw evidence is stored outside the checkout. The ignored [Phase 0 report](../../docs/audits/2026-12-03-mentor-profile-phase-0.md) and [evidence manifest](/private/tmp/mentor-phase0-2026-12-03.8395Av/evidence-sha256.txt) record precise sources, runtime, usage and capture settings. Manifest SHA-256 `1db156f06c117eab599ec0443ca0efa9c786f7d2c615a5248a5042959ad30295`. The source arrays, baseline SHA and checks above remain available for replay if temporary files expire.
 
@@ -56,3 +62,9 @@ Windows are separate local provider deltas. Cached input is included in totals. 
 | Phase 2 orchestration recheck | 3,185,062 |
 | Phase 2 amendment, acceptance and learning | 3,696,757 |
 | Phase 3 implementation, correction, acceptance and learning | 8,440,387 |
+| Phase 4 correction, integrated acceptance and learning | 8,226,456 |
+| **Measured total** | **42,805,045** |
+
+[Category splits and measurement windows](/private/tmp/mentor-phase4-2026-12-03.lWak4d/cumulative-usage.json) include cached input, uncached input, output and reasoning. They exclude handoff commits and separate approval accounting.
+
+Phase 4 used `gpt-6.2-sol` / `xhigh` through `2026-12-03T19:31:50.389Z`, with 21 primary tool invocations over 339.485 seconds. Cumulative input was 42,682,885, including 42,348,800 cached and 334,085 uncached. Output was 122,160, including 47,193 reasoning.
