@@ -74,8 +74,7 @@
   "delivery": [
     ["unapproved visual change", "FAIL"],
     ["performance budget regression", "INVESTIGATE"]
-  ]
-,
+  ],
   "approvedHtmlTitles": {
     "halfstack-vienna-2026": {
       "title": "Scaling a Payment Frontend: 20 Months of Engineering Evolution",
