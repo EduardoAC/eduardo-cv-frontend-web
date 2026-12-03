@@ -1,20 +1,20 @@
 # Speaking discovery and brand audit · 3 December 2026
 
-This read-only opportunity assessment uses the generated export at `0327cf566925cfa4fa831b7119524b83c90cd3e4`. Its coverage is the hub plus all 15 catalogue descendants, including the project demonstration. The sitemap and hub discovery links were checked by the native verifier. The demonstration is intentionally reached through Projects and remains outside the speaking archive. Production SHA, Search Console, GA4 and publisher analytics are unavailable. The report describes branch output, with no deployment or growth assertion.
+This read-only opportunity assessment uses the generated export at `3d8adc7c85c42ffda13130759a9a6b3c9e8740a0`. Its coverage is the hub plus all 15 catalogue descendants, including the project demonstration. The sitemap and hub discovery links were checked by the native verifier. The demonstration is intentionally reached through Projects and remains outside the speaking archive. Production SHA, Search Console, GA4 and publisher analytics are unavailable. The report describes branch output, with no deployment or growth assertion.
 
 ## Path map and decisions
 
 | Purpose | Tracked source |
 |---|---|
 | Instructions and frozen gates | AGENTS.md; docs/audits/2026-12-03-seo-factory-execution-contract.md; docs/audits/2026-12-03-seo-factory-acceptance-baseline.md |
-| Content and exact approval | content/speaker/appearances.json, Vienna seo.htmlTitle |
+| Content and exact approval | content/speaker/appearances.json, Vienna seo.title |
 | Rendering and defaults | app/speaker/[slug]/page.tsx; app/speaker/SpeakerContent.tsx; lib/speaker/model.ts |
 | Export verification and fixtures | scripts/verify-speaker-output.js; tests/speaker-quality.test.mjs; tests/fixtures/speaker-quality-acceptance.json |
 | Rules and outcome auditor | .agents/skills/software-factory/SKILL.md; .agents/skills/factory-outcome-audit/SKILL.md and references |
 | Naming, identity and discovery | .agents/skills/web-quality/references/seo.md; .agents/skills/editorial-identity/SKILL.md; .agents/skills/speaker-content/SKILL.md; .agents/context/project.md |
 | Measured usage | docs/software-factory/benchmarks/token-usage.md |
 
-Observed coupling in the original route applied the author suffix unconditionally, and the verifier equated HTML with social titles. The smallest correction adds an optional HTML-only absolute title in the content record and preserves the shared defaults. The reason for earlier editorial shortening cannot be inferred from code. The frozen approval now survives actual rendering. The social title deliberately retains author recognition.
+Observed coupling in the original route applied the author suffix unconditionally, and the verifier equated HTML with social titles. The current correction uses one seo.title and the existing builder input for consistent HTML and social titles, with a narrowly scoped caller branding decision. The reason for earlier editorial shortening cannot be inferred from code. The frozen approval now survives actual rendering. The latest owner amendment uses the same editorial title across metadata channels. Existing visible attribution and preview imagery carry author recognition.
 
 The semantic review recorded eight satisfactory design cases and two satisfactory held-outs. It is self-review without a comparable baseline model run. [Evaluation evidence](2026-12-03-seo-factory-evaluations.md)
 
@@ -89,11 +89,11 @@ Brand trade-off is preserving author recognition in social/visible attribution w
 | H1 | The Little iFrame That Wanted to Become the Biggest Payment Platform |
 | Canonical | https://eduardoac.dev/speaker/halfstack-vienna-2026 |
 | Description | How our team took a payment iframe from release trains to continuous deployment, tested real journeys, moved shared code into Nx and cut startup time in Brazil. |
-| Open Graph title | 20 Months of Payment Platform Engineering | Eduardo Aparicio Cárdenes |
+| Open Graph title | Scaling a Payment Frontend: 20 Months of Engineering Evolution |
 | Open Graph description | How our team took a payment iframe from release trains to continuous deployment, tested real journeys, moved shared code into Nx and cut startup time in Brazil. |
 | Open Graph URL | https://eduardoac.dev/speaker/halfstack-vienna-2026 |
 | Open Graph image | https://eduardoac.dev/slides/the-little-iframe-2026-11-16/01-opening.webp |
-| Twitter title | 20 Months of Payment Platform Engineering | Eduardo Aparicio Cárdenes |
+| Twitter title | Scaling a Payment Frontend: 20 Months of Engineering Evolution |
 | Twitter description | How our team took a payment iframe from release trains to continuous deployment, tested real journeys, moved shared code into Nx and cut startup time in Brazil. |
 | Twitter card and image | summary_large_image · https://eduardoac.dev/slides/the-little-iframe-2026-11-16/01-opening.webp |
 | Attribution | Eduardo Aparicio Cárdenes · author/creator reference and visible invitation |
@@ -104,7 +104,7 @@ Purpose is overarching journey. Primary intent is payment frontend engineering e
 
 Evidence is content/speaker/appearances.json record halfstack-vienna-2026, approved deck slides 1–55. External source is https://halfstackconf.com/vienna. Confidence is high for the published subject and local fields. Relevant relationships are /blog/from-release-candidates-to-continuous-deployment-player-cashier-journey, /blog/outside-in-testing-strategy-building-confidence-for-continuous-deployment, /blog/testing-payment-flows-with-outside-in-testing-part-2, /speaker/moving-fast-with-confidence-2026-02-20, /speaker/outside-in-testing-at-system-boundaries, /speaker/building-payment-confidence-2026-02-26, /speaker/payment-iframe-performance, /speaker/vue-hybrid-static-rendering, /speaker/aws-multi-tenant-frontend-migration-from-console-to-terraform.
 
-Recommendation is RETAIN each current HTML, description and social value. A rewrite has insufficient demonstrated benefit here. Effort is zero pending new source or audience evidence. The exact approved HTML title and existing description are binding. Full frontend scope and engineering evolution take precedence over event or author suffix in the HTML title. Social attribution remains separate.
+Recommendation is RETAIN each current HTML, description and social value. A rewrite has insufficient demonstrated benefit here. Effort is zero pending new source or audience evidence. The exact approved HTML title and existing description are binding. Full frontend scope and engineering evolution take precedence over event or author suffix in the HTML title. Author attribution remains in the visible page and existing author entities.
 Brand trade-off is preserving author recognition in social/visible attribution while the technical title helps readers identify the subject. Acceptance for a later change requires source fidelity, approval compliance, unchanged canonical/H1/media and rendered channel verification. Measure the page’s technical and branded query cohorts, qualified visits and available slide/player/enquiry interactions using the common plan below.
 
 ### /speaker/payment-iframe-performance
