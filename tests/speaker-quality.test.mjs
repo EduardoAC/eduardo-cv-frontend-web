@@ -328,11 +328,11 @@ test('acceptance · the export and plan CLI detect source-bypassing faults', asy
   }
 });
 
-test('acceptance · approved HTML titles survive rendering and rejected variants fail the export guard', async (t) => {
+test('acceptance · approved metadata titles survive rendering and rejected variants fail the export guard', async (t) => {
   const { dist } = temporaryExport(t);
   for (const [id, approval] of Object.entries(acceptance.approvedHtmlTitles)) {
     const talk = stock.find((entry) => entry.id === id);
-    assert.equal(talk.seo.htmlTitle, approval.title);
+    assert.equal(talk.seo.title, approval.title);
     const file = join(dist, 'speaker', talk.slug + '.html');
     const result = run('verify-speaker-output.js', '--dist', dist, '--inventory');
     assert.equal(result.status, 0, result.output);
@@ -342,7 +342,7 @@ test('acceptance · approved HTML titles survive rendering and rejected variants
     assert.deepEqual(page.canonical, [origin + '/speaker/' + talk.slug]);
     assert.equal(page.description, talk.seo.description);
     for (const platform of ['og', 'twitter']) {
-      assert.deepEqual(page.social[platform + ':title'], [talk.seo.title + ' | Eduardo Aparicio Cárdenes']);
+      assert.deepEqual(page.social[platform + ':title'], [approval.title]);
     }
     for (const rejected of approval.rejected) {
       await t.test(rejected, () => changedFile(file,
@@ -350,6 +350,12 @@ test('acceptance · approved HTML titles survive rendering and rejected variants
           const failed = run('verify-speaker-output.js', '--dist', dist, '--json');
           assert.equal(failed.status, 1, failed.output);
           assert(JSON.parse(failed.stdout).findings.some((finding) => finding.id === id && finding.rule === 'SEO_METADATA'));
+        }));
+      await t.test('social drift · ' + rejected, () => changedFile(file,
+        (html) => html.replace(/(<meta property="og:title" content=")[^"]+/, '$1' + rejected), () => {
+          const failed = run('verify-speaker-output.js', '--dist', dist, '--json');
+          assert.equal(failed.status, 1, failed.output);
+          assert(JSON.parse(failed.stdout).findings.some((finding) => finding.id === id && finding.rule === 'SEO_SOCIAL'));
         }));
     }
   }

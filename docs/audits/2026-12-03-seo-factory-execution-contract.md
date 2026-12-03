@@ -1,5 +1,7 @@
 # SEO factory refinement — verified execution and audit contract
 
+Active amendment is [the owner refinement](2026-12-03-seo-factory-owner-refinement.md). It supersedes the earlier requirements below to preserve Vienna’s social title and a separate HTML title. Apply the amended G02–G07 expectations during re-audit. Earlier wording is retained as historical contract evidence.
+
 Date prepared: 2026-12-03
 Target: https://eduardoac.dev/speaker
 Expected existing branch: `feature/speaker-engineering-authority-and-metadata`

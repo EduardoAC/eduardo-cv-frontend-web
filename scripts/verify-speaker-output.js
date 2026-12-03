@@ -212,10 +212,10 @@ function verifyExport({ dir, appearances, origin, report }) {
     const descriptions = page.meta('description');
     const h1 = page.withTag('h1').map(page.text);
     if (talk?.seo) {
-      const expectedTitle = talk.seo.htmlTitle ?? `${talk.seo.title} | Eduardo Aparicio Cárdenes`;
+      const expectedTitle = talk.id === 'halfstack-vienna-2026' ? talk.seo.title : `${talk.seo.title} | Eduardo Aparicio Cárdenes`;
       if (titles[0] !== expectedTitle || descriptions[0] !== talk.seo.description) {
         issue('SEO_METADATA', [expectedTitle, talk.seo.description], [titles[0], descriptions[0]],
-          'Publish the approved HTML title override or the default author title.');
+          'Publish the approved editorial title and caller branding.');
       }
     }
     for (const [field, values] of [['title', titles], ['description', descriptions]]) {
@@ -233,7 +233,7 @@ function verifyExport({ dir, appearances, origin, report }) {
     const socialFields = ['og:url', 'og:title', 'og:description', 'og:image',
       'twitter:title', 'twitter:description', 'twitter:image', 'twitter:card'];
     const social = Object.fromEntries(socialFields.map((field) => [field, page.meta(field)]));
-    const socialTitles = talk?.seo ? [`${talk.seo.title} | Eduardo Aparicio Cárdenes`] : titles;
+    const socialTitles = titles;
     for (const [key, expected] of [['og:url', [absolute]], ['og:title', socialTitles], ['og:description', descriptions],
       ['twitter:title', socialTitles], ['twitter:description', descriptions]]) {
       if (!isDeepStrictEqual(social[key], expected)) issue('SEO_SOCIAL', expected, social[key], `Align ${key} with page metadata.`);
