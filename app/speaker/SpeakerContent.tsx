@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { AUTHOR_NAME } from '@/lib/identity';
 import { formatAppearanceDate, talkPath } from '@/lib/speaker/appearances';
 import { getResourceAvailability } from '@/lib/speaker/resources';
 import type { Appearance, SpeakerImage } from '@/lib/speaker/model';
@@ -8,7 +9,6 @@ import type { TalkScope } from '@/lib/speaker/analytics';
 import { TrackedSpeakerLink } from './TrackedSpeakerLink';
 import styles from './Speaker.module.scss';
 
-const author = 'Eduardo Aparicio Cárdenes';
 const invitationIllustration = {
   src: '/images/speaker/eduardo-speaking-welcome.webp',
   width: 432,
@@ -16,7 +16,7 @@ const invitationIllustration = {
   alt: '',
 };
 export const speakerDescription =
-  'Explore Eduardo Aparicio Cárdenes’ technical conference talks, ' +
+  `Explore ${AUTHOR_NAME}’ technical conference talks, ` +
   'recordings and slides on frontend architecture, web performance, ' +
   'software testing and continuous delivery.';
 
@@ -110,7 +110,7 @@ export function SpeakerInvitation({ scope = { surface: 'speaker_index' } }: {
 }
 
 export function speakerAuthorTitle(label: string) {
-  return `${label} | ${author}`;
+  return `${label} | ${AUTHOR_NAME}`;
 }
 
 export const absoluteSpeakerUrl = (path: string) =>

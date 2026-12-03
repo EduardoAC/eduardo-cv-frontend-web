@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { BLOG_AUTHOR_PATH } from '@/lib/blog/author';
+import { BLOG_AUTHOR_PERSON_PATH } from '@/lib/blog/author';
 import { getPostMetaBySlug } from '@/lib/blog/markdown';
+import { buildTopicPath, getBlogTopicBySlug } from '@/lib/blog/topics';
 import Breadcrumbs from '@/components/blog/Breadcrumbs';
-import { appearanceFormat, appearances, familyLabels, getAppearanceById, getAppearanceDetail, talkPath } from '@/lib/speaker/appearances';
+import { appearanceFormat, appearances, familyBlogTopics, familyLabels, getAppearanceById, getAppearanceDetail, talkPath } from '@/lib/speaker/appearances';
 import type { SpeakerResource } from '@/lib/speaker/model';
 import { getResourceAvailability, getTalkCover, isIndexableTalk } from '@/lib/speaker/resources';
 import { RecordingPanel } from '../RecordingPanel';
@@ -58,6 +59,8 @@ export default async function TalkPage({ params }: Props) {
     const post = getPostMetaBySlug(typeof article === 'string' ? article : article.slug);
     return post ? [{ slug: post.slug, title: typeof article === 'string' ? post.title : article.title }] : [];
   });
+  const topicSlug = familyBlogTopics[talk.familyKey];
+  const blogTopic = topicSlug && getBlogTopicBySlug(topicSlug);
   const resources = talk.detail?.resources ?? [];
   const introduction = [talk.detail?.introduction ?? talk.premise ?? []].flat();
   const sectionGroup = talk.detail?.sectionGroup;
@@ -147,6 +150,9 @@ export default async function TalkPage({ params }: Props) {
             {talk.format !== 'demonstration' && (
               <Link href={`/speaker?topic=${talk.familyKey}#archive`} prefetch={false}>More on {familyLabels[talk.familyKey]?.toLowerCase() ?? talk.familyKey.replace(/-/g, ' ')}</Link>
             )}
+            {blogTopic && <Link href={buildTopicPath(blogTopic.slug)} prefetch={false}>
+              Articles on {blogTopic.name.toLowerCase()}
+            </Link>}
             <Link href="/speaker#archive" prefetch={false}>Talk archive</Link>
           </nav>
           {resources.length > 0 && (
@@ -175,15 +181,17 @@ export default async function TalkPage({ params }: Props) {
       }} />
       {isIndexableTalk(talk) && <SpeakerJsonLd data={{
         '@context': 'https://schema.org',
-        '@type': 'CreativeWork',
+        '@type': talk.format === 'podcast' ? 'PodcastEpisode' : 'CreativeWork',
         '@id': `${url}#work`,
         name: talk.title,
         ...(introduction.length && { description: introduction.join(' ') }),
         ...(talk.seo && { about: { '@type': 'Thing', name: talk.seo.subject } }),
         url,
-        ...(talk.format === 'podcast' ? { contributor: { '@id': absoluteSpeakerUrl(`${BLOG_AUTHOR_PATH}#person`) } } :
-          talk.format === 'demonstration' ? {} : { creator: { '@id': absoluteSpeakerUrl(`${BLOG_AUTHOR_PATH}#person`) } }),
-        citation: [...(talk.sourceUrl ? [talk.sourceUrl] : []), ...related.map(({ slug }) => absoluteSpeakerUrl(`/blog/${slug}`))],
+        ...(talk.format === 'podcast' ? { contributor: { '@id': absoluteSpeakerUrl(BLOG_AUTHOR_PERSON_PATH) } } :
+          talk.format === 'demonstration' ? {} : { creator: { '@id': absoluteSpeakerUrl(BLOG_AUTHOR_PERSON_PATH) } }),
+        citation: Array.from(new Set([
+          talk.sourceUrl, video?.watchUrl, ...related.map(({ slug }) => absoluteSpeakerUrl(`/blog/${slug}`)),
+        ].filter(Boolean))),
       }} />}
     </main>
   );

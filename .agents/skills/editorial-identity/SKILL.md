@@ -18,3 +18,7 @@ Name the reader's transferable takeaway at the scope of the whole source. A meth
 Ground outcome claims in the source, metric, population, time window and contributing changes. Keep an intermediate result and a combined rollout outcome distinct. Leave unsupported causality or generalisation out of titles, descriptions and copy.
 
 Use recovered drafts for motivations and transitions. Ground historical coverage in the final presentation, and verify current functionality against current project documentation. Keep estimates and roadmap ideas at the strength their sources support. Attribute direct speech only when the source verifies the wording.
+
+Confirm formal role names, employers and dates in Experience. Describe scope with supported work and specify when Staff or Principal experience refers to past roles. Use Home for positioning, About for a personal narrative, Experience for formal history, the author profile for writing credibility and Speaking for the topics and decisions readers can learn from. Reuse verified identity in social metadata and entity markup.
+
+Use the original title for the appearance and a separate search title when it clarifies technical value. Link to the reader’s next useful question. Start with the original deck or recording and attribute details from an organiser or publisher description. A concise historical record fits limited source evidence.

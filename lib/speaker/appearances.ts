@@ -35,6 +35,18 @@ export const familyLabels: Record<string, string> = {
   'engineering-and-ai': 'Engineering and AI',
 };
 
+// Keep the archive's focused families and point readers to the existing article collections.
+export const familyBlogTopics: Partial<Record<string, string>> = {
+  'aws-migration': 'frontend-architecture',
+  'payment-platform-evolution': 'frontend-architecture',
+  'payment-performance': 'web-performance-reliability-security',
+  'api-contracts': 'developer-experience',
+  'outside-in-testing': 'testing-strategy',
+  'continuous-deployment': 'testing-strategy',
+  'engineering-effectiveness': 'developer-experience',
+  'mentoring': 'engineering-leadership',
+};
+
 export function appearanceFormat(appearance: Appearance) {
   if (appearance.status === 'presentation') return 'Dated slide deck';
   switch (appearance.format) {

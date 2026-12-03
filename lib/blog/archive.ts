@@ -1,3 +1,4 @@
+import { AUTHOR_NAME } from '../identity';
 import type { Metadata } from 'next';
 import {
   createBlogBreadcrumbItems,
@@ -31,7 +32,7 @@ export {
 };
 export type { ArchivePaginationData, ArchivePaginationLink, PaginatedPostSlice };
 
-const SITE_NAME = 'Eduardo Aparicio Cardenes';
+const SITE_NAME = AUTHOR_NAME;
 const BLOG_ARCHIVE_NAME = 'Engineering Blog';
 const DEFAULT_BASE_URL = 'https://eduardoac.dev';
 

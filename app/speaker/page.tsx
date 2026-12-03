@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import Image from 'next/image';
+import { AUTHOR_NAME, AUTHOR_POSITIONING } from '@/lib/identity';
 import { appearanceFormat, appearances, familyLabels, getAppearanceById, talkPath } from '@/lib/speaker/appearances';
 import type { Appearance } from '@/lib/speaker/model';
 import editorial from '@/content/speaker/editorial.json';
-import { BLOG_AUTHOR_PATH } from '@/lib/blog/author';
+import { BLOG_AUTHOR_PERSON_PATH } from '@/lib/blog/author';
 import { getLatestRecordedTalks, getResourceAvailability, getTalkCover } from '@/lib/speaker/resources';
 import { SpeakerArchive } from './SpeakerArchive';
 import {
@@ -25,7 +26,7 @@ const formats = Array.from(new Map(speakingAppearances.map((appearance) => [
   formatKey(appearance), { key: formatKey(appearance), label: appearanceFormat(appearance) },
 ])).values());
 
-export const metadata = speakerMetadata('/speaker', speakerAuthorTitle('Technical Talks & Speaking'), speakerDescription,
+export const metadata = speakerMetadata('/speaker', speakerAuthorTitle('Technical Conference Talks, Recordings and Slides'), speakerDescription,
   featuredTalk && getTalkCover(featuredTalk));
 
 const introSpeakerImage = '/images/speaker/eduardo-aparicio-cardenes-react-alicante-2026.webp'
@@ -101,8 +102,8 @@ export default function SpeakerPage() {
               <h1 id="speaker-title">Speaking</h1>
 
               <div className={styles.introByline}>
-                <p>Eduardo Aparicio Cárdenes</p>
-                <p>Staff Product Engineer</p>
+                <p>{AUTHOR_NAME}</p>
+                <p>{AUTHOR_POSITIONING}</p>
               </div>
             </div>
 
@@ -180,7 +181,7 @@ export default function SpeakerPage() {
         name: 'Speaking',
         url: absoluteSpeakerUrl('/speaker'),
         description: speakerDescription,
-        about: { '@id': absoluteSpeakerUrl(`${BLOG_AUTHOR_PATH}#person`) },
+        about: { '@id': absoluteSpeakerUrl(BLOG_AUTHOR_PERSON_PATH) },
         mainEntity: {
           '@type': 'ItemList',
           itemListElement: speakingAppearances.map((appearance, index) => ({

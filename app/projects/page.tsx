@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { getBlogAuthor } from '@/lib/blog/author';
+import { AUTHOR_NAME } from '@/lib/identity';
+import { getBlogAuthorPerson } from '@/lib/blog/author';
 import ProjectsPage from './ProjectsPage';
 import { getVisibleProjectEntries } from './data';
 
@@ -8,9 +9,9 @@ const pagePath = '/projects';
 const pageUrl = `${baseUrl}${pagePath}`;
 const imagePath = '/images/code-projects-done-optimized-1280.webp';
 const imageUrl = `${baseUrl}${imagePath}`;
-const pageTitle = 'Projects, Open Source and Hackathons | Eduardo Aparicio Cardenes';
+const pageTitle = `Projects, Open Source and Hackathons | ${AUTHOR_NAME}`;
 const pageDescription =
-  'Explore the projects, open-source tools, hackathons, and product experiments created by Eduardo Aparicio Cardenes across frontend engineering, developer experience, and platform design.';
+  `Explore the projects, open-source tools, hackathons, and product experiments created by ${AUTHOR_NAME} across frontend engineering, developer experience, and platform design.`;
 
 export const metadata: Metadata = {
   title: pageTitle,
@@ -29,7 +30,7 @@ export const metadata: Metadata = {
     canonical: pagePath,
   },
   openGraph: {
-    title: 'Projects by Eduardo Aparicio Cardenes',
+    title: `Projects by ${AUTHOR_NAME}`,
     description:
       'Explore featured projects, open-source tooling, hackathon work, and product experiments across frontend engineering, developer experience, and platform thinking.',
     url: pageUrl,
@@ -46,7 +47,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Projects by Eduardo Aparicio Cardenes',
+    title: `Projects by ${AUTHOR_NAME}`,
     description:
       'Explore featured projects, open-source tooling, hackathon work, and product experiments across frontend engineering, developer experience, and platform thinking.',
     images: [imageUrl],
@@ -56,7 +57,7 @@ export const metadata: Metadata = {
 };
 
 const buildStructuredData = () => {
-  const author = getBlogAuthor(baseUrl);
+  const author = getBlogAuthorPerson(baseUrl);
   const visibleProjects = getVisibleProjectEntries();
 
   return {
@@ -72,7 +73,7 @@ const buildStructuredData = () => {
           '@id': `${pageUrl}#itemlist`,
         },
         about: {
-          '@id': `${pageUrl}#person`,
+          '@id': author['@id'],
         },
       },
       {
@@ -112,17 +113,7 @@ const buildStructuredData = () => {
           },
         })),
       },
-      {
-        '@type': 'Person',
-        '@id': `${pageUrl}#person`,
-        name: author.name,
-        url: author.url,
-        image: `${baseUrl}${author.image.src}`,
-        sameAs: author.sameAs,
-        jobTitle: author.jobTitle,
-        description: author.bio,
-        knowsAbout: author.expertise,
-      },
+      author,
     ],
   };
 };

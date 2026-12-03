@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { AUTHOR_NAME } from '@/lib/identity';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ThemeToggle } from '../theme/ThemeToggle';
@@ -64,7 +65,7 @@ export const Navbar = () => {
       <a href="#main-content" className={styles.skipLink}>Skip to content</a>
       <nav className={styles.navbar} aria-label="Main navigation">
         <Link href="/" prefetch={false} className={styles.navbarBrand}>
-          <span className={`${styles.navbarBrandText} hidden-sm`}>Eduardo Aparicio Cardenes - </span>
+          <span className={`${styles.navbarBrandText} hidden-sm`}>{AUTHOR_NAME} - </span>
           <span className={styles.navbarBrandText}>Interactive CV</span>
         </Link>
         <div className={styles.navbarDesktopControls}>

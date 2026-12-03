@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import { AUTHOR_NAME } from '@/lib/identity';
 import { getSiteImageDimensions } from '@/lib/images/siteImageData';
 import { ABOUT_CHALLENGE_IMAGE_SIZES } from '@/lib/images/siteSizes';
 import { GrowthCycle } from './GrowthCycle';
 import styles from './About.module.scss';
 
-const title = 'The Story of Eduardo Aparicio Cárdenes';
+const title = `The Story of ${AUTHOR_NAME}`;
 const description = 'How I grew up with computers, found my love of making things, and learned what perseverance and helping others mean to me.';
 const heroImage = '/images/about-eduardo-hacktheviual-1280-optimized-1280.webp';
 const teamImage = '/images/photo-working-optimized-1280.webp';

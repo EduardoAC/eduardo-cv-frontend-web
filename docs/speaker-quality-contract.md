@@ -27,13 +27,19 @@ Use the [web-quality editorial scorecard](../.agents/skills/web-quality/referenc
 
 `sharon-hack-the-visual-2015` is a public, indexable project demonstration. Its discovery path is the hackathon card on Projects, and the curated speaking archive excludes demonstrations. The verifier accepts this path for Sharon’s exact ID, route and format. Losing both discovery links produces a warning for this entry. Canonical, sitemap, robots and schema checks still apply.
 
-The static `/speaker` sitemap entry inherits a build-time timestamp from the shared route list. `SEO_LASTMOD` reports this inherited hub entry as a warning while the public sitemap is preserved. Speaking details need an omitted timestamp until a verified modification-date source is supported. Revisit the hub exception when a site-wide sitemap update can remove the build timestamps or supply significant edit dates.
+Speaking canonicals omit `lastmod` until a significant modification date is supported. The verifier warns on a legacy hub timestamp when comparing previous exports.
 
 ## Run the gate
 
 - Use `npm run speaker:intake -- <request.json>` for a dry run. Use `npm run speaker:validate -- --id <appearance-id>` to check a current record and catalogue uniqueness.
 - Use `npm run speaker:check` for the production export, acceptance tests and browser journeys. `npm run build` includes the static verification step. `npm run speaker:verify -- --json` reuses an existing export for quick diagnosis. Use `--inventory` for an audit snapshot.
 - Use `npm run speaker:verify -- --plan <plan.json>` against the pre-change export. Start with the [route-only example](speaker-quality-pilot.json) and include `deckSlug` for a slide directory move. Keep the appearance ID stable and record former slugs in `content/speaker/url-migrations.json` so the existing generator emits the Cloudflare Pages rules. The two controlled fixtures cover malformed sitemap XML and a missing trailing-slash alias. [Cloudflare Pages redirects](https://developers.cloudflare.com/pages/configuration/redirects/)
+
+## Verify cross-page relationships
+
+The export verifies the author profile and Projects against the shared Person ID. For each catalogue-linked article it checks the named `BlogPosting` author and publisher reference. The visible breadcrumb must agree with its structured breadcrumb. Initial recording markup must expose the publisher link with an idle facade. The browser suite observes YouTube-family requests and verifies stable player geometry after explicit activation. The article export test covers plain and labelled references, including an existing directly authored anchor. Source attribution, useful link placement and accurate technical scope remain editorial review items.
+
+The controlled acceptance suite includes missing and conflicting canonicals, sitemap and robots drift, direct redirect mapping, unsupported schema and public-media faults. It also replays a changed breadcrumb, premature player, disconnected Projects identity and disconnected article publisher. Compare visual and delivery evidence separately with the same reviewed export.
 
 ## Verify a migration release
 

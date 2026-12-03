@@ -1,3 +1,4 @@
+import { AUTHOR_NAME } from '../identity';
 import type { Metadata } from 'next';
 import topicsConfig from './topics.json';
 import {
@@ -18,7 +19,7 @@ import {
 } from './pagination';
 
 const DEFAULT_BASE_URL = 'https://eduardoac.dev';
-const SITE_NAME = 'Eduardo Aparicio Cardenes';
+const SITE_NAME = AUTHOR_NAME;
 
 export interface BlogTopicSubthemeDefinition {
   name: string;

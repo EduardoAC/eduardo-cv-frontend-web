@@ -3,6 +3,7 @@ import Link from 'next/link';
 import Container from '@/components/layout/Container';
 import Card from '@/components/content/Card';
 import Tag from '@/components/content/Tag';
+import { getAppearanceById, talkPath } from '@/lib/speaker/appearances';
 import {
   aboutProjectsLink,
   archivedProjects,
@@ -73,6 +74,7 @@ function ProjectCard({
   project: ProjectEntry;
   compact?: boolean;
 }>) {
+  const talk = project.relatedTalkId && getAppearanceById(project.relatedTalkId);
   const cardClassName = [styles.projectCard, compact ? styles.compactCard : ''].filter(Boolean).join(' ');
   const actions = [project.primaryCta, project.secondaryCta].filter(
     (link): link is ProjectActionLink => Boolean(link),
@@ -108,6 +110,9 @@ function ProjectCard({
       <div className={styles.cardBody}>
         <h3 className={styles.cardTitle}>{project.title}</h3>
         <p className={styles.cardSummary}>{project.summary}</p>
+        {talk && <p className={styles.cardSummary}>I shared the workflow at HalfStack London in{' '}
+          <Link href={talkPath(talk.slug)} prefetch={false}>{talk.title}</Link>.
+        </p>}
         <div className={styles.techList} aria-label={`${project.title} technologies`}>
           {project.techTags.map((tag) => (
             <Tag key={`${project.slug}-${tag}`} className={styles.techTag}>

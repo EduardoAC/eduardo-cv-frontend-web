@@ -24,6 +24,7 @@ export interface ProjectEntry {
   image?: ProjectImage;
   primaryCta?: ProjectActionLink;
   secondaryCta?: ProjectActionLink;
+  relatedTalkId?: string;
   order: number;
   sectionId: ProjectSectionId;
   showInItemList: boolean;
@@ -103,6 +104,7 @@ export const projectEntries: ProjectEntry[] = [
       href: `${GENXAPI_ORG}/genxapi`,
       external: true,
     },
+    relatedTalkId: 'halfstack-london-2025',
     order: 1,
     sectionId: 'featured',
     showInItemList: true,

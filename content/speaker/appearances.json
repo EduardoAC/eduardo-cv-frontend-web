@@ -1020,7 +1020,7 @@
       "background": [
         "Between March 2025 and November 2026, our Payment Experience team faced a series of connected engineering challenges while evolving a payment frontend used across web, mobile web, Android and iOS.",
         "Each improvement exposed another constraint. Delivering changes more frequently required greater confidence in their behaviour. Maintaining that confidence became harder when related code and contracts lived across separate repositories. Improving the engineering workflow also gave us room to investigate the performance challenges experienced by customers in Brazil.",
-        "The presentation follows four dimensions of that journey: delivery, confidence, maintainability and performance."
+        "At Vienna I followed those constraints in the order we met them. Two days later at AWS User Group UK, I shared a separate infrastructure case study about moving the frontend from shared AWS resources to dedicated Terraform stacks."
       ],
       "takeaways": [
         "Improve delivery by reducing the waiting time between a ready change and production.",
@@ -1032,7 +1032,7 @@
       "resources": [
         {
           "appearanceId": "aws-ug-uk-2026",
-          "title": "From shared AWS infrastructure to dedicated, Terraform-managed frontend stacks"
+          "title": "The separate AWS Console to Terraform migration case study"
         }
       ],
       "relatedArticles": [
@@ -1045,11 +1045,11 @@
         "sections": [
           {
             "title": "Delivery — From release trains to continuous deployment",
-            "body": "We introduced feature branch deployments, moved towards trunk-based development and automated the remaining production deployment steps. These changes reduced the median time from merge to production from 139 hours to under 15 minutes.",
+            "body": "Feature branch deployments gave us earlier feedback on individual changes while shared services could still move. Trunk-based development brought changes together on one main branch. Automating the remaining production step brought the median time from merge to production down from 139 hours to under 15 minutes.",
             "resources": [
               {
                 "appearanceId": "moving-fast-with-confidence-2026-02-20",
-                "title": "From release trains to continuous deployment."
+                "title": "The February slides on branch deployments and release readiness"
               }
             ]
           },
@@ -1059,29 +1059,29 @@
             "resources": [
               {
                 "appearanceId": "jsmonthly-london-july-2026",
-                "title": "Outside-in testing strategy."
+                "title": "The outside-in testing strategy at system boundaries"
               },
               {
                 "appearanceId": "building-payment-confidence-2026-02-26",
-                "title": "Applying outside-in testing to payment flows."
+                "title": "The worked deposit testing example from February"
               }
             ]
           },
           {
             "title": "Maintainability — From separate repositories to an Nx monorepo",
-            "body": "We brought Player Cashier, its SDK and shared Types into an Nx workspace. This allowed related contract changes to be implemented and validated in a single pull request, reducing package coordination work. The presentation reports savings of 14.3 engineering hours per month."
+            "body": "We moved Player Cashier, its SDK and shared types into an Nx workspace. We could change and validate a shared contract in one pull request while the host website kept its own release cycle. The talk estimates 14.3 engineering hours saved per month based on package coordination work."
           },
           {
             "title": "Performance — From runtime-heavy startup to a shorter critical path",
-            "body": "We investigated the customer experience in Brazil, removed unnecessary startup dependencies, moved necessary requests earlier and shifted suitable rendering work to build time. The combined changes reduced P90 startup time from 16.8 seconds to 2.4 seconds.",
+            "body": "In Brazil we moved exception checks to the point where they mattered, began necessary requests earlier and prepared the first screen at build time. Across those changes, observed P90 startup time in Brazil went from 16.8 seconds to 2.4 seconds.",
             "resources": [
               {
                 "appearanceId": "cityjs-london-2026",
-                "title": "Improving Vue.js rendering with hybrid SSG."
+                "title": "The earlier Vue hybrid static rendering experiment at CityJS"
               },
               {
                 "appearanceId": "react-alicante-2026",
-                "title": "Optimising the payment iframe critical path."
+                "title": "The wider payment iframe performance rollout at React Alicante"
               }
             ]
           }
@@ -2113,7 +2113,7 @@
     "format": "conference",
     "shortTitle": "The Little iFrame at HalfStack Vienna",
     "seo": {
-      "title": "Scaling a Payment Frontend: 20 Months of Engineering Evolution — HalfStack Vienna 2026",
+      "title": "Scaling a Payment Frontend Over 20 Months",
       "description": "How our Payment Experience team evolved Player Cashier over 20 months through continuous deployment, outside-in testing, an Nx monorepo and web performance optimisation.",
       "subject": "Engineering evolution of a production payment frontend across delivery, confidence, maintainability and performance"
     }
@@ -3352,6 +3352,10 @@
         {
           "appearanceId": "moving-fast-with-confidence-2026-02-20",
           "title": "Building confidence for continuous deployment."
+        },
+        {
+          "appearanceId": "halfstack-vienna-2026",
+          "title": "How outside-in testing supported the wider payment engineering journey"
         }
       ]
     },
@@ -4027,6 +4031,14 @@
         {
           "title": "GenX API in my project portfolio",
           "href": "/projects#genx-api"
+        },
+        {
+          "appearanceId": "cityjs-jsmonthly-april-2025",
+          "title": "Start with writing the OpenAPI contract and using it for types and mocks"
+        },
+        {
+          "appearanceId": "react-advanced-london-may-2025",
+          "title": "Explore consuming the generated client as a versioned package"
         }
       ]
     },
@@ -4460,6 +4472,11 @@
           }
         }
       ]
+    },
+    "seo": {
+      "title": "Automating Shared API Client Releases with GenX API",
+      "description": "How Orval, npm and GenX API can turn an OpenAPI contract into one versioned TypeScript SDK for web, mobile and back office teams.",
+      "subject": "Shared TypeScript SDK generation, package ownership and release automation"
     }
   },
   {
@@ -4930,6 +4947,11 @@
           }
         }
       ]
+    },
+    "seo": {
+      "title": "Developer Freedom and Engineering Standards in React Native",
+      "description": "What rebuilding a university robotics project taught me about preserving room to experiment while giving a React Native team shared conventions.",
+      "subject": "Engineering guardrails that preserve room for experimentation"
     }
   },
   {
@@ -4946,18 +4968,23 @@
     "format": "meetup",
     "detail": {
       "background": [
-        "The meetup session describes a package that brings TypeScript types, runtime validation, request code and versioning together. The idea is to make the contract testable before the frontend and backend meet in a release environment."
+        "The meetup description focuses on what frontend teams get from an npm package generated from the API contract. It describes TypeScript types, Zod validation for forms and responses, Axios and React Query for requests and caching, and automated versioning. The package gives both teams an interface they can test while the frontend and backend are still changing."
       ],
       "resources": [
         {
           "appearanceId": "cityjs-jsmonthly-april-2025",
-          "title": "Designing API contracts before implementation."
+          "title": "Start with contract-first design and mock responses in April"
         },
         {
           "appearanceId": "halfstack-london-2025",
-          "title": "Shared SDK generation, ownership and release."
+          "title": "Continue with package ownership and release automation at HalfStack London"
         }
       ]
+    },
+    "seo": {
+      "title": "Shifting Left with Generated TypeScript API Clients",
+      "description": "React Advanced London meetup on making APIs testable sooner with generated TypeScript types, runtime validation and a versioned client package.",
+      "subject": "Consumption and versioning of generated TypeScript API client packages"
     }
   },
   {
@@ -4996,12 +5023,12 @@
           "href": "https://orval.dev/"
         },
         {
-          "title": "The HalfStack talk on shared SDKs and release ownership",
-          "href": "/speaker/halfstack-london-2025"
+          "appearanceId": "halfstack-london-2025",
+          "title": "How HalfStack London approached shared SDK ownership and release"
         },
         {
           "appearanceId": "react-advanced-london-may-2025",
-          "title": "Testing generated API clients earlier — React Advanced London"
+          "title": "How the May meetup approached consuming and validating generated clients"
         }
       ]
     },
@@ -5545,6 +5572,11 @@
           }
         }
       ]
+    },
+    "seo": {
+      "title": "Automating API Contracts with OpenAPI and Orval",
+      "description": "Use an OpenAPI contract to agree on API behaviour early and generate typed clients, validation and mocks that frontend and backend teams can test in parallel.",
+      "subject": "Contract-first design and generation for parallel frontend and backend development"
     }
   },
   {
@@ -5562,11 +5594,20 @@
     "detail": {
       "background": [
         "I shared how I use engineering measures to earn support for work that can otherwise be hard to make visible, from incident prevention to design-system adoption and technical debt.",
-        "The companion article develops the examples and describes how to connect a technical measure to a decision someone in the business needs to make."
+        "The companion article develops the examples and describes how to connect a technical measure to a decision someone in the business needs to make.",
+        "If you’re following up from the meetup, the companion article shows how to make that conversation concrete. One example compares the cost of rerunning unreliable CI tests with the wider infrastructure budget so a team can decide whether to prioritise fixing the tests."
       ],
       "relatedArticles": [
-        "leveraging-metrics-to-communicate-business-value"
+        {
+          "slug": "leveraging-metrics-to-communicate-business-value",
+          "title": "Worked examples of measuring and communicating engineering impact"
+        }
       ]
+    },
+    "seo": {
+      "title": "Communicating Engineering Business Value with Metrics",
+      "description": "The JS Monthly London talk on making the case for incident prevention, design-system adoption and technical debt work with engineering measures.",
+      "subject": "Engineering metrics for business decisions about incidents, adoption and technical debt"
     }
   },
   {
@@ -5956,6 +5997,11 @@
           "title": "The wider engineering evolution and measured outcomes."
         }
       ]
+    },
+    "seo": {
+      "title": "From Release Candidates to Continuous Deployment",
+      "description": "February slides on how the Player Cashier team used feature branch deployments, customer journey checks and a releasable main branch for faster feedback.",
+      "subject": "Branch deployments and release readiness for a payment frontend"
     }
   },
   {
@@ -6707,10 +6753,19 @@
         {
           "appearanceId": "jsmonthly-london-july-2026",
           "title": "The outside-in testing methodology."
+        },
+        {
+          "appearanceId": "halfstack-vienna-2026",
+          "title": "How the payment testing strategy evolved after this February snapshot"
         }
       ]
     },
-    "shortTitle": "Building Payment Confidence"
+    "shortTitle": "Building Payment Confidence",
+    "seo": {
+      "title": "Outside-In Integration Testing for Payment Flows",
+      "description": "Follow a worked deposit journey from runtime context and feature flags to the provider handoff, with repeatable tests around the cashier’s boundaries.",
+      "subject": "Outside-in integration testing for a worked payment deposit journey"
+    }
   },
   {
     "id": "mentorship-at-scale",
@@ -6731,6 +6786,7 @@
     "detail": {
       "background": [
         "This was the first podcast I recorded. I left the conversation thinking about what I could have said better, especially when it came to explaining what good engineering mentoring feels like from the other side.",
+        "Dan’s episode notes point to mock interviews, frontend system design and what changes as an engineer moves into Staff or Principal work. Those are good places to start if you’re preparing for a mentoring conversation about your next role.",
         "I wrote about that reaction in the days after the recording. The episode and the article make a useful pair: one is the conversation itself, the other is what I learnt by reflecting on it."
       ],
       "relatedArticles": [
@@ -6739,7 +6795,12 @@
       ]
     },
     "slug": "mentorship-at-scale",
-    "datePrecision": "day"
+    "datePrecision": "day",
+    "seo": {
+      "title": "Mentoring Engineers Through Career Growth and Burnout",
+      "description": "A conversation with Dan Neciu about mentoring engineers through career changes, promotions and burnout, with Eduardo’s reflection on the episode.",
+      "subject": "Mentoring software engineers through career changes, promotions and burnout"
+    }
   },
   {
     "id": "can-ai-take-this",
@@ -6767,11 +6828,17 @@
     "detail": {
       "background": [
         "I knew Vishakha through mentoring. I was excited to be her first guest and see her turn the questions engineers ask each other into a series for the wider community.",
-        "We talk about the lessons I’ve carried from building software and mentoring people, and what engineers still need to take responsibility for as their tools change."
+        "We talk about the lessons I’ve carried from building software and mentoring people, and what engineers still need to take responsibility for as their tools change.",
+        "Vishakha’s episode notes point to questions about who is accountable for AI-assisted code, how reviewing it changes the work and what newer engineers still need to practise. That connects the discussion about tools to the everyday work of reviewing and maintaining software."
       ]
     },
     "slug": "can-ai-take-this",
-    "datePrecision": "day"
+    "datePrecision": "day",
+    "seo": {
+      "title": "Can AI Take This? Engineering Responsibility in the AI Era",
+      "description": "Vishakha Motwani and Eduardo discuss what engineers own when AI helps write code, and how the changes affect learning and technical decisions.",
+      "subject": "Engineering responsibility and learning when AI assists software development"
+    }
   },
   {
     "id": "sharon-hack-the-visual-2015",
