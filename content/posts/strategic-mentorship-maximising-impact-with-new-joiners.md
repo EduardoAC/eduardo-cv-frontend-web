@@ -89,3 +89,5 @@ Consider what we have discussed so far. Defining a clear objective from both sid
 Recognising the intricate dynamics of mentorship as an investment proves essential for fostering meaningful relationships. Success hinges on aligning expectations, setting clear goals, and acknowledging the initiator’s pivotal role. This harmonious integration enables both mentors and mentees to enhance the return on their investment in each other, paving the way for a more enriching and enduring mentorship journey.
 
 Hence, I present this strategic framework as an opportunity to provide a different perspective and empower senior team members to deftly navigate challenges while amplifying the impact of their mentorship endeavours in hopes of assisting others in creating a more nurturing environment that benefits immediate joiners and lays the foundation for the team’s enduring success.
+
+For support beyond onboarding, [see how I mentor engineers](/mentor-profile).

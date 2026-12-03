@@ -58,7 +58,7 @@ From my experience, my mentoring approach is simple: we create a white canvas to
 
 If you want a human mentor who faces these challenges too and chooses to make a difference, this is for you. I look forward to meeting you so we can create some magical alchemy together.
 
-Don't hesitate to [book a session with me](/mentor-profile).
+[See how I mentor engineers and get in touch](/mentor-profile).
 
 As my mantra from a Japanese martial art called Ninjustu or [Ninpo Tai jutsu](https://shinobikaiuk.co.uk/what-is-ninpo-tai-jutsu/) goes, nin (忍) has a very deep meaning:
 
