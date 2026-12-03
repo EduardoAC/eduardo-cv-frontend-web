@@ -21,10 +21,15 @@ const mediaSlots = [...(media.hero ? [hero] : []), story, recording, ...articles
 const help = findAll(id('how-i-can-help'), 'li');
 const approach = findAll(id('approach'), 'li');
 const booking = id('booking');
+const { approvedPortraits } = JSON.parse(readFileSync(new URL('../app/mentor-profile/testimonial-catalogue.json', import.meta.url)));
 
 function verifyBookingAction(links) {
   assert.deepEqual(links[0], ['Book a mentoring session', 'https://adplist.org/mentors/eduardo-dev'], 'Booking intent and destination');
   assert.deepEqual(links.map(([, href]) => href), ['https://adplist.org/mentors/eduardo-dev', '#top', '/contact']);
+}
+
+function verifyPortraitCoverage(expectedIds, renderedIds) {
+  assert.deepEqual(renderedIds.toSorted(), expectedIds.toSorted(), 'Rendered portrait coverage must match approvals by record');
 }
 
 function verifyRequiredMedia(slots) {
@@ -72,11 +77,22 @@ test('renders authorised local responsive visuals and actionable no-JS recording
     const preview = links.find(link => find(link, 'img'));
     assert.match(preview?.attribs['aria-label'], /^Open recording/);
   }
-  assert.deepEqual(articles.map(card => text(findAll(card, 'p')[1])), [
+  const descriptions = articles.map(card => findAll(card, 'p')[1]);
+  assert(descriptions.every(Boolean), 'Each article should render supporting copy');
+  assert.deepEqual(descriptions.map(text), [
     'Regular mentoring time, meaningful learning goals, reusable knowledge and patience can help new joiners become more independent. I share an investment-inspired framework for making that time count for both mentor and mentee.',
     'Drawing on my own experience after recording a podcast, I explore how engineers can acknowledge frustration, reflect on setbacks and turn those lessons into practical goals and consistent action.',
   ]);
   assert(articles.every(card => text(find(card, 'a')) === 'Read article'));
+});
+
+test('renders approved avatars on the corresponding records and uses initials for the rest', () => {
+  const archive = findAll(id('testimonials'), 'li').filter(card => card.attribs.id?.startsWith('testimonial-'));
+  const displayedIds = archive.filter(card => find(card, 'img')).map(card => card.attribs.id.slice('testimonial-'.length));
+  verifyPortraitCoverage(Object.keys(approvedPortraits), displayedIds);
+  const [first, next] = archive.map(card => card.attribs.id.slice('testimonial-'.length));
+  assert.throws(() => verifyPortraitCoverage([first], []), /coverage must match approvals/);
+  assert.throws(() => verifyPortraitCoverage([first], [next]), /coverage must match approvals/);
 });
 
 test('preserved text cannot compensate for stripped required media', () => {

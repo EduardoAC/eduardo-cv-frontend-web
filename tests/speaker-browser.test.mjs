@@ -209,7 +209,11 @@ test('the archive keeps its hierarchy, chronology and shareable discovery in bot
       await capture(page, `detail-aws-${suffix}`);
       await page.locator('#talk-background').evaluate((heading) => heading.scrollIntoView());
       await capture(page, `takeaways-${suffix}`);
-      await page.getByRole('region', { name: invitationName }).evaluate((card) => card.scrollIntoView({ block: 'center' }));
+      const invitation = page.getByRole('region', { name: invitationName });
+      await invitation.evaluate((card) => card.scrollIntoView({ block: 'center' }));
+      await expect.poll(() => invitation.locator('img').evaluate(
+        (image) => image.complete && image.naturalWidth > 0,
+      )).toBe(true);
       await capture(page, `detail-invitation-${suffix}`);
     }
     await page.goto(origin + route + '#slides');

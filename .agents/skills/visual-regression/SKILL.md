@@ -7,7 +7,7 @@ description: Verify browser output, screenshot differences and protected routes 
 
 Use native captures. Compare against the reviewed revision and name the protected regions or interactions before editing. Pin capture conditions and include meaningful states. Read [Protected sections](references/protected-sections.md) for scoped baseline comparison.
 
-When typography is part of the comparison, verify that the browser loaded the intended primary font. The font readiness promise can resolve with a fallback after a request failure. Treat screenshots captured in that state as diagnostic evidence.
+When typography is part of the comparison, verify that the browser loaded the intended primary font. The font readiness promise can resolve with a fallback after a request failure. Treat screenshots captured in that state as diagnostic evidence. Scroll required lazy media into range and await successful decode before capture. A blank image in an older screenshot can be a capture-timing artefact. Confirm the difference in the affected crop and keep protected baseline comparisons intact.
 
 Use stable IDs, landmarks or native elements for cross-revision comparisons. Generated component class names can change during redesigns while the underlying content stays intact. When checking network regressions, intercept outgoing requests locally and compare observed destinations against a verified baseline. Record any retained infrastructure endpoint and investigate new hosts. An intercepted request shows an attempt rather than delivery.
 
