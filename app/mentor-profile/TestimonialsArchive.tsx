@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { PublicTestimonial } from '@/lib/mentoring/testimonials';
+import { trackMentor } from '@/lib/mentoring/analytics';
 import styles from './ReviewsGrid.module.scss';
 
 type Category = PublicTestimonial['categories'][number];
@@ -57,13 +58,19 @@ export default function TestimonialsArchive({ items }: { items: readonly Item[] 
     if (firstNew) requestAnimationFrame(() => focusCard(firstNew.anchor));
   }
 
+  function selectFilter(key: Filter) {
+    if (key === filter) return;
+    trackMentor({ name: 'mentor_testimonial_filter', value: key });
+    setSelection({ hash, filter: key, limit: batchSize });
+  }
+
   return (
     <>
       {enhanced && (
         <div className={styles.filters} role="group" aria-label="Filter testimonials">
           {filters.map(key => (
             <button type="button" aria-pressed={filter === key} key={key}
-              onClick={() => setSelection({ hash, filter: key, limit: batchSize })}>
+              onClick={() => selectFilter(key)}>
               {labels[key]}
             </button>
           ))}
@@ -81,9 +88,15 @@ export default function TestimonialsArchive({ items }: { items: readonly Item[] 
       </ul>
       {enhanced && matching.length > limit && (
         <div className={styles.reveal}>
-          <button type="button" onClick={() => show(limit + batchSize)}>Show more testimonials</button>
+          <button type="button" onClick={() => {
+            trackMentor({ name: 'mentor_testimonial_reveal', value: 'more' });
+            show(limit + batchSize);
+          }}>Show more testimonials</button>
           {matching.length > 2 * batchSize &&
-            <button type="button" onClick={() => show(matching.length)}>Show all testimonials</button>}
+            <button type="button" onClick={() => {
+              trackMentor({ name: 'mentor_testimonial_reveal', value: 'all' });
+              show(matching.length);
+            }}>Show all testimonials</button>}
         </div>
       )}
     </>

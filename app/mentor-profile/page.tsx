@@ -1,4 +1,7 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
+import { BLOG_AUTHOR_PERSON_PATH } from '@/lib/blog/author';
+import { AUTHOR_NAME } from '@/lib/identity';
 import { getSiteImageDimensions } from '@/lib/images/siteImageData';
 import { bookingEvidence, featuredMentoringStory, mentoringExcellenceLetter } from '@/lib/mentoring/evidence';
 import {
@@ -6,13 +9,38 @@ import {
 } from './data';
 import styles from './MentorProfile.module.scss';
 import ReviewsGrid from './ReviewsGrid';
+import { TrackedMentorLink } from './TrackedMentorLink';
 import { legacyArchive } from './testimonials';
 
-export const metadata = {
-  title: 'Mentor Profile | Eduardo Aparicio Cárdenes',
-  description: 'Mentoring experience, platforms, and testimonials for Eduardo Aparicio Cárdenes. See where I mentor, read reviews, and view my mentoring certificate.',
-  openGraphImage: '/images/profiles/mentor-profile-490px.png',
-  linkedInUrl: 'https://www.linkedin.com/in/eacardenes',
+const path = '/mentor-profile';
+const siteUrl = (process.env.NEXT_PUBLIC_BASE_URL ?? 'https://eduardoac.dev').replace(/\/$/, '');
+const title = `Software Engineering Mentorship | ${AUTHOR_NAME}`;
+const platforms = (['adplist', 'mentoring-club'] as const).filter(id => bookingEvidence[id].status === 'active');
+const description = 'One-to-one software engineering mentorship for technical growth, career progression, interview preparation and engineering leadership. ' +
+  (platforms.length ? 'Explore testimonials and find a session.' : 'Explore testimonials and mentoring resources.');
+const socialImage = {
+  url: '/images/profiles/mentor-profile-490px.png',
+  width: 490,
+  height: 490,
+  alt: 'Illustration for Eduardo Aparicio Cárdenes’s mentoring profile',
+};
+
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: path },
+  openGraph: { type: 'website', url: path, title, description, images: [socialImage] },
+  twitter: { card: 'summary', title, description, images: [socialImage] },
+};
+
+const pageSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  '@id': siteUrl + path + '#webpage',
+  url: siteUrl + path,
+  name: title,
+  description,
+  mainEntity: { '@id': siteUrl + BLOG_AUTHOR_PERSON_PATH },
 };
 
 function MentorMedia({ image, sizes, preload }: { image: MentorImage; sizes: string; preload?: boolean }) {
@@ -23,10 +51,12 @@ function MentorMedia({ image, sizes, preload }: { image: MentorImage; sizes: str
 export default function MentorProfilePage() {
   const story = featuredMentoringStory;
   const letter = mentoringExcellenceLetter;
-  const platforms = (['adplist', 'mentoring-club'] as const).filter(id => bookingEvidence[id].status === 'active');
 
   return (
     <main className={styles.profile} aria-labelledby="mentor-title">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{
+        __html: JSON.stringify(pageSchema).replace(/</g, '\\u003c'),
+      }} />
       <header id="top" tabIndex={-1} className={styles.hero}>
         <div className={styles.heroCopy}>
           <p className={styles.eyebrow}>Software engineering mentorship</p>
@@ -34,8 +64,8 @@ export default function MentorProfilePage() {
           <p>Growing as an engineer is about more than mastering technologies. It&apos;s about developing the confidence to make decisions, communicate your ideas and take ownership of your career.</p>
           <p>My goal isn&apos;t to give you all the answers. It&apos;s to help you develop the tools, perspective and confidence to find them yourself.</p>
           <div className={styles.actions}>
-            <a className={styles.primaryAction} href="#booking">Book a mentoring session</a>
-            <a className={styles.action} href="#testimonials">Explore testimonials</a>
+            <TrackedMentorLink className={styles.primaryAction} href="#booking" action={{ name: 'mentor_booking_section_click' }}>Book a mentoring session</TrackedMentorLink>
+            <TrackedMentorLink className={styles.action} href="#testimonials" action={{ name: 'mentor_testimonials_click' }}>Explore testimonials</TrackedMentorLink>
           </div>
           <p className={styles.supporting}>One-to-one mentorship</p>
         </div>
@@ -69,7 +99,7 @@ export default function MentorProfilePage() {
             <p className={styles.eyebrow}>Featured mentoring story</p>
             <h2 id="story-title">Seeing potential. Building confidence.</h2>
             <p>When {story.guestOf} invited me to be the first guest on her podcast, <em>{story.programme}</em>, I was excited to see her turn her curiosity about engineering into conversations for the wider community. Having known her through mentoring, it was a particularly special invitation.</p>
-            <a href={story.recording}>Watch our conversation</a>
+            <TrackedMentorLink href={story.recording} action={{ name: 'mentor_recording_click', value: 'unfiltered_engineer' }}>Watch our conversation</TrackedMentorLink>
           </div>
         </div>
       </section>
@@ -110,15 +140,15 @@ export default function MentorProfilePage() {
           <div className={styles.recordingCopy}>
             <h3 id="mentorship-recording-title">{mentoringRecording.title}</h3>
             <p>{mentoringRecording.description}</p>
-            <a href={mentoringRecording.href}>Watch the conversation</a>
+            <TrackedMentorLink href={mentoringRecording.href} action={{ name: 'mentor_recording_click', value: 'mentorship_at_scale' }}>Watch the conversation</TrackedMentorLink>
           </div>
         </article>
         <div className={styles.articleGrid}>
-          {mentoringArticles.map(({ title, href }) => (
+          {mentoringArticles.map(({ title, href, id }) => (
             <article className={styles.article} key={href}>
               <p className={styles.eyebrow}>Article</p>
               <h3>{title}</h3>
-              <a href={href} aria-label={'Read article: ' + title}>Read article</a>
+              <TrackedMentorLink href={href} aria-label={'Read article: ' + title} action={{ name: 'mentor_article_click', value: id }}>Read article</TrackedMentorLink>
             </article>
           ))}
         </div>
@@ -136,10 +166,11 @@ export default function MentorProfilePage() {
         {platforms.length > 0 && <p>{platforms.length > 1 ? 'Choose your preferred mentoring platform.' : 'Find a time that works for you.'}</p>}
         <div className={styles.actions}>
           {platforms.length > 0 ? platforms.map((id, index) => (
-            <a className={index === 0 ? styles.primaryAction : styles.action} href={bookingEvidence[id].href} key={id}>
+            <TrackedMentorLink className={index === 0 ? styles.primaryAction : styles.action} href={bookingEvidence[id].href} key={id}
+              action={{ name: 'mentor_booking_platform_click', value: id === 'adplist' ? 'adplist' : 'mentoring_club' }}>
               Book a session on {platformNames[id]}
-            </a>
-          )) : <a className={styles.primaryAction} href="/contact">Get in touch</a>}
+            </TrackedMentorLink>
+          )) : <TrackedMentorLink className={styles.primaryAction} href="/contact" action={{ name: 'mentor_contact_click' }}>Get in touch</TrackedMentorLink>}
         </div>
         <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
       </section>

@@ -27,10 +27,12 @@ export const mentoringRecording = {
 
 export const mentoringArticles = [
   {
+    id: 'strategic_mentorship',
     title: 'Strategic Mentorship: Maximising Impact with New Joiners',
     href: '/blog/strategic-mentorship-maximising-impact-with-new-joiners',
   },
   {
+    id: 'channeling_failure',
     title: 'Channeling Failure into Success: Mentoring Lessons for Engineers',
     href: '/blog/channeling-failure-into-success-mentoring-lessons-for-engineers',
   },

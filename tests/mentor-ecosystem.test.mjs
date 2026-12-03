@@ -1,0 +1,189 @@
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { extname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+import { chromium, expect } from '@playwright/test';
+import { DomUtils } from 'htmlparser2';
+import exportedHtml from '../scripts/lib/exported-html.js';
+
+const publicOrigin = 'https://eduardoac.dev';
+const preview = process.env.MENTOR_PREVIEW_URL;
+const origin = preview ?? 'http://mentor-preview.local';
+const dist = process.env.MENTOR_EXPORT_DIR ?? fileURLToPath(new URL('../dist', import.meta.url));
+const site = exportedHtml.resolveExport(dist, origin);
+const contentTypes = {
+  '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'application/javascript',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2',
+  '.xml': 'application/xml', '.txt': 'text/plain',
+};
+const route = '/mentor-profile';
+const articleRoutes = [
+  '/blog/strategic-mentorship-maximising-impact-with-new-joiners',
+  '/blog/channeling-failure-into-success-mentoring-lessons-for-engineers',
+];
+const recordings = ['/speaker/mentorship-at-scale', '/speaker/can-ai-take-this'];
+const otherHosts = new Set(['o4509820055126016.ingest.de.sentry.io']);
+
+async function browserPreview(t, options = {}) {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const context = await browser.newContext({ serviceWorkers: 'block', ...options });
+  const requests = { analytics: 0, external: new Set() };
+
+  await context.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.origin === origin) {
+      if (preview) return route.continue();
+      const file = site.file(url.pathname);
+      return file ? route.fulfill({ path: file, contentType: contentTypes[extname(file)] })
+        : route.fulfill({ status: 404 });
+    }
+    if (url.hostname === 'www.googletagmanager.com' && url.pathname === '/gtag/js') {
+      requests.analytics++;
+      return route.fulfill({
+        contentType: 'application/javascript',
+        body: 'window.mentorTestEvents = []; window.gtag = (...args) => window.mentorTestEvents.push(args);',
+      });
+    }
+    requests.external.add(url.hostname);
+    return route.abort();
+  });
+
+  return { page: await context.newPage(), requests };
+}
+
+async function served(page, path) {
+  const response = await page.goto(origin + path);
+  assert.equal(response?.status(), 200, path);
+  const body = await response.text();
+  return { body, parsed: exportedHtml.readHtml(body) };
+}
+
+test('robots policy has a single source in development and export', () => {
+  assert(existsSync(new URL('../app/robots.ts', import.meta.url)));
+  assert(!existsSync(new URL('../public/robots.txt', import.meta.url)), 'A public copy conflicts with the generated robots route in development');
+});
+
+test('mentor metadata, indexability and contextual resource paths agree in served HTML', async t => {
+  const { page, requests } = await browserPreview(t, { javaScriptEnabled: false });
+  const { parsed } = await served(page, route);
+  const title = 'Software Engineering Mentorship | Eduardo Aparicio Cárdenes';
+  const description = 'One-to-one software engineering mentorship for technical growth, career progression, interview preparation and engineering leadership. Explore testimonials and mentoring resources.';
+  assert.deepEqual(parsed.withTag('title').map(DomUtils.textContent), [title]);
+  for (const key of ['description', 'og:description', 'twitter:description']) assert.deepEqual(parsed.meta(key), [description]);
+  for (const key of ['og:title', 'twitter:title']) assert.deepEqual(parsed.meta(key), [title]);
+  assert.deepEqual(parsed.canonical, [publicOrigin + route]);
+  assert.deepEqual(parsed.meta('og:url'), [publicOrigin + route]);
+  assert.deepEqual(parsed.meta('og:image'), [publicOrigin + '/images/profiles/mentor-profile-490px.png']);
+  assert.deepEqual(parsed.meta('og:image'), parsed.meta('twitter:image'));
+  assert(!parsed.meta('robots').some(value => /noindex|none/i.test(value)));
+  assert.deepEqual(parsed.withTag('h1').map(DomUtils.textContent), ['Become the engineer you want to be.']);
+  const schema = parsed.withTag('script').filter(tag => tag.attribs.type === 'application/ld+json').map(tag => JSON.parse(DomUtils.textContent(tag)));
+  assert.equal(schema.length, 1);
+  assert.equal(schema[0]['@type'], 'WebPage');
+  assert.equal(schema[0].url, publicOrigin + route);
+  assert.deepEqual(schema[0].mainEntity, { '@id': publicOrigin + '/blog/author/eduardo-aparicio-cardenes#person' });
+  assert(!/AggregateRating|reviewRating/.test(JSON.stringify(schema)));
+
+  for (const resource of recordings) {
+    assert(parsed.links.includes(resource + '#recording'), resource);
+    const { parsed: destination } = await served(page, resource);
+    assert.deepEqual(destination.canonical, [publicOrigin + resource]);
+    assert.equal(destination.elements.filter(element => element.attribs.id === 'recording').length, 1);
+  }
+  for (const resource of articleRoutes) {
+    assert(parsed.links.includes(resource), resource);
+    const { parsed: destination } = await served(page, resource);
+    assert.deepEqual(destination.canonical, [publicOrigin + resource]);
+    const returnLink = destination.withTag('article').some(node =>
+      DomUtils.findAll(el => el.name === 'a' && el.attribs.href === route, node.children).length > 0);
+    assert(returnLink, 'Missing contextual article link back to mentor: ' + resource);
+  }
+  const { parsed: about } = await served(page, '/about');
+  assert(about.links.includes(route));
+  assert(parsed.withTag('footer').some(node =>
+    DomUtils.findAll(el => el.name === 'a' && el.attribs.href === route, node.children).length > 0));
+  assert(parsed.links.includes('/contact'));
+  await served(page, '/contact');
+  const { body: sitemap } = await served(page, '/sitemap.xml');
+  const { body: robots } = await served(page, '/robots.txt');
+  assert.equal(sitemap.split('<loc>' + publicOrigin + route + '</loc>').length - 1, 1);
+  assert.match(robots, /User-Agent:\s*\*\s*Allow:\s*\//i);
+  assert.equal(requests.analytics, 0);
+});
+
+test('mentor events are explicit, scoped to consent and contain bounded data', async t => {
+  const { page, requests } = await browserPreview(t);
+  await served(page, route);
+  await expect(page.getByRole('button', { name: 'All testimonials', exact: true })).toBeVisible();
+  await page.locator('#top a[href="#booking"]').click();
+  await page.locator('#top a[href="#testimonials"]').click();
+  await page.getByRole('button', { name: 'Career growth', exact: true }).click();
+  assert.equal(requests.analytics, 0);
+  assert.equal(await page.evaluate(() => typeof window.mentorTestEvents), 'undefined');
+
+  const preferences = page.locator('#analytics-preferences');
+  await preferences.locator('summary').click();
+  await preferences.getByRole('button', { name: 'Allow analytics', exact: true }).click();
+  await page.waitForFunction(() => window.analyticsTagReady && Array.isArray(window.mentorTestEvents));
+  assert.equal(requests.analytics, 1);
+
+  // Keep native link handlers in the test path. Destination HTTP and fragments are verified separately.
+  await page.evaluate(() => document.addEventListener('click', event => {
+    const href = event.target.closest('a')?.getAttribute('href');
+    if (href?.match(/^\/(speaker\/|blog\/|contact$)/)) event.preventDefault();
+  }));
+
+  await page.locator('#top a[href="#booking"]').click();
+  await page.locator('#top a[href="#testimonials"]').click();
+  const career = page.getByRole('button', { name: 'Career growth', exact: true });
+  await career.click();
+  await career.click();
+  await page.evaluate(() => { location.hash = 'testimonial-mentoring-club-16'; });
+  await expect(page.locator('#testimonial-mentoring-club-16')).toBeFocused();
+  await page.locator('#top a[href="#testimonials"]').click();
+  await page.getByRole('button', { name: 'Show more testimonials', exact: true }).click();
+  await page.getByRole('button', { name: 'Show all testimonials', exact: true }).click();
+  for (const href of [...recordings.map(resource => resource + '#recording'), ...articleRoutes, '/contact']) {
+    await page.locator('main a[href="' + href + '"]').click();
+  }
+
+  const actual = await page.evaluate(() => window.mentorTestEvents.filter(args => args[0] === 'event'));
+  const expected = [
+    ['mentor_booking_section_click', {}],
+    ['mentor_testimonials_click', {}],
+    ['mentor_testimonial_filter', { category: 'career-growth' }],
+    ['mentor_testimonials_click', {}],
+    ['mentor_testimonial_reveal', { reveal_method: 'more' }],
+    ['mentor_testimonial_reveal', { reveal_method: 'all' }],
+    ['mentor_recording_click', { resource_id: 'mentorship_at_scale' }],
+    ['mentor_recording_click', { resource_id: 'unfiltered_engineer' }],
+    ['mentor_article_click', { resource_id: 'strategic_mentorship' }],
+    ['mentor_article_click', { resource_id: 'channeling_failure' }],
+    ['mentor_contact_click', {}],
+  ];
+  assert.deepEqual(actual, expected.map(([name, params]) => [
+    'event', name, { ...params, surface: 'mentor_profile', send_to: 'G-YRHBYKPJHZ' },
+  ]));
+
+  await preferences.getByRole('button', { name: 'Turn analytics off', exact: true }).click();
+  await page.locator('#top a[href="#booking"]').click();
+  assert.deepEqual(await page.evaluate(() => window.mentorTestEvents.filter(args => args[0] === 'event')), actual);
+  assert.deepEqual([...requests.external].filter(host => !otherHosts.has(host)), []);
+});
+
+test('global privacy control keeps the mentor analytics provider off', async t => {
+  const { page, requests } = await browserPreview(t);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'globalPrivacyControl', { value: true });
+    localStorage.setItem('eduardoac-analytics-preference', 'allow');
+  });
+  await served(page, route);
+  const preferences = page.locator('#analytics-preferences');
+  await preferences.locator('summary').click();
+  await preferences.getByRole('button', { name: 'Allow analytics', exact: true }).click();
+  await expect(preferences.getByRole('status')).toContainText('keeps analytics off');
+  await page.locator('#top a[href="#testimonials"]').click();
+  assert.equal(requests.analytics, 0);
+});
