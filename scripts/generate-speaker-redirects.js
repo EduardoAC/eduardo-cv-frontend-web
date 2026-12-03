@@ -1,6 +1,6 @@
-const { readFileSync, writeFileSync } = require('node:fs');
+const { existsSync, readFileSync, rmSync, writeFileSync } = require('node:fs');
 const path = require('node:path');
-const { movedPublicPaths } = require('./lib/speaker-compatibility');
+const { isGeneratedSpeakerCover, movedPublicPaths, parseRedirects } = require('./lib/speaker-compatibility');
 const { withDeckSlug } = require('./lib/speaker-slide-images');
 const publishedAliases = require('../content/speaker/url-migrations.json');
 
@@ -63,8 +63,15 @@ function generateSpeakerRedirects(appearances, migrations = publishedAliases) {
 module.exports = { generateSpeakerRedirects };
 if (require.main === module) {
   const root = path.resolve(__dirname, '..');
+  const dist = path.join(root, 'dist');
   const rules = generateSpeakerRedirects(require('../content/speaker/appearances.json'));
   const redirects = readFileSync(path.join(root, 'public', '_redirects'), 'utf8').trimEnd();
-  writeFileSync(path.join(root, 'dist', '_redirects'), `${redirects}\n\n# Previous slide asset URLs\n${rules.join('\n')}\n`);
+  // The local image cache can contain orphaned variants from earlier builds.
+  for (const { from, to } of parseRedirects(rules.join('\n'))) {
+    if (isGeneratedSpeakerCover(from) && existsSync(path.join(dist, to))) {
+      rmSync(path.join(dist, from), { force: true });
+    }
+  }
+  writeFileSync(path.join(dist, '_redirects'), `${redirects}\n\n# Previous slide asset URLs\n${rules.join('\n')}\n`);
   console.log(`Generated ${rules.length} speaker asset redirects`);
 }

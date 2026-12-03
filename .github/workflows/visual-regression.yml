@@ -43,6 +43,8 @@ jobs:
       run: npm run build
       env:
         SPEAKER_BASE_REF: HEAD^1
+        # GitHub Actions supplies an empty string when the deployment secret is unset.
+        NEXT_PUBLIC_EMAIL_WORKER_URL: ''
 
     - name: Check speaking journeys and archive preservation
       run: npm run test:speaker

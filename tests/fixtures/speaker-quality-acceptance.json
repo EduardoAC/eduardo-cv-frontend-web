@@ -51,6 +51,7 @@
     ["destination collision", "SEO_REDIRECT_GRAPH"],
     ["missing migrated slide download mapping", "SEO_REDIRECT_MAPPING"],
     ["missing migrated responsive preview mapping", "SEO_REDIRECT_MAPPING"],
+    ["missing migrated site cover variant mapping", "SEO_REDIRECT_MAPPING"],
     ["removed previously exported alias", "SEO_REDIRECT_MAPPING"],
     ["missing legacy download target", "SEO_REDIRECT_TARGET"]
   ],

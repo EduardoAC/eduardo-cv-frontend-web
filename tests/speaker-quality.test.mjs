@@ -280,6 +280,12 @@ test('acceptance · the export and plan CLI detect source-bypassing faults', asy
       savePlan([responsiveChange], mediaMappings(paths).filter(({ from }) => from !== responsive));
       check(expected, peer.id, '--plan', planFile);
     },
+    'missing migrated site cover variant mapping': (expected) => {
+      const cover = [...moved.keys()].find(compatibility.isGeneratedSpeakerCover);
+      assert.ok(cover, 'The plan must include rendered site cover variants');
+      savePlan([deckChange], mediaMappings(moved).filter(({ from }) => from !== cover));
+      check(expected, talk.id, '--plan', planFile);
+    },
     'removed previously exported alias': (expected) => {
       const redirects = join(dist, '_redirects');
       const previous = join(folder, 'previous-redirects');

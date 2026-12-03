@@ -108,6 +108,10 @@ const ensureVariantFile = async ({
     .toFile(outputPath);
 };
 
+const getVariantWidths = (widths, sourceWidth, allowUpscale = false) => Array.from(new Set(
+  widths.map((width) => allowUpscale ? width : Math.min(width, sourceWidth)).filter(Boolean),
+)).sort((a, b) => a - b);
+
 const buildVariantSet = async ({
   sourcePath,
   widths,
@@ -125,15 +129,7 @@ const buildVariantSet = async ({
   }
 
   const canScaleBeyondSource = allowUpscale || metadata.format === 'svg';
-  const variantWidths = Array.from(
-    new Set(
-      widths
-        .map((requestedWidth) => (
-          canScaleBeyondSource ? requestedWidth : Math.min(requestedWidth, metadata.width)
-        ))
-        .filter(Boolean),
-    ),
-  ).sort((a, b) => a - b);
+  const variantWidths = getVariantWidths(widths, metadata.width, canScaleBeyondSource);
 
   if (variantWidths.length === 0) {
     return null;
@@ -224,6 +220,8 @@ module.exports = {
   isLocalImagePath,
   resolvePublicFileFromUrl,
   getLocalImageMetadata,
+  getVariantWidths,
+  toPublicVariantPath,
   buildVariantSet,
   buildResponsiveContext,
   buildSrcSet,
