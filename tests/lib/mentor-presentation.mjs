@@ -23,7 +23,7 @@ export function verifyMentorComposition(snapshot) {
   assert.equal(snapshot.resourceHeading, 'Mentoring beyond the session', 'Resources heading');
   assert.deepEqual(snapshot.recording, {
     title: 'Mentorship at Scale',
-    description: 'A conversation about developing engineers and helping others grow.',
+    description: 'Dan Neciu and I discuss career changes, promotions and burnout. The episode covers mock interviews, frontend system design and how the work changes when engineers move into Staff or Principal roles.',
     href: '/speaker/mentorship-at-scale#recording',
   }, 'Complete recording row');
   assert.deepEqual(snapshot.articles, expectedArticles, 'Two article cards below recording row');

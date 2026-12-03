@@ -23,7 +23,7 @@ const snapshot = {
   resourceHeading: text(find(resource, 'h2')),
   recording: {
     title: text(find(recording, 'h3')),
-    description: text(find(recording, 'p')),
+    description: text(findAll(recording, 'p')[1]),
     href: find(recording, 'a').attribs.href,
   },
   articles: articles.map(card => text(find(card, 'h3'))),
@@ -35,13 +35,42 @@ test('preserves the ordered mentor sections, full hero and recording plus two ar
   assert.equal(articles.filter(card => text(find(card, 'p')) === 'Article').length, 2);
 });
 
-test('keeps optional hero and recording imagery local and excludes archival graduation photography', () => {
-  for (const image of [...findAll(hero, 'img'), ...findAll(recording, 'img')]) {
+test('renders six local responsive visuals and actionable no-JS recording previews', () => {
+  const story = id('featured-story');
+  const slots = [hero, story, recording, ...articles, id('booking')];
+  for (const slot of slots) {
+    const images = findAll(slot, 'img');
+    assert.equal(images.length, 1, `One visual in ${slot.attribs?.id ?? text(find(slot, 'h3'))}`);
+    const [image] = images;
     assert.match(image.attribs.src, /^\/(?:images|generated\/site-images)\//);
     assert.doesNotMatch(image.attribs.src, /graduation/i);
-    assert.ok(image.attribs.alt?.trim());
+    assert.equal(image.attribs.alt, '', 'Decorative artwork is omitted from the accessible reading order');
     assert.ok(Number(image.attribs.width) > 0 && Number(image.attribs.height) > 0);
+    assert.ok(image.attribs.srcset?.includes('w,'));
   }
+  for (const [section, href] of [[story, '/speaker/can-ai-take-this#recording'], [recording, snapshot.recording.href]]) {
+    const links = findAll(section, 'a');
+    assert.equal(links.length, 2);
+    assert.ok(links.every(link => link.attribs.href === href));
+    const preview = links.find(link => find(link, 'img'));
+    assert.match(preview?.attribs['aria-label'], /^Open recording/);
+  }
+  assert.ok(articles.every(card => text(findAll(card, 'p')[1]).length > 40));
+});
+
+test('scopes historical metrics and separates certificate and current booking evidence', () => {
+  const impact = id('mentoring-impact');
+  const recognition = find(id('approach'), 'aside');
+  assert.deepEqual(findAll(impact, 'dd').map(text), ['35', '5.0 / 5.0', 'Oct 2023']);
+  assert.match(text(impact), /The Mentoring Club · 20 July 2025/);
+  assert.ok(!find(impact, 'a'));
+  assert.match(text(recognition), /Certified Mentor · Outstanding Mentor/);
+  assert.ok(find(recognition, 'a').attribs.href.endsWith('mentoring-excellence-letter.pdf'));
+  const booking = id('booking');
+  assert.match(text(booking), /Visit my ADPList mentoring profile to check for availability/);
+  assert.deepEqual(findAll(booking, 'a').map(link => link.attribs.href), [
+    'https://adplist.org/mentors/eduardo-dev', '/contact', '#top',
+  ]);
 });
 
 test('rejects shortened copy, simplified resources and missing sections', () => {

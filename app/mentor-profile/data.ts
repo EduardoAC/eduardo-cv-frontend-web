@@ -1,9 +1,9 @@
+import media from '@/content/mentoring/media.json';
 import type { TestimonialPortrait } from '@/lib/mentoring/testimonials';
 
 export type MentorImage = TestimonialPortrait & { alt: string };
 
-// Add a local asset here once its publication rights for this page are confirmed.
-export const approvedMedia: Partial<Record<'hero' | 'story' | 'recording', MentorImage>> = {};
+export const approvedMedia = media;
 
 export const helpTopics = [
   ['Technical excellence', 'Build deeper engineering expertise, evaluate trade-offs and make better architectural decisions.'],
@@ -21,7 +21,7 @@ export const approachSteps = [
 
 export const mentoringRecording = {
   title: 'Mentorship at Scale',
-  description: 'A conversation about developing engineers and helping others grow.',
+  description: 'Dan Neciu and I discuss career changes, promotions and burnout. The episode covers mock interviews, frontend system design and how the work changes when engineers move into Staff or Principal roles.',
   href: '/speaker/mentorship-at-scale#recording',
 };
 
@@ -29,11 +29,13 @@ export const mentoringArticles = [
   {
     id: 'strategic_mentorship',
     title: 'Strategic Mentorship: Maximising Impact with New Joiners',
+    description: 'Set clear goals, share reusable learning materials and help new joiners build the confidence to work independently.',
     href: '/blog/strategic-mentorship-maximising-impact-with-new-joiners',
   },
   {
     id: 'channeling_failure',
     title: 'Channeling Failure into Success: Mentoring Lessons for Engineers',
+    description: 'Use feedback and reflection to turn a setback into practical steps for your next interview or career decision.',
     href: '/blog/channeling-failure-into-success-mentoring-lessons-for-engineers',
   },
 ] as const;

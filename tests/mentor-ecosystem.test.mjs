@@ -23,6 +23,7 @@ const articleRoutes = [
   '/blog/channeling-failure-into-success-mentoring-lessons-for-engineers',
 ];
 const recordings = ['/speaker/mentorship-at-scale', '/speaker/can-ai-take-this'];
+const mentoringProfile = 'https://adplist.org/mentors/eduardo-dev';
 const otherHosts = new Set(['o4509820055126016.ingest.de.sentry.io']);
 
 async function browserPreview(t, options = {}) {
@@ -116,6 +117,7 @@ test('mentor metadata, indexability and contextual resource paths agree in serve
   assert(parsed.withTag('footer').some(node =>
     DomUtils.findAll(el => el.name === 'a' && el.attribs.href === route, node.children).length > 0));
   assert(parsed.links.includes('/contact'));
+  assert(parsed.links.includes(mentoringProfile));
   await served(page, '/contact');
   const { body: sitemap } = await served(page, '/sitemap.xml');
   const { body: robots } = await served(page, '/robots.txt');
@@ -141,10 +143,10 @@ test('mentor events are explicit, scoped to consent and contain bounded data', a
   assert.equal(requests.analytics, 1);
 
   // Keep native link handlers in the test path. Destination HTTP and fragments are verified separately.
-  await page.evaluate(() => document.addEventListener('click', event => {
+  await page.evaluate(profile => document.addEventListener('click', event => {
     const href = event.target.closest('a')?.getAttribute('href');
-    if (href?.match(/^\/(speaker\/|blog\/|contact$)/)) event.preventDefault();
-  }));
+    if (href === profile || href?.match(/^\/(speaker\/|blog\/|contact$)/)) event.preventDefault();
+  }), mentoringProfile);
 
   await page.locator('#top a[href="#booking"]').click();
   await page.locator('#top a[href="#testimonials"]').click();
@@ -156,7 +158,9 @@ test('mentor events are explicit, scoped to consent and contain bounded data', a
   await page.locator('#top a[href="#testimonials"]').click();
   await page.getByRole('button', { name: 'Show more testimonials', exact: true }).click();
   await page.getByRole('button', { name: 'Show all testimonials', exact: true }).click();
-  for (const href of [...recordings.map(resource => resource + '#recording'), ...articleRoutes, '/contact']) {
+  await page.getByRole('link', { name: 'Open recording: Mentorship at Scale', exact: true }).click();
+  await page.getByRole('link', { name: 'Watch our conversation', exact: true }).click();
+  for (const href of [...articleRoutes, mentoringProfile, '/contact']) {
     await page.locator('main a[href="' + href + '"]').click();
   }
 
@@ -172,6 +176,7 @@ test('mentor events are explicit, scoped to consent and contain bounded data', a
     ['mentor_recording_click', { resource_id: 'unfiltered_engineer' }],
     ['mentor_article_click', { resource_id: 'strategic_mentorship' }],
     ['mentor_article_click', { resource_id: 'channeling_failure' }],
+    ['mentor_booking_platform_click', { platform: 'adplist' }],
     ['mentor_contact_click', {}],
   ];
   assert.deepEqual(actual, expected.map(([name, params]) => [
