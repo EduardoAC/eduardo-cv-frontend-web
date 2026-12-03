@@ -59,3 +59,29 @@ Future runs can start with one compact exported inventory, inspect both ends of 
 The prior broad speaking delivery recorded 34,018,769 primary-session tokens. This primary session recorded 10,655,166, 68.7% lower, with a narrower scope, supplied targeted context and an established native gate. The provider recorded 5,412,737 tokens per implementation work package and the same per application content commit in this run, including both replay sessions and shared delivery work. The prior entry used 11 completed checks and nine application content commits. The differently scoped denominators limit the comparison. The revised guidance replay used more tokens than the original-guidance replay in this pair. Different evaluators and response lengths limit the inference.
 
 For the next targeted review, reuse one export inventory for the H1, search and social comparison, record a source cue and reader question per candidate, and replay the closest fixture before the full browser suite. Compare ordinary and fresh-query public requests when the delivered metadata differs from the reviewed export. [Outcome and factory replay](../../audits/2026-12-03-speaking-targeted-seo-outcomes.md)
+
+## 2026-12-03 · seo-verified-2026-12-03
+
+| Field | Value |
+|---|---|
+| Task and status | Verified SEO factory iteration · PROVISIONAL |
+| Branch | feature/speaker-engineering-authority-and-metadata |
+| Original baseline | 1b7436b3873c4b62a59f1b7423d7c1fc03876d29 |
+| Latest measured revision | 002329ba61a3cd5193f7d2c8c28553e4a114d505 |
+| Model / reasoning | gpt-6.1-sol / high, observed in turn telemetry |
+| Input | 4,273,778 |
+| Cached input | 4,056,320, included in input |
+| Output | 13,866 |
+| Reasoning | 720, included in output |
+| Total | 4,287,644 |
+| Calls / elapsed | 20 recorded primary tool calls / 398.6 seconds |
+| Boundary | Prior usage event 2026-12-03T09:01:51.144Z through 2026-12-03T09:20:43.968Z; subtract all 11,802,259 earlier tokens |
+| Measurement | Cumulative Codex usage-event differences from the same primary rollout; no additional paid sessions |
+| Verified work | One exact HTML correction, skills and auditor integration, title controls, eight design and two held-out evaluations, 16-page discovery report |
+| Limitations | Phase boundaries follow available usage events, with combined validation/discovery in initial execution. Guardian usage unavailable. Current benchmark write, final commit and response lie after cutoff. No comparable model/effort baseline, monetary cost or efficiency gain claimed. |
+
+| Non-overlapping phase | Total tokens | Cutoff |
+|---|---:|---|
+| initial-execution-validation-discovery | 4,287,644 | 2026-12-03T09:20:43.968Z |
+
+Initial execution encountered protected skill-file write restrictions and a patch context failure. These were tooling corrections before a working guidance candidate, with no failed title or semantic implementation attempt. The supplied audit skill was committed before the guidance commit because the protected write failed. The contract and acceptance thresholds stayed fixed. Quality and repair verdicts are recorded in the outcome report.
