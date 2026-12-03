@@ -62,10 +62,6 @@ Assess technical search, branded search, conference discovery, social previews a
 
 Metadata consistency is the default when search, social and content discovery communicate the same editorial subject. A channel distinction needs an explicit reader purpose and source evidence. Keep branding decisions separate where the current caller supports them. Before proposing configuration or removing overrides, trace consumers and templates with frontend-architecture. Preserve justified exceptions and validate actual outputs.
 
-## Investigative discovery review
+## Strategic discovery
 
-Keep implementation authority narrow and evidence-driven. A discovery audit has a different job. Actively inspect the source for overlooked reader value, viewing reasons, achievement, imagery and distribution paths. Compare useful alternatives before deciding what deserves later implementation. Unavailable analytics limits measured impact; it does not erase editorial evidence for a testable hypothesis.
-
-For significant opportunities record current output, at least one meaningful alternative where justified, a comparative editorial judgement, reader and author value, source evidence, disadvantages, confidence, effort and a measurable validation hypothesis. Compare topic, transformation, author and event emphasis per page and channel. Ask what the branding displaces and where recognition would still come from. Preserve exact owner approvals. RETAIN needs a useful comparison or an explicit reason why no credible alternative exists.
-
-Inspect absent social images, cover-selection fallbacks and existing approved material. Separate a missing asset from an unverified permission or a rendering fault. Propose a concrete accurate card brief when appropriate, without fabricating a recording, event photo or endorsement. Inspect publisher and conference discovery for useful attribution, canonical resources and audience routes. Rank by supported reader value, confidence and cost. Recommendation counts and inventory completeness do not establish strategic quality.
+Use the [canonical discovery method](discovery.md) and [compact report format](discovery-report-template.md) for strategic audits. Keep narrow implementation checks scoped to their approved outcome. The method owns comparison triggers, PROPOSE/RETAIN/INVESTIGATE decisions, branding and missing-asset investigation.

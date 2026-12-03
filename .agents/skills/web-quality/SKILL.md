@@ -5,6 +5,8 @@ description: Diagnose technical SEO or performance regressions using served resp
 
 # Web quality
 
+Strategic discovery and brand-exposure audits use the [discovery method](references/discovery.md). Ordinary narrow fixes use the relevant SEO or performance reference without loading capability fixtures.
+
 - Semantic naming, metadata, indexability or URL migrations → [SEO](references/seo.md), including [worked URL examples](references/seo.md#worked-url-examples).
 - Resource weight, rendering or responsiveness budgets → [performance](references/performance.md).
 

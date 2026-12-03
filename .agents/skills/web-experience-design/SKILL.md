@@ -10,3 +10,5 @@ Read the [project profile](../../context/project.md) and current render. Compare
 Preserve the visual entry points. Check for approved artwork from the original source before settling on a text-led preview. Remove redundant chrome before reducing imagery, copy width or heading weight. Use available column space before shrinking a title. Review text measure, image scale and action placement at small and wide widths. Keep related content close and give major sections a consistent rhythm.
 
 Keep metadata order predictable and action labels readable when controls reflow. Match the style of adjacent controls, distinguish the primary action and preserve touch targets. Use native links for destinations and buttons for actions. Verify rendered heading weight and body typography, keyboard focus, wrapping and reduced motion in both themes. Use visual-regression for evidence. Seek owner review of substantial composition changes.
+
+For discovery reviews, connect the visible reason to watch or read with the [SEO discovery method](../web-quality/references/discovery.md), keeping engagement measurements consent-aware.

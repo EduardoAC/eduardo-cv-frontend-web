@@ -31,3 +31,5 @@ Commit implementation, skill validation and discovery recommendations sequential
 Measure incremental usage with non-overlapping phase boundaries and record failed attempts and verified outcomes. Lower consumption alone does not establish efficiency.
 
 When owner requirements change, amend the active acceptance contract before re-audit and retain prior verdicts. Investigate consumers and blast radius before refactoring. Reuse existing capabilities and prefer the smallest sufficient correction. Preserve legitimate exceptions, with evidence for any new abstraction. Check the generated result across every affected surface and protected caller.
+
+For strategic discovery, route web-quality to its canonical discovery method, then factory-outcome-audit for outcome verification. Freeze explicit trigger/evidence gates and use the [evaluation protocol](references/discovery-evaluation.md) only for capability work. Treat product correctness, strategic report quality, observed scenario behaviour and comparable cheaper-model performance as separate claims. Use compact deterministic evidence first, and escalate a bounded unresolved case only with owner authority.

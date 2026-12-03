@@ -68,3 +68,7 @@ Include exact model, effort, date, task, token types, measurement source/boundar
 - Unverified items, blockers, independent review limitations and decisions made without explicit guidance.
 - Actual report/benchmark paths and commit status (if writing/committing was explicitly authorised).
 - Confirm whether audit itself changed anything; if so, disclose authorised evidence-only changes separately.
+
+## Strategic capability boundary
+
+Report product preservation, inventory integrity, strategic comparison quality, observed development/held-out behaviour, negative-control rejection and comparable model performance separately. Require final evidence-only reconciliation before unconditional acceptance. Use the [compact discovery format](../../web-quality/references/discovery-report-template.md) for the recommendation register.

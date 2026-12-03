@@ -9,3 +9,5 @@ For speaking appearances, recordings and slide decks, use [speaker-content](.age
 Use the [Software Factory pull request format](.agents/skills/software-factory/SKILL.md#pull-request-descriptions) for every PR description.
 
 Before declaring completion, review implementation, checks and owner feedback for reusable findings. Refine the existing tracked skill, context, rule or harness when the evidence supports a change. Verify discovery and contents from Git. Keep private evidence outside that knowledge base. Include the changes in the validated, logically grouped commits for the delivery.
+
+For strategic discovery audits, use the [canonical SEO discovery method](.agents/skills/web-quality/references/discovery.md) and verify the result with [factory-outcome-audit](.agents/skills/factory-outcome-audit/SKILL.md).
