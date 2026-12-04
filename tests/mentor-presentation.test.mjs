@@ -82,8 +82,24 @@ test('renders authorised local responsive visuals and actionable no-JS recording
   assert.deepEqual(findAll(recording, 'ul')[0].children.filter(node => node.type === 'tag').map(text), [
     'Career growth', 'Technical leadership', 'Communication', 'Interviews',
   ]);
-  assert.equal(text(findAll(story, 'a').find(link => link.attribs.href.startsWith('https://www.linkedin.com/'))), "Vishakha's comment on the episode announcement");
-  assert.match(text(story), /helping people recognise their potential/);
+  const quote = find(story, 'blockquote');
+  const preview = page.meta('robots').includes('noindex, nofollow');
+  assert.equal(Boolean(quote), preview, 'The pending featured quote is preview-only');
+  if (quote) {
+    assert.equal(text(quote), "“In our first session together, he pointed out strengths in my work I hadn't seen myself”");
+    const attribution = find(quote.parent, 'figcaption');
+    assert.deepEqual(findAll(attribution, 'p').map(text), [
+      'Vishakha Motwani', 'Software Engineer · Host of The Unfiltered Engineer',
+    ]);
+    assert.ok('data-testimonial-preview' in quote.parent.attribs);
+  }
+  assert.ok(findAll(story, 'p').some(node => text(node) ===
+    'What started as a mentoring relationship led to an invitation to become the first guest on The Unfiltered Engineer. For me, it captures what mentoring is all about: helping people recognise their potential, build confidence and find their own direction.'));
+  const [watch, source] = findAll(story, 'a').slice(1);
+  assert.equal(text(watch), 'Watch our conversation');
+  assert.equal(text(source), "Read Vishakha's original story");
+  assert.match(source.attribs.href, /^https:\/\/www\.linkedin\.com\/posts\//);
+  if (quote) assert.equal(quote.attribs.cite, source.attribs.href);
   for (const [section, href] of [[story, '/speaker/can-ai-take-this#recording'], [recording, snapshot.recording.href]]) {
     const links = findAll(section, 'a');
     assert.equal(links.filter(link => link.attribs.href === href).length, 2);
