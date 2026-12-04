@@ -251,7 +251,7 @@ export default function AboutPage() {
             writing, speaking and meeting other engineers.
           </p>
           <p className={styles.relatedLinks}>
-            <Link href="/mentor-profile">My mentoring journey</Link>
+            <Link href="/mentoring">My mentoring journey</Link>
             <span aria-hidden="true">·</span>
             <Link href="/blog/strategic-mentorship-maximising-impact-with-new-joiners">What I’ve learnt about mentoring</Link>
           </p>

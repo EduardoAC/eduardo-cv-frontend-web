@@ -17,10 +17,10 @@ import {
 
 const readJson = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url)));
 const archive = {
-  adplist: readJson('../app/mentor-profile/adplist-reviews.json'),
-  'mentoring-club': readJson('../app/mentor-profile/mentoring-club-reviews.json'),
+  adplist: readJson('../app/mentoring/adplist-reviews.json'),
+  'mentoring-club': readJson('../app/mentoring/mentoring-club-reviews.json'),
 };
-const { legacyRecords, approvedPortraits } = readJson('../app/mentor-profile/testimonial-catalogue.json');
+const { legacyRecords, approvedPortraits } = readJson('../app/mentoring/testimonial-catalogue.json');
 const reconcile = (input = archive, records = legacyRecords, portraits = approvedPortraits) =>
   reconcileLegacyTestimonials(input, records, portraits);
 const publicAsset = (path) => new URL('../public' + path, import.meta.url);
@@ -200,10 +200,10 @@ test('keeps historical letter evidence distinct from proposed metrics, booking a
 });
 
 test('keeps the two recordings distinct and the featured story source-backed', () => {
-  const data = readFileSync(new URL('../app/mentor-profile/data.ts', import.meta.url), 'utf8');
+  const data = readFileSync(new URL('../app/mentoring/data.ts', import.meta.url), 'utf8');
   assert.match(data, /Discover how I approach mentoring engineers/);
   assert.match(data, /topics: \['Career growth', 'Technical leadership', 'Communication', 'Interviews'\]/);
-  const page = readFileSync(new URL('../app/mentor-profile/page.tsx', import.meta.url), 'utf8');
+  const page = readFileSync(new URL('../app/mentoring/page.tsx', import.meta.url), 'utf8');
   assert.match(page, /I first got to know \{story\.guestOf\} through mentoring/);
   assert.match(page, /Watch our conversation/);
   assert.match(page, /href=\{story\.recording\}/);

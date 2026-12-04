@@ -90,4 +90,4 @@ Recognising the intricate dynamics of mentorship as an investment proves essenti
 
 Hence, I present this strategic framework as an opportunity to provide a different perspective and empower senior team members to deftly navigate challenges while amplifying the impact of their mentorship endeavours in hopes of assisting others in creating a more nurturing environment that benefits immediate joiners and lays the foundation for the team’s enduring success.
 
-For support beyond onboarding, [see how I mentor engineers](/mentor-profile).
+For support beyond onboarding, [see how I mentor engineers](/mentoring).

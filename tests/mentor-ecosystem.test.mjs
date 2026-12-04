@@ -17,7 +17,7 @@ const contentTypes = {
   '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2',
   '.xml': 'application/xml', '.txt': 'text/plain',
 };
-const route = '/mentor-profile';
+const route = '/mentoring';
 const articleRoutes = [
   '/blog/strategic-mentorship-maximising-impact-with-new-joiners',
   '/blog/channeling-failure-into-success-mentoring-lessons-for-engineers',
@@ -25,12 +25,7 @@ const articleRoutes = [
 const recordings = ['/speaker/mentorship-at-scale', '/speaker/can-ai-take-this'];
 const mentoringProfile = 'https://adplist.org/mentors/eduardo-dev';
 const otherHosts = new Set(['o4509820055126016.ingest.de.sentry.io']);
-const avatarUrls = new Set(['adplist', 'mentoring-club'].flatMap(platform =>
-  JSON.parse(readFileSync(new URL(`../app/mentor-profile/${platform}-reviews.json`, import.meta.url)))
-    .map(review => review.image).filter(url => !url.endsWith('/defaultMentor.jpg')),
-));
-
-async function browserPreview(t, options = {}, avatarResponse) {
+async function browserPreview(t, options = {}) {
   const browser = await chromium.launch();
   t.after(() => browser.close());
   const context = await browser.newContext({ serviceWorkers: 'block', ...options });
@@ -51,9 +46,6 @@ async function browserPreview(t, options = {}, avatarResponse) {
         body: 'window.mentorTestEvents = []; window.gtag = (...args) => window.mentorTestEvents.push(args);',
       });
     }
-    if (route.request().resourceType() === 'image' && avatarUrls.has(url.href)) {
-      return avatarResponse ? avatarResponse(route) : route.abort();
-    }
     requests.external.add(url.hostname);
     return route.abort();
   });
@@ -61,38 +53,16 @@ async function browserPreview(t, options = {}, avatarResponse) {
   return { page: await context.newPage(), requests };
 }
 
-test('legacy avatar URLs load photos or fall back to initials independently', async t => {
-  const adplist = 'https://adplist-bucket.s3.amazonaws.com/media/profile_photos/4c5945b9580240b79f11c2a0ae97c912FxTgB.webp';
-  const club = 'https://mentoring-club-mentors.s3.eu-central-1.amazonaws.com/profilepics/medium/d8ed8525-0fe4-47be-89bf-6ca73981a4e4.jpg';
-  for (const [colorScheme, javaScriptEnabled, successfulUrl] of [['light', true, adplist], ['dark', false, club]]) {
-    const { page } = await browserPreview(t, { colorScheme, javaScriptEnabled, viewport: { width: 768, height: 900 } }, request => {
-      if (request.request().url() !== successfulUrl) return request.fulfill({ status: 404 });
-      assert.equal(request.request().headers().referer, undefined);
-      return request.fulfill({
-        contentType: 'image/svg+xml',
-        body: '<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56"><path fill="#267963" d="M0 0h56v56H0z"/></svg>',
-      });
-    });
-    await served(page, route);
-    if (javaScriptEnabled) await expect(page.getByRole('button', { name: 'Show all testimonials' })).toBeVisible();
-    const diego = page.locator('#testimonial-adplist-01 header');
-    const billal = page.locator('#testimonial-mentoring-club-01 header');
-    const [loaded, failed, failedInitials] = successfulUrl === adplist ? [diego, billal, 'BP'] : [billal, diego, 'DC'];
-    await loaded.scrollIntoViewIfNeeded();
-    await expect(loaded.locator('img')).toHaveAttribute('src', successfulUrl);
-    await expect.poll(() => loaded.locator('img').evaluate(image => image.naturalWidth)).toBe(56);
-    if (javaScriptEnabled) await expect(loaded.getByText('DC', { exact: true })).toHaveCount(0);
-    await failed.scrollIntoViewIfNeeded();
-    await expect(failed.getByText(failedInitials, { exact: true })).toBeVisible();
-    if (javaScriptEnabled) await expect(failed.locator('img')).toHaveCount(0);
-    else {
-      const image = failed.locator('img');
-      await expect.poll(() => image.evaluate(node => node.complete && !node.naturalWidth)).toBe(true);
-      const avatar = failed.locator(':scope > span');
-      const fallbackCrop = await avatar.screenshot();
-      await image.evaluate(node => node.remove());
-      assert(fallbackCrop.equals(await avatar.screenshot()), 'The failed image does not obscure the initials without JavaScript');
-    }
+test('local archive retains deep links and stays legible without remote photos or JavaScript', async t => {
+  for (const [colorScheme, javaScriptEnabled] of [['light', true], ['dark', false]]) {
+    const { page, requests } = await browserPreview(t, { colorScheme, javaScriptEnabled, viewport: { width: 768, height: 900 } });
+    await served(page, route + '#testimonial-mentoring-club-16');
+    const review = page.locator('#testimonial-mentoring-club-16');
+    await expect(review).toBeVisible();
+    await expect(review.locator('header')).toContainText('MA');
+    await expect(review.locator('img')).toHaveCount(0);
+    assert.equal(await page.locator('#testimonials li[id^="testimonial-"]').count(), 24);
+    assert([...requests.external].every(host => otherHosts.has(host)));
   }
 });
 
@@ -136,7 +106,7 @@ test('booking illustration selects the supplied file for each pixel density', as
     const heading = await booking.getByRole('heading').boundingBox();
     const firstParagraph = await booking.locator('p').first().boundingBox();
     assert(heading.y + heading.height <= firstParagraph.y, 'The booking copy follows the heading without overlap');
-    await expect(booking.getByRole('link', { name: 'Book a mentoring session' })).toHaveAttribute('href', mentoringProfile);
+    await expect(booking.getByRole('link', { name: 'Check availability on ADPList' })).toHaveAttribute('href', mentoringProfile);
     const back = booking.getByRole('link', { name: 'Back to top' });
     await back.focus();
     await page.keyboard.press('Enter');
@@ -198,8 +168,8 @@ test('testimonial text keeps its card type scale in both themes', async t => {
 test('mentor metadata, indexability and contextual resource paths agree in served HTML', async t => {
   const { page, requests } = await browserPreview(t, { javaScriptEnabled: false });
   const { parsed } = await served(page, route);
-  const title = 'Software Engineering Mentorship | Eduardo Aparicio Cárdenes';
-  const description = 'One-to-one software engineering mentorship for technical growth, career progression, interview preparation and engineering leadership. Explore testimonials and mentoring resources.';
+  const title = 'Software Engineering Mentor & Career Mentoring | Eduardo Aparicio Cardenes';
+  const description = 'Grow your software engineering career through one-to-one mentoring. Get guidance on frontend architecture, technical interviews, career progression and engineering leadership.';
   assert.deepEqual(parsed.withTag('title').map(DomUtils.textContent), [title]);
   for (const key of ['description', 'og:description', 'twitter:description']) assert.deepEqual(parsed.meta(key), [description]);
   for (const key of ['og:title', 'twitter:title']) assert.deepEqual(parsed.meta(key), [title]);
@@ -207,7 +177,7 @@ test('mentor metadata, indexability and contextual resource paths agree in serve
   assert.deepEqual(parsed.meta('og:url'), [publicOrigin + route]);
   assert.deepEqual(parsed.meta('og:image'), [publicOrigin + '/images/profiles/mentor-profile-490px.png']);
   assert.deepEqual(parsed.meta('og:image'), parsed.meta('twitter:image'));
-  assert(!parsed.meta('robots').some(value => /noindex|none/i.test(value)));
+  assert.deepEqual(parsed.meta('robots'), ['noindex, nofollow']);
   assert.deepEqual(parsed.withTag('h1').map(DomUtils.textContent), ['Become the engineer you want to be.']);
   const schema = parsed.withTag('script').filter(tag => tag.attribs.type === 'application/ld+json').map(tag => JSON.parse(DomUtils.textContent(tag)));
   assert.equal(schema.length, 1);
@@ -240,6 +210,7 @@ test('mentor metadata, indexability and contextual resource paths agree in serve
   const { body: sitemap } = await served(page, '/sitemap.xml');
   const { body: robots } = await served(page, '/robots.txt');
   assert.equal(sitemap.split('<loc>' + publicOrigin + route + '</loc>').length - 1, 1);
+  assert(!sitemap.includes('<loc>' + publicOrigin + '/mentor-profile</loc>'));
   assert.match(robots, /User-Agent:\s*\*\s*Allow:\s*\//i);
   assert.equal(requests.analytics, 0);
 });

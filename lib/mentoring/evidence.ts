@@ -68,6 +68,7 @@ type BookingEvidence = {
   status: 'active' | 'unknown' | 'retired';
   href: string;
   profileConfirmed?: boolean;
+  sessionMinutes?: number;
   checkedOn: string;
   observation: string;
 };
@@ -77,6 +78,7 @@ export const bookingEvidence: Readonly<Record<'adplist' | 'mentoring-club', Book
     status: 'unknown',
     href: 'https://adplist.org/mentors/eduardo-dev',
     profileConfirmed: true,
+    sessionMinutes: 45,
     checkedOn: '2026-12-03',
     observation: 'Public profile and 45-minute mentorship listing were reachable. Eligibility and slots were unverified.',
   },

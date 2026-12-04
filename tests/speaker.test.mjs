@@ -267,7 +267,7 @@ test('Mentorship at Scale keeps its canonical identity, authentic poster, takeaw
   assert.equal(DomUtils.textContent(DomUtils.findOne(node => node.name === 'h2', takeaways.children)), 'What we explore in this conversation');
   assert.equal(DomUtils.findAll(node => node.name === 'li', takeaways.children).length, 6);
   const mentoringPath = page.elements.find(node => node.attribs?.['aria-labelledby'] === 'mentor-next-step');
-  const mentorLink = mentoringPath && DomUtils.findOne(node => node.name === 'a' && node.attribs.href === '/mentor-profile', mentoringPath.children);
+  const mentorLink = mentoringPath && DomUtils.findOne(node => node.name === 'a' && node.attribs.href === '/mentoring', mentoringPath.children);
   assert.equal(DomUtils.textContent(mentorLink), 'Explore mentoring');
   assert(!page.elements.some(node => node.name === 'a' && /[?&]t=\d/.test(node.attribs.href ?? '')),
     'No unverified chapter links are published');

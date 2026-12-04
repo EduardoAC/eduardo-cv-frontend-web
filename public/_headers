@@ -31,3 +31,6 @@
 /slides/*
   Cache-Control: public, max-age=86400
   CDN-Cache-Control: public, max-age=604800
+
+/mentoring
+  Cache-Control: public, max-age=0, must-revalidate

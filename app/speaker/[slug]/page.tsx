@@ -169,8 +169,11 @@ export default async function TalkPage({ params }: Props) {
             <section className={styles.resources} aria-labelledby="mentor-next-step">
               <h2 id="mentor-next-step">Explore one-to-one mentoring</h2>
               <p>If you&apos;re working through similar challenges in your own engineering career, explore how I approach one-to-one mentorship.</p>
-              <Link href="/mentor-profile" prefetch={false}>Explore mentoring</Link>
+              <Link href="/mentoring" prefetch={false}>Explore mentoring</Link>
             </section>
+          )}
+          {talk.id === 'can-ai-take-this' && (
+            <p>I first got to know Vishakha through mentoring. <Link href="/mentoring#approach" prefetch={false}>See how I work with engineers</Link>.</p>
           )}
           {related.length > 0 && (
             <section className={styles.resources} aria-labelledby="talk-reading">

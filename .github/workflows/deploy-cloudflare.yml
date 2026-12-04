@@ -50,6 +50,9 @@ jobs:
       - name: Verify speaking publishing and visitor journeys
         run: npm run test:speaker
 
+      - name: Verify public mentoring export
+        run: node --test tests/mentor-release.test.mjs
+
       - name: Generate CSP Hashes
         run: |
           npm run generate-csp-hashes

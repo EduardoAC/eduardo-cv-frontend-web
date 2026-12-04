@@ -2,11 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { DomUtils } from 'htmlparser2';
-import { legacyReviewDigest } from '../lib/mentoring/testimonials.ts';
 import exportedHtml from '../scripts/lib/exported-html.js';
 import { verifyMentorComposition } from './lib/mentor-presentation.mjs';
 
-const defaultExport = new URL('../dist/mentor-profile.html', import.meta.url);
+const defaultExport = new URL('../dist/mentoring.html', import.meta.url);
 const page = exportedHtml.readHtml(readFileSync(process.env.MENTOR_HTML ?? defaultExport, 'utf8'));
 const id = value => page.elements.find(node => node.attribs?.id === value);
 const find = (node, tag) => DomUtils.findOne(el => el.name === tag, node.children);
@@ -22,10 +21,10 @@ const mediaSlots = [...(media.hero ? [hero] : []), story, recording, ...articles
 const help = findAll(id('how-i-can-help'), 'li');
 const approach = findAll(id('approach'), 'li');
 const booking = id('booking');
-const { approvedPortraits, legacyRecords } = JSON.parse(readFileSync(new URL('../app/mentor-profile/testimonial-catalogue.json', import.meta.url)));
+const { approvedPortraits, legacyRecords } = JSON.parse(readFileSync(new URL('../app/mentoring/testimonial-catalogue.json', import.meta.url)));
 
 function verifyBookingAction(links) {
-  assert.deepEqual(links[0], ['Book a mentoring session', 'https://adplist.org/mentors/eduardo-dev'], 'Booking intent and destination');
+  assert.deepEqual(links[0], ['Check availability on ADPList', 'https://adplist.org/mentors/eduardo-dev'], 'Booking intent and destination');
   assert.deepEqual(links.map(([, href]) => href), ['https://adplist.org/mentors/eduardo-dev', '/contact', '#top']);
 }
 
@@ -50,8 +49,8 @@ function verifyRequiredMedia(slots) {
 
 const snapshot = {
   sections: page.withTag('main')[0].children.filter(node => node.attribs?.id).map(node => node.attribs.id),
-  heroCopy: findAll(hero, 'p').map(text).filter(copy => copy.length > 75),
-  heroActions: findAll(hero, 'a').map(link => link.attribs.href),
+  heroCopy: findAll(hero, 'p').slice(1, 3).map(text),
+  heroActions: findAll(hero, 'a').map(link => link.attribs.href).filter(href => href.startsWith('#')),
   featuredTitle: text(find(id('featured-story'), 'h2')),
   resourceHeading: text(find(resource, 'h2')),
   recording: {
@@ -83,7 +82,7 @@ test('renders authorised local responsive visuals and actionable no-JS recording
   assert.deepEqual(findAll(recording, 'ul')[0].children.filter(node => node.type === 'tag').map(text), [
     'Career growth', 'Technical leadership', 'Communication', 'Interviews',
   ]);
-  assert.equal(text(findAll(story, 'a').find(link => link.attribs.href.startsWith('https://www.linkedin.com/'))), "Vishakha's original post");
+  assert.equal(text(findAll(story, 'a').find(link => link.attribs.href.startsWith('https://www.linkedin.com/'))), "Vishakha's comment on the episode announcement");
   assert.match(text(story), /helping people recognise their potential/);
   for (const [section, href] of [[story, '/speaker/can-ai-take-this#recording'], [recording, snapshot.recording.href]]) {
     const links = findAll(section, 'a');
@@ -102,30 +101,25 @@ test('renders authorised local responsive visuals and actionable no-JS recording
   assert(articles.every(card => text(find(card, 'a')) === 'Read article'));
 });
 
-test('renders original avatars on the corresponding records and uses initials for provider defaults', () => {
-  const archive = findAll(id('testimonials'), 'li').filter(card => card.attribs.id?.startsWith('testimonial-'));
+test('isolates the archive and shows only approved local portraits in the preview', () => {
+  const section = id('testimonials');
+  const anchors = legacyRecords.map(record => 'testimonial-' + record.id);
+  assert(anchors.every(anchor => page.idCounts.get(anchor) === 1));
+  const archive = findAll(section, 'li').filter(card => card.attribs.id?.startsWith('testimonial-'));
+  const preview = page.elements.some(node => 'data-testimonial-preview' in node.attribs);
+  if (!preview) {
+    assert.equal(archive.length, 0);
+    assert.ok(findAll(section, 'a').some(link => text(link) === 'Read mentee reviews on ADPList'));
+    return;
+  }
+
+  assert.equal(archive.length, anchors.length);
   const displayedIds = archive.filter(card => find(card, 'img')?.attribs.src.startsWith('/'))
     .map(card => card.attribs.id.slice('testimonial-'.length));
   verifyPortraitCoverage(Object.keys(approvedPortraits), displayedIds);
-  const [first, next] = archive.map(card => card.attribs.id.slice('testimonial-'.length));
-  assert.throws(() => verifyPortraitCoverage([first], []), /coverage must match approvals/);
-  assert.throws(() => verifyPortraitCoverage([first], [next]), /coverage must match approvals/);
-
-  const cards = new Map(archive.map(card => [card.attribs.id, card]));
-  for (const platform of ['adplist', 'mentoring-club']) {
-    const reviews = JSON.parse(readFileSync(new URL(`../app/mentor-profile/${platform}-reviews.json`, import.meta.url)));
-    for (const review of reviews) {
-      const { id } = legacyRecords.find(record => record.platform === platform && record.sha256 === legacyReviewDigest(review));
-      if (approvedPortraits[id]) continue;
-      const image = find(cards.get('testimonial-' + id), 'img');
-      if (review.image.endsWith('/defaultMentor.jpg')) assert.ok(!image, id);
-      else {
-        assert.equal(image?.attribs.src, review.image, id);
-        assert.equal(image.attribs.loading, 'lazy');
-        assert.equal(image.attribs.referrerpolicy, 'no-referrer');
-      }
-    }
-  }
+  assert(archive.every(card => findAll(card, 'img').every(img => img.attribs.src.startsWith('/'))));
+  const [first] = legacyRecords;
+  assert.throws(() => verifyPortraitCoverage([first.id], []), /coverage must match approvals/);
 });
 
 test('preserved text cannot compensate for stripped required media', () => {
@@ -152,7 +146,7 @@ test('scopes historical metrics and separates certificate and current booking ev
   assert.equal(recognition.attribs['aria-labelledby'], 'recognition-title');
   assert.equal(DomUtils.prevElementSibling(recognition), id('testimonials'));
   assert.equal(DomUtils.nextElementSibling(recognition), booking);
-  assert.match(text(booking), /Find a time that works for you on ADPList/);
+  assert.match(text(booking), /Explore my 45-minute mentoring session on ADPList and check availability there/);
   const links = findAll(booking, 'a').map(link => [text(link), link.attribs.href]);
   verifyBookingAction(links);
   assert.throws(() => verifyBookingAction([['Get in touch', links[0][1]], ...links.slice(1)]), /Booking intent and destination/);

@@ -87,7 +87,7 @@ test('Mentor resolved styles match equivalent Speaking roles in light and dark t
       const mentor = await context.newPage();
       await Promise.all([
         speaker.goto(new URL('/speaker', baseUrl).href, { waitUntil: 'networkidle' }),
-        mentor.goto(new URL('/mentor-profile#top', baseUrl).href, { waitUntil: 'networkidle' }),
+        mentor.goto(new URL('/mentoring#top', baseUrl).href, { waitUntil: 'networkidle' }),
       ]);
       await Promise.all([
         speaker.addStyleTag({ content: '*, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }' }),

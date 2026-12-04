@@ -142,7 +142,7 @@ const collectMetadataImages = async () => {
     { source: '/images/frontend/frontend-profile-v2.png', usage: 'frontend v2 open graph', file: 'app/frontend-profile/data.ts' },
     { source: '/images/profiles/backend-profile-490px.webp', usage: 'backend profile open graph', file: 'lib/profile-data.ts' },
     { source: '/images/profiles/software-architect-profile-490px.webp', usage: 'software architect open graph', file: 'lib/profile-data.ts' },
-    { source: '/images/profiles/mentor-profile-490px.png', usage: 'mentor profile open graph', file: 'app/mentor-profile/page.tsx' },
+    { source: '/images/profiles/mentor-profile-490px.png', usage: 'mentor profile open graph', file: 'app/mentoring/page.tsx' },
   ];
 
   const rows = [];
@@ -164,8 +164,8 @@ const collectMetadataImages = async () => {
 };
 
 const collectRemoteImages = () => {
-  const adplistReviews = require('../app/mentor-profile/adplist-reviews.json');
-  const mentoringClubReviews = require('../app/mentor-profile/mentoring-club-reviews.json');
+  const adplistReviews = require('../app/mentoring/adplist-reviews.json');
+  const mentoringClubReviews = require('../app/mentoring/mentoring-club-reviews.json');
   const remoteAvatars = [...adplistReviews, ...mentoringClubReviews].map((review) => review.image).filter(Boolean);
   const remoteHosts = Array.from(new Set(remoteAvatars.map((url) => new URL(url).host))).sort();
 

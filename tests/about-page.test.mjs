@@ -57,7 +57,7 @@ test('About export keeps its identity, metadata, public routes and private bound
     for (const path of [
       '/projects',
       '/my-experience',
-      '/mentor-profile',
+      '/mentoring',
       '/blog/what-makes-a-software-engineer-excellent',
       '/blog/channeling-failure-into-success-mentoring-lessons-for-engineers',
       '/blog/strategic-mentorship-maximising-impact-with-new-joiners',

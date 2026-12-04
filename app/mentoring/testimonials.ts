@@ -9,4 +9,10 @@ const records = reconcileLegacyTestimonials(
   catalogue.approvedPortraits,
 );
 
-export const legacyArchive = projectTestimonials(records, 'existing-archive');
+// The new route does not inherit the old surface’s photo clearance.
+export const legacyArchive = projectTestimonials(
+  records.map(({ author: { name, role, portrait }, ...record }) => ({ ...record, author: { name, role, portrait } })),
+  'existing-archive',
+);
+
+export const testimonialAnchors = legacyArchive.map(record => record.anchor);
