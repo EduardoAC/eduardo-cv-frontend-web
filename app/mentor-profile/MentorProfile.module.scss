@@ -128,6 +128,7 @@
 .storyMedia img,
 .recordingMedia img { object-fit: cover; aspect-ratio: 16 / 9; }
 .storyMedia figcaption { margin-block-start: 0.5rem; color: var(--color-text-secondary); }
+.storyMedia .play { inset: 0.65rem 0.65rem auto auto; }
 
 .preview {
   position: relative;

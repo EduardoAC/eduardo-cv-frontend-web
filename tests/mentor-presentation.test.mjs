@@ -40,6 +40,7 @@ function verifyRequiredMedia(slots) {
     assert.match(image.attribs.src, /^\/(?:images|generated\/site-images)\//);
     assert.doesNotMatch(image.attribs.src, /graduation/i);
     if (name === 'top') assert.ok(image.attribs.alt.trim(), 'An approved portrait identifies its subject');
+    else if (name === 'featured-story') assert.equal(image.attribs.alt, media.story.alt);
     else assert.equal(image.attribs.alt, '', 'Decorative artwork is omitted from the accessible reading order');
     assert.ok(Number(image.attribs.width) > 0 && Number(image.attribs.height) > 0);
     assert.match(image.attribs.srcset, /\d+[wx],/);
@@ -69,6 +70,10 @@ test('preserves the ordered mentor sections, full hero and recording plus two ar
 test('renders authorised local responsive visuals and actionable no-JS recording previews', () => {
   verifyRequiredMedia(mediaSlots);
   if (!media.hero) assert.equal(findAll(hero, 'figure').length, 0, 'No empty hero portrait slot');
+  const episodePreview = find(story, 'img').attribs;
+  const previewPaths = new Set(episodePreview.srcset.split(', ').map(candidate => candidate.split(' ')[0]));
+  assert.deepEqual([...previewPaths], [400, 640, 960, 1280].map(width =>
+    `/generated/site-images/speaker/can-ai-take-this-site-${width}.webp`));
   const { src, srcset, width, height, loading, decoding } = find(booking, 'img').attribs;
   assert.equal(src, media.booking.src);
   assert.equal(srcset, `${media.booking.src} 1x, ${media.booking.highDensitySrc} 2x`);

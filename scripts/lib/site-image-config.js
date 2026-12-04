@@ -12,7 +12,7 @@ const speakerCoverImages = ({ deck, cover, recording }) => ({
 const SITE_IMAGE_SPECS = [
   ...Object.entries(mentoringMedia).map(([role, image]) => ({
     source: image.src,
-    widths: image.highDensitySrc ? [] : [320, 490, 640, 800, 960],
+    widths: role === 'story' ? speakerCoverWidths : image.highDensitySrc ? [] : [320, 490, 640, 800, 960],
     preparedSources: image.highDensitySrc ? [image.src, image.highDensitySrc] : undefined,
     usage: 'mentor-' + role,
   })),

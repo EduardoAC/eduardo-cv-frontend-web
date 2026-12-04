@@ -57,10 +57,9 @@ export const featuredMentoringStory = {
   recording: '/speaker/can-ai-take-this#recording',
   testimonial: { status: 'pending' },
   artwork: {
-    status: 'pending',
-    candidate: '/images/speaker/can-ai-take-this.webp',
-    width: 1280,
-    height: 720,
+    status: 'approved',
+    src: '/images/speaker/can-ai-take-this.webp',
+    approvedOn: '2026-12-04',
     credit: 'The Unfiltered Engineer · YouTube',
   },
 } as const;

@@ -190,9 +190,11 @@ test('keeps historical letter evidence distinct from proposed metrics, booking a
   assert.equal(featuredMentoringStory.programme, episode.event);
   assert.deepEqual(featuredMentoringStory.testimonial, { status: 'pending' });
   const artwork = featuredMentoringStory.artwork;
-  assert.equal(artwork.status, 'pending');
-  assert.equal(artwork.candidate, episode.recording.thumbnail.src);
-  const actual = await sharp(readFileSync(publicAsset(artwork.candidate))).metadata();
-  assert.equal(actual.width, artwork.width);
-  assert.equal(actual.height, artwork.height);
+  const { src, width, height, alt, credit } = episode.recording.thumbnail;
+  assert.equal(artwork.status, 'approved');
+  assert.equal(artwork.src, src);
+  assert.equal(artwork.credit, credit);
+  const { origin, ...mentorPreview } = readJson('../content/mentoring/media.json').story;
+  assert.deepEqual(mentorPreview, { src, width, height, alt });
+  assert.match(origin, /Original Speaking still approved/);
 });
