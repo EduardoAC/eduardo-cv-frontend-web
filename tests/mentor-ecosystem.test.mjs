@@ -119,6 +119,31 @@ test('the visual preview loads the primary Inter font', async t => {
   assert(primaryFontLoaded, 'The preview fell back from the primary Inter font');
 });
 
+test('booking illustration selects the supplied file for each pixel density', async t => {
+  for (const deviceScaleFactor of [1, 2]) {
+    const { page } = await browserPreview(t, { deviceScaleFactor, viewport: { width: 1440, height: 900 } });
+    await served(page, route);
+    const booking = page.locator('#booking');
+    const illustration = booking.locator('img');
+    await illustration.scrollIntoViewIfNeeded();
+    await expect.poll(() => illustration.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+    const { currentSrc, width, height } = await illustration.evaluate(img => ({
+      currentSrc: img.currentSrc, width: img.width, height: img.height,
+    }));
+    assert.equal(new URL(currentSrc).pathname, `/images/mentoring/eduardo-mentoring-welcome-${432 * deviceScaleFactor}.webp`);
+    assert.equal(width, 432);
+    assert.equal(height, width);
+    const heading = await booking.getByRole('heading').boundingBox();
+    const firstParagraph = await booking.locator('p').first().boundingBox();
+    assert(heading.y + heading.height <= firstParagraph.y, 'The booking copy follows the heading without overlap');
+    await expect(booking.getByRole('link', { name: 'Book a mentoring session' })).toHaveAttribute('href', mentoringProfile);
+    const back = booking.getByRole('link', { name: 'Back to top' });
+    await back.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/#top$/);
+  }
+});
+
 test('testimonial text keeps its card type scale in both themes', async t => {
   const roles = [
     ['blockquote, blockquote [lang]', 1, 1.6],

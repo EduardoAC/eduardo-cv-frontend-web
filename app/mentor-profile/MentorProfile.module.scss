@@ -46,7 +46,8 @@
 .heroCopy,
 .storyCopy,
 .recordingCopy,
-.bookingCopy {
+.bookingCopy,
+.bookingDetails {
   min-inline-size: 0;
   display: grid;
   justify-items: start;
@@ -109,7 +110,6 @@
 .recordingMedia { min-inline-size: 0; }
 
 .heroMedia img,
-.bookingMedia img,
 .storyMedia img,
 .recordingMedia img {
   display: block;
@@ -310,20 +310,35 @@
 }
 
 .booking {
-  margin-block-start: clamp(1.6rem, 4vw, 3.4rem);
+  grid-template: 'heading illustration' auto 'details details' auto / minmax(0, 1fr) auto;
   align-items: center;
+  gap: 0.7rem 0.85rem;
+  margin-block-start: clamp(2.5rem, 5vw, 4.5rem);
+  padding: clamp(1rem, 2.6vw, 2rem);
+
+  h2 {
+    grid-area: heading;
+    font-size: clamp(1.38rem, 1.16rem + 0.8vw, 1.95rem);
+  }
 }
 
-.bookingCopy {
+.bookingCopy { display: contents; }
+
+.bookingDetails {
+  grid-area: details;
+  gap: 0.65rem;
+
   p { max-inline-size: 61ch; }
   > a { font-weight: 600; }
 }
 
 .bookingMedia {
-  inline-size: min(100%, 22rem);
-  justify-self: center;
+  grid-area: illustration;
+  inline-size: clamp(3.25rem, 15vw, 4.25rem);
+  max-inline-size: 432px;
+  justify-self: end;
 
-  img { border-radius: 0; object-fit: contain; }
+  img { display: block; inline-size: 100%; block-size: auto; }
 }
 
 @media (max-width: 32.999rem) {
@@ -341,6 +356,22 @@
   .articleGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+@media (min-width: 43rem) {
+  .booking {
+    grid-template: 'copy illustration' auto / minmax(0, 1fr) clamp(9rem, 30vw, 432px);
+    column-gap: 1.25rem;
+  }
+
+  .bookingCopy {
+    display: grid;
+    grid-area: copy;
+
+    > h2,
+    .bookingDetails { grid-area: auto; }
+  }
+  .bookingMedia { inline-size: 100%; }
+}
+
 @media (min-width: 54rem) {
   .hero:has(.heroMedia) { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
   .hero h1 { font-size: clamp(3.6rem, 5vw, 4.12rem); }
@@ -348,7 +379,6 @@
   .heroMedia img { aspect-ratio: 4 / 5; }
   .storyCard { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; }
   .recording { grid-template-columns: minmax(0, 38%) minmax(0, 1fr); }
-  .booking { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
   .approachGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
   .approachGrid :is(li, h3, p) { text-align: center; }

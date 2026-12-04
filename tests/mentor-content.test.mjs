@@ -28,8 +28,14 @@ const publicAsset = (path) => new URL('../public' + path, import.meta.url);
 test('mentor media uses local dimensioned originals with recorded provenance', async () => {
   const media = readJson('../content/mentoring/media.json');
   for (const slot of ['story', 'recording', 'booking', 'strategic_mentorship', 'channeling_failure']) assert.ok(media[slot]);
-  assert.match(media.booking.src, /mentor-booking-illustration\.webp$/);
-  assert.equal((await sharp(readFileSync(publicAsset(media.booking.src))).metadata()).hasAlpha, true);
+  for (const [src, size] of [[media.booking.src, 432], [media.booking.highDensitySrc, 864]]) {
+    assert.equal(src, `/images/mentoring/eduardo-mentoring-welcome-${size}.webp`);
+    const image = sharp(readFileSync(publicAsset(src)));
+    const { width, height, format, hasAlpha } = await image.metadata();
+    assert.deepEqual([width, height, format, hasAlpha], [size, size, 'webp', true]);
+    const { channels } = await image.stats();
+    assert.equal(channels[3].min, 0, 'The supplied WebP has transparent pixels');
+  }
   for (const { src, width, height, origin } of Object.values(media)) {
     assert.match(src, /^\/images\/[^?#]+$/);
     assert.doesNotMatch(src, /graduation/);

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { BLOG_AUTHOR_PERSON_PATH } from '@/lib/blog/author';
 import { AUTHOR_NAME } from '@/lib/identity';
-import { getSiteImageDimensions } from '@/lib/images/siteImageData';
+import { getSiteImageDimensions, getSiteImageEntry } from '@/lib/images/siteImageData';
 import { bookingEvidence, earlierMentoringClubLetter, featuredMentoringStory, mentoringExcellenceLetter } from '@/lib/mentoring/evidence';
 import {
   approvedMedia, approachSteps, helpTopics, mentoringArticles, mentoringRecording, platformNames, type MentorImage,
@@ -43,6 +43,10 @@ const pageSchema = {
   description,
   mainEntity: { '@id': siteUrl + BLOG_AUTHOR_PERSON_PATH },
 };
+
+const bookingImage = approvedMedia.booking;
+const bookingSrcSet = getSiteImageEntry(bookingImage.src)?.variants
+  .map(({ src, width }) => `${src} ${width / bookingImage.width}x`).join(', ');
 
 function MentorMedia({ image, sizes, preload }: { image: MentorImage; sizes: string; preload?: boolean }) {
   const { width, height } = getSiteImageDimensions(image.src, image);
@@ -187,26 +191,30 @@ export default function MentorProfilePage() {
       <section id="booking" tabIndex={-1} className={styles.booking} aria-labelledby="booking-title">
         <div className={styles.bookingCopy}>
           <h2 id="booking-title">Let&apos;s work on your next challenge.</h2>
-          <p>Whether you&apos;re navigating a career decision, preparing for an interview or tackling a technical challenge, I&apos;d love to help you find your next step.</p>
-          {profileConfirmed && !platforms.length && <p>Find a time that works for you on ADPList.</p>}
-          <div className={styles.actions}>
-            {platforms.map((id, index) => (
-              <TrackedMentorLink className={index === 0 ? styles.primaryAction : styles.action} href={bookingEvidence[id].href} key={id}
-                action={{ name: 'mentor_booking_platform_click', value: id === 'adplist' ? 'adplist' : 'mentoring_club' }}>
-                Book a session on {platformNames[id]}
-              </TrackedMentorLink>
-            ))}
-            {profileConfirmed && !platforms.includes('adplist') && (
-              <TrackedMentorLink className={platforms.length ? styles.action : styles.primaryAction} href={adplistProfile}
-                action={{ name: 'mentor_booking_platform_click', value: 'adplist' }}>Book a mentoring session</TrackedMentorLink>
-            )}
-            <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+          <div className={styles.bookingDetails}>
+            <p>Whether you&apos;re navigating a career decision, preparing for an interview or tackling a technical challenge, I&apos;d love to help you find your next step.</p>
+            {profileConfirmed && !platforms.length && <p>Find a time that works for you on ADPList.</p>}
+            <div className={styles.actions}>
+              {platforms.map((id, index) => (
+                <TrackedMentorLink className={index === 0 ? styles.primaryAction : styles.action} href={bookingEvidence[id].href} key={id}
+                  action={{ name: 'mentor_booking_platform_click', value: id === 'adplist' ? 'adplist' : 'mentoring_club' }}>
+                  Book a session on {platformNames[id]}
+                </TrackedMentorLink>
+              ))}
+              {profileConfirmed && !platforms.includes('adplist') && (
+                <TrackedMentorLink className={platforms.length ? styles.action : styles.primaryAction} href={adplistProfile}
+                  action={{ name: 'mentor_booking_platform_click', value: 'adplist' }}>Book a mentoring session</TrackedMentorLink>
+              )}
+              <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+            </div>
+            <TrackedMentorLink className={platforms.length || profileConfirmed ? undefined : styles.primaryAction}
+              href="/contact" action={{ name: 'mentor_contact_click' }}>Contact me</TrackedMentorLink>
           </div>
-          <TrackedMentorLink className={platforms.length || profileConfirmed ? undefined : styles.primaryAction}
-            href="/contact" action={{ name: 'mentor_contact_click' }}>Contact me</TrackedMentorLink>
         </div>
         <figure className={styles.bookingMedia}>
-          <MentorMedia image={approvedMedia.booking} sizes="(min-width: 77rem) 420px, (min-width: 54rem) 36vw, 85vw" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- Use the approved WebPs at their exact pixel densities. */}
+          <img src={bookingImage.src} srcSet={bookingSrcSet} width={bookingImage.width} height={bookingImage.height}
+            alt={bookingImage.alt} loading="lazy" decoding="async" />
         </figure>
       </section>
     </main>

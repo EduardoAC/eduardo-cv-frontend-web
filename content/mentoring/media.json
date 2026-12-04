@@ -14,11 +14,12 @@
     "origin": "Owner-supplied original editorial cover from the V3 design pack"
   },
   "booking": {
-    "src": "/images/mentoring/mentor-booking-illustration.webp",
-    "width": 864,
-    "height": 790,
+    "src": "/images/mentoring/eduardo-mentoring-welcome-432.webp",
+    "highDensitySrc": "/images/mentoring/eduardo-mentoring-welcome-864.webp",
+    "width": 432,
+    "height": 432,
     "alt": "",
-    "origin": "Owner-supplied transparent mentoring illustration from the V3 design pack"
+    "origin": "Owner-approved transparent standard and high-density WebPs supplied on 4 December 2026"
   },
   "strategic_mentorship": {
     "src": "/images/blog/strategic-mentorship-maximising-impact-with-new-joiners/hero-strategic-mentorship-maximising-impact-with-new-joiners.jpeg",

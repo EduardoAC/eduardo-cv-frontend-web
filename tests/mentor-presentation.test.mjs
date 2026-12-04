@@ -42,7 +42,7 @@ function verifyRequiredMedia(slots) {
     if (name === 'top') assert.ok(image.attribs.alt.trim(), 'An approved portrait identifies its subject');
     else assert.equal(image.attribs.alt, '', 'Decorative artwork is omitted from the accessible reading order');
     assert.ok(Number(image.attribs.width) > 0 && Number(image.attribs.height) > 0);
-    assert.ok(image.attribs.srcset?.includes('w,'));
+    assert.match(image.attribs.srcset, /\d+[wx],/);
   }
 }
 
@@ -69,7 +69,10 @@ test('preserves the ordered mentor sections, full hero and recording plus two ar
 test('renders authorised local responsive visuals and actionable no-JS recording previews', () => {
   verifyRequiredMedia(mediaSlots);
   if (!media.hero) assert.equal(findAll(hero, 'figure').length, 0, 'No empty hero portrait slot');
-  assert.match(find(booking, 'img').attribs.src, /mentor-booking-illustration/);
+  const { src, srcset, width, height, loading, decoding } = find(booking, 'img').attribs;
+  assert.equal(src, media.booking.src);
+  assert.equal(srcset, `${media.booking.src} 1x, ${media.booking.highDensitySrc} 2x`);
+  assert.deepEqual([width, height, loading, decoding], ['432', '432', 'lazy', 'async']);
   assert.equal(text(find(recording, 'p')), 'Podcast · 58 min');
   for (const [section, href] of [[story, '/speaker/can-ai-take-this#recording'], [recording, snapshot.recording.href]]) {
     const links = findAll(section, 'a');
