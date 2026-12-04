@@ -1,6 +1,6 @@
-# Software Factory Agents v1.1 — active installation
+# Software Factory Agents v1.1 — active repository workflow
 
-This is the final reusable configuration bundle, not examples. Extract at website repository root. The hidden `.codex/` folder contains active `config.toml`, eight named agents, policy, skill bindings, project learning index and a lightweight routing/validation tool. On macOS press Cmd+Shift+. to show hidden files.
+This repository's active workflow is defined in `.codex/factory/`. `.codex/config.toml` sets the parent and agent orchestration defaults; `.codex/agents/` contains eight reviewer declarations. Root `AGENTS.md` points future implementation and review tasks to this workflow. Project skills and context in `.agents/` remain authoritative; `.codex/factory/SKILLS.md` is an index, not a duplicate skill library.
 
 If `.codex/config.toml` already exists, merge the supplied active settings while preserving unrelated provider, sandbox, approval, MCP and project options. Do not blindly overwrite unrelated agent files. Preserve existing AGENTS and `.agents/` skills except validated integration. No duplicate skills. Root README is visible.
 

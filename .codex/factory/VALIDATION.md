@@ -17,3 +17,8 @@
 - Added one marked factory integration section to root `AGENTS.md`; it matches `AGENTS-INTEGRATION.md` and points to the active config and applicable reviewers.
 - Actual project checks: `python3 .codex/factory/tools/plan.py --validate` PASS; factory unit tests 36/36 PASS; `git diff --check` PASS.
 - The validator confirms declared config, agent and skill bindings. Runtime discovery of every configured reviewer, production acceptance and token savings remain unverified.
+
+## Workflow activation — 4 December 2026
+- Re-ran `python3 .codex/factory/tools/plan.py --validate`: PASS; `python3 -m unittest discover -s .codex/factory/tests -v`: 36/36 PASS. The current root `AGENTS.md` contains exactly one marked section and matches the canonical integration template.
+- The Codex CLI native tool surface exposed all eight configured specialist names. A separate in-session native delegation to `factory_learning_reviewer` completed and verified the integration; its role metadata identified `gpt-6.2-sol`, with Medium effort in the active declaration. No session restart was required for this check.
+- An ephemeral Codex CLI child-thread attempt failed with `no rollout found`; treat CLI-specific child spawning as unverified. `codex doctor` parsed the installed CLI configuration but reported provider reachability unavailable in the restricted environment. These runtime limits do not indicate a TOML binding mismatch.
