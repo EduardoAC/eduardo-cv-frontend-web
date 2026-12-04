@@ -206,9 +206,9 @@ export default function MentorProfilePage() {
                   action={{ name: 'mentor_booking_platform_click', value: 'adplist' }}>Book a mentoring session</TrackedMentorLink>
               )}
               <a className={styles.action} href="#top">Back to top <span aria-hidden="true">↑</span></a>
+              <TrackedMentorLink className={platforms.length || profileConfirmed ? styles.action : styles.primaryAction}
+                href="/contact" action={{ name: 'mentor_contact_click' }}>Contact me</TrackedMentorLink>
             </div>
-            <TrackedMentorLink className={platforms.length || profileConfirmed ? styles.action : styles.primaryAction}
-              href="/contact" action={{ name: 'mentor_contact_click' }}>Contact me</TrackedMentorLink>
           </div>
         </div>
         <figure className={styles.bookingMedia}>

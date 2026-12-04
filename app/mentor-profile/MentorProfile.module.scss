@@ -303,7 +303,7 @@
 .booking {
   grid-template: 'heading illustration' auto 'details details' auto / minmax(0, 1fr) minmax(0, clamp(6rem, 36vw, 196px));
   align-items: center;
-  gap: 0.7rem 0.85rem;
+  gap: clamp(1rem, 2.2vw, 1.65rem) clamp(1.25rem, 3vw, 2.5rem);
   margin-block-start: clamp(2.5rem, 5vw, 4.5rem);
   padding: clamp(1rem, 2.6vw, 2rem);
 
@@ -317,10 +317,11 @@
 
 .bookingDetails {
   grid-area: details;
-  gap: 0.65rem;
+  gap: 0.9rem;
 
-  p { max-inline-size: 61ch; }
-  > a { font-weight: 600; }
+  p { max-inline-size: 66ch; }
+
+  .actions { gap: 0.7rem 0.9rem; }
 }
 
 .bookingMedia {
@@ -350,7 +351,7 @@
 @media (min-width: 43rem) {
   .booking {
     grid-template: 'copy illustration' auto / minmax(0, 1fr) clamp(9rem, 22vw, 252px);
-    column-gap: 1.25rem;
+    column-gap: clamp(1.5rem, 3vw, 3rem);
   }
 
   .bookingCopy {
