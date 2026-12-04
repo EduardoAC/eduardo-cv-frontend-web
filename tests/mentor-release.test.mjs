@@ -12,8 +12,20 @@ const host = 'https://eduardoac.dev';
 const destination = '/mentoring';
 const legacy = ['/mentor-profile', '/mentor-profile/', '/mentor-profile.html'];
 const base = process.env.MENTOR_PAGES_URL;
+const site = exportedHtml.resolveExport(root, host);
 const page = readFileSync(join(root, 'mentoring.html'), 'utf8');
 const sitemap = readFileSync(join(root, 'sitemap.xml'), 'utf8');
+// Include the entry points that served stale links in the production migration.
+const referringRoutes = [
+  { route: '/', within: 'main' },
+  { route: '/about', within: 'main' },
+  { route: '/my-experience' },
+  { route: '/speaker' },
+  { route: '/speaker/can-ai-take-this', within: 'main', href: destination + '#approach' },
+  { route: '/speaker/mentorship-at-scale', within: 'main' },
+  { route: '/blog/strategic-mentorship-maximising-impact-with-new-joiners', within: 'article' },
+  { route: '/blog/channeling-failure-into-success-mentoring-lessons-for-engineers', within: 'article' },
+];
 const digest = body => createHash('sha256').update(body).digest('hex');
 const catalogue = JSON.parse(readFileSync(new URL('../app/mentoring/testimonial-catalogue.json', import.meta.url)));
 const sensitive = ['adplist', 'mentoring-club'].flatMap(platform =>
@@ -45,6 +57,29 @@ function validateArtifact(actual, expected, label) {
   assert.equal(digest(actual.body), digest(expected), label + ' matches the frozen export');
 }
 
+function readReferringArtifact(route) {
+  const filename = site.file(route);
+  assert(filename, route + ' exists in the frozen export');
+  return readFileSync(filename, 'utf8');
+}
+
+function validateReferringPage(body, { route, within, href = destination }) {
+  const links = exportedHtml.readHtml(body).withTag('a').flatMap(anchor => {
+    const raw = anchor.attribs.href;
+    if (!raw || !URL.canParse(raw, host + route)) return [];
+    const url = new URL(raw, host + route);
+    return url.origin === host ? [{ url, anchor }] : [];
+  });
+  assert(!links.some(({ url }) => legacy.includes(url.pathname)), route + ' links to a retired mentoring URL');
+  assert(links.some(({ url, anchor }) => {
+    if (url.pathname + url.search + url.hash !== href) return false;
+    if (!within) return true;
+    let parent = anchor.parent;
+    while (parent && parent.name !== within && parent.name !== 'footer') parent = parent.parent;
+    return parent?.name === within;
+  }), route + ' is missing its ' + (within ? 'contextual ' : '') + 'mentoring link');
+}
+
 function validateRedirect(status, location, source) {
   assert([301, 308].includes(status), source + ' permanent redirect');
   assert(location, source + ' Location');
@@ -63,6 +98,9 @@ function assertPublic(body) {
 test('public mentoring export and redirect rules are ready for Pages', () => {
   validatePage(page);
   validateSitemap(sitemap);
+  for (const referrer of referringRoutes) {
+    validateReferringPage(readReferringArtifact(referrer.route), referrer);
+  }
   const redirects = readFileSync(join(root, '_redirects'), 'utf8').split('\n');
   for (const source of legacy) assert.equal(redirects.filter(rule => rule.split(/\s+/)[0] === source).length, 1);
   for (const source of legacy) assert(redirects.includes(source + ' ' + destination + ' 301'));
@@ -84,6 +122,15 @@ test('release checks reject known stale, invalid and private responses', () => {
   assert.throws(() => validateArtifact({ status: 404, body: '' }, page, destination));
   assert.throws(() => validateArtifact({ status: 200, body: '<main>Generic fallback</main>' }, page, destination));
   assert.throws(() => validateArtifact({ status: 200, body: page + 'stale revision' }, page, destination));
+  const about = referringRoutes.find(({ route }) => route === '/about');
+  assert.throws(() => validateReferringPage(
+    '<main><a href="/mentor-profile">My mentoring journey</a></main><footer><a href="/mentoring">Mentoring</a></footer>',
+    about,
+  ), /retired mentoring URL/);
+  assert.throws(() => validateReferringPage(
+    '<main><h1>About</h1></main><footer><a href="/mentoring">Mentoring</a></footer>',
+    about,
+  ), /missing its contextual mentoring link/);
   assert.throws(() => assertPublic('<div data-testimonial-preview>'));
   assert(sensitive.length > 0);
   assert.throws(() => assertPublic(sensitive[0]));
@@ -92,6 +139,7 @@ test('release checks reject known stale, invalid and private responses', () => {
 test('Pages serves ordinary warm requests and redirects with the matching export', {
   skip: !base && 'Set MENTOR_PAGES_URL to the local Wrangler Pages server.',
 }, async () => {
+  const expectedReferrers = new Map(referringRoutes.map(({ route }) => [route, readReferringArtifact(route)]));
   for (let round = 0; round < 2; round++) {
     for (const route of [...legacy, legacy[0] + '?source=profile']) {
       const response = await fetch(new URL(route, base), { redirect: 'manual' });
@@ -104,6 +152,13 @@ test('Pages serves ordinary warm requests and redirects with the matching export
     for (const [route, expected] of [[destination, page], [destination + '?source=profile', page], ['/sitemap.xml', sitemap]]) {
       const response = await fetch(new URL(route, base));
       validateArtifact({ status: response.status, body: await response.text() }, expected, route);
+    }
+    for (const referrer of referringRoutes) {
+      const response = await fetch(new URL(referrer.route, base), { redirect: 'manual' });
+      assert.equal(response.status, 200, referrer.route + ' status');
+      const body = await response.text();
+      validateReferringPage(body, referrer);
+      validateArtifact({ status: response.status, body }, expectedReferrers.get(referrer.route), referrer.route);
     }
     const missing = await fetch(new URL('/mentoring/no-such-page', base));
     assert.equal(missing.status, 404, 'Missing routes do not serve generic 200s');
