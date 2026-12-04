@@ -55,7 +55,11 @@ export const featuredMentoringStory = {
   programme: 'The Unfiltered Engineer',
   publishedOn: '2026-08-13',
   recording: '/speaker/can-ai-take-this#recording',
-  testimonial: { status: 'pending' },
+  testimonial: {
+    status: 'pending',
+    quote: "In our first session together, he pointed out strengths in my work I hadn't seen myself",
+    source: 'https://www.linkedin.com/posts/eacardenes_ep-1-can-ai-take-this-feat-eduardo-aparicio-activity-7493718985906057217-VBbU',
+  },
   artwork: {
     status: 'approved',
     src: '/images/speaker/can-ai-take-this.webp',

@@ -188,7 +188,8 @@ test('keeps historical letter evidence distinct from proposed metrics, booking a
   assert.equal(featuredMentoringStory.recording, '/speaker/' + episode.slug + '#recording');
   assert.equal(featuredMentoringStory.publishedOn, episode.date);
   assert.equal(featuredMentoringStory.programme, episode.event);
-  assert.deepEqual(featuredMentoringStory.testimonial, { status: 'pending' });
+  assert.equal(featuredMentoringStory.testimonial.status, 'pending');
+  assert.equal(featuredMentoringStory.testimonial.source, episode.sourceUrl);
   const artwork = featuredMentoringStory.artwork;
   const { src, width, height, alt, credit } = episode.recording.thumbnail;
   assert.equal(artwork.status, 'approved');
@@ -204,7 +205,7 @@ test('keeps the two recordings distinct and the featured story source-backed', (
   assert.match(data, /Discover how I approach mentoring engineers/);
   assert.match(data, /topics: \['Career growth', 'Technical leadership', 'Communication', 'Interviews'\]/);
   const page = readFileSync(new URL('../app/mentoring/page.tsx', import.meta.url), 'utf8');
-  assert.match(page, /I first got to know \{story\.guestOf\} through mentoring/);
+  assert.match(page, /<blockquote cite=\{story\.testimonial\.source\}>/);
   assert.match(page, /Watch our conversation/);
   assert.match(page, /href=\{story\.recording\}/);
   assert.match(readFileSync(new URL('../lib/mentoring/evidence.ts', import.meta.url), 'utf8'), /recording: '\/speaker\/can-ai-take-this#recording'/);

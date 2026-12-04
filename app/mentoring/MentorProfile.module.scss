@@ -218,8 +218,23 @@
 }
 
 .storyCopy { max-inline-size: 62ch; }
+.storyQuote {
+  display: grid;
+  gap: 0.45rem;
+  border-inline-start: 2px solid var(--color-border-subtle);
+  padding-inline-start: 0.85rem;
+
+  blockquote p {
+    color: var(--color-text-heading);
+    font-size: clamp(1.1rem, 1.03rem + 0.35vw, 1.3rem);
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  figcaption strong { font-size: inherit; }
+}
 .storyCopy .sourceLink { font-size: 0.82rem; }
-.storyCopy .action,
+.storyCopy .actions,
 .recordingCopy .action { margin-block-start: 0.35rem; }
 
 .helpGrid,

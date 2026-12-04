@@ -14,6 +14,7 @@ import { legacyArchive, testimonialAnchors } from './testimonials';
 
 const path = '/mentoring';
 const archivePreview = process.env.MENTOR_TESTIMONIAL_PREVIEW === '1';
+const featuredQuotePreview = archivePreview || process.env.NODE_ENV === 'development';
 const siteUrl = (process.env.NEXT_PUBLIC_BASE_URL ?? 'https://eduardoac.dev').replace(/\/$/, '');
 const title = 'Software Engineering Mentor & Career Mentoring | Eduardo Aparicio Cardenes';
 const platforms = (['adplist', 'mentoring-club'] as const).filter(id => bookingEvidence[id].status === 'active');
@@ -28,7 +29,7 @@ const socialImage = {
 export const metadata: Metadata = {
   title,
   description,
-  ...(archivePreview && { robots: { index: false, follow: false } }),
+  ...(featuredQuotePreview && { robots: { index: false, follow: false } }),
   alternates: { canonical: path },
   openGraph: { type: 'website', url: path, title, description, images: [socialImage] },
   twitter: { card: 'summary', title, description, images: [socialImage] },
@@ -109,10 +110,22 @@ export default function MentorProfilePage() {
           <div className={styles.storyCopy}>
             <p className={styles.eyebrow}>Featured mentoring story</p>
             <h2 id="story-title">Seeing potential. Building confidence.</h2>
-            <p>I first got to know {story.guestOf} through mentoring. When she invited me to be the first guest on <em>{story.programme}</em>, I was excited to support her new adventure and see her bring the questions engineers ask each other to the wider community.</p>
-            <p>For me, moments like these are a reminder that mentoring is about more than sharing technical knowledge. It&apos;s about helping people recognise their potential and encouraging them to find their own direction.</p>
-            <p className={styles.sourceLink}>Read <a href="https://www.linkedin.com/posts/eacardenes_ep-1-can-ai-take-this-feat-eduardo-aparicio-activity-7493718985906057217-VBbU">Vishakha&apos;s comment on the episode announcement</a></p>
-            <TrackedMentorLink className={styles.action} href={story.recording} action={storyAction}>Watch our conversation</TrackedMentorLink>
+            {featuredQuotePreview && (
+              <figure className={styles.storyQuote} data-testimonial-preview>
+                <blockquote cite={story.testimonial.source}>
+                  <p>“{story.testimonial.quote}”</p>
+                </blockquote>
+                <figcaption>
+                  <p><strong>{story.guestOf}</strong></p>
+                  <p className={styles.supporting}>Software Engineer · Host of {story.programme}</p>
+                </figcaption>
+              </figure>
+            )}
+            <p>What started as a mentoring relationship led to an invitation to become the first guest on <em>{story.programme}</em>. For me, it captures what mentoring is all about: helping people recognise their potential, build confidence and find their own direction.</p>
+            <div className={styles.actions}>
+              <TrackedMentorLink className={styles.action} href={story.recording} action={storyAction}>Watch our conversation</TrackedMentorLink>
+              <a className={styles.sourceLink} href={story.testimonial.source}>Read Vishakha&apos;s original story</a>
+            </div>
           </div>
         </div>
       </section>
