@@ -26,7 +26,7 @@ const { approvedPortraits, legacyRecords } = JSON.parse(readFileSync(new URL('..
 
 function verifyBookingAction(links) {
   assert.deepEqual(links[0], ['Book a mentoring session', 'https://adplist.org/mentors/eduardo-dev'], 'Booking intent and destination');
-  assert.deepEqual(links.map(([, href]) => href), ['https://adplist.org/mentors/eduardo-dev', '#top', '/contact']);
+  assert.deepEqual(links.map(([, href]) => href), ['https://adplist.org/mentors/eduardo-dev', '/contact', '#top']);
 }
 
 function verifyPortraitCoverage(expectedIds, renderedIds) {
@@ -138,7 +138,7 @@ test('preserved text cannot compensate for stripped required media', () => {
 
 test('scopes historical metrics and separates certificate and current booking evidence', () => {
   const impact = id('mentoring-impact');
-  const recognition = find(resource, 'aside');
+  const recognition = id('recognition-title').parent.parent;
   assert.deepEqual(findAll(impact, 'dd').map(text), ['35', '5.0 / 5.0', 'Oct 2023']);
   assert.equal(findAll(impact, 'svg').length, 3);
   assert.match(text(impact), /The Mentoring Club · 20 July 2025/);
@@ -148,7 +148,10 @@ test('scopes historical metrics and separates certificate and current booking ev
   assert.match(text(recognition), /PDF · 20 July 2025/);
   assert.equal(text(find(recognition, 'a')), 'View Mentoring Excellence Letter');
   assert.ok(find(recognition, 'a').attribs.href.endsWith('mentoring-excellence-letter.pdf'));
-  assert.equal(resource.children.filter(node => node.type === 'tag').at(-1), recognition);
+  assert.equal(recognition.name, 'aside');
+  assert.equal(recognition.attribs['aria-labelledby'], 'recognition-title');
+  assert.equal(DomUtils.prevElementSibling(recognition), id('testimonials'));
+  assert.equal(DomUtils.nextElementSibling(recognition), booking);
   assert.match(text(booking), /Find a time that works for you on ADPList/);
   const links = findAll(booking, 'a').map(link => [text(link), link.attribs.href]);
   verifyBookingAction(links);

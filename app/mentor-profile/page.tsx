@@ -178,16 +178,6 @@ export default function MentorProfilePage() {
             </article>
           ))}
         </div>
-        <aside className={styles.recognition} aria-labelledby="recognition-title">
-          <MentorIcon name="award" />
-          <div>
-            <h3 id="recognition-title">Mentoring recognition</h3>
-            <p><strong>{letter.badges.join(' · ')}</strong></p>
-            <p>Recognised for mentoring by The Mentoring Club. Mentor since <time dateTime={letter.mentorSince}>4 October 2023</time>, as documented in the confirmation letter dated <time dateTime={earlierMentoringClubLetter.issuedOn}>20 April 2025</time>.</p>
-            <a className={styles.action} href={letter.file}>View {letter.description}</a>
-            <p className={styles.supporting}>PDF · <time dateTime={letter.issuedOn}>20 July 2025</time></p>
-          </div>
-        </aside>
       </section>
 
       <section id="testimonials" tabIndex={-1} className={styles.section} aria-labelledby="testimonials-title">
@@ -195,6 +185,19 @@ export default function MentorProfilePage() {
         <p>Different journeys. Different challenges. Real experiences.</p>
         <ReviewsGrid reviews={legacyArchive} />
       </section>
+
+      <aside className={styles.recognition} aria-labelledby="recognition-title">
+        <MentorIcon name="award" />
+        <div className={styles.recognitionCopy}>
+          <h2 id="recognition-title">Mentoring recognition</h2>
+          <p className={styles.recognitionBadges}>{letter.badges.join(' · ')}</p>
+          <p>Recognised for mentoring by The Mentoring Club. Mentor since <time dateTime={letter.mentorSince}>4 October 2023</time>, as documented in the confirmation letter dated <time dateTime={earlierMentoringClubLetter.issuedOn}>20 April 2025</time>.</p>
+        </div>
+        <div className={styles.recognitionEvidence}>
+          <a className={styles.action} href={letter.file}>View {letter.description}</a>
+          <p className={styles.supporting}>PDF · <time dateTime={letter.issuedOn}>20 July 2025</time></p>
+        </div>
+      </aside>
 
       <section id="booking" tabIndex={-1} className={styles.booking} aria-labelledby="booking-title">
         <div className={styles.bookingCopy}>
@@ -213,9 +216,9 @@ export default function MentorProfilePage() {
                 <TrackedMentorLink className={platforms.length ? styles.action : styles.primaryAction} href={adplistProfile}
                   action={{ name: 'mentor_booking_platform_click', value: 'adplist' }}>Book a mentoring session</TrackedMentorLink>
               )}
-              <a className={styles.action} href="#top">Back to top <span aria-hidden="true">↑</span></a>
-              <TrackedMentorLink className={platforms.length || profileConfirmed ? styles.action : styles.primaryAction}
+              <TrackedMentorLink className={platforms.length || profileConfirmed ? styles.bookingTextAction : styles.primaryAction}
                 href="/contact" action={{ name: 'mentor_contact_click' }}>Contact me</TrackedMentorLink>
+              <a className={styles.bookingTextAction} href="#top">Back to top <span aria-hidden="true">↑</span></a>
             </div>
           </div>
         </div>
