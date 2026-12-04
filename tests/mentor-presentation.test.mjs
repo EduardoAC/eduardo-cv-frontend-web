@@ -41,6 +41,7 @@ function verifyRequiredMedia(slots) {
     assert.doesNotMatch(image.attribs.src, /graduation/i);
     if (name === 'top') assert.ok(image.attribs.alt.trim(), 'An approved portrait identifies its subject');
     else if (name === 'featured-story') assert.equal(image.attribs.alt, media.story.alt);
+    else if (name === 'Mentorship at Scale') assert.equal(image.attribs.alt, media.recording.alt);
     else assert.equal(image.attribs.alt, '', 'Decorative artwork is omitted from the accessible reading order');
     assert.ok(Number(image.attribs.width) > 0 && Number(image.attribs.height) > 0);
     assert.match(image.attribs.srcset, /\d+[wx],/);
@@ -78,14 +79,20 @@ test('renders authorised local responsive visuals and actionable no-JS recording
   assert.equal(src, media.booking.src);
   assert.equal(srcset, `${media.booking.src} 1x, ${media.booking.highDensitySrc} 2x`);
   assert.deepEqual([width, height, loading, decoding], ['432', '432', 'lazy', 'async']);
-  assert.equal(text(find(recording, 'p')), 'Podcast · 58 min');
+  assert.equal(text(find(recording, 'p')), 'Recording · 58 min');
+  assert.deepEqual(findAll(recording, 'ul')[0].children.filter(node => node.type === 'tag').map(text), [
+    'Career growth', 'Technical leadership', 'Communication', 'Interviews',
+  ]);
+  assert.equal(text(findAll(story, 'a').find(link => link.attribs.href.startsWith('https://www.linkedin.com/'))), "Vishakha's original post");
+  assert.match(text(story), /helping people recognise their potential/);
   for (const [section, href] of [[story, '/speaker/can-ai-take-this#recording'], [recording, snapshot.recording.href]]) {
     const links = findAll(section, 'a');
-    assert.equal(links.length, 2);
-    assert.ok(links.every(link => link.attribs.href === href));
+    assert.equal(links.filter(link => link.attribs.href === href).length, 2);
     const preview = links.find(link => find(link, 'img'));
     assert.match(preview?.attribs['aria-label'], /^Open recording/);
   }
+  assert.equal(findAll(recording, 'a').find(link => link.attribs.href.startsWith('https://neciudan.dev/'))?.attribs.href,
+    'https://neciudan.dev/takeaways/mentorship-at-scale-with-eduardo-aparicio-cardenes');
   const descriptions = articles.map(card => findAll(card, 'p')[1]);
   assert(descriptions.every(Boolean), 'Each article should render supporting copy');
   assert.deepEqual(descriptions.map(text), [

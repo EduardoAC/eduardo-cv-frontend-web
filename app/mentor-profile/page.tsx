@@ -108,7 +108,9 @@ export default function MentorProfilePage() {
           <div className={styles.storyCopy}>
             <p className={styles.eyebrow}>Featured mentoring story</p>
             <h2 id="story-title">Seeing potential. Building confidence.</h2>
-            <p>When {story.guestOf} invited me to be the first guest on her podcast, <em>{story.programme}</em>, I was excited to see her turn her curiosity about engineering into conversations for the wider community. Having known her through mentoring, it was a particularly special invitation.</p>
+            <p>I first got to know {story.guestOf} through mentoring. When she invited me to be the first guest on <em>{story.programme}</em>, I was excited to support her new adventure and see her bring the questions engineers ask each other to the wider community.</p>
+            <p>For me, moments like these are a reminder that mentoring is about more than sharing technical knowledge. It&apos;s about helping people recognise their potential and encouraging them to find their own direction.</p>
+            <p className={styles.sourceLink}>Read <a href="https://www.linkedin.com/posts/eacardenes_ep-1-can-ai-take-this-feat-eduardo-aparicio-activity-7493718985906057217-VBbU">Vishakha&apos;s original post</a></p>
             <TrackedMentorLink className={styles.action} href={story.recording} action={storyAction}>Watch our conversation</TrackedMentorLink>
           </div>
         </div>
@@ -145,15 +147,21 @@ export default function MentorProfilePage() {
       <section id="mentoring-resources" className={styles.section} aria-labelledby="resources-title">
         <h2 id="resources-title">Mentoring beyond the session</h2>
         <article className={styles.recording} aria-labelledby="mentorship-recording-title">
-          <TrackedMentorLink className={`${styles.recordingMedia} ${styles.preview}`} href={mentoringRecording.href}
-            aria-label={`Open recording: ${mentoringRecording.title}`} action={recordingAction}>
-            <MentorMedia image={approvedMedia.recording} sizes="(min-width: 54rem) 33vw, 90vw" />
-            <span className={styles.play} aria-hidden="true" />
-          </TrackedMentorLink>
+          <figure className={styles.recordingMedia}>
+            <TrackedMentorLink className={styles.preview} href={mentoringRecording.href}
+              aria-label={`Open recording: ${mentoringRecording.title}`} action={recordingAction}>
+              <MentorMedia image={approvedMedia.recording} sizes="(min-width: 54rem) 33vw, 90vw" />
+              <span className={styles.play} aria-hidden="true" />
+            </TrackedMentorLink>
+            <figcaption className={styles.recordingCredit}>Original artwork from <a href="https://neciudan.dev/takeaways/mentorship-at-scale-with-eduardo-aparicio-cardenes">Señors @ Scale</a></figcaption>
+          </figure>
           <div className={styles.recordingCopy}>
-            <p className={styles.eyebrow}>Podcast · {mentoringRecording.durationMinutes} min</p>
+            <p className={styles.eyebrow}>Recording · {mentoringRecording.durationMinutes} min</p>
             <h3 id="mentorship-recording-title">{mentoringRecording.title}</h3>
             <p>{mentoringRecording.description}</p>
+            <ul className={styles.topics} aria-label="Conversation topics">
+              {mentoringRecording.topics.map(topic => <li key={topic}>{topic}</li>)}
+            </ul>
             <TrackedMentorLink className={styles.action} href={mentoringRecording.href} action={recordingAction}>Watch the conversation</TrackedMentorLink>
           </div>
         </article>

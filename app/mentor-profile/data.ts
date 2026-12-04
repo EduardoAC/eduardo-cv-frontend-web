@@ -22,8 +22,9 @@ export const approachSteps = [
 export const mentoringRecording = {
   title: 'Mentorship at Scale',
   durationMinutes: 58,
-  description: 'In this conversation with Dan Neciu, I explore how mentoring sharpens communication, how engineers can make their impact visible when pursuing promotion, and how practising both sides of an interview changes the way we prepare. We also discuss turning frustration into learning and breaking unfamiliar challenges into manageable steps.',
+  description: 'Discover how I approach mentoring engineers, from breaking down unfamiliar challenges and preparing for interviews to navigating promotions, communicating impact and growing into Staff and Principal engineering roles.',
   href: '/speaker/mentorship-at-scale#recording',
+  topics: ['Career growth', 'Technical leadership', 'Communication', 'Interviews'],
 };
 
 export const mentoringArticles = [

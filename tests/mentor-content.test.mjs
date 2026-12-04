@@ -198,3 +198,14 @@ test('keeps historical letter evidence distinct from proposed metrics, booking a
   assert.deepEqual(mentorPreview, { src, width, height, alt });
   assert.match(origin, /Original Speaking still approved/);
 });
+
+test('keeps the two recordings distinct and the featured story source-backed', () => {
+  const data = readFileSync(new URL('../app/mentor-profile/data.ts', import.meta.url), 'utf8');
+  assert.match(data, /Discover how I approach mentoring engineers/);
+  assert.match(data, /topics: \['Career growth', 'Technical leadership', 'Communication', 'Interviews'\]/);
+  const page = readFileSync(new URL('../app/mentor-profile/page.tsx', import.meta.url), 'utf8');
+  assert.match(page, /I first got to know \{story\.guestOf\} through mentoring/);
+  assert.match(page, /Watch our conversation/);
+  assert.match(page, /href=\{story\.recording\}/);
+  assert.match(readFileSync(new URL('../lib/mentoring/evidence.ts', import.meta.url), 'utf8'), /recording: '\/speaker\/can-ai-take-this#recording'/);
+});
