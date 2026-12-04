@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { AUTHOR_EXPERIENCE, AUTHOR_NAME } from '@/lib/identity'
 import Introduction from '@/components/Introduction'
+import EngineeringPaths from '@/components/EngineeringPaths'
 import Profiles from '@/components/Profiles'
 import Projects from '@/components/Projects'
 import ContentBlogs from '@/components/ContentBlogs'
@@ -14,8 +15,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title,
     description,
+    alternates: { canonical: '/' },
     openGraph: {
       type: 'website',
+      url: '/',
       title,
       description,
       images: [`${baseUrl}/images/profiles/eduardo-aparicio-cardenes-homepage-490px.png`],
@@ -27,6 +30,7 @@ export default function HomePage() {
   return (
     <main>
       <Introduction />
+      <EngineeringPaths />
       <Profiles />
       <Projects />
       <ContentBlogs />
@@ -34,4 +38,4 @@ export default function HomePage() {
       <Greetings />
     </main>
   )
-} 
+}

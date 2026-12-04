@@ -36,6 +36,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: `${activeVersion.title} – Release Notes`,
     description: `Detailed changelog for ${activeVersion.label}.`,
+    alternates: { canonical: `/profile/${activeVersion.id}/frontend/release-notes` },
+    robots: { index: false, follow: true },
   };
 }
 
@@ -49,7 +51,7 @@ export default async function FrontendReleaseNotesPage({ params }: PageProps) {
       <Container variant="default" padding="large">
         <h1>Release Notes</h1>
         <p>We could not find the changelog for this profile version.</p>
-        <Link href="/frontend-profile" className="snap-link snap-read-more">
+        <Link href="/profile/v2/frontend" className="snap-link snap-read-more">
           Back to profile overview
         </Link>
       </Container>

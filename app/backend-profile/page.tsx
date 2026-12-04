@@ -1,5 +1,7 @@
-import ProfilePage from '@/components/ProfilePage';
+import ProfilePage, { generateMetadata as generateProfileMetadata } from '@/components/ProfilePage';
 import { getProfileData } from '@/lib/profile-data';
+
+export const metadata = generateProfileMetadata({ ...getProfileData('backend'), role: 'backend' }, '/backend-profile');
 
 export default function BackendProfilePage() {
   const profileData = getProfileData('backend');
@@ -15,4 +17,4 @@ export default function BackendProfilePage() {
       linkedInUrl={profileData.linkedInUrl}
     />
   );
-} 
+}

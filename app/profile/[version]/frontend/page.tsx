@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     introduction: activeVersion.introduction,
     strengths: activeVersion.strengths,
     linkedInUrl: 'https://www.linkedin.com/in/eacardenes',
-  });
+  }, `/profile/${activeVersion.id}/frontend`, activeVersion.id === 'v2');
 }
 
 export default async function FrontendProfileVersionPage({ params }: PageProps) {

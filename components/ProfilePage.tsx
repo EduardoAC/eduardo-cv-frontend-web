@@ -20,11 +20,16 @@ export interface ProfilePageProps {
   wrapperClassName?: string;
 }
 
-export function generateMetadata(props: ProfilePageProps): Metadata {
+export function generateMetadata(props: ProfilePageProps, canonical: string, index = true): Metadata {
   return {
     title: props.title,
     description: props.description,
+    alternates: { canonical },
+    ...(index ? {} : { robots: { index: false, follow: true } }),
     openGraph: {
+      url: canonical,
+      title: props.title,
+      description: props.description,
       images: [props.openGraphImage],
     },
   };

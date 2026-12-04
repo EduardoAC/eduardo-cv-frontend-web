@@ -9,6 +9,7 @@ import styles from './MyExperience.module.scss';
 
 export const metadata: Metadata = {
   title: `My Work Experience | ${AUTHOR_NAME}`,
+  alternates: { canonical: '/my-experience' },
   description: 'My engineering work across payments, frontend platforms and software architecture, including Staff and Principal roles.',
 };
 

@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
     introduction: profileData.introduction,
     strengths: profileData.strengths,
     linkedInUrl: profileData.linkedInUrl,
-  });
+  }, '/backend-profile');
 }
 
 export default function BackendProfilePage() {

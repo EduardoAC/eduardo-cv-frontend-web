@@ -2,6 +2,12 @@
 /homepage / 301
 /blogBusiness /blog 301
 /my-projects /projects 301
+/frontend-profile /profile/v2/frontend 301
+/frontend-profile/ /profile/v2/frontend 301
+/frontend-profile.html /profile/v2/frontend 301
+/profile/frontend /profile/v2/frontend 301
+/profile/frontend/ /profile/v2/frontend 301
+/profile/frontend.html /profile/v2/frontend 301
 /speaker/cityjs-jsmonthly-april-2025 /speaker/automating-api-contracts 301
 /speaker/cityjs-jsmonthly-april-2025/ /speaker/automating-api-contracts 301
 /mentor-profile /mentoring 301

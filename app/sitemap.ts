@@ -25,7 +25,7 @@ const staticRoutes: Array<{
   { path: '/projects', priority: 0.8 },
   { path: '/my-experience', priority: 0.8 },
   { path: '/contact', priority: 0.8 },
-  { path: '/frontend-profile', priority: 0.7 },
+  { path: '/profile/v2/frontend', priority: 0.7 },
   { path: '/software-architect-profile', priority: 0.7 },
   { path: '/backend-profile', priority: 0.7 },
   { path: '/mentoring', priority: 0.7 },
@@ -36,8 +36,6 @@ const staticRoutes: Array<{
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages = staticRoutes.map(({ path, priority }) => ({
     url: `${baseUrl}${path}`,
-    // Speaking and mentoring do not have a tracked content modification date.
-    ...(path !== '/speaker' && path !== '/mentoring' && { lastModified: new Date() }),
     changeFrequency: 'monthly' as const,
     priority,
   }));

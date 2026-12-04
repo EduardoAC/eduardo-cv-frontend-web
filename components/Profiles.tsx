@@ -13,7 +13,7 @@ const profiles: ProfileItem[] = [
   {
     title: 'frontend developer',
     imgUrl: '/images/profiles/frontend-profile-490px.webp',
-    link: '/frontend-profile',
+    link: '/profile/v2/frontend',
   },
   {
     title: 'software architect',
