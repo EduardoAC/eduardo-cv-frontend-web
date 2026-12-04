@@ -14,6 +14,8 @@ Identify the audience, job and reviewed starting point. Mark intentional changes
 
 Use [formal delivery](references/delivery.md) when a formal gate is needed. Otherwise record the smallest useful evidence against the final candidate. Keep private materials outside runtime assets. Report unresolved checks. Release actions need separate authorisation.
 
+When creating or proposing a task branch, use `feature/` as the prefix. Follow the repository’s [branch naming rule](../../../.codex/factory/COMMITS.md#branch-names) for Git branches and worktrees.
+
 ## Prompt closeout
 
 Measure each owner prompt, including read-only work, from the provider counter before the prompt to the latest available counter before closeout. Report total, input, cached and uncached input, output and reasoning within output where available. Record the model, effort, elapsed time, tool count and cutoff. Mark missing counters and any trailing work outside the measurement. Keep ongoing prompts and phase windows non-overlapping. Keep raw session records private.

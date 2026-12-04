@@ -5,6 +5,8 @@ Add the following compact section to the existing root `AGENTS.md` once, without
 <!-- software-factory-agents:start -->
 ## Native software factory agents
 
+Use `feature/` for every new task branch, including worktrees. Never create a branch with the `codex/` prefix. See `.codex/factory/COMMITS.md` for the branch naming rule.
+
 For implementation and review tasks, follow `.codex/factory/POLICY.md`, `.codex/factory/SKILLS.md` and `.codex/factory/PROJECT-LEARNING.md`. Apply `.codex/factory/ENGINEERING.md`, `.codex/factory/COMMITS.md` and `.codex/factory/VALIDATION-STRATEGY.md` for coding, scoped validation and commits. Reuse current tracked skills, context, rules, native tests and active contracts. Classify actual impact with `.codex/factory/routing.json`; use named native reviewers in `.codex/agents/` only for applicable scope. Check `.codex/config.toml` for configured defaults and verify reviewer availability in the runtime; agent TOML files alone do not prove registration. Freeze contract/candidate, run deterministic gates, obtain independent review, correct and re-review until accepted or bounded blocker. Use `.codex/factory/REVIEW.md` for evidence, role and telemetry contracts. Existing mandatory gates and owner-approved scope remain binding. Preserve unrelated work; no external publication without authorisation.
 <!-- software-factory-agents:end -->
 
