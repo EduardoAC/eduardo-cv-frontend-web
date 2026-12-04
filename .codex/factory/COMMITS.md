@@ -1,0 +1,14 @@
+# Commit discipline — meaningful, atomic, verified
+
+Discover actual repository rules, commitlint/hook configuration and recent accepted messages (`git log -12 --format=%s`). Existing enforced conventions win; do not change them to fit this document. If no convention exists, use the following Conventional Commits-style default.
+
+Format: `type(scope): imperative outcome`. Use `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`, `ci`, `chore`, `style` or `revert`. Use a meaningful scope (e.g. mentoring, seo, delivery, factory). Prefer an informative subject of about 72 characters or less; length is advisory unless native rules enforce it. Use `!` and a BREAKING CHANGE footer only for genuine breaking changes, following repository policy. Add body explaining why, significant behavior, migration risks and validation when useful. No vague "updates", "improvements", "fix stuff", "WIP" or model-generated claims of unrun tests. Examples:
+- `feat(mentoring): establish canonical mentoring route`
+- `fix(seo): preserve legacy mentoring deep links`
+- `fix(delivery): invalidate affected HTML after migration`
+- `test(seo): detect stale canonical responses`
+- `refactor(factory): reuse native validation for scoped changes`
+
+Group implementation with its regression tests when atomicity requires. Each commit should be understandable and independently coherent; do not split a route and its necessary redirect into a broken intermediate state. Separate validated reusable skills/harness improvements when they can stand alone. Do not create a commit per tool, reviewer cycle or file. Do not commit review drafts, caches, secrets, private evidence, raw telemetry or generated files outside repository conventions. Never force-add ignored files. Do not change hooks, disable checks or use --no-verify to get a commit accepted. No commit on a failed mandatory gate unless the owner explicitly authorises a separate clearly labelled diagnostic checkpoint; not release acceptance.
+
+Before commit: `git status --short`; inspect relevant diff and staged diff; stage exact authorised paths/hunks; run `git diff --cached --check`; use native commit checks if present. Optional supplemental default-message checker: `python3 .codex/factory/tools/check_commit.py --message 'fix(seo): preserve legacy mentoring deep links'`. It checks syntax and obvious vague subjects, not truthfulness, atomicity or native hook compliance. If repository conventions differ, use native checker and document precedence. Verify staged changes match frozen reviewed content; for learning changes validate applicable tests and review if needed. After commit verify SHA, worktree and exact accepted tree. Do not amend or rewrite unrelated history. Report only actual checks and commit IDs. No push/merge/deploy.

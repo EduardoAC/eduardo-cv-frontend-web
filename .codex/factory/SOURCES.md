@@ -1,0 +1,5 @@
+# Configuration sources and limits
+
+Checked 4 Dec 2026: https://developers.openai.com/codex/subagents (custom agent schema and agent settings), https://developers.openai.com/codex/config-reference (config settings), https://developers.openai.com/codex/models (model IDs and effort guidance). Official guidance recommends Luna High as a starting point; Medium is the owner's focused-task experiment. The active config uses the documented `agents.max_concurrent_threads_per_session` key; no speculative hooks or unsupported agent-specific sandbox settings. All agents set explicit model and effort. Actual runtime availability and registration depend on installed client and account. No local Codex runtime in this package creation environment; syntax/contract tests are not a native spawn test.
+
+Prior resources reused: `codex-seo-agents-v1.1.zip`, `mentoring-seo-release-kit/REUSE.md`, `REVIEW-LOOP.md`, `CACHE-RELEASE.md`, original owner-supplied handoff and V3 learning ledger. Existing project skills not bundled because repository copy is authoritative.

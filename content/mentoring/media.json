@@ -1,0 +1,38 @@
+{
+  "story": {
+    "src": "/images/speaker/can-ai-take-this.webp",
+    "width": 1280,
+    "height": 720,
+    "alt": "Vishakha Motwani and Eduardo Aparicio Cárdenes wearing headphones in the Can AI Take This? video podcast",
+    "origin": "The Unfiltered Engineer · YouTube. Original Speaking still approved for the featured Mentor story on 4 December 2026"
+  },
+  "recording": {
+    "src": "/images/speaker/mentorship-at-scale.png",
+    "width": 1920,
+    "height": 1080,
+    "alt": "Mentorship at Scale episode artwork featuring Eduardo Aparicio Cárdenes",
+    "origin": "Señors @ Scale publisher artwork, preserved as published; includes the historical role and employer text shown in the 2025 recording art"
+  },
+  "booking": {
+    "src": "/images/mentoring/eduardo-mentoring-welcome-432.webp",
+    "highDensitySrc": "/images/mentoring/eduardo-mentoring-welcome-864.webp",
+    "width": 432,
+    "height": 432,
+    "alt": "",
+    "origin": "Owner-approved transparent standard and high-density WebPs supplied on 4 December 2026"
+  },
+  "strategic_mentorship": {
+    "src": "/images/blog/strategic-mentorship-maximising-impact-with-new-joiners/hero-strategic-mentorship-maximising-impact-with-new-joiners.jpeg",
+    "width": 800,
+    "height": 450,
+    "alt": "",
+    "origin": "Existing cover of the linked site article"
+  },
+  "channeling_failure": {
+    "src": "/images/blog/channeling-failure-into-success-mentoring-lessong-for-engineers.webp",
+    "width": 1536,
+    "height": 1024,
+    "alt": "",
+    "origin": "Existing cover of the linked site article"
+  }
+}

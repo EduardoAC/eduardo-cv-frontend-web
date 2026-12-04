@@ -200,9 +200,7 @@
 }
 
 .speaker .control {
-  @include editorial.action;
-  padding: 0.35rem 0.7rem;
-  font-size: 0.875rem;
+  @include editorial.control;
 
   [aria-hidden='true'] {
     font: inherit;
@@ -221,29 +219,7 @@
 }
 
 .speaker .control.primary {
-  --action-surface: light-dark(
-    var(--color-surface-inverse),
-    color-mix(in srgb, var(--color-surface-elevated), var(--color-link) 26%)
-  );
-  --action-border: light-dark(
-    var(--action-surface),
-    color-mix(in srgb, var(--color-surface-elevated), var(--color-link) 40%)
-  );
-  --action-text: light-dark(var(--color-text-inverse), var(--color-text-heading));
-
-  background: var(--action-surface);
-  border-color: var(--action-border);
-  color: var(--action-text);
-
-  &:hover {
-    --action-surface: light-dark(
-      color-mix(in srgb, var(--color-surface-inverse) 88%, var(--color-page-background)),
-      color-mix(in srgb, var(--color-surface-elevated), var(--color-link) 32%)
-    );
-
-    border-color: var(--action-border);
-    color: var(--action-text);
-  }
+  @include editorial.primary-control;
 }
 
 .featureLead, .selectedTalk {

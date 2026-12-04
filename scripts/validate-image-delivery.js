@@ -79,7 +79,7 @@ const validateImageComponents = () => {
 
     for (const imageTag of extractSelfClosingTags(source, 'img')) {
       const isBlogImage = relativePath.startsWith('components/blog/');
-      const isMentorAvatar = relativePath === 'app/mentor-profile/ReviewsGrid.tsx';
+      const isMentorAvatar = relativePath === 'app/mentoring/ReviewsGrid.tsx';
 
       if (!hasAttribute(imageTag, 'alt')) {
         addError(`${relativePath}: raw img tag is missing alt.`);

@@ -1,0 +1,135 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { chromium, expect } from '@playwright/test';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import exportedHtml from '../scripts/lib/exported-html.js';
+
+const root = process.env.MENTOR_EXPORT_DIR ?? fileURLToPath(new URL('../dist/', import.meta.url));
+const host = 'https://eduardoac.dev';
+const destination = '/mentoring';
+const legacy = ['/mentor-profile', '/mentor-profile/', '/mentor-profile.html'];
+const base = process.env.MENTOR_PAGES_URL;
+const page = readFileSync(join(root, 'mentoring.html'), 'utf8');
+const sitemap = readFileSync(join(root, 'sitemap.xml'), 'utf8');
+const digest = body => createHash('sha256').update(body).digest('hex');
+const catalogue = JSON.parse(readFileSync(new URL('../app/mentoring/testimonial-catalogue.json', import.meta.url)));
+const sensitive = ['adplist', 'mentoring-club'].flatMap(platform =>
+  JSON.parse(readFileSync(new URL(`../app/mentoring/${platform}-reviews.json`, import.meta.url)))
+    .flatMap(({ image, text }) => [image, text].filter(value => typeof value === 'string' && value.length > 30)),
+);
+
+function validatePage(body) {
+  const document = exportedHtml.readHtml(body);
+  assert.deepEqual(document.canonical, [host + destination], 'Current canonical');
+  assert.equal(document.idCounts.get('mentor-title'), 1, 'Mentoring heading, not a generic fallback');
+  assert.equal(document.idCounts.get('booking'), 1, 'Booking destination exists');
+  assert(!document.meta('robots').some(value => /noindex|none/i.test(value)), 'Public page is indexable');
+  assert(document.links.includes('https://adplist.org/mentors/eduardo-dev'), 'Public feedback and booking source');
+  for (const record of catalogue.legacyRecords) assert.equal(document.idCounts.get('testimonial-' + record.id), 1);
+}
+
+function validateSitemap(body) {
+  assert.equal(body.split('<loc>' + host + destination + '</loc>').length - 1, 1, 'New sitemap entry');
+  assert(!body.includes('<loc>' + host + legacy[0] + '</loc>'), 'Old URL must not be in the sitemap');
+}
+
+function validateArtifact(actual, expected, label) {
+  assert.equal(actual.status, 200, label + ' status');
+  assert.equal(digest(actual.body), digest(expected), label + ' matches the frozen export');
+}
+
+function validateRedirect(status, location, source) {
+  assert([301, 308].includes(status), source + ' permanent redirect');
+  assert(location, source + ' Location');
+  const target = new URL(location, base ?? host);
+  assert.equal(target.origin, base ? new URL(base).origin : host);
+  assert.equal(target.pathname, destination);
+  assert.equal(target.hash, '', 'Location leaves the original browser fragment intact');
+}
+
+function assertPublic(body) {
+  assert(!body.includes('data-testimonial-preview'), 'Export contains the private archive preview');
+  assert(!sensitive.some(value => body.includes(value) || body.includes(JSON.stringify(value).slice(1, -1))),
+    'Export contains an original testimonial or reviewer photo URL');
+}
+
+test('public mentoring export and redirect rules are ready for Pages', () => {
+  validatePage(page);
+  validateSitemap(sitemap);
+  const redirects = readFileSync(join(root, '_redirects'), 'utf8').split('\n');
+  for (const source of legacy) assert.equal(redirects.filter(rule => rule.split(/\s+/)[0] === source).length, 1);
+  for (const source of legacy) assert(redirects.includes(source + ' ' + destination + ' 301'));
+  assert(!existsSync(join(root, 'mentor-profile.html')));
+  assert.match(readFileSync(join(root, '_headers'), 'utf8'), /\n\/mentoring\n\s+Cache-Control: public, max-age=0, must-revalidate/);
+  for (const file of readdirSync(root, { recursive: true, withFileTypes: true })) {
+    if (!file.isFile() || !/\.(html|js|json|txt|rsc)$/.test(file.name)) continue;
+    assertPublic(readFileSync(join(file.parentPath, file.name), 'utf8'));
+  }
+});
+
+test('release checks reject known stale, invalid and private responses', () => {
+  assert.throws(() => validatePage(page.replace(host + destination, host + legacy[0])));
+  assert.throws(() => validateSitemap(sitemap.replace(host + destination, host + legacy[0])));
+  assert.throws(() => validateRedirect(200, null, legacy[0]));
+  assert.throws(() => validateArtifact({ status: 404, body: '' }, page, destination));
+  assert.throws(() => validateArtifact({ status: 200, body: '<main>Generic fallback</main>' }, page, destination));
+  assert.throws(() => validateArtifact({ status: 200, body: page + 'stale revision' }, page, destination));
+  assert.throws(() => assertPublic('<div data-testimonial-preview>'));
+  assert(sensitive.length > 0);
+  assert.throws(() => assertPublic(sensitive[0]));
+});
+
+test('Pages serves ordinary warm requests and redirects with the matching export', {
+  skip: !base && 'Set MENTOR_PAGES_URL to the local Wrangler Pages server.',
+}, async () => {
+  for (let round = 0; round < 2; round++) {
+    for (const route of [...legacy, legacy[0] + '?source=profile']) {
+      const response = await fetch(new URL(route, base), { redirect: 'manual' });
+      validateRedirect(response.status, response.headers.get('location'), route);
+      assert.equal(new URL(response.headers.get('location'), base).search, new URL(route, base).search);
+      await response.body?.cancel();
+      const target = await fetch(new URL(route, base));
+      validateArtifact({ status: target.status, body: await target.text() }, page, route);
+    }
+    for (const [route, expected] of [[destination, page], [destination + '?source=profile', page], ['/sitemap.xml', sitemap]]) {
+      const response = await fetch(new URL(route, base));
+      validateArtifact({ status: response.status, body: await response.text() }, expected, route);
+    }
+    const missing = await fetch(new URL('/mentoring/no-such-page', base));
+    assert.equal(missing.status, 404, 'Missing routes do not serve generic 200s');
+    await missing.body?.cancel();
+  }
+});
+
+
+test('browser preserves a legacy review deep link and refreshes the public page', {
+  skip: !base && 'Set MENTOR_PAGES_URL to the local Wrangler Pages server.',
+}, async () => {
+  const browser = await chromium.launch();
+  try {
+    const context = await browser.newContext({ javaScriptEnabled: false, serviceWorkers: 'block' });
+    const tab = await context.newPage();
+    const anchor = 'testimonial-mentoring-club-16';
+    const response = await tab.goto(new URL(legacy[0] + '#' + anchor, base).href);
+    assert.equal(response.status(), 200);
+    assert.equal(new URL(tab.url()).pathname, destination);
+    assert.equal(new URL(tab.url()).hash, '#' + anchor);
+    await expect(tab.locator(':target')).toHaveAttribute('id', anchor);
+    const reviewLink = tab.getByRole('link', { name: 'Read mentee reviews on ADPList' });
+    await expect(reviewLink).toBeVisible();
+    const feedback = tab.locator('#testimonials');
+    const boxes = await Promise.all([
+      feedback.getByRole('heading').boundingBox(), feedback.locator('p').boundingBox(), reviewLink.boundingBox(),
+    ]);
+    const [heading, copy, link] = boxes;
+    assert(copy.y - (heading.y + heading.height) < 48, 'Fragment targets do not insert visual rows');
+    assert(link.width < (await feedback.boundingBox()).width, 'Feedback link keeps its natural width');
+    assert.equal((await tab.reload()).status(), 200);
+    await expect(tab.locator(':target')).toHaveAttribute('id', anchor);
+  } finally {
+    await browser.close();
+  }
+});

@@ -26,9 +26,9 @@ const profiles: ProfileItem[] = [
     link: '/about',
   },
   {
-    title: 'Mentor',
+    title: 'Mentoring',
     imgUrl: '/images/profiles/mentor-profile-490px.webp',
-    link: '/mentor-profile',
+    link: '/mentoring',
   },
   {
     title: 'backend developer',

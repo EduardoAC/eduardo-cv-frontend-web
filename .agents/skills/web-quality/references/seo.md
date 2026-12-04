@@ -49,6 +49,8 @@ For speaking, run `npm run speaker:verify -- --json` against the real static exp
 
 Compare the initial HTML from the reviewed and candidate exports. For a metadata edit, record the route, H1, canonical, title, description and inherited social text. Reuse that inventory for the outcome report. Check uniqueness and the approved rendered values with the gate, and review scope, overlap and evidence against the visible content with editorial judgement. Check status, redirects, robots, sitemap and structured data where affected. Record public responses separately from the local export and reserve ranking claims for measured results. [Google Search Central](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)
 
+Check that each machine-readable URL has a single source. A static public file and a framework-generated route for the same path can conflict in development even when the export looks correct. Verify the ordinary response in both modes when changing route ownership.
+
 ## Audit a connected content area
 
 1. Save the reviewed export and run the native inventory. Compare neighbouring pages by the question they answer and the evidence they offer. Shared context can serve an overview, method, worked implementation or historical record. Use page/query data to assess observed competition.
@@ -65,3 +67,7 @@ Metadata consistency is the default when search, social and content discovery co
 ## Strategic discovery
 
 Use the [canonical discovery method](discovery.md) and [compact report format](discovery-report-template.md) for strategic audits. Keep narrow implementation checks scoped to their approved outcome. The method owns comparison triggers, PROPOSE/RETAIN/INVESTIGATE decisions, branding and missing-asset investigation.
+
+### Verify the served move
+
+Check the generated artifact, hosting runtime and production hostname separately. Replay ordinary repeated responses against the frozen export. Include negative controls for a cached legacy 200, wrong canonical, stale sitemap, missing destination and generic fallback HTML returning 200. Verify a historic fragment in the browser after a permanent redirect. When a route has a private preview mode, keep the public export as the default and scan the deployable HTML and client payloads for preview-only content before upload. A crawler directive alone cannot enforce publication scope.

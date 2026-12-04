@@ -1,0 +1,305 @@
+{
+  "version": 2,
+  "parent": {
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "required_skills": [
+      "software-factory"
+    ],
+    "conditional_skills": [
+      "frontend-architecture",
+      "web-quality",
+      "editorial-identity",
+      "web-experience-design",
+      "visual-regression",
+      "speaker-content",
+      "factory-outcome-audit"
+    ]
+  },
+  "agents": {
+    "evidence_scout": {
+      "model": "gpt-6-luna",
+      "effort": "medium",
+      "required_skills": [
+        "software-factory",
+        "frontend-architecture"
+      ],
+      "conditional_skills": [
+        "factory-outcome-audit",
+        "web-quality",
+        "editorial-identity",
+        "speaker-content",
+        "web-experience-design",
+        "visual-regression"
+      ]
+    },
+    "seo_release_reviewer": {
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "required_skills": [
+        "web-quality",
+        "frontend-architecture",
+        "factory-outcome-audit",
+        "editorial-identity"
+      ],
+      "conditional_skills": [
+        "speaker-content",
+        "software-factory"
+      ]
+    },
+    "editorial_content_reviewer": {
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "required_skills": [
+        "editorial-identity",
+        "factory-outcome-audit"
+      ],
+      "conditional_skills": [
+        "speaker-content",
+        "web-quality",
+        "web-experience-design"
+      ]
+    },
+    "design_style_reviewer": {
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "required_skills": [
+        "web-experience-design",
+        "visual-regression",
+        "factory-outcome-audit",
+        "frontend-architecture"
+      ],
+      "conditional_skills": [
+        "editorial-identity",
+        "web-quality"
+      ]
+    },
+    "engineering_quality_reviewer": {
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "required_skills": [
+        "frontend-architecture",
+        "web-quality",
+        "factory-outcome-audit"
+      ],
+      "conditional_skills": [
+        "visual-regression",
+        "software-factory",
+        "web-experience-design"
+      ]
+    },
+    "factory_learning_reviewer": {
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "required_skills": [
+        "software-factory",
+        "factory-outcome-audit"
+      ],
+      "conditional_skills": [
+        "frontend-architecture",
+        "web-quality",
+        "editorial-identity",
+        "web-experience-design",
+        "visual-regression",
+        "speaker-content"
+      ]
+    },
+    "seo_escalation_reviewer": {
+      "model": "gpt-6.2-sol",
+      "effort": "high",
+      "required_skills": [
+        "web-quality",
+        "frontend-architecture",
+        "factory-outcome-audit"
+      ],
+      "conditional_skills": [
+        "software-factory"
+      ]
+    },
+    "quality_escalation_reviewer": {
+      "model": "gpt-6.2-sol",
+      "effort": "high",
+      "required_skills": [
+        "factory-outcome-audit",
+        "software-factory"
+      ],
+      "conditional_skills": [
+        "frontend-architecture",
+        "web-quality",
+        "editorial-identity",
+        "web-experience-design",
+        "visual-regression",
+        "speaker-content"
+      ]
+    }
+  },
+  "triggers": {
+    "route": [
+      "seo_release_reviewer",
+      "engineering_quality_reviewer"
+    ],
+    "metadata": [
+      "seo_release_reviewer",
+      "editorial_content_reviewer"
+    ],
+    "content": [
+      "editorial_content_reviewer",
+      "seo_release_reviewer"
+    ],
+    "media": [
+      "editorial_content_reviewer",
+      "design_style_reviewer",
+      "seo_release_reviewer",
+      "engineering_quality_reviewer"
+    ],
+    "visual": [
+      "design_style_reviewer"
+    ],
+    "shared_style": [
+      "design_style_reviewer",
+      "engineering_quality_reviewer"
+    ],
+    "behavior": [
+      "engineering_quality_reviewer"
+    ],
+    "architecture": [
+      "engineering_quality_reviewer"
+    ],
+    "privacy": [
+      "engineering_quality_reviewer"
+    ],
+    "performance": [
+      "engineering_quality_reviewer",
+      "seo_release_reviewer"
+    ],
+    "delivery": [
+      "seo_release_reviewer",
+      "engineering_quality_reviewer"
+    ],
+    "factory": [
+      "factory_learning_reviewer"
+    ],
+    "docs": []
+  },
+  "order": [
+    "editorial_content_reviewer",
+    "design_style_reviewer",
+    "engineering_quality_reviewer",
+    "seo_release_reviewer",
+    "factory_learning_reviewer"
+  ],
+  "release_required": [
+    "seo_release_reviewer",
+    "engineering_quality_reviewer"
+  ],
+  "full_review": [
+    "editorial_content_reviewer",
+    "design_style_reviewer",
+    "engineering_quality_reviewer",
+    "seo_release_reviewer"
+  ],
+  "optional_agents": [
+    "evidence_scout",
+    "factory_learning_reviewer"
+  ],
+  "escalation_agents": [
+    "seo_escalation_reviewer",
+    "quality_escalation_reviewer"
+  ],
+  "validation": {
+    "base": [
+      "diff_hygiene",
+      "scope_and_contract",
+      "native_ci_and_hooks_as_applicable"
+    ],
+    "by_impact": {
+      "docs": [
+        "changed_doc_syntax_links"
+      ],
+      "route": [
+        "native_lint_type_tests",
+        "export_identity",
+        "canonical_metadata_sitemap_robots",
+        "redirect_deep_links",
+        "internal_links",
+        "delivery_cache_readiness"
+      ],
+      "metadata": [
+        "export_identity",
+        "canonical_metadata_sitemap_robots",
+        "source_fidelity"
+      ],
+      "content": [
+        "source_fidelity",
+        "changed_content_render",
+        "internal_links",
+        "export_identity",
+        "canonical_metadata_sitemap_robots"
+      ],
+      "media": [
+        "source_fidelity",
+        "asset_dimensions_and_delivery",
+        "visual_accessibility",
+        "consent_and_privacy",
+        "export_identity",
+        "canonical_metadata_sitemap_robots"
+      ],
+      "visual": [
+        "visual_accessibility",
+        "changed_render"
+      ],
+      "shared_style": [
+        "native_lint_type_tests",
+        "visual_accessibility",
+        "affected_shared_consumers"
+      ],
+      "behavior": [
+        "native_lint_type_tests",
+        "outside_in_regression"
+      ],
+      "architecture": [
+        "native_lint_type_tests",
+        "outside_in_regression",
+        "affected_shared_consumers"
+      ],
+      "privacy": [
+        "native_lint_type_tests",
+        "consent_and_privacy",
+        "outside_in_regression"
+      ],
+      "performance": [
+        "native_lint_type_tests",
+        "appropriate_performance_measurement",
+        "export_identity"
+      ],
+      "delivery": [
+        "export_identity",
+        "delivery_cache_readiness",
+        "redirect_deep_links",
+        "canonical_metadata_sitemap_robots"
+      ],
+      "factory": [
+        "native_factory_tests",
+        "negative_controls",
+        "configuration_and_skill_bindings"
+      ]
+    },
+    "release": [
+      "export_identity",
+      "mandatory_release_gates",
+      "canonical_metadata_sitemap_robots",
+      "delivery_cache_readiness",
+      "protected_regressions",
+      "independent_approval",
+      "post_publication_plan"
+    ],
+    "full_page": [
+      "source_fidelity",
+      "visual_accessibility",
+      "outside_in_regression",
+      "full_applicable_seo_assessment",
+      "appropriate_performance_measurement",
+      "consent_and_privacy"
+    ]
+  }
+}

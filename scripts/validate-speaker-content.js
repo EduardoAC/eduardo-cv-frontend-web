@@ -160,6 +160,8 @@ async function validateAppearance(appearance, { roots, articleSlugs, appearanceI
   if (detail !== undefined) {
     assert(isRecord(detail) && isTextList(detail.background) && detail.background.length > 0, 'Detail needs background');
     assert(detail.takeaways === undefined || isTextList(detail.takeaways), 'Invalid takeaways');
+    assert(detail.takeawaysTitle === undefined || isText(detail.takeawaysTitle), 'Invalid takeaways title');
+    assert(detail.takeawaysTitle === undefined || detail.takeaways?.length, 'A takeaways title needs takeaways');
     if (detail.playbook !== undefined) {
       const { title, steps } = detail.playbook ?? {};
       assert(isText(title) && isTextList(steps) && steps.length > 0, 'An ordered playbook needs a title and steps');
