@@ -67,3 +67,7 @@ Metadata consistency is the default when search, social and content discovery co
 ## Strategic discovery
 
 Use the [canonical discovery method](discovery.md) and [compact report format](discovery-report-template.md) for strategic audits. Keep narrow implementation checks scoped to their approved outcome. The method owns comparison triggers, PROPOSE/RETAIN/INVESTIGATE decisions, branding and missing-asset investigation.
+
+### Verify the served move
+
+Check the generated artifact, hosting runtime and production hostname separately. Replay ordinary repeated responses against the frozen export. Include negative controls for a cached legacy 200, wrong canonical, stale sitemap, missing destination and generic fallback HTML returning 200. Verify a historic fragment in the browser after a permanent redirect. When a route has a private preview mode, keep the public export as the default and scan the deployable HTML and client payloads for preview-only content before upload. A crawler directive alone cannot enforce publication scope.
