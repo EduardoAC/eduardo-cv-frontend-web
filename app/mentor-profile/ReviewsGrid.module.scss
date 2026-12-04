@@ -31,7 +31,7 @@
   align-items: center;
 
   h3 { font-size: 1.09rem; }
-  p { margin-block-start: 0.15rem; font-size: 0.9rem; }
+  p { margin-block-start: 0.15rem; font-size: 0.9rem; line-height: 1.4; }
 }
 
 .avatar {
@@ -70,9 +70,12 @@
 }
 
 .quote {
+  font-size: 1rem;
+  line-height: 1.6;
   white-space: pre-line;
   color: var(--color-text-primary);
 
+  [lang] { font-size: inherit; line-height: inherit; color: inherit; }
   &::before, &::after { content: none; }
 }
 
@@ -90,17 +93,22 @@
   padding-block-start: 0.7rem;
   border-block-start: 1px solid var(--color-border-subtle);
   color: var(--color-text-secondary);
-  font-size: 0.85rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
 
+  > * { font-size: inherit; line-height: inherit; }
   a:last-child { margin-inline-start: auto; }
 }
 
 .tags {
   list-style: none;
   padding: 0;
-  font-size: 0.79rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
 
   li {
+    font-size: inherit;
+    line-height: inherit;
     padding: 0.18rem 0.52rem;
     background: var(--color-surface-subtle);
     color: var(--color-text-secondary);

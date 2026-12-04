@@ -119,6 +119,41 @@ test('the visual preview loads the primary Inter font', async t => {
   assert(primaryFontLoaded, 'The preview fell back from the primary Inter font');
 });
 
+test('testimonial text keeps its card type scale in both themes', async t => {
+  const roles = [
+    ['blockquote, blockquote [lang]', 1, 1.6],
+    ['header p', 0.9, 1.4],
+    ['ul[aria-label="Original review tags"] > li', 0.8125, 1.35],
+    ['footer > *', 0.875, 1.4],
+  ];
+
+  for (const theme of ['light', 'dark']) {
+    const { page } = await browserPreview(t, { colorScheme: theme });
+    await page.addInitScript(value => localStorage.setItem('eduardoac-theme-preference', value), theme);
+    await served(page, route);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    await page.getByRole('button', { name: 'Show all testimonials' }).click();
+    const cards = page.locator('#testimonials li[id^="testimonial-"]');
+    await expect(cards.filter({ visible: true })).toHaveCount(24);
+
+    for (const width of [1440, 375]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const [selector, size, leading] of roles) {
+        const actual = await cards.locator(selector).evaluateAll(nodes => {
+          const rootSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
+          return nodes.map(node => {
+            const style = getComputedStyle(node);
+            return [parseFloat(style.fontSize) / rootSize, parseFloat(style.lineHeight) / rootSize];
+          });
+        });
+        assert(actual.length > 0 && actual.every(([font, line]) =>
+          Math.abs(font - size) < 0.001 && Math.abs(line - size * leading) < 0.002),
+        `${theme} at ${width}px: expected ${selector} at ${size}rem with ${leading} line height`);
+      }
+    }
+  }
+});
+
 test('mentor metadata, indexability and contextual resource paths agree in served HTML', async t => {
   const { page, requests } = await browserPreview(t, { javaScriptEnabled: false });
   const { parsed } = await served(page, route);
