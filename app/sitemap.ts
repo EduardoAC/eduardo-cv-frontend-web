@@ -36,7 +36,8 @@ const staticRoutes: Array<{
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages = staticRoutes.map(({ path, priority }) => ({
     url: `${baseUrl}${path}`,
-    ...(path !== '/speaker' && { lastModified: new Date() }),
+    // Speaking and mentoring do not have a tracked content modification date.
+    ...(path !== '/speaker' && path !== '/mentoring' && { lastModified: new Date() }),
     changeFrequency: 'monthly' as const,
     priority,
   }));
