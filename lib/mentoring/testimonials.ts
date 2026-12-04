@@ -47,7 +47,7 @@ type Source = {
 export type Testimonial = {
   id: string;
   publication: 'legacy-only' | 'approved' | 'pending' | 'withdrawn';
-  author: { name: string; role: string; portrait?: TestimonialPortrait };
+  author: { name: string; role: string; portrait?: TestimonialPortrait; legacyAvatar?: string };
   text: string;
   date: { label: string; iso: string } | null;
   originalTags: readonly string[];
@@ -66,6 +66,10 @@ const months = [
 const categoryValues = new Set<string>(testimonialCategories);
 const platformValues = new Set<string>(legacyPlatforms);
 const publicationValues = new Set<string>(['legacy-only', 'approved', 'pending', 'withdrawn']);
+const legacyAvatarPatterns: Record<LegacyPlatform, RegExp> = {
+  adplist: /^https:\/\/adplist-bucket\.s3\.amazonaws\.com\/media\/profile_photos\/[a-z0-9_-]+\.(?:jpe?g|png|webp|avif)$/i,
+  'mentoring-club': /^https:\/\/mentoring-club-mentors\.s3\.eu-central-1\.amazonaws\.com\/profilepics\/medium\/[a-z0-9_-]+\.(?:jpe?g|png|webp|avif)$/i,
+};
 
 function legacyDate(label: string) {
   const monthFirst = /^([A-Za-z]+) (\d{1,2}), (\d{4})$/.exec(label);
@@ -138,7 +142,7 @@ export function reconcileLegacyTestimonials(
     return {
       id: record.id,
       publication: record.publication as Testimonial['publication'],
-      author: { name: review.name, role: review.title, ...(portrait && { portrait }) },
+      author: { name: review.name, role: review.title, ...(portrait && { portrait }), legacyAvatar: review.image },
       text: review.text,
       date: legacyDate(review.date),
       originalTags: review.badges ?? [],
@@ -176,6 +180,9 @@ export function projectTestimonials(
         name: author.name,
         role: author.role,
         ...(author.portrait && { portrait: checkedPortrait(author.portrait) }),
+        ...(surface === 'existing-archive' && !author.portrait && source.kind === 'legacy-archive'
+          && source.platform !== 'direct' && author.legacyAvatar && legacyAvatarPatterns[source.platform].test(author.legacyAvatar)
+          && { legacyAvatar: author.legacyAvatar }),
       },
       text,
       date: date && { label: date.label, iso: date.iso },

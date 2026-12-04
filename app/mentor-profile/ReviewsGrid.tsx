@@ -1,22 +1,9 @@
-import Image from 'next/image';
 import { Fragment } from 'react';
 import type { PublicTestimonial } from '@/lib/mentoring/testimonials';
+import ReviewerAvatar from './ReviewerAvatar';
 import TestimonialsArchive from './TestimonialsArchive';
 import { platformNames } from './data';
 import styles from './ReviewsGrid.module.scss';
-
-function ReviewerAvatar({ name, portrait }: PublicTestimonial['author']) {
-  if (portrait) {
-    return <Image src={portrait.src} width={portrait.width} height={portrait.height}
-      alt="" sizes="56px" loading="lazy" className={styles.avatar} />;
-  }
-
-  const parts = name.trim().split(/\s+/);
-  const initials = [parts[0], parts.length > 1 ? parts[parts.length - 1] : undefined]
-    .map(part => Array.from(part ?? '')[0] ?? '').join('').toUpperCase();
-
-  return <span aria-hidden="true" className={`${styles.avatar} ${styles.avatarFallback}`}>{initials}</span>;
-}
 
 function ReviewText({ text, languages }: Pick<PublicTestimonial, 'text' | 'languages'>) {
   if (!text.trim()) return null;

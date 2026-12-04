@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
@@ -25,8 +25,12 @@ const articleRoutes = [
 const recordings = ['/speaker/mentorship-at-scale', '/speaker/can-ai-take-this'];
 const mentoringProfile = 'https://adplist.org/mentors/eduardo-dev';
 const otherHosts = new Set(['o4509820055126016.ingest.de.sentry.io']);
+const avatarUrls = new Set(['adplist', 'mentoring-club'].flatMap(platform =>
+  JSON.parse(readFileSync(new URL(`../app/mentor-profile/${platform}-reviews.json`, import.meta.url)))
+    .map(review => review.image).filter(url => !url.endsWith('/defaultMentor.jpg')),
+));
 
-async function browserPreview(t, options = {}) {
+async function browserPreview(t, options = {}, avatarResponse) {
   const browser = await chromium.launch();
   t.after(() => browser.close());
   const context = await browser.newContext({ serviceWorkers: 'block', ...options });
@@ -47,12 +51,50 @@ async function browserPreview(t, options = {}) {
         body: 'window.mentorTestEvents = []; window.gtag = (...args) => window.mentorTestEvents.push(args);',
       });
     }
+    if (route.request().resourceType() === 'image' && avatarUrls.has(url.href)) {
+      return avatarResponse ? avatarResponse(route) : route.abort();
+    }
     requests.external.add(url.hostname);
     return route.abort();
   });
 
   return { page: await context.newPage(), requests };
 }
+
+test('legacy avatar URLs load photos or fall back to initials independently', async t => {
+  const adplist = 'https://adplist-bucket.s3.amazonaws.com/media/profile_photos/4c5945b9580240b79f11c2a0ae97c912FxTgB.webp';
+  const club = 'https://mentoring-club-mentors.s3.eu-central-1.amazonaws.com/profilepics/medium/d8ed8525-0fe4-47be-89bf-6ca73981a4e4.jpg';
+  for (const [colorScheme, javaScriptEnabled, successfulUrl] of [['light', true, adplist], ['dark', false, club]]) {
+    const { page } = await browserPreview(t, { colorScheme, javaScriptEnabled, viewport: { width: 768, height: 900 } }, request => {
+      if (request.request().url() !== successfulUrl) return request.fulfill({ status: 404 });
+      assert.equal(request.request().headers().referer, undefined);
+      return request.fulfill({
+        contentType: 'image/svg+xml',
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56"><path fill="#267963" d="M0 0h56v56H0z"/></svg>',
+      });
+    });
+    await served(page, route);
+    if (javaScriptEnabled) await expect(page.getByRole('button', { name: 'Show all testimonials' })).toBeVisible();
+    const diego = page.locator('#testimonial-adplist-01 header');
+    const billal = page.locator('#testimonial-mentoring-club-01 header');
+    const [loaded, failed, failedInitials] = successfulUrl === adplist ? [diego, billal, 'BP'] : [billal, diego, 'DC'];
+    await loaded.scrollIntoViewIfNeeded();
+    await expect(loaded.locator('img')).toHaveAttribute('src', successfulUrl);
+    await expect.poll(() => loaded.locator('img').evaluate(image => image.naturalWidth)).toBe(56);
+    if (javaScriptEnabled) await expect(loaded.getByText('DC', { exact: true })).toHaveCount(0);
+    await failed.scrollIntoViewIfNeeded();
+    await expect(failed.getByText(failedInitials, { exact: true })).toBeVisible();
+    if (javaScriptEnabled) await expect(failed.locator('img')).toHaveCount(0);
+    else {
+      const image = failed.locator('img');
+      await expect.poll(() => image.evaluate(node => node.complete && !node.naturalWidth)).toBe(true);
+      const avatar = failed.locator(':scope > span');
+      const fallbackCrop = await avatar.screenshot();
+      await image.evaluate(node => node.remove());
+      assert(fallbackCrop.equals(await avatar.screenshot()), 'The failed image does not obscure the initials without JavaScript');
+    }
+  }
+});
 
 async function served(page, path) {
   const response = await page.goto(origin + path);

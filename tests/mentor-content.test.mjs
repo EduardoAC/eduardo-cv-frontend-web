@@ -141,6 +141,27 @@ test('approved portraits are local, dimensioned assets and the archive otherwise
   assert(!initialRecords.some(record => 'image' in record.author));
 });
 
+test('reuses each original profile photo only on its legacy archive record', () => {
+  const records = reconcile();
+  const avatars = projectTestimonials(records, 'existing-archive');
+  const providerDefaults = 'https://www.mentoring-club.com/assets/img/defaultMentor.jpg';
+  const byId = new Map(avatars.map(record => [record.id, record.author]));
+  for (const record of records) {
+    const { legacyAvatar, portrait } = record.author;
+    assert.equal(byId.get(record.id).legacyAvatar, portrait || legacyAvatar === providerDefaults ? undefined : legacyAvatar);
+  }
+  assert.equal(new Set(avatars.flatMap(({ author }) => author.legacyAvatar ?? [])).size, 16);
+  const [record] = records;
+  const project = changes => projectTestimonials([{ ...record, publication: 'approved', ...changes }], 'existing-archive')[0].author;
+  for (const legacyAvatar of [
+    'https://example.com/portrait.webp',
+    archive['mentoring-club'][0].image,
+    record.author.legacyAvatar + '?tracking=1',
+  ]) assert.equal(project({ author: { ...record.author, legacyAvatar } }).legacyAvatar, undefined);
+  assert.equal(project({ source: { kind: 'direct-submission', platform: 'direct' } }).legacyAvatar, undefined);
+  assert.equal(projectTestimonials([{ ...record, publication: 'approved' }])[0].author.legacyAvatar, undefined);
+});
+
 test('keeps historical letter evidence distinct from proposed metrics, booking and the featured story', async () => {
   const letter = mentoringExcellenceLetter;
   assert.equal(letter.issuedOn, '2025-07-20');

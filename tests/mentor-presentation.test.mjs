@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { DomUtils } from 'htmlparser2';
+import { legacyReviewDigest } from '../lib/mentoring/testimonials.ts';
 import exportedHtml from '../scripts/lib/exported-html.js';
 import { verifyMentorComposition } from './lib/mentor-presentation.mjs';
 
@@ -21,7 +22,7 @@ const mediaSlots = [...(media.hero ? [hero] : []), story, recording, ...articles
 const help = findAll(id('how-i-can-help'), 'li');
 const approach = findAll(id('approach'), 'li');
 const booking = id('booking');
-const { approvedPortraits } = JSON.parse(readFileSync(new URL('../app/mentor-profile/testimonial-catalogue.json', import.meta.url)));
+const { approvedPortraits, legacyRecords } = JSON.parse(readFileSync(new URL('../app/mentor-profile/testimonial-catalogue.json', import.meta.url)));
 
 function verifyBookingAction(links) {
   assert.deepEqual(links[0], ['Book a mentoring session', 'https://adplist.org/mentors/eduardo-dev'], 'Booking intent and destination');
@@ -86,13 +87,30 @@ test('renders authorised local responsive visuals and actionable no-JS recording
   assert(articles.every(card => text(find(card, 'a')) === 'Read article'));
 });
 
-test('renders approved avatars on the corresponding records and uses initials for the rest', () => {
+test('renders original avatars on the corresponding records and uses initials for provider defaults', () => {
   const archive = findAll(id('testimonials'), 'li').filter(card => card.attribs.id?.startsWith('testimonial-'));
-  const displayedIds = archive.filter(card => find(card, 'img')).map(card => card.attribs.id.slice('testimonial-'.length));
+  const displayedIds = archive.filter(card => find(card, 'img')?.attribs.src.startsWith('/'))
+    .map(card => card.attribs.id.slice('testimonial-'.length));
   verifyPortraitCoverage(Object.keys(approvedPortraits), displayedIds);
   const [first, next] = archive.map(card => card.attribs.id.slice('testimonial-'.length));
   assert.throws(() => verifyPortraitCoverage([first], []), /coverage must match approvals/);
   assert.throws(() => verifyPortraitCoverage([first], [next]), /coverage must match approvals/);
+
+  const cards = new Map(archive.map(card => [card.attribs.id, card]));
+  for (const platform of ['adplist', 'mentoring-club']) {
+    const reviews = JSON.parse(readFileSync(new URL(`../app/mentor-profile/${platform}-reviews.json`, import.meta.url)));
+    for (const review of reviews) {
+      const { id } = legacyRecords.find(record => record.platform === platform && record.sha256 === legacyReviewDigest(review));
+      if (approvedPortraits[id]) continue;
+      const image = find(cards.get('testimonial-' + id), 'img');
+      if (review.image.endsWith('/defaultMentor.jpg')) assert.ok(!image, id);
+      else {
+        assert.equal(image?.attribs.src, review.image, id);
+        assert.equal(image.attribs.loading, 'lazy');
+        assert.equal(image.attribs.referrerpolicy, 'no-referrer');
+      }
+    }
+  }
 });
 
 test('preserved text cannot compensate for stripped required media', () => {

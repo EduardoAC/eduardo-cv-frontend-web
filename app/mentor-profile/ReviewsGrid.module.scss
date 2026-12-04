@@ -35,20 +35,38 @@
 }
 
 .avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
   inline-size: 3.25rem;
   block-size: 3.25rem;
   flex: 0 0 3.25rem;
+  overflow: hidden;
   border-radius: 50%;
   border: 1px solid var(--color-border-subtle);
   background: var(--color-surface-subtle);
+}
+
+.avatarPhoto {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
   object-fit: cover;
 }
 
 .avatarFallback {
-  display: grid;
-  place-items: center;
   font-weight: 650;
   color: var(--color-text-heading);
+}
+
+/* Clip the browser's broken-image mark while the fallback is visible, including without JavaScript. */
+.avatarFallback + .avatarPhoto {
+  inset: -14px;
+  inline-size: calc(100% + 28px);
+  block-size: calc(100% + 28px);
+  max-inline-size: none;
+  max-block-size: none;
 }
 
 .quote {
