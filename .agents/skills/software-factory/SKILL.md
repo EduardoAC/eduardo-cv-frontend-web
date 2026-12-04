@@ -14,7 +14,11 @@ Identify the audience, job and reviewed starting point. Mark intentional changes
 
 Use [formal delivery](references/delivery.md) when a formal gate is needed. Otherwise record the smallest useful evidence against the final candidate. Keep private materials outside runtime assets. Report unresolved checks. Release actions need separate authorisation.
 
-At closeout, compare implementation, checks and owner feedback with the reviewed starting point. Keep local decisions local. Consolidate durable preferences, reusable practices and deterministic checks in the owning tracked context, skill or harness. Use [learn from delivery](references/delivery.md#learn-from-delivery) for a formal replay and verify that Git contains the operating guidance.
+## Prompt closeout
+
+Measure each owner prompt, including read-only work, from the provider counter before the prompt to the latest available counter before closeout. Report total, input, cached and uncached input, output and reasoning within output where available. Record the model, effort, elapsed time, tool count and cutoff. Mark missing counters and any trailing work outside the measurement. Keep ongoing prompts and phase windows non-overlapping. Keep raw session records private.
+
+After each iteration, compare the outcome, checks and owner feedback with the reviewed starting point. Validate and record a reusable improvement in the owning tracked skill, rule, context or test. Keep local decisions local. Record when the evidence supports no change. Use [learn from delivery](references/delivery.md#learn-from-delivery) for a formal replay and verify the resulting guidance in Git.
 
 ## Pull request descriptions
 
