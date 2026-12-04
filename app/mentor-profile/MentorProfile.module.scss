@@ -84,25 +84,14 @@
 
 .action,
 .primaryAction {
-  @include editorial.action;
-  border-radius: 0.55rem;
+  @include editorial.control;
+  border-radius: 0.5rem;
+  white-space: nowrap;
   text-decoration: none;
   text-align: center;
-
-  &:hover { text-decoration: underline; }
 }
 
-.primaryAction {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: light-dark(var(--color-accent-contrast), var(--color-text-inverse));
-
-  &:hover {
-    background: var(--color-accent-hover);
-    border-color: var(--color-accent-hover);
-    color: light-dark(var(--color-accent-contrast), var(--color-text-inverse));
-  }
-}
+.primaryAction { @include editorial.primary-control; }
 
 .heroMedia,
 .bookingMedia,
@@ -118,6 +107,9 @@
   border-radius: 0.85rem;
 }
 
+.storyMedia img,
+.recordingMedia img { border-radius: 0.45rem; }
+
 .heroMedia {
   inline-size: min(100%, 25.5rem);
   justify-self: start;
@@ -128,35 +120,35 @@
 .storyMedia img,
 .recordingMedia img { object-fit: cover; aspect-ratio: 16 / 9; }
 .storyMedia figcaption { margin-block-start: 0.5rem; color: var(--color-text-secondary); }
-.storyMedia .play { inset: auto 0.55rem 0.55rem auto; }
-
 .preview {
   position: relative;
   display: block;
-  border-radius: 0.85rem;
+  border-radius: 0.45rem;
 
-  &:hover .play,
-  &:focus-visible .play { background: #192535; }
+  &:hover,
+  &:focus-visible { box-shadow: 0 0 0 2px var(--color-border-strong); }
 }
 
 .play {
   position: absolute;
-  inset: auto 0.65rem 0.65rem auto;
+  inset: auto 0.55rem 0.55rem auto;
   display: grid;
   place-items: center;
-  inline-size: clamp(2.55rem, 3.5vw, 3.1rem);
-  aspect-ratio: 1;
-  border: 1px solid #fff;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border: 1px solid var(--color-border-primary);
   border-radius: 50%;
-  background: #111b29;
+  background: var(--color-surface-blog-archive);
+  color: var(--color-link);
+  font-size: 0.75rem;
 
   &::after {
     content: '';
     inline-size: 0;
     block-size: 0;
-    margin-inline-start: 0.22rem;
-    border-block: 0.49rem solid transparent;
-    border-inline-start: 0.75rem solid #fff;
+    margin-inline-start: 0.16rem;
+    border-block: 0.36rem solid transparent;
+    border-inline-start: 0.55rem solid currentColor;
   }
 }
 
@@ -173,7 +165,7 @@
   inline-size: 1.5rem;
   block-size: 1.5rem;
   fill: none;
-  stroke: var(--color-accent);
+  stroke: var(--color-text-secondary);
   stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -198,7 +190,7 @@
   dd {
     order: -1;
     margin: 0;
-    color: var(--color-text-heading);
+    color: var(--color-text-primary);
     font-size: clamp(1.4rem, 1.1rem + 1.6vw, 2.35rem);
     font-weight: 700;
     letter-spacing: -0.04em;
@@ -241,9 +233,7 @@
 
 .helpGrid li,
 .article {
-  background: var(--color-surface-subtle);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 0.85rem;
+  @include editorial.archive-panel;
   min-inline-size: 0;
 }
 
@@ -264,7 +254,7 @@
 .stepNumber {
   display: block;
   margin-block-end: 0.3rem;
-  color: var(--color-link);
+  color: var(--color-text-heading);
   font-size: 1.36rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -273,12 +263,12 @@
 .stepCaption { font-weight: 650; }
 
 .recognition {
+  @include editorial.archive-panel;
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: start;
   gap: 0.7rem;
-  padding-block-start: 0.85rem;
-  border-block-start: 1px solid var(--color-border-subtle);
+  padding: clamp(0.9rem, 2vw, 1.25rem);
 
   h3 { margin-block-end: 0.3rem; }
   .action { margin-block: 0.65rem 0.3rem; }
@@ -311,7 +301,7 @@
 }
 
 .booking {
-  grid-template: 'heading illustration' auto 'details details' auto / minmax(0, 1fr) auto;
+  grid-template: 'heading illustration' auto 'details details' auto / minmax(0, 1fr) minmax(0, clamp(6rem, 36vw, 196px));
   align-items: center;
   gap: 0.7rem 0.85rem;
   margin-block-start: clamp(2.5rem, 5vw, 4.5rem);
@@ -335,8 +325,8 @@
 
 .bookingMedia {
   grid-area: illustration;
-  inline-size: clamp(3.25rem, 15vw, 4.25rem);
-  max-inline-size: 432px;
+  inline-size: 100%;
+  max-inline-size: 196px;
   justify-self: end;
 
   img { display: block; inline-size: 100%; block-size: auto; }
@@ -359,7 +349,7 @@
 
 @media (min-width: 43rem) {
   .booking {
-    grid-template: 'copy illustration' auto / minmax(0, 1fr) clamp(9rem, 30vw, 432px);
+    grid-template: 'copy illustration' auto / minmax(0, 1fr) clamp(9rem, 22vw, 252px);
     column-gap: 1.25rem;
   }
 
@@ -370,7 +360,7 @@
     > h2,
     .bookingDetails { grid-area: auto; }
   }
-  .bookingMedia { inline-size: 100%; }
+  .bookingMedia { max-inline-size: 252px; }
 }
 
 @media (min-width: 54rem) {

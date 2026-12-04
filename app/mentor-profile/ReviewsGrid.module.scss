@@ -13,15 +13,13 @@
 }
 
 .card {
+  @include editorial.archive-panel;
   display: grid;
   align-content: start;
   gap: 0.82rem;
   block-size: 100%;
   min-inline-size: 0;
   padding: clamp(1rem, 2vw, 1.4rem);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 0.85rem;
-  background: var(--color-surface-elevated);
   overflow-wrap: anywhere;
 }
 
@@ -129,17 +127,20 @@
 
 .filters button,
 .reveal button {
-  @include editorial.action;
+  @include editorial.control;
+  border-radius: 0.5rem;
 }
 
 .filters button[aria-pressed='true'] {
-  background: var(--color-accent);
-  color: light-dark(var(--color-accent-contrast), var(--color-text-inverse));
-  border-color: var(--color-accent);
+  @include editorial.active-tag;
+  background: var(--snap-tag-bg);
+  color: var(--snap-tag-color);
+  border-color: var(--snap-tag-border);
 
   &:hover {
-    background: var(--color-accent-hover);
-    color: var(--color-accent-contrast);
+    background: var(--snap-tag-bg-hover);
+    color: var(--snap-tag-color-hover);
+    border-color: var(--snap-tag-border-hover);
   }
 }
 

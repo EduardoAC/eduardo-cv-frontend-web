@@ -131,7 +131,7 @@ test('booking illustration selects the supplied file for each pixel density', as
       currentSrc: img.currentSrc, width: img.width, height: img.height,
     }));
     assert.equal(new URL(currentSrc).pathname, `/images/mentoring/eduardo-mentoring-welcome-${432 * deviceScaleFactor}.webp`);
-    assert.equal(width, 432);
+    assert.ok(width <= 252, 'The invitation illustration stays within its approved desktop display width');
     assert.equal(height, width);
     const heading = await booking.getByRole('heading').boundingBox();
     const firstParagraph = await booking.locator('p').first().boundingBox();
@@ -141,6 +141,22 @@ test('booking illustration selects the supplied file for each pixel density', as
     await back.focus();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/#top$/);
+  }
+});
+
+test('booking illustration stays within the responsive desktop and mobile display limits in both themes', async t => {
+  for (const colorScheme of ['light', 'dark']) {
+    for (const width of [375, 768, 1440]) {
+      const { page } = await browserPreview(t, { colorScheme, viewport: { width, height: 900 } });
+      await served(page, route);
+      const illustration = page.locator('#booking img');
+      await illustration.scrollIntoViewIfNeeded();
+      await expect.poll(() => illustration.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);
+      const bounds = await illustration.boundingBox();
+      const maxWidth = width < 688 ? 196 : 252;
+      assert(bounds.width <= maxWidth, `${colorScheme} ${width}px illustration width ${bounds.width}px exceeds ${maxWidth}px`);
+      assert(width >= await page.evaluate(() => document.documentElement.scrollWidth), `${colorScheme} ${width}px page has horizontal overflow`);
+    }
   }
 });
 
