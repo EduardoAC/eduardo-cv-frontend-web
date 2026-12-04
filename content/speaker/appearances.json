@@ -6790,7 +6790,14 @@
     "recording": {
       "status": "available",
       "watchUrl": "https://www.youtube.com/watch?v=e67nrLKoP-k",
-      "youtubeId": "e67nrLKoP-k"
+      "youtubeId": "e67nrLKoP-k",
+      "thumbnail": {
+        "src": "/images/speaker/mentorship-at-scale.png",
+        "width": 1920,
+        "height": 1080,
+        "alt": "Mentorship at Scale episode artwork featuring Eduardo Aparicio Cárdenes",
+        "credit": "Señors @ Scale · original episode artwork"
+      }
     },
     "premise": "Dan Neciu and I talk about mentoring engineers through career changes, promotions and burnout.",
     "detail": {
@@ -6798,6 +6805,15 @@
         "This was the first podcast I recorded. I left the conversation thinking about what I could have said better, especially when it came to explaining what good engineering mentoring feels like from the other side.",
         "Dan’s episode notes point to mock interviews, frontend system design and what changes as an engineer moves into Staff or Principal work. Those are good places to start if you’re preparing for a mentoring conversation about your next role.",
         "I wrote about that reaction in the days after the recording. The episode and the article make a useful pair: one is the conversation itself, the other is what I learnt by reflecting on it."
+      ],
+      "takeawaysTitle": "What we explore in this conversation",
+      "takeaways": [
+        "Turn unfamiliar knowledge gaps into manageable learning steps and choose a practical next action.",
+        "For promotions, make your contribution visible and build relationships alongside delivering technical work.",
+        "Practise explaining decisions and direction clearly so you can help others navigate complex engineering problems.",
+        "Use mock interviews and role-swapping to understand what interviewers are looking for.",
+        "As you grow towards Staff and Principal work, widen your influence and help other engineers make progress.",
+        "When facing burnout or frustration, identify which factors you can influence and work through them methodically."
       ],
       "relatedArticles": [
         "channeling-failure-into-success-mentoring-lessons-for-engineers",

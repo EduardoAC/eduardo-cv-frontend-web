@@ -132,7 +132,7 @@ export default async function TalkPage({ params }: Props) {
           )}
           {!!talk.detail.takeaways?.length && (
             <section className={styles.takeaways} aria-labelledby="talk-takeaways">
-              <h2 id="talk-takeaways">Key takeaways</h2>
+              <h2 id="talk-takeaways">{talk.detail.takeawaysTitle ?? 'Key takeaways'}</h2>
               <ul>{talk.detail.takeaways.map((takeaway) => <li key={takeaway}>{takeaway}</li>)}</ul>
             </section>
           )}
@@ -163,6 +163,13 @@ export default async function TalkPage({ params }: Props) {
             <section className={styles.resources} aria-labelledby="talk-resources">
               <h2 id="talk-resources">Resources</h2>
               <ResourceLinks resources={resources} />
+            </section>
+          )}
+          {talk.id === 'mentorship-at-scale' && (
+            <section className={styles.resources} aria-labelledby="mentor-next-step">
+              <h2 id="mentor-next-step">Explore one-to-one mentoring</h2>
+              <p>If you&apos;re working through similar challenges in your own engineering career, explore how I approach one-to-one mentorship.</p>
+              <Link href="/mentor-profile" prefetch={false}>Explore mentoring</Link>
             </section>
           )}
           {related.length > 0 && (

@@ -247,3 +247,28 @@ test('articles link back to appearances for both plain slugs and labelled refere
     }
   }
 });
+
+test('Mentorship at Scale keeps its canonical identity, authentic poster, takeaways and mentoring return path', () => {
+  const site = exportedHtml.resolveExport(exportDir, 'https://eduardoac.dev');
+  const talk = appearances.find(({ id }) => id === 'mentorship-at-scale');
+  const page = site.page('/speaker/mentorship-at-scale');
+  assert.equal(talk.title, 'Mentorship at Scale with Eduardo Aparicio Cardenes');
+  assert.equal(talk.date, '2025-08-24');
+  assert.equal(talk.recording.youtubeId, 'e67nrLKoP-k');
+  assert.equal(page.withTag('h1')[0] && DomUtils.textContent(page.withTag('h1')[0]), talk.title);
+  assert.equal(page.withTag('iframe').length, 0, 'The player stays idle until activated');
+  const recording = page.elements.find(node => node.attribs?.id === 'recording');
+  const poster = recording && DomUtils.findOne(node => node.name === 'img', recording.children);
+  const posterVariants = readJson('generated/site-image-manifest.json')[talk.recording.thumbnail.src].variants.map(({ src }) => src);
+  const renderedPosterVariants = poster?.attribs.srcset.split(', ').map(candidate => candidate.split(' ')[0]) ?? [];
+  assert(renderedPosterVariants.length >= 4);
+  assert(renderedPosterVariants.every(src => posterVariants.includes(src)), 'Rendered candidates come from the registered source variants');
+  const takeaways = page.elements.find(node => node.attribs?.['aria-labelledby'] === 'talk-takeaways');
+  assert.equal(DomUtils.textContent(DomUtils.findOne(node => node.name === 'h2', takeaways.children)), 'What we explore in this conversation');
+  assert.equal(DomUtils.findAll(node => node.name === 'li', takeaways.children).length, 6);
+  const mentoringPath = page.elements.find(node => node.attribs?.['aria-labelledby'] === 'mentor-next-step');
+  const mentorLink = mentoringPath && DomUtils.findOne(node => node.name === 'a' && node.attribs.href === '/mentor-profile', mentoringPath.children);
+  assert.equal(DomUtils.textContent(mentorLink), 'Explore mentoring');
+  assert(!page.elements.some(node => node.name === 'a' && /[?&]t=\d/.test(node.attribs.href ?? '')),
+    'No unverified chapter links are published');
+});

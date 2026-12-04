@@ -407,7 +407,7 @@ test('talk pages put media first and embed podcast videos on request', async (t)
       await expect(page.getByRole('region', { name: 'Conclusion' })).toBeVisible();
     }
     if (item.detail.takeaways?.length) {
-      const takeaways = page.getByRole('region', { name: 'Key takeaways' });
+      const takeaways = page.getByRole('region', { name: item.detail.takeawaysTitle ?? 'Key takeaways' });
       const size = await takeaways.evaluate((el) => getComputedStyle(el).fontSize);
       await expect(takeaways.getByRole('listitem').first()).toHaveCSS('font-size', size);
     }

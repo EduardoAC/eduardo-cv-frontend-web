@@ -74,6 +74,7 @@ export type Appearance = {
       sections: { title: string; body: string | string[]; resources?: SpeakerResource[] }[];
     };
     playbook?: { title: string; steps: string[] };
+    takeawaysTitle?: string;
     takeaways?: string[];
     conclusion?: string;
     relatedArticles?: (string | { slug: string; title: string })[];
