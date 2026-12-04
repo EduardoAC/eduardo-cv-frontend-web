@@ -12,6 +12,8 @@ Use the [Mentor profile handoff](mentor-profile-implementation.md) for the appro
 
 On 3 December 2026, Eduardo amended Mentor Q04 to permit a text-led hero until a suitable contemporary personal portrait with confirmed publication rights is available. Preserve the full approved introduction and both actions. The graduation portrait remains out of scope while approval is unresolved. Add an approved future portrait through the Mentor media configuration. The later V3 review authorises original local editorial covers for both Mentor recording previews and the supplied transparent booking illustration. Review authentic photo, poster and testimonial-avatar fulfilment separately until reuse rights are confirmed. Approved visual evidence and historical metric scope belong in the tracked implementation handoff.
 
+On 4 December 2026, Eduardo approved referencing the original third-party testimonial photos already used by the live Mentor archive. Scope this exception to that archive and preserve each record’s source association. Use initials for provider defaults and failed images. Any new local copy or new publication surface still requires separate clearance.
+
 Experience is the source of formal roles. Home and author pages can describe engineering scope supported by that record. Speaking has focused archive families. Reuse canonical blog topics for broader reading and connect resources where readers can follow a decision across formats.
 
 Approved exact decisions take precedence over editorial defaults. Store page-specific wording in its content record and verify generated output. Assess discovery through readers finding, watching, exploring and recognising the work, with rankings, engagement and opportunities measured separately when data is available.

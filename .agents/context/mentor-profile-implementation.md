@@ -115,3 +115,9 @@ Original coverage remains portrait 0/1, genuine recording images 0/2, authorised
 | **Measured V3** | **9,861,313** | **9,703,168** | **158,145** | **31,323** | **8,318** | **9,892,636** | **62** | **757.629** |
 
 Observed model/effort `gpt-6.2-sol` / `xhigh`. C cutoff 23:34:40 UTC, after the scoped learning and frozen product recheck. The ledger excludes closeout, separate approval accounting and gaps between windows. [Actual provider deltas and UTC boundaries](/private/tmp/mentor-v3-2026-12-03.igqdLy/v3-usage.json)
+
+## 4 December · original testimonial avatars
+
+`ec7640e` restores direct references to the existing website’s historical profile photos for the Mentor archive only. All 24 records and anchors retain their original associations. 21 cards have 16 distinct photo URLs. Three records use initials because their Mentoring Club source is the shared provider default. Original photos load lazily with no referrer. Approved local portraits take precedence if present, and failed sources leave visible initials even without JavaScript. The default testimonial projection keeps historical photo references out of other surfaces.
+
+The live check decoded all eight ADPList images. All eight distinct Mentoring Club photo URLs returned HTTP 404. The isolated export, 21 focused tests, image validation and native Speaking export verification passed. A no-JavaScript crop comparison detected the browser’s broken-image decoration before correction and verified that the final failed-image crop matches the text-only fallback. [Live probe and validation logs](/private/tmp/mentor-avatar-2026-12-04.JxD0bx/) · [Local preview](http://127.0.0.1:43126/mentor-profile)
