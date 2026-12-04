@@ -1,5 +1,11 @@
 # Commit discipline — meaningful, atomic, verified
 
+## Branch names
+
+Use `feature/<kebab-case-description>` whenever creating or proposing a new task branch, including for a worktree. For example, use `feature/mentoring-featured-story`. Never use the `codex/` prefix for a new branch. Keep existing branch names unless the owner asks to rename them.
+
+## Commit messages
+
 Discover actual repository rules, commitlint/hook configuration and recent accepted messages (`git log -12 --format=%s`). Existing enforced conventions win; do not change them to fit this document. If no convention exists, use the following Conventional Commits-style default.
 
 Format: `type(scope): imperative outcome`. Use `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`, `ci`, `chore`, `style` or `revert`. Use a meaningful scope (e.g. mentoring, seo, delivery, factory). Prefer an informative subject of about 72 characters or less; length is advisory unless native rules enforce it. Use `!` and a BREAKING CHANGE footer only for genuine breaking changes, following repository policy. Add body explaining why, significant behavior, migration risks and validation when useful. No vague "updates", "improvements", "fix stuff", "WIP" or model-generated claims of unrun tests. Examples:
