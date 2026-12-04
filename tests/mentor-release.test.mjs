@@ -32,8 +32,12 @@ function validatePage(body) {
 }
 
 function validateSitemap(body) {
-  assert.equal(body.split('<loc>' + host + destination + '</loc>').length - 1, 1, 'New sitemap entry');
+  const location = '<loc>' + host + destination + '</loc>';
+  assert.equal(body.split(location).length - 1, 1, 'New sitemap entry');
   assert(!body.includes('<loc>' + host + legacy[0] + '</loc>'), 'Old URL must not be in the sitemap');
+  const entry = body.match(/<url>[\s\S]*?<\/url>/g)?.find(url => url.includes(location));
+  assert(entry, 'Canonical mentoring sitemap entry');
+  assert.doesNotMatch(entry, /<lastmod\b/, 'Mentoring sitemap entry must omit untracked lastmod');
 }
 
 function validateArtifact(actual, expected, label) {
@@ -73,6 +77,9 @@ test('public mentoring export and redirect rules are ready for Pages', () => {
 test('release checks reject known stale, invalid and private responses', () => {
   assert.throws(() => validatePage(page.replace(host + destination, host + legacy[0])));
   assert.throws(() => validateSitemap(sitemap.replace(host + destination, host + legacy[0])));
+  const canonical = '<loc>' + host + destination + '</loc>';
+  assert.throws(() => validateSitemap(sitemap.replace(canonical, canonical + '<lastmod>2026-12-04</lastmod>')),
+    /must omit untracked lastmod/);
   assert.throws(() => validateRedirect(200, null, legacy[0]));
   assert.throws(() => validateArtifact({ status: 404, body: '' }, page, destination));
   assert.throws(() => validateArtifact({ status: 200, body: '<main>Generic fallback</main>' }, page, destination));
