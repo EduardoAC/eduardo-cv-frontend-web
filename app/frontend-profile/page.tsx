@@ -1,5 +1,5 @@
-import { redirect } from 'next/navigation';
+import { permanentRedirect } from 'next/navigation';
 
 export default function FrontendProfilePage() {
-  redirect('/profile/v2/frontend');
+  permanentRedirect('/profile/v2/frontend');
 }

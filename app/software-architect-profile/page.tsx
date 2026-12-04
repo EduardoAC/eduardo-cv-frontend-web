@@ -1,5 +1,10 @@
-import ProfilePage from '@/components/ProfilePage';
+import ProfilePage, { generateMetadata as generateProfileMetadata } from '@/components/ProfilePage';
 import { getProfileData } from '@/lib/profile-data';
+
+export const metadata = generateProfileMetadata(
+  { ...getProfileData('software-architect'), role: 'software-architect' },
+  '/software-architect-profile',
+);
 
 export default function SoftwareArchitectProfilePage() {
   const profileData = getProfileData('software-architect');
@@ -15,4 +20,4 @@ export default function SoftwareArchitectProfilePage() {
       linkedInUrl={profileData.linkedInUrl}
     />
   );
-} 
+}

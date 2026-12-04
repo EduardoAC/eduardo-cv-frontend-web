@@ -36,7 +36,7 @@ export default function VersionedFrontendProfile({
             <div className={styles.hero_text}>
               <div className={styles.hero_copy}>
                 <span className={styles.version_badge}>Version {activeVersion.version}</span>
-                <h2 className={styles.hero_title}>{activeVersion.title}</h2>
+                <h1 className={styles.hero_title}>{activeVersion.title}</h1>
                 <p className={styles.hero_tagline}>{activeVersion.heroTagline}</p>
               </div>
               <div className={styles.hero_meta}>

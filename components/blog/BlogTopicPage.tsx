@@ -1,11 +1,21 @@
+import Link from 'next/link';
 import type { BlogBreadcrumbItem } from '@/lib/blog/breadcrumbs';
 import type { BlogPostMeta } from '@/lib/blog/markdown';
 import type { ArchivePaginationData } from '@/lib/blog/pagination';
 import type { BlogTopicDefinition, BlogTopicSubthemeGroup } from '@/lib/blog/topics';
+import { getAppearanceById, talkPath } from '@/lib/speaker/appearances';
 import { ArchivePagination } from './ArchivePagination';
 import { BlogLayout } from './BlogLayout';
 import { BlogList } from './BlogList';
 import styles from './Blog.module.scss';
+
+const relatedTalkIds: Record<string, readonly string[]> = {
+  'testing-strategy': ['jsmonthly-london-july-2026'],
+  'frontend-architecture': ['halfstack-vienna-2026', 'aws-ug-uk-2026'],
+  'web-performance-reliability-security': ['react-alicante-2026', 'cityjs-london-2026'],
+  'developer-experience': ['halfstack-london-2025'],
+  'engineering-leadership': ['mentorship-at-scale'],
+};
 
 interface BlogTopicPageProps {
   topic: BlogTopicDefinition;
@@ -28,6 +38,10 @@ export function BlogTopicPage({
   structuredData,
   breadcrumbs,
 }: Readonly<BlogTopicPageProps>) {
+  const talks = pagination.currentPage === 1
+    ? (relatedTalkIds[topic.slug] ?? []).map(getAppearanceById).filter((talk) => talk !== undefined)
+    : [];
+
   return (
     <>
       <script
@@ -80,6 +94,23 @@ export function BlogTopicPage({
           <div className={styles['archive-bottom-pagination']}>
             <ArchivePagination pagination={pagination} />
           </div>
+        )}
+        {talks.length > 0 && (
+          <section className={styles['topic-subthemes']} aria-labelledby="topic-talks-heading">
+            <h2 id="topic-talks-heading" className="heading4">
+              {topic.slug === 'engineering-leadership' ? 'Related conversation' : 'Related talks'}
+            </h2>
+            <ul className={styles['topic-subtheme-grid']}>
+              {talks.map((talk) => (
+                <li key={talk.id} className={styles['topic-subtheme-card']}>
+                  <h3 className={styles['topic-subtheme-title']}>
+                    <Link href={talkPath(talk.slug)} prefetch={false}>{talk.seo?.title ?? talk.title}</Link>
+                  </h3>
+                  <p className={styles['topic-subtheme-description']}>{talk.premise}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
       </BlogLayout>
     </>

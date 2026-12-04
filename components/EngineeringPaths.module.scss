@@ -1,0 +1,25 @@
+.paths {
+  display: grid;
+  gap: 1rem;
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.25rem;
+
+  a {
+    align-self: flex-start;
+    margin-top: auto;
+  }
+}
+
+@media (min-width: 48rem) {
+  .paths {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

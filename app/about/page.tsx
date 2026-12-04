@@ -134,6 +134,7 @@ export default function AboutPage() {
             I could learn how something worked, then use that knowledge to try an idea of my own.
             {' '}I shared what happened to that project in my talk{' '}
             <Link href="/speaker/react-native-london-may-2025" prefetch={false}>Makers don’t need guidelines</Link>.
+            {' '}That’s one of the stories I’ve shared in my <Link href="/speaker" prefetch={false}>conference talks</Link>.
           </p>
         </section>
 

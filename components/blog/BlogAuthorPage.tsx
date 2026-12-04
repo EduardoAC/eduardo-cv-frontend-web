@@ -54,6 +54,11 @@ export default function BlogAuthorPage({ posts, structuredData }: Readonly<BlogA
             <h1 className={styles['author-title']}>{author.name}</h1>
             <p className={styles['author-summary']}>{author.bio}</p>
             <p className={styles['author-summary']}>
+              I share what I learn through <Link href="/speaker" className="snap-link">conference talks</Link> and{' '}
+              <Link href="/blog" className="snap-link">technical articles</Link>, and help other engineers grow through{' '}
+              <Link href="/mentoring" className="snap-link">mentoring</Link>.
+            </p>
+            <p className={styles['author-summary']}>
               <Link href="/about" className="snap-link">Read Eduardo’s personal story</Link>
             </p>
 

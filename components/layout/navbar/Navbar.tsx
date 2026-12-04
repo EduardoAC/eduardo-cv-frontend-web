@@ -12,6 +12,7 @@ const navItems = [
   { href: '/about', label: 'About' },
   { href: '/blog', label: 'Blog' },
   { href: '/speaker', label: 'Speaking' },
+  { href: '/mentoring', label: 'Mentoring' },
   { href: '/projects', label: 'Projects' },
   { href: '/my-experience', label: 'My Experience' },
   { href: '/contact', label: 'Contact' },

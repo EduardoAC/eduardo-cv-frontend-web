@@ -95,6 +95,7 @@ export function SpeakerInvitation({ scope = { surface: 'speaker_index' } }: {
       <div className={styles.invitationCopy}>
         <p>I&apos;m a conference and meetup geek at heart. Since moving to the UK in 2014, the engineering community has helped shape who I am today. In 2024, I decided it was my turn to give back, starting at JS Monthly London, a meetup close to my heart.</p>
         <p>Even when I&apos;m speaking, you&apos;ll find me attending every talk I can. I love learning just as much as sharing, and I&apos;d be honoured to bring that same enthusiasm to your event.</p>
+        <p>I speak about frontend architecture, payment engineering, web performance, testing strategies and API design.</p>
       </div>
       <div className={styles.actions}>
         <TrackedSpeakerLink action="speaker_contact_click" scope={scope} className={`${styles.control} ${styles.cta} ${styles.primary}`} href="/contact?subject=speaking#contact-form">

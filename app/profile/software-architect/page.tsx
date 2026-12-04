@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
     introduction: profileData.introduction,
     strengths: profileData.strengths,
     linkedInUrl: profileData.linkedInUrl,
-  });
+  }, '/software-architect-profile');
 }
 
 export default function SoftwareArchitectProfilePage() {

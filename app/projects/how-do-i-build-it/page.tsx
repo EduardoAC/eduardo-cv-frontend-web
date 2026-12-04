@@ -36,7 +36,7 @@ const projectHighlights = [
 
 const helpfulLinks = [
   {
-    href: '/frontend-profile',
+    href: '/profile/v2/frontend',
     title: 'Explore the frontend profile',
     description:
       'See the engineering strengths and delivery focus that inform many of the site decisions discussed in the walkthrough.',
@@ -75,7 +75,7 @@ export default function HowDoIBuildItPage() {
       helpfulDescription="These pages already expose parts of the story that the full walkthrough will bring together."
       helpfulLinks={[...helpfulLinks]}
       actions={[
-        { href: '/frontend-profile', label: 'See the frontend profile', variant: 'primary' },
+        { href: '/profile/v2/frontend', label: 'See the frontend profile', variant: 'primary' },
         { href: '/blog', label: 'Browse the blog' },
       ]}
       imageAlt="Illustration for the interactive CV build journal coming soon page"

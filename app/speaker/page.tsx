@@ -17,6 +17,9 @@ import { getSiteImageDimensions } from '@/lib/images/siteImageData';
 const archiveYear = ({ date }: Appearance) => date?.slice(0, 4) ?? 'undated';
 const featuredTalk = getAppearanceById(editorial.featured);
 const speakingAppearances = appearances.filter(({ format }) => format !== 'demonstration');
+const repeatedTitles = new Set(speakingAppearances
+  .map(({ title }) => title)
+  .filter((title, index, titles) => titles.indexOf(title) !== index));
 const years = Array.from(new Set(speakingAppearances.map(archiveYear)));
 const formatKey = (appearance: Appearance) => appearance.format ?? appearance.status;
 const topics = Array.from(new Set(speakingAppearances.map(({ familyKey }) => familyKey)))
@@ -75,6 +78,7 @@ function ArchiveRow({ appearance }: { appearance: Appearance }) {
       </div>
       <div className={styles.archiveEntry}>
         <h4><Link href={talkPath(appearance.slug)} prefetch={false}>{appearance.title}</Link></h4>
+        {repeatedTitles.has(appearance.title) && appearance.seo?.subject && <p>{appearance.seo.subject}</p>}
         <div className={styles.archiveResources}><TalkActions appearance={appearance} compact /></div>
       </div>
     </article>

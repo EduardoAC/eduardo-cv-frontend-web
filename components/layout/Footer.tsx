@@ -33,7 +33,7 @@ const defaultSections: FooterSection[] = [
   {
     title: 'My background',
     links: [
-      { href: '/frontend-profile', label: 'As frontend developer' },
+      { href: '/profile/v2/frontend', label: 'As frontend developer' },
       { href: '/software-architect-profile', label: 'As software architect' },
       { href: '/backend-profile', label: 'As backend developer' },
       { href: '/mentoring', label: 'Mentoring' },
