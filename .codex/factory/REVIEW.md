@@ -1,0 +1,16 @@
+# Independent review and acceptance protocol
+
+Input per review: task ID; exact scope and assigned gate IDs; frozen candidate Git/dirty input identity; owner contract hash; relevant current skill/context paths; artifact/evidence identity and bounded file locations; prior unresolved findings; production boundary. The parent must not provide persuasive rationale in place of evidence. Reviewer independently checks skill requirements and reproduces critical changes, may inspect additional relevant dependencies, and must not edit product, tests, contract or Git. Reviewer no-edit instructions are behavioral, not an enforced sandbox. Verify tree before/after. Use genuine native agent and record runtime identity if available; if unsupported, report blocker or separate approved real reviewer session, never same-context pretend review.
+
+Return concise JSON or equivalent existing native structured report:
+
+```json
+{"role":"seo_release_reviewer","candidate":"sha-or-manifest","contract":"sha256","artifact":"sha-or-not-applicable","skillsApplied":[{"name":"web-quality","path":"actual-path","rule":"section","evidence":"locator"}],"learningApplied":[],"gates":[{"id":"existing-gate-id","status":"PASS","evidence":"locator"}],"findings":[{"id":"unique","severity":"P1","gate":"existing-gate-id","expected":"...","observed":"...","reproduction":"...","evidence":"...","correction":"...","verify":"..."}],"verdict":"CHANGES REQUIRED","limitations":[]}
+```
+
+Statuses: PASS, FAIL, BLOCKED, NOT APPLICABLE (reason), DEFERRED — POST-PUBLICATION (reason). No mandatory unverified gate may pass. Scouts return evidence map; learning reviewer returns proposals only; escalation returns RESOLVED_WITH_ACTION or BLOCKED. Normal verdicts APPROVED, CHANGES REQUIRED, BLOCKED; assigned scope only. Aggregate owner acceptance belongs to parent with all required independent approvals, not a separate redundant release agent.
+
+Reuse existing SEO release kit `templates/review.json` and `templates/telemetry.csv` when running that contract. If extending fields use compatible tracked ledger rather than a second telemetry store. Telemetry: actual role, model, effort, session/turn ID if available, UTC window, cached/uncached/input, output incl reasoning subset, provider total, parent-includes-child flag, tools, builds, elapsed, review cycles, findings, confirmed reviewer-only defects, false positives, owner interventions, cutoffs/limitations. Do not fabricate unavailable counters. Avoid private raw logs.
+
+## Engineering and fast validation policy (v1.1)
+Apply `.codex/factory/ENGINEERING.md`, `.codex/factory/COMMITS.md` and `.codex/factory/VALIDATION-STRATEGY.md` for relevant scope. Use the integrated `validation_plan` from the existing routing tool to select minimum native checks. Native repository conventions and all mandatory task gates remain binding. Verify exact reviewed content before commit. No full audit, build or optional reviewer on routine changes without a dependency or contract reason.

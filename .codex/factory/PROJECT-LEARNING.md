@@ -1,0 +1,18 @@
+# Existing project learning — targeted pointers
+
+This index is based on owner-supplied handoff/report snapshots dated 3 Dec 2026, not a fresh repo inspection. Prefer current tracked skills, rules and context, then latest approved task contract. Validate applicability and SHA; if superseded, point to current decision. Do not replay historical discovery by default or use these numbers as current facts.
+
+| Lesson | Existing evidence / pointer | Apply |
+|---|---|---|
+| Theme contrast | factory commit `22b22bd` in historical mentor handoff | Design and engineering: both themes, actual computed contrast and focus, native axe evidence |
+| One robots route owner | factory commit `c438658`; product `fdc7b0d` | SEO and engineering: static export route collision, exact robots policy |
+| Font and image dimensions | factory commit `a0e422f` | Design/engineering: actual loaded font, explicit media dimensions, export validation |
+| CDN stale semantic content | Speaking reports `docs/audits/2026-12-03-speaking-live-seo-audit.md` and `2026-12-03-speaking-post-purge-seo-audit.md`, if accessible; `mentoring-seo-release-kit/REUSE.md` and `CACHE-RELEASE.md` | SEO: ordinary GET vs diagnostic request, 2/16 historical semantic parity before purge vs 16/16 at sampled LHR after; source/export/delivery/production separate; repeat warm requests, plan invalidation, no global claim |
+| Title/slug intent | existing editorial-identity and speaker-content guidance, Speaking migration context | Editorial/SEO: topic-first, event visible, short descriptive URL, one metadata owner, no unsupported keywords |
+| Approved fallback is not design fulfilment | `mentor-visual-enrichment-seed-v3/ACCEPTANCE.md`, `VISUAL-CONTRACT.md`, current handoff | Design/editorial: genuine footage vs generated cover; explicit source association, permissions, byte availability, rendered quality; no full credit for fallback |
+| Testimonial integrity and privacy | current mentoring handoff (previous `.agents/context/mentor-profile-implementation.md`), `lib/mentoring/testimonials.ts`, `lib/mentoring/evidence.ts` if still present | Editorial/engineering: immutable IDs, repeated reviews, bilingual and rating-only records, permission-aware public projection, cumulative metrics not additive |
+| Shared theme and component reuse | current `web-experience-design`, Speaking and `styles/utilities/_editorial.scss` if present | Design: computed styles and tokens from actual website, not mockup hex values |
+| Consent and event semantics | historical Q08/Q09 evidence; current analytics code and native tests | Engineering: no pre-consent dispatch or post-withdrawal; bounded event values; outbound click is not booking |
+| Token efficiency | `mentor-visual-enrichment-seed-v3/LEARNING-AND-TELEMETRY.md`, current tracked ledger | Parent: 42,805,045 historical provider tokens includes 42,348,800 cached; not comparable to a narrow migration; measure non-overlapping actual windows, avoid broad rereads |
+
+Do not copy private reviews, photos, raw logs, screenshots or historical reports into reusable skills. Record new learning only if validated: failure → evidence → root cause → correction → negative control → existing skill/rule/context update. Verify `git ls-files` / `git check-ignore`; do not force-add private evidence or override ignores. Update existing handoff and commit logical learning separately. A prior amendment or historical no-delegation policy is not blanket authority: this owner-authorised factory workflow permits scoped native independent review; unrelated external actions remain prohibited. If instructions conflict beyond that authorisation, surface the conflict.
