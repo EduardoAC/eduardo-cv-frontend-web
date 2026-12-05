@@ -24,7 +24,7 @@ const defaultSections: FooterSection[] = [
     title: 'Navigation',
     links: [
       { href: '/blog', label: 'Engineering Blog' },
-      { href: '/forum', label: 'The brainstorming forum' },
+      { href: '/projects/software-factory', label: 'Software Factory' },
       { href: '/about', label: 'About me' },
       { href: '/speaker', label: 'Speaking' },
       { href: '/contact', label: 'Contact' },
