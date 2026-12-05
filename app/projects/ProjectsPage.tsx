@@ -3,6 +3,7 @@ import Link from 'next/link';
 import Card from '@/components/content/Card';
 import Tag from '@/components/content/Tag';
 import { getAppearanceById, talkPath } from '@/lib/speaker/appearances';
+import { getSiteImageDimensions } from '@/lib/images/siteImageData';
 import {
   aboutProjectsLink,
   archivedProjects,
@@ -127,6 +128,7 @@ function ProjectCard({
     </Card>
   );
 }
+const projectsHeroImage = '/images/projects/eduardo-aparicio-cardenes-projects-hero-image.webp'
 
 export default function ProjectsPage() {
   const heroActions = projectsPageActions.hero;
@@ -135,20 +137,21 @@ export default function ProjectsPage() {
   return (
     <main className={styles.page}>
       <section className={styles.heroSection} aria-labelledby="projects-title">
-        <div className={styles.heroContent}>
-          <p className={styles.eyebrow}>Curated engineering work</p>
-          <h1 id="projects-title" className={styles.title}>
-            Projects, Open Source and Hackathons
-          </h1>
-          <p className={styles.subtitle}>
-            A curated collection of the products, tools, experiments, and ventures that shaped my journey as a
-            frontend engineer, platform builder, and creator.
-          </p>
-          <p className={styles.lead}>
-            From contract-driven API generation to browser tooling, technical content platforms, and hackathon
-            products, this page brings together the work that best represents how I think, build, and ship.
-          </p>
-          <div className={styles.heroRail}>
+        <div className={styles.heroLayout}>
+          <div className={styles.heroContent}>
+            <p className={styles.eyebrow}>Curated engineering work</p>
+            <h1 id="projects-title" className={styles.title}>
+              Projects, Open Source and Hackathons
+            </h1>
+            <p className={styles.subtitle}>
+              A curated collection of the products, tools, experiments, and ventures that shaped my journey as a
+              frontend engineer, platform builder, and creator.
+            </p>
+            <p className={styles.lead}>
+              From contract-driven API generation to browser tooling, technical content platforms, and hackathon
+              products, this page brings together the work that best represents how I think, build, and ship.
+            </p>
+
             <div className={styles.heroActions}>
               {heroActions.map((action, index) => (
                 <ActionLink
@@ -158,26 +161,43 @@ export default function ProjectsPage() {
                 />
               ))}
             </div>
+          </div>
 
-            <p className={styles.jumpNavIntro}>Browse the curated collections:</p>
+          <figure className={styles.introPhoto}>
+            <Image
+              src={projectsHeroImage}
+              {...getSiteImageDimensions(projectsHeroImage, {
+                width: 720,
+                height: 405,
+              })}
+              sizes="(min-width: 77rem) 35rem, (min-width: 64rem) calc(48vw - 1.92rem), (min-width: 39rem) 35rem, (min-width: 22.5rem) 90vw, calc(100vw - 2.25rem)"
+              alt="AI-assisted illustration of Eduardo Aparicio Cárdenes working on holographic representations of GenX API and Software Factory"
+            />
+            <figcaption>
+              From ideas to working software
+            </figcaption>
+          </figure>
+        </div>
 
-            <nav className={styles.jumpNav} aria-label="Projects section navigation">
-              <ul className={styles.jumpNavList}>
-                {projectSections.map((section) => (
-                  <li key={section.id}>
-                    <a className={styles.jumpNavLink} href={`#${section.id}`}>
-                      {section.navLabel}
-                    </a>
-                  </li>
-                ))}
-                <li>
-                  <a className={styles.jumpNavLink} href="#writing-and-talks">
-                    Writing and Talks
+        <div className={styles.heroRail}>
+          <p className={styles.jumpNavIntro}>Browse the curated collections:</p>
+
+          <nav className={styles.jumpNav} aria-label="Projects section navigation">
+            <ul className={styles.jumpNavList}>
+              {projectSections.map((section) => (
+                <li key={section.id}>
+                  <a className={styles.jumpNavLink} href={`#${section.id}`}>
+                    {section.navLabel}
                   </a>
                 </li>
-              </ul>
-            </nav>
-          </div>
+              ))}
+              <li>
+                <a className={styles.jumpNavLink} href="#writing-and-talks">
+                  Writing and Talks
+                </a>
+              </li>
+            </ul>
+          </nav>
         </div>
       </section>
 
