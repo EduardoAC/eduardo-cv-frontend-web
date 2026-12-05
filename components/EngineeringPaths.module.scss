@@ -1,3 +1,12 @@
+.section {
+  h2,
+  h3,
+  p,
+  a {
+    text-align: start;
+  }
+}
+
 .paths {
   display: grid;
   gap: 1rem;
@@ -15,6 +24,8 @@
   a {
     align-self: flex-start;
     margin-top: auto;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 }
 
