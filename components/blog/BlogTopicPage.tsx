@@ -10,11 +10,25 @@ import { BlogList } from './BlogList';
 import styles from './Blog.module.scss';
 
 const relatedTalkIds: Record<string, readonly string[]> = {
-  'testing-strategy': ['jsmonthly-london-july-2026'],
-  'frontend-architecture': ['halfstack-vienna-2026', 'aws-ug-uk-2026'],
-  'web-performance-reliability-security': ['react-alicante-2026', 'cityjs-london-2026'],
-  'developer-experience': ['halfstack-london-2025', 'jsmonthly-london-october-2024'],
-  'engineering-leadership': ['mentorship-at-scale'],
+  'testing-strategy': [
+    'jsmonthly-london-july-2026',
+    'building-payment-confidence-2026-02-26',
+  ],
+  'frontend-architecture': [
+    'halfstack-vienna-2026',
+    'aws-ug-uk-2026',
+  ],
+  'web-performance-reliability-security': [
+    'react-alicante-2026',
+    'cityjs-london-2026',
+  ],
+  'developer-experience': [
+    'halfstack-london-2025',
+    'jsmonthly-london-october-2024',
+  ],
+  'engineering-leadership': [
+    'mentorship-at-scale',
+  ],
 };
 
 interface BlogTopicPageProps {
