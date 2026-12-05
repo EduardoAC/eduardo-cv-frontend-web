@@ -30,6 +30,8 @@ Use the [independent review protocol](../../../.codex/factory/REVIEW.md) for fre
 
 Use [verified prompt capture](../../../content/factory/README.md#opt-in-prompt-capture) where available. Require an ordinary live prompt before treating a hook as verified. Use [factory closeout](../../../content/factory/README.md#close-a-task) as fallback for completed tasks, including read-only work, and for missing phase and participant boundaries. Keep fallback and canonical counters non-additive. Report incremental total, input (cached and uncached), output and reasoning subset, and disclose missing counters, overlap uncertainty and trailing work. Record elapsed time, runtime identity and context evidence in the private observation. Record a budget exceedance and the corrective action taken.
 
+Execute → Measure → Validate → Compare → Learn → Optimise → Reuse. Use the central private observation to compare accepted work of equivalent scope and quality. Inspect first and peak input, repeated tools and rework where observed. Keep learning investment and later savings separate. Use routine deterministic extraction and make semantic decisions during delivery or review.
+
 After each iteration, compare the outcome, checks and owner feedback with the reviewed starting point. Validate and record a reusable improvement in the owning tracked skill, rule, context or test. Keep local decisions local. Record when the evidence supports no change. Use [learn from delivery](references/delivery.md#learn-from-delivery) for a formal replay and verify the resulting guidance in Git.
 
 ## Pull request descriptions

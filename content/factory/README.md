@@ -107,3 +107,22 @@ emitted. Descendants require a native spawn link and a matching parent and
 root turn. Missing delegate, skill, request attribution and billing stay
 unknown. Keep manual closeout for confirmed phase and review windows and for
 the existing dashboard. Do not add its counts to canonical prompt counts.
+
+The capture lock serialises same-execution and cross-execution response
+registration. An older replay cannot erase newer requests or a terminal
+outcome. Incomparable snapshots require a reread of the complete rollout.
+If a process is killed while holding the lock, confirm that all collector
+processes are stopped before removing the empty `.capture.lock` directory.
+The next hook retries from the native records. Start receipts persist before
+the rollout starts and retain their original directory when native evidence
+arrives. A receipt or interruption marker alone establishes no final outcome.
+
+Use `npm run factory:report -- --canonical-store "$FACTORY_TELEMETRY_ROOT"
+--out-dashboard "$FACTORY_EXCHANGE/dashboard.html" --out-public
+"$FACTORY_EXCHANGE/projection.json"` to add canonical prompt observations
+to the existing private report. Canonical streams, manual closeouts and
+historical observations remain separate. Private rate cards are
+content-addressed in `pricing/`; estimates require an exact served model,
+provider, tier and evidenced effective rate. Configured models, synthetic
+cards and the allowance meter cannot establish API-equivalent or actual
+expense.
