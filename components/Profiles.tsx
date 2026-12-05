@@ -21,7 +21,7 @@ const profiles: ProfileItem[] = [
     link: '/software-architect-profile',
   },
   {
-    title: 'About myself',
+    title: 'About me',
     imgUrl: '/images/profiles/eduardo-aparicio-cardenes-homepage-490px.webp',
     link: '/about',
   },

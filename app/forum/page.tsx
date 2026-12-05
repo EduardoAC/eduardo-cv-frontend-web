@@ -4,7 +4,7 @@ import { createComingSoonMetadata } from '@/lib/seo/comingSoon';
 export const metadata = createComingSoonMetadata({
   title: 'The brainstorming forum',
   description:
-    'A coming soon destination for thoughtful engineering discussion, practical trade offs, mentoring, and the reasoning behind delivery decisions.',
+    'Explore the architectural decisions, engineering practices and continuous evolution of my personal website.',
   path: '/forum',
   keywords: [
     'brainstorming forum',

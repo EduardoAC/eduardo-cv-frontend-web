@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Eduardo Aparicio Cardenes Website',
     short_name: 'EduardoAC Website',
-    description: 'Eduardo Aparicio Cardenes interactive CV including projects, experiments and experience',
+    description: 'The professional website of Eduardo Aparicio Cardenes, featuring software engineering articles, conference talks, projects and mentoring.',
     start_url: '/',
     display: 'standalone',
     background_color: '#303030',

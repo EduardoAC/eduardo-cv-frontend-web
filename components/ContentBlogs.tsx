@@ -32,7 +32,7 @@ export default function ContentBlogs() {
               Therefore I added two areas in that will contribute with my own posts and ideas about it
             </p>
             <p>
-              These are <Link href="/blog">business and technology blog</Link> and <Link href="/forum">the brainstorming forum</Link>
+              In my <Link href="/blog">engineering blog</Link>, I share practical lessons from building production systems, exploring software architecture, web performance, testing strategies and developer experience.
             </p>
             <p>
               where I publish different about topic related with all the topics that I mentioned before
