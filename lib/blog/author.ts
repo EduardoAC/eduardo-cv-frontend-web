@@ -19,10 +19,21 @@ const BLOG_AUTHOR_BIO =
 const BLOG_AUTHOR_DESCRIPTION =
   `Technical writing by ${AUTHOR_NAME}, a product engineer with Staff and Principal experience in frontend architecture, testing, web performance and payments.`;
 const BLOG_AUTHOR_IMAGE_PATH = '/images/profiles/eduardo-aparicio-cardenes-homepage-490px.webp';
-const BLOG_AUTHOR_SAME_AS = [
-  'https://github.com/EduardoAC',
-  'https://www.linkedin.com/in/eacardenes',
+const BLOG_AUTHOR_EXTERNAL_PROFILES = [
+  {
+    label: 'GitHub',
+    href: 'https://github.com/EduardoAC',
+  },
+  {
+    label: 'LinkedIn',
+    href: 'https://www.linkedin.com/in/eacardenes',
+  },
+  {
+    label: 'ADPList',
+    href: 'https://adplist.org/mentors/eduardo-dev',
+  },
 ] as const;
+
 const BLOG_AUTHOR_TOPIC_LINKS = [
   {
     label: 'Frontend architecture',
@@ -123,12 +134,11 @@ export const getBlogAuthor = (baseUrl: string = DEFAULT_BASE_URL): BlogAuthorPro
     height: 490,
     alt: `Portrait of ${BLOG_AUTHOR_NAME}`,
   },
-  proofLinks: BLOG_AUTHOR_SAME_AS.map((href) => ({
-    label: href.includes('github.com') ? 'GitHub' : 'LinkedIn',
-    href,
+  proofLinks: BLOG_AUTHOR_EXTERNAL_PROFILES.map((profile) => ({
+    ...profile,
     external: true,
   })),
-  sameAs: [...BLOG_AUTHOR_SAME_AS],
+  sameAs: BLOG_AUTHOR_EXTERNAL_PROFILES.map(({ href }) => href),
   expertise: [
     'Software engineering',
     'Frontend architecture',
