@@ -2,7 +2,7 @@ const { parseArgs } = require('node:util');
 const { readFileSync, existsSync } = require('node:fs');
 const { absoluteUrl, createSeoGraph } = require('./lib/seo-graph');
 
-function reviewGraph(graph, { pillars = [], redirectTargets = {} } = {}) {
+function reviewGraph(graph, { pillars = [], requireHomeCta = false, journeys = {}, redirectTargets = {} } = {}) {
   const findings = [];
   const add = (rule, code, route, detail) => findings.push({ rule, code, route, detail });
   const indexable = Object.values(graph.nodes).filter((node) => node.indexability === 'indexable');
@@ -25,9 +25,17 @@ function reviewGraph(graph, { pillars = [], redirectTargets = {} } = {}) {
 
   for (const route of graph.orphans) add('SEO-E02', 'ORPHAN', route, 'No incoming eligible anchor');
   for (const route of graph.unreachable) add('SEO-E02', 'UNREACHABLE', route, 'No eligible path from home');
-  for (const url of graph.sitemapNotExported) add('SEO-E07', 'SITEMAP_ONLY', url, 'No exported HTML');
+  for (const url of graph.sitemapNotExported) add('SEO-E07', 'SITEMAP_ONLY', url, 'No exported HTML at the canonical origin');
   for (const node of Object.values(graph.nodes)) {
     if (node.sitemap && node.indexability !== 'indexable') add('SEO-E07', 'SITEMAP_EXCLUDED_NODE', node.route, node.indexability);
+    if (node.indexability === 'client-redirect') add('SEO-E07', 'CLIENT_REDIRECT', node.route, 'Export has a client redirect without a matching static redirect');
+    if (node.indexability === 'alternate-canonical') {
+      const canonicalTarget = Object.values(graph.nodes).find(({ url }) => url === absoluteUrl(node.canonical[0]));
+      if (canonicalTarget?.indexability !== 'indexable' || canonicalTarget.canonical.length !== 1 ||
+          absoluteUrl(canonicalTarget.canonical[0]) !== canonicalTarget.url) {
+        add('SEO-E07', 'CANONICAL_TARGET', node.route, node.canonical);
+      }
+    }
   }
   for (const edge of graph.edges) {
     if (['broken', 'redirect', 'noncanonical'].includes(edge.status) && graph.nodes[edge.source].status === 200) {
@@ -37,8 +45,14 @@ function reviewGraph(graph, { pillars = [], redirectTargets = {} } = {}) {
   for (const route of pillars) {
     const incoming = graph.edges.filter((edge) => edge.source === '/' && edge.target === route && edge.eligible);
     const hasPrimary = incoming.some(({ region }) => region === 'primary-nav');
-    const hasContextual = incoming.some(({ region }) => region === 'cta' || region === 'editorial');
+    const hasContextual = incoming.some(({ region }) => region === 'cta' || (!requireHomeCta && region === 'editorial'));
     if (!hasPrimary || !hasContextual) add('SEO-E03', 'STRATEGIC_ENTRY', route, { hasPrimary, hasContextual });
+  }
+  for (const [source, destinations] of Object.entries(journeys)) {
+    const outgoing = graph.nodes[source]?.contextualOutgoing ?? [];
+    for (const target of destinations) {
+      if (!outgoing.includes(target)) add('SEO-E06', 'IDENTITY_JOURNEY', source, target);
+    }
   }
   for (const [source, destination] of Object.entries(redirectTargets)) {
     const rules = graph.redirections.filter((rule) => rule.from === source);
@@ -80,6 +94,11 @@ function main() {
   const graph = createSeoGraph({ root: values.root, origin: new URL(values.origin).origin, revision: values.revision, routes });
   const findings = reviewGraph(graph, {
     pillars: ['/speaker', '/blog', '/mentoring'],
+    requireHomeCta: true,
+    journeys: {
+      '/about': ['/speaker', '/mentoring'],
+      '/blog/author/eduardo-aparicio-cardenes': ['/speaker', '/blog', '/mentoring'],
+    },
     redirectTargets: {
       '/mentor-profile': '/mentoring', '/mentor-profile/': '/mentoring', '/mentor-profile.html': '/mentoring',
       '/frontend-profile': '/profile/v2/frontend', '/frontend-profile/': '/profile/v2/frontend',

@@ -26,7 +26,7 @@ const paths = [
 
 export default function EngineeringPaths() {
   return (
-    <Container as="section" padding="medium" aria-labelledby="engineering-paths-title">
+    <Container as="section" padding="medium" className={styles.section} aria-labelledby="engineering-paths-title">
       <h2 id="engineering-paths-title">Learn from real engineering experience</h2>
       <p>I build software, share what I learn through talks and technical writing, and help other engineers grow.</p>
       <ul className={styles.paths}>

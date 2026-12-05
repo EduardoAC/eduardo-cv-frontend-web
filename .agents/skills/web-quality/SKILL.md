@@ -5,6 +5,8 @@ description: Diagnose technical SEO or performance regressions using served resp
 
 # Web quality
 
+Strategic page and content-family reviews, navigation and internal-link changes, topical authority and domain discovery use the [SEO ecosystem rules](references/seo.md#seo-ecosystem-rules). Scope a page review to the page, its parent and meaningful incoming/outgoing journeys. Open the strategic discovery method for opportunity research.
+
 Strategic discovery and brand-exposure audits use the [discovery method](references/discovery.md). Ordinary narrow fixes use the relevant SEO or performance reference without loading capability fixtures.
 
 - Semantic naming, metadata, indexability or URL migrations → [SEO](references/seo.md), including [worked URL examples](references/seo.md#worked-url-examples).

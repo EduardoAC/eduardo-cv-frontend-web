@@ -73,3 +73,43 @@ Use the [canonical discovery method](discovery.md) and [compact report format](d
 Check the generated artifact, hosting runtime and production hostname separately. Compare ordinary first and repeat responses against the frozen export for the destination, legacy URLs and affected referring pages. Verify contextual links in the relevant main content or article as well as shared navigation. A current footer can coexist with a stale body link. Include negative controls for a cached legacy 200, wrong canonical, stale sitemap, missing destination and generic fallback HTML returning 200. Verify a historic fragment in the browser after a permanent redirect. When a route has a private preview mode, keep the public export as the default and scan the deployable HTML and client payloads for preview-only content before upload. A crawler directive alone cannot enforce publication scope.
 
 Record the UTC time, ordinary or diagnostic request mode, effective URL, status or redirect hops, edge identifier and cache response headers where available. Bind each capture to the reviewed export and response hash or agreed semantic fields. Retrieved document labels and snippets are clues about discovery. Raw HTML and HTTP responses verify title, canonical, indexing directives and delivery. Mark each unavailable field unverified. Before comparing scores, check the rubric revision and the specific criteria assessed in both runs. Matching totals or denominators alone do not establish comparability.
+
+## SEO ecosystem rules
+
+Declare the scope and report evidence per rule. Run the local site inventory with
+`node scripts/verify-seo-output.js --inventory --revision <sha>` on the corresponding export.
+Use `npm run seo:verify` for deterministic local gates. Keep JSON and repeated HTTP captures
+in the evidence directory and retain compact summaries. Native page/family validators still
+own family-specific schema, media, device and delivery checks.
+
+| Rule | Evidence and decision |
+| --- | --- |
+| SEO-E01 Scope | Declare page, family or ecosystem. For pages, trace the parent and relevant inbound/outbound journeys. For families, include their hubs and detail pages. For the ecosystem, reconcile the route manifest, static HTML, sitemap and crawl, including errors, explicitly excluded routes and old paths. Inspect home, primary navigation, taxonomy and identity pages. |
+| SEO-E02 Link graph | Keep raw href, normalized page, query and fragment, eligibility, DOM locator, anchor and region. Separate primary nav, footer, breadcrumb, editorial, related, author, taxonomy, pagination, CTA, asset, external and unknown. Check classification by sampling real markup, including article-local footers. Report BFS depth from home, unique referring pages, contextual degrees, sitemap-only, orphan, unreachable, template-only, broken and noncanonical paths separately. |
+| SEO-E03 Strategic entry | Map declared goals and audiences to existing destinations. Inspect rendered routes from home and primary navigation on desktop and mobile. Flag a missing intended entry or footer-only strategic destination. Document useful alternatives for approved exceptions. |
+| SEO-E04 Semantic edges | Trace complementary formats in both directions. Require an exact source, target, anchor and reader benefit before adding a missing direction. Treat asymmetry as a review candidate. Preserve useful one-way citations and reject irrelevant reciprocal links. |
+| SEO-E05 Topics | Record the distinct question, content depth, competing pages and complementary formats for each cluster. Prefer an existing hub to a duplicate collection. Check repeated visible labels for ambiguity, preserving legitimate original event titles and approved search titles. |
+| SEO-E06 Identity | Trace author, about, experience and learning resources as reader journeys. Verify relevant claims, metrics, dates, credentials and source attribution. Treat credibility as an editorial assessment. |
+| SEO-E07 Technical | Inspect canonical cardinality, status, redirects, sitemap, robots and robots metadata, headings, social metadata, structured data, anchors/assets and query behavior. Verify deployment rules and deployed responses separately. A local HTTP simulation, framework redirect or cache-busted response cannot establish ordinary production permanence. Mark missing evidence unknown. |
+| SEO-E08 Peers | Sample home plus up to two representative pages per applicable capability. Score observed positioning, primary nav, talk detail, cross-links, topic hubs, educational paths and engagement on 0 absent, 1 weak, 2 adequate, 3 strong, 4 exemplary. Record date, URLs, supporting examples, justified N/A and U (unverified). Draw transferable ideas for the site's objectives without estimating audience or authority. |
+| SEO-E09 Verdict | Report audit validity, page/family/ecosystem quality, technical checks and publication readiness separately. Missing mandatory evidence and unresolved critical findings block unconditional acceptance. Document relevant approved exceptions and never average page scores into ecosystem certification. |
+
+### Observable ecosystem rubric v1
+
+Score each dimension from criterion evidence. The five criteria within each dimension
+have equal weight. Use 0 absent/failed, 25 major gaps, 50 partially adequate, 75 mostly
+met, or 100 met. Use actual pass percentages for executable criteria. Record scope,
+evidence, rationale, tested/eligible counts and justified exceptions per criterion.
+
+| Dimension | Weight | Criteria |
+| --- | ---: | --- |
+| Content and intent | 25% | First-hand depth, distinct intent and titles, audience questions, descriptive headings and anchors, useful coverage |
+| Linking | 25% | Reachability, intended entry points, contextual inbound coverage, justified cross-format directions, link and anchor integrity |
+| Topics | 20% | Coherent clusters, complementary formats, useful taxonomy, distinct intent, relevant links |
+| Architecture | 15% | Goal-aligned nav/home, parent and breadcrumb paths, click depth, author/about journeys, engagement paths |
+| Credibility | 15% | Accurate identity, supported claims, first-hand case studies, attribution, verified resources |
+
+Calculate weighted lower and upper bounds with unknowns set to 0 and 100 respectively.
+Exclude only justified N/A criteria within a dimension. Report the known-score conditional
+estimate and observed coverage separately. Technical gates are noncompensatory.
+Existing editorial and release rubrics retain their historical scope and weights.
