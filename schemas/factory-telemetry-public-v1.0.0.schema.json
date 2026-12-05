@@ -20,6 +20,25 @@
     "methodology_version": { "type": "string", "minLength": 1 },
     "generated_at": { "type": ["string", "null"] },
     "scope": { "type": "string" },
+    "historical_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observations", "measured_observations", "passing_tests", "html_pages", "verification_revision",
+        "earlier_first_k", "later_first_k", "earlier_peak_k", "later_peak_k"
+      ],
+      "properties": {
+        "observations": { "type": "integer", "minimum": 0 },
+        "measured_observations": { "type": "integer", "minimum": 0 },
+        "passing_tests": { "type": "integer", "minimum": 0 },
+        "html_pages": { "type": "integer", "minimum": 0 },
+        "earlier_first_k": { "type": "integer", "minimum": 0 },
+        "later_first_k": { "type": "integer", "minimum": 0 },
+        "earlier_peak_k": { "type": "integer", "minimum": 0 },
+        "later_peak_k": { "type": "integer", "minimum": 0 },
+        "verification_revision": { "type": "string", "pattern": "^[0-9a-f]{7}$" }
+      }
+    },
     "measurement": {
       "type": "object",
       "additionalProperties": false,

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { linkSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -182,6 +182,21 @@ test('learning break-even requires linked investment and explicit matched refere
   const { data } = execute(bundle(runs, [...cohort, investment]));
   assert.equal(data.learning_roi.comparable_savings_tokens, 100);
   assert.equal(data.learning_roi.break_even_accepted_tasks, 2);
+  for (const candidateTokens of [150, 175]) {
+    const noSaving = runs.map((entry, index) => index === 2 || index === 3
+      ? { ...entry, total_tokens: candidateTokens } : entry);
+    const result = execute(bundle(noSaving, [...cohort, investment])).data;
+    assert.equal(result.learning_roi.comparable_savings_tokens, null);
+    assert.equal(result.learning_roi.break_even_accepted_tasks, null);
+    assert.equal(result.learning_roi.verdict, 'insufficient evidence');
+  }
+  const partial = runs.map((entry, index) => index === 2 ? { ...entry, accounting_scope: 'unknown' } : entry);
+  const priced = cohort.map((entry) => ({ ...entry, actual_billed_cost: 5, estimated_rate_cost: 4, cost_currency: 'USD' }));
+  const incomplete = execute(bundle(partial, priced)).data;
+  const incompleteCandidate = incomplete.comparisons.find((entry) => entry.candidate.includes(' · Candidate · '));
+  assert.equal(incompleteCandidate.actual_cost_per_accepted_task, null);
+  assert.equal(incompleteCandidate.estimated_cost_per_accepted_task, null);
+  assert.ok(incomplete.comparisons.every((entry) => entry.verdict === 'insufficient evidence'));
   const unrelated = execute(bundle(runs, [...cohort, { ...investment, learning_comparison_group: 'elsewhere' }]));
   assert.equal(unrelated.data.learning_roi.break_even_accepted_tasks, null);
   const changed = [...cohort];
@@ -251,5 +266,99 @@ test('explicit private dashboard outputs cannot resolve into the worktree', () =
     }
   } finally {
     rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('private closeout validates immutable registration, unavailable windows and duplicate exclusion', async () => {
+  const { observation, register } = await import('../scripts/factory/closeout.mjs');
+  const directory = mkdtempSync(join(tmpdir(), 'factory-closeout-test-'));
+  const start = '2026-01-01T00:00:00.000Z';
+  const middle = '2026-01-01T00:00:01.000Z';
+  const end = '2026-01-01T00:00:02.000Z';
+  const key = '071f77ba-0db3-4068-8489-fd0f5d777f8a';
+  const unit = { input_tokens: 10, cached_input_tokens: 4, cache_write_input_tokens: 0,
+    output_tokens: 2, reasoning_output_tokens: 1, total_tokens: 12 };
+  const record = (timestamp, response_id, turn_usage) => ({
+    timestamp, thread_id: key, session_id: 'fixture', turn_id: 'fixture',
+    response_id, usage: unit, turn_token_usage: turn_usage,
+  });
+  const before = record(middle, 'first', unit);
+  const after = record(end, 'second', Object.fromEntries(Object.entries(unit).map(([key, value]) => [key, value * 2])));
+  const window = (after, through, attempt, status, phase) => ({ after, through, attempt, status, phase });
+  const manifest = {
+    task_id: 'fixture', label: 'SYNTHETIC test only', task_class: 'Fixture', revision: 'fixture',
+    quality_evidence: 'Fixture', accepted: false, investment_type: 'one_time_learning', context_class: 'narrow',
+    participants: [
+      { id: 'lead', role: 'Implementation', model: 'fixture', effort: null, parent: null, rollout: key,
+        segments: [window(start, middle, 1, 'failed', 'Implementation'), window(middle, end, 2, 'completed', 'Learning')] },
+      { id: 'review', role: 'Reviewer', model: 'Unavailable', effort: null, parent: 'lead', rollout: null,
+        segments: [window(start, end, 1, 'interrupted', 'Review')] },
+    ],
+  };
+  const native = (_, start) => start === middle
+    ? { records: [after], preceding: [before], tools: 2 } : { records: [before], tools: 1 };
+  try {
+    const candidate = observation(manifest, native);
+    assert.deepEqual(candidate.bundle.runs.map(({ total_tokens, coverage, included_in_aggregate }) =>
+      [total_tokens, coverage, included_in_aggregate]), [[12, 'complete_core', false], [12, 'complete_core', false], [null, 'unavailable', false]]);
+    const first = register(directory, 'fixture', candidate);
+    const html = readFileSync(first.dashboard, 'utf8');
+    assert.match(html, /Registered task observations/);
+    assert.match(html, /SYNTHETIC test only/);
+    assert.match(html, /"total_tokens":null/);
+    assert.match(html, /"dimension":"phase","label":"Learning"/);
+    assert.match(html, /"dimension":"agent","label":"Reviewer"/);
+    assert.equal(register(directory, 'fixture', candidate).replay, true);
+    assert.equal(readFileSync(first.dashboard, 'utf8'), html);
+    assert.throws(() => register(directory, 'fixture', observation({ ...manifest, label: 'changed' }, native)), /Conflicting immutable/);
+    assert.throws(() => register(directory, 'second', observation({ ...manifest, task_id: 'second' }, native)), /Overlapping|Conflicting response/);
+    assert.throws(() => observation({ ...manifest, participants: [{ ...manifest.participants[0], parent: 'lead' }] }, native), /cyclic/);
+    assert.equal(candidate.bundle.outcomes[0].public, false);
+  } finally {
+    rmSync(directory, { force: true, recursive: true });
+  }
+});
+
+test('historical public proposal has only approved-shape aggregates and observation bounds', async () => {
+  const { validPublicProjection } = await import('../scripts/factory-telemetry.mjs');
+  const directory = mkdtempSync(join(tmpdir(), 'factory-proposal-test-'));
+  const output = join(directory, 'proposal.json');
+  try {
+    const result = spawnSync(process.execPath, ['scripts/factory/propose-evidence.mjs', output], { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    const proposed = readJson(output);
+    const { historical_evidence, ...baseline } = proposed;
+    assert.deepEqual(baseline, readJson('content/factory/telemetry-v1.0.0.json'));
+    assert.deepEqual(historical_evidence, {
+      observations: 9, measured_observations: 7, passing_tests: 50, html_pages: 103, verification_revision: '0ffce31',
+      earlier_first_k: 131, later_first_k: 24, earlier_peak_k: 172, later_peak_k: 120,
+    });
+    const schema = readJson('schemas/factory-telemetry-public-v1.0.0.schema.json');
+    assert.throws(() => validPublicProjection({ ...proposed, historical_evidence: { ...historical_evidence, private_session: 'canary' } }, schema), /not allowed/);
+    assert.throws(() => validPublicProjection({ ...proposed, historical_evidence: { ...historical_evidence, measured_observations: 10 } }, schema), /do not reconcile/);
+  } finally {
+    rmSync(directory, { force: true, recursive: true });
+  }
+});
+
+test('private report output is owner-only and replaces hardlinks without modifying the linked file', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'factory-private-report-test-'));
+  try {
+    const retained = join(directory, 'retained.html');
+    const dashboard = join(directory, 'dashboard.html');
+    const projection = join(directory, 'projection.json');
+    const capture = join(directory, 'capture.json');
+    writeFileSync(retained, 'retained evidence');
+    linkSync(retained, dashboard);
+    writeFileSync(capture, JSON.stringify({ streams: [], aggregate_reason: 'Unavailable' }));
+    const result = spawnSync(process.execPath, ['scripts/factory-telemetry.mjs', '--capture', capture,
+      '--out-dashboard', dashboard, '--out-public', projection], { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(readFileSync(retained, 'utf8'), 'retained evidence');
+    assert.match(readFileSync(dashboard, 'utf8'), /Private runtime capture/);
+    assert.equal(statSync(dashboard).mode & 0o777, 0o600);
+    assert.equal(statSync(projection).mode & 0o777, 0o600);
+  } finally {
+    rmSync(directory, { force: true, recursive: true });
   }
 });

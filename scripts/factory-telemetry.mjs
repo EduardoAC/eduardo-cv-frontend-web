@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const publicPath = path.join(root, 'content/factory/telemetry-v1.0.0.json');
@@ -65,8 +67,12 @@ function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
-function validPublicProjection(projection, schema) {
+export function validPublicProjection(projection, schema) {
   validateSchema(projection, schema);
+  const evidence = projection.historical_evidence;
+  if (evidence && (evidence.measured_observations > evidence.observations
+    || evidence.earlier_first_k > evidence.earlier_peak_k
+    || evidence.later_first_k > evidence.later_peak_k)) fail('Historical evidence bounds do not reconcile.');
   if (projection.series.some((series) => series.dimension === 'skill'
       && series.points.some((point) => point.attribution === 'association_only' && point.tokens !== null))) {
     fail('Skill associations cannot carry token attribution.');
@@ -74,7 +80,7 @@ function validPublicProjection(projection, schema) {
   return projection;
 }
 
-function validateUpstreamBundle(bundle, runSchema) {
+export function validateUpstreamBundle(bundle, runSchema) {
   if (!bundle || typeof bundle !== 'object' || Array.isArray(bundle)) fail('Upstream export must be a JSON object.');
   if (bundle.schema_version !== '1.1.0') fail('Unsupported upstream telemetry schema. Expected 1.1.0.');
   if (bundle.generated_at !== undefined && bundle.generated_at !== null && typeof bundle.generated_at !== 'string') fail('generated_at must be a string or null.');
@@ -177,6 +183,7 @@ function validateUpstreamBundle(bundle, runSchema) {
           quality_evidence: { type: 'string', minLength: 1 },
           boundary: { type: 'string', minLength: 1 },
           context: { type: 'object' },
+          context_budget_action: { type: 'string', minLength: 1 },
         },
       });
       for (const [runId, context] of Object.entries(outcome.observation.context ?? {})) {
@@ -275,13 +282,13 @@ function groupedRunTokens(events) {
   return additive.reduce((sum, event) => sum + event.total_tokens, 0);
 }
 
-function makeSeries(outcomes, runs) {
+function makeSeries(outcomes, runs, internal) {
   const buckets = new Map();
   const agentAliases = new Map();
   const add = (dimension, label, outcome, tokens, attribution, linkedRuns = null) => {
     const cohort = dimension === 'skill' && label !== 'Shared / unattributed'
       ? (attribution === 'exclusive' ? 'Verified dedicated runs' : 'Linked skill use')
-      : 'Public outcome history';
+      : internal ? 'Private outcome history' : 'Public outcome history';
     const key = `${dimension}\u0000${label}\u0000${cohort}\u0000${outcome.date}`;
     if (!buckets.has(key)) buckets.set(key, { dimension, label, cohort, date: outcome.date, tokens: 0, tokensKnown: true, accepted: 0, quality: [], coverage: [], attribution, linkedRuns: 0, linkedKnown: true });
     const bucket = buckets.get(key);
@@ -296,7 +303,7 @@ function makeSeries(outcomes, runs) {
   };
   for (const outcome of outcomes) {
     const tokens = taskUsage(outcome, runs);
-    add('overall', 'All public tasks', outcome, tokens, tokens === null ? 'unknown' : 'exclusive');
+    add('overall', internal ? 'All registered tasks' : 'All public tasks', outcome, tokens, tokens === null ? 'unknown' : 'exclusive');
     add('experiment', outcome.label, outcome, tokens, tokens === null ? 'unknown' : 'exclusive');
     add('outcome', outcome.accepted ? 'Accepted' : 'Not accepted', outcome, tokens, tokens === null ? 'unknown' : 'exclusive');
     const taskRuns = outcome.run_ids.flatMap((id) => runs.get(id));
@@ -405,6 +412,7 @@ function makeComparisons(outcomes, runs, savings = []) {
         && pairs.every(([task, base]) => task && base && task.accepted && task.passed_gates === task.required_gates
           && task.quality_score !== null && task.quality_score >= 95 && task.quality_score >= base.quality_score
           && task.quality_coverage === 100 && task.critical_recall !== null && task.critical_recall >= base.critical_recall
+          && task.high_priority_false_positives !== null && base.high_priority_false_positives !== null
           && task.high_priority_false_positives <= base.high_priority_false_positives);
       const sizesMatch = allMatched && sample.length === reference.length;
       const eligible = (candidate === referenceCandidate ? refQuality && allMatched : qualityEquivalent) && sizesMatch && sample.length >= 2 && completeUsage;
@@ -412,9 +420,9 @@ function makeComparisons(outcomes, runs, savings = []) {
       const tokenValues = sample.map((task) => taskUsage(task, runs));
       const accepted = sample.filter((task) => task.accepted).length;
       const currencies = new Set(sample.map((task) => task.cost_currency).filter(Boolean));
-      const actualCost = currencies.size === 1 && accepted === sample.length && sample.every((task) => task.actual_billed_cost !== null)
+      const actualCost = completeUsage && currencies.size === 1 && accepted === sample.length && sample.every((task) => task.actual_billed_cost !== null)
         ? sample.reduce((sum, task) => sum + task.actual_billed_cost, 0) / accepted : null;
-      const estimatedCost = currencies.size === 1 && accepted === sample.length && sample.every((task) => task.estimated_rate_cost !== null)
+      const estimatedCost = completeUsage && currencies.size === 1 && accepted === sample.length && sample.every((task) => task.estimated_rate_cost !== null)
         ? sample.reduce((sum, task) => sum + task.estimated_rate_cost, 0) / accepted : null;
       cohortResults.push({
         task_class: taskClass,
@@ -428,7 +436,7 @@ function makeComparisons(outcomes, runs, savings = []) {
         cost_currency: currencies.size === 1 ? [...currencies][0] : null,
         cost_basis: actualCost !== null ? 'actual billed cost; rate estimate reported separately' : estimatedCost !== null ? 'rate estimate only; not an actual bill' : 'cost unavailable',
         elapsed_seconds: sample.every((task) => task.elapsed_seconds !== null) ? sample.reduce((sum, task) => sum + task.elapsed_seconds, 0) / sample.length : null,
-        retries: sample.reduce((sum, task) => sum + task.retry_count, 0),
+        retries: sample.every((task) => task.retry_count !== null) ? sample.reduce((sum, task) => sum + task.retry_count, 0) : null,
         verdict,
         reason: verdict === 'eligible' ? 'Matched cohort meets the current quality and usage gates; compare cost and tokens before retaining a task-specific recommendation.' : 'Matched sample, quality, coverage or exclusive usage evidence is incomplete.',
       });
@@ -438,7 +446,7 @@ function makeComparisons(outcomes, runs, savings = []) {
       && tasks.every((task) => task.investment_type === 'steady_state')) {
       const base = eligible.find((entry) => entry.candidate === referenceCandidate);
       const variant = eligible.find((entry) => entry.candidate !== referenceCandidate);
-      if (base && variant) savings.push({
+      if (base && variant && base.tokens_per_accepted_task > variant.tokens_per_accepted_task) savings.push({
         group: tasks[0].comparison_group,
         realised: reference.reduce((sum, task) => sum + taskUsage(task, runs), 0)
           - byCandidate.get(variant.candidate).reduce((sum, task) => sum + taskUsage(task, runs), 0),
@@ -471,10 +479,10 @@ function makeComparisons(outcomes, runs, savings = []) {
   return results;
 }
 
-function projectUpstream(bundle, schema, runSchema) {
+function projectUpstream(bundle, schema, runSchema, { internal = false } = {}) {
   const { runs: importedRuns, outcomes: allOutcomes, generatedAt } = validateUpstreamBundle(bundle, runSchema);
   const runs = normalizeCounterSnapshots(importedRuns);
-  const outcomes = allOutcomes.filter((outcome) => outcome.public === true);
+  const outcomes = allOutcomes.filter((outcome) => outcome.public === !internal);
   const publicRunIds = new Set(outcomes.flatMap((outcome) => outcome.run_ids));
   const mappedRuns = new Map([...runs.entries()].filter(([runId]) => publicRunIds.has(runId)));
   const uniqueEvents = new Set();
@@ -521,7 +529,7 @@ function projectUpstream(bundle, schema, runSchema) {
     schema_version: '1.0.0',
     methodology_version: '1.0.0',
     generated_at: generatedAt,
-    scope: outcomes.length ? 'Public, validated, sanitised task outcomes from the supplied v1.1.0 export.' : 'No public task outcomes were marked safe to publish.',
+    scope: internal ? 'Private registered factory observations. Usage remains per stream when inclusion is unverified.' : outcomes.length ? 'Public, validated, sanitised task outcomes from the supplied v1.1.0 export.' : 'No public task outcomes were marked safe to publish.',
     measurement: {
       registered_agents: new Set(measured.map((run) => run.agent_id)).size,
       registered_runs: measured.length,
@@ -533,7 +541,7 @@ function projectUpstream(bundle, schema, runSchema) {
       output_tokens: componentTotals && additive.every((run) => run.output_tokens !== null) ? additive.reduce((sum, run) => sum + run.output_tokens, 0) : null,
       reasoning_tokens: componentTotals && additive.every((run) => run.reasoning_tokens !== null)
         ? additive.reduce((sum, run) => sum + run.reasoning_tokens, 0) : null,
-      retries: outcomes.length ? outcomes.reduce((sum, task) => sum + task.retry_count, 0) : null,
+      retries: outcomes.length && outcomes.every((task) => task.retry_count !== null) ? outcomes.reduce((sum, task) => sum + task.retry_count, 0) : null,
       rework_seconds: outcomes.length && outcomes.every((task) => Number.isFinite(task.rework_seconds) && task.rework_seconds >= 0)
         ? outcomes.reduce((sum, task) => sum + task.rework_seconds, 0) : null,
       provider_credits: verifiedCredits ? additive.reduce((sum, run) => sum + run.credits, 0) : null,
@@ -550,10 +558,10 @@ function projectUpstream(bundle, schema, runSchema) {
       break_even_accepted_tasks: breakEven,
       verdict: savings.length === 1 ? 'Observed matched comparison; future savings remain unproven' : 'insufficient evidence',
     },
-    series: makeSeries(outcomes, runs),
+    series: makeSeries(outcomes, runs, internal),
     comparisons,
     experiments: outcomes.map((task) => ({ date: task.date, label: task.label, task_class: task.task_class, status: task.accepted ? 'accepted' : 'incomplete', result: task.accepted ? 'Accepted outcome; see the benchmark comparison for evidence and scope.' : 'No accepted outcome recorded.' })),
-    limitations: outcomes.length ? ['Private run IDs, agent IDs, paths, prompts and tool traces are excluded from this projection.', 'Shared skill labels are association counts and do not receive measured token attribution.'] : ['No provider usage counters or public outcomes are present in this export.', 'No matched quality-equivalent configuration has been established.', 'Shared skill use is not attributed as measured token consumption.'],
+    limitations: internal ? ['Incomplete participant or inclusion evidence prevents end-to-end accounting. Review observed windows individually.', 'Approval-service usage, attributable bills and provider credits are unavailable from native rollouts.'] : outcomes.length ? ['Private run IDs, agent IDs, paths, prompts and tool traces are excluded from this projection.', 'Shared skill labels are association counts and do not receive measured token attribution.'] : ['No provider usage counters or public outcomes are present in this export.', 'No matched quality-equivalent configuration has been established.', 'Shared skill use is not attributed as measured token consumption.'],
   };
   return validPublicProjection(projection, schema);
 }
@@ -573,7 +581,7 @@ function reportCells(cells) {
   return cells.map((cell) => '<td>' + escapeText(typeof cell === 'number' ? formatCount.format(cell) : cell) + '</td>').join('');
 }
 
-function renderHistory({ runs, outcomes }) {
+function renderHistory({ runs, outcomes }, registered = false) {
   const observations = outcomes.filter((outcome) => outcome.observation);
   const entries = observations.map((outcome) => {
     const observation = outcome.observation;
@@ -581,7 +589,7 @@ function renderHistory({ runs, outcomes }) {
     const rows = outcome.run_ids.flatMap((id) => runs.get(id)).map((run) => {
       const context = observation.context?.[run.run_id];
       return '<tr><th scope="row">' + escapeText(run.role) + '</th>' + reportCells([
-        run.phase, run.model, run.reasoning_effort, run.outcome, run.started_at, run.ended_at,
+        run.phase, run.model, run.reasoning_effort, run.attempt, run.outcome, run.started_at, run.ended_at, run.elapsed_seconds,
         run.total_tokens, run.input_tokens, run.cached_input_tokens, run.uncached_input_tokens,
         run.output_tokens, run.reasoning_tokens, run.tool_calls, context?.responses, context?.first_input,
         context?.peak_input, run.missing_reason,
@@ -591,10 +599,11 @@ function renderHistory({ runs, outcomes }) {
 <p>${escapeText(outcome.date)} · ${escapeText(outcome.task_class)}</p>
 <p><strong>Factory revision and evidence</strong> ${escapeText(outcome.configuration.factory_version)}. ${escapeText(observation.quality_evidence)}</p>
 <p><strong>Measurement boundary</strong> ${escapeText(observation.boundary)}</p>
-<p class="muted">Ledger entry “${escapeText(observation.source_heading)}”</p>
-<div class="scroll" tabindex="0" role="region" aria-label="${heading} usage"><table><caption>Reported usage windows</caption><thead><tr><th>Stream</th><th>Phase</th><th>Model</th><th>Effort</th><th>Status</th><th>Start UTC</th><th>Cutoff UTC</th><th>Total</th><th>Input</th><th>Cached</th><th>Uncached</th><th>Output</th><th>Reasoning</th><th>Tool calls</th><th>Responses</th><th>First input</th><th>Peak input</th><th>Note</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
+<p class="muted">${registered ? "Observation" : "Ledger entry"} “${escapeText(observation.source_heading)}”</p>
+${observation.context_budget_action ? `<p>${escapeText(observation.context_budget_action)}</p>` : ""}
+<div class="scroll" tabindex="0" role="region" aria-label="${heading} usage"><table><caption>Reported usage windows</caption><thead><tr><th>Stream</th><th>Phase</th><th>Model</th><th>Effort</th><th>Attempt</th><th>Status</th><th>Start UTC</th><th>Cutoff UTC</th><th>Elapsed seconds</th><th>Total</th><th>Input</th><th>Cached</th><th>Uncached</th><th>Output</th><th>Reasoning</th><th>Tool calls</th><th>Responses</th><th>First input</th><th>Peak input</th><th>Note</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
   }).join('');
-  return `<section class="panel"><h2>Historical observations</h2><p>${observations.length} task records from the tracked benchmark ledger. Usage windows can overlap. The table shows each boundary as reported and does not sum across tasks or streams. Dedicated factory learning appears as its own phase where measured. Attribution for embedded learning and maintenance is unavailable.</p>${entries}</section>`;
+  return `<section class="panel"><h2>${registered ? "Registered task observations" : "Historical observations"}</h2><p>${observations.length} task records ${registered ? "from the private exchange." : "from the tracked benchmark ledger."} Usage windows can overlap. The table shows each boundary as reported and does not sum across tasks or streams. Dedicated factory learning appears as its own phase where measured. Attribution for embedded learning and maintenance is unavailable.</p>${entries}</section>`;
 }
 
 function renderRuntime(capture) {
@@ -612,17 +621,18 @@ function renderRuntime(capture) {
     + rows + '</tbody></table></div></section>';
 }
 
-function renderDashboard(projection, schema, capture, history) {
+export function renderDashboard(projection, schema, capture, history, registered) {
   const embedded = escapeJsonForHtml(projection);
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Software Factory · Token and outcome analytics</title><style>
 :root{color-scheme:light dark;--bg:#f7f8fa;--panel:#fff;--ink:#17212e;--muted:#526274;--line:#d5dde5;--accent:#087365;--focus:#c34824}@media(prefers-color-scheme:dark){:root{--bg:#111820;--panel:#19232e;--ink:#f0f4f7;--muted:#b4c1cd;--line:#3c4b59;--accent:#75d7c7;--focus:#ffb28f}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:clamp(20px,4vw,48px) 20px 70px}h1{font-size:clamp(2rem,4vw,3rem);line-height:1.1;margin:.35em 0}h2{font-size:1.25rem;line-height:1.25;margin:0 0 12px}p{margin:.4em 0 1em}.muted,small{color:var(--muted)}.eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.panel{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:clamp(16px,2.4vw,24px);margin:18px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}.metric{border:1px solid var(--line);border-radius:10px;padding:14px}.metric strong{display:block;font-size:1.45rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}label{font-weight:650}select,input{display:block;width:100%;margin-top:5px;padding:10px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);font:inherit}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}caption{text-align:left;font-weight:650;padding:8px 0}th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:10px 12px}svg{display:block;width:100%;height:auto;min-height:190px}svg text{fill:var(--muted);font:12px system-ui,sans-serif}.notice{border-left:3px solid var(--accent);padding:10px 14px;background:color-mix(in srgb,var(--accent) 8%,transparent)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}:focus-visible{outline:3px solid var(--focus);outline-offset:3px}button{font:inherit}details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:650}details[open] summary{margin-bottom:12px}@media(max-width:600px){th,td{padding:8px;white-space:normal}.panel{border-radius:10px}}
 </style></head><body><main><header><p class="eyebrow">Engineering evidence · Offline report</p><h1>Software Factory analytics</h1><p>Token use, measurement coverage and comparable accepted outcomes. Views by model, agent, phase and skill are alternate breakdowns; their values are not additive.</p><p id="scope" class="muted"></p></header>
 ${renderHistory(history)}
+${registered ? renderHistory(registered, true) : ""}
 <section class="panel" aria-labelledby="import-title"><h2 id="import-title">Load a sanitised projection</h2><div class="controls"><label for="import">Dashboard projection JSON · schema 1.0.0<input id="import" type="file" accept="application/json,.json"></label><label for="from-date">From date<input id="from-date" type="date"></label><label for="to-date">To date<input id="to-date" type="date"></label><label for="dimension">Breakdown<select id="dimension">${dimensions.map((dimension) => `<option value="${dimension}">${dimension === 'model' ? 'Model and effort' : dimension[0].toUpperCase() + dimension.slice(1)}</option>`).join('')}</select></label><label for="series">Series<select id="series"></select></label><label for="metric">Measure<select id="metric"><option value="tokens">Total tokens</option><option value="per_task">Tokens per accepted task</option><option value="quality">Quality score</option><option value="coverage">Quality coverage</option></select></label></div><p id="status" role="status" class="muted">No observations loaded. Import validates structure; it cannot establish evidence provenance.</p></section>
 <section class="panel" aria-labelledby="summary-title"><h2 id="summary-title">Selected scope</h2><div class="grid"><div class="metric"><small>Total tokens</small><strong id="tokens">Unavailable</strong></div><div class="metric"><small>Cached input</small><strong id="cached">Unavailable</strong></div><div class="metric"><small>Uncached input</small><strong id="uncached">Unavailable</strong></div><div class="metric"><small>Output</small><strong id="output">Unavailable</strong></div><div class="metric"><small>Accepted tasks</small><strong id="accepted">Unavailable</strong></div><div class="metric"><small>Usage coverage</small><strong id="coverage">Unavailable</strong></div><div class="metric"><small>Actual billed cost</small><strong id="actual-cost">Unavailable</strong></div><div class="metric"><small>Rate estimate</small><strong id="estimated-cost">Unavailable</strong></div></div><p id="extended-usage"></p><p id="comparison-note" class="notice">No verified comparison available.</p></section>
 <section class="panel" aria-labelledby="trend-heading"><h2 id="trend-heading">Observed trend</h2><div id="chart" aria-describedby="chart-note"></div><p id="chart-note" class="muted">No measured values. Missing counters are unavailable, not zero.</p><div class="scroll" tabindex="0" role="region" aria-label="Scrollable report table"><table><caption>Selected series observations</caption><thead><tr><th>Date</th><th>Tokens</th><th>Accepted tasks</th><th>Tokens per accepted task</th><th>Quality</th><th>Coverage</th><th>Attribution</th><th>Linked skill runs</th></tr></thead><tbody id="rows"></tbody></table></div></section>
-<section class="panel"><h2>Configuration comparison</h2><p>Quality gates and coverage determine eligibility before cost or token ranking. A single sample remains preliminary. Actual bills and rate estimates use separate bases.</p><div class="scroll" tabindex="0" role="region" aria-label="Scrollable report table"><table><caption>Public matched configuration evidence</caption><thead><tr><th>Task class</th><th>Candidate</th><th>Samples</th><th>Quality equivalent</th><th>Coverage</th><th>Tokens / accepted task</th><th>Actual cost / accepted task</th><th>Rate estimate / accepted task</th><th>Cost basis</th><th>Verdict</th></tr></thead><tbody id="comparisons"></tbody></table></div><p id="comparison-empty" class="muted">Insufficient evidence to select a configuration.</p></section>
+<section class="panel"><h2>Configuration comparison</h2><p>Quality gates and coverage determine eligibility before cost or token ranking. A single sample remains preliminary. Actual bills and rate estimates use separate bases.</p><div class="scroll" tabindex="0" role="region" aria-label="Scrollable report table"><table><caption>${registered ? "Private" : "Public"} matched configuration evidence</caption><thead><tr><th>Task class</th><th>Candidate</th><th>Samples</th><th>Quality equivalent</th><th>Coverage</th><th>Tokens / accepted task</th><th>Actual cost / accepted task</th><th>Rate estimate / accepted task</th><th>Cost basis</th><th>Verdict</th></tr></thead><tbody id="comparisons"></tbody></table></div><p id="comparison-empty" class="muted">Insufficient evidence to select a configuration.</p></section>
 ${renderRuntime(capture)}
 <section class="panel"><h2>Learning investment and return</h2><div class="grid"><div class="metric"><small>One-time learning tokens</small><strong id="learning-tokens">Unavailable</strong></div><div class="metric"><small>Steady-state tokens</small><strong id="steady-tokens">Unavailable</strong></div><div class="metric"><small>Comparable realised savings</small><strong id="savings-tokens">Unavailable</strong></div><div class="metric"><small>Break-even accepted tasks</small><strong id="break-even">Unavailable</strong></div></div><p id="roi-verdict" class="muted">No matched savings evidence.</p></section>
 <section class="panel"><h2>Method and limitations</h2><p>Totals include failed attempts, retries, review and learning only when supplied as exclusive, non-overlapping events. Inclusive parent totals and child events are never added together. Reasoning is treated as an output subset. Cached input is an input subset. Shared skills are associations, not measured token attribution. Model, agent, phase, skill, experiment and outcome views are alternate projections.</p><ul id="limitations"></ul><p class="muted">Schema <span id="schema-version"></span> · Methodology <span id="method-version"></span> · Generated <span id="generated"></span></p></section></main>
@@ -652,7 +662,7 @@ function parseArgs(args) {
   return options;
 }
 
-function resolveOutput(file) {
+export function resolveOutput(file) {
   const absolute = path.resolve(file);
   try {
     return fs.realpathSync(absolute);
@@ -667,6 +677,17 @@ function resolveOutput(file) {
   }
 }
 
+export function externalPath(requested) {
+  const target = resolveOutput(requested);
+  const worktrees = execFileSync('git', ['worktree', 'list', '--porcelain', '-z'], { cwd: root, encoding: 'utf8' })
+    .split('\0').filter((entry) => entry.startsWith('worktree ')).map((entry) => resolveOutput(entry.slice(9)));
+  if (worktrees.some((tree) => {
+    const relative = path.relative(tree, target);
+    return !relative || (!relative.startsWith('..' + path.sep) && !path.isAbsolute(relative) && relative !== '..');
+  })) throw Error('Explicit review paths must be outside the worktree and any linked worktrees.');
+  return target;
+}
+
 function main() {
   const options = parseArgs(process.argv.slice(2));
   if (options.help) {
@@ -677,21 +698,19 @@ function main() {
   const runSchema = readJson(upstreamRunSchemaPath);
   const existing = validPublicProjection(readJson(publicPath), publicSchema);
   if (options.validatePublic) return;
-  if (options.input && (!options.outPublic || !options.outDashboard)) fail('Imports require explicit review output paths outside the worktree.');
-  const worktree = fs.realpathSync(root);
-  const publicOutput = resolveOutput(options.outPublic ?? publicOutputPath);
-  const dashboardOutput = resolveOutput(options.outDashboard ?? dashboardPath);
+  if ((options.input || options.capture) && (!options.outPublic || !options.outDashboard)) fail('Imports require explicit review output paths outside the worktree.');
+  const publicOutput = options.outPublic ? externalPath(options.outPublic) : resolveOutput(publicOutputPath);
+  const dashboardOutput = options.outDashboard ? externalPath(options.outDashboard) : resolveOutput(dashboardPath);
   for (const [requested, resolved, expected] of [
     [options.outPublic, publicOutput, publicOutputPath],
     [options.outDashboard, dashboardOutput, dashboardPath],
   ]) {
     if (!requested && resolved !== expected) fail('Default review outputs must remain in generated/factory-telemetry.');
-    if (requested && !path.relative(worktree, resolved).startsWith('../')) fail('Explicit review outputs must be outside the worktree.');
   }
   if (dashboardOutput === publicOutput) fail('Dashboard and projection outputs must be distinct.');
   const projection = options.input ? projectUpstream(readJson(options.input), publicSchema, runSchema) : existing;
   const outputJson = `${JSON.stringify(projection, null, 2)}\n`;
-  const localCapture = options.capture ? readJson(options.capture) : null;
+  const localCapture = options.capture ? readJson(externalPath(options.capture)) : null;
   const history = validateUpstreamBundle(readJson(historicalPath), runSchema);
   if (history.outcomes.some((outcome) => outcome.public || !outcome.observation)
     || [...history.runs.values()].flat().some((run) => run.included_in_aggregate)) {
@@ -703,16 +722,32 @@ function main() {
       if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== content) fail(`${path.relative(root, file)} is stale; regenerate with npm run factory:report.`);
     } else {
       fs.mkdirSync(path.dirname(file), { recursive: true });
-      fs.writeFileSync(file, content);
+      const temporary = path.join(path.dirname(file), '.factory-report-' + randomUUID());
+      try {
+        fs.writeFileSync(temporary, content, { flag: 'wx', mode: 0o600 });
+        fs.renameSync(temporary, file);
+      } finally {
+        if (fs.existsSync(temporary)) fs.unlinkSync(temporary);
+      }
     }
   }
   process.stdout.write(`${options.check ? 'Verified' : 'Generated'} ${options.outDashboard ?? dashboardPath}\n`);
   process.stdout.write(`${options.check ? 'Verified' : 'Generated'} ${options.outPublic ?? publicOutputPath}\n`);
 }
 
-try {
-  main();
-} catch (error) {
-  process.stderr.write(`factory-telemetry: ${error.message}\n`);
-  process.exitCode = 1;
+export function prepareCloseoutDashboard(bundle) {
+  const schema = readJson(publicSchemaPath);
+  const runSchema = readJson(upstreamRunSchemaPath);
+  const history = validateUpstreamBundle(readJson(historicalPath), runSchema);
+  const registered = validateUpstreamBundle(bundle, runSchema);
+  return renderDashboard(projectUpstream(bundle, schema, runSchema, { internal: true }), schema, null, history, registered);
+}
+
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  try {
+    main();
+  } catch (error) {
+    process.stderr.write(`factory-telemetry: ${error.message}\n`);
+    process.exitCode = 1;
+  }
 }

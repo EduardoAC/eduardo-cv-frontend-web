@@ -6,7 +6,7 @@ With the repository's Node 24 runtime, run `npm run factory:report` and open `ge
 
 ## Import a completed export
 
-Use a user-approved exchange directory outside both worktrees. Use immutable, uniquely named exports. The local v1.1.0 adapter wraps the unchanged upstream per-run schema. Its JSON envelope has `schema_version`, optional `generated_at`, `registered_agents`, `runs` and `outcomes`. The registry identifies each agent by `agent_id`, with role, model and nullable reasoning effort. The executable adapter and test fixtures specify the required task fields. No collector is installed by this showcase.
+Use a user-approved exchange directory outside both worktrees. Use immutable, uniquely named exports. The local v1.1.0 adapter wraps the unchanged upstream per-run schema. Its JSON envelope has `schema_version`, optional `generated_at`, `registered_agents`, `runs` and `outcomes`. The registry identifies each agent by `agent_id`, with role, model and nullable reasoning effort. The executable adapter and test fixtures specify the required task fields. The factory closeout command creates this format from supported native records.
 
 ```sh
 npm run factory:report -- --input /path/to/completed-export.json \
@@ -26,7 +26,49 @@ Run `npm run test:factory` to exercise the import and projection with synthetic 
 
 ## Runtime capture and acceptance
 
-Use `npm run factory:usage -- <after-UTC> [through-UTC]` in the active Codex chat to print an allowlisted capture. To include it in the local report, redirect it to `generated/factory-telemetry/follow-up-usage.json` and pass it explicitly with `npm run factory:report -- --capture generated/factory-telemetry/follow-up-usage.json`. Use the same argument with `factory:report:check` to verify that output. The default report uses only tracked inputs. Capture reads only the matching active rollout. It sums provider response records once and reconciles them to the native turn counter. Missing or partial turns remain visible. The library also accepts explicit authorised rollout records for delegated streams. Only set disjoint-boundary verification when the complete participant registry and inclusion semantics have been independently established.
+For a read-only native counter receipt, run `npm run factory:usage -- <after-UTC> [through-UTC]`. It reads only the active chat and reconciles deduplicated response usage against native turn counters. To attach a receipt to the offline report, keep the receipt and both explicit report output paths outside all repository worktrees. Never pass a private receipt through the site build.
+
+### Close a task
+
+Keep a private manifest alongside a dedicated exchange directory with mode 0700 outside all repository worktrees. Use Node 24. At task start pin the native boundary. During execution register the primary, delegates and independent reviewers, including participants whose usage is unavailable. Retain phase cutoffs and attempt outcomes as work progresses. Use the same procedure for a read-only audit or a standalone review. A reviewer attached to a parent task returns their windows to the parent for one registration.
+
+```sh
+umask 077
+mkdir -p "$FACTORY_EXCHANGE"
+npm run factory:usage -- "$FACTORY_START"
+npm run factory:closeout -- "$FACTORY_EXCHANGE" "$FACTORY_MANIFEST"
+```
+
+The manifest is a private JSON object. Replace example values with observed values. The exchange stores only final observation JSON files and the offline `dashboard.html`. Keep manifests and any underlying evidence in a sibling directory.
+
+```json
+{
+  "task_id": "unique-task-id",
+  "label": "Task label",
+  "task_class": "Scoped delivery",
+  "revision": "candidate Git SHA or frozen dirty candidate identity",
+  "quality_evidence": "Observed verdict, gate evidence, and failed/retried tool steps where applicable",
+  "accepted": false,
+  "investment_type": "steady_state",
+  "context_class": "scoped",
+  "participants": [
+    {
+      "id": "primary", "role": "Implementation", "model": "Actual native model", "effort": "medium",
+      "parent": null, "rollout": "native rollout UUID or null",
+      "segments": [
+        { "after": "2026-01-01T00:00:00.000Z", "through": "2026-01-01T00:01:00.000Z",
+          "attempt": 1, "status": "completed", "phase": "Implementation" }
+      ]
+    }
+  ]
+}
+```
+
+Use participant-local IDs and set a delegate’s `parent` to its parent ID. Use `rollout: null` and `effort: null` when unavailable. Include every attempt with `completed`, `failed`, `interrupted` or `unavailable`; use consecutive windows `(after, through]` for phases in the same stream. Use millisecond UTC timestamps. If the phase boundary is unobserved, use one combined window and record embedded work and unavailable attribution in `quality_evidence`. For a separate learning task use `one_time_learning`, or label dedicated windows as Learning inside the parent task. Optionally supply observed `retry_count`, `elapsed_seconds`, `required_gates`, `passed_gates` and per-window `builds`. Advisory context classes are `narrow` (64,000), `scoped` (120,000) and `cross_cutting` (180,000). Add `context_budget_action` if first or peak input exceeds the class threshold.
+
+Use explicit, fixed cutoffs. Exact replay is idempotent. A conflicting task ID, reused response or overlapping window fails before the dashboard changes. Keep one exchange for the comparison population. Use the same exchange per observation to enforce overlap across tasks. The exchange is single-writer. If the process is interrupted while holding the lock, verify no closeout is running before removing its empty `.closeout.lock` or abandoned temporary file, then replay. The installed integration is a manual closeout command. It does not auto-discover delegates, instrument tool failures or run after the final answer. Unobserved response tails and interruptions, inclusion across participant streams, approval usage, attributable costs and credits remain unavailable. The private dashboard shows observed windows against their individual cutoffs and withholds task-wide usage. Do not infer disjoint accounting from separate UUIDs. Existing validated exports with verified accounting continue to support the quality-first comparator.
+
+To prepare the local website evidence proposal, run `npm run factory:propose-evidence -- /private/exchange/proposed-projection.json`. Build with the proposal only in an isolated temporary source copy. Keep the tracked snapshot unchanged until owner approval.
 
 Projection filters apply to observations. Summary values describe the full input. Role, model, attempt, agent and phase slices share outcome memberships, so only task-level slices expose accepted-task denominators. Credit totals require the provider-reported basis. Withhold cumulative costs when the source supplies no cost delta semantics. For reviewed exclusive skill evidence, supply `skill_exclusive_attribution` with a linked `run_id`, skill `label` and `basis: verified_dedicated_run`. A complete dedicated run appears once and is subtracted from the shared remainder. Linked usage remains separately visible. For ROI, designate an explicit `comparison_reference` cohort and link one-time investment via `learning_comparison_group`.
 

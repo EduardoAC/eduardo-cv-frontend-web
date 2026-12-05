@@ -45,7 +45,9 @@
     "worker:dev": "wrangler dev --config ./workers/subscription-handler/wrangler.toml --env stagee",
     "worker:deploy": "wrangler deploy --config ./workers/subscription-handler/wrangler.toml --env production",
     "generate-csp-hashes": "node scripts/generate-csp-hashes.ts",
-    "factory:usage": "node scripts/factory/capture-usage.mjs"
+    "factory:usage": "node scripts/factory/capture-usage.mjs",
+    "factory:closeout": "node scripts/factory/closeout.mjs",
+    "factory:propose-evidence": "node scripts/factory/propose-evidence.mjs"
   },
   "dependencies": {
     "@sentry/nextjs": "^10.43.0",

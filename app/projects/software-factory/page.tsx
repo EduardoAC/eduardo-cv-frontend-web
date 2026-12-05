@@ -12,10 +12,52 @@ type TrendPoint = {
   coverage: number | null;
 };
 
-const telemetry = snapshot;
+type HistoricalEvidence = {
+  observations: number;
+  measured_observations: number;
+  passing_tests: number;
+  html_pages: number;
+  verification_revision: string;
+  earlier_first_k: number;
+  later_first_k: number;
+  earlier_peak_k: number;
+  later_peak_k: number;
+};
+
+const telemetry: typeof snapshot & { historical_evidence?: HistoricalEvidence } = snapshot;
 const series: { dimension: string; points: TrendPoint[] }[] = snapshot.series;
 const comparisons: { task_class: string; candidate: string; sample_size: number; quality_equivalent: boolean; tokens_per_accepted_task: number | null; verdict: string }[] = snapshot.comparisons;
 const experiments: { date: string; label: string; task_class: string; status: string; result: string }[] = snapshot.experiments;
+
+function HistoricalMeasurement({ evidence }: { evidence: HistoricalEvidence }) {
+  return (
+    <div className={styles.readingColumn}>
+      <h3 id="historical-measurement">Measuring the engineering process</h3>
+      <p>The Software Factory measures more than the code it produces. It records the engineering effort required to achieve an accepted outcome, including implementation, verification, review, corrections and reusable learning.</p>
+      <p>Early observations highlight context management as an opportunity for improvement. Subsequent engineering tasks will help establish whether progressive skill loading, compact reviewer handoffs and deterministic verification reduce token consumption while preserving quality.</p>
+      <p>The objective is to achieve better engineering outcomes with progressively less repeated effort.</p>
+      <p>Historical observations are published with their measurement limitations. Comparable efficiency improvements and financial savings will only be reported when supported by sufficient evidence.</p>
+      <div className={styles.comparisonTable} tabIndex={0} role="region" aria-label="Scrollable historical observations">
+        <table>
+          <caption>Historical observations</caption>
+          <thead><tr><th scope="col">Metric</th><th scope="col">Recorded value</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Historical engineering observations</th><td>{evidence.observations}</td></tr>
+            <tr><th scope="row">Historical observations with usage measurements</th><td>{evidence.measured_observations}</td></tr>
+            <tr><th scope="row">Passing telemetry and factory policy tests</th><td>{evidence.passing_tests}</td></tr>
+            <tr><th scope="row">HTML pages inspected by native SEO verification</th><td>{evidence.html_pages}</td></tr>
+            <tr><th scope="row">Earlier initial context</th><td>Approximately {evidence.earlier_first_k}k tokens</td></tr>
+            <tr><th scope="row">Later initial context</th><td>Approximately {evidence.later_first_k}k tokens</td></tr>
+            <tr><th scope="row">Earlier peak context</th><td>Approximately {evidence.earlier_peak_k}k tokens</td></tr>
+            <tr><th scope="row">Later peak context</th><td>Approximately {evidence.later_peak_k}k tokens</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The test count covers the telemetry and factory policy suites at reviewed revision <code>{evidence.verification_revision}</code>. The HTML count covers that revision’s local export.</p>
+      <p>The context values describe per-response input in two different primary-stream windows. They include cached input where recorded. The later peak is rounded to the nearest 10,000 tokens. The windows cover different work and lack full participant accounting, so they support no matched configuration comparison or savings estimate.</p>
+    </div>
+  );
+}
 
 const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL ?? 'https://eduardoac.dev').replace(/\/$/, '');
 const pagePath = '/projects/software-factory';
@@ -212,9 +254,9 @@ export default function SoftwareFactoryPage() {
                 </table>
               </div>
             </figure>
-          ) : <p className={styles.emptyState}>
-            Measurement framework under development; no verified results available yet.
-          </p>}
+          ) : telemetry.historical_evidence
+            ? <HistoricalMeasurement evidence={telemetry.historical_evidence} />
+            : <p className={styles.emptyState}>Measurement framework under development; no verified results available yet.</p>}
         </Container>
       </section>
 

@@ -10,11 +10,16 @@ const add = (records) => Object.fromEntries(fields.map((key) => [key,
 ]));
 const same = (first, second) => fields.every((key) => first?.[key] === second?.[key]);
 
-export function reconcileResponses(records, registrations, { boundariesVerified = false } = {}) {
+export function reconcileResponses(records, registrations, { boundariesVerified = false, preceding = [] } = {}) {
   const streams = new Map(registrations.map(({ key, label, parent = null }) =>
     [key, { label, parent, responses: new Map(), turns: new Map(), gaps: new Set() }]));
   if (streams.size !== registrations.length) throw new Error('Duplicate stream registration');
   const events = new Map();
+  const baseline = new Map();
+  for (const record of preceding) {
+    const key = JSON.stringify([record.thread_id, record.turn_id]);
+    if (!baseline.has(key) || baseline.get(key).timestamp < record.timestamp) baseline.set(key, record);
+  }
   let duplicates = 0;
   for (const record of records) {
     const stream = streams.get(record.thread_id);
@@ -52,8 +57,12 @@ export function reconcileResponses(records, registrations, { boundariesVerified 
     const records = [...stream.responses.values()];
     if (!records.length) stream.gaps.add('No per-response observations for this registered stream.');
     if (stream.parent && !streams.has(stream.parent)) stream.gaps.add('Parent stream is absent from this capture.');
-    for (const turn of stream.turns.values()) {
-      if (!same(add(turn.usage), turn.last)) stream.gaps.add('Response sum differs from native turn counter at cutoff.');
+    for (const [turnId, turn] of stream.turns) {
+      const previous = baseline.get(JSON.stringify([key, turnId]))?.turn_token_usage;
+      const expected = previous ? Object.fromEntries(fields.map((field) => [field,
+        validCount(previous[field]) && validCount(turn.last?.[field]) ? turn.last[field] - previous[field] : null,
+      ])) : turn.last;
+      if (!same(add(turn.usage), expected)) stream.gaps.add('Response sum differs from native turn counter at cutoff.');
     }
     const usage = add(records);
     const input = records.map((record) => validCount(record.input_tokens) ? record.input_tokens : null);
