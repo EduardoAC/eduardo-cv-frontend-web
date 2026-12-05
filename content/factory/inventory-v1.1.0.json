@@ -1,0 +1,733 @@
+{
+  "version": "1.1.0",
+  "entities": [
+    {
+      "kind": "agents",
+      "slug": "design-style-reviewer",
+      "label": "Design style reviewer",
+      "purpose": "Independent visual, UX, accessibility-of-design and shared theme reviewer.",
+      "source": ".codex/agents/design-style-reviewer.toml",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "required": [
+        "web-experience-design",
+        "visual-regression",
+        "factory-outcome-audit",
+        "frontend-architecture",
+        "editorial-identity"
+      ],
+      "conditional": [
+        "web-quality"
+      ]
+    },
+    {
+      "kind": "agents",
+      "slug": "editorial-content-reviewer",
+      "label": "Editorial content reviewer",
+      "purpose": "Review personal voice, content value, source fidelity, claims, titles and editorial intent.",
+      "source": ".codex/agents/editorial-content-reviewer.toml",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "required": [
+        "editorial-identity",
+        "factory-outcome-audit"
+      ],
+      "conditional": [
+        "speaker-content",
+        "web-quality",
+        "web-experience-design"
+      ]
+    },
+    {
+      "kind": "agents",
+      "slug": "engineering-quality-reviewer",
+      "label": "Engineering quality reviewer",
+      "purpose": "Independent architecture, correctness, accessibility, performance, security/privacy and test reviewer.",
+      "source": ".codex/agents/engineering-quality-reviewer.toml",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "required": [
+        "frontend-architecture",
+        "web-quality",
+        "factory-outcome-audit"
+      ],
+      "conditional": [
+        "visual-regression",
+        "software-factory",
+        "web-experience-design"
+      ]
+    },
+    {
+      "kind": "agents",
+      "slug": "evidence-scout",
+      "label": "Evidence scout",
+      "purpose": "Locate relevant existing skills, context, evidence and test ownership; only when discovery is genuinely broad.",
+      "source": ".codex/agents/evidence-scout.toml",
+      "model": "gpt-6-luna",
+      "effort": "medium",
+      "required": [
+        "software-factory",
+        "frontend-architecture"
+      ],
+      "conditional": [
+        "factory-outcome-audit",
+        "web-quality",
+        "editorial-identity",
+        "speaker-content",
+        "web-experience-design",
+        "visual-regression"
+      ]
+    },
+    {
+      "kind": "agents",
+      "slug": "factory-learning-reviewer",
+      "label": "Factory learning reviewer",
+      "purpose": "Optional retrospective reviewer for repeated escaped defects, acceptance gaps or measured inefficiency.",
+      "source": ".codex/agents/factory-learning-reviewer.toml",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "required": [
+        "software-factory",
+        "factory-outcome-audit"
+      ],
+      "conditional": [
+        "frontend-architecture",
+        "web-quality",
+        "editorial-identity",
+        "web-experience-design",
+        "visual-regression",
+        "speaker-content"
+      ]
+    },
+    {
+      "kind": "agents",
+      "slug": "quality-escalation-reviewer",
+      "label": "Quality escalation reviewer",
+      "purpose": "Resolve one concrete non-SEO architecture, editorial, UX or verification dispute.",
+      "source": ".codex/agents/quality-escalation-reviewer.toml",
+      "model": "gpt-6.2-sol",
+      "effort": "high",
+      "required": [
+        "factory-outcome-audit",
+        "software-factory"
+      ],
+      "conditional": [
+        "frontend-architecture",
+        "web-quality",
+        "editorial-identity",
+        "web-experience-design",
+        "visual-regression",
+        "speaker-content"
+      ]
+    },
+    {
+      "kind": "agents",
+      "slug": "seo-escalation-reviewer",
+      "label": "Seo escalation reviewer",
+      "purpose": "Resolve one concrete disputed or blocked SEO, CDN, routing or deployment issue.",
+      "source": ".codex/agents/seo-escalation-reviewer.toml",
+      "model": "gpt-6.2-sol",
+      "effort": "high",
+      "required": [
+        "web-quality",
+        "frontend-architecture",
+        "factory-outcome-audit"
+      ],
+      "conditional": [
+        "software-factory"
+      ]
+    },
+    {
+      "kind": "agents",
+      "slug": "seo-release-reviewer",
+      "label": "Seo release reviewer",
+      "purpose": "Independent SEO, canonical, discovery, metadata and cache-aware delivery reviewer.",
+      "source": ".codex/agents/seo-release-reviewer.toml",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "required": [
+        "web-quality",
+        "frontend-architecture",
+        "factory-outcome-audit",
+        "editorial-identity"
+      ],
+      "conditional": [
+        "speaker-content",
+        "software-factory"
+      ]
+    },
+    {
+      "kind": "skills",
+      "slug": "editorial-identity",
+      "label": "Editorial identity",
+      "purpose": "Preserve author voice, factual meaning and publication permissions in biographies, technical articles and brand-sensitive copy.",
+      "source": ".agents/skills/editorial-identity/SKILL.md"
+    },
+    {
+      "kind": "skills",
+      "slug": "factory-outcome-audit",
+      "label": "Factory outcome audit",
+      "purpose": "Independently audit a completed or proposed software-factory iteration against its approved execution contract, Git baseline, actual implementation, rendered outputs, skill changes, acceptance tests, recommendations and measured usage. Use after an SEO, editorial, speaking-content or other website/factory task, before accepting a branch, or when an owner asks whether an agent's outcome is correct. Default to read-only verification and evidence-based findings; do not implement fixes or change approved decisions.",
+      "source": ".agents/skills/factory-outcome-audit/SKILL.md"
+    },
+    {
+      "kind": "skills",
+      "slug": "frontend-architecture",
+      "label": "Frontend architecture",
+      "purpose": "Design or change component reuse, state ownership, server and client boundaries or rendering architecture when multiple callers or runtime constraints are affected.",
+      "source": ".agents/skills/frontend-architecture/SKILL.md"
+    },
+    {
+      "kind": "skills",
+      "slug": "software-factory",
+      "label": "Software factory",
+      "purpose": "Coordinate scoped delivery for web features, redesigns and cross-cutting changes. Choose the smallest workflow and verify task acceptance with local evidence.",
+      "source": ".agents/skills/software-factory/SKILL.md"
+    },
+    {
+      "kind": "skills",
+      "slug": "speaker-content",
+      "label": "Speaker content",
+      "purpose": "Add or update Eduardo's speaking appearances, recording links, or slide decks from supplied event details, PDFs, or image folders in this repository.",
+      "source": ".agents/skills/speaker-content/SKILL.md"
+    },
+    {
+      "kind": "skills",
+      "slug": "visual-regression",
+      "label": "Visual regression",
+      "purpose": "Verify browser output, screenshot differences and protected routes under fixed viewport and theme settings. Use for material rendered changes and visual defects.",
+      "source": ".agents/skills/visual-regression/SKILL.md"
+    },
+    {
+      "kind": "skills",
+      "slug": "web-experience-design",
+      "label": "Web experience design",
+      "purpose": "Design branded responsive web pages and interfaces using existing typography, tokens and assets. Use for composition, hierarchy and interaction changes.",
+      "source": ".agents/skills/web-experience-design/SKILL.md"
+    },
+    {
+      "kind": "skills",
+      "slug": "web-quality",
+      "label": "Web quality",
+      "purpose": "Diagnose technical SEO or performance regressions using served responses, reproducible local measurements and project-specific budgets.",
+      "source": ".agents/skills/web-quality/SKILL.md"
+    },
+    {
+      "kind": "tools",
+      "slug": "shell",
+      "label": "Shell",
+      "purpose": "Run scoped repository commands and deterministic checks.",
+      "source": ".codex/factory/ENGINEERING.md"
+    },
+    {
+      "kind": "tools",
+      "slug": "browser",
+      "label": "Browser verification",
+      "purpose": "Inspect rendered routes at fixed viewport and theme settings.",
+      "source": ".agents/skills/visual-regression/SKILL.md"
+    },
+    {
+      "kind": "tools",
+      "slug": "collector",
+      "label": "Native telemetry collector",
+      "purpose": "Record prompt lifecycle, native response counters and tool observations in the private canonical store.",
+      "source": "scripts/factory/capture-prompt.mjs"
+    },
+    {
+      "kind": "tools",
+      "slug": "verifier",
+      "label": "Factory acceptance checks",
+      "purpose": "Check repository outputs and validate evidence independently of prose.",
+      "source": ".codex/factory/VALIDATION-STRATEGY.md"
+    },
+    {
+      "kind": "tools",
+      "slug": "report",
+      "label": "Factory telemetry report",
+      "purpose": "Validate canonical records and project the reviewed evidence used for engineering analysis.",
+      "source": "scripts/factory-telemetry.mjs"
+    }
+  ],
+  "edges": [
+    {
+      "from": "agents/design-style-reviewer",
+      "to": "skills/web-experience-design",
+      "kind": "Required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/design-style-reviewer",
+      "to": "skills/visual-regression",
+      "kind": "Required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/design-style-reviewer",
+      "to": "skills/factory-outcome-audit",
+      "kind": "Required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/design-style-reviewer",
+      "to": "skills/frontend-architecture",
+      "kind": "Required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/design-style-reviewer",
+      "to": "skills/editorial-identity",
+      "kind": "Required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/design-style-reviewer",
+      "to": "skills/web-quality",
+      "kind": "Conditional guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/editorial-content-reviewer",
+      "to": "skills/editorial-identity",
+      "kind": "Required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/editorial-content-reviewer",
+      "to": "skills/factory-outcome-audit",
+      "kind": "Required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/editorial-content-reviewer",
+      "to": "skills/speaker-content",
+      "kind": "Conditional guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/editorial-content-reviewer",
+      "to": "skills/web-quality",
+      "kind": "Conditional guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/editorial-content-reviewer",
+      "to": "skills/web-experience-design",
+      "kind": "Conditional guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/engineering-quality-reviewer",
+      "to": "skills/frontend-architecture",
+      "kind": "Required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/engineering-quality-reviewer",
+      "to": "skills/web-quality",
+      "kind": "Required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/engineering-quality-reviewer",
+      "to": "skills/factory-outcome-audit",
+      "kind": "Required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/engineering-quality-reviewer",
+      "to": "skills/visual-regression",
+      "kind": "Conditional guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/engineering-quality-reviewer",
+      "to": "skills/software-factory",
+      "kind": "Conditional guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/engineering-quality-reviewer",
+      "to": "skills/web-experience-design",
+      "kind": "Conditional guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/evidence-scout",
+      "to": "skills/software-factory",
+      "kind": "Required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/evidence-scout",
+      "to": "skills/frontend-architecture",
+      "kind": "Required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/evidence-scout",
+      "to": "skills/factory-outcome-audit",
+      "kind": "Conditional guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/evidence-scout",
+      "to": "skills/web-quality",
+      "kind": "Conditional guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/evidence-scout",
+      "to": "skills/editorial-identity",
+      "kind": "Conditional guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/evidence-scout",
+      "to": "skills/speaker-content",
+      "kind": "Conditional guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/evidence-scout",
+      "to": "skills/web-experience-design",
+      "kind": "Conditional guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/evidence-scout",
+      "to": "skills/visual-regression",
+      "kind": "Conditional guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/factory-learning-reviewer",
+      "to": "skills/software-factory",
+      "kind": "Required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/factory-learning-reviewer",
+      "to": "skills/factory-outcome-audit",
+      "kind": "Required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/factory-learning-reviewer",
+      "to": "skills/frontend-architecture",
+      "kind": "Conditional guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/factory-learning-reviewer",
+      "to": "skills/web-quality",
+      "kind": "Conditional guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/factory-learning-reviewer",
+      "to": "skills/editorial-identity",
+      "kind": "Conditional guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/factory-learning-reviewer",
+      "to": "skills/web-experience-design",
+      "kind": "Conditional guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/factory-learning-reviewer",
+      "to": "skills/visual-regression",
+      "kind": "Conditional guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/factory-learning-reviewer",
+      "to": "skills/speaker-content",
+      "kind": "Conditional guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/quality-escalation-reviewer",
+      "to": "skills/factory-outcome-audit",
+      "kind": "Required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/quality-escalation-reviewer",
+      "to": "skills/software-factory",
+      "kind": "Required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/quality-escalation-reviewer",
+      "to": "skills/frontend-architecture",
+      "kind": "Conditional guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/quality-escalation-reviewer",
+      "to": "skills/web-quality",
+      "kind": "Conditional guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/quality-escalation-reviewer",
+      "to": "skills/editorial-identity",
+      "kind": "Conditional guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/quality-escalation-reviewer",
+      "to": "skills/web-experience-design",
+      "kind": "Conditional guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/quality-escalation-reviewer",
+      "to": "skills/visual-regression",
+      "kind": "Conditional guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/quality-escalation-reviewer",
+      "to": "skills/speaker-content",
+      "kind": "Conditional guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/seo-escalation-reviewer",
+      "to": "skills/web-quality",
+      "kind": "Required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/seo-escalation-reviewer",
+      "to": "skills/frontend-architecture",
+      "kind": "Required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/seo-escalation-reviewer",
+      "to": "skills/factory-outcome-audit",
+      "kind": "Required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/seo-escalation-reviewer",
+      "to": "skills/software-factory",
+      "kind": "Conditional guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/seo-release-reviewer",
+      "to": "skills/web-quality",
+      "kind": "Required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/seo-release-reviewer",
+      "to": "skills/frontend-architecture",
+      "kind": "Required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/seo-release-reviewer",
+      "to": "skills/factory-outcome-audit",
+      "kind": "Required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/seo-release-reviewer",
+      "to": "skills/editorial-identity",
+      "kind": "Required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/seo-release-reviewer",
+      "to": "skills/speaker-content",
+      "kind": "Conditional guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/seo-release-reviewer",
+      "to": "skills/software-factory",
+      "kind": "Conditional guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "skills/frontend-architecture",
+      "to": "tools/shell",
+      "kind": "Documented workflow",
+      "source": ".codex/factory/ENGINEERING.md"
+    },
+    {
+      "from": "agents/design-style-reviewer",
+      "to": "tools/shell",
+      "kind": "Available via required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/engineering-quality-reviewer",
+      "to": "tools/shell",
+      "kind": "Available via required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/evidence-scout",
+      "to": "tools/shell",
+      "kind": "Available via required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/seo-escalation-reviewer",
+      "to": "tools/shell",
+      "kind": "Available via required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/seo-release-reviewer",
+      "to": "tools/shell",
+      "kind": "Available via required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "skills/visual-regression",
+      "to": "tools/browser",
+      "kind": "Documented workflow",
+      "source": ".agents/skills/visual-regression/SKILL.md"
+    },
+    {
+      "from": "skills/web-experience-design",
+      "to": "tools/browser",
+      "kind": "Documented workflow",
+      "source": ".agents/skills/visual-regression/SKILL.md"
+    },
+    {
+      "from": "agents/design-style-reviewer",
+      "to": "tools/browser",
+      "kind": "Available via required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "skills/software-factory",
+      "to": "tools/collector",
+      "kind": "Documented workflow",
+      "source": "scripts/factory/capture-prompt.mjs"
+    },
+    {
+      "from": "agents/evidence-scout",
+      "to": "tools/collector",
+      "kind": "Available via required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/factory-learning-reviewer",
+      "to": "tools/collector",
+      "kind": "Available via required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/quality-escalation-reviewer",
+      "to": "tools/collector",
+      "kind": "Available via required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "skills/software-factory",
+      "to": "tools/verifier",
+      "kind": "Documented workflow",
+      "source": ".codex/factory/VALIDATION-STRATEGY.md"
+    },
+    {
+      "from": "skills/factory-outcome-audit",
+      "to": "tools/verifier",
+      "kind": "Documented workflow",
+      "source": ".codex/factory/VALIDATION-STRATEGY.md"
+    },
+    {
+      "from": "skills/web-quality",
+      "to": "tools/verifier",
+      "kind": "Documented workflow",
+      "source": ".codex/factory/VALIDATION-STRATEGY.md"
+    },
+    {
+      "from": "skills/speaker-content",
+      "to": "tools/verifier",
+      "kind": "Documented workflow",
+      "source": ".codex/factory/VALIDATION-STRATEGY.md"
+    },
+    {
+      "from": "agents/design-style-reviewer",
+      "to": "tools/verifier",
+      "kind": "Available via required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/editorial-content-reviewer",
+      "to": "tools/verifier",
+      "kind": "Available via required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/engineering-quality-reviewer",
+      "to": "tools/verifier",
+      "kind": "Available via required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/evidence-scout",
+      "to": "tools/verifier",
+      "kind": "Available via required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/factory-learning-reviewer",
+      "to": "tools/verifier",
+      "kind": "Available via required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/quality-escalation-reviewer",
+      "to": "tools/verifier",
+      "kind": "Available via required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/seo-escalation-reviewer",
+      "to": "tools/verifier",
+      "kind": "Available via required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/seo-release-reviewer",
+      "to": "tools/verifier",
+      "kind": "Available via required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "skills/software-factory",
+      "to": "tools/report",
+      "kind": "Documented workflow",
+      "source": "scripts/factory-telemetry.mjs"
+    },
+    {
+      "from": "agents/evidence-scout",
+      "to": "tools/report",
+      "kind": "Available via required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/factory-learning-reviewer",
+      "to": "tools/report",
+      "kind": "Available via required guidance",
+      "source": ".codex/factory/routing.json"
+    },
+    {
+      "from": "agents/quality-escalation-reviewer",
+      "to": "tools/report",
+      "kind": "Available via required guidance",
+      "source": ".codex/factory/routing.json"
+    }
+  ]
+}

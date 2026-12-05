@@ -1,0 +1,221 @@
+{
+  "version": "1.1.0",
+  "feature": {
+    "id": "software-factory-evolution-v1.1.0",
+    "status": "feature-total-pending",
+    "setupThrough": "2026-12-05T12:52:39.531Z",
+    "setupRoots": 3,
+    "setupUsage": {
+      "input_tokens": 2773005,
+      "cached_input_tokens": 2671104,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 19701,
+      "reasoning_output_tokens": 3865,
+      "total_tokens": 2792706
+    },
+    "cost": null
+  },
+  "executions": [
+    {
+      "id": "factory-evolution-hook-verification",
+      "started": "2026-12-05T12:49:41.621Z",
+      "finished": "2026-12-05T12:52:40.125Z",
+      "cutoff": "2026-12-05T12:52:39.531Z",
+      "duration": 178504,
+      "outcome": "completed",
+      "streamComplete": true,
+      "executionComplete": true,
+      "streams": [
+        {
+          "id": "factory-evolution-hook-verification",
+          "parent": null,
+          "exclusive": {
+            "input_tokens": 671122,
+            "cached_input_tokens": 661632,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 5792,
+            "reasoning_output_tokens": 1718,
+            "total_tokens": 676914
+          },
+          "inclusive": null,
+          "tools": [
+            {
+              "id": "factory-evolution-hook-verification-tool-2",
+              "slug": "shell",
+              "finished": "2026-12-05T12:49:50.702Z",
+              "duration": 95,
+              "outcome": "completed"
+            },
+            {
+              "id": "factory-evolution-hook-verification-tool-3",
+              "slug": "shell",
+              "finished": "2026-12-05T12:49:53.352Z",
+              "duration": 2895,
+              "outcome": "completed"
+            },
+            {
+              "id": "factory-evolution-hook-verification-tool-4",
+              "slug": "shell",
+              "finished": "2026-12-05T12:50:06.681Z",
+              "duration": 0,
+              "outcome": "completed"
+            },
+            {
+              "id": "factory-evolution-hook-verification-tool-5",
+              "slug": "shell",
+              "finished": "2026-12-05T12:50:06.780Z",
+              "duration": 0,
+              "outcome": "completed"
+            },
+            {
+              "id": "factory-evolution-hook-verification-tool-6",
+              "slug": "shell",
+              "finished": "2026-12-05T12:50:19.786Z",
+              "duration": 2,
+              "outcome": "completed"
+            },
+            {
+              "id": "factory-evolution-hook-verification-tool-7",
+              "slug": "shell",
+              "finished": "2026-12-05T12:50:19.839Z",
+              "duration": 0,
+              "outcome": "completed"
+            },
+            {
+              "id": "factory-evolution-hook-verification-tool-8",
+              "slug": "shell",
+              "finished": "2026-12-05T12:50:47.534Z",
+              "duration": 0,
+              "outcome": "completed"
+            },
+            {
+              "id": "factory-evolution-hook-verification-tool-9",
+              "slug": "shell",
+              "finished": "2026-12-05T12:50:47.965Z",
+              "duration": 361,
+              "outcome": "completed"
+            },
+            {
+              "id": "factory-evolution-hook-verification-tool-10",
+              "slug": "shell",
+              "finished": "2026-12-05T12:52:11.775Z",
+              "duration": 151,
+              "outcome": "completed"
+            },
+            {
+              "id": "factory-evolution-hook-verification-tool-11",
+              "slug": "shell",
+              "finished": "2026-12-05T12:52:23.731Z",
+              "duration": 131,
+              "outcome": "completed"
+            },
+            {
+              "id": "factory-evolution-hook-verification-tool-12",
+              "slug": "shell",
+              "finished": "2026-12-05T12:52:28.320Z",
+              "duration": 4870,
+              "outcome": "completed"
+            }
+          ],
+          "model": "gpt-6.2-sol",
+          "effort": "medium",
+          "outcome": "completed",
+          "finished": "2026-12-05T12:52:40.125Z"
+        }
+      ],
+      "charges": [
+        {
+          "id": "factory-evolution-hook-verification-request-1",
+          "owner": "factory-evolution-hook-verification",
+          "usage": {
+            "input_tokens": 88159,
+            "cached_input_tokens": 87936,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 352,
+            "reasoning_output_tokens": 0,
+            "total_tokens": 88511
+          },
+          "estimate": null
+        },
+        {
+          "id": "factory-evolution-hook-verification-request-2",
+          "owner": "factory-evolution-hook-verification",
+          "usage": {
+            "input_tokens": 88823,
+            "cached_input_tokens": 88448,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 597,
+            "reasoning_output_tokens": 62,
+            "total_tokens": 89420
+          },
+          "estimate": null
+        },
+        {
+          "id": "factory-evolution-hook-verification-request-3",
+          "owner": "factory-evolution-hook-verification",
+          "usage": {
+            "input_tokens": 93408,
+            "cached_input_tokens": 88704,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 552,
+            "reasoning_output_tokens": 335,
+            "total_tokens": 93960
+          },
+          "estimate": null
+        },
+        {
+          "id": "factory-evolution-hook-verification-request-4",
+          "owner": "factory-evolution-hook-verification",
+          "usage": {
+            "input_tokens": 97242,
+            "cached_input_tokens": 93824,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1313,
+            "reasoning_output_tokens": 984,
+            "total_tokens": 98555
+          },
+          "estimate": null
+        },
+        {
+          "id": "factory-evolution-hook-verification-request-5",
+          "owner": "factory-evolution-hook-verification",
+          "usage": {
+            "input_tokens": 99552,
+            "cached_input_tokens": 99200,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1972,
+            "reasoning_output_tokens": 0,
+            "total_tokens": 101524
+          },
+          "estimate": null
+        },
+        {
+          "id": "factory-evolution-hook-verification-request-6",
+          "owner": "factory-evolution-hook-verification",
+          "usage": {
+            "input_tokens": 101581,
+            "cached_input_tokens": 101504,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 526,
+            "reasoning_output_tokens": 162,
+            "total_tokens": 102107
+          },
+          "estimate": null
+        },
+        {
+          "id": "factory-evolution-hook-verification-request-7",
+          "owner": "factory-evolution-hook-verification",
+          "usage": {
+            "input_tokens": 102357,
+            "cached_input_tokens": 102016,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 480,
+            "reasoning_output_tokens": 175,
+            "total_tokens": 102837
+          },
+          "estimate": null
+        }
+      ]
+    }
+  ]
+}

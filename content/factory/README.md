@@ -92,6 +92,12 @@ approval. Use the command-hook definition in the delivery handoff and
 review it with `/hooks`. See the
 [Codex hook reference](https://learn.chatgpt.com/docs/hooks).
 
+Review the exact definitions again when moving capture to a different
+checkout. Project trust alone does not approve individual hooks. Verify
+one completed ordinary turn against the new checkout's native rollout
+before relying on automatic capture. The collector checks the rollout's
+recorded workspace as well as the hook's working directory.
+
 The private root defaults to `~/.software-factory/telemetry`. Set
 `FACTORY_TELEMETRY_ROOT` in the launching environment to use another
 owner-only directory outside all linked worktrees. Each tracked turn has a
@@ -108,12 +114,20 @@ root turn. Missing delegate, skill, request attribution and billing stay
 unknown. Keep manual closeout for confirmed phase and review windows and for
 the existing dashboard. Do not add its counts to canonical prompt counts.
 
+For a feature preflight, `node scripts/factory/verify-capture.mjs <private-manifest>`
+checks the latest completed turn in the manifest's `rollout` file against
+its existing canonical snapshot. Use `--reconcile` once after completion
+when an automatically persisted `stop_observed` snapshot needs the final
+native boundary. A missing snapshot still fails verification. With an
+`initial_turn` in the manifest, `--initial-native-only` returns a separate
+native counter receipt for the first turn without writing canonical data.
+
 The capture lock serialises same-execution and cross-execution response
 registration. An older replay cannot erase newer requests or a terminal
 outcome. Incomparable snapshots require a reread of the complete rollout.
 If a process is killed while holding the lock, confirm that all collector
 processes are stopped before removing the empty `.capture.lock` directory.
-The next hook retries from the native records. Start receipts persist before
+The next hook retries from the native records. Interrupt only marks a previously registered prompt under the existing store lock, without reading the rollout or its descendants. The next submit reconciles its native terminal record. Start receipts persist before
 the rollout starts and retain their original directory when native evidence
 arrives. A receipt or interruption marker alone establishes no final outcome.
 
@@ -155,3 +169,14 @@ inclusive usage in the absence of a receipt. The comparison uses canonical
 usage once and runs the existing matched quality controls. A closeout
 result, stop receipt or unique IDs alone establish no complete accounting
 boundary.
+
+## Public evolution views
+
+Run the tracked inventory generator after changes to the public definition
+metadata. Build checks compare its output with the repository definitions.
+The public execution snapshot records a selected verified root and its
+allowlisted charge counters and shell observations. Import with
+`node scripts/factory/evolution-projection.mjs <private-feature-dir> <canonical-store>`
+only after preflight reconciliation and review. The public adapter keeps
+historical windows outside the per-execution denominator. This release has
+no reviewed public rate card, so the projection requires null estimates.

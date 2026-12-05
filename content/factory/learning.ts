@@ -1,7 +1,10 @@
+import { evolutionArticle } from './evolution-case-study';
+
 // Recovered Software Factory learning drafts, edited against their evidence windows.
 export const learningPath = (slug: string) => `/projects/software-factory/learning/${slug}`;
 
 export const learningArticles = [
+  evolutionArticle,
   {
     "title": "Visual regression is not a design review",
     "slug": "visual-regression-is-not-a-design-review",
