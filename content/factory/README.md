@@ -180,3 +180,10 @@ allowlisted charge counters and shell observations. Import with
 only after preflight reconciliation and review. The public adapter keeps
 historical windows outside the per-execution denominator. This release has
 no reviewed public rate card, so the projection requires null estimates.
+
+Publish reviewed delivery evidence with
+`node scripts/factory/evolution-projection.mjs --delivery-receipt <private-receipt>`.
+This updates the feature summary without adding execution or charge records.
+Keep root and reviewer streams separate when inclusion is unresolved. To
+reconcile a later evidence-only revision, use the same finalizer with a
+separate private manifest scoped to that update under the original feature ID.

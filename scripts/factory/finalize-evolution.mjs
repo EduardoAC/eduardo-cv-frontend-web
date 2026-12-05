@@ -145,9 +145,10 @@ const latest = roots.at(-1)?.finished ?? null;
 const receipt = {
   ...usageReceipt, feature_id: manifest.feature_id, package_sha256: manifest.package_sha256,
   base_main_sha: manifest.base_main_sha, candidate_sha: manifest.accepted_candidate_sha,
+  evidence_revision: manifest.evidence_revision ?? null, scope: manifest.scope ?? usageReceipt.scope,
   started_at_utc: manifest.start_utc, finished_at_utc: provisional ? null : latest, cutoff_utc: cutoff,
   status: provisional ? 'provisional' : issues.length ? 'partial' : 'reconciled_to_native_cutoff',
-  boundary: { included: ['Preflight and registered owner prompts', 'Registered reviewer streams separately'],
+  boundary: manifest.receipt_boundary ?? { included: ['Preflight and registered owner prompts', 'Registered reviewer streams separately'],
     excluded: ['Earlier merged delivery', 'Preparation of the supplied package'], unobserved_tail: 'Any usage beyond the latest native provider boundary.' },
   coverage: { registered_roots: registered.size, measured_roots: roots.length, registered_agents: manifest.participants.length,
     measured_agents: (roots.length ? 1 : 0) + participants.filter((item) => item.exclusive !== null).length,
@@ -164,7 +165,7 @@ const receipt = {
   skills: (manifest.declared_skills ?? []).map((skill) => ({ skill, relation: 'Declared use only',
     activations: null, exclusive_tokens: null, direct_cost: null })),
   tools: Array.from(tools.values()),
-  improvement_investments: [
+  improvement_investments: manifest.improvement_investments ?? [
     { change: 'Verify capture in the active checkout', phase: 'preflight/setup', exclusive_tokens: null },
     { change: 'Separate observed usage from execution cost', phase: 'shared/unallocated delivery', exclusive_tokens: null },
   ],
@@ -173,7 +174,7 @@ const receipt = {
   quality: { ...usageReceipt.quality, ...manifest.quality },
   comparison: { ...usageReceipt.comparison, eligible: false, reason: 'No matched, quality-equivalent outcomes for this feature.' },
   case_study: { route: '/projects/software-factory/learning/building-the-software-factory-with-the-software-factory',
-    status: 'Public article shows the reviewed preflight subset. Final delivery evidence is attached separately.',
+    status: manifest.case_study_status ?? 'Public article shows the reviewed preflight subset. Final delivery evidence is attached separately.',
     evidence_id: manifest.feature_id },
   limitations: issues,
 };

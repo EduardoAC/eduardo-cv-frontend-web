@@ -2,7 +2,7 @@
   "version": "1.1.0",
   "feature": {
     "id": "software-factory-evolution-v1.1.0",
-    "status": "feature-total-pending",
+    "status": "root-reconciled-review-coverage-partial",
     "setupThrough": "2026-12-05T12:52:39.531Z",
     "setupRoots": 3,
     "setupUsage": {
@@ -13,7 +13,50 @@
       "reasoning_output_tokens": 3865,
       "total_tokens": 2792706
     },
-    "cost": null
+    "cost": null,
+    "delivery": {
+      "through": "2026-12-05T13:16:10.387Z",
+      "roots": 4,
+      "rootTokens": 17374525,
+      "executionTokens": 14581819,
+      "reviewers": [
+        {
+          "slug": "engineering-quality-reviewer",
+          "role": "Engineering quality reviewer",
+          "windows": 2,
+          "tokens": 2781871
+        },
+        {
+          "slug": "design-style-reviewer",
+          "role": "Design style reviewer",
+          "windows": 1,
+          "tokens": 1659842
+        },
+        {
+          "slug": "editorial-content-reviewer",
+          "role": "Editorial content reviewer",
+          "windows": 1,
+          "tokens": 1273895
+        },
+        {
+          "slug": "seo-release-reviewer",
+          "role": "SEO release reviewer",
+          "windows": 1,
+          "tokens": 1482949
+        },
+        {
+          "slug": "factory-learning-reviewer",
+          "role": "Factory learning reviewer",
+          "windows": 1,
+          "tokens": 1071930
+        }
+      ],
+      "closeout": {
+        "elapsedMs": 228.68062499999996,
+        "cpuMs": 98.385,
+        "modelRequests": 0
+      }
+    }
   },
   "executions": [
     {

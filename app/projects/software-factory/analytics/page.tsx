@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { analyticsPath, caseStudyPath, entities, entityHistory, entityId, formatAmount, historicalWindows,
   history, executions, improvementPath } from '@/lib/factory/evolution';
 import CostHistory from '../CostHistory';
+import DeliveryMeasurement from '../DeliveryMeasurement';
 import { FactoryHeader, factoryMetadata } from '../FactorySections';
 import styles from '../SoftwareFactoryPage.module.scss';
 
@@ -18,6 +19,11 @@ export default function AnalyticsPage() {
         id: entityId(entity), label: entity.label, rows: entityHistory(entity),
         unit: entity.kind === 'agents' ? 'agent execution' : entity.kind === 'skills' ? 'skill invocation' : 'tool invocation',
       }))} />
+    </section>
+    <section className={styles.section} aria-labelledby="delivery-evidence">
+      <h2 id="delivery-evidence">Software Factory evolution delivery</h2>
+      <p>This evidence describes the original delivery and sits outside the per-execution series above.</p>
+      <DeliveryMeasurement />
     </section>
     <section className={styles.section} aria-labelledby="history">
       <h2 id="history">Historical engineering observations</h2>

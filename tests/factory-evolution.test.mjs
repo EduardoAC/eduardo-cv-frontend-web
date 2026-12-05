@@ -72,3 +72,18 @@ test('checked-in inventory relationships resolve and remain unique', () => {
     edges.add(key);
   }
 });
+
+test('delivery evidence keeps root arithmetic and reviewer streams separate', () => {
+  const verified = data();
+  const { delivery, setupUsage } = verified.feature;
+  assert.equal(delivery.rootTokens, setupUsage.total_tokens + delivery.executionTokens);
+  assert.equal(verified.executions.length, 1);
+  assert.equal(delivery.closeout.modelRequests, 0);
+
+  const combined = data();
+  combined.feature.delivery.rootTokens += delivery.reviewers[0].tokens;
+  assert.throws(() => validateEvolution(combined), /root tokens do not reconcile/);
+  const inclusive = data();
+  inclusive.feature.delivery.reviewers[0].inclusive = delivery.reviewers[0].tokens;
+  assert.throws(() => validateEvolution(inclusive));
+});

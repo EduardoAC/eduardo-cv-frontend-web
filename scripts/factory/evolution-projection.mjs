@@ -16,6 +16,13 @@ const publicModel = (value) => typeof value === 'string' && /^[\w.-]{1,80}$/.tes
 const utc = (value) => typeof value === 'string' && Number.isFinite(Date.parse(value))
   && new Date(value).toISOString() === value;
 const strictKeys = (record, keys) => assert.deepEqual(Object.keys(record).sort(), keys.slice().sort());
+const reviewers = new Map([
+  ['Engineering quality reviewer', 'engineering-quality-reviewer'],
+  ['Design style reviewer', 'design-style-reviewer'],
+  ['Editorial content reviewer', 'editorial-content-reviewer'],
+  ['SEO release reviewer', 'seo-release-reviewer'],
+  ['Factory learning reviewer', 'factory-learning-reviewer'],
+]);
 
 export function publicUsage(value) {
   if (value === null) return null;
@@ -60,15 +67,62 @@ function validUsage(usage) {
   }
 }
 
+export function projectDeliveryEvidence(feature, receipt) {
+  const preflight = receipt.phase_and_change_partition.find(({ phase }) => phase === 'preflight/setup');
+  const implementation = receipt.phase_and_change_partition.find(({ phase }) => phase === 'shared/unallocated delivery');
+  assert.ok(receipt.feature_id === feature.id && receipt.status === 'partial' && receipt.finished_at_utc
+    && receipt.total.unique_total_tokens === null && receipt.total.actual_expenditure === null,
+  'Expected the reconciled delivery receipt with separate accounting boundaries.');
+  assert.deepEqual(publicUsage(preflight.root_usage), feature.setupUsage, 'Preflight usage differs from the published evidence.');
+  const delivery = {
+    through: receipt.cutoff_utc,
+    roots: receipt.coverage.measured_roots,
+    rootTokens: receipt.total.observed_disjoint_subset_tokens,
+    executionTokens: implementation.root_usage.total_tokens,
+    reviewers: receipt.separate_unreconciled_streams.map(({ role, measured, exclusive, inclusive }) => {
+      assert.ok(reviewers.has(role) && inclusive === null, 'Expected a separately measured reviewer stream.');
+      return { slug: reviewers.get(role), role, windows: measured, tokens: exclusive.total_tokens };
+    }),
+    closeout: {
+      elapsedMs: receipt.deterministic_overhead.elapsed_ms,
+      cpuMs: receipt.deterministic_overhead.cpu_ms,
+      modelRequests: receipt.deterministic_overhead.extra_model_requests,
+    },
+  };
+  validateDelivery(feature, delivery);
+  return delivery;
+}
+
+function validateDelivery(feature, delivery) {
+  strictKeys(delivery, ['through', 'roots', 'rootTokens', 'executionTokens', 'reviewers', 'closeout']);
+  assert.ok(utc(delivery.through) && delivery.through > feature.setupThrough && delivery.roots === feature.setupRoots + 1,
+    'Expected the preflight roots and one delivery execution.');
+  assert.ok(positiveCount(delivery.rootTokens) && positiveCount(delivery.executionTokens)
+    && positiveCount(feature.setupUsage?.total_tokens)
+    && delivery.rootTokens === feature.setupUsage.total_tokens + delivery.executionTokens,
+  'Delivery root tokens do not reconcile.');
+  assert.equal(delivery.reviewers.length, reviewers.size);
+  assert.equal(new Set(delivery.reviewers.map(({ slug }) => slug)).size, reviewers.size);
+  for (const reviewer of delivery.reviewers) {
+    strictKeys(reviewer, ['slug', 'role', 'windows', 'tokens']);
+    assert.ok(reviewers.get(reviewer.role) === reviewer.slug && positiveCount(reviewer.windows)
+      && reviewer.windows > 0 && positiveCount(reviewer.tokens));
+  }
+  strictKeys(delivery.closeout, ['elapsedMs', 'cpuMs', 'modelRequests']);
+  assert.ok([delivery.closeout.elapsedMs, delivery.closeout.cpuMs].every((value) => Number.isFinite(value) && value >= 0));
+  assert.equal(delivery.closeout.modelRequests, 0);
+}
+
 export function validateEvolution(data) {
   strictKeys(data, ['version', 'feature', 'executions']);
   assert.equal(data.version, '1.1.0');
-  strictKeys(data.feature, ['id', 'status', 'setupThrough', 'setupRoots', 'setupUsage', 'cost']);
+  strictKeys(data.feature, ['id', 'status', 'setupThrough', 'setupRoots', 'setupUsage', 'cost', 'delivery']);
   assert.equal(data.feature.id, 'software-factory-evolution-v1.1.0');
-  assert.equal(data.feature.status, 'feature-total-pending');
+  assert.equal(data.feature.status, data.feature.delivery === null ? 'feature-total-pending' : 'root-reconciled-review-coverage-partial');
   assert.ok(utc(data.feature.setupThrough) && positiveCount(data.feature.setupRoots));
   assert.equal(data.feature.cost, null);
   validUsage(data.feature.setupUsage);
+  if (data.feature.delivery !== null) validateDelivery(data.feature, data.feature.delivery);
   const executionIds = new Set();
   const chargeIds = new Set();
   for (const execution of data.executions) {
@@ -127,6 +181,12 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   const target = new URL('../../content/factory/evolution-v1.1.0.json', import.meta.url);
   if (process.argv[2] === '--check') {
     validateEvolution(JSON.parse(fs.readFileSync(target, 'utf8')));
+  } else if (process.argv[2] === '--delivery-receipt') {
+    const data = validateEvolution(JSON.parse(fs.readFileSync(target, 'utf8')));
+    const receipt = privateFile(process.argv[3]);
+    data.feature.delivery = projectDeliveryEvidence(data.feature, receipt);
+    data.feature.status = 'root-reconciled-review-coverage-partial';
+    fs.writeFileSync(target, JSON.stringify(validateEvolution(data), null, 2) + '\n');
   } else {
     const [directory, store] = process.argv.slice(2);
     const receipt = privateFile(path.join(directory, 'preflight-receipt.json'));
@@ -143,7 +203,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
     });
     assert.deepEqual(record.streams[0].exclusive, publicUsage(usage.turns.at(-1).usage));
     const data = validateEvolution({ version: '1.1.0', feature: { id: manifest.feature_id, status: 'feature-total-pending',
-      setupThrough: usage.cutoff, setupRoots: usage.turns.length, setupUsage: publicUsage(usage.usage), cost: null },
+      setupThrough: usage.cutoff, setupRoots: usage.turns.length, setupUsage: publicUsage(usage.usage), cost: null, delivery: null },
     executions: [record] });
     fs.writeFileSync(target, JSON.stringify(data, null, 2) + '\n');
   }

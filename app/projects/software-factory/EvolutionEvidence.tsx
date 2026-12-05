@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { analyticsPath, entityPath, executionPath, executions, feature, formatAmount, improvementLink,
+import { analyticsPath, entityPath, executionPath, executions, improvementLink,
   improvements } from '@/lib/factory/evolution';
+import DeliveryMeasurement from './DeliveryMeasurement';
 import styles from './SoftwareFactoryPage.module.scss';
 
 const beforeAfter = [
@@ -10,7 +11,6 @@ const beforeAfter = [
 ];
 
 export default function EvolutionEvidence() {
-  const setup = feature.setupUsage;
   const execution = executions[0];
   return <>
     <section aria-labelledby="before-after">
@@ -28,22 +28,8 @@ export default function EvolutionEvidence() {
     </section>
     <section aria-labelledby="investment">
       <h2 id="investment">How much I measured</h2>
-      <p>The table covers {feature.setupRoots} preflight prompts through <time dateTime={feature.setupThrough}>{feature.setupThrough}</time> under evidence ID <code>{feature.id}</code>. Implementation, review and the delivery reply are outside this published subtotal. The full feature cost is pending deterministic closeout.</p>
-      <div className={styles.comparisonTable} tabIndex={0} role="region" aria-label="Scrollable setup investment">
-        <table>
-          <caption>Reconciled preflight investment</caption>
-          <thead><tr><th scope="col">Observed measure</th><th scope="col">Tokens</th></tr></thead>
-          <tbody>{[
-            ['Input', setup?.input_tokens],
-            ['Cached input', setup?.cached_input_tokens],
-            ['Output', setup?.output_tokens],
-            ['Reasoning output', setup?.reasoning_output_tokens],
-            ['Total for preflight', setup?.total_tokens],
-          ].map(([label, value]) => <tr key={label}><th scope="row">{label}</th>
-            <td>{formatAmount(typeof value === 'number' ? value : null)}</td></tr>)}</tbody>
-        </table>
-      </div>
-      <p>Cached input and reasoning output are included in their parent measures. Monetary cost and exclusive skill and tool costs are unavailable.</p>
+      <p>I reconciled the original delivery after the final reply. The root subtotal includes setup and delivery. I kept the reviewer figures separate because I could not establish how the streams overlap.</p>
+      <DeliveryMeasurement />
       <ul className={styles.linkList}>
         <li><Link href={executionPath(execution.id)}>Inspect the automatic verification execution</Link></li>
         <li><Link href={entityPath('skills', 'software-factory')}>Read the Software Factory skill profile</Link></li>
