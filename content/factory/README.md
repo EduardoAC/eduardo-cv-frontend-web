@@ -126,3 +126,32 @@ content-addressed in `pricing/`; estimates require an exact served model,
 provider, tier and evidenced effective rate. Configured models, synthetic
 cards and the allowance meter cannot establish API-equivalent or actual
 expense.
+
+### Delegate receipts and matched outcomes
+
+Where the native hook browser offers `SubagentStop`, add it to the same
+scoped command definition and review its new trust entry. It records only
+a private, hashed parent-to-child link. It does not create a second owner
+prompt or retain the child transcript path. The root collector reads only
+linked native rollouts and requires matching root and parent turn evidence.
+A receipt verifies a link opportunity, not the child's consumption or
+coverage. Failed or interrupted children may leave no stop receipt.
+
+Attach acceptance evidence by setting the full `canonical_execution_id`
+in the existing private closeout manifest. Pass the resulting JSON
+register record or its v1.1.0 bundle to `--canonical-evidence` alongside
+`--canonical-store`. The private report shows acceptance and gate evidence
+on the canonical prompt. The filters cover date, model, effort, role,
+lifecycle, task, revision, attempt, acceptance, associated skills, observed
+tools, API estimate and response coverage. Unknown values stay unavailable.
+
+Only attach `canonical_inclusion` after independently checking complete
+and disjoint native scope. It records `execution_id`, the basis
+`independently_verified_native_boundaries`, an `evidence_digest` of the
+private verification evidence, and `streams` containing `execution_id`,
+`finished_at` and the exact canonical `charge_ids` for each node. The
+report rejects mismatched windows or charge identities and withholds
+inclusive usage in the absence of a receipt. The comparison uses canonical
+usage once and runs the existing matched quality controls. A closeout
+result, stop receipt or unique IDs alone establish no complete accounting
+boundary.
