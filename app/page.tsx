@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import { AUTHOR_EXPERIENCE, AUTHOR_NAME } from '@/lib/identity'
+import { getBlogAuthorPerson } from '@/lib/blog/author'
+import { createStructuredDataGraph } from '@/lib/blog/breadcrumbs'
 import Introduction from '@/components/Introduction'
 import EngineeringPaths from '@/components/EngineeringPaths'
 import Profiles from '@/components/Profiles'
@@ -8,10 +10,14 @@ import ContentBlogs from '@/components/ContentBlogs'
 import JobsTimeline from '@/components/JobsTimeline'
 import Greetings from '@/components/Greetings'
 
+const baseUrl = (
+  process.env.NEXT_PUBLIC_BASE_URL || 'https://eduardoac.dev'
+).replace(/\/$/, '')
+
 export async function generateMetadata(): Promise<Metadata> {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://eduardoac.dev';
-  const title = `${AUTHOR_NAME} | Product Engineer`;
-  const description = `I’m a hands-on product engineer with ${AUTHOR_EXPERIENCE}, including Staff and Principal roles. I build frontend platforms and write and speak about what I learn.`;
+  const title = `${AUTHOR_NAME} | Senior Software Engineer`;
+  const description = `Hands-on product engineer with ${AUTHOR_EXPERIENCE}, including Staff and Principal roles. Building scalable platforms that deliver business impact.`;
+
   return {
     title,
     description,
@@ -19,16 +25,44 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       type: 'website',
       url: '/',
+      siteName: AUTHOR_NAME,
       title,
       description,
-      images: [`${baseUrl}/images/profiles/eduardo-aparicio-cardenes-homepage-490px.png`],
+      images: [
+        `${baseUrl}/images/profiles/eduardo-aparicio-cardenes-homepage-490px.png`
+      ],
     },
   };
 }
 
 export default function HomePage() {
+  const person = getBlogAuthorPerson(baseUrl);
+
+  const structuredData = createStructuredDataGraph([
+    {
+      '@type': 'WebSite',
+      '@id': `${baseUrl}/#website`,
+      url: `${baseUrl}/`,
+      name: AUTHOR_NAME,
+      inLanguage: 'en',
+      publisher: {
+        '@id': person['@id'],
+      },
+    },
+    person,
+  ]);
+
   return (
     <main>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(
+            /</g,
+            '\\u003c',
+          ),
+        }}
+      />
       <Introduction />
       <EngineeringPaths />
       <Profiles />
