@@ -1,20 +1,26 @@
 import ComingSoonLanding from '@/components/content/ComingSoonLanding';
 import { createComingSoonMetadata } from '@/lib/seo/comingSoon';
 
-export const metadata = createComingSoonMetadata({
-  title: 'The brainstorming forum',
-  description:
-    'Explore the architectural decisions, engineering practices and continuous evolution of my personal website.',
-  path: '/forum',
-  keywords: [
-    'brainstorming forum',
-    'software engineering discussions',
-    'frontend architecture',
-    'technical leadership',
-    'Eduardo Aparicio Cardenes',
-  ],
-  imageAlt: 'The brainstorming forum coming soon illustration',
-});
+export const metadata = {
+  ...createComingSoonMetadata({
+    title: 'The brainstorming forum',
+    description:
+      'Explore the architectural decisions, engineering practices and continuous evolution of my personal website.',
+    path: '/forum',
+    keywords: [
+      'brainstorming forum',
+      'software engineering discussions',
+      'frontend architecture',
+      'technical leadership',
+      'Eduardo Aparicio Cardenes',
+    ],
+    imageAlt: 'The brainstorming forum coming soon illustration',
+  }),
+  robots: {
+    index: false,
+    follow: true,
+  },
+};
 
 const forumHighlights = [
   {
