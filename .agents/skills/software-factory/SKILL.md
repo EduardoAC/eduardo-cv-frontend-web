@@ -5,7 +5,7 @@ description: Coordinate scoped delivery for web features, redesigns and cross-cu
 
 # Software factory
 
-Identify the audience, job and reviewed starting point. Mark intentional changes, approved protections and adaptable patterns. Use the nearest native check for a local edit, relevant caller journeys for a behaviour change, and independent review for a redesign, migration or shared risk. Read only the relevant specialists.
+Identify the audience, job and reviewed starting point. Mark intentional changes, approved protections and adaptable patterns. Use the nearest native check for a local edit, relevant caller journeys for a behaviour change, and independent review for a redesign, migration or shared risk. Load relevant specialist references progressively. Give reviewers a frozen candidate, assigned gates and evidence paths in a fresh context when available. Reuse valid output and request a delta review after repairs.
 
 - Voice or factual claims → editorial-identity. Composition or interaction → web-experience-design.
 - Component boundaries or rendering ownership → frontend-architecture.
@@ -34,7 +34,7 @@ Keep page-specific approvals in the content source of truth and durable decision
 
 Commit implementation, skill validation and discovery recommendations sequentially. Invoke [factory-outcome-audit](../factory-outcome-audit/SKILL.md) as a distinct read-only acceptance phase for formal delivery. Supply the original baseline, candidate SHA, frozen gates, owner edits and evidence. Route confirmed defects to implementation within the caller's shared repair budget, preserve verdicts and re-audit against the original baseline. Reconcile evidence-only final commits against the accepted candidate.
 
-Measure incremental usage with non-overlapping phase boundaries and record failed attempts and verified outcomes. Lower consumption alone does not establish efficiency.
+Measure incremental usage with non-overlapping phase boundaries and record failed attempts and verified outcomes. Record implementation, measurement and publication readiness separately. A working measurement system supports future comparisons. Efficiency and learning ROI require measured, quality-equivalent outcomes.
 
 When owner requirements change, amend the active acceptance contract before re-audit and retain prior verdicts. Investigate consumers and blast radius before refactoring. Reuse existing capabilities and prefer the smallest sufficient correction. Preserve legitimate exceptions, with evidence for any new abstraction. Check the generated result across every affected surface and protected caller.
 
