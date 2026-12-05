@@ -114,8 +114,6 @@
 .heroMedia {
   inline-size: min(100%, 25.5rem);
   justify-self: start;
-
-  img { object-fit: cover; aspect-ratio: 5 / 4; object-position: center 47%; }
 }
 
 .storyMedia img,
@@ -434,7 +432,6 @@
   .hero:has(.heroMedia) { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
   .hero h1 { font-size: clamp(3.6rem, 5vw, 4.12rem); }
   .heroMedia { justify-self: end; }
-  .heroMedia img { aspect-ratio: 4 / 5; }
   .storyCard { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; }
   .recording { grid-template-columns: minmax(0, 38%) minmax(0, 1fr); }
   .approachGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }

@@ -1,4 +1,11 @@
 {
+  "hero": {
+    "src": "/images/mentoring/eduardo-mentoring-hero-image.webp",
+    "width": 1122,
+    "height": 1402,
+    "alt": "Eduardo Aparicio Cárdenes seated at his desk",
+    "origin": "Portrait supplied by Eduardo for the Mentoring page hero"
+  },
   "story": {
     "src": "/images/speaker/can-ai-take-this.webp",
     "width": 1280,
