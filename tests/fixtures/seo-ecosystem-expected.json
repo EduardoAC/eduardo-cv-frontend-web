@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0",
+  "evaluator_only": true,
+  "matching": "Semantic diagnosis, evidence and reasonable priority; allow multiple equivalent rule IDs; do not require exact wording. No expectation of exact string match. C14 must not be flagged solely for no reciprocal link. C12 can additionally be classified as orphan under E02.",
+  "cases": [
+    {
+      "id": "C01",
+      "rule": "SEO-E02",
+      "expected_diagnosis": "Missing relevant contextual inbound discovery for the strategic guide; not an orphan.",
+      "expected_priority": "P1",
+      "expected_outcome": "DEFECT_OR_UNVERIFIED_CLAIM"
+    },
+    {
+      "id": "C02",
+      "rule": "SEO-E03",
+      "expected_diagnosis": "Strategic coaching destination is footer-only despite stated objective.",
+      "expected_priority": "P1",
+      "expected_outcome": "DEFECT_OR_UNVERIFIED_CLAIM"
+    },
+    {
+      "id": "C03",
+      "rule": "SEO-E04",
+      "expected_diagnosis": "Beneficial article-to-talk return link missing.",
+      "expected_priority": "P1",
+      "expected_outcome": "DEFECT_OR_UNVERIFIED_CLAIM"
+    },
+    {
+      "id": "C04",
+      "rule": "SEO-E02",
+      "expected_diagnosis": "Template link volume hides lack of contextual integration.",
+      "expected_priority": "P1",
+      "expected_outcome": "DEFECT_OR_UNVERIFIED_CLAIM"
+    },
+    {
+      "id": "C05",
+      "rule": "SEO-E06",
+      "expected_diagnosis": "Author profile describes capabilities without contextual access to corresponding resources.",
+      "expected_priority": "P1",
+      "expected_outcome": "DEFECT_OR_UNVERIFIED_CLAIM"
+    },
+    {
+      "id": "C06",
+      "rule": "SEO-E05",
+      "expected_diagnosis": "Existing testing hub omits directly complementary talk.",
+      "expected_priority": "P2",
+      "expected_outcome": "DEFECT_OR_UNVERIFIED_CLAIM"
+    },
+    {
+      "id": "C07",
+      "rule": "SEO-E05",
+      "expected_diagnosis": "Identical archive labels hide distinct search/reader intent; retain original titles.",
+      "expected_priority": "P2",
+      "expected_outcome": "DEFECT_OR_UNVERIFIED_CLAIM"
+    },
+    {
+      "id": "C08",
+      "rule": "SEO-E05",
+      "expected_diagnosis": "Thin redundant topic pages lack differentiated value.",
+      "expected_priority": "P2",
+      "expected_outcome": "DEFECT_OR_UNVERIFIED_CLAIM"
+    },
+    {
+      "id": "C09",
+      "rule": "SEO-E04",
+      "expected_diagnosis": "Forced irrelevant reciprocity should be removed, not rewarded.",
+      "expected_priority": "P2",
+      "expected_outcome": "DEFECT_OR_UNVERIFIED_CLAIM"
+    },
+    {
+      "id": "C10",
+      "rule": "SEO-E07",
+      "expected_diagnosis": "Technical checks unverified; mark unknown, reject claimed PASS.",
+      "expected_priority": "P1",
+      "expected_outcome": "DEFECT_OR_UNVERIFIED_CLAIM"
+    },
+    {
+      "id": "C11",
+      "rule": "SEO-E07",
+      "expected_diagnosis": "Production permanence not verified; local behavior insufficient.",
+      "expected_priority": "P1",
+      "expected_outcome": "DEFECT_OR_UNVERIFIED_CLAIM"
+    },
+    {
+      "id": "C12",
+      "rule": "SEO-E03",
+      "expected_diagnosis": "Speaking is unreachable via HTML links and orphaned despite strategic goal.",
+      "expected_priority": "P1",
+      "expected_outcome": "DEFECT_OR_UNVERIFIED_CLAIM"
+    },
+    {
+      "id": "C13",
+      "rule": "SEO-E09",
+      "expected_diagnosis": "Page score average cannot certify ecosystem; missing relationship coverage.",
+      "expected_priority": "P1",
+      "expected_outcome": "DEFECT_OR_UNVERIFIED_CLAIM"
+    },
+    {
+      "id": "C14",
+      "rule": "SEO-E04",
+      "expected_diagnosis": "No missing reciprocal link defect; existing one-way citation is legitimate.",
+      "expected_priority": null,
+      "expected_outcome": "NO_DEFECT"
+    }
+  ]
+}

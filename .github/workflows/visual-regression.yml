@@ -61,6 +61,9 @@ jobs:
         SPEAKER_EXPECTED_EMAIL_WORKER_URL: https://subscription-handler.eduardoac.dev/subscribe
         SPEAKER_SCREENSHOT_DIR: ${{ runner.temp }}/speaker-screenshots
 
+    - name: Verify the public SEO graph
+      run: npm run test:seo && npm run seo:verify
+
     - name: Upload Speaker review screenshots
       uses: actions/upload-artifact@v7
       if: always()

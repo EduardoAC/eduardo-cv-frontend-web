@@ -18,12 +18,16 @@ function sitemapLinks(xml) {
   const urls = [];
   const stream = parser(true, { xmlns: true });
   let location;
-  stream.onopentag = ({ local, uri }) => {
-    if (local === 'loc' && uri === 'http://www.sitemaps.org/schemas/sitemap/0.9') location = '';
+  let locationTag;
+  stream.onopentag = ({ local, uri, name }) => {
+    if (local === 'loc' && uri === 'http://www.sitemaps.org/schemas/sitemap/0.9') {
+      location = '';
+      locationTag = name;
+    }
   };
   stream.ontext = (value) => { if (location !== undefined) location += value; };
   stream.onclosetag = (name) => {
-    if (location !== undefined && name === 'loc') {
+    if (location !== undefined && name === locationTag) {
       urls.push(location.trim());
       location = undefined;
     }
@@ -36,7 +40,7 @@ function anchorRegion(anchor) {
   const ancestors = [];
   for (let parent = anchor.parent; parent; parent = parent.parent) ancestors.push(parent);
   const matches = (predicate) => ancestors.some(predicate);
-  const inContent = matches(({ attribs }) => attribs?.id === 'main-content') || matches(({ name }) => name === 'main');
+  const inContent = matches(({ attribs, name }) => attribs?.id === 'main-content' || name === 'main' || name === 'article');
   const label = (node) => node.attribs?.['aria-label'] ?? '';
   const headingRef = (node) => node.attribs?.['aria-labelledby'] ?? '';
   const classes = (node) => node.attribs?.class ?? '';
@@ -50,7 +54,7 @@ function anchorRegion(anchor) {
   }
   if (matches((node) => /related-|topic-talks|talk-(resources|reading|versions)|mentor-next-step|resources-title/i.test(headingRef(node)) ||
       /related-(posts|post-card)/i.test(classes(node)))) return 'related';
-  if (matches((node) => /BlogAuthor|blog-post-meta-author/i.test(classes(node)))) return 'author';
+  if (matches((node) => /BlogAuthorCard|blog-post-meta-author|author-hero-copy/i.test(classes(node)))) return 'author';
   if (matches((node) => /pagination/i.test(classes(node) + label(node)))) return 'pagination';
   if (matches((node) => /topic-hub|archive-tags|blog-post-tags/i.test(classes(node)))) return 'taxonomy';
   if (matches((node) => /engineering-paths-title|speaker-invitation-title/i.test(headingRef(node)))) return 'cta';
@@ -92,13 +96,18 @@ function createSeoGraph({ root, origin, revision = null, routes = [] }) {
   const nodes = Object.fromEntries(files.map((file) => {
     const rawUrl = new URL('/' + file, origin).href;
     const route = pagePath('/' + file);
-    const html = readers.page(route);
+    const html = readers.page('/' + file);
     const url = new URL(route, origin).href;
     const sitemap = site.has(url) || (route === '/' && site.has(origin));
+    const h1 = html.withTag('h1').map(html.text);
     const robotDirectives = [...html.meta('robots'), ...html.meta('googlebot')];
     const status = staticRules.get(route)?.status ?? (errors.has(route) ? 404 : 200);
+    const clientRedirect = html.withTag('meta').some((node) => node.attribs['http-equiv']?.toLowerCase() === 'refresh')
+      || (h1.length === 0 && html.withTag('script').some((node) =>
+        /^self\.__next_f\.push\(/.test(DomUtils.textContent(node)) &&
+        /NEXT_REDIRECT;(?:replace|push);[^;]+;30[78];/.test(DomUtils.textContent(node))));
     const indexability = status !== 200 ? (redirects.has(status) ? 'redirect' : 'error')
-      : html.withTag('meta').some((node) => node.attribs['http-equiv']?.toLowerCase() === 'refresh') ? 'refresh'
+      : clientRedirect ? 'client-redirect'
       : robotDirectives.some((value) => /\b(?:noindex|none)\b/i.test(value)) ? 'noindex'
       : html.canonical.length === 1 && !sitemap && absoluteUrl(html.canonical[0]) !== url ? 'alternate-canonical'
       : 'indexable';
@@ -111,7 +120,7 @@ function createSeoGraph({ root, origin, revision = null, routes = [] }) {
     return [route, {
       rawUrl, route, url, file, status, indexability, sitemap, robotDirectives, canonical: html.canonical, schema,
       title: html.withTag('title').map(html.text),
-      h1: html.withTag('h1').map(html.text),
+      h1,
       description: html.meta('description'),
       breadcrumbs: html.withTag('nav').filter((node) => /breadcrumb/i.test(node.attribs['aria-label'] ?? '')).map(html.text),
       social: Object.fromEntries(['og:title', 'og:description', 'og:url', 'og:image', 'twitter:card', 'twitter:title',
@@ -131,16 +140,17 @@ function createSeoGraph({ root, origin, revision = null, routes = [] }) {
       const targetNode = nodes[target];
       const rule = staticRules.get(url?.pathname);
       const nofollow = anchor.attribs.rel?.toLowerCase().split(/\s+/).includes('nofollow') ?? false;
-      const status = link.external ? 'external' : rule || targetNode?.indexability === 'refresh' ? 'redirect'
-        : !link.valid || targetNode?.status === 404 ? 'broken'
-        : targetNode ? targetNode.indexability === 'alternate-canonical' ? 'noncanonical' : 'page' : 'asset';
+      const localFragment = route === target && href.startsWith('#');
+      const status = link.external ? 'external' : rule || targetNode?.indexability === 'client-redirect' ? 'redirect'
+        : !link.valid || (targetNode?.status === 404 && !localFragment) ? 'broken'
+        : targetNode ? targetNode.indexability === 'alternate-canonical' && !localFragment ? 'noncanonical' : 'page' : 'asset';
       return [{
         source: route, href, target, query: url?.search ?? null, fragment: url?.hash ?? null,
         normalizedUrl: url?.href ?? null, status, destinationStatus: rule?.status ?? targetNode?.status ?? (link.valid ? 200 : null),
         redirectTo: rule?.to ?? null, eligible: status === 'page' && !nofollow,
         region: anchorRegion(anchor), locator: makeLocator(anchor),
-        text: html.text(anchor) || anchor.attribs['aria-label'] || html.withTag('img')
-          .find((image) => DomUtils.getParent(image) === anchor)?.attribs.alt || '',
+        text: anchor.attribs['aria-label'] || html.text(anchor) ||
+          DomUtils.findAll(({ name }) => name === 'img', anchor.children).map(({ attribs }) => attribs.alt).filter(Boolean).join(' '),
       }];
     });
   });
@@ -175,11 +185,13 @@ function createSeoGraph({ root, origin, revision = null, routes = [] }) {
     node.contextualOutgoing = sources((outgoing.get(node.route) ?? []).filter((edge) => contextual.has(edge.region)), 'target');
   }
 
-  const normalizedSitemap = [...site].map((url) => new URL(url)).filter((url) => url.origin === origin);
   const indexable = Object.values(nodes).filter((node) => node.indexability === 'indexable');
   return {
     revision, origin, nodes, edges, redirections, routes, sitemap: [...site],
-    sitemapNotExported: normalizedSitemap.filter(({ pathname }) => !nodes[pagePath(pathname)]).map(({ href }) => href),
+    sitemapNotExported: [...site].filter((value) => {
+      const url = new URL(value);
+      return url.origin !== origin || !nodes[pagePath(url.pathname)];
+    }),
     manifestNotExported: routes.filter((route) => !nodes[route]),
     orphans: indexable.filter((node) => node.route !== '/' && !node.incoming.length).map((node) => node.route),
     unreachable: indexable.filter((node) => node.depth === null).map((node) => node.route),

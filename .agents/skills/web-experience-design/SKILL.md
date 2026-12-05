@@ -20,3 +20,5 @@ Keep metadata order predictable and action labels readable when controls reflow.
 For primary actions and selected filters, pair foreground and background tokens for each theme. Check contrast in the rendered normal and selected states. A passing light-theme state does not establish dark-theme contrast when the accent token changes.
 
 For discovery reviews, connect the visible reason to watch or read with the [SEO discovery method](../web-quality/references/discovery.md), keeping engagement measurements consent-aware.
+
+For strategic navigation changes, verify the first desktop breakpoint and mobile menu open, close, focus return and current-page states. Compare what readers can see and reach from the home introduction in both themes. Preserve the established route, typography, CTA hierarchy and adjacent content.

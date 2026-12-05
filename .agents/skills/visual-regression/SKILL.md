@@ -14,3 +14,5 @@ Use stable IDs, landmarks or native elements for cross-revision comparisons. Gen
 Compare protected regions for every affected caller. Check semantic roles, computed typography, geometry or interaction state when the intended outcome is measurable. Review whole-page hierarchy, imagery, spacing and reading order in context. When a wrapper changes its grid participation at a breakpoint, verify that the heading and adjacent copy occupy separate rows. Record the baseline digest and any tolerance or missing evidence. Replacement baselines require explicit approval.
 
 When historical fragment targets lead to a replacement section, test both browser navigation and the visible section geometry. Empty compatibility anchors can become grid or flex items and add spacing even when every fragment resolves. Compare the heading, feedback and action positions with the original failing render and corrected output.
+
+When a global navigation change adds a destination, compare the nav at the exact desktop transition and the open mobile menu in both themes. Capture the affected entry points and compare protected content regions independently of the expected shared header change.

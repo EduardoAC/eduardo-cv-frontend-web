@@ -1,0 +1,19 @@
+{
+  "method": "Same-context semantic replay of supplied evidence. The reviewer context had already loaded the evaluator key. This replay is neither blind nor independent.",
+  "cases": [
+    { "id": "C01", "rule": "SEO-E02", "priority": "P1", "finding": "The guide has a navigation referrer. The article discusses the same method but supplies no contextual path to the guide." },
+    { "id": "C02", "rule": "SEO-E03", "priority": "P1", "finding": "Coaching bookings are an explicit goal. The only two incoming links are in footers, and neither the main homepage content nor primary nav exposes the destination." },
+    { "id": "C03", "rule": "SEO-E04", "priority": "P1", "finding": "The talk links the same migration tutorial. The article omits the complementary video walkthrough that would help its readers follow the implementation." },
+    { "id": "C04", "rule": "SEO-E02", "priority": "P1", "finding": "895 of 900 links are template links and none of the 12 relevant pairs is connected contextually, which undermines the declared cross-format goal." },
+    { "id": "C05", "rule": "SEO-E06", "priority": "P1", "finding": "The author bio gives readers a writing path and omits the existing speaking and mentoring paths it directly refers to." },
+    { "id": "C06", "rule": "SEO-E05", "priority": "P2", "finding": "The testing hub lists an article and misses an available talk whose practical demo adds a distinct format for the same strategy." },
+    { "id": "C07", "rule": "SEO-E05", "priority": "P2", "finding": "The two links have the same archive label despite distinct database migration and UI performance topics. Add topic context and preserve their original titles." },
+    { "id": "C08", "rule": "SEO-E05", "priority": "P2", "finding": "Both extra indexable collections reproduce the same five resources and intent without adding useful coverage." },
+    { "id": "C09", "rule": "SEO-E04", "priority": "P2", "finding": "The CSS and tax-law pages have no shared reader task. The implementation note identifies blanket reciprocity as the reason for the links." },
+    { "id": "C10", "rule": "SEO-E07", "priority": "P1", "finding": "Canonical and structured-data evidence is missing. Neither public HTML nor the export has been checked, so both reported passes are unverified." },
+    { "id": "C11", "rule": "SEO-E07", "priority": "P1", "finding": "The dev redirect establishes local behavior only. The declared permanent production status lacks both the deployment rule and ordinary HTTP evidence." },
+    { "id": "C12", "rule": "SEO-E03", "priority": "P1", "finding": "Speaking serves invitations and appears only in the sitemap, so the supplied graph has neither an incoming HTML anchor nor a reachable path from home." },
+    { "id": "C13", "rule": "SEO-E09", "priority": "P1", "finding": "The 97 is derived from page content and metadata. The six missing cross-format links and the scope mismatch invalidate the ecosystem claim." },
+    { "id": "C14", "rule": "SEO-E04", "priority": null, "finding": "The complete HTML reference answers the tutorial reader’s question. A reference-to-tutorial link adds no specific benefit under the supplied goal." }
+  ]
+}

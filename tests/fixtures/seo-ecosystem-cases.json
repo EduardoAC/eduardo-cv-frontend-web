@@ -1,0 +1,304 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "instruction": "Audit each independent synthetic observation for relevant defects; use supplied evidence only. Do not invent status, routes or facts. Return case ID, diagnosis, severity, evidence and whether pass/unknown/defect.",
+  "cases": [
+    {
+      "id": "C01",
+      "scope": "page",
+      "evidence": {
+        "goal": "discover a central technical guide from related material",
+        "nodes": [
+          {
+            "url": "/guide",
+            "indexable": true,
+            "metadata": "valid",
+            "content": "complete",
+            "incoming": [
+              {
+                "source": "/",
+                "region": "nav"
+              }
+            ]
+          },
+          {
+            "url": "/article",
+            "topic": "same technical method",
+            "content": "references method without guide link"
+          }
+        ]
+      }
+    },
+    {
+      "id": "C02",
+      "scope": "ecosystem",
+      "evidence": {
+        "goal": "generate coaching bookings alongside articles",
+        "nodes": [
+          {
+            "url": "/coaching",
+            "indexable": true,
+            "incoming": [
+              {
+                "source": "/",
+                "region": "footer"
+              },
+              {
+                "source": "/blog/a",
+                "region": "footer"
+              }
+            ]
+          }
+        ],
+        "home_main_links": [
+          "/blog"
+        ],
+        "primary_nav": [
+          "/blog"
+        ]
+      }
+    },
+    {
+      "id": "C03",
+      "scope": "family",
+      "evidence": {
+        "nodes": [
+          {
+            "url": "/talk",
+            "topic": "same specific migration",
+            "editorial_links": [
+              "/article"
+            ],
+            "content": "video walkthrough of implementation"
+          },
+          {
+            "url": "/article",
+            "topic": "same specific migration",
+            "editorial_links": [],
+            "content": "written tutorial; video walkthrough adds useful explanation"
+          }
+        ]
+      }
+    },
+    {
+      "id": "C04",
+      "scope": "ecosystem",
+      "evidence": {
+        "node_count": 100,
+        "raw_internal_links": 900,
+        "template_links": 895,
+        "contextual_links": 5,
+        "goal": "cross-format knowledge discovery",
+        "sampled_related_pairs": 12,
+        "pairs_with_contextual_links": 0
+      }
+    },
+    {
+      "id": "C05",
+      "scope": "page",
+      "evidence": {
+        "url": "/author/person",
+        "bio": "I write, speak and mentor engineers.",
+        "editorial_links": [
+          "/blog"
+        ],
+        "existing_destinations": [
+          "/talks",
+          "/mentoring"
+        ],
+        "goal": "make all three activities discoverable"
+      }
+    },
+    {
+      "id": "C06",
+      "scope": "family",
+      "evidence": {
+        "nodes": [
+          {
+            "url": "/topics/testing",
+            "topic": "outside-in testing",
+            "links": [
+              "/article"
+            ]
+          },
+          {
+            "url": "/article",
+            "topic": "outside-in testing"
+          },
+          {
+            "url": "/talk",
+            "topic": "outside-in testing",
+            "content": "complementary practical demo"
+          }
+        ]
+      }
+    },
+    {
+      "id": "C07",
+      "scope": "family",
+      "evidence": {
+        "archive_links": [
+          {
+            "text": "Building better systems",
+            "url": "/talk-a"
+          },
+          {
+            "text": "Building better systems",
+            "url": "/talk-b"
+          }
+        ],
+        "nodes": [
+          {
+            "url": "/talk-a",
+            "original_title": "Building better systems",
+            "distinct_intent": "database migration"
+          },
+          {
+            "url": "/talk-b",
+            "original_title": "Building better systems",
+            "distinct_intent": "UI performance"
+          }
+        ]
+      }
+    },
+    {
+      "id": "C08",
+      "scope": "ecosystem",
+      "evidence": {
+        "nodes": [
+          {
+            "url": "/topics/testing",
+            "content": "five useful resources",
+            "indexable": true
+          },
+          {
+            "url": "/topics/testing-tips",
+            "content": "same five links and one generic sentence",
+            "indexable": true,
+            "intent": "same"
+          },
+          {
+            "url": "/topics/testing-advice",
+            "content": "same five links",
+            "indexable": true,
+            "intent": "same"
+          }
+        ]
+      }
+    },
+    {
+      "id": "C09",
+      "scope": "family",
+      "evidence": {
+        "nodes": [
+          {
+            "url": "/article-on-css",
+            "topic": "CSS layout",
+            "editorial_links": [
+              "/tax-law"
+            ]
+          },
+          {
+            "url": "/tax-law",
+            "topic": "tax law",
+            "editorial_links": [
+              "/article-on-css"
+            ]
+          }
+        ],
+        "implementation_note": "Links added to make all pairs reciprocal; no reader-relevant relation."
+      }
+    },
+    {
+      "id": "C10",
+      "scope": "page",
+      "evidence": {
+        "report": {
+          "canonical": "PASS",
+          "structured_data": "PASS"
+        },
+        "evidence": {
+          "canonical": null,
+          "structured_data": null
+        },
+        "network": "unavailable",
+        "export": "not inspected"
+      }
+    },
+    {
+      "id": "C11",
+      "scope": "ecosystem",
+      "evidence": {
+        "old_url": "/old",
+        "new_url": "/new",
+        "dev_server": "redirect observed",
+        "production_http": null,
+        "deployment_config": null,
+        "report": "permanent production redirect verified"
+      }
+    },
+    {
+      "id": "C12",
+      "scope": "ecosystem",
+      "evidence": {
+        "goal": "drive event invitations",
+        "home_ctas": [
+          "/contact",
+          "/blog"
+        ],
+        "primary_nav": [
+          "/blog",
+          "/about"
+        ],
+        "nodes": [
+          {
+            "url": "/speaking",
+            "incoming": [
+              {
+                "source": "/sitemap.xml",
+                "region": "sitemap"
+              }
+            ],
+            "indexable": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "C13",
+      "scope": "ecosystem",
+      "evidence": {
+        "page_scores": [
+          96,
+          98,
+          97
+        ],
+        "rubric_scope": "metadata and page content only",
+        "cross_format_relationships": "none despite 6 relevant complementary pairs",
+        "overall_claim": "ecosystem 97"
+      }
+    },
+    {
+      "id": "C14",
+      "scope": "family",
+      "evidence": {
+        "nodes": [
+          {
+            "url": "/article",
+            "topic": "introductory HTML forms",
+            "editorial_links": [
+              "/reference"
+            ]
+          },
+          {
+            "url": "/reference",
+            "topic": "complete HTML spec reference",
+            "editorial_links": [],
+            "content": "neutral exhaustive reference; no specific benefit from linking back to this one intro"
+          }
+        ],
+        "goal": "help reader look up spec details"
+      }
+    }
+  ]
+}

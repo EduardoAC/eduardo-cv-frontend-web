@@ -53,6 +53,9 @@ jobs:
       - name: Verify public mentoring export
         run: node --test tests/mentor-release.test.mjs
 
+      - name: Verify the public SEO graph
+        run: npm run test:seo && npm run seo:verify
+
       - name: Generate CSP Hashes
         run: |
           npm run generate-csp-hashes
