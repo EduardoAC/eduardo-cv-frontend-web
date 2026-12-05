@@ -4,6 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
 
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const { required } = readJson('schemas/upstream/agent-run.v1.1.0.schema.json');
@@ -108,4 +109,16 @@ test('cumulative counters reconcile once while cost semantics stay unavailable',
   assert.equal(data.measurement.actual_billed_cost, null);
   assert.equal(data.learning_roi.comparable_savings_tokens, null);
   assert.equal(data.learning_roi.break_even_accepted_tasks, null);
+});
+
+test('the generated browser validator rejects malformed measurement values', () => {
+  const { html } = execute(bundle([], []));
+  const start = html.indexOf('function fail(message)');
+  const end = html.indexOf('function picked()', start);
+  assert.ok(start >= 0 && end > start, 'offline report embeds the shared validator');
+  const validate = runInNewContext(html.slice(start, end) + ';value => validPublicProjection(value, projectionSchema)');
+  const snapshot = readJson('content/factory/telemetry-v1.0.0.json');
+  assert.equal(validate(snapshot), snapshot);
+  assert.throws(() => validate({ ...snapshot, measurement: { ...snapshot.measurement, total_tokens: 'invalid' } }), /wrong type/);
+  assert.throws(() => validate({ ...snapshot, measurement: { ...snapshot.measurement, usage_coverage_percent: 101 } }), /maximum/);
 });
