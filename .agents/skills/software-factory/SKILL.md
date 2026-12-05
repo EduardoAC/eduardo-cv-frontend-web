@@ -5,7 +5,7 @@ description: Coordinate scoped delivery for web features, redesigns and cross-cu
 
 # Software factory
 
-Identify the audience, job and reviewed starting point. Mark intentional changes, approved protections and adaptable patterns. Use the nearest native check for a local edit, relevant caller journeys for a behaviour change, and independent review for a redesign, migration or shared risk. Load relevant specialist references progressively. Give reviewers a frozen candidate, assigned gates and evidence paths in a fresh context when available. Reuse valid output and request a delta review after repairs.
+Identify the audience, job and reviewed starting point. Mark intentional changes, approved protections and adaptable patterns. Use the nearest native check for a local edit, relevant caller journeys for a behaviour change, and independent review for a redesign, migration or shared risk. Apply the [context and evidence controls](#context-and-evidence-controls).
 
 - Voice or factual claims → editorial-identity. Composition or interaction → web-experience-design.
 - Component boundaries or rendering ownership → frontend-architecture.
@@ -16,9 +16,17 @@ Use [formal delivery](references/delivery.md) when a formal gate is needed. Othe
 
 When creating or proposing a task branch, use `feature/` as the prefix. Follow the repository’s [branch naming rule](../../../.codex/factory/COMMITS.md#branch-names) for Git branches and worktrees.
 
+## Context and evidence controls
+
+Start native usage capture before loading substantial context. Read applicable instructions, the active contract and latest handoff. Discover specialists from tracked summaries. Open only the relevant rules and bounded references. Use deterministic selectors and filtered results for evidence. Reuse validation when source, configuration, runtime, assets and contract identities support it.
+
+Treat peak provider input as an advisory signal. Start with 64,000 tokens for a narrow check or reviewer, 120,000 for a scoped delivery and 180,000 for cross-cutting work. If first or peak input exceeds the class budget, investigate what was loaded, cut repeated evidence and summarise the relevant findings. Use a clean handoff if context keeps growing. Record the action and retain every required check. These are initial investigation thresholds. Recalibrate them only with comparable evidence.
+
+Use the [independent review protocol](../../../.codex/factory/REVIEW.md) for fresh reviewer handoffs and targeted re-review. Compare first and peak input, response and tool counts, usage, first-pass verdict and corrections on naturally scheduled, quality-equivalent work before claiming an efficiency gain.
+
 ## Prompt closeout
 
-Measure each owner prompt, including read-only work, from the provider counter before the prompt to the latest available counter before closeout. Report total, input, cached and uncached input, output and reasoning within output where available. Record the model, effort, elapsed time, tool count and cutoff. Mark missing counters and any trailing work outside the measurement. Keep ongoing prompts and phase windows non-overlapping. Keep raw session records private.
+Measure each owner prompt, including read-only work, from the provider counter before the prompt to the latest available counter before closeout. Report total, input, cached and uncached input, output and reasoning within output where available. Record the model, effort, elapsed time, first-response and peak input, response count, tool count and cutoff for each observed stream. Include retries and failed attempts. Record dedicated learning and maintenance windows separately where measurable. Disclose embedded work without reliable attribution. Mark missing counters and any trailing work outside the measurement. Keep ongoing prompts and phase windows non-overlapping. Keep raw session records private.
 
 After each iteration, compare the outcome, checks and owner feedback with the reviewed starting point. Validate and record a reusable improvement in the owning tracked skill, rule, context or test. Keep local decisions local. Record when the evidence supports no change. Use [learn from delivery](references/delivery.md#learn-from-delivery) for a formal replay and verify the resulting guidance in Git.
 

@@ -248,3 +248,16 @@ The independent reviewer used 1,258,079 observed tokens over three passes throug
 Local export and verification passed with 103 HTML files, 7,500 anchors and zero native SEO findings. Six responsive captures matched the previous accepted baseline pixel for pixel with zero main-region Axe violations. Three fresh loopback mobile samples measured 48–68 ms LCP, zero layout shift and 303,865 transfer bytes each. The report also passed offline import and period filtering. The fixture-only acceptance replay passed 12 tests. No comparable real learning return has been established.
 
 The follow-up's retained native capture reports first-response input of 175,147 and peak input of 218,680 for the primary window. It reports 21 reviewer responses through the separate reviewer cutoff. Reviewer response-level input bounds are unavailable.
+
+## 2026-12-05 · Showcase historical evidence and context maintenance
+
+The primary window starts after 06:37:40.461 UTC. The native turn reports `gpt-6.2-sol` at medium effort. Its response sum reconciles to the turn counter after 565.5 elapsed seconds. The scoped outcome reviewer used the registered factory-learning role (`gpt-6.2-sol`, medium) and reported one later cumulative capture that supersedes its initial sample.
+
+| Stream | UTC cutoff | Responses | Tool calls | First input | Peak input | Input | Cached input | Uncached input | Output | Reasoning subset | Total |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Primary rollout | 2026-12-05T06:47:05.988Z | 53 | 52 | 23,824 | 115,235 | 4,688,396 | 4,586,880 | 101,516 | 23,672 | 4,774 | 4,712,068 |
+| Independent outcome reviewer | 2026-12-05T06:45:40.662Z | 17 | 16 | 21,659 | 81,203 | 1,052,108 | 973,056 | 79,052 | 6,882 | 1,268 | 1,058,990 |
+
+This iteration is factory maintenance. The primary window covers the import, guidance, validation, failed default-runtime and build attempts, correction and release checks. The reviewer window covers the original review and targeted correction. One demonstrated defect made missing input look measured. The corrected counters and negative controls passed independent re-review. Subtask token allocation to guidance, repair and validation is unavailable, as are approval-service usage, cross-stream billing inclusion, bill, credits and causal attribution to individual context controls. The receipt, its commit and final checks fall after this sample. No matched repeat or positive learning return was measured.
+
+Candidate `0ffce31` added nine historical task observations, kept the public empty state, and passed the 14 telemetry tests, 36 factory policy tests, independent corrective review, and offline Chromium smoke. Local lint, app and worker type checks, static export, 111 Speaking tests, four Mentoring release tests, five service-worker tests and five SEO tests passed. Native SEO reported zero findings across 103 pages. The local export reused the exact cached Inter font files after the remote fetch failed. The local Wrangler check used the installed binary's supported compatibility date. Prior visual, accessibility and performance captures remain applicable to the unchanged public inputs.
