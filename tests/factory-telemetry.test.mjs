@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -146,6 +146,15 @@ test('provider response reconciliation handles duplicates, resume and incomplete
   const partial = reconcileResponses([{ ...first, usage: { ...usage, output_tokens: null } }], registry);
   assert.ok(partial.streams[0].gaps.length);
   assert.equal(partial.streams[0].usage.output_tokens, null);
+  assert.deepEqual(partial.streams[0].input_per_response, { first: 8, last: 8, maximum: 8 });
+  const withInputs = (inputs) => reconcileResponses(inputs.map((input_tokens, index) => {
+    const event = record('response-' + index, 'parent', 'session', 'turn-' + index);
+    const sample = input_tokens === null ? { ...usage, input_tokens, total_tokens: null } : usage;
+    return { ...event, usage: sample, turn_token_usage: sample };
+  }), registry).streams[0].input_per_response;
+  assert.deepEqual(withInputs([null, 8]), { first: null, last: 8, maximum: null });
+  assert.deepEqual(withInputs([8, null]), { first: 8, last: null, maximum: null });
+  assert.deepEqual(withInputs([8, null, 8]), { first: 8, last: 8, maximum: null });
 });
 
 test('adapter adds scoped dimensions and never exposes raw agent keys', () => {
@@ -204,4 +213,43 @@ test('associated and exclusively measured skill use coexist on the same date', (
   assert.equal(named.find((series) => series.points[0].attribution === 'association_only').points[0].tokens, null);
   assert.equal(data.series.find((series) => series.label === 'Shared / unattributed').points[0].tokens, 100);
   assert.equal(data.measurement.total_tokens, 200);
+});
+
+test('historical ledger imports once as private observations and never enters a public projection', () => {
+  const input = readJson('docs/software-factory/benchmarks/historical-observations-v1.1.0.json');
+  const ledger = readFileSync('docs/software-factory/benchmarks/token-usage.md', 'utf8');
+  assert.equal(input.outcomes.length, 9);
+  for (const outcome of input.outcomes) {
+    assert.ok(ledger.includes(`## ${outcome.date} · ${outcome.observation.source_heading}\n`));
+    assert.equal(outcome.public, false);
+    assert.equal(outcome.comparison_group, null);
+  }
+  assert.ok(input.runs.every((entry) => !entry.included_in_aggregate));
+  assert.equal(input.runs.filter((entry) => entry.total_tokens === null).length, 2);
+  const primaryReissue = input.runs.filter((entry) => entry.role === 'Primary reissued prompt');
+  assert.deepEqual(primaryReissue.map((entry) => entry.total_tokens), [8648544]);
+  const { data, html } = execute(input);
+  assert.match(html, /9 task records from the tracked benchmark ledger/);
+  assert.match(html, /8,648,544/);
+  assert.match(html, /Factory learning reviewer/);
+  assert.ok(!html.includes('showcase-initial-stream-2'));
+  assert.equal(data.measurement.total_tokens, null);
+  assert.deepEqual(data.series, []);
+  assert.deepEqual(data.comparisons, []);
+  assert.equal(data.learning_roi.break_even_accepted_tasks, null);
+});
+
+test('explicit private dashboard outputs cannot resolve into the worktree', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'factory-output-'));
+  try {
+    const alias = join(directory, 'alias');
+    symlinkSync(process.cwd(), alias, 'dir');
+    for (const output of ['public/dashboard.html', join(alias, 'public', 'dashboard.html')]) {
+      const result = spawnSync(process.execPath, ['scripts/factory-telemetry.mjs', '--out-dashboard', output], { encoding: 'utf8' });
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /outside the worktree/);
+    }
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });

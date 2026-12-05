@@ -56,13 +56,18 @@ export function reconcileResponses(records, registrations, { boundariesVerified 
       if (!same(add(turn.usage), turn.last)) stream.gaps.add('Response sum differs from native turn counter at cutoff.');
     }
     const usage = add(records);
-    const input = records.map((record) => record.input_tokens).filter(validCount);
+    const input = records.map((record) => validCount(record.input_tokens) ? record.input_tokens : null);
+    const completeInput = input.length > 0 && input.every((count) => count !== null);
     return {
       label: stream.label, parent: stream.parent ? streams.get(stream.parent)?.label ?? 'Unavailable' : null,
       response_count: records.length, turn_count: stream.turns.size, usage,
       uncached_input_tokens: usage.input_tokens === null || usage.cached_input_tokens === null
         ? null : usage.input_tokens - usage.cached_input_tokens,
-      input_per_response: input.length ? { first: input[0], last: input.at(-1), maximum: Math.max(...input) } : null,
+      input_per_response: input.length ? {
+        first: input[0],
+        last: input.at(-1),
+        maximum: completeInput ? input.reduce((peak, count) => Math.max(peak, count)) : null,
+      } : null,
       cutoff: [...stream.turns.values()].map((turn) => turn.cutoff).filter(Boolean).sort().at(-1) ?? null,
       gaps: [...stream.gaps],
     };
@@ -87,4 +92,32 @@ export function findOwnRollout(home, id) {
   const files = fs.readdirSync(base, { recursive: true }).filter((name) => name.endsWith(`-${id}.jsonl`));
   if (files.length !== 1) throw new Error('Expected exactly one matching native rollout.');
   return path.join(base, files[0]);
+}
+
+export function readContextEvidence(file, after, through) {
+  let toolCalls = 0;
+  let resultBytes = 0;
+  let resultCount = 0;
+  const calls = new Map();
+  for (const line of fs.readFileSync(file, 'utf8').trimEnd().split('\n').filter(Boolean)) {
+    const row = JSON.parse(line);
+    if ((after && row.timestamp <= after) || (through && row.timestamp > through)) continue;
+    if (row.type !== 'response_item') continue;
+    const event = row.payload ?? {};
+    if (['function_call', 'custom_tool_call'].includes(event.type)) {
+      const key = JSON.stringify([event.name, event.arguments ?? event.input]);
+      calls.set(key, (calls.get(key) ?? 0) + 1);
+      toolCalls++;
+    }
+    if (['function_call_output', 'custom_tool_call_output'].includes(event.type)) {
+      resultBytes += Buffer.byteLength(JSON.stringify(event.output) ?? '');
+      resultCount++;
+    }
+  }
+  return {
+    tool_calls: toolCalls,
+    exact_repeated_tool_calls: toolCalls - calls.size,
+    tool_result_records: resultCount,
+    tool_result_serialized_bytes: resultBytes,
+  };
 }
