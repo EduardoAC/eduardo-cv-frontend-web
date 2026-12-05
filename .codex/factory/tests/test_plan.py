@@ -1,3 +1,4 @@
+import json
 import sys
 import tempfile
 import unittest
@@ -36,5 +37,36 @@ class RoutingTests(unittest.TestCase):
             for folder in ['.agents/skills','.codex/skills']:
                 p=root/folder/'web-quality/SKILL.md'; p.parent.mkdir(parents=True); p.write_text('skill')
             self.assertEqual(plan.resolve(root,['web-quality'])['web-quality']['status'],'AMBIGUOUS')
+
+    def test_material_design_selects_required_skills_without_extra_reviewers(self):
+        result = plan.plan(['visual'])
+        self.assertTrue(set(plan.load()['material_design_skills']) <= set(result['parent']['required_skills']))
+        self.assertEqual(self.names(['visual']), ['design_style_reviewer'])
+        self.assertIn('accepted_design_reference_and_conformance', result['validation_plan']['minimum_checks'])
+
+    def test_design_evidence_controls(self):
+        current = dict(accepted_reference_is_current=True, conformance_verified=True, regression_verified=True,
+                       signature_required=True, signature_visible_in_themes=True, dense_pattern=False, contrast_verified=True)
+        self.assertEqual(plan.design_evidence_findings(current), [])
+        with tempfile.TemporaryDirectory() as directory:
+            evidence = Path(directory) / 'evidence.json'
+            evidence.write_text(json.dumps(current))
+            result = subprocess.run([sys.executable, str(Path(plan.__file__)), '--design-evidence', str(evidence)],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout)['status'], 'PASS')
+        cases = (
+            ({'accepted_reference_is_current': False}, 'provenance'),
+            ({'accepted_reference_is_current': False, 'conformance_verified': False, 'pixel_identical': True}, 'equality'),
+            ({'signature_visible_in_themes': False}, 'signature'),
+            ({'dense_pattern': True, 'contrast_verified': False}, 'contrast'),
+        )
+        for delta, expected in cases:
+            with self.subTest(delta=delta):
+                self.assertTrue(any(expected in result for result in plan.design_evidence_findings({**current, **delta})))
+        legacy = {**current, 'accepted_reference_is_current': False, 'conformance_verified': False,
+                  'legacy_scope_is_protected': True, 'protected_legacy_exception': 'Retain approved existing surface.'}
+        self.assertEqual(plan.design_evidence_findings(legacy), [])
+        self.assertTrue(plan.design_evidence_findings({**legacy, 'legacy_scope_is_protected': False}))
 
 if __name__=='__main__': unittest.main()

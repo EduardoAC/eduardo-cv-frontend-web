@@ -16,6 +16,7 @@
       "factory-outcome-audit"
     ]
   },
+  "material_design_skills": ["web-experience-design", "editorial-identity", "visual-regression"],
   "agents": {
     "evidence_scout": {
       "model": "gpt-6-luna",
@@ -67,10 +68,10 @@
         "web-experience-design",
         "visual-regression",
         "factory-outcome-audit",
-        "frontend-architecture"
+        "frontend-architecture",
+        "editorial-identity"
       ],
       "conditional_skills": [
-        "editorial-identity",
         "web-quality"
       ]
     },
@@ -246,12 +247,14 @@
       ],
       "visual": [
         "visual_accessibility",
-        "changed_render"
+        "changed_render",
+        "accepted_design_reference_and_conformance"
       ],
       "shared_style": [
         "native_lint_type_tests",
         "visual_accessibility",
-        "affected_shared_consumers"
+        "affected_shared_consumers",
+        "accepted_design_reference_and_conformance"
       ],
       "behavior": [
         "native_lint_type_tests",

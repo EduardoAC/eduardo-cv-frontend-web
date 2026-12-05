@@ -7,6 +7,8 @@ description: Independently audit a completed or proposed software-factory iterat
 
 ## Purpose
 
+For material design, verify the [visual authority](../web-experience-design/SKILL.md#visual-authority), source/render provenance, protected visual signatures and intentional changes independently. Stale references or equality with an old baseline alone cannot pass. Record owner baseline approval separately from the local reviewer verdict.
+
 Establish whether the delivered outcome is correct, complete, safe, useful and reproducible, not merely whether an agent followed instructions or a build succeeded. Optimise for verified quality per token and independent challenge of assumptions. For SEO/editorial work, distinguish technical quality from actual discovery, talk views, brand recognition and professional opportunities. Never guarantee an outcome not measured.
 
 ## Operating contract

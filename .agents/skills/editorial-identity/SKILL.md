@@ -11,6 +11,8 @@ Owner-approved exact wording is binding across content and generated output. Pre
 
 Keep each page’s editorial role and carry the same approved context into shared invitations. Review edits for generic phrasing, repeated copy that serves the same purpose, implied causes and lost caveats. Preserve attribution and link destinations. Ask before adding private recollections, unapproved details or quotations. Get Eduardo’s sign-off for material changes to how he presents his identity.
 
+For case-study composition, use the [visual authority rule](../web-experience-design/SKILL.md#visual-authority) to select the current page archetype. Adapt hierarchy and reading measure before proposing changes to approved headings, facts or copy.
+
 When adapting speaker notes, use the approved public story to explain how the experience changed Eduardo’s judgement. Keep rehearsal cues and incidental personal details private. Preserve the tension between a provocative title and the conclusion it earns, and identify hypothetical examples in the copy.
 
 Name the reader's takeaway at the scope the source supports. An overview connects changes across an engineering journey. A methodology teaches a transferable process, a worked example applies it, and a historical appearance can record what was known at that point. Let the source set the order. Show the constraint, the choice and its consequence. Where evidence allows, explain how choices changed what the team could do next and where responsibilities stayed separate. This demonstrates technical direction and judgement through the work. Preserve the personal thread and credit individual decisions and team outcomes accurately.

@@ -14,6 +14,8 @@ Identify the audience, job and reviewed starting point. Mark intentional changes
 
 Use [formal delivery](references/delivery.md) when a formal gate is needed. Otherwise record the smallest useful evidence against the final candidate. Keep private materials outside runtime assets. Report unresolved checks. Release actions need separate authorisation.
 
+For material rendered composition, load web-experience-design, editorial-identity and visual-regression. Use the [reference matrix](../web-experience-design/SKILL.md#visual-authority) and send it with protected surfaces and actual rendered evidence to the selected reviewer.
+
 When creating or proposing a task branch, use `feature/` as the prefix. Follow the repository’s [branch naming rule](../../../.codex/factory/COMMITS.md#branch-names) for Git branches and worktrees.
 
 ## Context and evidence controls

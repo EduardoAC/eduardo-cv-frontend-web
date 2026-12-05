@@ -43,12 +43,37 @@ def plan(impacts, release=False, full_page=False, scout=False, learning=False, p
     if learning:
         selected.add('factory_learning_reviewer')
     ordered = (['evidence_scout'] if scout else []) + [r for r in p['order'] if r in selected]
+    parent = p['parent']
+    if full_page or set(impacts).intersection({'visual', 'shared_style'}):
+        design_skills = p['material_design_skills']
+        parent = {**parent, 'required_skills': list(dict.fromkeys(parent['required_skills'] + design_skills)),
+                  'conditional_skills': [skill for skill in parent['conditional_skills'] if skill not in design_skills]}
     return {'impacts': sorted(set(impacts)), 'release': release or full_page,
-            'full_page': full_page, 'parent': p['parent'],
+            'full_page': full_page, 'parent': parent,
             'agents': [{'name': r, **p['agents'][r]} for r in ordered],
             'max_concurrent_children': 1,
             'validation_plan': validation_plan(impacts, release, full_page, p),
             'note': 'Existing task contract may require additional roles/gates; never drop them. Escalation is separate and finding-specific.'}
+
+def design_evidence_findings(evidence):
+    """Fail closed on the evidence requirements; reviewers still judge design."""
+    findings = []
+    current = evidence.get('accepted_reference_is_current') is True
+    legacy_exception = evidence.get('protected_legacy_exception')
+    protected = (isinstance(legacy_exception, str) and bool(legacy_exception.strip())
+                 and evidence.get('legacy_scope_is_protected') is True)
+    if not (current or protected):
+        findings.append('Current accepted reference provenance is missing.')
+    if evidence.get('conformance_verified') is not True and not protected:
+        findings.append('Rendered conformance evidence is missing; baseline equality is insufficient.')
+    if evidence.get('regression_verified') is not True:
+        findings.append('Protected regression evidence is missing.')
+    if evidence.get('signature_required') is True and evidence.get('signature_visible_in_themes') is not True:
+        findings.append('The required visual signature is missing in at least one theme.')
+    if evidence.get('dense_pattern') is not False or evidence.get('contrast_verified') is not True:
+        findings.append('Reading-surface or contrast evidence failed.')
+    return findings
+
 
 def resolve(repo, names):
     repo = Path(repo).resolve()
@@ -87,7 +112,12 @@ def main():
     parser.add_argument('--release',action='store_true'); parser.add_argument('--full-page',action='store_true')
     parser.add_argument('--scout',action='store_true'); parser.add_argument('--learning',action='store_true')
     parser.add_argument('--resolve',type=Path); parser.add_argument('--validate',action='store_true')
+    parser.add_argument('--design-evidence',type=Path)
     a=parser.parse_args()
+    if a.design_evidence:
+        findings = design_evidence_findings(json.loads(a.design_evidence.read_text()))
+        print(json.dumps({'status': 'FAIL' if findings else 'PASS', 'findings': findings}, indent=2))
+        return bool(findings)
     if a.validate:
         errors=validate(); print(json.dumps({'status':'FAIL' if errors else 'PASS','errors':errors},indent=2)); return bool(errors)
     if not (a.impact or a.release or a.full_page or a.scout or a.learning): parser.error('Specify impact or explicit review mode')

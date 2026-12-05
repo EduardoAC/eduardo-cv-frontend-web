@@ -7,6 +7,8 @@ description: Design or change component reuse, state ownership, server and clien
 
 Trace entry points, data and runtime boundaries. Reuse existing primitives and keep curation, composition and feature orchestration with the owning page. Share a component when its callers need the same content and behaviour. Keep genuine differences in explicit data, slots or events. Prefer the existing static or server rendering path.
 
+Apply the [visual authority rule](../web-experience-design/SKILL.md#visual-authority) when selecting shared semantic design tokens and components. Inspect protected callers before changing a primitive. Prefer a compatible local variant when shared changes would alter their behaviour or approved appearance.
+
 Keep editorial picks in configuration. Derive recent or available items from canonical dates and status at build time. Keep eligibility separate from optional preview artwork.
 
 Use the generated files as the SEO verification boundary. Reuse the [exported HTML reader](../../../scripts/lib/exported-html.js) for shared inspection. Keep appearance and compatibility rules with the speaking gate so editorial policy stays outside the general reader.
