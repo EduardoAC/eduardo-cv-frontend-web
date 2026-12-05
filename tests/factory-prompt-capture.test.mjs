@@ -200,3 +200,54 @@ test('immutable historical rate cards price only exact evidenced tiers at the ef
   fs.writeFileSync(first, JSON.stringify({ ...card, output: 100 }));
   assert.throws(() => loadRateCards(root), /Immutable pricing card changed/);
 });
+
+test('SubagentStop registers an owner-only link and resolves an explicitly attributed child', async (t) => {
+  const { recordChildLink, childLinkDigests } = await import('../scripts/factory/capture-prompt.mjs');
+  const root = store(t);
+  const parent = '00000000-1234-1234-1234-123456789abc';
+  const child = 'aaaaaaaa-1234-1234-1234-123456789abc';
+  recordChildLink(root, parent, 'turn-1', child);
+  recordChildLink(root, parent, 'turn-1', child);
+  const linkDir = path.join(root, 'links', fs.readdirSync(path.join(root, 'links'))[0]);
+  const names = fs.readdirSync(linkDir);
+  assert.equal(names.length, 1);
+  assert.match(names[0], /^[a-f0-9]{64}\.json$/);
+  assert.equal(fs.statSync(path.join(linkDir, names[0])).mode & 0o777, 0o600);
+  const childStart = { ...started, payload: { ...started.payload, turn_id: 'child-turn',
+    turn_attribution: { root_turn_id: 'turn-1', parent_turn_id: 'turn-1' } } };
+  const childResponse = { ...response, payload: { ...response.payload, thread_id: child, turn_id: 'child-turn' } };
+  const childHook = { ...event, session_id: parent, hook_event_name: 'SubagentStop', agent_id: child };
+  assert.equal(collect(childHook, [], root), null);
+  assert.equal(fs.existsSync(path.join(root, 'prompts')), false);
+  const file = collect({ ...event, session_id: parent }, [started], root, () => [childStart, childResponse],
+    undefined, (stream, turn) => childLinkDigests(root, stream, turn).size ? [child] : []);
+  const value = JSON.parse(fs.readFileSync(file));
+  assert.equal(value.delegates[0].parent_id, value.id);
+  assert.equal(value.delegates[0].own_usage.total_tokens, 14);
+  assert.equal(value.inclusive_usage, null);
+});
+
+test('inclusive accounting requires exact independently verified, finished charge windows', async () => {
+  const { reconcileCanonical } = await import('../scripts/factory/canonical-accounting.mjs');
+  const terminalRow = { type: 'event_msg', timestamp: finish, payload: { type: 'task_complete', turn_id: 'turn-1' } };
+  const root = snapshot([started, response, terminalRow], session, 'turn-1');
+  const child = structuredClone(root);
+  child.id = 'f'.repeat(64);
+  child.parent_id = root.id;
+  child.requests[0].id = 'e'.repeat(64);
+  child.requests[0].parent_id = child.id;
+  root.delegates.push(child);
+  assert.equal(reconcileCanonical(root).get(root.id).exclusive.total_tokens, 14);
+  assert.equal(reconcileCanonical(root).get(root.id).inclusive, null);
+  const receipt = { execution_id: root.id, basis: 'independently_verified_native_boundaries',
+    evidence_digest: 'a'.repeat(64), streams: [root, child].map((node) => ({
+      execution_id: node.id, finished_at: node.finished_at, charge_ids: node.requests.map(({ id }) => id),
+    })) };
+  assert.equal(reconcileCanonical(root, receipt).get(root.id).inclusive.total_tokens, 28);
+  assert.equal(reconcileCanonical(root, receipt).get(child.id).inclusive.total_tokens, 14);
+  const incorrect = structuredClone(receipt);
+  incorrect.streams[0].charge_ids[0] = 'c'.repeat(64);
+  assert.throws(() => reconcileCanonical(root, incorrect), /does not cover/);
+  child.requests[0].id = root.requests[0].id;
+  assert.throws(() => reconcileCanonical(root, receipt), /Duplicate/);
+});

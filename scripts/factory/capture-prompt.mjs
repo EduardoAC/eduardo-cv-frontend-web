@@ -111,12 +111,38 @@ function delegationIds(rows, session, turn) {
   }));
 }
 
-export function captureTree(rows, session, turn, signal, readChild, hookTime = null) {
+function linksDirectory(store, session, turn) {
+  return path.join(store, 'links', id(session, turn));
+}
+
+export function recordChildLink(store, session, turn, child) {
+  if (!uuid(session) || !label(turn) || !uuid(child) || child === session) throw Error('Invalid child receipt.');
+  const links = path.join(store, 'links');
+  const directory = linksDirectory(store, session, turn);
+  for (const part of [store, links, directory]) privateDirectory(part);
+  const record = path.join(directory, id('child-thread', child) + '.json');
+  try { atomicWrite(record, { source: 'SubagentStop' }, false); }
+  catch (error) {
+    if (error.code !== 'EEXIST' || privateFile(record).source !== 'SubagentStop') throw error;
+  }
+}
+
+export function childLinkDigests(store, session, turn) {
+  const directory = linksDirectory(store, session, turn);
+  if (!fs.existsSync(directory)) return new Set();
+  privateDirectory(path.join(store, 'links'));
+  privateDirectory(directory);
+  return new Set(fs.readdirSync(directory).filter((name) => /^[a-f0-9]{64}\.json$/.test(name)
+    && privateFile(path.join(directory, name)).source === 'SubagentStop').map((name) => name.slice(0, -5)));
+}
+
+export function captureTree(rows, session, turn, signal, readChild, hookTime = null, linkedChildren = () => []) {
   const root = snapshot(rows, session, turn, signal, hookTime);
   if (!root || !readChild) return root;
   const responses = new Set(root.requests.map((request) => request.id));
   function visit(parent, streamRows, stream, streamTurn, ancestors) {
-    for (const child of delegationIds(streamRows, stream, streamTurn)) {
+    const linked = new Set([...delegationIds(streamRows, stream, streamTurn), ...linkedChildren(stream, streamTurn)]);
+    for (const child of linked) {
       if (ancestors.has(child)) throw Error('Cyclic rollouts.');
       const spawn_ref = id(root.id, parent.id, child);
       const childRows = readChild(child) ?? [];
@@ -147,12 +173,17 @@ export function captureTree(rows, session, turn, signal, readChild, hookTime = n
   return root;
 }
 
-export function collect(event, rows, store, readChild, receivedAt = null) {
+export function collect(event, rows, store, readChild, receivedAt = null, linkedChildren) {
   const { hook_event_name: name, session_id: session, turn_id: turn } = event;
-  if (!label(session) || !label(turn) || !['Stop', 'UserPromptSubmit', 'Interrupt'].includes(name)) {
+  if (!label(session) || !label(turn) || !['Stop', 'UserPromptSubmit', 'Interrupt', 'SubagentStop'].includes(name)) {
     throw Error('Unsupported hook identity or event.');
   }
-  const value = captureTree(rows, session, turn, name, readChild, receivedAt);
+  if (name === 'SubagentStop') {
+    // A nested parent is itself a delegate. Only its link belongs here, never another owner prompt.
+    recordChildLink(store, session, turn, event.agent_id);
+    return null;
+  }
+  const value = captureTree(rows, session, turn, name, readChild, receivedAt, linkedChildren);
   // Only recover prompts already tracked in this store. This is not a history importer.
   if (name === 'UserPromptSubmit') {
     const pending = new Set([...canonicalFiles(path.join(store, 'prompts'))]
@@ -161,7 +192,7 @@ export function collect(event, rows, store, readChild, receivedAt = null) {
     const prior = new Set(rows.filter((row) => row.type === 'event_msg' && terminal.has(row.payload?.type))
       .map((row) => row.payload.turn_id).filter((candidate) => candidate !== turn && pending.has(id(session, candidate))));
     for (const candidate of prior) {
-      const recovered = captureTree(rows, session, candidate, null, readChild);
+      const recovered = captureTree(rows, session, candidate, null, readChild, null, linkedChildren);
       if (recovered) storeSnapshot(store, recovered, { existingOnly: true });
     }
   }
@@ -176,14 +207,14 @@ export function collect(event, rows, store, readChild, receivedAt = null) {
   return storeSnapshot(store, value);
 }
 
-function main() {
-  const event = JSON.parse(fs.readFileSync(0, 'utf8'));
+function main(event) {
   const home = os.homedir();
   if (!uuid(event.session_id) || !label(event.turn_id)) return;
   const actualWorktree = fs.realpathSync(event.cwd);
   const project = fs.realpathSync(fileURLToPath(new URL('../../', import.meta.url)));
   if (actualWorktree !== project) return;
   const store = externalPath(process.env.FACTORY_TELEMETRY_ROOT ?? path.join(home, '.software-factory', 'telemetry'));
+  if (event.hook_event_name === 'SubagentStop') return collect(event, [], store);
   const receivedAt = new Date().toISOString();
   const submit = event.hook_event_name === 'UserPromptSubmit';
   const recordReceipt = () => {
@@ -196,7 +227,7 @@ function main() {
     sessions = fs.realpathSync(path.join(process.env.CODEX_HOME ?? path.join(home, '.codex'), 'sessions'));
     file = fs.realpathSync(event.transcript_path);
   } catch (error) {
-    if (submit && error.code === 'ENOENT') return recordReceipt();
+    if (error.code === 'ENOENT') return recordReceipt();
     throw error;
   }
   const relative = path.relative(sessions, file);
@@ -207,9 +238,12 @@ function main() {
   if (!metadata && submit) return recordReceipt();
   if (metadata?.payload?.id !== event.session_id) throw Error('Transcript identity unavailable.');
   let files;
-  const readChild = (child) => {
+  const rolloutFiles = () => {
     files ??= fs.readdirSync(sessions, { recursive: true });
-    const matches = files.filter((name) => name.endsWith('-' + child + '.jsonl'));
+    return files;
+  };
+  const readChild = (child) => {
+    const matches = rolloutFiles().filter((name) => name.endsWith('-' + child + '.jsonl'));
     if (matches.length !== 1) return null;
     const candidate = path.join(sessions, matches[0]);
     const stat = fs.lstatSync(candidate);
@@ -217,10 +251,20 @@ function main() {
     const children = rolloutRows(fs.readFileSync(candidate, 'utf8'));
     return children.find((row) => row.type === 'session_meta')?.payload?.id === child ? children : null;
   };
-  collect(event, rows, store, readChild, receivedAt);
+  const linkedChildren = (session, turn) => {
+    const digests = childLinkDigests(store, session, turn);
+    if (!digests.size) return [];
+    const ids = rolloutFiles().map((file) => /-([a-f0-9-]{36})\.jsonl$/i.exec(file)?.[1]).filter(uuid);
+    return new Set(ids.filter((child) => digests.has(id('child-thread', child))));
+  };
+  collect(event, rows, store, readChild, receivedAt, linkedChildren);
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
-  try { main(); }
+  try {
+    const event = JSON.parse(fs.readFileSync(0, 'utf8'));
+    main(event);
+    if (event.hook_event_name === 'SubagentStop') process.stdout.write('{}\n');
+  }
   catch { process.stderr.write('Factory capture unavailable. Check the hook, rollout and private store.\n'); process.exitCode = 1; }
 }

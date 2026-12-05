@@ -40,6 +40,10 @@ export function observation(manifest, readNative) {
     || ![label, taskClass, revision, evidence].every((value) => typeof value === 'string' && value.trim())
     || typeof manifest.accepted !== 'boolean' || !Array.isArray(participants) || !participants.length
     || !['one_time_learning', 'steady_state'].includes(manifest.investment_type)) throw Error('Incomplete closeout manifest.');
+  if (manifest.canonical_execution_id !== undefined
+    && (typeof manifest.canonical_execution_id !== 'string' || !/^[a-f0-9]{64}$/.test(manifest.canonical_execution_id))) {
+    throw Error('Canonical execution ID must identify one private prompt.');
+  }
   const agents = new Map(participants.map((participant) => [participant.id, participant]));
   if (agents.size !== participants.length) throw Error('Duplicate participant ID.');
   const windows = [];
@@ -94,6 +98,8 @@ export function observation(manifest, readNative) {
   if (exceeds && !manifest.context_budget_action?.trim()) throw Error('Record the action taken for the advisory context-budget exceedance.');
   const outcome = {
     ...manifest.comparison,
+    ...(manifest.canonical_execution_id ? { canonical_execution_id: manifest.canonical_execution_id } : {}),
+    ...(manifest.canonical_inclusion ? { canonical_inclusion: manifest.canonical_inclusion } : {}),
     task_id: id, date: dates.at(-1).slice(0, 10), label, task_class: taskClass, public: false, accepted: manifest.accepted,
     investment_type: manifest.investment_type, actual_billed_cost: null, estimated_rate_cost: null, cost_currency: null,
     matched_case_id: manifest.comparison?.matched_case_id ?? null, comparison_group: manifest.comparison?.comparison_group ?? null,

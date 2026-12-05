@@ -362,3 +362,72 @@ test('private report output is owner-only and replaces hardlinks without modifyi
     rmSync(directory, { force: true, recursive: true });
   }
 });
+
+test('canonical dashboard associates private quality and reuses comparison gates without double counting', async (t) => {
+  const { storeSnapshot } = await import('../scripts/factory/execution-store.mjs');
+  const directory = mkdtempSync(join(tmpdir(), 'factory-canonical-report-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const evidence = join(directory, 'evidence.json');
+  const resultJson = join(directory, 'public.json');
+  const dashboard = join(directory, 'dashboard.html');
+  const started_at = '2026-12-05T10:00:00.000Z';
+  const finished_at = '2026-12-05T10:01:00.000Z';
+  const outcomes = ['a', 'b', 'c', 'd'].map((key, index) => {
+    const id = key.repeat(64);
+    const charge = String(index).repeat(64);
+    const model = index < 2 ? 'Reference' : 'Candidate';
+    const out = index < 2 ? 20 : 10;
+    const usage = { input_tokens: 80, cached_input_tokens: 30, cache_write_input_tokens: 0,
+      output_tokens: out, reasoning_output_tokens: 7, total_tokens: 80 + out };
+    storeSnapshot(directory, { id, parent_id: null, type: 'owner_prompt', source: 'codex_rollout',
+      schema_version: '1.0.0', started_at, finished_at, outcome: 'completed',
+      configured_model: model, configured_effort: 'medium',
+      coverage: { responses: 'reconciled' }, own_usage: usage, inclusive_usage: null, tools: [], delegates: [],
+      requests: [{ id: charge, type: 'model_request', parent_id: id, usage }] });
+    const fixture = task(key);
+    return { ...fixture, public: false, run_ids: [], comparison_group: 'cohort',
+      comparison_reference: index < 2, matched_case_id: index % 2 ? 'second' : 'first',
+      configuration: { ...fixture.configuration, factory_version: 'fixture', model },
+      observation: { source_heading: key, quality_evidence: '<private-evidence>', boundary: 'Fixture' },
+      canonical_execution_id: id, canonical_inclusion: { execution_id: id,
+        basis: 'independently_verified_native_boundaries', evidence_digest: 'f'.repeat(64),
+        streams: [{ execution_id: id, finished_at, charge_ids: [charge] }],
+      } };
+  });
+  const render = () => {
+    writeFileSync(evidence, JSON.stringify(bundle([], outcomes)), { mode: 0o600 });
+    return spawnSync(process.execPath, ['scripts/factory-telemetry.mjs', '--canonical-store', directory,
+      '--canonical-evidence', evidence, '--out-public', resultJson, '--out-dashboard', dashboard], { encoding: 'utf8' });
+  };
+  const result = render();
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(readJson(resultJson), readJson('content/factory/telemetry-v1.0.0.json'));
+  let html = readFileSync(dashboard, 'utf8');
+  assert.match(html, /data-filter-model="Candidate"/);
+  assert.match(html, /data-filter-skill="Skill A Skill B"/);
+  assert.match(html, /&lt;private-evidence&gt;/);
+  assert.match(html, /Canonical matched configuration evidence[\s\S]*<td>90<\/td><td>non-dominated<\/td>/);
+  const script = [...html.matchAll(/<script>([\s\S]+?)<\/script>/g)].at(-1)[1];
+  const listeners = {};
+  const models = ['Reference', 'Candidate'].map((model) => ({
+    dataset: { canonicalDate: '2026-12-05' },
+    querySelectorAll() { return [this.row]; },
+    row: { getAttribute: () => model },
+  }));
+  const controls = Object.fromEntries(['from', 'to', 'field', 'query'].map((name) => ['canonical-' + name,
+    { value: '', addEventListener: (_, fn) => { listeners[name] = fn; } }]));
+  controls['canonical-field'].value = 'model';
+  controls['canonical-query'].value = 'candidate';
+  controls['canonical-count'] = {};
+  controls['canonical-prompts'] = { querySelectorAll: () => models };
+  runInNewContext(script, { document: { getElementById: (key) => controls[key] } });
+  listeners.query();
+  assert.equal(models[0].hidden, true);
+  assert.equal(models[1].hidden, false);
+  assert.equal(controls['canonical-count'].textContent, '1 of 2 prompts');
+  delete outcomes[2].canonical_inclusion;
+  assert.equal(render().status, 0);
+  html = readFileSync(dashboard, 'utf8');
+  assert.doesNotMatch(html, /<td>90<\/td><td>non-dominated/);
+  assert.match(html, /Inclusive tokens Unavailable/);
+});

@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { canonicalFiles, privateFile } from './factory/execution-store.mjs';
+import { reconcileCanonical } from './factory/canonical-accounting.mjs';
 import { estimateRequest, loadRateCards } from './factory/pricing.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -629,18 +630,41 @@ function renderRuntime(capture) {
     + rows + '</tbody></table></div></section>';
 }
 
-function readCanonical(store) {
+function readCanonical(store, evidence) {
+  const outcomes = new Map();
+  for (const outcome of evidence?.outcomes ?? []) {
+    const key = outcome.canonical_execution_id;
+    if (!key || !/^[a-f0-9]{64}$/.test(key) || outcome.public || !outcome.observation || outcomes.has(key)) {
+      fail('Canonical quality evidence requires one private closeout outcome per execution ID.');
+    }
+    outcomes.set(key, outcome);
+  }
+  const comparisons = { outcomes: [], runs: new Map() };
   const schema = readJson(path.join(root, 'schemas/factory-execution-v1.0.0.schema.json'));
   const executionIds = new Set();
   const requestIds = new Set();
   const files = [...canonicalFiles(path.join(store, 'prompts'))].sort().reverse();
   const rates = loadRateCards(store);
-  return files.map((file) => {
+  const observations = files.map((file) => {
     const value = privateFile(file);
     validateSchema(value, schema);
     if (!Number.isFinite(Date.parse(value.started_at))) fail('Invalid canonical UTC start.');
     if (executionIds.has(value.id)) fail('Duplicate canonical execution identity.');
     executionIds.add(value.id);
+    const outcome = outcomes.get(value.id);
+    if (outcome) outcomes.delete(value.id);
+    const accounting = reconcileCanonical(value, outcome?.canonical_inclusion);
+    const inclusive = accounting.get(value.id).inclusive;
+    const knownConfiguration = outcome && ['rubric', 'harness_version', 'tool_state', 'cache_state']
+      .every((field) => !['unknown', 'unrecorded', 'unavailable'].includes(outcome.configuration[field].toLowerCase()));
+    if (outcome?.comparison_group && knownConfiguration) {
+      comparisons.outcomes.push({ ...outcome, run_ids: [value.id],
+        actual_billed_cost: null, estimated_rate_cost: null, cost_currency: null });
+      comparisons.runs.set(value.id, [{
+        accounting_scope: 'inclusive_rollup', included_in_aggregate: true,
+        coverage: inclusive ? 'complete_core' : 'unavailable', total_tokens: inclusive?.total_tokens ?? null,
+      }]);
+    }
     const nodes = [value, ...value.delegates];
     const depths = new Map([[value.id, 0]]);
     const streams = nodes.map((node) => {
@@ -661,7 +685,7 @@ function readCanonical(store) {
       const cachedTotal = numeric(node.own_usage?.cached_input_tokens);
       const uncached = inputTotal !== null && cachedTotal !== null ? numeric(inputTotal - cachedTotal) : null;
       const runtimeLabel = (value) => typeof value === 'string' && /^[\w.:-]{1,180}$/.test(value) ? value : 'Unavailable';
-      return [
+      const cells = [
         node === value ? 'Owner prompt' : 'Delegate, depth ' + depths.get(node.id),
         runtimeLabel(node.outcome),
         runtimeLabel(node.configured_model), runtimeLabel(node.configured_effort),
@@ -674,21 +698,83 @@ function readCanonical(store) {
         priced ? currency + ' ' + estimates.reduce((sum, estimate) => sum + estimate.amount, 0).toFixed(6) : 'Unavailable',
         'Unavailable', 'Unavailable',
       ].map((cell) => cell ?? 'Unavailable');
+      return { cells, filters: {
+        model: cells[2], effort: cells[3], role: cells[0], lifecycle: cells[1],
+        task: outcome?.task_class, revision: outcome?.configuration.factory_version,
+        attempt: Number.isSafeInteger(node.attempt) ? String(node.attempt) : null,
+        quality: outcome ? (outcome.accepted ? 'Accepted' : 'Rejected') : null,
+        skill: outcome?.configuration.skill_labels.join(' '),
+        tool: node.tools.map(({ category, name }) => [category, name].map(runtimeLabel).join(' ')).join(' '),
+        cost: cells[15], coverage: cells[14],
+      } };
     });
-    return { label: value.id.slice(0, 12), started_at: new Date(value.started_at).toISOString(), streams };
+    const quality = outcome ? {
+      label: outcome.accepted ? 'Accepted' : 'Rejected', passed: outcome.passed_gates,
+      required: outcome.required_gates, task: outcome.task_class, revision: outcome.configuration.factory_version,
+      score: outcome.quality_score, evidence: outcome.observation.quality_evidence,
+    } : null;
+    return { label: value.id.slice(0, 12), started_at: new Date(value.started_at).toISOString(),
+      streams, quality, inclusive: inclusive?.total_tokens ?? null };
   });
+  if (outcomes.size) fail('Canonical quality evidence references an execution missing from the selected store.');
+  return { observations, comparisons: makeComparisons(comparisons.outcomes, comparisons.runs) };
 }
 
-function renderCanonical(observations) {
-  if (!observations) return '';
-  const entries = observations.map(({ label, started_at, streams }) => `<details>
+function renderCanonical(canonical) {
+  if (!canonical) return '';
+  const { observations, comparisons } = canonical;
+  const filters = new Map([['model', 'Configured model'], ['effort', 'Configured effort'], ['role', 'Stream role'],
+    ['lifecycle', 'Lifecycle'], ['task', 'Task class'], ['revision', 'Factory revision'], ['attempt', 'Attempt'],
+    ['quality', 'Acceptance'], ['skill', 'Associated skill'], ['tool', 'Tool or category'], ['cost', 'API estimate'],
+    ['coverage', 'Response coverage']]);
+  const entries = observations.map(({ label, started_at, streams, quality, inclusive }) => `<details data-canonical-date="${escapeText(started_at.slice(0, 10))}">
 <summary>${escapeText(started_at)} · ${escapeText(label)}</summary>
+<p>Inclusive tokens ${escapeText(inclusive ?? 'Unavailable')}. Acceptance ${escapeText(quality?.label ?? 'Unavailable')}.${quality
+    ? ' ' + escapeText([quality.task, quality.revision, 'Gates ' + (quality.passed ?? 'unknown') + '/' + (quality.required ?? 'unknown'),
+      'Quality ' + (quality.score ?? 'unavailable')].filter(Boolean).join(' · ')) : ''}</p>
+${quality ? '<p>' + escapeText(quality.evidence) + '</p>' : ''}
 <div class="scroll" tabindex="0" role="region" aria-label="Canonical prompt usage"><table><caption>Exclusive native usage at observed boundaries</caption>
 <thead><tr><th>Stream</th><th>Lifecycle</th><th>Configured model</th><th>Configured effort</th><th>Responses</th><th>Tool items</th><th>First input</th><th>Peak input</th><th>Input</th><th>Cached</th><th>Uncached</th><th>Output</th><th>Reasoning</th><th>Total</th><th>Coverage</th><th>API equivalent</th><th>Credits</th><th>Actual charge</th></tr></thead>
-<tbody>${streams.map((cells) => '<tr>' + reportCells(cells) + '</tr>').join('')}</tbody></table></div></details>`).join('');
-  return '<section class="panel"><h2>Canonical prompt observations</h2><p>'
-    + observations.length + ' prompts. These windows are non-additive with legacy observations.</p>' + entries + '</section>';
+<tbody>${streams.map(({ cells, filters: values }) => '<tr data-canonical-stream ' + [...filters.keys()].map((key) =>
+    `data-filter-${key}="${escapeText(values[key] || 'Unavailable')}"`).join(' ') + '>' + reportCells(cells) + '</tr>').join('')}</tbody></table></div></details>`).join('');
+  const compared = comparisons.map((entry) => '<tr>' + reportCells([entry.task_class, entry.candidate, entry.sample_size,
+    entry.quality_equivalent ? 'Yes' : 'No', entry.tokens_per_accepted_task ?? 'Unavailable', entry.verdict]) + '</tr>').join('');
+  return `<section class="panel" id="canonical-prompts"><h2>Canonical prompt observations</h2>
+<p>Canonical windows are non-additive with legacy observations. Quality evidence and comparisons require a linked private closeout.</p>
+<div class="controls"><label>From date<input id="canonical-from" type="date"></label>
+<label>To date<input id="canonical-to" type="date"></label>
+<label>Filter by<select id="canonical-field">${[...filters].map(([field, title]) =>
+    `<option value="${field}">${title}</option>`).join('')}</select></label>
+<label>Contains<input id="canonical-query" type="search"></label></div>
+<p id="canonical-count" role="status">${observations.length} prompts</p>${entries}
+<div class="scroll" tabindex="0" role="region" aria-label="Canonical configuration comparison"><table>
+<caption>Canonical matched configuration evidence</caption><thead><tr><th>Task class</th><th>Candidate</th><th>Samples</th><th>Quality equivalent</th>
+<th>Tokens / accepted task</th><th>Verdict</th></tr></thead><tbody>${compared}</tbody></table></div>
+${compared ? '' : '<p>No verified matched evidence.</p>'}</section>`;
 }
+
+const canonicalFilterScript = `(() => {
+  const panel = document.getElementById('canonical-prompts');
+  if (!panel) return;
+  const [from, to, field, query] = ['from', 'to', 'field', 'query'].map((id) => document.getElementById('canonical-' + id));
+  const records = [...panel.querySelectorAll('[data-canonical-date]')];
+  function filter() {
+    let shown = 0;
+    const term = query.value.trim().toLowerCase();
+    for (const record of records) {
+      const date = record.dataset.canonicalDate;
+      let matches = false;
+      for (const row of record.querySelectorAll('[data-canonical-stream]')) {
+        row.hidden = !(row.getAttribute('data-filter-' + field.value) ?? '').toLowerCase().includes(term);
+        if (!row.hidden) matches = true;
+      }
+      record.hidden = !matches || Boolean(from.value && date < from.value) || Boolean(to.value && date > to.value);
+      if (!record.hidden) shown += 1;
+    }
+    document.getElementById('canonical-count').textContent = shown + ' of ' + records.length + ' prompts';
+  }
+  for (const control of [from, to, field, query]) control.addEventListener('input', filter);
+})();`;
 
 export function renderDashboard(projection, schema, capture, history, registered, canonical) {
   const embedded = escapeJsonForHtml(projection);
@@ -714,13 +800,14 @@ ${validateSchema.toString()}
 ${validPublicProjection.toString()}
 const projectionSchema = ${escapeJsonForHtml(schema)};
 function picked(){return data.series.filter(s=>s.dimension===$('dimension').value)}function reset(){const list=picked();$('series').replaceChildren();$('series').disabled=!list.length;if(!list.length)$('series').add(new Option('No observations',''));else list.forEach((s,i)=>$('series').add(new Option(s.label+' · '+s.cohort,String(i))));render()}function svgEl(name,attrs={},label=''){const n=document.createElementNS('http://www.w3.org/2000/svg',name);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,String(v));if(label)n.textContent=label;return n}function render(){const list=picked(),s=list[Number($('series').value)],points=s?[...s.points].sort((a,b)=>a.date.localeCompare(b.date)).filter(p=>(!$('from-date').value||p.date>=$('from-date').value)&&(!$('to-date').value||p.date<=$('to-date').value)):[],last=points.at(-1),m=$('metric').value,usage=data.measurement;$('scope').textContent=data.scope+ (data.generated_at?' · Generated '+data.generated_at:'');$('extended-usage').textContent='Reasoning: '+fmt(usage.reasoning_tokens)+' · Retries: '+fmt(usage.retries)+' · Rework seconds: '+fmt(usage.rework_seconds)+' · Provider credits: '+fmt(usage.provider_credits)+' · Summary covers the full projection.';$('tokens').textContent=fmt(usage.total_tokens);$('cached').textContent=fmt(usage.cached_input_tokens);$('uncached').textContent=fmt(usage.uncached_input_tokens);$('output').textContent=fmt(usage.output_tokens);$('accepted').textContent=fmt(usage.accepted_tasks);$('coverage').textContent=usage.usage_coverage_percent===null?'Unavailable':fmt(usage.usage_coverage_percent)+'%';$('actual-cost').textContent=money(usage.actual_billed_cost,usage.cost_currency);$('estimated-cost').textContent=money(usage.estimated_rate_cost,usage.cost_currency);$('comparison-note').textContent=!s?'No verified comparison available.':points.length<2?'Baseline only; no trend or savings claim is established.':!s.comparable?'Observational series; this is not a controlled comparison.':'Inspect quality and coverage before drawing a comparison.';$('rows').replaceChildren();for(const p of points){const tr=document.createElement('tr');[p.date,fmt(p.tokens),fmt(p.accepted_tasks),fmt(per(p)),fmt(p.quality),p.coverage===null?'Unavailable':fmt(p.coverage)+'%',p.attribution,fmt(p.linked_runs)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});$('rows').append(tr)}$('chart').replaceChildren();const known=points.map((p,i)=>({p,i,value:metric(p,m)})).filter(x=>x.value!==null);if(!known.length){$('chart-note').textContent='No measured values for this series and measure. Missing values are unavailable, not zero.';return}const w=820,h=250,L=80,R=24,T=18,B=48,max=Math.max(1,...known.map(x=>x.value)),x=i=>L+(w-L-R)*(points.length===1?.5:i/(points.length-1)),y=v=>h-B-(h-T-B)*v/max,svg=svgEl('svg',{viewBox:'0 0 '+w+' '+h,role:'img','aria-label':'Observed values; use the table for exact values'});for(let i=0;i<=4;i++){const value=max*i/4;svg.append(svgEl('line',{x1:L,x2:w-R,y1:y(value),y2:y(value),stroke:'var(--line)'}),svgEl('text',{x:L-8,y:y(value)+4,'text-anchor':'end'},fmt(value)))}for(const q of known){svg.append(svgEl('circle',{cx:x(q.i),cy:y(q.value),r:5,fill:'var(--accent)'}));if(q.i===0||q.i===points.length-1||points.length<=5)svg.append(svgEl('text',{x:x(q.i),y:h-19,'text-anchor':'middle'},q.p.date))}if(s.comparable)for(let i=1;i<known.length;i++){const a=known[i-1],b=known[i];if(b.i===a.i+1)svg.prepend(svgEl('line',{x1:x(a.i),y1:y(a.value),x2:x(b.i),y2:y(b.value),stroke:'var(--accent)','stroke-width':2}))}$('chart').append(svg);$('chart-note').textContent='Points are date ordered. Missing values are not bridged; trend lines appear only for series marked comparable.'}function renderMeta(){const m=data.measurement,r=data.learning_roi;$('schema-version').textContent=data.schema_version;$('method-version').textContent=data.methodology_version;$('generated').textContent=data.generated_at??'Unavailable';$('learning-tokens').textContent=fmt(r.one_time_learning_tokens);$('steady-tokens').textContent=fmt(r.steady_state_tokens);$('savings-tokens').textContent=fmt(r.comparable_savings_tokens);$('break-even').textContent=fmt(r.break_even_accepted_tasks);$('roi-verdict').textContent=r.verdict;$('limitations').replaceChildren(...data.limitations.map(v=>{const li=document.createElement('li');li.textContent=v;return li}));$('comparisons').replaceChildren(...data.comparisons.map(c=>{const tr=document.createElement('tr');[c.task_class,c.candidate,String(c.sample_size),c.quality_equivalent?'Yes':'No',c.coverage_percent===null?'Unavailable':fmt(c.coverage_percent)+'%',fmt(c.tokens_per_accepted_task),money(c.actual_cost_per_accepted_task,c.cost_currency),money(c.estimated_cost_per_accepted_task,c.cost_currency),c.cost_basis,c.verdict].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});return tr}));$('comparison-empty').hidden=data.comparisons.some(c=>c.verdict==='eligible'||c.verdict==='non-dominated')}$('import').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>5000000)throw Error('File exceeds 5 MB.');const candidate=JSON.parse(await f.text());validPublicProjection(candidate,projectionSchema);data=candidate;$('status').textContent='Imported '+f.name+'; '+data.series.length+' series. Evidence provenance remains a separate review.';renderMeta();reset()}catch(error){$('status').textContent='Import rejected: '+error.message}});$('dimension').addEventListener('change',reset);$('series').addEventListener('change',render);$('metric').addEventListener('change',render);$('from-date').addEventListener('change',render);$('to-date').addEventListener('change',render);renderMeta();reset();
-</script></body></html>`;
+</script>${canonical ? `<script>${canonicalFilterScript}</script>` : ''}</body></html>`;
 }
 
 function parseArgs(args) {
   const options = {};
   for (let index = 0; index < args.length; index += 1) {
     if (args[index] === '--input') options.input = args[++index];
+    else if (args[index] === '--canonical-evidence') options.canonicalEvidence = args[++index];
     else if (args[index] === '--canonical-store') options.canonical = args[++index];
     else if (args[index] === '--capture') options.capture = args[++index];
     else if (args[index] === '--out-public') options.outPublic = args[++index];
@@ -762,7 +849,7 @@ export function externalPath(requested) {
 function main() {
   const options = parseArgs(process.argv.slice(2));
   if (options.help) {
-    process.stdout.write('Usage: node scripts/factory-telemetry.mjs [--input <v1.1.0-export.json>] [--capture <allowlisted-capture.json>] [--canonical-store <private-dir>] [--out-public <file>] [--out-dashboard <file>] [--check]\n');
+    process.stdout.write('Usage: node scripts/factory-telemetry.mjs [--input <v1.1.0-export.json>] [--capture <allowlisted-capture.json>] [--canonical-store <private-dir>] [--canonical-evidence <private-closeout.json>] [--out-public <file>] [--out-dashboard <file>] [--check]\n');
     return;
   }
   const publicSchema = readJson(publicSchemaPath);
@@ -787,7 +874,10 @@ function main() {
     || [...history.runs.values()].flat().some((run) => run.included_in_aggregate)) {
     fail('Tracked historical observations are for the private report and must never be additive.');
   }
-  const canonical = options.canonical ? readCanonical(externalPath(options.canonical)) : null;
+  if (options.canonicalEvidence && !options.canonical) fail('Canonical evidence requires a canonical store.');
+  const receipt = options.canonicalEvidence ? privateFile(externalPath(options.canonicalEvidence)) : null;
+  const evidence = receipt ? validateUpstreamBundle(receipt.bundle ?? receipt, runSchema) : undefined;
+  const canonical = options.canonical ? readCanonical(externalPath(options.canonical), evidence) : null;
   const outputHtml = renderDashboard(projection, publicSchema, localCapture, history, undefined, canonical);
   for (const [file, content] of [[publicOutput, outputJson], [dashboardOutput, outputHtml]]) {
     if (options.check) {
