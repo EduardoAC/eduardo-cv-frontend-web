@@ -113,6 +113,21 @@
 }
 
 /* Tables */
+.snap-markdown-table-scroll {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  margin-block: var(--snap-prose-media-gap);
+}
+
+.snap-markdown-content .snap-markdown-table-scroll table {
+  margin-block: 0;
+}
+
+.snap-markdown-table-scroll:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
 .snap-markdown-content table {
   width: 100%;
   margin: var(--snap-prose-media-gap) auto;

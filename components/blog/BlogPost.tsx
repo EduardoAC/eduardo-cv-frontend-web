@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { getMeaningfulTagHref } from '@/lib/blog/archive';
 import { BLOG_AUTHOR_PATH, getCanonicalBlogAuthorName } from '@/lib/blog/author';
-import { createBlogBreadcrumbItems } from '@/lib/blog/breadcrumbs';
+import { createBlogBreadcrumbItems, type BlogBreadcrumbItem } from '@/lib/blog/breadcrumbs';
 import type { BlogPost as BlogPostType, BlogPostMeta, BlogResponsiveImageContext } from '@/lib/blog/markdown';
 import type { BlogSeriesContext } from '@/lib/blog/series';
 import { buildTopicPath, getResolvedTopicName } from '@/lib/blog/topics';
@@ -22,6 +22,7 @@ interface BlogPostProps {
   relatedPosts: BlogPostMeta[];
   seriesContext: BlogSeriesContext | null;
   canonicalUrl: string;
+  breadcrumbs?: ReadonlyArray<BlogBreadcrumbItem>;
 }
 
 const getImageFrameStyle = (imageWidth?: number, imageHeight?: number): CSSProperties | undefined => {
@@ -56,6 +57,7 @@ export default function BlogPost({
   relatedPosts,
   seriesContext,
   canonicalUrl,
+  breadcrumbs: suppliedBreadcrumbs,
 }: Readonly<BlogPostProps>) {
   const tagLinks = post.tags.map((tag) => ({
     tag,
@@ -70,7 +72,7 @@ export default function BlogPost({
   const shouldShowTableOfContents = post.toc.length > 0;
   const topicName = getResolvedTopicName(post);
   const topicHref = post.topicSlug ? buildTopicPath(post.topicSlug) : null;
-  const breadcrumbs = createBlogBreadcrumbItems(
+  const breadcrumbs = suppliedBreadcrumbs ?? createBlogBreadcrumbItems(
     topicHref && topicName
       ? [
           {
@@ -97,14 +99,14 @@ export default function BlogPost({
           <h1 className={`text-align-left ${styles['blog-post-title']}`}>{post.title}</h1>
           <p className={styles['blog-post-dek']}>{post.description}</p>
           <div className={styles['blog-post-meta']}>
-            <time dateTime={post.date}>
+            {post.date && <time dateTime={post.date}>
               {new Date(post.date).toLocaleDateString('en-GB', {
                 year: 'numeric',
                 month: 'long',
                 day: 'numeric',
               })}
-            </time>
-            <span>• {post.readingTime} min read</span>
+            </time>}
+            <span>{post.date ? `• ${post.readingTime} min read` : `${post.readingTime} min read`}</span>
             <span className={styles['blog-post-meta-author']}>
               <span>By</span>
               <Link className={`snap-link ${styles['blog-post-meta-author-link']}`} href={BLOG_AUTHOR_PATH}>
@@ -112,7 +114,7 @@ export default function BlogPost({
               </Link>
             </span>
           </div>
-          <div className={styles['blog-post-tags']}>
+          {(!suppliedBreadcrumbs || tagLinks.length > 0) && <div className={styles['blog-post-tags']}>
             {tagLinks.map(({ tag, href }) => (
               <Tag
                 key={tag}
@@ -122,7 +124,7 @@ export default function BlogPost({
                 {tag}
               </Tag>
             ))}
-          </div>
+          </div>}
           {seriesContext && (
             <section className={styles['blog-series']} aria-label="Series navigation">
               <div className={styles['blog-series-header']}>

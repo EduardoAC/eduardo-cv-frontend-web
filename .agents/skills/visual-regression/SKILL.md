@@ -20,3 +20,5 @@ Compare protected regions for every affected caller. Check semantic roles, compu
 When historical fragment targets lead to a replacement section, test both browser navigation and the visible section geometry. Empty compatibility anchors can become grid or flex items and add spacing even when every fragment resolves. Compare the heading, feedback and action positions with the original failing render and corrected output.
 
 When a global navigation change adds a destination, compare the nav at the exact desktop transition and the open mobile menu in both themes. Capture the affected entry points and compare protected content regions independently of the expected shared header change.
+
+For an approved overview with live data, compare the initial chart state to the reference before exercising controls. Verify the featured evidence scope, exact values and bucket count in the rendered output. A screenshot of a selected aggregate can hide a single-record default or an incorrect denominator. Check panel geometry after resolving actual text styles and links because global element rules can expand compact rows without changing the component markup.
