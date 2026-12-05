@@ -1,6 +1,22 @@
 .page {
+  --projects-gutter: clamp(1.125rem, 5vw, 2rem);
+
+  inline-size: min(calc(100% - 2 * var(--projects-gutter)), 73rem);
+  margin-inline: auto;
+  padding-block-end: clamp(2.5rem, 6vw, 5rem);
   color: var(--color-text-primary);
-  text-align: left;
+  line-height: 1.6;
+  text-align: start;
+
+  :is(h1, h2, h3) {
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+    text-align: start;
+  }
+
+  :where([id]) {
+    scroll-margin-block-start: 1rem;
+  }
 }
 
 .page :where(p, li) {
@@ -8,12 +24,12 @@
   line-height: 1.7;
   letter-spacing: 0;
   font-family: var(--font-content);
-  text-align: left;
+  text-align: start;
   word-spacing: normal;
 }
 
 .page :where(a) {
-  text-align: left;
+  text-align: start;
   word-spacing: normal;
 }
 
@@ -42,22 +58,12 @@
 }
 
 .heroSection {
-  padding: 1rem 0 0.35rem;
-}
-
-.heroShell {
-  width: 100%;
-  background: var(--color-surface-blog-archive);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 28px;
-  box-shadow: var(--shadow-soft);
-  padding: clamp(1.4rem, 1rem + 1.6vw, 2.6rem);
+  padding-block: clamp(1.25rem, 2.5vw, 2rem) clamp(1.75rem, 4vw, 3rem);
 }
 
 .heroContent {
   display: grid;
-  gap: 0.9rem;
-  width: 100%;
+  gap: 0.85rem;
 }
 
 .heroRail {
@@ -70,20 +76,22 @@
 .eyebrow {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 0.875rem;
+  font-size: 0.76rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.085em;
   text-transform: uppercase;
 }
 
 .title {
   margin: 0;
   color: var(--color-text-heading);
-  font-size: clamp(2.58rem, 2.42vw + 1.43rem, 4.4rem);
-  line-height: 1;
+  max-inline-size: 22ch;
+  font-size: clamp(2.25rem, 1.65rem + 3.2vw, 4.65rem);
+  text-wrap: balance;
 }
 
 .subtitle {
+  max-inline-size: 61ch;
   margin: 0;
   color: var(--color-text-heading);
   font-size: clamp(1.08rem, 0.6vw + 0.98rem, 1.3rem);
@@ -92,6 +100,7 @@
 }
 
 .lead {
+  max-inline-size: 66ch;
   margin: 0;
   color: var(--color-text-secondary);
   font-size: clamp(1.04rem, 0.5vw + 0.98rem, 1.18rem);
@@ -161,23 +170,24 @@
 }
 
 .section {
-  padding-block: clamp(0.95rem, 0.45rem + 0.8vw, 1.35rem);
+  padding-block: clamp(1.65rem, 4vw, 3.5rem);
+  border-block-start: 1px solid var(--color-border-subtle);
 }
 
 .sectionHeader {
   display: grid;
   gap: 0.45rem;
-  margin-bottom: 1.2rem;
+  margin-block-end: clamp(1rem, 2vw, 1.5rem);
 }
 
 .sectionTitle {
   margin: 0;
   color: var(--color-text-heading);
-  font-size: clamp(1.7rem, 0.9vw + 1.25rem, 2.5rem);
-  line-height: 1.1;
+  font-size: clamp(1.65rem, 1.38rem + 1.15vw, 2.6rem);
 }
 
 .sectionIntro {
+  max-inline-size: 66ch;
   margin: 0;
   color: var(--color-text-secondary);
   font-size: 1rem;
@@ -445,7 +455,7 @@
 }
 
 .ctaSection {
-  padding: 1.8rem 0 2.6rem;
+  padding-block-start: clamp(0.85rem, 2vw, 1.5rem);
 }
 
 .ctaCard {
@@ -459,7 +469,7 @@
 .ctaTitle {
   margin: 0;
   color: var(--color-text-heading);
-  font-size: clamp(1.7rem, 1vw + 1.35rem, 2.35rem);
+  font-size: clamp(1.65rem, 1.38rem + 1.15vw, 2.6rem);
 }
 
 .ctaBody {
@@ -517,10 +527,6 @@
 }
 
 @media (min-width: 768px) {
-  .heroSection {
-    padding-top: 1.25rem;
-  }
-
   .supportingGrid,
   .hackathonGrid,
   .writingGrid {
@@ -533,15 +539,6 @@
 }
 
 @media (min-width: 992px) {
-  .section {
-    padding-top: clamp(1rem, 0.4rem + 0.9vw, 1.5rem);
-  }
-
-  .jumpNavList {
-    flex-wrap: nowrap;
-    width: 100%;
-  }
-
   .featuredGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -564,10 +561,6 @@
 }
 
 @media (min-width: 1280px) {
-  .title {
-    white-space: nowrap;
-  }
-
   .featuredGrid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

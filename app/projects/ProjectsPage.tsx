@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import Container from '@/components/layout/Container';
 import Card from '@/components/content/Card';
 import Tag from '@/components/content/Tag';
 import { getAppearanceById, talkPath } from '@/lib/speaker/appearances';
@@ -145,55 +144,51 @@ export default function ProjectsPage() {
   return (
     <main className={styles.page}>
       <section className={styles.heroSection} aria-labelledby="projects-title">
-        <Container variant="wide" padding="medium">
-          <div className={styles.heroShell}>
-            <div className={styles.heroContent}>
-              <p className={styles.eyebrow}>Curated engineering work</p>
-              <h1 id="projects-title" className={styles.title}>
-                Projects, Open Source and Hackathons
-              </h1>
-              <p className={styles.subtitle}>
-                A curated collection of the products, tools, experiments, and ventures that shaped my journey as a
-                frontend engineer, platform builder, and creator.
-              </p>
-              <p className={styles.lead}>
-                From contract-driven API generation to browser tooling, technical content platforms, and hackathon
-                products, this page brings together the work that best represents how I think, build, and ship.
-              </p>
-              <div className={styles.heroRail}>
-                <div className={styles.heroActions}>
-                  {heroActions.map((action, index) => (
-                    <ActionLink
-                      key={action.label}
-                      link={action}
-                      className={`${styles.linkButton} ${index === 0 ? '' : styles.heroActionSecondary}`}
-                      primary={index === 0}
-                    />
-                  ))}
-                </div>
-
-                <p className={styles.jumpNavIntro}>Browse the curated collections:</p>
-
-                <nav className={styles.jumpNav} aria-label="Projects section navigation">
-                  <ul className={styles.jumpNavList}>
-                    {projectSections.map((section) => (
-                      <li key={section.id}>
-                        <a className={styles.jumpNavLink} href={`#${section.id}`}>
-                          {section.navLabel}
-                        </a>
-                      </li>
-                    ))}
-                    <li>
-                      <a className={styles.jumpNavLink} href="#writing-and-talks">
-                        Writing and Talks
-                      </a>
-                    </li>
-                  </ul>
-                </nav>
-              </div>
+        <div className={styles.heroContent}>
+          <p className={styles.eyebrow}>Curated engineering work</p>
+          <h1 id="projects-title" className={styles.title}>
+            Projects, Open Source and Hackathons
+          </h1>
+          <p className={styles.subtitle}>
+            A curated collection of the products, tools, experiments, and ventures that shaped my journey as a
+            frontend engineer, platform builder, and creator.
+          </p>
+          <p className={styles.lead}>
+            From contract-driven API generation to browser tooling, technical content platforms, and hackathon
+            products, this page brings together the work that best represents how I think, build, and ship.
+          </p>
+          <div className={styles.heroRail}>
+            <div className={styles.heroActions}>
+              {heroActions.map((action, index) => (
+                <ActionLink
+                  key={action.label}
+                  link={action}
+                  className={`${styles.linkButton} ${index === 0 ? '' : styles.heroActionSecondary}`}
+                  primary={index === 0}
+                />
+              ))}
             </div>
+
+            <p className={styles.jumpNavIntro}>Browse the curated collections:</p>
+
+            <nav className={styles.jumpNav} aria-label="Projects section navigation">
+              <ul className={styles.jumpNavList}>
+                {projectSections.map((section) => (
+                  <li key={section.id}>
+                    <a className={styles.jumpNavLink} href={`#${section.id}`}>
+                      {section.navLabel}
+                    </a>
+                  </li>
+                ))}
+                <li>
+                  <a className={styles.jumpNavLink} href="#writing-and-talks">
+                    Writing and Talks
+                  </a>
+                </li>
+              </ul>
+            </nav>
           </div>
-        </Container>
+        </div>
       </section>
 
       {projectSections.map((section) => {
@@ -210,110 +205,104 @@ export default function ProjectsPage() {
 
         return (
           <section key={section.id} id={section.id} className={styles.section} aria-labelledby={`${section.id}-title`}>
-            <Container variant="wide" padding="none">
-              <div className={styles.sectionHeader}>
-                <h2 id={`${section.id}-title`} className={styles.sectionTitle}>
-                  {section.title}
-                </h2>
-                <p className={styles.sectionIntro}>
-                  {section.intro}
-                  {section.id === 'ventures' ? (
-                    <>
-                      {' '}
-                      For the broader journey behind this work, visit the{' '}
-                      <Link className={styles.sectionInlineLink} href={aboutProjectsLink}>
-                        about page
-                      </Link>
-                      .
-                    </>
-                  ) : null}
+            <div className={styles.sectionHeader}>
+              <h2 id={`${section.id}-title`} className={styles.sectionTitle}>
+                {section.title}
+              </h2>
+              <p className={styles.sectionIntro}>
+                {section.intro}
+                {section.id === 'ventures' ? (
+                  <>
+                    {' '}
+                    For the broader journey behind this work, visit the{' '}
+                    <Link className={styles.sectionInlineLink} href={aboutProjectsLink}>
+                      about page
+                    </Link>
+                    .
+                  </>
+                ) : null}
+              </p>
+            </div>
+
+            <ul className={`${styles.grid} ${gridClassName}`}>
+              {projects.map((project) => (
+                <li key={project.slug}>
+                  <ProjectCard project={project} compact={isCompactSection} />
+                </li>
+              ))}
+            </ul>
+
+            {section.id === 'hackathons' ? (
+              <aside className={styles.archivedStrip} aria-labelledby="archived-projects-title">
+                <h3 id="archived-projects-title" className={styles.archivedTitle}>
+                  Selected experiments and workshops
+                </h3>
+                <p className={styles.archivedBody}>
+                  Selected experiments, workshops, and architecture explorations across frontend, tooling, browser
+                  extensions, and developer experience.
                 </p>
-              </div>
-
-              <ul className={`${styles.grid} ${gridClassName}`}>
-                {projects.map((project) => (
-                  <li key={project.slug}>
-                    <ProjectCard project={project} compact={isCompactSection} />
-                  </li>
-                ))}
-              </ul>
-
-              {section.id === 'hackathons' ? (
-                <aside className={styles.archivedStrip} aria-labelledby="archived-projects-title">
-                  <h3 id="archived-projects-title" className={styles.archivedTitle}>
-                    Selected experiments and workshops
-                  </h3>
-                  <p className={styles.archivedBody}>
-                    Selected experiments, workshops, and architecture explorations across frontend, tooling, browser
-                    extensions, and developer experience.
-                  </p>
-                  <ul className={styles.archivedList}>
-                    {archivedProjects.map((project) => (
-                      <li key={project.slug}>
-                        <Tag className={styles.archivedTag}>{project.title}</Tag>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className={styles.archivedActions}>
-                    <ActionLink link={projectsPageActions.archived} className={styles.linkButton} primary />
-                  </div>
-                </aside>
-              ) : null}
-            </Container>
+                <ul className={styles.archivedList}>
+                  {archivedProjects.map((project) => (
+                    <li key={project.slug}>
+                      <Tag className={styles.archivedTag}>{project.title}</Tag>
+                    </li>
+                  ))}
+                </ul>
+                <div className={styles.archivedActions}>
+                  <ActionLink link={projectsPageActions.archived} className={styles.linkButton} primary />
+                </div>
+              </aside>
+            ) : null}
           </section>
         );
       })}
 
       <section id="writing-and-talks" className={styles.section} aria-labelledby="writing-and-talks-title">
-        <Container variant="wide" padding="none">
-          <div className={styles.sectionHeader}>
-            <h2 id="writing-and-talks-title" className={styles.sectionTitle}>
-              Writing and talks
-            </h2>
-            <p className={styles.sectionIntro}>
-              Many of these projects connect directly to my technical writing, talks, and broader thinking around
-              frontend architecture, testing strategy, API generation, and platform design.
-              {' '}<Link href="/speaker?topic=api-contracts#archive" prefetch={false}>Explore my talks on API contracts</Link>.
-            </p>
-          </div>
+        <div className={styles.sectionHeader}>
+          <h2 id="writing-and-talks-title" className={styles.sectionTitle}>
+            Writing and talks
+          </h2>
+          <p className={styles.sectionIntro}>
+            Many of these projects connect directly to my technical writing, talks, and broader thinking around
+            frontend architecture, testing strategy, API generation, and platform design.
+            {' '}<Link href="/speaker?topic=api-contracts#archive" prefetch={false}>Explore my talks on API contracts</Link>.
+          </p>
+        </div>
 
-          <ul className={`${styles.grid} ${styles.writingGrid}`}>
-            {writingLinks.map((link) => (
-              <li key={link.href}>
-                <Card className={styles.writingCard}>
-                  <Link className={styles.writingLink} href={link.href}>
-                    {link.title}
-                  </Link>
-                  <p className={styles.writingDescription}>{link.description}</p>
-                </Card>
-              </li>
-            ))}
-          </ul>
-        </Container>
+        <ul className={`${styles.grid} ${styles.writingGrid}`}>
+          {writingLinks.map((link) => (
+            <li key={link.href}>
+              <Card className={styles.writingCard}>
+                <Link className={styles.writingLink} href={link.href}>
+                  {link.title}
+                </Link>
+                <p className={styles.writingDescription}>{link.description}</p>
+              </Card>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className={styles.ctaSection} aria-labelledby="projects-cta-title">
-        <Container variant="wide" padding="medium">
-          <div className={styles.ctaCard}>
-            <h2 id="projects-cta-title" className={styles.ctaTitle}>
-              Interested in collaborating?
-            </h2>
-            <p className={styles.ctaBody}>
-              If any of these projects resonate with your team, product, or community, feel free to get in touch. I am
-              always happy to discuss engineering, architecture, talks, mentoring, and open-source ideas.
-            </p>
-            <div className={styles.finalActions}>
-              {finalActions.map((action, index) => (
-                <ActionLink
-                  key={action.label}
-                  link={action}
-                  className={`${styles.ctaButton} ${index === 0 ? '' : styles.ctaSecondary}`}
-                  primary={index === 0}
-                />
-              ))}
-            </div>
+        <div className={styles.ctaCard}>
+          <h2 id="projects-cta-title" className={styles.ctaTitle}>
+            Interested in collaborating?
+          </h2>
+          <p className={styles.ctaBody}>
+            If any of these projects resonate with your team, product, or community, feel free to get in touch. I am
+            always happy to discuss engineering, architecture, talks, mentoring, and open-source ideas.
+          </p>
+          <div className={styles.finalActions}>
+            {finalActions.map((action, index) => (
+              <ActionLink
+                key={action.label}
+                link={action}
+                className={`${styles.ctaButton} ${index === 0 ? '' : styles.ctaSecondary}`}
+                primary={index === 0}
+              />
+            ))}
           </div>
-        </Container>
+        </div>
       </section>
     </main>
   );
