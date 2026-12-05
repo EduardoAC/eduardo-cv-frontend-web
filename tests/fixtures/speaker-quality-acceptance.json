@@ -83,21 +83,21 @@
         "Scaling a Payment Frontend Over 20 Months",
         "20 Months of Payment Platform Engineering",
         "Scaling a Payment Frontend: 20 Months of Engineering Evolution — HalfStack Vienna 2026",
-        "Scaling a Payment Frontend: 20 Months of Engineering Evolution | Eduardo Aparicio Cárdenes"
+        "Scaling a Payment Frontend: 20 Months of Engineering Evolution | Eduardo Aparicio Cardenes"
       ]
     },
     "react-alicante-2026": {
       "title": "Optimising the Payment Frontend Critical Path: From 16s to Under 3s",
       "description": "Discover how we reduced P90 payment frontend startup time in Brazil from 16 seconds to under three by eliminating blocking operations, parallelising requests and introducing hybrid static rendering.",
       "rejected": [
-        "Optimising the Payment Frontend Critical Path: From 16s to Under 3s | Eduardo Aparicio Cárdenes"
+        "Optimising the Payment Frontend Critical Path: From 16s to Under 3s | Eduardo Aparicio Cardenes"
       ]
     },
     "cityjs-london-2026": {
       "title": "Improving Vue SPA Performance with Hybrid Static Site Generation",
       "description": "How we wrapped an existing Vue SPA with static generation to render the first screen earlier, and measured rendering separately from full cashier readiness.",
       "rejected": [
-        "Improving Vue SPA Performance with Hybrid Static Site Generation | Eduardo Aparicio Cárdenes"
+        "Improving Vue SPA Performance with Hybrid Static Site Generation | Eduardo Aparicio Cardenes"
       ]
     }
   }

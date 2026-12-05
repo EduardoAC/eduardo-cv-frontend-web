@@ -29,7 +29,7 @@ export default function Greetings() {
               I hope you like it. Discover more in each page some of them have amazing secrets. As my frontend career is done in Angular and NodeJs
             </p>
             <p>
-              Are you ready to discover all of them? Then visit <Link href="/projects/how-do-i-build-it">how I build my interactive CV</Link>
+              Curious about how I build and continuously improve this website? Explore the{' '}<Link href="/projects/software-factory">Software Factory</Link>{' '}and the engineering decisions behind it.
             </p>
             <p>
               Do you want to hire me or give me some feedback? Please use the <Link href="/contact">contact page</Link>

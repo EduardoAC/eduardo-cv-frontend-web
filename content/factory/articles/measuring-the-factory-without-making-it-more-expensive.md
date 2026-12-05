@@ -3,7 +3,7 @@ title: "Measuring the factory without making it more expensive"
 description: "I am moving routine measurement into deterministic tooling and keeping shared model usage distinct from exclusive charges."
 summary: "Move routine measurement outside the reasoning loop."
 date: "2026-12-05"
-author: "Eduardo Aparicio Cárdenes"
+author: "Eduardo Aparicio Cardenes"
 tags: []
 image: "/images/blog/software-factory/deterministic-capture.webp"
 imageAlt: "Prompt lifecycle events feed a deterministic collector and a private record, followed by an allowlisted public projection."

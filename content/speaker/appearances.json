@@ -111,7 +111,7 @@
         "width": 960,
         "height": 540,
         "alt": "AWS migration opening slide with payment scale and outcomes, crediting Pavel Baturko",
-        "credit": "Opening slide · Eduardo Aparicio Cárdenes"
+        "credit": "Opening slide · Eduardo Aparicio Cardenes"
       }
     },
     "deck": {
@@ -119,7 +119,7 @@
       "id": "zero-incidents",
       "revision": "aws-ug-uk-nov-2026",
       "exportStatus": "approved-public",
-      "credit": "Slides by Eduardo Aparicio Cárdenes",
+      "credit": "Slides by Eduardo Aparicio Cardenes",
       "slides": [
         {
           "id": "opening",
@@ -1117,7 +1117,7 @@
       "talkSlug": "the-little-iframe",
       "eventSlug": "halfstack-vienna",
       "exportStatus": "approved-public",
-      "credit": "Slides by Eduardo Aparicio Cárdenes",
+      "credit": "Slides by Eduardo Aparicio Cardenes",
       "slides": [
         {
           "id": "opening",
@@ -2177,7 +2177,7 @@
         "width": 720,
         "height": 405,
         "alt": "The React Alicante 2026 title slide for Eduardo’s talk about a payment iframe",
-        "credit": "Opening slide · Eduardo Aparicio Cárdenes"
+        "credit": "Opening slide · Eduardo Aparicio Cardenes"
       }
     },
     "deck": {
@@ -2185,7 +2185,7 @@
       "id": "isolation-to-acceleration",
       "revision": "react-alicante-sep-2026",
       "exportStatus": "approved-public",
-      "credit": "Slides by Eduardo Aparicio Cárdenes",
+      "credit": "Slides by Eduardo Aparicio Cardenes",
       "slides": [
         {
           "id": "opening",
@@ -2745,7 +2745,7 @@
       "id": "outside-in-testing",
       "revision": "js-monthly-jul-2026",
       "exportStatus": "approved-public",
-      "credit": "Slides by Eduardo Aparicio Cárdenes",
+      "credit": "Slides by Eduardo Aparicio Cardenes",
       "slides": [
         {
           "id": "opening",
@@ -3531,7 +3531,7 @@
         }
       ],
       "exportStatus": "approved-public",
-      "credit": "Slides by Eduardo Aparicio Cárdenes",
+      "credit": "Slides by Eduardo Aparicio Cardenes",
       "slides": [
         {
           "id": "opening",
@@ -3542,7 +3542,7 @@
             "src": "/slides/vue-hybrid-static-rendering-2026-04-17/01-opening.webp",
             "width": 1440,
             "height": 810,
-            "alt": "Title slide for the payment iframe talk with Eduardo Aparicio Cárdenes and the date 17 April 2026"
+            "alt": "Title slide for the payment iframe talk with Eduardo Aparicio Cardenes and the date 17 April 2026"
           },
           "download": {
             "id": "slide-opening",
@@ -4137,7 +4137,7 @@
         }
       ],
       "exportStatus": "approved-public",
-      "credit": "Slides by Eduardo Aparicio Cárdenes",
+      "credit": "Slides by Eduardo Aparicio Cardenes",
       "slides": [
         {
           "id": "opening",
@@ -4148,7 +4148,7 @@
             "src": "/slides/shift-left-on-api-client-generation-2025-11-12/01-opening.webp",
             "width": 1440,
             "height": 810,
-            "alt": "Opening slide with Eduardo Aparicio Cárdenes and the date 12 November 2025"
+            "alt": "Opening slide with Eduardo Aparicio Cardenes and the date 12 November 2025"
           },
           "download": {
             "id": "slide-opening",
@@ -4607,7 +4607,7 @@
         }
       ],
       "exportStatus": "approved-public",
-      "credit": "Slides by Eduardo Aparicio Cárdenes",
+      "credit": "Slides by Eduardo Aparicio Cardenes",
       "slides": [
         {
           "id": "opening",
@@ -4618,7 +4618,7 @@
             "src": "/slides/makers-do-not-need-guidelines-2025-05-27/01-opening.webp",
             "width": 1440,
             "height": 810,
-            "alt": "Title slide for The hidden cost of free hacking by Eduardo Aparicio Cárdenes, dated 27 May 2025"
+            "alt": "Title slide for The hidden cost of free hacking by Eduardo Aparicio Cardenes, dated 27 May 2025"
           },
           "download": {
             "id": "slide-opening",
@@ -5147,7 +5147,7 @@
         }
       ],
       "exportStatus": "approved-public",
-      "credit": "Slides by Eduardo Aparicio Cárdenes. Template and artwork credits are on the closing slide.",
+      "credit": "Slides by Eduardo Aparicio Cardenes. Template and artwork credits are on the closing slide.",
       "slides": [
         {
           "id": "opening",
@@ -5635,7 +5635,7 @@
       "revision": "2026-02-20",
       "talkSlug": "moving-fast-with-confidence",
       "exportStatus": "approved-public",
-      "credit": "Slides by Eduardo Aparicio Cárdenes",
+      "credit": "Slides by Eduardo Aparicio Cardenes",
       "slides": [
         {
           "id": "opening",
@@ -6029,7 +6029,7 @@
       "revision": "2026-02-26",
       "talkSlug": "building-payment-confidence",
       "exportStatus": "approved-public",
-      "credit": "Slides by Eduardo Aparicio Cárdenes",
+      "credit": "Slides by Eduardo Aparicio Cardenes",
       "slides": [
         {
           "id": "opening",
@@ -6795,7 +6795,7 @@
         "src": "/images/speaker/mentorship-at-scale.png",
         "width": 1920,
         "height": 1080,
-        "alt": "Mentorship at Scale episode artwork featuring Eduardo Aparicio Cárdenes",
+        "alt": "Mentorship at Scale episode artwork featuring Eduardo Aparicio Cardenes",
         "credit": "Señors @ Scale · original episode artwork"
       }
     },
@@ -6846,7 +6846,7 @@
         "src": "/images/speaker/can-ai-take-this.webp",
         "width": 1280,
         "height": 720,
-        "alt": "Vishakha Motwani and Eduardo Aparicio Cárdenes wearing headphones in the Can AI Take This? video podcast",
+        "alt": "Vishakha Motwani and Eduardo Aparicio Cardenes wearing headphones in the Can AI Take This? video podcast",
         "credit": "The Unfiltered Engineer · YouTube"
       }
     },

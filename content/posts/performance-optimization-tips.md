@@ -2,7 +2,7 @@
 title: "Performance Optimization Tips for Modern Web Applications"
 description: "Discover essential techniques to improve your web application's performance, from Core Web Vitals optimization to advanced caching strategies."
 date: "2024-12-18"
-author: "Eduardo Aparicio Cárdenes"
+author: "Eduardo Aparicio Cardenes"
 tags: ["Performance", "Web Development", "Core Web Vitals", "Optimization", "JavaScript"]
 topic: "Web Performance, Reliability and Edge Security"
 topicSlug: "web-performance-reliability-security"

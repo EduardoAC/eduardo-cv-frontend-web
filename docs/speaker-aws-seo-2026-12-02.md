@@ -4,7 +4,7 @@ The reviewed baseline was `cca3abe`. The catalogue contained 15 appearances. The
 
 | Surface | Before | Candidate |
 | --- | --- | --- |
-| SEO title | Migrating a payment frontend to dedicated AWS \| Eduardo Aparicio Cárdenes | Multi-Tenant Frontend Migration on AWS: From Console to Terraform \| Eduardo Aparicio Cárdenes |
+| SEO title | Migrating a payment frontend to dedicated AWS \| Eduardo Aparicio Cardenes | Multi-Tenant Frontend Migration on AWS: From Console to Terraform \| Eduardo Aparicio Cardenes |
 | Meta description | We moved a live payment frontend from shared AWS infrastructure to dedicated stacks, one jurisdiction at a time. Running both in parallel let us switch each market back without another release. | How we migrated a live payment frontend from shared, manually managed AWS infrastructure to dedicated, jurisdiction-owned Terraform stacks with zero production incidents. |
 | Canonical | `https://eduardoac.dev/speaker/aws-ug-uk-2026` | `https://eduardoac.dev/speaker/aws-multi-tenant-frontend-migration-from-console-to-terraform` |
 | Deck directory | `/slides/zero-incidents-aws-migration-2026-11-18/` | `/slides/aws-multi-tenant-frontend-migration-from-console-to-terraform-2026-11-18/` |

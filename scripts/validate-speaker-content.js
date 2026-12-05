@@ -134,7 +134,7 @@ async function validateAppearance(appearance, { roots, articleSlugs, appearanceI
   assert([shortTitle, event, location, premise].every((value) => value === undefined || isText(value)), 'Invalid presentation metadata');
   if (seo !== undefined) {
     assert(isRecord(seo) && [seo.title, seo.description, seo.subject].every(isText) &&
-      !seo.title.includes(' | Eduardo Aparicio Cárdenes'), 'SEO needs a title without the author suffix, a description and a subject');
+      !seo.title.includes(' | Eduardo Aparicio Cardenes'), 'SEO needs a title without the author suffix, a description and a subject');
   }
   validateDate(appearance);
   if (sourceUrl !== undefined) validateHttps(sourceUrl, 'appearance source');

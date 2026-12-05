@@ -3,7 +3,7 @@ title: "Building the Software Factory with the Software Factory"
 description: "What it took to make engineering cost and reusable learning visible on the Software Factory itself."
 summary: "What it took to make engineering cost and reusable learning visible on the Software Factory itself."
 date: "2026-12-05"
-author: "Eduardo Aparicio Cárdenes"
+author: "Eduardo Aparicio Cardenes"
 tags: []
 image: "/images/blog/software-factory/factory-cycle.webp"
 imageAlt: "A cycle of discovering, implementing, verifying, measuring and reusing learning around accepted outcomes."

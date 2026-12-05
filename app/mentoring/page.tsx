@@ -23,7 +23,7 @@ const socialImage = {
   url: '/images/profiles/mentor-profile-490px.png',
   width: 490,
   height: 490,
-  alt: 'Illustration for Eduardo Aparicio Cárdenes’s mentoring profile',
+  alt: 'Illustration for Eduardo Aparicio Cardenes’s mentoring profile',
 };
 
 export const metadata: Metadata = {

@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
   
   if (!post) {
     return {
-      title: 'Post Not Found | Eduardo Aparicio Cárdenes',
+      title: 'Post Not Found | Eduardo Aparicio Cardenes',
     };
   }
 

@@ -3,7 +3,7 @@ title: "Visual regression is not a design review"
 description: "I changed what the factory uses as a design reference after regression checks preserved the wrong baseline."
 summary: "Why verifying visual stability can preserve the wrong design."
 date: "2026-12-05"
-author: "Eduardo Aparicio Cárdenes"
+author: "Eduardo Aparicio Cardenes"
 tags: []
 image: "/images/blog/software-factory/visual-reference.webp"
 imageAlt: "Comparing a new render with the previous implementation and with the approved design reference."

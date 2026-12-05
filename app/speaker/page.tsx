@@ -155,7 +155,7 @@ export default function SpeakerPage() {
                 height: 540,
               })}
               sizes="(min-width: 78.125rem) 400px, (min-width: 54rem) 32vw, (min-width: 29rem) 400px, 90vw"
-              alt="Eduardo Aparicio Cárdenes presenting payment platform performance at React Alicante 2026"
+              alt="Eduardo Aparicio Cardenes presenting payment platform performance at React Alicante 2026"
             />
             <figcaption>React Alicante · September 2026</figcaption>
           </figure>

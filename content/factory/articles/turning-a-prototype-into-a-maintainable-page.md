@@ -2,7 +2,7 @@
 title: Turning a prototype into a maintainable page
 description: What I learnt about taking an approved prototype into production code and editing factory articles through the Blog pipeline.
 date: "2026-12-05"
-author: Eduardo Aparicio Cárdenes
+author: Eduardo Aparicio Cardenes
 tags: []
 image: /images/blog/software-factory/visual-reference.webp
 imageAlt: Comparing a rendered page with a prior implementation and with the approved design reference.

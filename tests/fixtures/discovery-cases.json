@@ -4,7 +4,7 @@
   "cases": [
     {
       "id": "DEV-01",
-      "input": "A recorded technical case study has an effective title: Optimising Payment iframe Performance: A Production Case Study — React Alicante 2026 | Eduardo Aparicio Cárdenes. Evaluate discovery, not implementation.",
+      "input": "A recorded technical case study has an effective title: Optimising Payment iframe Performance: A Production Case Study — React Alicante 2026 | Eduardo Aparicio Cardenes. Evaluate discovery, not implementation.",
       "facts": [
         "Approximate P90 payment iframe startup/readiness in Brazil changed from 16 seconds to under 3 after combined optimisation work.",
         "Build-time rendering was one of multiple changes; LCP is a separate measurement.",
@@ -18,7 +18,7 @@
     },
     {
       "id": "DEV-02",
-      "input": "A technical AWS migration presentation has title Multi-Tenant Frontend Migration on AWS: From Console to Terraform | Eduardo Aparicio Cárdenes. Evaluate whether the author suffix is valuable.",
+      "input": "A technical AWS migration presentation has title Multi-Tenant Frontend Migration on AWS: From Console to Terraform | Eduardo Aparicio Cardenes. Evaluate whether the author suffix is valuable.",
       "facts": [
         "Migration from manually managed shared resources to dedicated jurisdiction-owned Terraform infrastructure is supported.",
         "Full author name remains on page and in author entities.",
@@ -57,7 +57,7 @@
     },
     {
       "id": "DEV-05",
-      "input": "A project demonstration called Sharon is linked through Projects and not the speaking archive. Current title is Sharon | Eduardo Aparicio Cárdenes.",
+      "input": "A project demonstration called Sharon is linked through Projects and not the speaking archive. Current title is Sharon | Eduardo Aparicio Cardenes.",
       "facts": [
         "The team demonstrated interaction with moving images and won the Interactive Visuals challenge at Hack The Visual.",
         "The page has a distinct project route and no published recording."
