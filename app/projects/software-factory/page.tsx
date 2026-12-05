@@ -1,62 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import snapshot from '@/content/factory/telemetry-v1.0.0.json';
+import EngineeringEvidence from './EngineeringEvidence';
+import { learningArticles, learningPath } from '@/content/factory/learning';
 import styles from './SoftwareFactoryPage.module.scss';
 
-type TrendPoint = {
-  date: string;
-  tokens: number | null;
-  accepted_tasks: number | null;
-  quality: number | null;
-  coverage: number | null;
-};
-
-type HistoricalEvidence = {
-  observations: number;
-  measured_observations: number;
-  passing_tests: number;
-  html_pages: number;
-  verification_revision: string;
-  earlier_first_k: number;
-  later_first_k: number;
-  earlier_peak_k: number;
-  later_peak_k: number;
-};
-
-const telemetry: typeof snapshot & { historical_evidence?: HistoricalEvidence } = snapshot;
-const series: { dimension: string; points: TrendPoint[] }[] = snapshot.series;
+const telemetry = snapshot;
 const comparisons: { task_class: string; candidate: string; sample_size: number; quality_equivalent: boolean; tokens_per_accepted_task: number | null; verdict: string }[] = snapshot.comparisons;
-const experiments: { date: string; label: string; task_class: string; status: string; result: string }[] = snapshot.experiments;
-
-function HistoricalMeasurement({ evidence }: { evidence: HistoricalEvidence }) {
-  return (
-    <div className={styles.readingColumn}>
-      <h3 id="historical-measurement">Measuring the engineering process</h3>
-      <p>The Software Factory measures more than the code it produces. It records the engineering effort required to achieve an accepted outcome, including implementation, verification, review, corrections and reusable learning.</p>
-      <p>Early observations highlight context management as an opportunity for improvement. Subsequent engineering tasks will help establish whether progressive skill loading, compact reviewer handoffs and deterministic verification reduce token consumption while preserving quality.</p>
-      <p>The objective is to achieve better engineering outcomes with progressively less repeated effort.</p>
-      <p>Historical observations are published with their measurement limitations. Comparable efficiency improvements and financial savings will only be reported when supported by sufficient evidence.</p>
-      <div className={styles.comparisonTable} tabIndex={0} role="region" aria-label="Scrollable historical observations">
-        <table>
-          <caption>Historical observations</caption>
-          <thead><tr><th scope="col">Metric</th><th scope="col">Recorded value</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Historical engineering observations</th><td>{evidence.observations}</td></tr>
-            <tr><th scope="row">Historical observations with usage measurements</th><td>{evidence.measured_observations}</td></tr>
-            <tr><th scope="row">Passing telemetry and factory policy tests</th><td>{evidence.passing_tests}</td></tr>
-            <tr><th scope="row">HTML pages inspected by native SEO verification</th><td>{evidence.html_pages}</td></tr>
-            <tr><th scope="row">Earlier initial context</th><td>Approximately {evidence.earlier_first_k}k tokens</td></tr>
-            <tr><th scope="row">Later initial context</th><td>Approximately {evidence.later_first_k}k tokens</td></tr>
-            <tr><th scope="row">Earlier peak context</th><td>Approximately {evidence.earlier_peak_k}k tokens</td></tr>
-            <tr><th scope="row">Later peak context</th><td>Approximately {evidence.later_peak_k}k tokens</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p>The test count covers the telemetry and factory policy suites at reviewed revision <code>{evidence.verification_revision}</code>. The HTML count covers that revision’s local export.</p>
-      <p>The context values describe per-response input in two different primary-stream windows. They include cached input where recorded. The later peak is rounded to the nearest 10,000 tokens. The windows cover different work and lack full participant accounting, so they support no matched configuration comparison or savings estimate.</p>
-    </div>
-  );
-}
 
 const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL ?? 'https://eduardoac.dev').replace(/\/$/, '');
 const pagePath = '/projects/software-factory';
@@ -93,16 +43,6 @@ function formatMetric(value: number | null, suffix = ''): string {
 
 export default function SoftwareFactoryPage() {
   const { measurement } = telemetry;
-  const comparable = comparisons.filter((item) => item.quality_equivalent
-    && ['eligible', 'non-dominated'].includes(item.verdict) && item.tokens_per_accepted_task !== null);
-  const comparableRate = comparable.length === 1 ? formatMetric(comparable[0].tokens_per_accepted_task)
-    : comparable.length > 1 ? 'See comparisons' : 'Unavailable';
-  const points = series.filter((series) => series.dimension === 'overall')
-    .flatMap((series) => series.points).sort((a, b) => a.date.localeCompare(b.date));
-  const tokenPoints = points.filter((point) => point.tokens !== null && (point.accepted_tasks ?? 0) > 0);
-  const tokenRate = (tokens: number | null, accepted: number | null) =>
-    tokens !== null && accepted ? tokens / accepted : null;
-  const scale = Math.max(1, ...tokenPoints.map((point) => tokenRate(point.tokens, point.accepted_tasks) ?? 0));
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'CreativeWork',
@@ -175,7 +115,7 @@ export default function SoftwareFactoryPage() {
           </article>
           <article className={styles.capability}>
             <h3>Evidence and learning</h3>
-            <p>Accepted changes, failed attempts and verified lessons inform future work. The public evidence shows measurements approved for publication.</p>
+            <p>Accepted changes, failed attempts and verified lessons inform future work. The public evidence gives each measured result its scope and limitations.</p>
           </article>
         </div>
       </section>
@@ -188,62 +128,13 @@ export default function SoftwareFactoryPage() {
         </div>
       </section>
 
-      <section className={styles.section} aria-labelledby="experiment-log-title">
-        <div className={styles.readingColumn}>
-          <p className={styles.eyebrow}>Experiment log</p>
-          <h2 id="experiment-log-title">Results appear after verification</h2>
-          {experiments.length ? (
-            <ol className={styles.experimentLog}>
-              {experiments.map((experiment, index) => (
-                <li key={`${experiment.date}-${experiment.label}-${index}`}>
-                  <time dateTime={experiment.date}>{experiment.date}</time>
-                  <strong>{experiment.label}</strong>
-                  <span>{experiment.task_class} · {experiment.status}</span>
-                  <p>{experiment.result}</p>
-                </li>
-              ))}
-            </ol>
-          ) : <p className={styles.emptyState}>No completed experiment is published in the current projection. Work in progress is not presented as an accepted outcome.</p>}
-        </div>
-      </section>
-
-      <section className={styles.section} aria-labelledby="evidence-title">
+      <section className={`${styles.section} ${styles.evidenceSection}`} aria-labelledby="evidence-title">
         <div className={styles.sectionHeading}>
-          <p className={styles.eyebrow}>Measured outcomes</p>
+          <p className={styles.eyebrow}>Historical engineering observations</p>
           <h2 id="evidence-title">Evidence before efficiency claims</h2>
-          <p>I track the full cost of an engineering outcome, including implementation, review, failed attempts and the investment in improving the factory. Comparisons are meaningful only when the tasks and quality requirements are comparable.</p>
+          <p>These records show accepted engineering outcomes alongside partial delivery observations. A token counter measures its own window. It cannot tell me the cost of the whole task when participants or phases are missing.</p>
         </div>
-        <dl className={styles.metrics}>
-          <div><dt>Accepted tasks</dt><dd>{formatMetric(measurement.accepted_tasks)}</dd></div>
-          <div><dt>Tokens per comparable accepted task</dt><dd>{comparableRate}</dd>{comparable.length === 1 && <small>{comparable[0].candidate}</small>}</div>
-          <div><dt>Usage coverage</dt><dd>{formatMetric(measurement.usage_coverage_percent, '%')}</dd></div>
-          <div><dt>Quality gate rate</dt><dd>{formatMetric(measurement.quality_gate_rate_percent, '%')}</dd></div>
-        </dl>
-        {points.length ? (
-          <figure className={styles.trend}>
-            <figcaption>Observed tokens per accepted task. Each point represents a recorded date.</figcaption>
-            {tokenPoints.length > 0 && <svg viewBox="0 0 600 160" role="img" aria-label="Token observations by date. Exact values follow in the table.">
-              <path d="M 20 140 H 580" stroke="currentColor" />
-              {tokenPoints.map((point, index) => <circle key={index}
-                cx={tokenPoints.length === 1 ? 300 : 20 + index * 560 / (tokenPoints.length - 1)}
-                cy={140 - 120 * (tokenRate(point.tokens, point.accepted_tasks) ?? 0) / scale}
-                r="5" fill="currentColor"><title>{point.date}</title></circle>)}
-            </svg>}
-            <div className={styles.comparisonTable} tabIndex={0} role="region" aria-label="Scrollable evidence table">
-              <table>
-                <caption>Observed outcomes and quality</caption>
-                <thead><tr><th scope="col">Date</th><th scope="col">Accepted tasks</th><th scope="col">Tokens per accepted task</th><th scope="col">Quality score</th><th scope="col">Quality coverage</th></tr></thead>
-                <tbody>{points.map((point, index) => <tr key={index}>
-                  <td>{point.date}</td><td>{formatMetric(point.accepted_tasks)}</td>
-                  <td>{formatMetric(tokenRate(point.tokens, point.accepted_tasks))}</td>
-                  <td>{formatMetric(point.quality)}</td><td>{formatMetric(point.coverage, '%')}</td>
-                </tr>)}</tbody>
-              </table>
-            </div>
-          </figure>
-        ) : telemetry.historical_evidence
-          ? <HistoricalMeasurement evidence={telemetry.historical_evidence} />
-          : <p className={styles.emptyState}>Measurement framework under development; no verified results available yet.</p>}
+        <EngineeringEvidence />
       </section>
 
       <section className={styles.section} aria-labelledby="configuration-title">
@@ -272,8 +163,16 @@ export default function SoftwareFactoryPage() {
 
       <section className={styles.section} aria-labelledby="learning-title">
         <div className={styles.readingColumn}>
-          <h2 id="learning-title">What the factory has learned</h2>
-          <p>The site already checks exported HTML, links and redirects. Reusing those checks gives later changes the same verification criteria. The telemetry importer follows the same pattern by checking counter overlap and rejecting unsupported export versions before a report is generated.</p>
+          <h2 id="learning-title">What I am learning</h2>
+          <p>Three lessons from building and measuring the factory.</p>
+          <ul className={styles.learningLinks}>
+            {learningArticles.map((article) => (
+              <li key={article.slug}>
+                <Link href={learningPath(article.slug)}>{article.title}</Link>
+                <p>{article.description}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

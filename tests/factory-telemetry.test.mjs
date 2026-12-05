@@ -44,10 +44,41 @@ function execute(input) {
   }
 }
 
-test('approved empty projection contains no synthetic results', () => {
+test('published historical windows reconcile without entering aggregate series', async () => {
   const data = readJson('content/factory/telemetry-v1.0.0.json');
   assert.equal(data.measurement.total_tokens, null);
   assert.deepEqual(data.series, []);
+  const { validPublicProjection, validateUpstreamBundle, projectHistoricalObservations } = await import('../scripts/factory-telemetry.mjs');
+  const schema = readJson('schemas/factory-telemetry-public-v1.0.0.schema.json');
+  const history = validateUpstreamBundle(readJson('docs/software-factory/benchmarks/historical-observations-v1.1.0.json'),
+    readJson('schemas/upstream/agent-run.v1.1.0.schema.json'));
+  assert.deepEqual(data.observations, projectHistoricalObservations(history));
+  assert.equal(data.observations.length, 5);
+  assert.equal(data.observations[4].peakInput, null);
+  assert.ok(data.observations.every((row) => !('evidence_locator' in row) && !('provider_event_id' in row)));
+  const empty = { ...data, observations: [] };
+  assert.equal(validPublicProjection(empty, schema), empty);
+  const missing = { ...data };
+  delete missing.observations;
+  assert.equal(validPublicProjection(missing, schema), missing);
+  const partial = structuredClone(data);
+  partial.observations[0].coverage = 'partial';
+  partial.observations[0].cached = partial.observations[0].input + 1;
+  partial.observations[0].uncached = null;
+  assert.throws(() => validPublicProjection(partial, schema), /bounds do not reconcile/);
+  Object.assign(partial.observations[0], { input: null, cached: 6, uncached: 5, output: 4, reasoning: 1, total: 10 });
+  assert.throws(() => validPublicProjection(partial, schema), /bounds do not reconcile/);
+  partial.observations[0].total = 16;
+  assert.throws(() => validPublicProjection(partial, schema), /bounds do not reconcile/);
+  partial.observations[0].total = 15;
+  assert.equal(validPublicProjection(partial, schema), partial);
+  partial.observations[0].peakInput = 12;
+  assert.throws(() => validPublicProjection(partial, schema), /bounds do not reconcile/);
+  const invalid = structuredClone(data);
+  invalid.observations[0].total += invalid.observations[0].cached;
+  assert.throws(() => validPublicProjection(invalid, schema), /bounds do not reconcile/);
+  invalid.observations = [...data.observations, data.observations[0]];
+  assert.throws(() => validPublicProjection(invalid, schema), /bounds do not reconcile/);
 });
 
 test('rollups do not inflate leaf usage and retries remain charged', () => {

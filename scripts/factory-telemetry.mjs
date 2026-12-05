@@ -82,11 +82,74 @@ export function validPublicProjection(projection, schema) {
   if (evidence && (evidence.measured_observations > evidence.observations
     || evidence.earlier_first_k > evidence.earlier_peak_k
     || evidence.later_first_k > evidence.later_peak_k)) fail('Historical evidence bounds do not reconcile.');
+  const observationIds = new Set();
+  const greaterThan = (part, whole) => part !== null && whole !== null && part > whole;
+  for (const row of projection.observations ?? []) {
+    const inputFromParts = row.cached !== null && row.uncached !== null ? row.cached + row.uncached : null;
+    const knownInput = row.input ?? inputFromParts;
+    const completeCore = [row.input, inputFromParts, row.output, row.total].every((value) => value !== null);
+    const minimumInput = Math.max(knownInput ?? 0, (row.cached ?? 0) + (row.uncached ?? 0), row.peakInput ?? 0, row.firstInput ?? 0);
+    const minimumOutput = Math.max(row.output ?? 0, row.reasoning ?? 0);
+    if (observationIds.has(row.id)
+      || (row.coverage === 'complete_core' && !completeCore)
+      || (row.input !== null && inputFromParts !== null && row.input !== inputFromParts)
+      || (knownInput !== null && row.output !== null && row.total !== null && row.total !== knownInput + row.output)
+      || greaterThan(row.cached, row.input) || greaterThan(row.uncached, row.input)
+      || greaterThan(minimumInput + minimumOutput, row.total)
+      || greaterThan(row.reasoning, row.output)
+      || greaterThan(row.firstInput, row.peakInput) || greaterThan(row.firstInput, knownInput)
+      || greaterThan(row.peakInput, knownInput) || greaterThan(row.passedGates, row.requiredGates)) {
+      fail('Historical observation bounds do not reconcile.');
+    }
+    observationIds.add(row.id);
+  }
   if (projection.series.some((series) => series.dimension === 'skill'
       && series.points.some((point) => point.attribution === 'association_only' && point.tokens !== null))) {
     fail('Skill associations cannot carry token attribution.');
   }
   return projection;
+}
+
+// This allowlist publishes individual evidence windows, never the private bundle.
+const publicHistory = [
+  ['speaking-ecosystem', 'speaking-ecosystem-stream-1', 'Speaking discovery delivery', '6b91a13',
+    'Primary stream from task start through final acceptance replay. Benchmark write, Git checks and closeout are excluded.',
+    '98 of 98 final checks passed. All 24 protected captures matched.'],
+  ['seo-verified', 'seo-verified-stream-1', 'SEO verification workflow', '9746fb1 (measurement), 8268592 (accepted)',
+    'Primary prompt delta for the verification task. Approval review and closeout are excluded.',
+    '113 of 113 tests passed. All 24 protected captures matched. One held-out failure was corrected and re-audited.'],
+  ['showcase-initial', 'showcase-initial-stream-2', 'Showcase reissued prompt', 'c6e7b59 (starting baseline), dde0a22 (follow-up baseline)',
+    'Primary reissued prompt window. The earlier interrupted prompt and reviewer streams are outside this row.',
+    'Export, lint and SEO smoke passed. Six viewport and theme combinations passed scoped accessibility after correction.'],
+  ['showcase-follow-up', 'showcase-follow-up-stream-1', 'Showcase follow-up prompt', 'cc8abad (tested)',
+    'Separate primary prompt window. Reviewer usage is shown independently because full inclusion is unverified.',
+    '12 telemetry tests passed. The 103-page local export had no native SEO findings. Six protected captures matched.'],
+  ['showcase-follow-up', 'showcase-follow-up-stream-2', 'Showcase follow-up review', 'cc8abad (tested)',
+    'Reviewer counter across three passes. The full billing relationship with the primary stream is unavailable.',
+    'The final skill-accounting correction passed. Full participant accounting remained open.'],
+];
+
+export function projectHistoricalObservations(history) {
+  return publicHistory.map(([taskId, runId, label, revision, boundary, qualityEvidence]) => {
+    const outcome = history.outcomes.find((entry) => entry.task_id === taskId);
+    const segments = history.runs.get(runId);
+    if (!outcome?.run_ids.includes(runId) || segments?.length !== 1) {
+      fail('A public historical window must map to one ledger entry.');
+    }
+    const [run] = segments;
+    const context = outcome.observation.context?.[runId];
+    return {
+      id: runId, date: outcome.date, label, taskClass: outcome.task_class, revision,
+      accepted: outcome.accepted, qualityEvidence, requiredGates: outcome.required_gates,
+      passedGates: outcome.passed_gates, elapsedSeconds: outcome.elapsed_seconds, boundary,
+      role: run.role, model: run.model === 'Unavailable' ? null : run.model,
+      effort: run.reasoning_effort, accountingScope: run.accounting_scope, coverage: run.coverage,
+      input: run.input_tokens, cached: run.cached_input_tokens, uncached: run.uncached_input_tokens,
+      output: run.output_tokens, reasoning: run.reasoning_tokens, total: run.total_tokens,
+      tools: run.tool_calls, responses: context?.responses ?? null,
+      firstInput: context?.first_input ?? null, peakInput: context?.peak_input ?? null,
+    };
+  });
 }
 
 export function validateUpstreamBundle(bundle, runSchema) {
@@ -786,6 +849,7 @@ ${renderHistory(history)}
 ${registered ? renderHistory(registered, true) : ""}
 <section class="panel" aria-labelledby="import-title"><h2 id="import-title">Load a sanitised projection</h2><div class="controls"><label for="import">Dashboard projection JSON · schema 1.0.0<input id="import" type="file" accept="application/json,.json"></label><label for="from-date">From date<input id="from-date" type="date"></label><label for="to-date">To date<input id="to-date" type="date"></label><label for="dimension">Breakdown<select id="dimension">${dimensions.map((dimension) => `<option value="${dimension}">${dimension === 'model' ? 'Model and effort' : dimension[0].toUpperCase() + dimension.slice(1)}</option>`).join('')}</select></label><label for="series">Series<select id="series"></select></label><label for="metric">Measure<select id="metric"><option value="tokens">Total tokens</option><option value="per_task">Tokens per accepted task</option><option value="quality">Quality score</option><option value="coverage">Quality coverage</option></select></label></div><p id="status" role="status" class="muted">No observations loaded. Import validates structure; it cannot establish evidence provenance.</p></section>
 <section class="panel" aria-labelledby="summary-title"><h2 id="summary-title">Selected scope</h2><div class="grid"><div class="metric"><small>Total tokens</small><strong id="tokens">Unavailable</strong></div><div class="metric"><small>Cached input</small><strong id="cached">Unavailable</strong></div><div class="metric"><small>Uncached input</small><strong id="uncached">Unavailable</strong></div><div class="metric"><small>Output</small><strong id="output">Unavailable</strong></div><div class="metric"><small>Accepted tasks</small><strong id="accepted">Unavailable</strong></div><div class="metric"><small>Usage coverage</small><strong id="coverage">Unavailable</strong></div><div class="metric"><small>Actual billed cost</small><strong id="actual-cost">Unavailable</strong></div><div class="metric"><small>Rate estimate</small><strong id="estimated-cost">Unavailable</strong></div></div><p id="extended-usage"></p><p id="comparison-note" class="notice">No verified comparison available.</p></section>
+<section class="panel" aria-labelledby="historical-public-title"><h2 id="historical-public-title">Published historical windows</h2><p>Each window follows its own accounting boundary. Input includes cached input and output includes reasoning.</p><div class="scroll" tabindex="0" role="region" aria-label="Scrollable published historical windows"><table><caption>Recorded token counters and context</caption><thead><tr><th scope="col">Window</th><th scope="col">Input</th><th scope="col">Cached</th><th scope="col">Uncached</th><th scope="col">Output</th><th scope="col">Reasoning</th><th scope="col">Total</th><th scope="col">First input</th><th scope="col">Peak input</th><th scope="col">Boundary</th></tr></thead><tbody id="public-history"></tbody></table></div><p id="public-history-empty">No historical windows in this projection.</p></section>
 <section class="panel" aria-labelledby="trend-heading"><h2 id="trend-heading">Observed trend</h2><div id="chart" aria-describedby="chart-note"></div><p id="chart-note" class="muted">No measured values. Missing counters are unavailable, not zero.</p><div class="scroll" tabindex="0" role="region" aria-label="Scrollable report table"><table><caption>Selected series observations</caption><thead><tr><th>Date</th><th>Tokens</th><th>Accepted tasks</th><th>Tokens per accepted task</th><th>Quality</th><th>Coverage</th><th>Attribution</th><th>Linked skill runs</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="panel"><h2>Configuration comparison</h2><p>Quality gates and coverage determine eligibility before cost or token ranking. A single sample remains preliminary. Actual bills and rate estimates use separate bases.</p><div class="scroll" tabindex="0" role="region" aria-label="Scrollable report table"><table><caption>${registered ? "Private" : "Public"} matched configuration evidence</caption><thead><tr><th>Task class</th><th>Candidate</th><th>Samples</th><th>Quality equivalent</th><th>Coverage</th><th>Tokens / accepted task</th><th>Actual cost / accepted task</th><th>Rate estimate / accepted task</th><th>Cost basis</th><th>Verdict</th></tr></thead><tbody id="comparisons"></tbody></table></div><p id="comparison-empty" class="muted">Insufficient evidence to select a configuration.</p></section>
 ${renderRuntime(capture)}
@@ -799,7 +863,24 @@ ${typeMatches.toString()}
 ${validateSchema.toString()}
 ${validPublicProjection.toString()}
 const projectionSchema = ${escapeJsonForHtml(schema)};
-function picked(){return data.series.filter(s=>s.dimension===$('dimension').value)}function reset(){const list=picked();$('series').replaceChildren();$('series').disabled=!list.length;if(!list.length)$('series').add(new Option('No observations',''));else list.forEach((s,i)=>$('series').add(new Option(s.label+' · '+s.cohort,String(i))));render()}function svgEl(name,attrs={},label=''){const n=document.createElementNS('http://www.w3.org/2000/svg',name);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,String(v));if(label)n.textContent=label;return n}function render(){const list=picked(),s=list[Number($('series').value)],points=s?[...s.points].sort((a,b)=>a.date.localeCompare(b.date)).filter(p=>(!$('from-date').value||p.date>=$('from-date').value)&&(!$('to-date').value||p.date<=$('to-date').value)):[],last=points.at(-1),m=$('metric').value,usage=data.measurement;$('scope').textContent=data.scope+ (data.generated_at?' · Generated '+data.generated_at:'');$('extended-usage').textContent='Reasoning: '+fmt(usage.reasoning_tokens)+' · Retries: '+fmt(usage.retries)+' · Rework seconds: '+fmt(usage.rework_seconds)+' · Provider credits: '+fmt(usage.provider_credits)+' · Summary covers the full projection.';$('tokens').textContent=fmt(usage.total_tokens);$('cached').textContent=fmt(usage.cached_input_tokens);$('uncached').textContent=fmt(usage.uncached_input_tokens);$('output').textContent=fmt(usage.output_tokens);$('accepted').textContent=fmt(usage.accepted_tasks);$('coverage').textContent=usage.usage_coverage_percent===null?'Unavailable':fmt(usage.usage_coverage_percent)+'%';$('actual-cost').textContent=money(usage.actual_billed_cost,usage.cost_currency);$('estimated-cost').textContent=money(usage.estimated_rate_cost,usage.cost_currency);$('comparison-note').textContent=!s?'No verified comparison available.':points.length<2?'Baseline only; no trend or savings claim is established.':!s.comparable?'Observational series; this is not a controlled comparison.':'Inspect quality and coverage before drawing a comparison.';$('rows').replaceChildren();for(const p of points){const tr=document.createElement('tr');[p.date,fmt(p.tokens),fmt(p.accepted_tasks),fmt(per(p)),fmt(p.quality),p.coverage===null?'Unavailable':fmt(p.coverage)+'%',p.attribution,fmt(p.linked_runs)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});$('rows').append(tr)}$('chart').replaceChildren();const known=points.map((p,i)=>({p,i,value:metric(p,m)})).filter(x=>x.value!==null);if(!known.length){$('chart-note').textContent='No measured values for this series and measure. Missing values are unavailable, not zero.';return}const w=820,h=250,L=80,R=24,T=18,B=48,max=Math.max(1,...known.map(x=>x.value)),x=i=>L+(w-L-R)*(points.length===1?.5:i/(points.length-1)),y=v=>h-B-(h-T-B)*v/max,svg=svgEl('svg',{viewBox:'0 0 '+w+' '+h,role:'img','aria-label':'Observed values; use the table for exact values'});for(let i=0;i<=4;i++){const value=max*i/4;svg.append(svgEl('line',{x1:L,x2:w-R,y1:y(value),y2:y(value),stroke:'var(--line)'}),svgEl('text',{x:L-8,y:y(value)+4,'text-anchor':'end'},fmt(value)))}for(const q of known){svg.append(svgEl('circle',{cx:x(q.i),cy:y(q.value),r:5,fill:'var(--accent)'}));if(q.i===0||q.i===points.length-1||points.length<=5)svg.append(svgEl('text',{x:x(q.i),y:h-19,'text-anchor':'middle'},q.p.date))}if(s.comparable)for(let i=1;i<known.length;i++){const a=known[i-1],b=known[i];if(b.i===a.i+1)svg.prepend(svgEl('line',{x1:x(a.i),y1:y(a.value),x2:x(b.i),y2:y(b.value),stroke:'var(--accent)','stroke-width':2}))}$('chart').append(svg);$('chart-note').textContent='Points are date ordered. Missing values are not bridged; trend lines appear only for series marked comparable.'}function renderMeta(){const m=data.measurement,r=data.learning_roi;$('schema-version').textContent=data.schema_version;$('method-version').textContent=data.methodology_version;$('generated').textContent=data.generated_at??'Unavailable';$('learning-tokens').textContent=fmt(r.one_time_learning_tokens);$('steady-tokens').textContent=fmt(r.steady_state_tokens);$('savings-tokens').textContent=fmt(r.comparable_savings_tokens);$('break-even').textContent=fmt(r.break_even_accepted_tasks);$('roi-verdict').textContent=r.verdict;$('limitations').replaceChildren(...data.limitations.map(v=>{const li=document.createElement('li');li.textContent=v;return li}));$('comparisons').replaceChildren(...data.comparisons.map(c=>{const tr=document.createElement('tr');[c.task_class,c.candidate,String(c.sample_size),c.quality_equivalent?'Yes':'No',c.coverage_percent===null?'Unavailable':fmt(c.coverage_percent)+'%',fmt(c.tokens_per_accepted_task),money(c.actual_cost_per_accepted_task,c.cost_currency),money(c.estimated_cost_per_accepted_task,c.cost_currency),c.cost_basis,c.verdict].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});return tr}));$('comparison-empty').hidden=data.comparisons.some(c=>c.verdict==='eligible'||c.verdict==='non-dominated')}$('import').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>5000000)throw Error('File exceeds 5 MB.');const candidate=JSON.parse(await f.text());validPublicProjection(candidate,projectionSchema);data=candidate;$('status').textContent='Imported '+f.name+'; '+data.series.length+' series. Evidence provenance remains a separate review.';renderMeta();reset()}catch(error){$('status').textContent='Import rejected: '+error.message}});$('dimension').addEventListener('change',reset);$('series').addEventListener('change',render);$('metric').addEventListener('change',render);$('from-date').addEventListener('change',render);$('to-date').addEventListener('change',render);renderMeta();reset();
+function renderPublicHistory() {
+  const windows = data.observations ?? [];
+  $('public-history-empty').hidden = windows.length > 0;
+  $('public-history').replaceChildren(...windows.map(row => {
+    const entry = document.createElement('tr');
+    const heading = document.createElement('th');
+    heading.scope = 'row';
+    heading.textContent = row.label;
+    entry.append(heading);
+    for (const value of [row.input, row.cached, row.uncached, row.output, row.reasoning, row.total, row.firstInput, row.peakInput].map(fmt).concat(row.boundary)) {
+      const cell = document.createElement('td');
+      cell.textContent = value;
+      entry.append(cell);
+    }
+    return entry;
+  }));
+}
+function picked(){return data.series.filter(s=>s.dimension===$('dimension').value)}function reset(){renderPublicHistory();const list=picked();$('series').replaceChildren();$('series').disabled=!list.length;if(!list.length)$('series').add(new Option('No observations',''));else list.forEach((s,i)=>$('series').add(new Option(s.label+' · '+s.cohort,String(i))));render()}function svgEl(name,attrs={},label=''){const n=document.createElementNS('http://www.w3.org/2000/svg',name);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,String(v));if(label)n.textContent=label;return n}function render(){const list=picked(),s=list[Number($('series').value)],points=s?[...s.points].sort((a,b)=>a.date.localeCompare(b.date)).filter(p=>(!$('from-date').value||p.date>=$('from-date').value)&&(!$('to-date').value||p.date<=$('to-date').value)):[],last=points.at(-1),m=$('metric').value,usage=data.measurement;$('scope').textContent=data.scope+ (data.generated_at?' · Generated '+data.generated_at:'');$('extended-usage').textContent='Reasoning: '+fmt(usage.reasoning_tokens)+' · Retries: '+fmt(usage.retries)+' · Rework seconds: '+fmt(usage.rework_seconds)+' · Provider credits: '+fmt(usage.provider_credits)+' · Summary covers the full projection.';$('tokens').textContent=fmt(usage.total_tokens);$('cached').textContent=fmt(usage.cached_input_tokens);$('uncached').textContent=fmt(usage.uncached_input_tokens);$('output').textContent=fmt(usage.output_tokens);$('accepted').textContent=fmt(usage.accepted_tasks);$('coverage').textContent=usage.usage_coverage_percent===null?'Unavailable':fmt(usage.usage_coverage_percent)+'%';$('actual-cost').textContent=money(usage.actual_billed_cost,usage.cost_currency);$('estimated-cost').textContent=money(usage.estimated_rate_cost,usage.cost_currency);$('comparison-note').textContent=!s?'No verified comparison available.':points.length<2?'Baseline only; no trend or savings claim is established.':!s.comparable?'Observational series; this is not a controlled comparison.':'Inspect quality and coverage before drawing a comparison.';$('rows').replaceChildren();for(const p of points){const tr=document.createElement('tr');[p.date,fmt(p.tokens),fmt(p.accepted_tasks),fmt(per(p)),fmt(p.quality),p.coverage===null?'Unavailable':fmt(p.coverage)+'%',p.attribution,fmt(p.linked_runs)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});$('rows').append(tr)}$('chart').replaceChildren();const known=points.map((p,i)=>({p,i,value:metric(p,m)})).filter(x=>x.value!==null);if(!known.length){$('chart-note').textContent='No measured values for this series and measure. Missing values are unavailable, not zero.';return}const w=820,h=250,L=80,R=24,T=18,B=48,max=Math.max(1,...known.map(x=>x.value)),x=i=>L+(w-L-R)*(points.length===1?.5:i/(points.length-1)),y=v=>h-B-(h-T-B)*v/max,svg=svgEl('svg',{viewBox:'0 0 '+w+' '+h,role:'img','aria-label':'Observed values; use the table for exact values'});for(let i=0;i<=4;i++){const value=max*i/4;svg.append(svgEl('line',{x1:L,x2:w-R,y1:y(value),y2:y(value),stroke:'var(--line)'}),svgEl('text',{x:L-8,y:y(value)+4,'text-anchor':'end'},fmt(value)))}for(const q of known){svg.append(svgEl('circle',{cx:x(q.i),cy:y(q.value),r:5,fill:'var(--accent)'}));if(q.i===0||q.i===points.length-1||points.length<=5)svg.append(svgEl('text',{x:x(q.i),y:h-19,'text-anchor':'middle'},q.p.date))}if(s.comparable)for(let i=1;i<known.length;i++){const a=known[i-1],b=known[i];if(b.i===a.i+1)svg.prepend(svgEl('line',{x1:x(a.i),y1:y(a.value),x2:x(b.i),y2:y(b.value),stroke:'var(--accent)','stroke-width':2}))}$('chart').append(svg);$('chart-note').textContent='Points are date ordered. Missing values are not bridged; trend lines appear only for series marked comparable.'}function renderMeta(){const m=data.measurement,r=data.learning_roi;$('schema-version').textContent=data.schema_version;$('method-version').textContent=data.methodology_version;$('generated').textContent=data.generated_at??'Unavailable';$('learning-tokens').textContent=fmt(r.one_time_learning_tokens);$('steady-tokens').textContent=fmt(r.steady_state_tokens);$('savings-tokens').textContent=fmt(r.comparable_savings_tokens);$('break-even').textContent=fmt(r.break_even_accepted_tasks);$('roi-verdict').textContent=r.verdict;$('limitations').replaceChildren(...data.limitations.map(v=>{const li=document.createElement('li');li.textContent=v;return li}));$('comparisons').replaceChildren(...data.comparisons.map(c=>{const tr=document.createElement('tr');[c.task_class,c.candidate,String(c.sample_size),c.quality_equivalent?'Yes':'No',c.coverage_percent===null?'Unavailable':fmt(c.coverage_percent)+'%',fmt(c.tokens_per_accepted_task),money(c.actual_cost_per_accepted_task,c.cost_currency),money(c.estimated_cost_per_accepted_task,c.cost_currency),c.cost_basis,c.verdict].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});return tr}));$('comparison-empty').hidden=data.comparisons.some(c=>c.verdict==='eligible'||c.verdict==='non-dominated')}$('import').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>5000000)throw Error('File exceeds 5 MB.');const candidate=JSON.parse(await f.text());validPublicProjection(candidate,projectionSchema);data=candidate;$('status').textContent='Imported '+f.name+'; '+data.series.length+' series. Evidence provenance remains a separate review.';renderMeta();reset()}catch(error){$('status').textContent='Import rejected: '+error.message}});$('dimension').addEventListener('change',reset);$('series').addEventListener('change',render);$('metric').addEventListener('change',render);$('from-date').addEventListener('change',render);$('to-date').addEventListener('change',render);renderMeta();reset();
 </script>${canonical ? `<script>${canonicalFilterScript}</script>` : ''}</body></html>`;
 }
 
@@ -855,7 +936,14 @@ function main() {
   const publicSchema = readJson(publicSchemaPath);
   const runSchema = readJson(upstreamRunSchemaPath);
   const existing = validPublicProjection(readJson(publicPath), publicSchema);
-  if (options.validatePublic) return;
+  if (options.validatePublic) {
+    const history = validateUpstreamBundle(readJson(historicalPath), runSchema);
+    const expected = projectHistoricalObservations(history);
+    if (existing.observations?.length && JSON.stringify(existing.observations) !== JSON.stringify(expected)) {
+      fail('Public observations must match the allowlisted historical windows.');
+    }
+    return;
+  }
   if ((options.input || options.capture || options.canonical) && (!options.outPublic || !options.outDashboard)) fail('Imports require explicit review output paths outside the worktree.');
   const publicOutput = options.outPublic ? externalPath(options.outPublic) : resolveOutput(publicOutputPath);
   const dashboardOutput = options.outDashboard ? externalPath(options.outDashboard) : resolveOutput(dashboardPath);
@@ -872,7 +960,7 @@ function main() {
   const history = validateUpstreamBundle(readJson(historicalPath), runSchema);
   if (history.outcomes.some((outcome) => outcome.public || !outcome.observation)
     || [...history.runs.values()].flat().some((run) => run.included_in_aggregate)) {
-    fail('Tracked historical observations are for the private report and must never be additive.');
+    fail('Raw historical ledger entries must remain outside aggregates. Public windows use the allowlisted projection.');
   }
   if (options.canonicalEvidence && !options.canonical) fail('Canonical evidence requires a canonical store.');
   const receipt = options.canonicalEvidence ? privateFile(externalPath(options.canonicalEvidence)) : null;
