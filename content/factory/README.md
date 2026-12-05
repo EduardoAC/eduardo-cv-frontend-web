@@ -1,0 +1,25 @@
+# Software Factory telemetry · v1.0.0
+
+`content/factory/telemetry-v1.0.0.json` is the reviewed public snapshot. The build validates it against the allowlist in `schemas/factory-telemetry-public-v1.0.0.schema.json`. The current snapshot intentionally contains no observations. Keep internal reports, import envelopes and unapproved snapshots outside the static export.
+
+With the repository's Node 24 runtime, run `npm run factory:report` and open `generated/factory-telemetry/dashboard.html` directly. The generated HTML and JSON are deterministic for a given snapshot. The timestamp describes the evidence snapshot and is unavailable when no export has been imported.
+
+## Import a completed export
+
+Use a user-approved exchange directory outside both worktrees. Use immutable, uniquely named exports. The local v1.1.0 adapter wraps the unchanged upstream per-run schema. Its JSON envelope has `schema_version`, optional `generated_at`, `registered_agents`, `runs` and `outcomes`. The registry identifies each agent by `agent_id`, with role, model and nullable reasoning effort. The executable adapter and test fixtures specify the required task fields. No collector is installed by this showcase.
+
+```sh
+npm run factory:report -- --input /path/to/completed-export.json \
+  --out-public /path/to/review/projection.json \
+  --out-dashboard /path/to/review/dashboard.html
+```
+
+Run the import against a completed sanitised export. Approve labels and aggregate values independently before copying a snapshot to the public source. Retain prior snapshots in Git. Keep monetary amounts out of public snapshots unless explicitly approved. Schema validation establishes field shape. Publication review establishes that values inside allowed fields are safe to disclose.
+
+## Compare configurations
+
+Before collecting observations, freeze the task class, matched case IDs, input or complexity match, rubric and gates, model version and effort, reviewer roles, topology, skill versions and loading strategy, harness revision, and tool/cache state. Record every attempt, including review, retries and learning work. Compare only accepted outcomes against the same cases and gates. The initial comparator requires scores of at least 95, full quality coverage, no loss of recall, and no increase in high-priority false positives or reduction in quality score. Use two or more matched cases to mark a candidate eligible for further evaluation. Keep the authorised configuration as provisional until repeated evidence supports a task-specific change.
+
+Rank eligible configurations on attributable billed cost with a common basis and currency. If bills are unavailable, compare observed end-to-end tokens and leave cost unknown. Consider elapsed time and rework as tie breakers. Preserve distinct trade-offs where no option dominates. Keep learning investment and steady-state use separate and withhold savings and break-even until a matched positive saving is measured. Never add skill associations or inclusive rollups to leaf usage.
+
+Run `npm run test:factory` to exercise the import and projection with synthetic records that stay out of runtime data.
