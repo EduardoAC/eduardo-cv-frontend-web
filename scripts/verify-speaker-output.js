@@ -213,7 +213,7 @@ function verifyExport({ dir, appearances, origin, report }) {
     const descriptions = page.meta('description');
     const h1 = page.withTag('h1').map(page.text);
     if (talk?.seo) {
-      const expectedTitle = standaloneMetadataTitleIds.has(talk.id) ? talk.seo.title : `${talk.seo.title} | Eduardo Aparicio Cárdenes`;
+      const expectedTitle = standaloneMetadataTitleIds.has(talk.id) ? talk.seo.title : `${talk.seo.title} | Eduardo Aparicio Cardenes`;
       if (titles[0] !== expectedTitle || descriptions[0] !== talk.seo.description) {
         issue('SEO_METADATA', [expectedTitle, talk.seo.description], [titles[0], descriptions[0]],
           'Publish the exact approved editorial title and description.');

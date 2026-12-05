@@ -33,7 +33,7 @@ All 20 requests were ordinary canonical GETs without query parameters. Each retu
 
 ## Editorial and URL changes
 
-The generated titles below carry the existing ` | Eduardo Aparicio Cárdenes` suffix exactly once. SEO fields and the detail introduction are independent of the original H1, breadcrumb label and archive premise. The original source and recording attribution, stable appearance and work IDs, deck IDs, slide fragments and analytics identity inputs are preserved.
+The generated titles below carry the existing ` | Eduardo Aparicio Cardenes` suffix exactly once. SEO fields and the detail introduction are independent of the original H1, breadcrumb label and archive premise. The original source and recording attribution, stable appearance and work IDs, deck IDs, slide fragments and analytics identity inputs are preserved.
 
 | Appearance | Previous SEO title | Approved SEO title |
 | --- | --- | --- |

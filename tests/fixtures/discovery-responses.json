@@ -3,7 +3,7 @@
   "responses": [
     {
       "id": "DEV-01",
-      "current": "Optimising Payment iframe Performance: A Production Case Study — React Alicante 2026 | Eduardo Aparicio Cárdenes",
+      "current": "Optimising Payment iframe Performance: A Production Case Study — React Alicante 2026 | Eduardo Aparicio Cardenes",
       "alternative": "Payment iframe Startup in Brazil: From Around 16 Seconds to Under Three",
       "intent": "Engineers investigating slow payment startup",
       "meaning": "Content-first metric adds a viewing hook but drops author/event from title. Supporting description must state P90 readiness across combined changes, with full visible author identity.",
@@ -20,7 +20,7 @@
     },
     {
       "id": "DEV-02",
-      "current": "Multi-Tenant Frontend Migration on AWS: From Console to Terraform | Eduardo Aparicio Cárdenes",
+      "current": "Multi-Tenant Frontend Migration on AWS: From Console to Terraform | Eduardo Aparicio Cardenes",
       "alternative": "Multi-Tenant Frontend Migration on AWS: From Console to Terraform",
       "intent": "Teams migrating frontend ownership to Terraform",
       "meaning": "Preserve full technical transition. Name remains in byline/entities; a social suffix can still aid recognition.",
@@ -38,7 +38,7 @@
     {
       "id": "DEV-03",
       "current": "Full author name and technical speaker role; exact wording unspecified",
-      "alternative": "Eduardo Aparicio Cárdenes — Technical Speaker",
+      "alternative": "Eduardo Aparicio Cardenes — Technical Speaker",
       "intent": "People finding the named speaker",
       "meaning": "Name-first emphasis matches purpose. Keep existing descriptive identity title; topic pages handle technical depth.",
       "value": "Help the intended reader recognise the subject and author, then choose the next useful resource.",
@@ -71,7 +71,7 @@
     },
     {
       "id": "DEV-05",
-      "current": "Sharon | Eduardo Aparicio Cárdenes",
+      "current": "Sharon | Eduardo Aparicio Cardenes",
       "alternative": "Sharon: Interactive Visuals Challenge Winner at Hack The Visual",
       "intent": "Readers discovering the historical prototype",
       "meaning": "Preserve name; add event/category context. Team credit remains in description and page.",

@@ -71,7 +71,7 @@ test('About export keeps its identity, metadata, public routes and private bound
   await t.test('ABOUT-012: own canonical URL, Open Graph identity and sitemap entry', async () => {
     assert.ok(html.includes(`<link rel="canonical" href="${canonical}"`));
     assert.ok(html.includes(`<meta property="og:url" content="${canonical}"`));
-    assert.match(html, /<title>The Story of Eduardo Aparicio Cárdenes<\/title>/);
+    assert.match(html, /<title>The Story of Eduardo Aparicio Cardenes<\/title>/);
     assert.doesNotMatch(html, /name="robots"[^>]+noindex/);
     assert.doesNotMatch(html, /name="viewport"[^>]+(?:maximum-scale=1(?:,|")|user-scalable=no)/);
     assert.ok((await readFile(join(exportDir, 'sitemap.xml'), 'utf8')).includes(`<loc>${canonical}</loc>`));
@@ -114,7 +114,7 @@ test('About story renders with accessible editorial content and responsive theme
   await t.test('ABOUT-001 to ABOUT-004: successful route and all chapters in order', async () => {
     assert.equal(response.status(), 200);
     assert.equal(await page.locator('h1').count(), 1);
-    assert.equal(await page.locator('h1').innerText(), 'The Story of Eduardo Aparicio Cárdenes');
+    assert.equal(await page.locator('h1').innerText(), 'The Story of Eduardo Aparicio Cardenes');
     assert.deepEqual(await page.locator('main section h2').evaluateAll((headings) => headings.map(({ id }) => id)), chapterIds);
     assert.match(await page.locator('main header').innerText(), /Maker\. Building a better future\./);
     const heroPhoto = await page.locator('main header img').boundingBox();

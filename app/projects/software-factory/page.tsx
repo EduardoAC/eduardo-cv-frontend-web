@@ -11,7 +11,7 @@ import styles from './Overview.module.scss';
 
 const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL ?? 'https://eduardoac.dev').replace(/\/$/, '');
 const pagePath = '/projects/software-factory';
-const pageTitle = 'Building a Learning Software Factory | Eduardo Aparicio Cárdenes';
+const pageTitle = 'Building a Learning Software Factory | Eduardo Aparicio Cardenes';
 const pageDescription =
   'How I build an AI-assisted software factory that measures engineering quality, token consumption and reusable learning to improve every accepted outcome.';
 
@@ -66,7 +66,7 @@ export default function SoftwareFactoryPage() {
   const structuredData = {
     '@context': 'https://schema.org', '@type': 'CreativeWork',
     name: 'Building a Software Factory That Learns', url: `${baseUrl}${pagePath}`, description: pageDescription,
-    author: { '@type': 'Person', name: 'Eduardo Aparicio Cárdenes', url: baseUrl }, inLanguage: 'en-GB',
+    author: { '@type': 'Person', name: 'Eduardo Aparicio Cardenes', url: baseUrl }, inLanguage: 'en-GB',
   };
 
   return <main className={styles.overview}>

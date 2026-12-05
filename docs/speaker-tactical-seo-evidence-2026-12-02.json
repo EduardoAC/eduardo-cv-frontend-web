@@ -312,14 +312,14 @@
       "before": {
         "route": "/speaker/halfstack-vienna-2026",
         "meta": {
-          "title": "The Little iFrame at HalfStack Vienna | Eduardo Aparicio Cárdenes",
+          "title": "The Little iFrame at HalfStack Vienna | Eduardo Aparicio Cardenes",
           "description": "Taking payments out of the host app was the start. Changing how we released, tested and maintained that iframe gave us room to grow.",
           "alternate": "https://eduardoac.dev/speaker/halfstack-vienna-2026",
-          "openGraphTitle": "The Little iFrame at HalfStack Vienna | Eduardo Aparicio Cárdenes",
+          "openGraphTitle": "The Little iFrame at HalfStack Vienna | Eduardo Aparicio Cardenes",
           "openGraphDescription": "Taking payments out of the host app was the start. Changing how we released, tested and maintained that iframe gave us room to grow.",
           "openGraphUrl": "https://eduardoac.dev/speaker/halfstack-vienna-2026",
           "openGraphImage": "https://eduardoac.dev/slides/the-little-iframe-2026-11-16/01-opening.webp",
-          "twitterTitle": "The Little iFrame at HalfStack Vienna | Eduardo Aparicio Cárdenes",
+          "twitterTitle": "The Little iFrame at HalfStack Vienna | Eduardo Aparicio Cardenes",
           "twitterDescription": "Taking payments out of the host app was the start. Changing how we released, tested and maintained that iframe gave us room to grow.",
           "twitterImage": "https://eduardoac.dev/slides/the-little-iframe-2026-11-16/01-opening.webp"
         },
@@ -339,14 +339,14 @@
       "after": {
         "route": "/speaker/halfstack-vienna-2026",
         "meta": {
-          "title": "Scaling a Payment Frontend: 20 Months of Engineering Evolution — HalfStack Vienna 2026 | Eduardo Aparicio Cárdenes",
+          "title": "Scaling a Payment Frontend: 20 Months of Engineering Evolution — HalfStack Vienna 2026 | Eduardo Aparicio Cardenes",
           "description": "How our Payment Experience team evolved Player Cashier over 20 months through continuous deployment, outside-in testing, an Nx monorepo and web performance optimisation.",
           "alternate": "https://eduardoac.dev/speaker/halfstack-vienna-2026",
-          "openGraphTitle": "Scaling a Payment Frontend: 20 Months of Engineering Evolution — HalfStack Vienna 2026 | Eduardo Aparicio Cárdenes",
+          "openGraphTitle": "Scaling a Payment Frontend: 20 Months of Engineering Evolution — HalfStack Vienna 2026 | Eduardo Aparicio Cardenes",
           "openGraphDescription": "How our Payment Experience team evolved Player Cashier over 20 months through continuous deployment, outside-in testing, an Nx monorepo and web performance optimisation.",
           "openGraphUrl": "https://eduardoac.dev/speaker/halfstack-vienna-2026",
           "openGraphImage": "https://eduardoac.dev/slides/the-little-iframe-2026-11-16/01-opening.webp",
-          "twitterTitle": "Scaling a Payment Frontend: 20 Months of Engineering Evolution — HalfStack Vienna 2026 | Eduardo Aparicio Cárdenes",
+          "twitterTitle": "Scaling a Payment Frontend: 20 Months of Engineering Evolution — HalfStack Vienna 2026 | Eduardo Aparicio Cardenes",
           "twitterDescription": "How our Payment Experience team evolved Player Cashier over 20 months through continuous deployment, outside-in testing, an Nx monorepo and web performance optimisation.",
           "twitterImage": "https://eduardoac.dev/slides/the-little-iframe-2026-11-16/01-opening.webp"
         },
@@ -422,14 +422,14 @@
       "before": {
         "route": "/speaker/react-alicante-2026",
         "meta": {
-          "title": "From Isolation to Acceleration | Eduardo Aparicio Cárdenes",
+          "title": "From Isolation to Acceleration | Eduardo Aparicio Cardenes",
           "description": "In Brazil, the 90th-percentile wait to use our payment iframe fell from around 16 seconds to under three. I show what we removed, what we started earlier and what we moved to build time.",
           "alternate": "https://eduardoac.dev/speaker/react-alicante-2026",
-          "openGraphTitle": "From Isolation to Acceleration | Eduardo Aparicio Cárdenes",
+          "openGraphTitle": "From Isolation to Acceleration | Eduardo Aparicio Cardenes",
           "openGraphDescription": "In Brazil, the 90th-percentile wait to use our payment iframe fell from around 16 seconds to under three. I show what we removed, what we started earlier and what we moved to build time.",
           "openGraphUrl": "https://eduardoac.dev/speaker/react-alicante-2026",
           "openGraphImage": "https://eduardoac.dev/slides/from-isolation-to-acceleration-2026-09-25/01-opening.webp",
-          "twitterTitle": "From Isolation to Acceleration | Eduardo Aparicio Cárdenes",
+          "twitterTitle": "From Isolation to Acceleration | Eduardo Aparicio Cardenes",
           "twitterDescription": "In Brazil, the 90th-percentile wait to use our payment iframe fell from around 16 seconds to under three. I show what we removed, what we started earlier and what we moved to build time.",
           "twitterImage": "https://eduardoac.dev/slides/from-isolation-to-acceleration-2026-09-25/01-opening.webp"
         },
@@ -450,14 +450,14 @@
       "after": {
         "route": "/speaker/payment-iframe-performance",
         "meta": {
-          "title": "Optimising Payment iframe Performance: A Production Case Study — React Alicante 2026 | Eduardo Aparicio Cárdenes",
+          "title": "Optimising Payment iframe Performance: A Production Case Study — React Alicante 2026 | Eduardo Aparicio Cardenes",
           "description": "How we reduced payment iframe startup time in Brazil from around 16 seconds to under three by removing blocking work, prefetching data and using build-time rendering.",
           "alternate": "https://eduardoac.dev/speaker/payment-iframe-performance",
-          "openGraphTitle": "Optimising Payment iframe Performance: A Production Case Study — React Alicante 2026 | Eduardo Aparicio Cárdenes",
+          "openGraphTitle": "Optimising Payment iframe Performance: A Production Case Study — React Alicante 2026 | Eduardo Aparicio Cardenes",
           "openGraphDescription": "How we reduced payment iframe startup time in Brazil from around 16 seconds to under three by removing blocking work, prefetching data and using build-time rendering.",
           "openGraphUrl": "https://eduardoac.dev/speaker/payment-iframe-performance",
           "openGraphImage": "https://eduardoac.dev/slides/payment-iframe-performance-2026-09-25/01-opening.webp",
-          "twitterTitle": "Optimising Payment iframe Performance: A Production Case Study — React Alicante 2026 | Eduardo Aparicio Cárdenes",
+          "twitterTitle": "Optimising Payment iframe Performance: A Production Case Study — React Alicante 2026 | Eduardo Aparicio Cardenes",
           "twitterDescription": "How we reduced payment iframe startup time in Brazil from around 16 seconds to under three by removing blocking work, prefetching data and using build-time rendering.",
           "twitterImage": "https://eduardoac.dev/slides/payment-iframe-performance-2026-09-25/01-opening.webp"
         },
@@ -496,14 +496,14 @@
       "before": {
         "route": "/speaker/jsmonthly-london-july-2026",
         "meta": {
-          "title": "Building Confidence at the Boundaries | Eduardo Aparicio Cárdenes",
+          "title": "Building Confidence at the Boundaries | Eduardo Aparicio Cardenes",
           "description": "Build release confidence by testing the points where your application meets APIs, feature flags and payment providers.",
           "alternate": "https://eduardoac.dev/speaker/jsmonthly-london-july-2026",
-          "openGraphTitle": "Building Confidence at the Boundaries | Eduardo Aparicio Cárdenes",
+          "openGraphTitle": "Building Confidence at the Boundaries | Eduardo Aparicio Cardenes",
           "openGraphDescription": "Build release confidence by testing the points where your application meets APIs, feature flags and payment providers.",
           "openGraphUrl": "https://eduardoac.dev/speaker/jsmonthly-london-july-2026",
           "openGraphImage": "https://eduardoac.dev/slides/building-confidence-at-the-boundaries-2026-07-23/01-opening.webp",
-          "twitterTitle": "Building Confidence at the Boundaries | Eduardo Aparicio Cárdenes",
+          "twitterTitle": "Building Confidence at the Boundaries | Eduardo Aparicio Cardenes",
           "twitterDescription": "Build release confidence by testing the points where your application meets APIs, feature flags and payment providers.",
           "twitterImage": "https://eduardoac.dev/slides/building-confidence-at-the-boundaries-2026-07-23/01-opening.webp"
         },
@@ -523,14 +523,14 @@
       "after": {
         "route": "/speaker/outside-in-testing-at-system-boundaries",
         "meta": {
-          "title": "Outside-In Testing: Building Confidence at System Boundaries — JS Monthly London 2026 | Eduardo Aparicio Cárdenes",
+          "title": "Outside-In Testing: Building Confidence at System Boundaries — JS Monthly London 2026 | Eduardo Aparicio Cardenes",
           "description": "Learn how outside-in testing builds release confidence by starting with customer journeys and testing application boundaries, using a real payment experience as a case study.",
           "alternate": "https://eduardoac.dev/speaker/outside-in-testing-at-system-boundaries",
-          "openGraphTitle": "Outside-In Testing: Building Confidence at System Boundaries — JS Monthly London 2026 | Eduardo Aparicio Cárdenes",
+          "openGraphTitle": "Outside-In Testing: Building Confidence at System Boundaries — JS Monthly London 2026 | Eduardo Aparicio Cardenes",
           "openGraphDescription": "Learn how outside-in testing builds release confidence by starting with customer journeys and testing application boundaries, using a real payment experience as a case study.",
           "openGraphUrl": "https://eduardoac.dev/speaker/outside-in-testing-at-system-boundaries",
           "openGraphImage": "https://eduardoac.dev/slides/outside-in-testing-at-system-boundaries-2026-07-23/01-opening.webp",
-          "twitterTitle": "Outside-In Testing: Building Confidence at System Boundaries — JS Monthly London 2026 | Eduardo Aparicio Cárdenes",
+          "twitterTitle": "Outside-In Testing: Building Confidence at System Boundaries — JS Monthly London 2026 | Eduardo Aparicio Cardenes",
           "twitterDescription": "Learn how outside-in testing builds release confidence by starting with customer journeys and testing application boundaries, using a real payment experience as a case study.",
           "twitterImage": "https://eduardoac.dev/slides/outside-in-testing-at-system-boundaries-2026-07-23/01-opening.webp"
         },
@@ -569,14 +569,14 @@
       "before": {
         "route": "/speaker/cityjs-london-2026",
         "meta": {
-          "title": "From Isolation to Acceleration at CityJS London 2026 | Eduardo Aparicio Cárdenes",
+          "title": "From Isolation to Acceleration at CityJS London 2026 | Eduardo Aparicio Cardenes",
           "description": "At CityJS London 2026, I shared how we traced slow payment iframe startup in Brazil and used hybrid static rendering to show the Vue.js cashier sooner.",
           "alternate": "https://eduardoac.dev/speaker/cityjs-london-2026",
-          "openGraphTitle": "From Isolation to Acceleration at CityJS London 2026 | Eduardo Aparicio Cárdenes",
+          "openGraphTitle": "From Isolation to Acceleration at CityJS London 2026 | Eduardo Aparicio Cardenes",
           "openGraphDescription": "At CityJS London 2026, I shared how we traced slow payment iframe startup in Brazil and used hybrid static rendering to show the Vue.js cashier sooner.",
           "openGraphUrl": "https://eduardoac.dev/speaker/cityjs-london-2026",
           "openGraphImage": "https://eduardoac.dev/slides/from-isolation-to-acceleration-2026-04-17/01-opening.webp",
-          "twitterTitle": "From Isolation to Acceleration at CityJS London 2026 | Eduardo Aparicio Cárdenes",
+          "twitterTitle": "From Isolation to Acceleration at CityJS London 2026 | Eduardo Aparicio Cardenes",
           "twitterDescription": "At CityJS London 2026, I shared how we traced slow payment iframe startup in Brazil and used hybrid static rendering to show the Vue.js cashier sooner.",
           "twitterImage": "https://eduardoac.dev/slides/from-isolation-to-acceleration-2026-04-17/01-opening.webp"
         },
@@ -597,14 +597,14 @@
       "after": {
         "route": "/speaker/vue-hybrid-static-rendering",
         "meta": {
-          "title": "Vue.js Web Performance with Hybrid Static Site Generation — CityJS London 2026 | Eduardo Aparicio Cárdenes",
+          "title": "Vue.js Web Performance with Hybrid Static Site Generation — CityJS London 2026 | Eduardo Aparicio Cardenes",
           "description": "Learn how we improved Vue.js rendering performance without rewriting our SPA, using a Vite SSG wrapper, pre-rendered HTML and client-side hydration.",
           "alternate": "https://eduardoac.dev/speaker/vue-hybrid-static-rendering",
-          "openGraphTitle": "Vue.js Web Performance with Hybrid Static Site Generation — CityJS London 2026 | Eduardo Aparicio Cárdenes",
+          "openGraphTitle": "Vue.js Web Performance with Hybrid Static Site Generation — CityJS London 2026 | Eduardo Aparicio Cardenes",
           "openGraphDescription": "Learn how we improved Vue.js rendering performance without rewriting our SPA, using a Vite SSG wrapper, pre-rendered HTML and client-side hydration.",
           "openGraphUrl": "https://eduardoac.dev/speaker/vue-hybrid-static-rendering",
           "openGraphImage": "https://eduardoac.dev/slides/vue-hybrid-static-rendering-2026-04-17/01-opening.webp",
-          "twitterTitle": "Vue.js Web Performance with Hybrid Static Site Generation — CityJS London 2026 | Eduardo Aparicio Cárdenes",
+          "twitterTitle": "Vue.js Web Performance with Hybrid Static Site Generation — CityJS London 2026 | Eduardo Aparicio Cardenes",
           "twitterDescription": "Learn how we improved Vue.js rendering performance without rewriting our SPA, using a Vite SSG wrapper, pre-rendered HTML and client-side hydration.",
           "twitterImage": "https://eduardoac.dev/slides/vue-hybrid-static-rendering-2026-04-17/01-opening.webp"
         },

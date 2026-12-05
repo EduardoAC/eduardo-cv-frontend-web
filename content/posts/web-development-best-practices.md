@@ -2,7 +2,7 @@
 title: "Web Development Best Practices: A Comprehensive Guide"
 description: "Learn essential web development best practices that will help you build better, more maintainable, and user-friendly applications."
 date: "2024-12-17"
-author: "Eduardo Aparicio Cárdenes"
+author: "Eduardo Aparicio Cardenes"
 tags: ["Web Development", "Best Practices", "JavaScript", "CSS", "HTML", "Performance"]
 topic: "Frontend Architecture and Platform Design"
 topicSlug: "frontend-architecture"

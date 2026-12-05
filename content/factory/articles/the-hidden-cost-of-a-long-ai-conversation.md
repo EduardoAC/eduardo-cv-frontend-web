@@ -3,7 +3,7 @@ title: "The hidden cost of a long AI conversation"
 description: "A short response can still require substantial context. I look at what two prompt windows reveal about repeated input."
 summary: "Understanding repeated context processing."
 date: "2026-12-05"
-author: "Eduardo Aparicio Cárdenes"
+author: "Eduardo Aparicio Cardenes"
 tags: []
 image: "/images/blog/software-factory/context-growth.webp"
 imageAlt: "Successive requests reprocess a growing context while generating short outputs."

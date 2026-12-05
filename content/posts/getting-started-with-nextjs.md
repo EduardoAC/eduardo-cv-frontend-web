@@ -2,7 +2,7 @@
 title: "Getting Started with Next.js: A Comprehensive Guide"
 description: "Learn how to build modern web applications with Next.js, from setup to deployment. This guide covers everything you need to know to get started with React's most popular framework."
 date: "2024-12-19"
-author: "Eduardo Aparicio Cárdenes"
+author: "Eduardo Aparicio Cardenes"
 tags: ["Next.js", "React", "Web Development", "JavaScript", "TypeScript"]
 topic: "Frontend Architecture and Platform Design"
 topicSlug: "frontend-architecture"

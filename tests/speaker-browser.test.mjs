@@ -256,7 +256,7 @@ test('the editorial lead and latest recorded talks retain accessible previews', 
     await page.goto(origin + '/speaker');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/speaker$/);
     const intro = page.locator('main header');
-    await expect(intro.getByText('Eduardo Aparicio Cárdenes', { exact: true })).toBeVisible();
+    await expect(intro.getByText('Eduardo Aparicio Cardenes', { exact: true })).toBeVisible();
     await expect(intro.locator('a[href="#archive"]')).toBeVisible();
     await expect(intro.locator('a[href="#speaker-invitation"]')).toBeVisible();
 

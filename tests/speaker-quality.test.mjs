@@ -170,8 +170,8 @@ test('acceptance · the export and plan CLI detect source-bypassing faults', asy
     'duplicate metadata': rewrite(route, (html) => html.replace(title, read(join(dist, `speaker/${peer.slug}.html`)).match(title)[0]), peer.id),
     'duplicate description': rewrite(route, (html) => html.replace(description, read(join(dist, `speaker/${peer.slug}.html`)).match(description)[0]), peer.id),
     'stale title with matching social titles': rewrite(route, (html) => html
-      .replace(title, '<title>Unique stale fixture title | Eduardo Aparicio Cárdenes</title>')
-      .replace(/(<meta (?:property="og:title"|name="twitter:title") content=")[^"]+/g, '$1Unique stale fixture title | Eduardo Aparicio Cárdenes')),
+      .replace(title, '<title>Unique stale fixture title | Eduardo Aparicio Cardenes</title>')
+      .replace(/(<meta (?:property="og:title"|name="twitter:title") content=")[^"]+/g, '$1Unique stale fixture title | Eduardo Aparicio Cardenes')),
     'divergent social description': rewrite(route, (html) => html.replace(
       /(<meta name="twitter:description" content=")[^"]+/, '$1A different social description')),
     'search title used as the visible heading': rewrite(route, (html) => html.replace(
@@ -374,7 +374,7 @@ test('acceptance · inventory exposes page-specific metadata while retaining def
   assert.notEqual(peers[0].seo.title, peers[1].seo.title);
   for (const { id, slug, title, seo } of peers) {
     const record = inventory.find((entry) => entry.id === id);
-    const expectedTitle = acceptance.approvedMetadata[id]?.title ?? `${seo.title} | Eduardo Aparicio Cárdenes`;
+    const expectedTitle = acceptance.approvedMetadata[id]?.title ?? `${seo.title} | Eduardo Aparicio Cardenes`;
     assert.equal(record.route, '/speaker/' + slug);
     assert.deepEqual(record.h1, [title]);
     assert.deepEqual(record.canonical, [origin + record.route]);
@@ -388,7 +388,7 @@ test('acceptance · inventory exposes page-specific metadata while retaining def
   }
   const unrelated = stock.find(({ id }) => id === 'halfstack-london-2025');
   const unrelatedRecord = inventory.find(({ id }) => id === unrelated.id);
-  assert.equal(unrelatedRecord.title, `${unrelated.seo.title} | Eduardo Aparicio Cárdenes`);
+  assert.equal(unrelatedRecord.title, `${unrelated.seo.title} | Eduardo Aparicio Cardenes`);
 });
 
 test('acceptance · discovery evidence structure requires a comparison and actionable source context', () => {

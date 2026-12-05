@@ -2,7 +2,7 @@
 title: "Decoding TDD Choices: Scenarios vs. Components Unveiled"
 description: "Today I started as any other day, but I came across an interesting challenge, what kind of test should we put in our suit (describe..."
 date: "2016-08-23"
-author: "Eduardo Aparicio Cárdenes"
+author: "Eduardo Aparicio Cardenes"
 tags: ["TDD", "Web Development", "JavaScript"]
 topic: "Testing Strategy and Delivery Confidence"
 topicSlug: "testing-strategy"

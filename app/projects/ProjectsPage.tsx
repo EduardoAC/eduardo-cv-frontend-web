@@ -171,7 +171,7 @@ export default function ProjectsPage() {
                 height: 405,
               })}
               sizes="(min-width: 77rem) 35rem, (min-width: 64rem) calc(48vw - 1.92rem), (min-width: 39rem) 35rem, (min-width: 22.5rem) 90vw, calc(100vw - 2.25rem)"
-              alt="AI-assisted illustration of Eduardo Aparicio Cárdenes working on holographic representations of GenX API and Software Factory"
+              alt="AI-assisted illustration of Eduardo Aparicio Cardenes working on holographic representations of GenX API and Software Factory"
             />
             <figcaption>
               From ideas to working software
