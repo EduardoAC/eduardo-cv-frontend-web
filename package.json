@@ -44,7 +44,8 @@
     "worker:typecheck": "tsc -p workers/subscription-handler/tsconfig.json --noEmit",
     "worker:dev": "wrangler dev --config ./workers/subscription-handler/wrangler.toml --env stagee",
     "worker:deploy": "wrangler deploy --config ./workers/subscription-handler/wrangler.toml --env production",
-    "generate-csp-hashes": "node scripts/generate-csp-hashes.ts"
+    "generate-csp-hashes": "node scripts/generate-csp-hashes.ts",
+    "factory:usage": "node scripts/factory/capture-usage.mjs"
   },
   "dependencies": {
     "@sentry/nextjs": "^10.43.0",

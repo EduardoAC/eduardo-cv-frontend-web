@@ -31,6 +31,10 @@
       ],
       "properties": {
         "registered_agents": { "type": ["integer", "null"], "minimum": 0 },
+        "reasoning_tokens": { "type": ["integer", "null"], "minimum": 0 },
+        "retries": { "type": ["integer", "null"], "minimum": 0 },
+        "rework_seconds": { "type": ["number", "null"], "minimum": 0 },
+        "provider_credits": { "type": ["number", "null"], "minimum": 0 },
         "registered_runs": { "type": ["integer", "null"], "minimum": 0 },
         "usage_coverage_percent": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
         "accepted_tasks": { "type": ["integer", "null"], "minimum": 0 },
@@ -64,7 +68,7 @@
         "additionalProperties": false,
         "required": ["dimension", "label", "cohort", "comparable", "points"],
         "properties": {
-          "dimension": { "enum": ["overall", "model", "agent", "skill", "phase", "experiment", "outcome"] },
+          "dimension": { "enum": ["overall", "model", "agent", "skill", "phase", "experiment", "outcome", "effort", "task", "factory", "attempt", "agent_instance"] },
           "label": { "type": "string", "minLength": 1 },
           "cohort": { "type": "string", "minLength": 1 },
           "comparable": { "type": "boolean" },

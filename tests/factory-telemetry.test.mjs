@@ -122,3 +122,74 @@ test('the generated browser validator rejects malformed measurement values', () 
   assert.throws(() => validate({ ...snapshot, measurement: { ...snapshot.measurement, total_tokens: 'invalid' } }), /wrong type/);
   assert.throws(() => validate({ ...snapshot, measurement: { ...snapshot.measurement, usage_coverage_percent: 101 } }), /maximum/);
 });
+
+test('provider response reconciliation handles duplicates, resume and incomplete streams', async () => {
+  const { reconcileResponses } = await import('../scripts/factory/usage.mjs');
+  const usage = { input_tokens: 8, cached_input_tokens: 3, cache_write_input_tokens: 0,
+    output_tokens: 2, reasoning_output_tokens: 1, total_tokens: 10 };
+  const record = (response_id, thread_id, session_id, turn_id) => ({
+    response_id, thread_id, session_id, turn_id, usage, turn_token_usage: usage,
+    timestamp: '2026-12-05T00:00:00.000Z',
+  });
+  const first = record('first', 'parent', 'old', 'one');
+  const second = record('second', 'parent', 'new', 'two');
+  const child = record('child', 'child', 'nested', 'three');
+  const registry = [{ key: 'parent', label: 'Parent' }, { key: 'child', label: 'Child', parent: 'parent' }];
+  const scoped = reconcileResponses([first, first, second, child], registry);
+  assert.equal(scoped.duplicates, 1);
+  assert.equal(scoped.streams[0].usage.total_tokens, 20);
+  assert.equal(scoped.streams[0].turn_count, 2);
+  assert.equal(scoped.aggregate, null);
+  assert.equal(reconcileResponses([first, second, child], registry, { boundariesVerified: true }).aggregate.total_tokens, 30);
+  assert.equal(reconcileResponses([first, second], registry, { boundariesVerified: true }).aggregate, null);
+  assert.throws(() => reconcileResponses([first, { ...first, thread_id: 'child' }], registry), /overlapping/);
+  const partial = reconcileResponses([{ ...first, usage: { ...usage, output_tokens: null } }], registry);
+  assert.ok(partial.streams[0].gaps.length);
+  assert.equal(partial.streams[0].usage.output_tokens, null);
+});
+
+test('adapter adds scoped dimensions and never exposes raw agent keys', () => {
+  const { data, html } = execute(bundle([run('a')], [task('a', {
+    configuration: { ...task('a').configuration, factory_version: '2026-12', skill_version: 'v1' },
+  })]));
+  assert.equal(data.measurement.reasoning_tokens, 7);
+  assert.equal(data.measurement.provider_credits, null);
+  assert.equal(data.series.find((item) => item.dimension === 'factory').label, '2026-12');
+  const agent = data.series.find((item) => item.dimension === 'agent_instance');
+  assert.equal(agent.label, 'Agent 1');
+  assert.equal(agent.points[0].accepted_tasks, null);
+  assert.doesNotMatch(html, /PRIVATE-CANARY/);
+});
+
+test('learning break-even requires linked investment and explicit matched reference', () => {
+  const ids = ['a', 'b', 'c', 'd', 'learning'];
+  const runs = ids.map((id, index) => run(id, { total_tokens: index < 2 ? 150 : 100 }));
+  const cohort = ids.slice(0, 4).map((id, index) => task(id, {
+    comparison_group: 'roi', comparison_reference: index < 2,
+    matched_case_id: index % 2 ? 'second' : 'first',
+    configuration: { ...task(id).configuration, model: index < 2 ? 'Reference' : 'Candidate' },
+  }));
+  const investment = task('learning', { investment_type: 'one_time_learning', learning_comparison_group: 'roi' });
+  const { data } = execute(bundle(runs, [...cohort, investment]));
+  assert.equal(data.learning_roi.comparable_savings_tokens, 100);
+  assert.equal(data.learning_roi.break_even_accepted_tasks, 2);
+  const unrelated = execute(bundle(runs, [...cohort, { ...investment, learning_comparison_group: 'elsewhere' }]));
+  assert.equal(unrelated.data.learning_roi.break_even_accepted_tasks, null);
+  const changed = [...cohort];
+  changed[1] = { ...cohort[1], required_gates: 16, passed_gates: 16,
+    configuration: { ...cohort[1].configuration, rubric: 'different' } };
+  const incompatible = execute(bundle(runs, [...changed, investment]));
+  assert.equal(incompatible.data.learning_roi.comparable_savings_tokens, null);
+});
+
+test('incomplete run slices stay unavailable and exclusive skill claims cannot overlap', () => {
+  const incomplete = execute(bundle([run('a', { input_tokens: null })], [task('a')]));
+  assert.equal(incomplete.data.series.find((item) => item.dimension === 'effort').points[0].tokens, null);
+  const claim = (label) => ({ label, run_id: 'a', basis: 'verified_dedicated_run' });
+  const exclusive = execute(bundle([run('a')], [task('a', { skill_exclusive_attribution: [claim('Skill A')] })]));
+  assert.equal(exclusive.data.series.find((series) => series.label === 'Skill A').points[0].tokens, 100);
+  assert.equal(exclusive.data.series.find((series) => series.label === 'Shared / unattributed').points[0].tokens, 0);
+  assert.match(execute(bundle([run('a')], [task('a', {
+    skill_exclusive_attribution: [claim('Skill A'), claim('Skill B')],
+  })])).error, /more than one skill/);
+});
