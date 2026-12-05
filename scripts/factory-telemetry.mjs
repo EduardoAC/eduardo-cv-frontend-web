@@ -256,8 +256,11 @@ function makeSeries(outcomes, runs) {
   const buckets = new Map();
   const agentAliases = new Map();
   const add = (dimension, label, outcome, tokens, attribution, linkedRuns = null) => {
-    const key = `${dimension}\u0000${label}\u0000${outcome.date}`;
-    if (!buckets.has(key)) buckets.set(key, { dimension, label, date: outcome.date, tokens: 0, tokensKnown: true, accepted: 0, quality: [], coverage: [], attribution, linkedRuns: 0, linkedKnown: true });
+    const cohort = dimension === 'skill' && label !== 'Shared / unattributed'
+      ? (attribution === 'exclusive' ? 'Verified dedicated runs' : 'Linked skill use')
+      : 'Public outcome history';
+    const key = `${dimension}\u0000${label}\u0000${cohort}\u0000${outcome.date}`;
+    if (!buckets.has(key)) buckets.set(key, { dimension, label, cohort, date: outcome.date, tokens: 0, tokensKnown: true, accepted: 0, quality: [], coverage: [], attribution, linkedRuns: 0, linkedKnown: true });
     const bucket = buckets.get(key);
     if (tokens === null) bucket.tokensKnown = false;
     else bucket.tokens += tokens;
@@ -321,8 +324,8 @@ function makeSeries(outcomes, runs) {
   }
   const grouped = new Map();
   for (const point of buckets.values()) {
-    const id = `${point.dimension}\u0000${point.label}`;
-    if (!grouped.has(id)) grouped.set(id, { dimension: point.dimension, label: point.label, cohort: 'public accepted-outcome history', comparable: false, points: [] });
+    const id = `${point.dimension}\u0000${point.label}\u0000${point.cohort}`;
+    if (!grouped.has(id)) grouped.set(id, { dimension: point.dimension, label: point.label, cohort: point.cohort, comparable: false, points: [] });
     grouped.get(id).points.push({
       date: point.date,
       tokens: !point.tokensKnown ? null : point.tokens,

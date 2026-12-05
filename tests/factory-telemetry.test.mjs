@@ -193,3 +193,15 @@ test('incomplete run slices stay unavailable and exclusive skill claims cannot o
     skill_exclusive_attribution: [claim('Skill A'), claim('Skill B')],
   })])).error, /more than one skill/);
 });
+
+test('associated and exclusively measured skill use coexist on the same date', () => {
+  const { data } = execute(bundle([run('a'), run('b')], [task('a', {
+    skill_exclusive_attribution: [{ label: 'Skill A', run_id: 'a', basis: 'verified_dedicated_run' }],
+  }), task('b', { skill_associations: [{ label: 'Skill A', run_ids: ['b'] }] })]));
+  const named = data.series.filter((series) => series.label === 'Skill A');
+  assert.equal(named.length, 2);
+  assert.equal(named.find((series) => series.points[0].attribution === 'exclusive').points[0].tokens, 100);
+  assert.equal(named.find((series) => series.points[0].attribution === 'association_only').points[0].tokens, null);
+  assert.equal(data.series.find((series) => series.label === 'Shared / unattributed').points[0].tokens, 100);
+  assert.equal(data.measurement.total_tokens, 200);
+});
