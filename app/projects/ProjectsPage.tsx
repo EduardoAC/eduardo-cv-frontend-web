@@ -36,31 +36,23 @@ const getStatusClassName = (status: ProjectStatus): string => {
 
 function ActionLink({
   link,
-  className,
   primary = false,
 }: Readonly<{
   link: ProjectActionLink;
-  className?: string;
   primary?: boolean;
 }>) {
-  const combinedClassName = [
-    'snap-btn',
-    primary ? 'snap-btn-primary' : '',
-    className ?? '',
-  ]
-    .filter(Boolean)
-    .join(' ');
+  const className = primary ? `${styles.action} ${styles.primaryAction}` : styles.action;
 
   if (link.external) {
     return (
-      <a className={combinedClassName} href={link.href} target="_blank" rel="noopener noreferrer">
+      <a className={className} href={link.href} target="_blank" rel="noopener noreferrer">
         {link.label}
       </a>
     );
   }
 
   return (
-    <Link className={combinedClassName} href={link.href}>
+    <Link className={className} href={link.href}>
       {link.label}
     </Link>
   );
@@ -114,7 +106,7 @@ function ProjectCard({
         </p>}
         <div className={styles.techList} aria-label={`${project.title} technologies`}>
           {project.techTags.map((tag) => (
-            <Tag key={`${project.slug}-${tag}`} className={styles.techTag}>
+            <Tag key={`${project.slug}-${tag}`}>
               {tag}
             </Tag>
           ))}
@@ -127,7 +119,6 @@ function ProjectCard({
             <ActionLink
               key={`${project.slug}-${action.label}`}
               link={action}
-              className={`${styles.linkButton} ${index === 0 ? '' : styles.cardActionSecondary}`}
               primary={index === 0}
             />
           ))}
@@ -163,7 +154,6 @@ export default function ProjectsPage() {
                 <ActionLink
                   key={action.label}
                   link={action}
-                  className={`${styles.linkButton} ${index === 0 ? '' : styles.heroActionSecondary}`}
                   primary={index === 0}
                 />
               ))}
@@ -215,7 +205,7 @@ export default function ProjectsPage() {
                   <>
                     {' '}
                     For the broader journey behind this work, visit the{' '}
-                    <Link className={styles.sectionInlineLink} href={aboutProjectsLink}>
+                    <Link href={aboutProjectsLink}>
                       about page
                     </Link>
                     .
@@ -244,12 +234,12 @@ export default function ProjectsPage() {
                 <ul className={styles.archivedList}>
                   {archivedProjects.map((project) => (
                     <li key={project.slug}>
-                      <Tag className={styles.archivedTag}>{project.title}</Tag>
+                      <Tag>{project.title}</Tag>
                     </li>
                   ))}
                 </ul>
                 <div className={styles.archivedActions}>
-                  <ActionLink link={projectsPageActions.archived} className={styles.linkButton} primary />
+                  <ActionLink link={projectsPageActions.archived} primary />
                 </div>
               </aside>
             ) : null}
@@ -297,7 +287,6 @@ export default function ProjectsPage() {
               <ActionLink
                 key={action.label}
                 link={action}
-                className={`${styles.ctaButton} ${index === 0 ? '' : styles.ctaSecondary}`}
                 primary={index === 0}
               />
             ))}
