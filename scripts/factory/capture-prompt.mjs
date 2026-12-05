@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { externalPath } from '../factory-telemetry.mjs';
 import { reconcileResponses } from './usage.mjs';
-import { atomicWrite, canonicalFiles, privateDirectory, privateFile, storeSnapshot } from './execution-store.mjs';
+import { atomicWrite, canonicalFiles, markInterruption, privateDirectory, privateFile, storeSnapshot } from './execution-store.mjs';
 
 const schemaFile = new URL('../../schemas/factory-execution-v1.0.0.schema.json', import.meta.url);
 const id = (...parts) => createHash('sha256').update(JSON.stringify(parts)).digest('hex');
@@ -183,6 +183,7 @@ export function collect(event, rows, store, readChild, receivedAt = null, linked
     recordChildLink(store, session, turn, event.agent_id);
     return null;
   }
+  if (name === 'Interrupt') return markInterruption(store, id(session, turn));
   const value = captureTree(rows, session, turn, name, readChild, receivedAt, linkedChildren);
   // Only recover prompts already tracked in this store. This is not a history importer.
   if (name === 'UserPromptSubmit') {
@@ -216,6 +217,8 @@ function main(event) {
   const store = externalPath(process.env.FACTORY_TELEMETRY_ROOT ?? path.join(home, '.software-factory', 'telemetry'));
   if (event.hook_event_name === 'SubagentStop') return collect(event, [], store);
   const receivedAt = new Date().toISOString();
+  // Persist the signal within the short Interrupt budget. A later submit reconciles the native terminal record.
+  if (event.hook_event_name === 'Interrupt') return collect(event, [], store);
   const submit = event.hook_event_name === 'UserPromptSubmit';
   const recordReceipt = () => {
     if (submit) collect(event, [], store, undefined, receivedAt);
@@ -237,6 +240,9 @@ function main(event) {
   const metadata = rows.find((row) => row.type === 'session_meta');
   if (!metadata && submit) return recordReceipt();
   if (metadata?.payload?.id !== event.session_id) throw Error('Transcript identity unavailable.');
+  if (typeof metadata.payload.cwd !== 'string' || fs.realpathSync(metadata.payload.cwd) !== project) {
+    throw Error('Transcript workspace differs from the collector checkout.');
+  }
   let files;
   const rolloutFiles = () => {
     files ??= fs.readdirSync(sessions, { recursive: true });
@@ -264,7 +270,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   try {
     const event = JSON.parse(fs.readFileSync(0, 'utf8'));
     main(event);
-    if (event.hook_event_name === 'SubagentStop') process.stdout.write('{}\n');
+    if (['Stop', 'SubagentStop'].includes(event.hook_event_name)) process.stdout.write('{}\n');
   }
   catch { process.stderr.write('Factory capture unavailable. Check the hook, rollout and private store.\n'); process.exitCode = 1; }
 }

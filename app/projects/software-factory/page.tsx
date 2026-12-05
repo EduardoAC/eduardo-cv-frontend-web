@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import snapshot from '@/content/factory/telemetry-v1.0.0.json';
+import { analyticsPath, caseStudyPath, entityKinds, entityPath, history, improvementPath } from '@/lib/factory/evolution';
+import CostHistory from './CostHistory';
+import { FactoryNav } from './FactorySections';
 import EngineeringEvidence from './EngineeringEvidence';
 import { learningArticles, learningPath } from '@/content/factory/learning';
 import styles from './SoftwareFactoryPage.module.scss';
@@ -66,22 +69,60 @@ export default function SoftwareFactoryPage() {
         </ol>
       </nav>
 
+      <FactoryNav active="" />
       <header className={styles.hero} aria-labelledby="factory-title">
-        <div className={styles.heroCopy}>
-          <p className={styles.eyebrow}>Engineering experiment · Ongoing</p>
-          <h1 id="factory-title">Building a Software Factory That Learns</h1>
-          <p className={styles.lead}>What if every software engineering task made the next one cheaper, faster and more reliable?</p>
-          <p className={styles.intro}>
-            The Software Factory is my ongoing experiment in building an AI-assisted engineering system that accumulates reusable knowledge through skills, deterministic verification, specialised reviewers and acceptance harnesses. Rather than measuring success by how quickly AI generates code, I measure the quality of accepted outcomes, the cost of achieving them and whether the system improves with every iteration.
-          </p>
+        <div className={styles.overviewHeroGrid}>
+          <div className={styles.heroCopy}>
+            <p className={styles.eyebrow}>Engineering experiment · Ongoing</p>
+            <h1 id="factory-title">Building a Software Factory That Learns</h1>
+            <p className={styles.lead}>What if every software engineering task made the next one cheaper, faster and more reliable?</p>
+            <p className={styles.intro}>
+              The Software Factory is my ongoing experiment in building an AI-assisted engineering system that accumulates reusable knowledge through skills, deterministic verification, specialised reviewers and acceptance harnesses. Rather than measuring success by how quickly AI generates code, I measure the quality of accepted outcomes, the cost of achieving them and whether the system improves with every iteration.
+            </p>
+          </div>
+          <aside className={styles.overviewHeroPanel} aria-labelledby="loop-summary">
+            <h2 id="loop-summary">Use real work to improve the next delivery</h2>
+            <ol className={styles.process} aria-label="Discover, implement, verify, learn and reuse">
+              {processSteps.map((step, index) => (
+                <li key={step}>
+                  <span>{step}</span>
+                  {index < processSteps.length - 1 && <span className={styles.stepArrow} aria-hidden="true">→</span>}
+                </li>
+              ))}
+            </ol>
+            <p><Link href="#how-title">How the factory works</Link></p>
+          </aside>
         </div>
         <div className={styles.signature} aria-hidden="true" />
       </header>
 
+      <section className={styles.section} aria-labelledby="cost-title">
+        <h2 id="cost-title">Cost per execution</h2>
+        <p>The first automatically reconciled execution establishes a baseline for this checkout.</p>
+        <CostHistory rows={history} />
+        <p><Link href={analyticsPath}>Explore periods, entities and coverage</Link></p>
+      </section>
+
+      <section className={styles.section} aria-labelledby="efficiency-title">
+        <h2 id="efficiency-title">Self-improvement efficiency</h2>
+        <p>I track the investment in reusable changes and wait for comparable accepted work before I claim a saving.</p>
+        <ul className={styles.linkList}>
+          <li><Link href={improvementPath}>See the improvement history</Link></li>
+          <li><Link href={caseStudyPath}>Building the Software Factory with the Software Factory</Link></li>
+        </ul>
+      </section>
+
+      <section className={styles.section} aria-labelledby="directory-title">
+        <h2 id="directory-title">Meet the factory</h2>
+        <ul className={styles.linkList}>{entityKinds.map((kind) =>
+          <li key={kind}><Link href={entityPath(kind)}>{kind[0].toUpperCase() + kind.slice(1)}</Link></li>
+        )}</ul>
+      </section>
+
       <section className={styles.section} aria-labelledby="why-title">
         <div className={styles.readingColumn}>
           <p className={styles.eyebrow}>Why I am doing this</p>
-          <h2 id="why-title">Use real work to improve the next delivery</h2>
+          <h2 id="why-title">Why I use my own website</h2>
           <p>
             I use my own website as a real engineering environment. Every improvement is an opportunity to test how the factory discovers problems, implements changes, verifies results and turns what it learns into reusable capabilities.
           </p>
@@ -91,15 +132,6 @@ export default function SoftwareFactoryPage() {
       <section className={styles.section} aria-labelledby="how-title">
         <p className={styles.eyebrow}>The working loop</p>
         <h2 id="how-title">How the factory works</h2>
-        <ol className={styles.process} aria-label="Discover, implement, verify, learn and reuse">
-          {processSteps.map((step, index) => (
-            <li key={step}>
-              <span className={styles.stepNumber}>{String(index + 1).padStart(2, '0')}</span>
-              <span>{step}</span>
-              {index < processSteps.length - 1 && <span className={styles.stepArrow} aria-hidden="true">→</span>}
-            </li>
-          ))}
-        </ol>
         <div className={styles.capabilities}>
           <article className={styles.capability}>
             <h3>Reusable skills</h3>

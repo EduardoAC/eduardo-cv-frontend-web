@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next';
 import { details, talkPath } from '@/lib/speaker/appearances';
 import { getTalkCover } from '@/lib/speaker/resources';
+import { entities, entityKinds, entityPath, executionPath, executions, factoryPath, improvementLink, improvements, observations } from '@/lib/factory/evolution';
 import { learningArticles, learningPath } from '@/content/factory/learning';
 import { BLOG_AUTHOR_PATH } from '@/lib/blog/author';
 import { getAllPosts } from '@/lib/blog/markdown';
@@ -91,6 +92,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
+  const factoryPages = [
+    factoryPath + '/analytics', factoryPath + '/learning', factoryPath + '/improvements',
+    ...entityKinds.map((kind) => entityPath(kind)),
+    ...entities.map((entity) => entityPath(entity.kind, entity.slug)),
+    ...[...executions, ...observations].map(({ id }) => executionPath(id)),
+    ...improvements.map(({ slug }) => improvementLink(slug)),
+  ].map((path) => ({ url: baseUrl + path, priority: 0.6 }));
+
   const factoryLearningPages = learningArticles.map(({ slug }) => ({
     url: `${baseUrl}${learningPath(slug)}`,
     priority: 0.6,
@@ -107,5 +116,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     };
   });
 
-  return [...pages, ...talkPages, ...authorPages, ...blogArchivePages, ...topicPages, ...tagArchives, ...articlePages, ...factoryLearningPages];
+  return [...pages, ...talkPages, ...authorPages, ...blogArchivePages, ...topicPages, ...tagArchives, ...articlePages, ...factoryPages, ...factoryLearningPages];
 }

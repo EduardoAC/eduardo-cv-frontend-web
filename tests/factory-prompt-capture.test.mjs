@@ -5,6 +5,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import test from 'node:test';
 import { captureTree, collect, rolloutRows, snapshot } from '../scripts/factory/capture-prompt.mjs';
+import { completedCapture, findCapture } from '../scripts/factory/verify-capture.mjs';
 
 const start = '2026-12-05T10:00:00.000Z';
 const finish = '2026-12-05T10:00:03.000Z';
@@ -29,6 +30,22 @@ function store(t) {
   t.after(() => fs.rmSync(directory, { force: true, recursive: true }));
   return directory;
 }
+
+test('completed capture verification binds native workspace and rejects missing or duplicate snapshots', (t) => {
+  const directory = store(t);
+  const rows = [{ type: 'session_meta', payload: { id: session, cwd: process.cwd() } }, started, response,
+    { type: 'event_msg', timestamp: finish, payload: { type: 'task_complete', turn_id: 'turn-1' } }];
+  const { value } = completedCapture(rows, process.cwd());
+  assert.throws(() => completedCapture(rows, directory), /workspace differs/);
+  assert.throws(() => completedCapture(rows.slice(0, -1), process.cwd()), /No completed native turn/);
+  assert.throws(() => findCapture(directory, value.id), /found 0/);
+  const file = collect(event, rows, directory);
+  assert.deepEqual(findCapture(directory, value.id), value);
+  const duplicate = path.join(path.dirname(path.dirname(file)), 'duplicate-' + value.id);
+  fs.mkdirSync(duplicate, { mode: 0o700 });
+  fs.copyFileSync(file, path.join(duplicate, 'execution.json'));
+  assert.throws(() => findCapture(directory, value.id), /found 2/);
+});
 
 test('native items retain duration and exclude arguments, results and unverified costs', () => {
   const value = snapshot([started, response, response, shell], session, 'turn-1', 'Stop');
@@ -76,6 +93,20 @@ test('hook replay has one private snapshot and recovers a prior recorded interru
   assert.equal(recovered.finished_at, finish);
   assert.equal(collect(event, [started, response, shell], root), file);
   assert.equal(JSON.parse(fs.readFileSync(file)).outcome, 'interrupted');
+});
+
+test('Interrupt marks only an existing snapshot without rebuilding native evidence', (t) => {
+  const root = store(t);
+  const interrupt = { ...event, hook_event_name: 'Interrupt' };
+  const unreadable = () => { throw Error('Interrupt must not read native evidence'); };
+  assert.equal(collect(interrupt, [], root, unreadable), null);
+  const file = collect(event, [started, response, shell], root);
+  const before = JSON.parse(fs.readFileSync(file));
+  assert.equal(collect(interrupt, [], root, unreadable), file);
+  assert.deepEqual(JSON.parse(fs.readFileSync(file)), { ...before, interruption_observed: true });
+  const updated = fs.statSync(file);
+  collect(interrupt, [], root, unreadable);
+  assert.equal(fs.statSync(file).ino, updated.ino);
 });
 
 function collectInChild(root, rows, hookEvent = event) {

@@ -3,6 +3,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { BLOG_AUTHOR_PATH } from '@/lib/blog/author';
 import { learningArticles, learningPath } from '@/content/factory/learning';
+import { caseStudy } from '@/lib/factory/evolution';
+import EvolutionEvidence from '../../EvolutionEvidence';
+import { FactoryNav } from '../../FactorySections';
 import styles from '../../SoftwareFactoryPage.module.scss';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -45,15 +48,18 @@ export default async function LearningArticlePage({ params }: Props) {
         <ol>
           <li><Link href="/projects">Projects</Link></li>
           <li><Link href={factoryPath}>Software Factory</Link></li>
+          <li><Link href={factoryPath + '/learning'}>Learning</Link></li>
           <li aria-current="page">{article.title}</li>
         </ol>
       </nav>
+      <FactoryNav active="learning" />
       <article className={styles.learningArticle}>
         <header>
           <h1>{article.title}</h1>
           <p>By <Link href={BLOG_AUTHOR_PATH}>Eduardo Aparicio Cárdenes</Link></p>
         </header>
         {article.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+        {article.slug === caseStudy && <EvolutionEvidence />}
         <footer><Link href={`${factoryPath}#evidence-title`}>Review the Software Factory engineering evidence</Link></footer>
       </article>
     </main>

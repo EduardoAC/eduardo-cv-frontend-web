@@ -1,0 +1,95 @@
+import inventory from '@/content/factory/inventory-v1.1.0.json';
+import data from '@/content/factory/evolution-v1.1.0.json';
+import historical from '@/content/factory/telemetry-v1.0.0.json';
+import type { CostRow } from './cost-history';
+
+export const factoryPath = '/projects/software-factory';
+export const entityKinds = ['agents', 'skills', 'tools'] as const;
+export type EntityKind = typeof entityKinds[number];
+export const navigation = [
+  ['Overview', ''], ['Analytics', 'analytics'], ['Agents', 'agents'], ['Skills', 'skills'],
+  ['Tools', 'tools'], ['Improvements', 'improvements'], ['Learning', 'learning'],
+] as const;
+
+export const caseStudy = 'building-the-software-factory-with-the-software-factory';
+export const caseStudyPath = factoryPath + '/learning/' + caseStudy;
+export const improvementPath = factoryPath + '/improvements';
+export const analyticsPath = factoryPath + '/analytics';
+export const entityPath = (kind: string, slug?: string) => factoryPath + '/' + kind + (slug ? '/' + slug : '');
+export const executionPath = (slug: string) => factoryPath + '/executions/' + slug;
+
+export const entities = inventory.entities;
+export type Entity = typeof entities[number];
+export const entityId = (entity: Entity) => entity.kind + '/' + entity.slug;
+export const findEntity = (id: string) => entities.find((entity) => entityId(entity) === id);
+export const linksFor = (id: string) => inventory.edges
+  .filter((edge) => edge.from === id || edge.to === id)
+  .flatMap((edge) => {
+    const entity = findEntity(edge.from === id ? edge.to : edge.from);
+    return entity ? [{ entity, relation: edge.kind }] : [];
+  });
+
+export const feature = data.feature;
+export const executions = data.executions;
+export const observations = historical.observations;
+export const verifiedExecutionTitle = 'Automatic hook verification';
+export const history: CostRow[] = [
+  ...executions.map((execution) => {
+    const prices: CostRow['estimate'][] = execution.charges.map((charge) => charge.estimate);
+    const estimates = prices.flatMap((estimate) => estimate ? [estimate] : []);
+    const currency = estimates[0]?.currency;
+    return {
+      id: execution.id, title: verifiedExecutionTitle, date: execution.finished.slice(0, 10), at: execution.finished, href: executionPath(execution.id),
+      measured: execution.executionComplete, tokens: execution.streams[0].exclusive?.total_tokens ?? null,
+      seconds: execution.duration / 1_000, estimate: currency && estimates.length === execution.charges.length
+        && estimates.every((estimate) => estimate.currency === currency)
+        ? { currency, amount: estimates.reduce((total, estimate) => total + estimate.amount, 0) } : null,
+    };
+  }),
+];
+export const historicalWindows = observations.map((observation) => ({
+  id: observation.id, title: observation.label, date: observation.date, href: executionPath(observation.id),
+  measured: false, tokens: observation.total, seconds: observation.elapsedSeconds, estimate: null,
+}));
+
+export function entityHistory(entity: Entity): CostRow[] {
+  if (entity.kind !== 'tools') return [];
+  return executions.flatMap((execution) => execution.streams.flatMap((stream) => stream.tools
+    .filter((tool) => tool.slug === entity.slug)
+    .map((tool, index) => ({ id: tool.id, title: entity.label + ' invocation ' + (index + 1),
+      date: (tool.finished ?? execution.finished).slice(0, 10), at: tool.finished ?? undefined,
+      href: executionPath(execution.id), measured: false,
+      tokens: null, seconds: tool.duration === null ? null : tool.duration / 1_000, estimate: null }))));
+}
+
+export const improvements = [
+  {
+    slug: 'prove-capture-in-the-actual-checkout', date: '2026-12-05',
+    title: 'Verify capture in the active checkout',
+    problem: 'The previous hook definition pointed at another worktree. Checking project settings alone left automatic capture unproved.',
+    rationale: 'Bind verification to the native workspace and compare the saved snapshot with the completed rollout.',
+    result: 'An ordinary prompt created its own canonical record, and the recorded requests reconciled after Stop.',
+    links: ['skills/software-factory', 'tools/collector', 'tools/report'],
+    source: 'scripts/factory/verify-capture.mjs',
+    responsible: 'Owner and orchestration',
+    investment: 'Shared preflight setup',
+    evidence: executionPath(executions[0].id),
+  },
+  {
+    slug: 'separate-observed-usage-from-execution-cost', date: '2026-12-05',
+    title: 'Give historical windows their own scope',
+    problem: 'A partial review window can show real consumption without measuring the cost of the whole execution.',
+    rationale: 'Keep the published observations, then apply the per-execution denominator only to reconciled attempts with a verified scope.',
+    result: 'Readers can inspect historic figures and follow links to the definition of each boundary.',
+    links: ['skills/software-factory', 'skills/factory-outcome-audit', 'tools/report'],
+    source: 'scripts/factory/evolution-projection.mjs',
+    responsible: 'Owner and orchestration',
+    investment: 'Shared projection and acceptance work',
+    evidence: analyticsPath + '#history',
+  },
+];
+
+export const improvementLink = (slug: string) => improvementPath + '/' + slug;
+export const formatAmount = (value: number | null) => value === null ? 'Unavailable'
+  : new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 }).format(value);
+export const sourceUrl = (file: string) => 'https://github.com/EduardoAC/eduardo-cv-frontend-web/blob/main/' + file;
