@@ -15,21 +15,25 @@ export default function Introduction() {
     <section className={styles.introduction}>
       <Image
         src={heroImageSrc}
-        alt={`Portrait of ${AUTHOR_NAME} standing outdoors`}
+        alt=""
         width={heroImageDimensions.width}
         height={heroImageDimensions.height}
         sizes={HOME_HERO_IMAGE_SIZES}
         priority
         className="snap-img-fluid"
       />
+
       <div className={styles['title-block']}>
-        <h1>
-          {AUTHOR_NAME}
-          <div className={`${styles.subtitle}`}>
-            {AUTHOR_POSITIONING}
-          </div>
-        </h1>
-        <p className={`hidden-sm heading3 color-text-emphasis`}>One place that define my worker soul and share it with you</p>
+        <h1>{AUTHOR_NAME}</h1>
+
+        <p className={styles.subtitle}>
+          {AUTHOR_POSITIONING}
+        </p>
+
+        <p className={styles.description}>
+          Building scalable software, solving complex engineering
+          challenges and sharing what I learn along the way.
+        </p>
       </div>
     </section>
   )
