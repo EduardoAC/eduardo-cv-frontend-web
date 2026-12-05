@@ -5,7 +5,7 @@ description: Coordinate scoped delivery for web features, redesigns and cross-cu
 
 # Software factory
 
-Identify the audience, job and reviewed starting point. Mark intentional changes, approved protections and adaptable patterns. Use the nearest native check for a local edit, relevant caller journeys for a behaviour change, and independent review for a redesign, migration or shared risk. Read only the relevant specialists.
+Identify the audience, job and reviewed starting point. Mark intentional changes, approved protections and adaptable patterns. Use the nearest native check for a local edit, relevant caller journeys for a behaviour change, and independent review for a redesign, migration or shared risk. Apply the [context and evidence controls](#context-and-evidence-controls).
 
 - Voice or factual claims → editorial-identity. Composition or interaction → web-experience-design.
 - Component boundaries or rendering ownership → frontend-architecture.
@@ -14,11 +14,23 @@ Identify the audience, job and reviewed starting point. Mark intentional changes
 
 Use [formal delivery](references/delivery.md) when a formal gate is needed. Otherwise record the smallest useful evidence against the final candidate. Keep private materials outside runtime assets. Report unresolved checks. Release actions need separate authorisation.
 
+For material rendered composition, load web-experience-design, editorial-identity and visual-regression. Use the [reference matrix](../web-experience-design/SKILL.md#visual-authority) and send it with protected surfaces and actual rendered evidence to the selected reviewer.
+
 When creating or proposing a task branch, use `feature/` as the prefix. Follow the repository’s [branch naming rule](../../../.codex/factory/COMMITS.md#branch-names) for Git branches and worktrees.
+
+## Context and evidence controls
+
+Start native usage capture before loading substantial context. Read applicable instructions, the active contract and latest handoff. Discover specialists from tracked summaries. Open only the relevant rules and bounded references. Use deterministic selectors and filtered results for evidence. Reuse validation when source, configuration, runtime, assets and contract identities support it.
+
+Treat peak provider input as an advisory signal. Start with 64,000 tokens for a narrow check or reviewer, 120,000 for a scoped delivery and 180,000 for cross-cutting work. If first or peak input exceeds the class budget, investigate what was loaded, cut repeated evidence and summarise the relevant findings. Use a clean handoff if the first reviewer response already exceeds its threshold or if context keeps growing. Record the action and retain every required check. Treat missing allowance as unknown and enforce spending caps only when explicitly authorised. Recalibrate advisory thresholds only with comparable evidence.
+
+Use the [independent review protocol](../../../.codex/factory/REVIEW.md) for fresh reviewer handoffs and targeted re-review. Compare first and peak input, response and tool counts, usage, first-pass verdict and corrections on naturally scheduled, quality-equivalent work before claiming an efficiency gain.
 
 ## Prompt closeout
 
-Measure each owner prompt, including read-only work, from the provider counter before the prompt to the latest available counter before closeout. Report total, input, cached and uncached input, output and reasoning within output where available. Record the model, effort, elapsed time, tool count and cutoff. Mark missing counters and any trailing work outside the measurement. Keep ongoing prompts and phase windows non-overlapping. Keep raw session records private.
+Use [verified prompt capture](../../../content/factory/README.md#opt-in-prompt-capture) where available. Require an ordinary live prompt before treating a hook as verified. Use [factory closeout](../../../content/factory/README.md#close-a-task) as fallback for completed tasks, including read-only work, and for missing phase and participant boundaries. Keep fallback and canonical counters non-additive. Report incremental total, input (cached and uncached), output and reasoning subset, and disclose missing counters, overlap uncertainty and trailing work. Record elapsed time, runtime identity and context evidence in the private observation. Record a budget exceedance and the corrective action taken.
+
+Execute → Measure → Validate → Compare → Learn → Optimise → Reuse. Use the central private observation to compare accepted work of equivalent scope and quality. Inspect first and peak input, repeated tools and rework where observed. Keep learning investment and later savings separate. Use routine deterministic extraction and make semantic decisions during delivery or review.
 
 After each iteration, compare the outcome, checks and owner feedback with the reviewed starting point. Validate and record a reusable improvement in the owning tracked skill, rule, context or test. Keep local decisions local. Record when the evidence supports no change. Use [learn from delivery](references/delivery.md#learn-from-delivery) for a formal replay and verify the resulting guidance in Git.
 
@@ -34,7 +46,7 @@ Keep page-specific approvals in the content source of truth and durable decision
 
 Commit implementation, skill validation and discovery recommendations sequentially. Invoke [factory-outcome-audit](../factory-outcome-audit/SKILL.md) as a distinct read-only acceptance phase for formal delivery. Supply the original baseline, candidate SHA, frozen gates, owner edits and evidence. Route confirmed defects to implementation within the caller's shared repair budget, preserve verdicts and re-audit against the original baseline. Reconcile evidence-only final commits against the accepted candidate.
 
-Measure incremental usage with non-overlapping phase boundaries and record failed attempts and verified outcomes. Lower consumption alone does not establish efficiency.
+Measure incremental usage with non-overlapping phase boundaries and record failed attempts and verified outcomes. Record implementation, measurement and publication readiness separately. A working measurement system supports future comparisons. Efficiency and learning ROI require measured, quality-equivalent outcomes.
 
 When owner requirements change, amend the active acceptance contract before re-audit and retain prior verdicts. Investigate consumers and blast radius before refactoring. Reuse existing capabilities and prefer the smallest sufficient correction. Preserve legitimate exceptions, with evidence for any new abstraction. Check the generated result across every affected surface and protected caller.
 

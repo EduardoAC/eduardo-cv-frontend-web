@@ -11,11 +11,15 @@ Owner-approved exact wording is binding across content and generated output. Pre
 
 Keep each page’s editorial role and carry the same approved context into shared invitations. Review edits for generic phrasing, repeated copy that serves the same purpose, implied causes and lost caveats. Preserve attribution and link destinations. Ask before adding private recollections, unapproved details or quotations. Get Eduardo’s sign-off for material changes to how he presents his identity.
 
+For case-study composition, use the [visual authority rule](../web-experience-design/SKILL.md#visual-authority) to select the current page archetype. Adapt hierarchy and reading measure before proposing changes to approved headings, facts or copy.
+
 When adapting speaker notes, use the approved public story to explain how the experience changed Eduardo’s judgement. Keep rehearsal cues and incidental personal details private. Preserve the tension between a provocative title and the conclusion it earns, and identify hypothetical examples in the copy.
 
 Name the reader's takeaway at the scope the source supports. An overview connects changes across an engineering journey. A methodology teaches a transferable process, a worked example applies it, and a historical appearance can record what was known at that point. Let the source set the order. Show the constraint, the choice and its consequence. Where evidence allows, explain how choices changed what the team could do next and where responsibilities stayed separate. This demonstrates technical direction and judgement through the work. Preserve the personal thread and credit individual decisions and team outcomes accurately.
 
 Ground outcome claims in the source, metric, population, time window and contributing changes. Distinguish an isolated experiment, an intermediate measure and a combined rollout outcome. Describe an estimate with its basis and keep observed effects separate from proposed benefits. Leave unsupported causality or generalisation out of titles, descriptions and copy.
+
+For Software Factory case studies, match each numeric claim to the published observation window and explain the engineering decision in Eduardo’s first-person voice. Verify changing numbers against the allowlisted projection and keep measured outcomes, hypotheses and open questions distinct. Follow the [public engineering evidence rules](../software-factory/references/delivery.md#public-engineering-evidence).
 
 When an issuer provides more than one historical snapshot, retain the dates and scopes separately. Tie each published number to the specific evidence the reader can inspect. Record whether the source was reviewed directly or supplied as a transcription. A later snapshot alone gives no basis for a current or cross-platform total.
 

@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "next dev",
     "predev": "node scripts/generate-site-image-manifest.js && node scripts/generate-blog-manifest.js",
-    "prebuild": "node scripts/generate-site-image-manifest.js && node scripts/generate-blog-manifest.js && node scripts/validate-blog-content.js && node scripts/validate-image-delivery.js && node scripts/validate-speaker-content.js",
+    "prebuild": "node scripts/factory-telemetry.mjs --validate-public && node scripts/generate-site-image-manifest.js && node scripts/generate-blog-manifest.js && node scripts/validate-blog-content.js && node scripts/validate-image-delivery.js && node scripts/validate-speaker-content.js",
     "pretypecheck": "node scripts/generate-site-image-manifest.js && node scripts/generate-blog-manifest.js",
     "postbuild": "node scripts/generate-sw.js && node scripts/generate-speaker-redirects.js && node scripts/verify-blog-output.js && npm run speaker:verify",
     "build": "next build --webpack",
@@ -23,6 +23,9 @@
     "blog:verify": "node scripts/verify-blog-output.js",
     "seo:verify": "node scripts/verify-seo-output.js --check",
     "test:seo": "node --test tests/seo-ecosystem.test.mjs",
+    "factory:report": "node scripts/factory-telemetry.mjs",
+    "factory:report:check": "node scripts/factory-telemetry.mjs --check",
+    "test:factory": "node --test tests/factory-telemetry.test.mjs tests/factory-prompt-capture.test.mjs",
     "blog:report": "node scripts/report-blog-benchmarks.js",
     "images:validate": "node scripts/generate-site-image-manifest.js && node scripts/validate-image-delivery.js",
     "images:audit": "node scripts/generate-site-image-manifest.js && node scripts/generate-image-audit-report.js",
@@ -41,7 +44,10 @@
     "worker:typecheck": "tsc -p workers/subscription-handler/tsconfig.json --noEmit",
     "worker:dev": "wrangler dev --config ./workers/subscription-handler/wrangler.toml --env stagee",
     "worker:deploy": "wrangler deploy --config ./workers/subscription-handler/wrangler.toml --env production",
-    "generate-csp-hashes": "node scripts/generate-csp-hashes.ts"
+    "generate-csp-hashes": "node scripts/generate-csp-hashes.ts",
+    "factory:usage": "node scripts/factory/capture-usage.mjs",
+    "factory:closeout": "node scripts/factory/closeout.mjs",
+    "factory:propose-evidence": "node scripts/factory/propose-evidence.mjs"
   },
   "dependencies": {
     "@sentry/nextjs": "^10.43.0",

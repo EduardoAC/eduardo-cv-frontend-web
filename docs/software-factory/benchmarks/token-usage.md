@@ -199,3 +199,65 @@ This entry preserves the requested incremental benchmark boundary and explicitly
 | Report | `docs/audits/2026-12-03-speaking-performance-metadata-value-audit.md` |
 
 Missing counters are explicitly unavailable rather than recorded as zero. The benchmark requirement is met as a transparent incremental entry; it supports no claim about rankings, traffic, click-through rate, recording views, or reduced model cost.
+
+## 2026-12-05 · Software Factory Showcase v1.0.0
+
+| Measure | Observed evidence |
+|---|---|
+| Task class | Static project page, telemetry adapter, offline analytics and evidence review |
+| Baseline | `c6e7b59b6491d9f7cc81c710b27d96647cbfc3fc` from local `origin/main` |
+| Primary rollout | 6,143,781 total through 06:09:02.568 UTC. 6,072,486 input, including 5,788,160 cached and 284,326 uncached. 71,295 output, including 25,130 reasoning. |
+| Interrupted prompt | Runtime reported gpt-6-luna at medium effort. Its last sampled cumulative count was 3,170,108 through 06:03:45.673 UTC. |
+| Reissued prompt | Runtime reported gpt-6.2-sol at medium effort. Through the primary cutoff the delta was 2,973,673 total, including 2,963,659 input (2,819,200 cached and 144,459 uncached) and 10,014 output (348 reasoning). No model override was requested by the orchestrator. |
+| Engineering reviewer | gpt-6.2-sol at medium effort. 2,786,978 total across initial review and corrective review through 06:09:28.494 UTC. 2,782,476 input, including 2,750,720 cached and 31,756 uncached. 4,502 output, including 112 reasoning. |
+| Measurement boundary | Provider cumulative snapshots from the respective primary and reviewer rollouts. Keep the streams separate until inclusion semantics can be reconciled. Work after the recorded cutoffs, individual failed-tool attribution and approval review counters are unavailable here. |
+| Quality evidence | Production export and lint completed. Five telemetry tests, five SEO tests, five service worker/redirect tests and 36 factory policy tests passed. Native SEO export reported zero findings. Automated main-content accessibility checks passed at six theme and viewport combinations after the keyboard focus repair. |
+| Cost and configuration | Billed cost, rate estimate and credits unavailable. Prior speaking work is a historical observation with different scope. There is no matched quality-equivalent comparison or measured saving. |
+
+The engineering reviewer reproduced mismatched CLI and browser input validation and cumulative-cost inflation. The adapter now embeds the same validator in both contexts and withholds cumulative costs whose semantics are unspecified. Keep any future offline import control bound to the same versioned validator as the generator. The malformed-value browser replay and fixture-only accounting cases retain this behaviour without importing live run records.
+
+Additional independent review boundaries for the same delivery:
+
+| Role | UTC cutoff | Model / effort | Input (cached / uncached) | Output (reasoning subset) | Total |
+|---|---|---|---:|---:|---:|
+| Editorial | 06:10:39.032 | gpt-6.2-sol / medium | 491,535 (478,720 / 12,815) | 703 (19) | 492,238 |
+| Design | 06:12:19.751 | gpt-6.2-sol / medium | 1,514,203 (1,467,904 / 46,299) | 1,597 (73) | 1,515,800 |
+
+The editorial reviewer matched 14 supplied copy checks, then identified claims that would become stale when real data arrived. The design reviewer found that an empty table hid headers on mobile and observed one sandbox-blocked browser launch. The repaired page uses projection-aware evidence, presents the no-data message without a table, and passed a final six-viewport-and-theme browser replay. The telemetry test suite subsequently added a sixth case for cumulative counter resets and cost withholding.
+
+The SEO reviewer approved S09 for the frozen local export. Its gpt-6.2-sol medium snapshot through 06:13:22.659 UTC was 334,968 total, with 333,904 input (329,728 cached and 4,176 uncached) and 1,064 output (zero reasoning).
+
+A later primary snapshot through 06:13:14.723 UTC recorded 9,961,503 total across both owner prompts, with 9,882,201 input (9,584,384 cached and 297,817 uncached) and 79,302 output (26,344 reasoning). The reissued prompt accounts for 6,791,395 of that primary total at this cutoff. Review totals retain their separate measurement boundaries.
+
+The factory learning reviewer recorded 348,248 total at 06:14:25.391 UTC on gpt-6.2-sol at medium effort. Input was 347,534, including 336,896 cached and 10,638 uncached. Output was 714 with zero reasoning. The review identified a gap between the tracked CLI tests and the browser replay. The added deterministic test runs the validator embedded in the generated report against malformed values. A naturally scheduled repeat of the same class, frozen rubric, harness and cache state can establish the next comparable observation without allocating a separate paid trial.
+
+## 2026-12-05 · Showcase follow-up
+
+The previous reissued execution reconciles to 56 unique provider responses through the reported boundary: 8,648,544 total, including 8,627,126 input (8,461,696 cached and 165,430 uncached) and 21,418 output (2,024 reasoning). First response input was 131,263, last and maximum 171,807. The repeated billing of a large effective input per response explains the cumulative volume. It does not identify which instructions were included in each response. Within the same time window there were 53 tool calls, one exact repeated call and 59,995 serialised bytes across 53 tool results. These byte and call measures are context exposure proxies, not provider token attribution.
+
+The previous engineering and design review streams were 4,302,778 of 5,478,232 reported reviewer tokens (78.5%). Their amounts remain separate from the primary counter. Available primary events do not attribute usage to inherited conversation, individual skill reads, repeated file calls with changed arguments, compression, or repairs. Full original reviewer event identities, approval service counters, cost and credit fields, and explicit cross-stream inclusion semantics were not established. These gaps prevent a verified grand total and causal cost comparison.
+
+Progressively load references, give each reviewer a compact frozen contract in a fresh context, reuse unchanged artefacts and re-review affected gates after corrections. On naturally scheduled equivalent work, compare first/peak response input, response count, end-to-end observed usage, first-pass verdict and repair count under the same rubric. Preserve all required reviewer coverage. Do not attribute a future saving to a single change without a matched design that isolates it.
+
+### Follow-up run boundary and local acceptance
+
+The primary follow-up recorded 7,105,564 total through 06:27:22.878 UTC. Across 35 provider responses, input was 7,088,118 (7,046,144 cached and 41,974 uncached) and output was 17,446 (2,518 reasoning). The single turn reconciled exactly at the cutoff. The runtime reported gpt-6.2-sol at medium effort. This boundary includes the work leading to the accounting fixture correction and earlier failed test. It excludes later closeout.
+
+The independent reviewer used 1,258,079 observed tokens over three passes through 06:26:59.767 UTC. Input was 1,251,717 (1,174,016 cached and 77,701 uncached), and output was 6,362 (296 reasoning). Keep these streams separate. A full billing aggregate and isolated phase usage are unavailable. The independent audit approved the final skill-accounting correction and remained blocked on all-role coverage and cross-stream inclusion semantics.
+
+Local export and verification passed with 103 HTML files, 7,500 anchors and zero native SEO findings. Six responsive captures matched the previous accepted baseline pixel for pixel with zero main-region Axe violations. Three fresh loopback mobile samples measured 48–68 ms LCP, zero layout shift and 303,865 transfer bytes each. The report also passed offline import and period filtering. The fixture-only acceptance replay passed 12 tests. No comparable real learning return has been established.
+
+The follow-up's retained native capture reports first-response input of 175,147 and peak input of 218,680 for the primary window. It reports 21 reviewer responses through the separate reviewer cutoff. Reviewer response-level input bounds are unavailable.
+
+## 2026-12-05 · Showcase historical evidence and context maintenance
+
+The primary window starts after 06:37:40.461 UTC. The native turn reports `gpt-6.2-sol` at medium effort. Its response sum reconciles to the turn counter after 565.5 elapsed seconds. The scoped outcome reviewer used the registered factory-learning role (`gpt-6.2-sol`, medium) and reported one later cumulative capture that supersedes its initial sample.
+
+| Stream | UTC cutoff | Responses | Tool calls | First input | Peak input | Input | Cached input | Uncached input | Output | Reasoning subset | Total |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Primary rollout | 2026-12-05T06:47:05.988Z | 53 | 52 | 23,824 | 115,235 | 4,688,396 | 4,586,880 | 101,516 | 23,672 | 4,774 | 4,712,068 |
+| Independent outcome reviewer | 2026-12-05T06:45:40.662Z | 17 | 16 | 21,659 | 81,203 | 1,052,108 | 973,056 | 79,052 | 6,882 | 1,268 | 1,058,990 |
+
+This iteration is factory maintenance. The primary window covers the import, guidance, validation, failed default-runtime and build attempts, correction and release checks. The reviewer window covers the original review and targeted correction. One demonstrated defect made missing input look measured. The corrected counters and negative controls passed independent re-review. Subtask token allocation to guidance, repair and validation is unavailable, as are approval-service usage, cross-stream billing inclusion, bill, credits and causal attribution to individual context controls. The receipt, its commit and final checks fall after this sample. No matched repeat or positive learning return was measured.
+
+Candidate `0ffce31` added nine historical task observations, kept the public empty state, and passed the 14 telemetry tests, 36 factory policy tests, independent corrective review, and offline Chromium smoke. Local lint, app and worker type checks, static export, 111 Speaking tests, four Mentoring release tests, five service-worker tests and five SEO tests passed. Native SEO reported zero findings across 103 pages. The local export reused the exact cached Inter font files after the remote fetch failed. The local Wrangler check used the installed binary's supported compatibility date. Prior visual, accessibility and performance captures remain applicable to the unchanged public inputs.

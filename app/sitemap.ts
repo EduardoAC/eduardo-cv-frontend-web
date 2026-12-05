@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next';
 import { details, talkPath } from '@/lib/speaker/appearances';
 import { getTalkCover } from '@/lib/speaker/resources';
+import { learningArticles, learningPath } from '@/content/factory/learning';
 import { BLOG_AUTHOR_PATH } from '@/lib/blog/author';
 import { getAllPosts } from '@/lib/blog/markdown';
 import {
@@ -31,6 +32,7 @@ const staticRoutes: Array<{
   { path: '/mentoring', priority: 0.7 },
   { path: '/forum', priority: 0.6 },
   { path: '/projects/how-do-i-build-it', priority: 0.6 },
+  { path: '/projects/software-factory', priority: 0.7 },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -89,6 +91,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
+  const factoryLearningPages = learningArticles.map(({ slug }) => ({
+    url: `${baseUrl}${learningPath(slug)}`,
+    priority: 0.6,
+  }));
+
   const talkPages = details.map((talk) => {
     const { slug, deck } = talk;
     const imagePaths = new Set(deck?.slides.map(({ preview }) => preview.src));
@@ -100,5 +107,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     };
   });
 
-  return [...pages, ...talkPages, ...authorPages, ...blogArchivePages, ...topicPages, ...tagArchives, ...articlePages];
+  return [...pages, ...talkPages, ...authorPages, ...blogArchivePages, ...topicPages, ...tagArchives, ...articlePages, ...factoryLearningPages];
 }

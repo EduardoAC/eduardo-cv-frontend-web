@@ -86,6 +86,23 @@ export const projectSections: ProjectSection[] = [
 
 export const projectEntries: ProjectEntry[] = [
   {
+    slug: 'software-factory',
+    title: 'Building a Software Factory That Learns',
+    summary:
+      'An evidence-driven experiment in making AI-assisted software engineering more accurate, repeatable and cost-efficient through reusable skills, specialised reviewers and acceptance harnesses.',
+    tier: 'featured',
+    typeLabel: 'Engineering experiment',
+    techTags: ['AI-assisted engineering', 'Quality measurement', 'Reusable learning'],
+    status: 'In Progress',
+    primaryCta: {
+      label: 'Explore the experiment',
+      href: '/projects/software-factory',
+    },
+    order: 0,
+    sectionId: 'featured',
+    showInItemList: true,
+  },
+  {
     slug: 'genx-api',
     title: 'GenX API',
     summary:

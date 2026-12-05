@@ -1,0 +1,157 @@
+# Software Factory telemetry · v1.0.0
+
+`content/factory/telemetry-v1.0.0.json` is the reviewed public snapshot. The build validates it against the allowlist in `schemas/factory-telemetry-public-v1.0.0.schema.json`. The current snapshot publishes selected verified historical windows. An empty snapshot remains supported. Private reports and import envelopes stay outside the repository and the static export.
+
+With the repository's Node 24 runtime, run `npm run factory:report` and open `generated/factory-telemetry/dashboard.html` directly. The generated HTML and JSON are deterministic for a given snapshot. The snapshot timestamp is shown when the source establishes it.
+
+## Import a completed export
+
+Use a user-approved exchange directory outside both worktrees. Use immutable, uniquely named exports. The local v1.1.0 adapter wraps the unchanged upstream per-run schema. Its JSON envelope has `schema_version`, optional `generated_at`, `registered_agents`, `runs` and `outcomes`. The registry identifies each agent by `agent_id`, with role, model and nullable reasoning effort. The executable adapter and test fixtures specify the required task fields. The factory closeout command creates this format from supported native records.
+
+```sh
+npm run factory:report -- --input /path/to/completed-export.json \
+  --out-public /path/to/review/projection.json \
+  --out-dashboard /path/to/review/dashboard.html
+```
+
+Run the import against a completed sanitised export. Review provenance and disclosure before copying a snapshot to the public source. Retain sanitised snapshots in Git. Technical measures, API-equivalent costs and verified equivalent credits are eligible under the [public engineering evidence rules](../../.agents/skills/software-factory/references/delivery.md#public-engineering-evidence). Personal expenditure requires separate approval. Schema validation checks shape and accounting consistency. Release review checks the values and publication scope.
+
+## Compare configurations
+
+Before collecting observations, freeze the task class, matched case IDs, input or complexity match, rubric and gates, model version and effort, reviewer roles, topology, skill versions and loading strategy, harness revision, and tool/cache state. Record every attempt, including review, retries and learning work. Compare only accepted outcomes against the same cases and gates. The initial comparator requires scores of at least 95, full quality coverage, no loss of recall, and no increase in high-priority false positives or reduction in quality score. Use two or more matched cases to mark a candidate eligible for further evaluation. Keep the authorised configuration as provisional until repeated evidence supports a task-specific change.
+
+Rank eligible configurations on attributable billed cost with a common basis and currency. If bills are unavailable, compare observed end-to-end tokens and leave cost unknown. Consider elapsed time and rework as tie breakers. Preserve distinct trade-offs where no option dominates. Keep learning investment and steady-state use separate and withhold savings and break-even until a matched positive saving is measured. Never add skill associations or inclusive rollups to leaf usage.
+
+Run `npm run test:factory` to exercise the import and projection with synthetic records that stay out of runtime data.
+
+## Runtime capture and acceptance
+
+For a read-only native counter receipt, run `npm run factory:usage -- <after-UTC> [through-UTC]`. It reads only the active chat and reconciles deduplicated response usage against native turn counters. To attach a receipt to the offline report, keep the receipt and both explicit report output paths outside all repository worktrees. Never pass a private receipt through the site build.
+
+### Close a task
+
+Keep a private manifest alongside a dedicated exchange directory with mode 0700 outside all repository worktrees. Use Node 24. At task start pin the native boundary. During execution register the primary, delegates and independent reviewers, including participants whose usage is unavailable. Retain phase cutoffs and attempt outcomes as work progresses. Use the same procedure for a read-only audit or a standalone review. A reviewer attached to a parent task returns their windows to the parent for one registration.
+
+```sh
+umask 077
+mkdir -p "$FACTORY_EXCHANGE"
+npm run factory:usage -- "$FACTORY_START"
+npm run factory:closeout -- "$FACTORY_EXCHANGE" "$FACTORY_MANIFEST"
+```
+
+The manifest is a private JSON object. Replace example values with observed values. The exchange stores only final observation JSON files and the offline `dashboard.html`. Keep manifests and any underlying evidence in a sibling directory.
+
+```json
+{
+  "task_id": "unique-task-id",
+  "label": "Task label",
+  "task_class": "Scoped delivery",
+  "revision": "candidate Git SHA or frozen dirty candidate identity",
+  "quality_evidence": "Observed verdict, gate evidence, and failed/retried tool steps where applicable",
+  "accepted": false,
+  "investment_type": "steady_state",
+  "context_class": "scoped",
+  "participants": [
+    {
+      "id": "primary", "role": "Implementation", "model": "Actual native model", "effort": "medium",
+      "parent": null, "rollout": "native rollout UUID or null",
+      "segments": [
+        { "after": "2026-01-01T00:00:00.000Z", "through": "2026-01-01T00:01:00.000Z",
+          "attempt": 1, "status": "completed", "phase": "Implementation" }
+      ]
+    }
+  ]
+}
+```
+
+Use participant-local IDs and set a delegate’s `parent` to its parent ID. Use `rollout: null` and `effort: null` when unavailable. Include every attempt with `completed`, `failed`, `interrupted` or `unavailable`; use consecutive windows `(after, through]` for phases in the same stream. Use millisecond UTC timestamps. If the phase boundary is unobserved, use one combined window and record embedded work and unavailable attribution in `quality_evidence`. For a separate learning task use `one_time_learning`, or label dedicated windows as Learning inside the parent task. Optionally supply observed `retry_count`, `elapsed_seconds`, `required_gates`, `passed_gates` and per-window `builds`. Advisory context classes are `narrow` (64,000), `scoped` (120,000) and `cross_cutting` (180,000). Add `context_budget_action` if first or peak input exceeds the class threshold.
+
+Use explicit, fixed cutoffs. Exact replay is idempotent. A conflicting task ID, reused response or overlapping window fails before the dashboard changes. Keep one exchange for the comparison population. Use the same exchange per observation to enforce overlap across tasks. The exchange is single-writer. If the process is interrupted while holding the lock, verify no closeout is running before removing its empty `.closeout.lock` or abandoned temporary file, then replay. The installed integration is a manual closeout command. It does not auto-discover delegates, instrument tool failures or run after the final answer. Unobserved response tails and interruptions, inclusion across participant streams, approval usage, attributable costs and credits remain unavailable. The private dashboard shows observed windows against their individual cutoffs and withholds task-wide usage. Do not infer disjoint accounting from separate UUIDs. Existing validated exports with verified accounting continue to support the quality-first comparator.
+
+The older `factory:propose-evidence` command still generates its legacy research summary to an external path. Its rounded context summary uses a different pair of windows from the main website chart. Use the allowlisted historical rows for the website and offline report.
+
+Projection filters apply to observations. Summary values describe the full input. Role, model, attempt, agent and phase slices share outcome memberships, so only task-level slices expose accepted-task denominators. Credit totals require the provider-reported basis. Withhold cumulative costs when the source supplies no cost delta semantics. For reviewed exclusive skill evidence, supply `skill_exclusive_attribution` with a linked `run_id`, skill `label` and `basis: verified_dedicated_run`. A complete dedicated run appears once and is subtracted from the shared remainder. Linked usage remains separately visible. For ROI, designate an explicit `comparison_reference` cohort and link one-time investment via `learning_comparison_group`.
+
+Report implementation readiness, measurement coverage, local publication readiness and longitudinal outcomes separately. A verified fixture or a functioning importer establishes a capability. Real equivalent repeats establish efficiency and learning ROI.
+
+## Historical observations and publication review
+
+The default dashboard reads the tracked, sanitised v1.1.0 ledger transcription at `docs/software-factory/benchmarks/historical-observations-v1.1.0.json`. Its task records link back to headings in `token-usage.md`. This sanitised ledger is repository-visible and excluded from the website build. Its usage windows are excluded from aggregate accounting. Each outcome’s optional `observation` supplies the source heading, recorded boundary, quality evidence and any measured context counters by run. Use the latest supported window per stream. Preserve superseded snapshots in the source ledger. Where the source explicitly reports both a rollup and its components, label them and keep both non-additive. Evidence-only replays and learning reviews appear as dedicated phases where the source identifies them.
+
+Keep future completed exports immutable and run the import command above. Rerun it with `--check` and the same paths to verify the exact artefacts. Keep private projections and the offline dashboard outside deployable assets.
+
+The website snapshot uses `projectHistoricalObservations` in `scripts/factory-telemetry.mjs` to select individual windows and explicit fields. `--validate-public` compares any populated historical window set with the derived rows. With unresolved inclusion, display primary and reviewer rows independently without an aggregate. Publish exact technical counters with their role, revision and evidence boundary. Private provider identifiers, raw sources and identifying paths stay out of Git and site assets.
+
+## Opt-in prompt capture
+
+The Node 24 collector accepts the native `UserPromptSubmit`, `Stop` and
+`Interrupt` command-hook envelope. It scopes collection to the checkout
+containing the script and the session named by Codex. It makes no network
+or model requests. Project hook loading and trust require explicit owner
+approval. Use the command-hook definition in the delivery handoff and
+review it with `/hooks`. See the
+[Codex hook reference](https://learn.chatgpt.com/docs/hooks).
+
+The private root defaults to `~/.software-factory/telemetry`. Set
+`FACTORY_TELEMETRY_ROOT` in the launching environment to use another
+owner-only directory outside all linked worktrees. Each tracked turn has a
+UTC dated `execution.json` and the root records its installed schema.
+A differing installed schema requires explicit migration. Keep the existing
+closeout exchange and historical ledger separate from prompt totals.
+
+The rollout format can change. A submit event can precede the first native
+turn record. A Stop snapshot can precede the terminal record, in which case
+it shows `stop_observed` until a later supported submit sees the terminal
+record. Capture includes native request counters and timed tool items where
+emitted. Descendants require a native spawn link and a matching parent and
+root turn. Missing delegate, skill, request attribution and billing stay
+unknown. Keep manual closeout for confirmed phase and review windows and for
+the existing dashboard. Do not add its counts to canonical prompt counts.
+
+The capture lock serialises same-execution and cross-execution response
+registration. An older replay cannot erase newer requests or a terminal
+outcome. Incomparable snapshots require a reread of the complete rollout.
+If a process is killed while holding the lock, confirm that all collector
+processes are stopped before removing the empty `.capture.lock` directory.
+The next hook retries from the native records. Start receipts persist before
+the rollout starts and retain their original directory when native evidence
+arrives. A receipt or interruption marker alone establishes no final outcome.
+
+Use `npm run factory:report -- --canonical-store "$FACTORY_TELEMETRY_ROOT"
+--out-dashboard "$FACTORY_EXCHANGE/dashboard.html" --out-public
+"$FACTORY_EXCHANGE/projection.json"` to add canonical prompt observations
+to the existing private report. Canonical streams, manual closeouts and
+historical observations remain separate. Private rate cards are
+content-addressed in `pricing/`; estimates require an exact served model,
+provider, tier and evidenced effective rate. Configured models, synthetic
+cards and the allowance meter cannot establish API-equivalent or actual
+expense.
+
+### Delegate receipts and matched outcomes
+
+Where the native hook browser offers `SubagentStop`, add it to the same
+scoped command definition and review its new trust entry. It records only
+a private, hashed parent-to-child link. It does not create a second owner
+prompt or retain the child transcript path. The root collector reads only
+linked native rollouts and requires matching root and parent turn evidence.
+A receipt verifies a link opportunity, not the child's consumption or
+coverage. Failed or interrupted children may leave no stop receipt.
+
+Attach acceptance evidence by setting the full `canonical_execution_id`
+in the existing private closeout manifest. Pass the resulting JSON
+register record or its v1.1.0 bundle to `--canonical-evidence` alongside
+`--canonical-store`. The private report shows acceptance and gate evidence
+on the canonical prompt. The filters cover date, model, effort, role,
+lifecycle, task, revision, attempt, acceptance, associated skills, observed
+tools, API estimate and response coverage. Unknown values stay unavailable.
+
+Only attach `canonical_inclusion` after independently checking complete
+and disjoint native scope. It records `execution_id`, the basis
+`independently_verified_native_boundaries`, an `evidence_digest` of the
+private verification evidence, and `streams` containing `execution_id`,
+`finished_at` and the exact canonical `charge_ids` for each node. The
+report rejects mismatched windows or charge identities and withholds
+inclusive usage in the absence of a receipt. The comparison uses canonical
+usage once and runs the existing matched quality controls. A closeout
+result, stop receipt or unique IDs alone establish no complete accounting
+boundary.

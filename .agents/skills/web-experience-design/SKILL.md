@@ -7,7 +7,15 @@ description: Design branded responsive web pages and interfaces using existing t
 
 Read the [project profile](../../context/project.md) and current render. Compare the relevant reviewed revision and identify the imagery, hierarchy and actions that help visitors. Start with actual material and define what they should see and do first. Use [shared editorial styles](../../../styles/utilities/_editorial.scss) for related controls, panels and states.
 
+## Visual authority
+
+Use the latest explicit owner direction, then confirmed recent approved visual conventions, then shared semantic primitives, then older local patterns. Select section archetypes by visitor purpose. A URL parent alone supplies no design authority. Check the project profile for site-specific references and visual signatures.
+
+Before material page changes, record a compact matrix of reference route, accepted revision or owner approval, observed light/dark rendering, source token or component, and target section. Explain justified protected legacy exceptions. Treat a fallback as provisional and report unavailable reference evidence. Use decorative signatures sparingly on bounded or surrounding surfaces. Keep dense reading and controls on readable surfaces and verify placement, contrast and reflow at the affected breakpoints.
+
 Preserve the visual entry points. Check for approved artwork from the original source before settling on a text-led preview. Remove redundant chrome before reducing imagery, copy width or heading weight. Use available column space before shrinking a title. Review text measure, image scale and action placement at small and wide widths. When matching a reference component, compare control placement as well as styling, including the anchored corner and inset. Keep related content close and give major sections a consistent rhythm. For editorial invitation panels with adjacent artwork, preserve a generous text-to-media gutter, use the content column for readable copy, and keep related actions in one responsive group so they scan as a single next step.
+
+For editorial charts and articles, check computed heading hierarchy and reading size at the narrowest viewport. Keep a visual encoding tied to its measure across nearby charts. When a chart table is required, check its caption, row and column headers, keyboard focus and local overflow at the same viewport.
 
 When extending an established site, inspect its shared Sass/CSS tokens and the rendered reference in every theme before adding page colours or component variants. Use the whole-page schematic for structure, the owner-selected section references for composition and approved text for copy. The existing design system determines resolved colours. Reuse the complete shared variant and compare computed normal, hover, active and keyboard-focus styles, since a generic pseudo-state can override a variant's surface unless the variant reapplies its resolved colour.
 

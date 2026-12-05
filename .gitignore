@@ -72,6 +72,11 @@ phpunit.phar
 docs
 !docs/
 docs/*
+!docs/software-factory/
+docs/software-factory/*
+!docs/software-factory/benchmarks/
+docs/software-factory/benchmarks/*
+!docs/software-factory/benchmarks/historical-observations-v1.1.0.json
 !docs/blog-image-validation-cleanup-summary.md
 !docs/image-audit-report.md
 !docs/speaker-quality-contract.md

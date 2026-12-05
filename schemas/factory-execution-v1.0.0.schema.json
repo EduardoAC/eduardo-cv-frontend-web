@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Software Factory private prompt execution",
+  "type": "object",
+  "required": ["schema_version", "id", "parent_id", "type", "source", "started_at", "finished_at", "outcome", "coverage", "own_usage", "inclusive_usage", "requests", "tools", "delegates"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "id": { "$ref": "#/$defs/id" },
+    "parent_id": { "type": "null" },
+    "type": { "const": "owner_prompt" },
+    "source": { "const": "codex_rollout" },
+    "started_at": { "type": "string", "format": "date-time" },
+    "finished_at": { "type": ["string", "null"] },
+    "outcome": { "enum": ["open", "stop_observed", "completed", "interrupted"] },
+    "coverage": { "type": "object" },
+    "own_usage": { "type": ["object", "null"] },
+    "inclusive_usage": { "type": "null" },
+    "delegates": { "type": "array", "items": { "$ref": "#/$defs/delegate" } },
+    "requests": { "type": "array", "items": { "$ref": "#/$defs/request" } },
+    "tools": { "type": "array", "items": { "$ref": "#/$defs/tool" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "node": {
+      "type": "object", "required": ["id", "parent_id", "type"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "parent_id": { "$ref": "#/$defs/id" }
+      }
+    },
+    "delegate": {
+      "allOf": [
+        { "$ref": "#/$defs/node" },
+        { "required": ["own_usage", "inclusive_usage", "coverage", "requests", "tools"], "properties": {
+          "type": { "const": "delegate" },
+          "own_usage": { "type": ["object", "null"] },
+          "inclusive_usage": { "type": "null" },
+          "coverage": { "type": "object" },
+          "requests": { "type": "array", "items": { "$ref": "#/$defs/request" } },
+          "tools": { "type": "array", "items": { "$ref": "#/$defs/tool" } }
+        } }
+      ]
+    },
+    "request": {
+      "allOf": [
+        { "$ref": "#/$defs/node" },
+        { "required": ["usage"], "properties": { "type": { "const": "model_request" }, "usage": { "type": "object" } } }
+      ]
+    },
+    "tool": {
+      "allOf": [
+        { "$ref": "#/$defs/node" },
+        { "required": ["category", "request_refs", "elapsed_ms"], "properties": {
+          "type": { "const": "tool" }, "category": { "type": "string" },
+          "request_refs": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+          "elapsed_ms": { "type": ["integer", "null"], "minimum": 0 }
+        } }
+      ]
+    }
+  }
+}
