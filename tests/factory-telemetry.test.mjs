@@ -95,3 +95,17 @@ test('a lower token count cannot compensate for a quality regression or an unmat
   assert.ok(compare([candidate('c', 'a'), candidate('d', 'different')]).every((item) => item.verdict === 'insufficient evidence'));
   assert.ok(compare([candidate('c', 'a')]).every((item) => item.verdict === 'insufficient evidence'));
 });
+
+test('cumulative counters reconcile once while cost semantics stay unavailable', () => {
+  const snapshot = (total, day, bill) => run('a', {
+    accounting_scope: 'cumulative_snapshot', counter_scope_id: 'scope',
+    ended_at: '2026-12-0' + day + 'T00:00:00Z', total_tokens: total,
+    input_tokens: total, cached_input_tokens: 0, uncached_input_tokens: total,
+    output_tokens: 0, reasoning_tokens: 0, actual_billed_cost: bill, cost_currency: 'GBP',
+  });
+  const { data } = execute(bundle([snapshot(100, 1, 1), snapshot(150, 2, 2), snapshot(25, 3, 1)], [task('a')]));
+  assert.equal(data.measurement.total_tokens, 175);
+  assert.equal(data.measurement.actual_billed_cost, null);
+  assert.equal(data.learning_roi.comparable_savings_tokens, null);
+  assert.equal(data.learning_roi.break_even_accepted_tasks, null);
+});

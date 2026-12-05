@@ -199,3 +199,32 @@ This entry preserves the requested incremental benchmark boundary and explicitly
 | Report | `docs/audits/2026-12-03-speaking-performance-metadata-value-audit.md` |
 
 Missing counters are explicitly unavailable rather than recorded as zero. The benchmark requirement is met as a transparent incremental entry; it supports no claim about rankings, traffic, click-through rate, recording views, or reduced model cost.
+
+## 2026-12-05 · Software Factory Showcase v1.0.0
+
+| Measure | Observed evidence |
+|---|---|
+| Task class | Static project page, telemetry adapter, offline analytics and evidence review |
+| Baseline | `c6e7b59b6491d9f7cc81c710b27d96647cbfc3fc` from local `origin/main` |
+| Primary rollout | 6,143,781 total through 06:09:02.568 UTC. 6,072,486 input, including 5,788,160 cached and 284,326 uncached. 71,295 output, including 25,130 reasoning. |
+| Interrupted prompt | Runtime reported gpt-6-luna at medium effort. Its last sampled cumulative count was 3,170,108 through 06:03:45.673 UTC. |
+| Reissued prompt | Runtime reported gpt-6.2-sol at medium effort. Through the primary cutoff the delta was 2,973,673 total, including 2,963,659 input (2,819,200 cached and 144,459 uncached) and 10,014 output (348 reasoning). No model override was requested by the orchestrator. |
+| Engineering reviewer | gpt-6.2-sol at medium effort. 2,786,978 total across initial review and corrective review through 06:09:28.494 UTC. 2,782,476 input, including 2,750,720 cached and 31,756 uncached. 4,502 output, including 112 reasoning. |
+| Measurement boundary | Provider cumulative snapshots from the respective primary and reviewer rollouts. Keep the streams separate until inclusion semantics can be reconciled. Work after the recorded cutoffs, individual failed-tool attribution and approval review counters are unavailable here. |
+| Quality evidence | Production export and lint completed. Five telemetry tests, five SEO tests, five service worker/redirect tests and 36 factory policy tests passed. Native SEO export reported zero findings. Automated main-content accessibility checks passed at six theme and viewport combinations after the keyboard focus repair. |
+| Cost and configuration | Billed cost, rate estimate and credits unavailable. Prior speaking work is a historical observation with different scope. There is no matched quality-equivalent comparison or measured saving. |
+
+The engineering reviewer reproduced mismatched CLI and browser input validation and cumulative-cost inflation. The adapter now embeds the same validator in both contexts and withholds cumulative costs whose semantics are unspecified. Keep any future offline import control bound to the same versioned validator as the generator. The malformed-value browser replay and fixture-only accounting cases retain this behaviour without importing live run records.
+
+Additional independent review boundaries for the same delivery:
+
+| Role | UTC cutoff | Model / effort | Input (cached / uncached) | Output (reasoning subset) | Total |
+|---|---|---|---:|---:|---:|
+| Editorial | 06:10:39.032 | gpt-6.2-sol / medium | 491,535 (478,720 / 12,815) | 703 (19) | 492,238 |
+| Design | 06:12:19.751 | gpt-6.2-sol / medium | 1,514,203 (1,467,904 / 46,299) | 1,597 (73) | 1,515,800 |
+
+The editorial reviewer matched 14 supplied copy checks, then identified claims that would become stale when real data arrived. The design reviewer found that an empty table hid headers on mobile and observed one sandbox-blocked browser launch. The repaired page uses projection-aware evidence, presents the no-data message without a table, and passed a final six-viewport-and-theme browser replay. The telemetry test suite subsequently added a sixth case for cumulative counter resets and cost withholding.
+
+The SEO reviewer approved S09 for the frozen local export. Its gpt-6.2-sol medium snapshot through 06:13:22.659 UTC was 334,968 total, with 333,904 input (329,728 cached and 4,176 uncached) and 1,064 output (zero reasoning).
+
+A later primary snapshot through 06:13:14.723 UTC recorded 9,961,503 total across both owner prompts, with 9,882,201 input (9,584,384 cached and 297,817 uncached) and 79,302 output (26,344 reasoning). The reissued prompt accounts for 6,791,395 of that primary total at this cutoff. Review totals retain their separate measurement boundaries.
