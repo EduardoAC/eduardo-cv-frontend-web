@@ -31,6 +31,7 @@ const staticRoutes: Array<{
   { path: '/mentoring', priority: 0.7 },
   { path: '/forum', priority: 0.6 },
   { path: '/projects/how-do-i-build-it', priority: 0.6 },
+  { path: '/projects/software-factory', priority: 0.7 },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
