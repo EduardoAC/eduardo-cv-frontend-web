@@ -115,6 +115,21 @@ function withStoreLock(store, action) {
   finally { fs.rmdirSync(lock); }
 }
 
+export function markInterruption(store, id) {
+  if (!fs.existsSync(store)) return null;
+  return withStoreLock(store, () => {
+    const claims = [...canonicalFiles(path.join(store, 'prompts'))]
+      .filter((file) => path.basename(path.dirname(file)).endsWith('-' + id));
+    if (claims.length > 1) throw Error('Multiple files claim the canonical execution identity.');
+    const file = claims[0];
+    if (!file) return null;
+    const previous = privateFile(file);
+    if (previous.id !== id) throw Error('Conflicting prompt snapshot.');
+    if (!previous.interruption_observed) atomicWrite(file, { ...previous, interruption_observed: true }, true);
+    return file;
+  });
+}
+
 export function storeSnapshot(store, value, { existingOnly = false } = {}) {
   privateDirectory(store);
   return withStoreLock(store, () => {
