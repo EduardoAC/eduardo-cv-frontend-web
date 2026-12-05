@@ -81,3 +81,29 @@ The default dashboard reads the tracked, sanitised v1.1.0 ledger transcription a
 Keep future completed exports immutable and run the import command above. Rerun it with `--check` and the same paths to verify the exact artefacts. Keep projections and the dashboard outside deployable assets.
 
 The proposed public projection would expose only approved task-class summaries, rounded aggregate usage by verified boundary and measurement availability, alongside a statement that quality-equivalent repeat evidence is pending. It needs explicit approval for the specific labels and values. Drop streams, agent and session identities, source paths, exact cutoffs, raw provider fields and unapproved cost values. The tracked public projection stays empty while approval is pending.
+
+## Opt-in prompt capture
+
+The Node 24 collector accepts the native `UserPromptSubmit`, `Stop` and
+`Interrupt` command-hook envelope. It scopes collection to the checkout
+containing the script and the session named by Codex. It makes no network
+or model requests. Project hook loading and trust require explicit owner
+approval. Use the command-hook definition in the delivery handoff and
+review it with `/hooks`. See the
+[Codex hook reference](https://learn.chatgpt.com/docs/hooks).
+
+The private root defaults to `~/.software-factory/telemetry`. Set
+`FACTORY_TELEMETRY_ROOT` in the launching environment to use another
+owner-only directory outside all linked worktrees. Each tracked turn has a
+UTC dated `execution.json` and the root records its installed schema.
+A differing installed schema requires explicit migration. Keep the existing
+closeout exchange and historical ledger separate from prompt totals.
+
+The rollout format can change. A submit event can precede the first native
+turn record. A Stop snapshot can precede the terminal record, in which case
+it shows `stop_observed` until a later supported submit sees the terminal
+record. Capture includes native request counters and timed tool items where
+emitted. Descendants require a native spawn link and a matching parent and
+root turn. Missing delegate, skill, request attribution and billing stay
+unknown. Keep manual closeout for confirmed phase and review windows and for
+the existing dashboard. Do not add its counts to canonical prompt counts.
