@@ -1,8 +1,8 @@
 # Software Factory telemetry · v1.0.0
 
-`content/factory/telemetry-v1.0.0.json` is the reviewed public snapshot. The build validates it against the allowlist in `schemas/factory-telemetry-public-v1.0.0.schema.json`. The current snapshot intentionally contains no observations. Keep internal reports, import envelopes and unapproved snapshots outside the static export.
+`content/factory/telemetry-v1.0.0.json` is the reviewed public snapshot. The build validates it against the allowlist in `schemas/factory-telemetry-public-v1.0.0.schema.json`. The current snapshot publishes selected verified historical windows. An empty snapshot remains supported. Private reports and import envelopes stay outside the repository and the static export.
 
-With the repository's Node 24 runtime, run `npm run factory:report` and open `generated/factory-telemetry/dashboard.html` directly. The generated HTML and JSON are deterministic for a given snapshot. The timestamp describes the evidence snapshot and is unavailable when no export has been imported.
+With the repository's Node 24 runtime, run `npm run factory:report` and open `generated/factory-telemetry/dashboard.html` directly. The generated HTML and JSON are deterministic for a given snapshot. The snapshot timestamp is shown when the source establishes it.
 
 ## Import a completed export
 
@@ -14,7 +14,7 @@ npm run factory:report -- --input /path/to/completed-export.json \
   --out-dashboard /path/to/review/dashboard.html
 ```
 
-Run the import against a completed sanitised export. Approve labels and aggregate values independently before copying a snapshot to the public source. Retain prior snapshots in Git. Keep monetary amounts out of public snapshots unless explicitly approved. Schema validation establishes field shape. Publication review establishes that values inside allowed fields are safe to disclose.
+Run the import against a completed sanitised export. Review provenance and disclosure before copying a snapshot to the public source. Retain sanitised snapshots in Git. Technical measures, API-equivalent costs and verified equivalent credits are eligible under the [public engineering evidence rules](../../.agents/skills/software-factory/references/delivery.md#public-engineering-evidence). Personal expenditure requires separate approval. Schema validation checks shape and accounting consistency. Release review checks the values and publication scope.
 
 ## Compare configurations
 
@@ -68,7 +68,7 @@ Use participant-local IDs and set a delegate’s `parent` to its parent ID. Use 
 
 Use explicit, fixed cutoffs. Exact replay is idempotent. A conflicting task ID, reused response or overlapping window fails before the dashboard changes. Keep one exchange for the comparison population. Use the same exchange per observation to enforce overlap across tasks. The exchange is single-writer. If the process is interrupted while holding the lock, verify no closeout is running before removing its empty `.closeout.lock` or abandoned temporary file, then replay. The installed integration is a manual closeout command. It does not auto-discover delegates, instrument tool failures or run after the final answer. Unobserved response tails and interruptions, inclusion across participant streams, approval usage, attributable costs and credits remain unavailable. The private dashboard shows observed windows against their individual cutoffs and withholds task-wide usage. Do not infer disjoint accounting from separate UUIDs. Existing validated exports with verified accounting continue to support the quality-first comparator.
 
-To prepare the local website evidence proposal, run `npm run factory:propose-evidence -- /private/exchange/proposed-projection.json`. Build with the proposal only in an isolated temporary source copy. Keep the tracked snapshot unchanged until owner approval.
+The older `factory:propose-evidence` command still generates its legacy research summary to an external path. Its rounded context summary uses a different pair of windows from the main website chart. Use the allowlisted historical rows for the website and offline report.
 
 Projection filters apply to observations. Summary values describe the full input. Role, model, attempt, agent and phase slices share outcome memberships, so only task-level slices expose accepted-task denominators. Credit totals require the provider-reported basis. Withhold cumulative costs when the source supplies no cost delta semantics. For reviewed exclusive skill evidence, supply `skill_exclusive_attribution` with a linked `run_id`, skill `label` and `basis: verified_dedicated_run`. A complete dedicated run appears once and is subtracted from the shared remainder. Linked usage remains separately visible. For ROI, designate an explicit `comparison_reference` cohort and link one-time investment via `learning_comparison_group`.
 
@@ -76,11 +76,11 @@ Report implementation readiness, measurement coverage, local publication readine
 
 ## Historical observations and publication review
 
-The default dashboard reads the tracked, sanitised v1.1.0 ledger transcription at `docs/software-factory/benchmarks/historical-observations-v1.1.0.json`. Its task records link back to headings in `token-usage.md`. All records are private and all usage windows are excluded from aggregation. The private outcome's optional `observation` supplies the source heading, recorded boundary, quality evidence and any measured context counters by run. Use the latest supported window per stream. Preserve superseded snapshots in the source ledger. Where the source explicitly reports both a rollup and its components, label them and keep both non-additive. Evidence-only replays and learning reviews appear as dedicated phases where the source identifies them.
+The default dashboard reads the tracked, sanitised v1.1.0 ledger transcription at `docs/software-factory/benchmarks/historical-observations-v1.1.0.json`. Its task records link back to headings in `token-usage.md`. This sanitised ledger is repository-visible and excluded from the website build. Its usage windows are excluded from aggregate accounting. Each outcome’s optional `observation` supplies the source heading, recorded boundary, quality evidence and any measured context counters by run. Use the latest supported window per stream. Preserve superseded snapshots in the source ledger. Where the source explicitly reports both a rollup and its components, label them and keep both non-additive. Evidence-only replays and learning reviews appear as dedicated phases where the source identifies them.
 
-Keep future completed exports immutable and run the import command above. Rerun it with `--check` and the same paths to verify the exact artefacts. Keep projections and the dashboard outside deployable assets.
+Keep future completed exports immutable and run the import command above. Rerun it with `--check` and the same paths to verify the exact artefacts. Keep private projections and the offline dashboard outside deployable assets.
 
-The proposed public projection would expose only approved task-class summaries, rounded aggregate usage by verified boundary and measurement availability, alongside a statement that quality-equivalent repeat evidence is pending. It needs explicit approval for the specific labels and values. Drop streams, agent and session identities, source paths, exact cutoffs, raw provider fields and unapproved cost values. The tracked public projection stays empty while approval is pending.
+The website snapshot uses `projectHistoricalObservations` in `scripts/factory-telemetry.mjs` to select individual windows and explicit fields. `--validate-public` compares any populated historical window set with the derived rows. With unresolved inclusion, display primary and reviewer rows independently without an aggregate. Publish exact technical counters with their role, revision and evidence boundary. Private provider identifiers, raw sources and identifying paths stay out of Git and site assets.
 
 ## Opt-in prompt capture
 

@@ -19,6 +19,8 @@ Name the reader's takeaway at the scope the source supports. An overview connect
 
 Ground outcome claims in the source, metric, population, time window and contributing changes. Distinguish an isolated experiment, an intermediate measure and a combined rollout outcome. Describe an estimate with its basis and keep observed effects separate from proposed benefits. Leave unsupported causality or generalisation out of titles, descriptions and copy.
 
+For Software Factory case studies, match each numeric claim to the published observation window and explain the engineering decision in Eduardo’s first-person voice. Verify changing numbers against the allowlisted projection and keep measured outcomes, hypotheses and open questions distinct. Follow the [public engineering evidence rules](../software-factory/references/delivery.md#public-engineering-evidence).
+
 When an issuer provides more than one historical snapshot, retain the dates and scopes separately. Tie each published number to the specific evidence the reader can inspect. Record whether the source was reviewed directly or supplied as a transcription. A later snapshot alone gives no basis for a current or cross-platform total.
 
 For recovered photos, bind the original source association to the subject and stable content ID before checking bytes or suitability. Record association, accessibility and permission separately. An image URL supplied alongside several people can point to a different person than intended.

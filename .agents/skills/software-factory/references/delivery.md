@@ -10,6 +10,16 @@ Stub the external request at the browser boundary. Identify it by the configured
 
 For publishing gates, freeze literal fixture outcomes before implementation. Replay a source defect and a generated-output defect through the executable entry point, and check restoration. Compare gate runtime separately from end-to-end work and disclose missing telemetry.
 
+## Public engineering evidence
+
+Verified engineering telemetry is eligible for publication by default. Use the allowlisted public projection for exact, source-linked counters, model and role labels, tool and skill activity, outcomes and supported cost estimates. Keep raw runs, prompts, tool payloads, credentials, provider identifiers, identifying local paths, personal expenditure and confidential information outside the repository as well as the export. Site release still requires owner approval.
+
+Keep observation windows separate when inclusion is unresolved. Cached input and reasoning are subsets. A shared association carries no exclusive charge. Publish an API-equivalent estimate only against a verified historical rate snapshot and keep it separate from equivalent purchased credits and actual expenditure. Mark missing measures as unavailable. Chart trends and savings only after matched acceptance criteria and accounting coverage are established.
+
+Reuse the evidence from meaningful decisions in first-person case studies. Record the outcome, evidence window and limits before drafting. A useful release can publish independently verified observations while live coverage and matched comparison remain open.
+
+Keep potential case studies on repeated efficiency work, specialist reviewer value, skill payback, context-budget enforcement, deterministic verification, recursive accounting and model choice against accepted outcomes in the editorial backlog. Develop a case when its evidence can answer a reader’s question. Verify future optimisations with comparable acceptance, first and peak context, rework and measured usage.
+
 ## Learn from delivery
 
 1. Run the existing gate and trace a meaningful correction or failure to its evidence. Identify missing or incorrect guidance, a code defect or unavailable evidence. Separate durable preferences and project conventions from one-off decisions.

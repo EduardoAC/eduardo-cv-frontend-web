@@ -13,6 +13,8 @@ When typography is part of the comparison, verify that the browser loaded the in
 
 Use stable IDs, landmarks or native elements for cross-revision comparisons. Generated component class names can change during redesigns while the underlying content stays intact. When checking network regressions, intercept outgoing requests locally and compare observed destinations against a verified baseline. Record any retained infrastructure endpoint and investigate new hosts. An intercepted request shows an attempt rather than delivery.
 
+When intercepting requests to a static export, decode URL path segments before resolving local files. Assert successful route-specific script responses separately from the initial HTML, especially for encoded dynamic route chunks.
+
 Compare protected regions for every affected caller. Check semantic roles, computed typography, geometry or interaction state when the intended outcome is measurable. Review whole-page hierarchy, imagery, spacing and reading order in context. When a wrapper changes its grid participation at a breakpoint, verify that the heading and adjacent copy occupy separate rows. Record the baseline digest and any tolerance or missing evidence. Replacement baselines require explicit approval.
 
 When historical fragment targets lead to a replacement section, test both browser navigation and the visible section geometry. Empty compatibility anchors can become grid or flex items and add spacing even when every fragment resolves. Compare the heading, feedback and action positions with the original failing render and corrected output.
