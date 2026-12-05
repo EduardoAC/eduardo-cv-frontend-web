@@ -55,6 +55,89 @@
         "elapsedMs": 228.68062499999996,
         "cpuMs": 98.385,
         "modelRequests": 0
+      },
+      "details": {
+        "prompts": [
+          {
+            "id": "initial-preflight",
+            "role": "preflight",
+            "provenance": "recovered-native",
+            "cutoff": "2026-12-05T12:38:53.059Z",
+            "usage": {
+              "input_tokens": 1351509,
+              "cached_input_tokens": 1271296,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 10597,
+              "reasoning_output_tokens": 1645,
+              "total_tokens": 1362106
+            }
+          },
+          {
+            "id": "hook-trust",
+            "role": "preflight",
+            "provenance": "recovered-native",
+            "cutoff": "2026-12-05T12:44:12.421Z",
+            "usage": {
+              "input_tokens": 750374,
+              "cached_input_tokens": 738176,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 3312,
+              "reasoning_output_tokens": 502,
+              "total_tokens": 753686
+            }
+          },
+          {
+            "id": "capture-verification",
+            "role": "preflight",
+            "provenance": "canonical",
+            "cutoff": "2026-12-05T12:52:39.531Z",
+            "usage": {
+              "input_tokens": 671122,
+              "cached_input_tokens": 661632,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 5792,
+              "reasoning_output_tokens": 1718,
+              "total_tokens": 676914
+            }
+          },
+          {
+            "id": "delivery",
+            "role": "delivery",
+            "provenance": "canonical",
+            "cutoff": "2026-12-05T13:16:10.387Z",
+            "usage": {
+              "input_tokens": 14525672,
+              "cached_input_tokens": 14427264,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 56147,
+              "reasoning_output_tokens": 11375,
+              "total_tokens": 14581819
+            }
+          }
+        ],
+        "started": "2026-12-05T12:34:10.264Z",
+        "finished": "2026-12-05T13:16:10.640Z",
+        "quality": {
+          "score": 97.5,
+          "hardGates": [
+            "PASS",
+            "PASS",
+            "PASS",
+            "PASS",
+            "PASS",
+            "PASS",
+            "PASS",
+            "PASS",
+            "PASS"
+          ]
+        },
+        "registeredReviewers": {
+          "engineering-quality-reviewer": 6,
+          "design-style-reviewer": 5,
+          "editorial-content-reviewer": 5,
+          "seo-release-reviewer": 5,
+          "factory-learning-reviewer": 5
+        }
       }
     }
   },

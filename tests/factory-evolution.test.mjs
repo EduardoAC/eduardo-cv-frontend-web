@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { buckets, periodStart, summarize } from '../lib/factory/cost-history.ts';
-import { validateEvolution } from '../scripts/factory/evolution-projection.mjs';
+import { requirePublishedEvolution, retainPublishedEvolution, validateEvolution } from '../scripts/factory/evolution-projection.mjs';
 
 const data = () => JSON.parse(fs.readFileSync(new URL('../content/factory/evolution-v1.1.0.json', import.meta.url)));
 const row = (id, date, tokens, measured = true, estimate = null) => ({
@@ -86,4 +86,52 @@ test('delivery evidence keeps root arithmetic and reviewer streams separate', ()
   const inclusive = data();
   inclusive.feature.delivery.reviewers[0].inclusive = delivery.reviewers[0].tokens;
   assert.throws(() => validateEvolution(inclusive));
+});
+
+test('featured Evolution roots preserve scope, provenance and UTC bucket arithmetic', () => {
+  const { delivery } = data().feature;
+  const { prompts, registeredReviewers } = delivery.details;
+  const rows = prompts.map(({ id, cutoff, usage }) => ({
+    ...row(id, cutoff.slice(0, 10), usage.total_tokens), at: cutoff,
+  }));
+  assert.deepEqual(buckets(rows, 'execution', 'total').map(({ value }) => value),
+    [1_362_106, 753_686, 676_914, 14_581_819]);
+  assert.deepEqual(prompts.map(({ provenance }) => provenance),
+    ['recovered-native', 'recovered-native', 'canonical', 'canonical']);
+  for (const [period, start] of [['day', '2026-12-05'], ['week', '2026-11-30'], ['month', '2026-12-01']]) {
+    const result = buckets(rows, period, 'average');
+    assert.equal(result.length, 1);
+    const [{ date, measured, eligible, tokens, value }] = result;
+    assert.deepEqual({ date, measured, eligible, tokens, value },
+      { date: start, measured: 4, eligible: 4, tokens: 17_374_525, value: 4_343_631.25 });
+  }
+  assert.deepEqual(prompts.reduce((sum, { usage }) => [
+    sum[0] + usage.cached_input_tokens,
+    sum[1] + usage.input_tokens - usage.cached_input_tokens,
+    sum[2] + usage.output_tokens,
+  ], [0, 0, 0]), [17_098_368, 200_309, 75_848]);
+  assert.ok(delivery.reviewers.every((reviewer) => registeredReviewers[reviewer.slug] > reviewer.windows));
+  const duplicate = data();
+  duplicate.feature.delivery.details.prompts[1].id = prompts[0].id;
+  assert.throws(() => validateEvolution(duplicate));
+  const raw = data();
+  raw.feature.delivery.details.prompts[0].rollout = '/private/source';
+  assert.throws(() => validateEvolution(raw));
+});
+
+test('preflight replay preserves the published cohort and the release check requires it', () => {
+  const published = data();
+  const pending = data();
+  pending.feature.delivery = null;
+  pending.feature.status = 'feature-total-pending';
+  assert.equal(retainPublishedEvolution(pending, null), pending);
+  assert.equal(retainPublishedEvolution(pending, published), published);
+  assert.throws(() => requirePublishedEvolution(pending), /requires its reconciled featured prompt cohort/);
+
+  const missingCohort = data();
+  delete missingCohort.feature.delivery.details;
+  assert.throws(() => requirePublishedEvolution(missingCohort), /requires its reconciled featured prompt cohort/);
+
+  pending.feature.setupThrough = '2026-12-05T12:52:39.532Z';
+  assert.throws(() => retainPublishedEvolution(pending, published), /differs from the published Evolution boundary/);
 });

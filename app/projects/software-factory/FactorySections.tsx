@@ -8,8 +8,8 @@ export function factoryMetadata(title: string, description: string, route: strin
     openGraph: { title, description, url: route } };
 }
 
-export function FactoryNav({ active }: { active: string }) {
-  return <nav className={styles.localNavigation} aria-label="Software Factory">
+export function FactoryNav({ active, className = styles.localNavigation }: { active: string; className?: string }) {
+  return <nav className={className} aria-label="Software Factory">
     <ul>{navigation.map(([label, route]) => <li key={route}>
       <Link href={route ? factoryPath + '/' + route : factoryPath}
         aria-current={active === route ? 'location' : undefined}>{label}</Link>

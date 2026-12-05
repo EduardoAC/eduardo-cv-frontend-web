@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const matter = require('gray-matter');
 const Prism = require('prismjs');
+const { resolveFactoryArticleEvidence } = require('./lib/factory-article-evidence');
 const topicsConfig = require('../lib/blog/topics.json');
 const {
   buildResponsiveContext,
@@ -28,6 +29,8 @@ const generatedDirectory = path.join(process.cwd(), 'generated');
 const publicDirectory = path.join(process.cwd(), 'public');
 const manifestPath = path.join(generatedDirectory, 'blog-manifest.json');
 const postsArtifactPath = path.join(generatedDirectory, 'blog-posts.json');
+const learningDirectory = path.resolve('content/factory/articles');
+const learningArtifactPath = path.join(generatedDirectory, 'factory-learning.json');
 const imageOutputDirectory = path.join(publicDirectory, 'generated', 'blog-images');
 const wordsPerMinute = 200;
 
@@ -259,7 +262,7 @@ const transformMediaGalleryTables = (html) =>
     },
   );
 
-const renderMarkdownToHtml = async ({ slug, title, rawContent, inlineAssetMap, marked }) => {
+const renderMarkdownToHtml = async ({ slug, title, rawContent, inlineAssetMap, marked, factoryArticle }) => {
   const toc = [];
   const inlineImages = [];
   const createHeadingSlug = createSlugger();
@@ -267,9 +270,16 @@ const renderMarkdownToHtml = async ({ slug, title, rawContent, inlineAssetMap, m
 
   renderer.hr = () => '<hr class="snap-hr" />';
 
-  renderer.heading = ({ depth, text }) => {
+  renderer.heading = function ({ depth, text, tokens }) {
+    const headingHtml = factoryArticle ? this.parser.parseInline(tokens) : text;
     const textContent = stripHtml(text).trim();
-    const id = createHeadingSlug(textContent);
+    const headingId = createHeadingSlug(textContent);
+    const aliases = slug === 'building-the-software-factory-with-the-software-factory' && factoryArticle ? {
+      'what-changed': 'before-after',
+      'how-much-i-measured': 'investment',
+      'what-the-factory-can-reuse': 'changes',
+    } : {};
+    const id = aliases[headingId] ?? headingId;
 
     if (depth >= 2 && depth <= 6) {
       toc.push({
@@ -279,7 +289,7 @@ const renderMarkdownToHtml = async ({ slug, title, rawContent, inlineAssetMap, m
       });
     }
 
-    return `<h${depth} id="${escapeAttribute(id)}">${text}</h${depth}>`;
+    return `<h${depth} id="${escapeAttribute(id)}">${headingHtml}</h${depth}>`;
   };
 
   renderer.code = ({ text, lang }) => {
@@ -303,19 +313,27 @@ const renderMarkdownToHtml = async ({ slug, title, rawContent, inlineAssetMap, m
     }
   };
 
-  renderer.link = ({ href, title: linkTitle, text }) => {
+  renderer.link = function ({ href, title: linkTitle, text, tokens }) {
+    const linkText = factoryArticle ? this.parser.parseInline(tokens) : text;
     const resolvedHref = String(href ?? '').trim() || '#';
+    if (factoryArticle && !/^(?:https:\/\/|\/(?!\/)|#)/i.test(resolvedHref)) {
+      throw new Error(`Unsupported link in ${slug}: ${resolvedHref}`);
+    }
     const isExternal = /^https?:\/\//i.test(resolvedHref);
     const titleAttribute = linkTitle ? ` title="${escapeAttribute(linkTitle)}"` : '';
     const externalAttributes = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
 
-    return `<a href="${escapeAttribute(resolvedHref)}"${titleAttribute}${externalAttributes} class="snap-link">${text}</a>`;
+    return `<a href="${escapeAttribute(resolvedHref)}"${titleAttribute}${externalAttributes} class="snap-link">${linkText}</a>`;
   };
 
-  renderer.blockquote = ({ text }) => `<blockquote class="snap-blockquote">${text}</blockquote>`;
+  renderer.blockquote = function ({ text, tokens }) {
+    const quote = factoryArticle ? this.parser.parse(tokens) : text;
+    return `<blockquote class="snap-blockquote">${quote}</blockquote>`;
+  };
 
   renderer.image = ({ href, title: imageTitle, text }) => {
     const source = String(href ?? '').trim();
+    if (factoryArticle && !inlineAssetMap.has(source)) throw new Error(`Unregistered local image in ${slug}: ${source}`);
     const { cleanAltText, className, sizeHint } = getImageClassInfo(text);
     const localAsset = inlineAssetMap.get(source) ?? null;
     const inlineContext = localAsset?.contexts.inline ?? null;
@@ -341,7 +359,18 @@ const renderMarkdownToHtml = async ({ slug, title, rawContent, inlineAssetMap, m
     return `<img src="${escapeAttribute(inlineContext.src)}" alt="${escapeAttribute(cleanAltText)}"${titleAttribute} loading="lazy" decoding="async" class="${escapeAttribute(className)}" width="${inlineContext.width}" height="${inlineContext.height}" srcset="${escapeAttribute(inlineContext.srcSet)}" sizes="${escapeAttribute(sizes)}" />`;
   };
 
-  const html = await marked.parse(preprocessMarkdown(rawContent), {
+  if (factoryArticle) {
+    renderer.html = ({ text }) => escapeHtml(text);
+    const renderTable = renderer.table;
+    renderer.table = function (token) {
+      const label = token.header.map(({ text }) => stripHtml(text)).join(', ');
+      const table = renderTable.call(this, token)
+        .replaceAll('<th>', '<th scope="col">')
+        .replace(/(<tr>\s*)<td>([\s\S]*?)<\/td>/g, '$1<th scope="row">$2</th>');
+      return `<div class="snap-markdown-table-scroll" role="region" aria-label="${escapeAttribute(label)}" tabindex="0">${table}</div>`;
+    };
+  }
+  const html = await marked.parse(factoryArticle ? rawContent : preprocessMarkdown(rawContent), {
     renderer,
     gfm: true,
     breaks: true,
@@ -423,11 +452,13 @@ const buildRelatedSlugs = (posts, currentPost, tagFrequency, limit = 3) => {
   return selectedPosts.map(({ slug }) => slug);
 };
 
-const createPostRecord = async ({ fileName, marked }) => {
+const createPostRecord = async ({ fileName, marked, directory = postsDirectory }) => {
   const slug = fileName.replace(/\.md$/, '');
-  const fullPath = path.join(postsDirectory, fileName);
+  const fullPath = path.join(directory, fileName);
   const fileContents = fs.readFileSync(fullPath, 'utf8');
-  const { data, content } = matter(fileContents);
+  const { data, content: rawContent } = matter(fileContents);
+  const factoryArticle = directory === learningDirectory;
+  const content = factoryArticle ? resolveFactoryArticleEvidence(rawContent) : rawContent;
   const coverImagePath = typeof data.image === 'string' ? data.image : undefined;
   const readingTime = calculateReadingTime(content);
   const inlineImageSources = extractMarkdownImageReferences(content).filter(isLocalImagePath);
@@ -436,12 +467,16 @@ const createPostRecord = async ({ fileName, marked }) => {
     inlineImageSources.map(async (imagePath) => [imagePath, await ensureResponsiveImageAsset(imagePath, ['inline'])]),
   );
   const inlineAssetMap = new Map(inlineAssetEntries.filter((entry) => entry[1]));
+  if (factoryArticle && (!coverImage || !data.imageAlt || !data.title || !data.description || !data.author)) {
+    throw new Error(`Missing Software Factory article metadata or cover: ${fileName}`);
+  }
   const renderedContent = await renderMarkdownToHtml({
     slug,
     title: typeof data.title === 'string' ? data.title : '',
     rawContent: content,
     inlineAssetMap,
     marked,
+    factoryArticle,
   });
 
   return {
@@ -478,6 +513,11 @@ const generateArtifacts = async () => {
     .filter((fileName) => fileName.endsWith('.md') && !fileName.startsWith('.'));
 
   const posts = await Promise.all(fileNames.map((fileName) => createPostRecord({ fileName, marked })));
+
+  const learningFiles = fs.readdirSync(learningDirectory).filter((file) => file.endsWith('.md'));
+  const learning = await Promise.all(learningFiles.map((fileName) =>
+    createPostRecord({ fileName, marked, directory: learningDirectory })));
+  learning.sort((left, right) => right.date.localeCompare(left.date) || left.slug.localeCompare(right.slug));
 
   posts.sort(sortPostsByDate);
   const tagFrequency = buildTagFrequencyMap(posts);
@@ -516,6 +556,8 @@ const generateArtifacts = async () => {
   fs.mkdirSync(imageOutputDirectory, { recursive: true });
   fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
   fs.writeFileSync(postsArtifactPath, `${JSON.stringify(postsBySlug, null, 2)}\n`);
+
+  fs.writeFileSync(learningArtifactPath, `${JSON.stringify(learning, null, 2)}\n`);
 
   console.log(`Generated blog manifest for ${posts.length} posts at ${manifestPath}`);
   console.log(`Generated blog post artifacts at ${postsArtifactPath}`);

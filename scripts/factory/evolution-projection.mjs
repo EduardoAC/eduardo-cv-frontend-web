@@ -94,7 +94,9 @@ export function projectDeliveryEvidence(feature, receipt) {
 }
 
 function validateDelivery(feature, delivery) {
-  strictKeys(delivery, ['through', 'roots', 'rootTokens', 'executionTokens', 'reviewers', 'closeout']);
+  strictKeys(delivery, ['through', 'roots', 'rootTokens', 'executionTokens', 'reviewers', 'closeout',
+    ...(delivery.details ? ['details'] : [])]);
+  if (delivery.details) validateDeliveryDetails(feature, delivery);
   assert.ok(utc(delivery.through) && delivery.through > feature.setupThrough && delivery.roots === feature.setupRoots + 1,
     'Expected the preflight roots and one delivery execution.');
   assert.ok(positiveCount(delivery.rootTokens) && positiveCount(delivery.executionTokens)
@@ -111,6 +113,36 @@ function validateDelivery(feature, delivery) {
   strictKeys(delivery.closeout, ['elapsedMs', 'cpuMs', 'modelRequests']);
   assert.ok([delivery.closeout.elapsedMs, delivery.closeout.cpuMs].every((value) => Number.isFinite(value) && value >= 0));
   assert.equal(delivery.closeout.modelRequests, 0);
+}
+
+function validateDeliveryDetails(feature, delivery) {
+  const { prompts, started, finished, quality, registeredReviewers } = delivery.details;
+  strictKeys(delivery.details, ['prompts', 'started', 'finished', 'quality', 'registeredReviewers']);
+  assert.ok(utc(started) && utc(finished) && started < delivery.through && finished >= delivery.through);
+  assert.ok(prompts.length === delivery.roots && new Set(prompts.map(({ id }) => id)).size === delivery.roots);
+  const preflight = prompts.filter(({ role }) => role === 'preflight');
+  const implementation = prompts.filter(({ role }) => role === 'delivery');
+  assert.ok(preflight.length === feature.setupRoots && implementation.length === 1);
+  for (const [index, prompt] of prompts.entries()) {
+    strictKeys(prompt, ['id', 'role', 'provenance', 'cutoff', 'usage']);
+    assert.ok(publicId(prompt.id) && ['recovered-native', 'canonical'].includes(prompt.provenance)
+      && utc(prompt.cutoff) && prompt.cutoff > (prompts[index - 1]?.cutoff ?? started) && prompt.cutoff <= finished);
+    validUsage(prompt.usage);
+    assert.ok(counters.every((key) => positiveCount(prompt.usage[key])));
+  }
+  for (const key of counters) {
+    assert.equal(preflight.reduce((sum, prompt) => sum + prompt.usage[key], 0), feature.setupUsage[key]);
+  }
+  assert.equal(preflight.at(-1).cutoff, feature.setupThrough);
+  assert.equal(implementation[0].cutoff, delivery.through);
+  assert.equal(implementation[0].usage.total_tokens, delivery.executionTokens);
+  strictKeys(quality, ['score', 'hardGates']);
+  assert.ok(Number.isFinite(quality.score) && quality.score >= 0 && quality.score <= 100
+    && quality.hardGates.length && quality.hardGates.every((result) => result === 'PASS'));
+  strictKeys(registeredReviewers, delivery.reviewers.map(({ slug }) => slug));
+  for (const { slug, windows } of delivery.reviewers) {
+    assert.ok(positiveCount(registeredReviewers[slug]) && registeredReviewers[slug] >= windows);
+  }
 }
 
 export function validateEvolution(data) {
@@ -177,14 +209,33 @@ export function validateEvolution(data) {
   return data;
 }
 
+export function requirePublishedEvolution(data) {
+  validateEvolution(data);
+  assert.ok(data.feature.delivery?.details, 'Published Evolution requires its reconciled featured prompt cohort.');
+  return data;
+}
+
+export function retainPublishedEvolution(pending, previous) {
+  validateEvolution(pending);
+  if (!previous?.feature.delivery?.details) return pending;
+  requirePublishedEvolution(previous);
+  assert.deepEqual(pending.feature, {
+    ...previous.feature, status: 'feature-total-pending', delivery: null,
+  }, 'Preflight replay differs from the published Evolution boundary.');
+  assert.deepEqual(pending.executions, previous.executions, 'Preflight replay differs from the published execution evidence.');
+  return previous;
+}
+
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   const target = new URL('../../content/factory/evolution-v1.1.0.json', import.meta.url);
   if (process.argv[2] === '--check') {
-    validateEvolution(JSON.parse(fs.readFileSync(target, 'utf8')));
+    requirePublishedEvolution(JSON.parse(fs.readFileSync(target, 'utf8')));
   } else if (process.argv[2] === '--delivery-receipt') {
     const data = validateEvolution(JSON.parse(fs.readFileSync(target, 'utf8')));
     const receipt = privateFile(process.argv[3]);
+    const details = data.feature.delivery?.details;
     data.feature.delivery = projectDeliveryEvidence(data.feature, receipt);
+    if (details) data.feature.delivery.details = details;
     data.feature.status = 'root-reconciled-review-coverage-partial';
     fs.writeFileSync(target, JSON.stringify(validateEvolution(data), null, 2) + '\n');
   } else {
@@ -205,6 +256,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
     const data = validateEvolution({ version: '1.1.0', feature: { id: manifest.feature_id, status: 'feature-total-pending',
       setupThrough: usage.cutoff, setupRoots: usage.turns.length, setupUsage: publicUsage(usage.usage), cost: null, delivery: null },
     executions: [record] });
-    fs.writeFileSync(target, JSON.stringify(data, null, 2) + '\n');
+    const previous = fs.existsSync(target) ? JSON.parse(fs.readFileSync(target, 'utf8')) : null;
+    fs.writeFileSync(target, JSON.stringify(retainPublishedEvolution(data, previous), null, 2) + '\n');
   }
 }

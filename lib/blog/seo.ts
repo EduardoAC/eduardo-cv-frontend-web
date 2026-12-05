@@ -1,10 +1,12 @@
 import type { BlogPost, BlogPostMeta } from './markdown';
 import { AUTHOR_NAME } from '../identity';
-import { getAbsoluteBlogAssetUrl, getBlogAuthor, getBlogAuthorPerson, getBlogPostUrl } from './author';
+import { getAbsoluteBlogAssetUrl, getBlogAuthor, getBlogAuthorPerson } from './author';
 import {
   createBlogBreadcrumbItems,
   createBreadcrumbStructuredData,
   createStructuredDataGraph,
+  getAbsoluteSiteUrl,
+  type BlogBreadcrumbItem,
 } from './breadcrumbs';
 import { buildTopicPath, getResolvedTopicName } from './topics';
 
@@ -49,9 +51,8 @@ const getSeoImage = (post: BlogPost | BlogPostMeta) => {
   return null;
 };
 
-const generateOpenGraph = (post: BlogPost | BlogPostMeta, baseUrl: string) => {
+const generateOpenGraph = (post: BlogPost | BlogPostMeta, baseUrl: string, url: string, section?: string) => {
   const author = getBlogAuthor(baseUrl);
-  const url = getBlogPostUrl(post.slug, baseUrl);
   const image = getSeoImage(post);
   const topicName = getResolvedTopicName(post);
   const openGraphTags = Array.from(new Set([topicName, ...post.tags].filter(Boolean)));
@@ -72,10 +73,10 @@ const generateOpenGraph = (post: BlogPost | BlogPostMeta, baseUrl: string) => {
     ] : [],
     locale: 'en_GB',
     type: 'article',
-    publishedTime: seoDateTime,
-    modifiedTime: seoDateTime,
+    publishedTime: seoDateTime || undefined,
+    modifiedTime: seoDateTime || undefined,
     authors: [author.url],
-    section: topicName || 'Blog',
+    section: section ?? (topicName || 'Blog'),
     tags: openGraphTags,
   };
 };
@@ -95,13 +96,18 @@ const generateTwitterCard = (post: BlogPost | BlogPostMeta, baseUrl: string) => 
   };
 };
 
-const generateStructuredData = (post: BlogPost | BlogPostMeta, baseUrl: string) => {
+type ArticleContext = {
+  path: string;
+  breadcrumbs: ReadonlyArray<BlogBreadcrumbItem>;
+  section: string;
+};
+
+const generateStructuredData = (post: BlogPost | BlogPostMeta, baseUrl: string, url: string, path: string, context?: ArticleContext) => {
   const author = getBlogAuthorPerson(baseUrl);
-  const url = getBlogPostUrl(post.slug, baseUrl);
   const image = getSeoImage(post);
   const topicName = getResolvedTopicName(post);
   const seoDateTime = formatBlogSeoDateTime(post.date);
-  const breadcrumbItems = createBlogBreadcrumbItems(
+  const breadcrumbItems = context?.breadcrumbs ?? createBlogBreadcrumbItems(
     post.topicSlug && topicName
       ? [
           {
@@ -120,39 +126,36 @@ const generateStructuredData = (post: BlogPost | BlogPostMeta, baseUrl: string) 
   );
 
   const blogPosting = {
-    '@type': 'BlogPosting',
+    '@type': context ? 'Article' : 'BlogPosting',
     headline: post.title,
     description: post.description,
     image: image ? getAbsoluteBlogAssetUrl(image.url, baseUrl) : undefined,
     author: { '@type': author['@type'], '@id': author['@id'], name: author.name, url: author.url },
     publisher: { '@id': author['@id'] },
-    datePublished: seoDateTime,
+    datePublished: seoDateTime || undefined,
     url,
     mainEntityOfPage: {
       '@type': 'WebPage',
       '@id': url,
     },
     keywords: Array.from(new Set([topicName, ...post.tags].filter(Boolean))).join(', '),
-    articleSection: topicName || 'Blog',
+    articleSection: context?.section ?? (topicName || 'Blog'),
     inLanguage: 'en-GB',
   };
 
   return createStructuredDataGraph([
     blogPosting,
-    createBreadcrumbStructuredData(breadcrumbItems, `/blog/${post.slug}`, baseUrl),
+    createBreadcrumbStructuredData(breadcrumbItems, path, baseUrl),
   ]);
 };
 
-const generateCanonicalUrl = (slug: string, baseUrl: string) => {
-  return getBlogPostUrl(slug, baseUrl);
-};
-
-export const generateMetaTags = (post: BlogPost | BlogPostMeta, baseUrl: string) => {
+export const generateMetaTags = (post: BlogPost | BlogPostMeta, baseUrl: string, context?: ArticleContext) => {
   const author = getBlogAuthor(baseUrl);
-  const canonicalUrl = generateCanonicalUrl(post.slug, baseUrl);
-  const openGraph = generateOpenGraph(post, baseUrl);
+  const path = context?.path ?? `/blog/${post.slug}`;
+  const canonicalUrl = getAbsoluteSiteUrl(path, baseUrl);
+  const openGraph = generateOpenGraph(post, baseUrl, canonicalUrl, context?.section);
   const twitterCard = generateTwitterCard(post, baseUrl);
-  const structuredData = generateStructuredData(post, baseUrl);
+  const structuredData = generateStructuredData(post, baseUrl, canonicalUrl, path, context);
   const topicName = getResolvedTopicName(post);
   const keywords = Array.from(new Set([topicName, ...post.tags].filter(Boolean))).join(', ');
 

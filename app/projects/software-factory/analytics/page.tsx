@@ -3,6 +3,7 @@ import { analyticsPath, caseStudyPath, entities, entityHistory, entityId, format
   history, executions, improvementPath } from '@/lib/factory/evolution';
 import CostHistory from '../CostHistory';
 import DeliveryMeasurement from '../DeliveryMeasurement';
+import FactoryMethodology from './FactoryMethodology';
 import { FactoryHeader, factoryMetadata } from '../FactorySections';
 import styles from '../SoftwareFactoryPage.module.scss';
 
@@ -48,5 +49,6 @@ export default function AnalyticsPage() {
       <p>Each reconciled response contributes once to its execution. Cached input is part of input and reasoning is part of output. The denominator includes measured terminal attempts, including failures or interruptions when their boundaries reconcile.</p>
       <p>Historical API-equivalent estimates require the model and tier actually served, plus a rate in force at the time. The figures in this release have no supported monetary estimate.</p>
     </section>
+    <FactoryMethodology />
   </main>;
 }
