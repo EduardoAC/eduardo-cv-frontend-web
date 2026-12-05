@@ -1,12 +1,6 @@
-@use '../../styles/utilities' as utilities;
-
 .page {
   color: var(--color-text-primary);
   text-align: left;
-}
-
-.page > section:nth-of-type(odd) {
-  @include utilities.gradient-pattern;
 }
 
 .page :where(p, li) {
@@ -48,16 +42,12 @@
 }
 
 .heroSection {
-  @include utilities.gradient-pattern;
-
   padding: 1rem 0 0.35rem;
 }
 
 .heroShell {
   width: 100%;
-  background:
-    linear-gradient(145deg, rgba(var(--color-accent-rgb), 0.08), transparent 55%),
-    var(--color-surface-hero);
+  background: var(--color-surface-blog-archive);
   border: 1px solid var(--color-border-subtle);
   border-radius: 28px;
   box-shadow: var(--shadow-soft);
@@ -117,7 +107,7 @@
 
 .heroActionSecondary,
 .ctaSecondary {
-  background: var(--color-surface-elevated);
+  background: var(--color-surface-blog-archive);
 }
 
 .heroActionSecondary:hover,
@@ -154,7 +144,7 @@
   padding: 0.72rem 1rem;
   border: 1px solid var(--color-border-subtle);
   border-radius: 9999px;
-  background: var(--color-surface-elevated);
+  background: var(--color-surface-blog-archive);
   color: var(--color-text-primary);
   font-size: 0.95rem;
   font-weight: 600;
@@ -233,28 +223,9 @@
   padding: 1.35rem;
 }
 
-.projectCard[data-tier='featured'] {
-  --snap-card-bg:
-    linear-gradient(180deg, rgba(var(--color-accent-rgb), 0.1), rgba(var(--color-accent-rgb), 0.02)),
-    var(--color-surface-elevated);
-  --snap-card-border: rgba(var(--color-accent-rgb), 0.18);
-  --snap-card-border-hover: rgba(var(--color-accent-rgb), 0.34);
-  --snap-card-shadow: var(--shadow-medium);
-  --snap-card-shadow-hover: var(--shadow-strong);
-}
-
-.projectCard[data-tier='supporting'] {
-  --snap-card-bg: var(--color-surface-elevated);
-}
-
-.projectCard[data-tier='hackathon'] {
-  --snap-card-bg: linear-gradient(180deg, rgba(var(--color-accent-rgb), 0.05), transparent 45%), var(--color-surface-elevated);
-  --snap-card-border: var(--color-border-subtle);
-}
-
-.projectCard[data-tier='venture'] {
-  --snap-card-bg: linear-gradient(180deg, rgba(15, 23, 42, 0.02), transparent 55%), var(--color-surface);
-  --snap-card-border: var(--color-border-subtle);
+.projectCard,
+.writingCard {
+  --snap-card-bg: var(--color-surface-blog-archive);
 }
 
 .compactCard {
@@ -309,10 +280,7 @@
   aspect-ratio: 16 / 9;
   border: 1px solid var(--color-border-subtle);
   border-radius: 18px;
-  background:
-    radial-gradient(circle at top right, rgba(var(--color-accent-rgb), 0.16), transparent 40%),
-    linear-gradient(135deg, var(--color-surface-subtle), var(--color-surface-elevated));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  background: var(--color-surface-subtle);
 }
 
 .cardImage {
@@ -394,7 +362,7 @@
 }
 
 .cardActionSecondary {
-  background: var(--color-surface-elevated);
+  background: var(--color-surface-blog-archive);
 }
 
 .cardActionSecondary:hover {
@@ -439,7 +407,7 @@
   padding: 1.35rem;
   border: 1px solid var(--color-border-subtle);
   border-radius: 24px;
-  background: var(--color-surface-elevated);
+  background: var(--color-surface-blog-archive);
 }
 
 .archivedTitle {
@@ -481,10 +449,8 @@
 }
 
 .ctaCard {
-  background:
-    linear-gradient(135deg, rgba(var(--color-accent-rgb), 0.12), rgba(var(--color-accent-rgb), 0.03)),
-    var(--color-surface-elevated);
-  border: 1px solid rgba(var(--color-accent-rgb), 0.18);
+  background: var(--color-surface-blog-archive);
+  border: 1px solid var(--color-border-subtle);
   border-radius: 28px;
   box-shadow: var(--shadow-medium);
   padding: clamp(1.4rem, 1rem + 1.5vw, 2.5rem);
