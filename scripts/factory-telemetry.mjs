@@ -4,6 +4,8 @@ import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { canonicalFiles, privateFile } from './factory/execution-store.mjs';
+import { estimateRequest, loadRateCards } from './factory/pricing.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const publicPath = path.join(root, 'content/factory/telemetry-v1.0.0.json');
@@ -31,7 +33,13 @@ function typeMatches(value, type) {
   return false;
 }
 
-function validateSchema(value, schema, pointer = '$') {
+function validateSchema(value, schema, pointer = '$', document = schema) {
+  if (schema.$ref) {
+    const definition = /^#\/\$defs\/(\w+)$/.exec(schema.$ref)?.[1];
+    if (!definition || !Object.hasOwn(document.$defs ?? {}, definition)) fail('Unsupported schema reference.');
+    validateSchema(value, document.$defs[definition], pointer, document);
+  }
+  for (const part of schema.allOf ?? []) validateSchema(value, part, pointer, document);
   if (schema.const !== undefined && value !== schema.const) fail(`${pointer} must equal ${JSON.stringify(schema.const)}`);
   if (schema.enum && !schema.enum.includes(value)) fail(`${pointer} is not an allowed value`);
   if (schema.type) {
@@ -47,7 +55,7 @@ function validateSchema(value, schema, pointer = '$') {
     if (schema.pattern && !new RegExp(schema.pattern).test(value)) fail(`${pointer} does not match its required format`);
   }
   if (Array.isArray(value) && schema.items) {
-    value.forEach((item, index) => validateSchema(item, schema.items, `${pointer}[${index}]`));
+    value.forEach((item, index) => validateSchema(item, schema.items, `${pointer}[${index}]`, document));
   }
   if (value && typeof value === 'object' && !Array.isArray(value)) {
     for (const required of schema.required ?? []) {
@@ -58,7 +66,7 @@ function validateSchema(value, schema, pointer = '$') {
       for (const key of Object.keys(value)) if (!allowed.has(key)) fail(`${pointer}.${key} is not allowed`);
     }
     for (const [key, childSchema] of Object.entries(schema.properties ?? {})) {
-      if (Object.hasOwn(value, key)) validateSchema(value[key], childSchema, `${pointer}.${key}`);
+      if (Object.hasOwn(value, key)) validateSchema(value[key], childSchema, `${pointer}.${key}`, document);
     }
   }
 }
@@ -621,7 +629,68 @@ function renderRuntime(capture) {
     + rows + '</tbody></table></div></section>';
 }
 
-export function renderDashboard(projection, schema, capture, history, registered) {
+function readCanonical(store) {
+  const schema = readJson(path.join(root, 'schemas/factory-execution-v1.0.0.schema.json'));
+  const executionIds = new Set();
+  const requestIds = new Set();
+  const files = [...canonicalFiles(path.join(store, 'prompts'))].sort().reverse();
+  const rates = loadRateCards(store);
+  return files.map((file) => {
+    const value = privateFile(file);
+    validateSchema(value, schema);
+    if (!Number.isFinite(Date.parse(value.started_at))) fail('Invalid canonical UTC start.');
+    if (executionIds.has(value.id)) fail('Duplicate canonical execution identity.');
+    executionIds.add(value.id);
+    const nodes = [value, ...value.delegates];
+    const depths = new Map([[value.id, 0]]);
+    const streams = nodes.map((node) => {
+      if (node !== value) {
+        if (depths.has(node.id) || !depths.has(node.parent_id)) fail('Invalid canonical delegate parent.');
+        depths.set(node.id, depths.get(node.parent_id) + 1);
+      }
+      for (const request of node.requests) {
+        if (requestIds.has(request.id) || request.parent_id !== node.id) fail('Duplicate or misplaced canonical request.');
+        requestIds.add(request.id);
+      }
+      const estimates = node.requests.map((request) => estimateRequest(request, rates));
+      const currency = estimates[0]?.currency;
+      const priced = !!currency && estimates.every((estimate) => estimate?.currency === currency);
+      const input = node.requests.map((request) => request.usage.input_tokens);
+      const numeric = (value) => Number.isSafeInteger(value) && value >= 0 ? value : null;
+      const inputTotal = numeric(node.own_usage?.input_tokens);
+      const cachedTotal = numeric(node.own_usage?.cached_input_tokens);
+      const uncached = inputTotal !== null && cachedTotal !== null ? numeric(inputTotal - cachedTotal) : null;
+      const runtimeLabel = (value) => typeof value === 'string' && /^[\w.:-]{1,180}$/.test(value) ? value : 'Unavailable';
+      return [
+        node === value ? 'Owner prompt' : 'Delegate, depth ' + depths.get(node.id),
+        runtimeLabel(node.outcome),
+        runtimeLabel(node.configured_model), runtimeLabel(node.configured_effort),
+        node.requests.length || 'Unavailable', node.tools.length || 'Unavailable',
+        numeric(input[0]), input.length && input.every((amount) => numeric(amount) !== null) ? Math.max(...input) : null,
+        inputTotal, cachedTotal, uncached,
+        ...['output_tokens', 'reasoning_output_tokens', 'total_tokens']
+          .map((field) => numeric(node.own_usage?.[field])),
+        runtimeLabel(node.coverage.responses),
+        priced ? currency + ' ' + estimates.reduce((sum, estimate) => sum + estimate.amount, 0).toFixed(6) : 'Unavailable',
+        'Unavailable', 'Unavailable',
+      ].map((cell) => cell ?? 'Unavailable');
+    });
+    return { label: value.id.slice(0, 12), started_at: new Date(value.started_at).toISOString(), streams };
+  });
+}
+
+function renderCanonical(observations) {
+  if (!observations) return '';
+  const entries = observations.map(({ label, started_at, streams }) => `<details>
+<summary>${escapeText(started_at)} · ${escapeText(label)}</summary>
+<div class="scroll" tabindex="0" role="region" aria-label="Canonical prompt usage"><table><caption>Exclusive native usage at observed boundaries</caption>
+<thead><tr><th>Stream</th><th>Lifecycle</th><th>Configured model</th><th>Configured effort</th><th>Responses</th><th>Tool items</th><th>First input</th><th>Peak input</th><th>Input</th><th>Cached</th><th>Uncached</th><th>Output</th><th>Reasoning</th><th>Total</th><th>Coverage</th><th>API equivalent</th><th>Credits</th><th>Actual charge</th></tr></thead>
+<tbody>${streams.map((cells) => '<tr>' + reportCells(cells) + '</tr>').join('')}</tbody></table></div></details>`).join('');
+  return '<section class="panel"><h2>Canonical prompt observations</h2><p>'
+    + observations.length + ' prompts. These windows are non-additive with legacy observations.</p>' + entries + '</section>';
+}
+
+export function renderDashboard(projection, schema, capture, history, registered, canonical) {
   const embedded = escapeJsonForHtml(projection);
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Software Factory · Token and outcome analytics</title><style>
@@ -634,6 +703,7 @@ ${registered ? renderHistory(registered, true) : ""}
 <section class="panel" aria-labelledby="trend-heading"><h2 id="trend-heading">Observed trend</h2><div id="chart" aria-describedby="chart-note"></div><p id="chart-note" class="muted">No measured values. Missing counters are unavailable, not zero.</p><div class="scroll" tabindex="0" role="region" aria-label="Scrollable report table"><table><caption>Selected series observations</caption><thead><tr><th>Date</th><th>Tokens</th><th>Accepted tasks</th><th>Tokens per accepted task</th><th>Quality</th><th>Coverage</th><th>Attribution</th><th>Linked skill runs</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="panel"><h2>Configuration comparison</h2><p>Quality gates and coverage determine eligibility before cost or token ranking. A single sample remains preliminary. Actual bills and rate estimates use separate bases.</p><div class="scroll" tabindex="0" role="region" aria-label="Scrollable report table"><table><caption>${registered ? "Private" : "Public"} matched configuration evidence</caption><thead><tr><th>Task class</th><th>Candidate</th><th>Samples</th><th>Quality equivalent</th><th>Coverage</th><th>Tokens / accepted task</th><th>Actual cost / accepted task</th><th>Rate estimate / accepted task</th><th>Cost basis</th><th>Verdict</th></tr></thead><tbody id="comparisons"></tbody></table></div><p id="comparison-empty" class="muted">Insufficient evidence to select a configuration.</p></section>
 ${renderRuntime(capture)}
+${renderCanonical(canonical)}
 <section class="panel"><h2>Learning investment and return</h2><div class="grid"><div class="metric"><small>One-time learning tokens</small><strong id="learning-tokens">Unavailable</strong></div><div class="metric"><small>Steady-state tokens</small><strong id="steady-tokens">Unavailable</strong></div><div class="metric"><small>Comparable realised savings</small><strong id="savings-tokens">Unavailable</strong></div><div class="metric"><small>Break-even accepted tasks</small><strong id="break-even">Unavailable</strong></div></div><p id="roi-verdict" class="muted">No matched savings evidence.</p></section>
 <section class="panel"><h2>Method and limitations</h2><p>Totals include failed attempts, retries, review and learning only when supplied as exclusive, non-overlapping events. Inclusive parent totals and child events are never added together. Reasoning is treated as an output subset. Cached input is an input subset. Shared skills are associations, not measured token attribution. Model, agent, phase, skill, experiment and outcome views are alternate projections.</p><ul id="limitations"></ul><p class="muted">Schema <span id="schema-version"></span> · Methodology <span id="method-version"></span> · Generated <span id="generated"></span></p></section></main>
 <script type="application/json" id="initial-data">${embedded}</script><script>
@@ -651,6 +721,7 @@ function parseArgs(args) {
   const options = {};
   for (let index = 0; index < args.length; index += 1) {
     if (args[index] === '--input') options.input = args[++index];
+    else if (args[index] === '--canonical-store') options.canonical = args[++index];
     else if (args[index] === '--capture') options.capture = args[++index];
     else if (args[index] === '--out-public') options.outPublic = args[++index];
     else if (args[index] === '--out-dashboard') options.outDashboard = args[++index];
@@ -691,14 +762,14 @@ export function externalPath(requested) {
 function main() {
   const options = parseArgs(process.argv.slice(2));
   if (options.help) {
-    process.stdout.write('Usage: node scripts/factory-telemetry.mjs [--input <v1.1.0-export.json>] [--capture <allowlisted-capture.json>] [--out-public <file>] [--out-dashboard <file>] [--check]\n');
+    process.stdout.write('Usage: node scripts/factory-telemetry.mjs [--input <v1.1.0-export.json>] [--capture <allowlisted-capture.json>] [--canonical-store <private-dir>] [--out-public <file>] [--out-dashboard <file>] [--check]\n');
     return;
   }
   const publicSchema = readJson(publicSchemaPath);
   const runSchema = readJson(upstreamRunSchemaPath);
   const existing = validPublicProjection(readJson(publicPath), publicSchema);
   if (options.validatePublic) return;
-  if ((options.input || options.capture) && (!options.outPublic || !options.outDashboard)) fail('Imports require explicit review output paths outside the worktree.');
+  if ((options.input || options.capture || options.canonical) && (!options.outPublic || !options.outDashboard)) fail('Imports require explicit review output paths outside the worktree.');
   const publicOutput = options.outPublic ? externalPath(options.outPublic) : resolveOutput(publicOutputPath);
   const dashboardOutput = options.outDashboard ? externalPath(options.outDashboard) : resolveOutput(dashboardPath);
   for (const [requested, resolved, expected] of [
@@ -716,7 +787,8 @@ function main() {
     || [...history.runs.values()].flat().some((run) => run.included_in_aggregate)) {
     fail('Tracked historical observations are for the private report and must never be additive.');
   }
-  const outputHtml = renderDashboard(projection, publicSchema, localCapture, history);
+  const canonical = options.canonical ? readCanonical(externalPath(options.canonical)) : null;
+  const outputHtml = renderDashboard(projection, publicSchema, localCapture, history, undefined, canonical);
   for (const [file, content] of [[publicOutput, outputJson], [dashboardOutput, outputHtml]]) {
     if (options.check) {
       if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== content) fail(`${path.relative(root, file)} is stale; regenerate with npm run factory:report.`);

@@ -78,23 +78,56 @@ test('hook replay has one private snapshot and recovers a prior recorded interru
   assert.equal(JSON.parse(fs.readFileSync(file)).outcome, 'interrupted');
 });
 
+function collectInChild(root, rows, hookEvent = event) {
+  const collector = new URL('../scripts/factory/capture-prompt.mjs', import.meta.url).href;
+  return new Promise((resolve, reject) => {
+    const source = `import {collect} from ${JSON.stringify(collector)};
+      try { console.log(collect(${JSON.stringify(hookEvent)}, ${JSON.stringify(rows)}, process.argv[1])); }
+      catch (error) { console.error(error.message); process.exitCode = 1; }`;
+    const child = spawn(process.execPath, ['--input-type=module', '-e', source, root]);
+    let output = '';
+    child.stdout.on('data', (chunk) => { output += chunk; });
+    child.stderr.on('data', (chunk) => { output += chunk; });
+    child.on('error', reject);
+    child.on('close', (status) => resolve({ status, output: output.trim() }));
+  });
+}
+
 test('distinct turns can initialise one store concurrently without partial files', async (t) => {
   const root = store(t);
-  const collector = new URL('../scripts/factory/capture-prompt.mjs', import.meta.url).href;
-  const run = (turn) => new Promise((resolve, reject) => {
-    const begin = { ...started, payload: { ...started.payload, turn_id: turn } };
-    const source = `import {collect} from ${JSON.stringify(collector)};
-      const result = collect(${JSON.stringify({ ...event, turn_id: turn })}, ${JSON.stringify([begin])}, process.argv[1]);
-      console.log(result);`;
-    const child = spawn(process.execPath, ['--input-type=module', '-e', source, root]);
-    let file = '';
-    child.stdout.on('data', (chunk) => { file += chunk; });
-    child.on('error', reject);
-    child.on('close', (status) => status === 0 ? resolve(file.trim()) : reject(Error('Collector process failed')));
-  });
-  const files = await Promise.all([run('turn-1'), run('turn-2')]);
-  assert.notEqual(files[0], files[1]);
-  for (const file of files) assert.equal(JSON.parse(fs.readFileSync(file)).outcome, 'stop_observed');
+  const files = await Promise.all(['turn-1', 'turn-2'].map((turn) => collectInChild(root,
+    [{ ...started, payload: { ...started.payload, turn_id: turn } }], { ...event, turn_id: turn })));
+  assert.notEqual(files[0].output, files[1].output);
+  for (const { output, status } of files) {
+    assert.equal(status, 0, output);
+    assert.equal(JSON.parse(fs.readFileSync(output)).outcome, 'stop_observed');
+  }
+});
+
+test('competing captures of the same execution preserve the richer native evidence', async (t) => {
+  const root = store(t);
+  const files = await Promise.all([
+    collectInChild(root, [started], { ...event, hook_event_name: 'UserPromptSubmit' }),
+    collectInChild(root, [started, response, shell]),
+    collectInChild(root, [started, response, shell]),
+  ]);
+  assert.ok(files.every(({status}) => status === 0), JSON.stringify(files));
+  assert.equal(new Set(files.map(({ output }) => output)).size, 1);
+  const value = JSON.parse(fs.readFileSync(files[0].output));
+  assert.equal(value.own_usage.total_tokens, 14);
+  assert.equal(value.tools.length, 1);
+  assert.equal(value.outcome, 'stop_observed');
+});
+
+test('concurrent executions cannot claim the same provider response', async (t) => {
+  const root = store(t);
+  const results = await Promise.all(['turn-1', 'turn-2'].map((turn) => collectInChild(root,
+    [started, response].map((row) => ({ ...row, payload: { ...row.payload, turn_id: turn } })),
+    { ...event, turn_id: turn })));
+  assert.deepEqual(results.map(({ status }) => status).sort(), [0, 1]);
+  assert.match(results.find(({ status }) => status === 1).output, /identity belongs to another snapshot/);
+  const value = JSON.parse(fs.readFileSync(results.find(({ status }) => status === 0).output));
+  assert.equal(value.own_usage.total_tokens, 14);
 });
 
 test('only the incomplete final rollout line is ignored', () => {
@@ -129,4 +162,41 @@ test('explicit native links preserve three descendant levels and reject cycles',
   assert.doesNotMatch(JSON.stringify(value), /PRIVATE_PROMPT|123456789abc/);
   rowsByAgent.get(agents[1]).push(link(agents[1], rootSession, 'turn-3'));
   assert.throws(snapshot, /Cyclic/);
+});
+
+test('a submit before native start keeps one identity through interruption recovery', (t) => {
+  const root = store(t);
+  const receipt = '2026-12-05T09:59:59.000Z';
+  const file = collect({ ...event, hook_event_name: 'UserPromptSubmit' }, [], root, undefined, receipt);
+  assert.equal(JSON.parse(fs.readFileSync(file)).started_at, receipt);
+  const interrupted = collect({ ...event, hook_event_name: 'Interrupt' }, [started, shell], root);
+  assert.equal(interrupted, file);
+  assert.equal(JSON.parse(fs.readFileSync(file)).interruption_observed, true);
+  const aborted = { type: 'event_msg', timestamp: finish, payload: { type: 'turn_aborted', turn_id: 'turn-1' } };
+  collect({ ...event, hook_event_name: 'UserPromptSubmit', turn_id: 'turn-2' }, [started, shell, aborted], root);
+  const final = JSON.parse(fs.readFileSync(file));
+  assert.equal(final.outcome, 'interrupted');
+  assert.equal(final.native_started_at, start);
+  assert.equal(final.elapsed_ms, 4000);
+});
+
+test('immutable historical rate cards price only exact evidenced tiers at the effective date', async (t) => {
+  const { registerRateCard, loadRateCards, estimateRequest } = await import('../scripts/factory/pricing.mjs');
+  const root = store(t);
+  const card = { provider: 'synthetic', served_model: 'example-v1', tier: 'standard',
+    effective_at: start, observed_at: finish, currency: 'USD', unit: 100,
+    uncached_input: 2, cached_input: 1, output: 4, multiplier: 2,
+    source_url: 'https://example.invalid/synthetic', synthetic: true };
+  const first = registerRateCard(root, card);
+  assert.equal(registerRateCard(root, card), first);
+  const nextTime = '2026-12-06T00:00:00.000Z';
+  registerRateCard(root, { ...card, effective_at: nextTime, observed_at: nextTime, output: 8 });
+  const cards = loadRateCards(root);
+  const request = { ...card, observed_at: finish, usage: { uncached_input_tokens: 3, cached_input_tokens: 7, output_tokens: 4, reasoning_output_tokens: 1 }};
+  assert.equal(estimateRequest(request, cards), null);
+  assert.equal(estimateRequest(request, cards, { synthetic: true }).amount, 0.58);
+  assert.equal(estimateRequest({ ...request, observed_at: nextTime }, cards, { synthetic: true }).amount, 0.9);
+  assert.equal(estimateRequest({ ...request, tier: null }, cards, { synthetic: true }), null);
+  fs.writeFileSync(first, JSON.stringify({ ...card, output: 100 }));
+  assert.throws(() => loadRateCards(root), /Immutable pricing card changed/);
 });
