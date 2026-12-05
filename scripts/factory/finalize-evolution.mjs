@@ -18,6 +18,8 @@ const directory = fs.realpathSync(requested);
 const manifestFile = path.join(directory, 'manifest.json');
 const manifest = privateFile(manifestFile);
 const provisional = option === '--provisional';
+const archiveName = manifest.feedback_archive ?? 'software-factory-evolution-feedback.zip';
+assert.match(archiveName, /^[a-z0-9-]+\.zip$/, 'Expected a safe feedback archive filename.');
 const native = (file) => rolloutRows(fs.readFileSync(file, 'utf8'));
 let rows = native(manifest.rollout);
 if (option === '--wait') {
@@ -95,7 +97,8 @@ for (const root of manifest.root_executions) {
     .map((row) => ({ ...row.payload, timestamp: row.timestamp }));
   const context = reconcileResponses(records, [{ key: meta.id, label: 'Owner prompt' }]).streams[0];
   roots.push({ attempt: root.attempt, phase: root.phase, cutoff: value.coverage.cutoff, finished: value.finished_at, usage,
-    requests: value.requests.length, firstInput: context.input_per_response?.first ?? null,
+    requests: value.requests.length, configuredModel: value.configured_model, configuredEffort: value.configured_effort,
+    servedModel: null, firstInput: context.input_per_response?.first ?? null,
     peakInput: context.input_per_response?.maximum ?? null, tools: evidence.tool_calls,
     duration_ms: value.elapsed_ms, source: root.canonical_status === 'missing' ? 'native_rollout' : 'canonical provenance' });
   phases.set(root.phase, [...phases.get(root.phase) ?? [], usage]);
@@ -136,7 +139,11 @@ for (const registered of manifest.participants.filter((participant) => participa
   if (captures.length !== turns.length) issues.push('A reviewer attempt has no reconciled native completion boundary.');
   participants.push({ role: registered.role, attempts: turns.length, measured: captures.length,
     exclusive: combine(captures.map((value) => publicUsage(value.own_usage))), inclusive: null,
-    cutoffs: captures.map((capture) => capture.coverage.cutoff), disjoint_identities: disjoint });
+    cutoffs: captures.map((capture) => capture.coverage.cutoff), disjoint_identities: disjoint,
+    configured_models: [...new Set(captures.map((capture) => capture.configured_model).filter(Boolean))],
+    configured_efforts: [...new Set(captures.map((capture) => capture.configured_effort).filter(Boolean))],
+    provider_requests: new Set(captures.flatMap((capture) => capture.requests.map(({ id }) => id))).size,
+    served_model: null });
 }
 if (participants.length) issues.push('Inclusive reviewer ownership and overlap semantics are not independently verified; reviewer and root totals are shown separately.');
 const subtotal = combine(roots.map((root) => root.usage));
@@ -164,6 +171,7 @@ const receipt = {
   separate_unreconciled_streams: participants,
   skills: (manifest.declared_skills ?? []).map((skill) => ({ skill, relation: 'Declared use only',
     activations: null, exclusive_tokens: null, direct_cost: null })),
+  root_provider_requests: roots.reduce((total, root) => total + root.requests, 0),
   tools: Array.from(tools.values()),
   improvement_investments: manifest.improvement_investments ?? [
     { change: 'Verify capture in the active checkout', phase: 'preflight/setup', exclusive_tokens: null },
@@ -173,7 +181,7 @@ const receipt = {
     cpu_ms: (process.cpuUsage(cpu).user + process.cpuUsage(cpu).system) / 1000, extra_model_requests: 0 },
   quality: { ...usageReceipt.quality, ...manifest.quality },
   comparison: { ...usageReceipt.comparison, eligible: false, reason: 'No matched, quality-equivalent outcomes for this feature.' },
-  case_study: { route: '/projects/software-factory/learning/building-the-software-factory-with-the-software-factory',
+  case_study: { route: manifest.case_study_route ?? '/projects/software-factory/learning/building-the-software-factory-with-the-software-factory',
     status: manifest.case_study_status ?? 'Public article shows the reviewed preflight subset. Final delivery evidence is attached separately.',
     evidence_id: manifest.feature_id },
   limitations: issues,
@@ -185,11 +193,11 @@ atomicWrite(path.join(feedback, 'telemetry-summary.json'), { status: receipt.sta
 const summary = privateFile(path.join(feedback, 'summary.json'));
 summary.measurement = { ...summary.measurement, combined_unique_tokens: receipt.total.unique_total_tokens,
   observed_root_tokens: receipt.total.observed_disjoint_subset_tokens, cutoff, coverage: receipt.coverage };
-summary.case_study.final_evidence_status = receipt.status;
+summary.case_study = { ...summary.case_study, final_evidence_status: receipt.status };
 summary.post_completion_reconciliation = receipt.status;
 atomicWrite(path.join(feedback, 'summary.json'), summary, true);
-const exportZip = path.join(directory, 'software-factory-evolution-feedback.zip');
-const temporaryZip = path.join(directory, '.software-factory-evolution-feedback.next.zip');
+const exportZip = path.join(directory, archiveName);
+const temporaryZip = path.join(directory, '.' + archiveName.replace(/\.zip$/, '.next.zip'));
 fs.rmSync(temporaryZip, { force: true });
 const zip = spawnSync('zip', ['-q', '-X', '-r', temporaryZip, '.'], { cwd: feedback, encoding: 'utf8' });
 assert.equal(zip.status, 0, zip.stderr);

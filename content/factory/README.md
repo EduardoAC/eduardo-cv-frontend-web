@@ -178,7 +178,10 @@ The public execution snapshot records a selected verified root and its
 allowlisted charge counters and shell observations. Import with
 `node scripts/factory/evolution-projection.mjs <private-feature-dir> <canonical-store>`
 only after preflight reconciliation and review. The public adapter keeps
-historical windows outside the per-execution denominator. This release has
+historical windows outside the per-execution denominator. After the original
+Evolution cohort is published, replaying its preflight preserves that cohort
+only when the original boundary and execution evidence match. The site build
+requires the published cohort. This release has
 no reviewed public rate card, so the projection requires null estimates.
 
 Publish reviewed delivery evidence with
