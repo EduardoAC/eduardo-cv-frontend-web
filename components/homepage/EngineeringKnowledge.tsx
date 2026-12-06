@@ -4,11 +4,12 @@ import { getSiteImageDimensions } from '@/lib/images/siteImageData';
 import Container from '../layout/Container';
 import styles from './EngineeringKnowledge.module.scss';
 
-const imageSrc = '/images/ideas-content-blog-optimized-1280.webp';
+const imageSrc =
+  '/images/speaker/eduardo-aparicio-cardenes-react-alicante-2026.webp';
 
 const imageDimensions = getSiteImageDimensions(imageSrc, {
-  width: 1280,
-  height: 960,
+  width: 720,
+  height: 540,
 });
 
 export default function EngineeringKnowledge() {
@@ -74,7 +75,7 @@ export default function EngineeringKnowledge() {
           <figure className={styles.media}>
             <Image
               src={imageSrc}
-              alt="Notebook and workspace representing technical writing and engineering ideas"
+              alt="Eduardo Aparicio Cardenes presenting payment platform performance at React Alicante 2026"
               width={imageDimensions.width}
               height={imageDimensions.height}
               sizes="(min-width: 1200px) 540px, (min-width: 992px) 440px, (min-width: 768px) 340px, calc(100vw - 30px)"
@@ -83,7 +84,7 @@ export default function EngineeringKnowledge() {
             />
 
             <figcaption>
-              From engineering experiences to shared knowledge
+              React Alicante · September 2026
             </figcaption>
           </figure>
         </div>
