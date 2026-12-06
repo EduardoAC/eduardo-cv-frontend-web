@@ -7,7 +7,6 @@ import EngineeringBackground from '@/components/homepage/EngineeringBackground'
 import EngineeringImpact from '@/components/homepage/EngineeringImpact'
 import Projects from '@/components/homepage/Projects'
 import EngineeringKnowledge from '@/components/homepage/EngineeringKnowledge'
-import JobsTimeline from '@/components/homepage/JobsTimeline'
 import EngineeringInvitation from '@/components/homepage/EngineeringInvitation'
 import EngineeringMentoring from '@/components/homepage/EngineeringMentoring'
 
