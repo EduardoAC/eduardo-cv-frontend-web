@@ -59,6 +59,7 @@ function anchorRegion(anchor) {
   if (matches((node) => /topic-hub|archive-tags|blog-post-tags/i.test(classes(node)))) return 'taxonomy';
   if (matches((node) => /engineering-paths-title|speaker-invitation-title/i.test(headingRef(node)))) return 'cta';
   if (matches(({ name }) => name === 'nav')) return 'unknown';
+  if (anchor.attribs?.['data-seo-cta'] === 'true') return 'cta';
   if (matches(({ name }) => name === 'article')) return 'editorial';
   if (matches(({ name }) => name === 'main')) return 'editorial';
   return 'unknown';

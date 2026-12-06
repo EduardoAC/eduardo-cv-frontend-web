@@ -1,0 +1,240 @@
+@use '../../styles/utilities' as utilities;
+@use '../../styles/utilities/editorial';
+
+.section {
+  @include utilities.gradient-pattern;
+  @include utilities.section-base-enhanced;
+
+  --invitation-border-color: color-mix(
+    in srgb,
+    var(--color-text-secondary) 35%,
+    transparent
+  );
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  min-inline-size: 0;
+
+  padding-block: clamp(1.25rem, 3vw, 2.5rem);
+  gap: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 72rem;
+
+  gap: 1rem;
+
+  h2 {
+    margin: 0 0 0.5rem;
+
+    color: var(--color-text-heading);
+    font-size: clamp(1.875rem, 1.4rem + 2vw, 3.25rem);
+    font-weight: var(--font-weight-semibold);
+
+    line-height: 1.12;
+    letter-spacing: -0.04em;
+
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  p {
+    max-inline-size: 95ch;
+    margin: 0;
+    padding: 0;
+
+    color: var(--color-text-secondary);
+    font-size: clamp(1rem, 0.96rem + 0.31vw, 1.125rem);
+
+    line-height: 1.65;
+    text-align: center;
+    text-indent: 0;
+    text-wrap: pretty;
+  }
+}
+
+.primaryAction {
+  @include editorial.control;
+  @include editorial.primary-control;
+
+  align-self: center;
+
+  min-inline-size: min(100%, 12.5rem);
+  max-inline-size: 100%;
+  min-block-size: 3rem;
+
+  margin-block-start: 0.75rem;
+
+  padding-inline: clamp(1.75rem, 2vw, 2.25rem);
+
+  border-radius: 0.5rem;
+
+  font-weight: var(--font-weight-semibold);
+
+  text-align: center;
+  white-space: normal;
+  text-decoration: none;
+}
+
+.profiles {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  inline-size: 100%;
+  max-inline-size: 48rem;
+
+  gap: 1rem;
+  padding-block-start: 1.5rem;
+
+  border-block-start: 1px solid
+    var(--invitation-border-color);
+
+  h3 {
+    margin: 0;
+    padding: 0;
+
+    color: var(--color-text-secondary);
+    font-size: 1rem;
+    font-weight: var(--font-weight-semibold);
+
+    line-height: 1.5;
+    text-align: center;
+  }
+}
+
+.profileList {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  align-items: stretch;
+
+  inline-size: 100%;
+  max-inline-size: 45rem;
+
+  gap: 1rem;
+
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    display: flex;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .profileSurface {
+    box-sizing: border-box;
+
+    display: flex;
+    flex: 1;
+
+    inline-size: 100%;
+    min-inline-size: 0;
+
+    margin: 0;
+    padding: 0;
+
+    border: 1px solid var(--invitation-border-color);
+    border-radius: 0.25rem;
+
+    box-shadow: none;
+  }
+}
+
+.profileLink {
+  @include editorial.control;
+
+  box-sizing: border-box;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  inline-size: 100%;
+  min-block-size: 3.25rem;
+
+  gap: 0.75rem;
+  padding: 0.875rem 1.25rem;
+
+  border: 0;
+  border-radius: 0.25rem;
+
+  background-color: transparent;
+
+  color: var(--color-text-heading);
+  font-size: 1rem;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.4;
+
+  text-align: center;
+  text-decoration: none;
+
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+
+  &:hover {
+    background-color: color-mix(
+      in srgb,
+      var(--color-text-secondary) 12%,
+      transparent
+    );
+
+    color: var(--color-text-heading);
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+  }
+}
+
+.profileIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+
+  inline-size: 1.375rem;
+  block-size: 1.375rem;
+
+  svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+}
+
+.externalIndicator {
+  flex-shrink: 0;
+
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1;
+}
+
+@media (min-width: 48rem) {
+  .profileList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profileLink {
+    transition: none;
+  }
+}

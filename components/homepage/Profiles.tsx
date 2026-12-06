@@ -1,6 +1,6 @@
-import Container from "./layout/Container";
-import ContentBlock from "./ContentBlock";
-import MobileCarousel from "./MobileCarousel";
+import Container from "../layout/Container";
+import ContentBlock from "../ContentBlock";
+import MobileCarousel from "../MobileCarousel";
 import styles from "./Profiles.module.scss";
 
 interface ProfileItem {

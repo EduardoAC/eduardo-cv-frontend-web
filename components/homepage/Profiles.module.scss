@@ -1,4 +1,4 @@
-@use '../styles/utilities' as utilities;
+@use '../../styles/utilities' as utilities;
 
 .profiles {
   @include utilities.section-base-enhanced;

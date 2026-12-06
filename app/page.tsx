@@ -2,13 +2,13 @@ import type { Metadata } from 'next'
 import { AUTHOR_EXPERIENCE, AUTHOR_NAME } from '@/lib/identity'
 import { getBlogAuthorPerson } from '@/lib/blog/author'
 import { createStructuredDataGraph } from '@/lib/blog/breadcrumbs'
-import Introduction from '@/components/Introduction'
-import EngineeringPaths from '@/components/EngineeringPaths'
-import Profiles from '@/components/Profiles'
-import Projects from '@/components/Projects'
-import ContentBlogs from '@/components/ContentBlogs'
-import JobsTimeline from '@/components/JobsTimeline'
-import Greetings from '@/components/Greetings'
+import Introduction from '@/components/homepage/Introduction'
+import EngineeringBackground from '@/components/homepage/EngineeringBackground'
+import EngineeringImpact from '@/components/homepage/EngineeringImpact'
+import Projects from '@/components/homepage/Projects'
+import EngineeringKnowledge from '@/components/homepage/EngineeringKnowledge'
+import EngineeringInvitation from '@/components/homepage/EngineeringInvitation'
+import EngineeringMentoring from '@/components/homepage/EngineeringMentoring'
 
 const baseUrl = (
   process.env.NEXT_PUBLIC_BASE_URL || 'https://eduardoac.dev'
@@ -64,12 +64,12 @@ export default function HomePage() {
         }}
       />
       <Introduction />
-      <EngineeringPaths />
-      <Profiles />
+      <EngineeringBackground />
+      <EngineeringImpact />
+      <EngineeringKnowledge />
+      <EngineeringMentoring />
       <Projects />
-      <ContentBlogs />
-      <JobsTimeline />
-      <Greetings />
+      <EngineeringInvitation />
     </main>
   )
 }

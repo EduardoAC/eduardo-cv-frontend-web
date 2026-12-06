@@ -1,6 +1,6 @@
-@use '../styles/utilities' as utilities;
+@use '../../styles/utilities' as utilities;
 
-.projects {
+.jobs-timeline {
   @include utilities.gradient-pattern;
   @include utilities.section-base-enhanced;
 }
