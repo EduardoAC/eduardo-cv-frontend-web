@@ -1,4 +1,4 @@
-@use '../styles/utilities' as utilities;
+@use '../../styles/utilities' as utilities;
 
 .greetings-contact {
   @include utilities.section-base-enhanced;

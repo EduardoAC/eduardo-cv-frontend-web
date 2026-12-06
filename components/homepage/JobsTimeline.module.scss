@@ -1,4 +1,4 @@
-@use '../styles/utilities' as utilities;
+@use '../../styles/utilities' as utilities;
 
 .jobs-timeline {
   @include utilities.gradient-pattern;

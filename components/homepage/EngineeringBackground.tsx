@@ -1,69 +1,75 @@
+import Image from 'next/image';
 import Link from 'next/link';
-import Card from '@/components/content/Card';
 import Container from '@/components/layout/Container';
-import styles from './EngineeringPaths.module.scss';
+import { getSiteImageDimensions } from '@/lib/images/siteImageData';
+import styles from './EngineeringBackground.module.scss';
 
-const engineeringPaths = [
-  {
-    title: 'About me',
-    description:
-      'My journey through software engineering, entrepreneurship and the experiences that shaped how I think and build.',
-    href: '/about',
-    linkLabel: 'Discover my story',
-  },
-  {
-    title: 'Engineering Blog',
-    description:
-      'Practical engineering lessons on software architecture, web performance, testing strategies and developer experience.',
-    href: '/blog',
-    linkLabel: 'Read my articles',
-  },
-  {
-    title: 'Speaking',
-    description:
-      'Conference talks, recordings and slides exploring the engineering decisions behind real production systems.',
-    href: '/speaker',
-    linkLabel: 'Explore my talks',
-  },
-  {
-    title: 'Projects',
-    description:
-      'Open-source projects, developer tooling, hackathons and experiments that turn ideas into working software.',
-    href: '/projects',
-    linkLabel: 'Explore my projects',
-  },
-  {
-    title: 'Mentoring',
-    description:
-      'Helping software engineers develop technical judgement, improve interview communication and navigate their careers.',
-    href: '/mentoring',
-    linkLabel: 'Explore engineering mentoring',
-  },
-  {
-    title: 'Software Factory',
-    description:
-      'Exploring how AI agents, reusable skills and automated quality gates make software delivery measurable and repeatable.',
-    href: '/projects/software-factory',
-    linkLabel: 'Explore the Software Factory',
-  },
-] as const;
+const imageSrc =
+  '/images/about-eduardo-hacktheviual-1280-optimized-1280.webp';
+
+const imageDimensions = getSiteImageDimensions(imageSrc, {
+  width: 1280,
+  height: 853,
+});
 
 export default function EngineeringBackground() {
   return (
-    <Container as="section" padding="medium" className={styles.section} aria-labelledby="engineering-paths-title">
-      <h2 id="engineering-paths-title">Learn from real engineering experience</h2>
-      <p>I build software, share what I learn through talks and technical writing, and help other engineers grow.</p>
-      <ul className={styles.paths}>
-        {engineeringPaths.map(({ title, description, linkLabel, href }) => (
-          <li key={href}>
-            <Card className={styles.card}>
-              <h3>{title}</h3>
-              <p>{description}</p>
-              <Link className="snap-link" href={href} prefetch={false}>{linkLabel}</Link>
-            </Card>
-          </li>
-        ))}
-      </ul>
-    </Container>
+    <section
+      className={styles.section}
+      aria-labelledby="engineering-background-title"
+    >
+      <Container variant="default" padding="medium">
+        <div className={styles.layout}>
+          <div className={styles.content}>
+            <h2 id="engineering-background-title">
+              Curiosity is where it all begins.
+            </h2>
+
+            <p>
+              I have always been curious about how things work, but what
+              excites me most is discovering what they could become.
+            </p>
+
+            <p>
+              From my early interest in artificial intelligence to building
+              software products, exploring new technologies and experimenting
+              at hackathons, curiosity has shaped the engineer I am today.
+            </p>
+
+            <p>
+              I enjoy challenging assumptions, exploring possibilities and
+              persevering when a solution seems out of reach. Along the way,
+              I have discovered that learning becomes even more rewarding
+              when we help others grow.
+            </p>
+
+            <Link
+              href="/about"
+              prefetch={false}
+              className={styles.primaryAction}
+            >
+              Discover my story
+              <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+
+          <figure className={styles.media}>
+            <Image
+              src={imageSrc}
+              width={imageDimensions.width}
+              height={imageDimensions.height}
+              alt="Two people demonstrating a project on stage at Hack The Visual"
+              sizes="(min-width: 1200px) 500px, (min-width: 992px) 420px, (min-width: 768px) 320px, calc(100vw - 30px)"
+              className="snap-img-fluid"
+              loading="lazy"
+            />
+
+            <figcaption>
+              Hack The Visual · London, June 2015
+            </figcaption>
+          </figure>
+        </div>
+      </Container>
+    </section>
   );
 }
