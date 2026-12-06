@@ -60,6 +60,7 @@ export default function EngineeringMentoring() {
               href="/mentoring"
               prefetch={false}
               className={styles.primaryAction}
+              data-seo-cta="true"
             >
               Discover my approach to mentoring
               <span aria-hidden="true">→</span>

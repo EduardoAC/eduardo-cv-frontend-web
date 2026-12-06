@@ -46,6 +46,7 @@ export default function EngineeringKnowledge() {
                   href="/blog"
                   prefetch={false}
                   className={styles.primaryAction}
+                  data-seo-cta="true"
                 >
                   Explore my articles
                   <span aria-hidden="true">→</span>
@@ -64,6 +65,7 @@ export default function EngineeringKnowledge() {
                   href="/speaker"
                   prefetch={false}
                   className={styles.primaryAction}
+                  data-seo-cta="true"
                 >
                   Explore my talks
                   <span aria-hidden="true">→</span>
