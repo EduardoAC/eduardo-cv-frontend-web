@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Card from '@/components/content/Card';
 import Container from '../layout/Container';
 import styles from './EngineeringImpact.module.scss';
 
@@ -8,28 +9,28 @@ const engineeringOutcomes = [
     value: '€260k',
     title: 'Estimated monthly savings',
     description:
-      'Reducing payment processing costs through payment provider integration.',
+      'Reducing payment processing costs through provider integration.',
   },
   {
     category: 'Productivity',
     value: '146h → 21h',
     title: 'From six days to one',
     description:
-      'Nearly 7× faster delivery from pull request to production.',
+      'Nearly 7× faster PR-to-production delivery through continuous deployment.',
   },
   {
     category: 'Confidence',
     value: '15.8% → 0%',
-    title: 'First-week release corrections',
+    title: 'First-week release fixes',
     description:
-      'From 61 to 1,743 automated tests through outside-in testing, with zero first-week corrections across 465 consecutive releases.',
+      'From 61 to 1,743 automated tests through outside-in testing.',
   },
   {
     category: 'Customer experience',
     value: '16.8s → <3s',
     title: 'P90 payment loading time',
     description:
-      'Accelerating the payment experience in Brazil.',
+      'Accelerating payments through frontend architecture and performance improvements.',
   },
 ] as const;
 
@@ -64,12 +65,12 @@ export default function EngineeringImpact() {
           </div>
 
           <div className={styles.outcomes}>
-            <p
+            <h3
               id="engineering-outcomes-title"
               className={styles.outcomesCaption}
             >
               Selected outcomes from my work at Super
-            </p>
+            </h3>
 
             <ul
               className={styles.metrics}
@@ -78,21 +79,23 @@ export default function EngineeringImpact() {
               {engineeringOutcomes.map(
                 ({ category, value, title, description }) => (
                   <li key={category} className={styles.metric}>
-                    <h3 className={styles.category}>
-                      {category}
-                    </h3>
+                    <Card className={styles.card}>
+                      <h4 className={styles.category}>
+                        {category}
+                      </h4>
 
-                    <span className={styles.value}>
-                      {value}
-                    </span>
+                      <span className={styles.value}>
+                        {value}
+                      </span>
 
-                    <p className={styles.metricTitle}>
-                      {title}
-                    </p>
+                      <p className={styles.metricTitle}>
+                        {title}
+                      </p>
 
-                    <p className={styles.metricDescription}>
-                      {description}
-                    </p>
+                      <p className={styles.metricDescription}>
+                        {description}
+                      </p>
+                    </Card>
                   </li>
                 ),
               )}
