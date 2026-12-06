@@ -48,7 +48,7 @@ const engineeringPaths = [
   },
 ] as const;
 
-export default function EngineeringPaths() {
+export default function EngineeringBackground() {
   return (
     <Container as="section" padding="medium" className={styles.section} aria-labelledby="engineering-paths-title">
       <h2 id="engineering-paths-title">Learn from real engineering experience</h2>

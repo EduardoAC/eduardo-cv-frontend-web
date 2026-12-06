@@ -3,12 +3,12 @@ import { AUTHOR_EXPERIENCE, AUTHOR_NAME } from '@/lib/identity'
 import { getBlogAuthorPerson } from '@/lib/blog/author'
 import { createStructuredDataGraph } from '@/lib/blog/breadcrumbs'
 import Introduction from '@/components/Introduction'
-import EngineeringPaths from '@/components/EngineeringPaths'
-import Profiles from '@/components/Profiles'
-import Projects from '@/components/Projects'
-import ContentBlogs from '@/components/ContentBlogs'
-import JobsTimeline from '@/components/JobsTimeline'
-import Greetings from '@/components/Greetings'
+import EngineeringBackground from '@/components/homepage/EngineeringBackground'
+import Profiles from '@/components/homepage/Profiles'
+import Projects from '@/components/homepage/Projects'
+import ContentBlogs from '@/components/homepage/ContentBlogs'
+import JobsTimeline from '@/components/homepage/JobsTimeline'
+import Greetings from '@/components/homepage/Greetings'
 
 const baseUrl = (
   process.env.NEXT_PUBLIC_BASE_URL || 'https://eduardoac.dev'
@@ -64,7 +64,7 @@ export default function HomePage() {
         }}
       />
       <Introduction />
-      <EngineeringPaths />
+      <EngineeringBackground />
       <Profiles />
       <Projects />
       <ContentBlogs />

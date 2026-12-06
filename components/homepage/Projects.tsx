@@ -1,4 +1,4 @@
-import Container from './layout/Container'
+import Container from '../layout/Container'
 import Image from 'next/image'
 import { getSiteImageDimensions } from '@/lib/images/siteImageData'
 import { HOME_PROJECT_IMAGE_SIZES } from '@/lib/images/siteSizes'

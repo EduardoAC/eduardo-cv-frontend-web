@@ -2,7 +2,7 @@ import Image from 'next/image'
 import { getSiteImageDimensions } from '@/lib/images/siteImageData'
 import { HOME_PROMO_IMAGE_SIZES } from '@/lib/images/siteSizes'
 import Link from 'next/link'
-import Container from './layout/Container'
+import Container from '../layout/Container'
 import styles from './Greetings.module.scss'
 
 const imageSrc = '/images/finding-the-secrets-optimized-1280.webp'
