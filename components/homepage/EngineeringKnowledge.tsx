@@ -25,54 +25,66 @@ export default function EngineeringKnowledge() {
             </h2>
 
             <p>
-              I believe knowledge becomes more valuable when we share
-              it, challenge it and learn from each other's experiences.
+              The challenges I face as an engineer become
+              opportunities to learn. Writing and speaking allow
+              me to bring those experiences to the community,
+              sharing not only the outcomes but also the
+              decisions and lessons behind them.
             </p>
 
-            <p>
-              Through technical articles, conference talks and
-              engineering meetups, I share practical lessons from
-              building software, exploring architecture, web
-              performance, testing strategies and developer experience.
-            </p>
+            <div className={styles.destinations}>
+              <div className={styles.destination}>
+                <h3>Engineering Blog</h3>
 
-            <p>
-              What I enjoy most is not simply sharing what I have
-              learned, but exchanging ideas with people who bring
-              different experiences and perspectives.
-            </p>
+                <p>
+                  Practical lessons in architecture, testing,
+                  performance and software delivery.
+                </p>
 
-            <div className={styles.actions}>
-              <Link
-                href="/blog"
-                prefetch={false}
-                className={styles.primaryAction}
-              >
-                Read my engineering blog
-                <span aria-hidden="true">→</span>
-              </Link>
+                <Link
+                  href="/blog"
+                  prefetch={false}
+                  className={styles.primaryAction}
+                >
+                  Explore my articles
+                  <span aria-hidden="true">→</span>
+                </Link>
+              </div>
 
-              <Link
-                href="/speaker"
-                prefetch={false}
-                className={styles.primaryAction}
-              >
-                Explore my talks
-                <span aria-hidden="true">→</span>
-              </Link>
+              <div className={styles.destination}>
+                <h3>Speaking</h3>
+
+                <p>
+                  Real engineering stories, conference recordings
+                  and presentation slides.
+                </p>
+
+                <Link
+                  href="/speaker"
+                  prefetch={false}
+                  className={styles.primaryAction}
+                >
+                  Explore my talks
+                  <span aria-hidden="true">→</span>
+                </Link>
+              </div>
             </div>
           </div>
 
           <figure className={styles.media}>
             <Image
               src={imageSrc}
-              alt="Notebook and workspace representing technical writing and the exchange of engineering ideas"
+              alt="Notebook and workspace representing technical writing and engineering ideas"
               width={imageDimensions.width}
               height={imageDimensions.height}
               sizes="(min-width: 1200px) 540px, (min-width: 992px) 440px, (min-width: 768px) 340px, calc(100vw - 30px)"
               className="snap-img-fluid"
               loading="lazy"
             />
+
+            <figcaption>
+              From engineering experiences to shared knowledge
+            </figcaption>
           </figure>
         </div>
       </Container>
