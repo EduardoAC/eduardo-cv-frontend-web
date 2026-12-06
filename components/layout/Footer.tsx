@@ -21,42 +21,75 @@ interface FooterProps {
 
 const defaultSections: FooterSection[] = [
   {
-    title: 'Navigation',
+    title: 'Engineering',
     links: [
-      { href: '/blog', label: 'Engineering Blog' },
-      { href: '/projects/software-factory', label: 'Software Factory' },
-      { href: '/about', label: 'About me' },
-      { href: '/speaker', label: 'Speaking' },
-      { href: '/contact', label: 'Contact' },
+      {
+        href: '/about',
+        label: 'About me'
+      },
+      {
+        href: '/my-experience',
+        label: 'Professional experience'
+      },
+      {
+        href: '/profile/v2/frontend',
+        label: 'Frontend engineering'
+      },
+      {
+        href: '/software-architect-profile',
+        label: 'Software architecture'
+      },
+      {
+        href: '/backend-profile',
+        label: 'Backend engineering'
+      },
     ]
   },
   {
-    title: 'My background',
+    title: 'Projects & community',
     links: [
-      { href: '/profile/v2/frontend', label: 'As frontend developer' },
-      { href: '/software-architect-profile', label: 'As software architect' },
-      { href: '/backend-profile', label: 'As backend developer' },
-      { href: '/mentoring', label: 'Mentoring' },
-      { href: '/my-experience', label: 'My work experience' },
-      { href: '/projects', label: 'Projects' },
+      {
+        href: '/blog',
+        label: 'Engineering Blog'
+      },
+      {
+        href: '/speaker',
+        label: 'Speaking'
+      },
+      {
+        href: '/mentoring',
+        label: 'Mentoring'
+      },
+      {
+        href: '/projects',
+        label: 'Projects'
+      },
+      {
+        href: '/projects/software-factory',
+        label: 'Software Factory'
+      },
     ]
   },
   {
-    title: 'Useful links',
+    title: 'Connect',
     links: [
+      {
+        href: '/contact',
+        label: 'Contact'
+      },
+      {
+        href: 'https://www.linkedin.com/in/eacardenes',
+        label: 'LinkedIn',
+        external: true
+      },
       {
         href: 'https://github.com/EduardoAC',
-        label: 'Check me out on GitHub',
+        label: 'GitHub',
         external: true
       },
       {
-        href: 'http://www.tuocio.org',
-        label: 'TuOcio - Event organizer',
-        external: true
-      },
-      {
-        href: 'http://www.dreammakerfactory.com',
-        label: 'Dream Maker Factory',
+        href: 'https://adplist.org/mentors/eduardo-dev',
+        label: 'ADPList',
         external: true
       },
     ]
@@ -65,53 +98,105 @@ const defaultSections: FooterSection[] = [
 
 export const Footer = ({
   sections = defaultSections,
-  copyrightText = `${AUTHOR_NAME} - Proyectonline`
+  copyrightText = AUTHOR_NAME
 }: FooterProps) => {
   const currentYear = new Date().getFullYear()
 
   return (
     <footer className="footer">
       <Container variant="default" padding="medium">
-        <div className="snap-grid">
-          {sections.map((section) => (
-            <div
-              key={section.title}
-              className={'snap-col snap-col-md-6 snap-col-lg-4'}
+        <div className="footer-grid">
+          <div className="footer-identity">
+            <Link
+              href="/"
+              prefetch={false}
+              className="footer-author"
             >
-              <h4>{section.title}</h4>
-              <ul>
-                {section.links.map((link) => (
-                  <li key={link.href}>
-                    {link.external ? (
-                      <a
-                        href={link.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="profile-link"
-                      >
-                        {link.label}
-                      </a>
-                    ) : (
-                      <Link href={link.href} className="profile-link" prefetch={false}>
-                        {link.label}
-                      </Link>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+              {AUTHOR_NAME}
+            </Link>
+
+            <p className="footer-role">
+              Software engineer, speaker and mentor.
+            </p>
+
+            <p className="footer-description">
+              Building software, sharing knowledge and helping
+              engineers grow.
+            </p>
+          </div>
+
+          <nav
+            className="footer-navigation"
+            aria-label="Footer navigation"
+          >
+            {sections.map((section) => (
+              <div
+                key={section.title}
+                className="footer-section"
+              >
+                <h2 className="footer-heading">
+                  {section.title}
+                </h2>
+
+                <ul className="footer-links">
+                  {section.links.map((link) => (
+                    <li key={link.href}>
+                      {link.external ? (
+                        <a
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="footer-link"
+                          aria-label={`${link.label} (opens in a new tab)`}
+                        >
+                          {link.label}
+
+                          <span
+                            className="footer-external-icon"
+                            aria-hidden="true"
+                          >
+                            ↗
+                          </span>
+                        </a>
+                      ) : (
+                        <Link
+                          href={link.href}
+                          prefetch={false}
+                          className="footer-link"
+                        >
+                          {link.label}
+                        </Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
         </div>
       </Container>
-      <hr />
-      <Container variant="default" padding="small" className="footer-label">
-        <AnalyticsPreference />
-        <p className="center-block">
-          &copy; {copyrightText} {currentYear}
-        </p>
+
+      <Container
+        variant="default"
+        padding="medium"
+        className="footer-label"
+      >
+        <div className="footer-bottom">
+          <p className="footer-copyright">
+            &copy; {currentYear} {copyrightText}
+          </p>
+
+          <div className="footer-preferences">
+            <AnalyticsPreference />
+          </div>
+        </div>
       </Container>
     </footer>
   )
 }
 
-export type { FooterLink, FooterSection, FooterProps }
+export type {
+  FooterLink,
+  FooterSection,
+  FooterProps
+}
