@@ -2,8 +2,9 @@ import type { Metadata } from 'next'
 import { AUTHOR_EXPERIENCE, AUTHOR_NAME } from '@/lib/identity'
 import { getBlogAuthorPerson } from '@/lib/blog/author'
 import { createStructuredDataGraph } from '@/lib/blog/breadcrumbs'
-import Introduction from '@/components/Introduction'
+import Introduction from '@/components/homepage/Introduction'
 import EngineeringBackground from '@/components/homepage/EngineeringBackground'
+import EngineeringImpact from '@/components/homepage/EngineeringImpact'
 import Profiles from '@/components/homepage/Profiles'
 import Projects from '@/components/homepage/Projects'
 import ContentBlogs from '@/components/homepage/ContentBlogs'
@@ -65,6 +66,7 @@ export default function HomePage() {
       />
       <Introduction />
       <EngineeringBackground />
+      <EngineeringImpact />
       <Profiles />
       <Projects />
       <ContentBlogs />

@@ -1,0 +1,144 @@
+@use '../../styles/utilities' as utilities;
+@use '../../styles/utilities/editorial';
+
+.section {
+  @include utilities.gradient-pattern;
+  @include utilities.section-base-enhanced;
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  min-inline-size: 0;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.875rem;
+  inline-size: 100%;
+
+  h2 {
+    margin: 0;
+    color: var(--color-text-heading);
+    font-size: clamp(1.65rem, 1.38rem + 1.2vw, 2.6rem);
+    line-height: 1.17;
+    letter-spacing: -0.035em;
+    text-align: start;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 0;
+    padding: 0;
+    color: var(--color-text-secondary);
+    font-size: clamp(1rem, 0.96rem + 0.31vw, 1.125rem);
+    line-height: 1.6;
+    text-align: start;
+    text-indent: 0;
+  }
+}
+
+.outcomes {
+  inline-size: 100%;
+  min-inline-size: 0;
+
+  .outcomesCaption {
+    margin: 0 0 1rem;
+    padding: 0;
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    text-align: start;
+    text-indent: 0;
+  }
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 1.5rem 0;
+  border-block: 1px solid var(--color-border, currentColor);
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  min-inline-size: 0;
+
+  .category {
+    margin: 0;
+    padding: 0;
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.4;
+    text-align: start;
+  }
+
+  .value {
+    display: block;
+    color: var(--color-text-heading);
+    font-size: clamp(1.6rem, 1.2rem + 1vw, 2.25rem);
+    font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .metricTitle {
+    margin: 0;
+    padding: 0;
+    color: var(--color-text-heading);
+    font-size: 1rem;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.45;
+    text-align: start;
+    text-indent: 0;
+  }
+
+  .metricDescription {
+    margin: 0;
+    padding: 0;
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    text-align: start;
+    text-indent: 0;
+  }
+}
+
+.primaryAction {
+  @include editorial.control;
+  @include editorial.primary-control;
+
+  align-self: flex-start;
+  max-inline-size: 100%;
+  border-radius: 0.5rem;
+  text-align: center;
+  white-space: normal;
+  text-decoration: none;
+}
+
+@media (min-width: 48rem) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(1rem, 2.5vw, 2rem);
+  }
+}

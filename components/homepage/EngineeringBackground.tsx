@@ -26,21 +26,15 @@ export default function EngineeringBackground() {
             </h2>
 
             <p>
-              I have always been curious about how things work, but what
-              excites me most is discovering what they could become.
+              I have always been curious about how things work, but what excites me most is discovering what they could become.
             </p>
 
             <p>
-              From my early interest in artificial intelligence to building
-              software products, exploring new technologies and experimenting
-              at hackathons, curiosity has shaped the engineer I am today.
+              From my early interest in artificial intelligence to building software products, exploring new technologies and experimenting at hackathons, this desire to learn has shaped the engineer I am today.
             </p>
 
             <p>
-              I enjoy challenging assumptions, exploring possibilities and
-              persevering when a solution seems out of reach. Along the way,
-              I have discovered that learning becomes even more rewarding
-              when we help others grow.
+              I enjoy challenging assumptions, exploring possibilities and persevering when a solution seems out of reach. Along the way, I have discovered that learning becomes even more rewarding when we help others grow.
             </p>
 
             <Link
