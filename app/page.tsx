@@ -7,7 +7,7 @@ import EngineeringBackground from '@/components/homepage/EngineeringBackground'
 import EngineeringImpact from '@/components/homepage/EngineeringImpact'
 import Profiles from '@/components/homepage/Profiles'
 import Projects from '@/components/homepage/Projects'
-import ContentBlogs from '@/components/homepage/ContentBlogs'
+import EngineeringKnowledge from '@/components/homepage/EngineeringKnowledge'
 import JobsTimeline from '@/components/homepage/JobsTimeline'
 import Greetings from '@/components/homepage/Greetings'
 
@@ -67,9 +67,9 @@ export default function HomePage() {
       <Introduction />
       <EngineeringBackground />
       <EngineeringImpact />
-      <Profiles />
       <Projects />
-      <ContentBlogs />
+      <EngineeringKnowledge />
+      <Profiles />
       <JobsTimeline />
       <Greetings />
     </main>
