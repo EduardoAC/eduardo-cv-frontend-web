@@ -65,7 +65,12 @@ export const Navbar = () => {
     <header>
       <a href="#main-content" className={styles.skipLink}>Skip to content</a>
       <nav className={styles.navbar} aria-label="Main navigation">
-        <Link href="/" prefetch={false} className={styles.navbarBrand}>
+        <Link
+          prefetch={false}
+          href="/"
+          className={styles.navbarBrand}
+          aria-label={`${AUTHOR_NAME} homepage`}
+        >
           <span className={`${styles.navbarBrandText} hidden-sm`}>{AUTHOR_NAME}</span>
         </Link>
         <div className={styles.navbarDesktopControls}>
