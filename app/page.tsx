@@ -5,11 +5,10 @@ import { createStructuredDataGraph } from '@/lib/blog/breadcrumbs'
 import Introduction from '@/components/homepage/Introduction'
 import EngineeringBackground from '@/components/homepage/EngineeringBackground'
 import EngineeringImpact from '@/components/homepage/EngineeringImpact'
-import Profiles from '@/components/homepage/Profiles'
 import Projects from '@/components/homepage/Projects'
 import EngineeringKnowledge from '@/components/homepage/EngineeringKnowledge'
 import JobsTimeline from '@/components/homepage/JobsTimeline'
-import Greetings from '@/components/homepage/Greetings'
+import EngineeringInvitation from '@/components/homepage/EngineeringInvitation'
 import EngineeringMentoring from '@/components/homepage/EngineeringMentoring'
 
 const baseUrl = (
@@ -71,9 +70,7 @@ export default function HomePage() {
       <Projects />
       <EngineeringKnowledge />
       <EngineeringMentoring />
-      <Profiles />
-      <JobsTimeline />
-      <Greetings />
+      <EngineeringInvitation />
     </main>
   )
 }
