@@ -67,9 +67,9 @@ export default function HomePage() {
       <Introduction />
       <EngineeringBackground />
       <EngineeringImpact />
-      <Projects />
       <EngineeringKnowledge />
       <EngineeringMentoring />
+      <Projects />
       <EngineeringInvitation />
     </main>
   )

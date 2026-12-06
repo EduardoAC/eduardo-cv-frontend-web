@@ -2,7 +2,6 @@
 @use '../../styles/utilities/editorial';
 
 .section {
-  @include utilities.gradient-pattern;
   @include utilities.section-base-enhanced;
 
   --knowledge-card-border: color-mix(
@@ -15,12 +14,17 @@
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-items: center;
+  grid-template-areas:
+    'content'
+    'media';
 
+  align-items: center;
   gap: clamp(1.5rem, 3vw, 2.5rem);
 }
 
 .content {
+  grid-area: content;
+
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -125,6 +129,8 @@
 }
 
 .media {
+  grid-area: media;
+
   min-inline-size: 0;
   margin: 0;
 
@@ -158,6 +164,7 @@
 @media (min-width: 48rem) {
   .layout {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: 'media content';
   }
 
   .destinations {

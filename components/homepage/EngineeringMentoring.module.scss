@@ -2,6 +2,7 @@
 @use '../../styles/utilities/editorial';
 
 .section {
+  @include utilities.gradient-pattern;
   @include utilities.section-base-enhanced;
 }
 
@@ -89,8 +90,9 @@
 @media (min-width: 48rem) {
   .layout {
     grid-template-columns:
-      minmax(0, 0.8fr)
-      minmax(0, 1.2fr);
-    grid-template-areas: 'media content';
+      minmax(0, 1.2fr)
+      minmax(0, 0.8fr);
+
+    grid-template-areas: 'content media';
   }
 }
