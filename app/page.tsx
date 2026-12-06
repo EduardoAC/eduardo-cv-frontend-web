@@ -10,6 +10,7 @@ import Projects from '@/components/homepage/Projects'
 import EngineeringKnowledge from '@/components/homepage/EngineeringKnowledge'
 import JobsTimeline from '@/components/homepage/JobsTimeline'
 import Greetings from '@/components/homepage/Greetings'
+import EngineeringMentoring from '@/components/homepage/EngineeringMentoring'
 
 const baseUrl = (
   process.env.NEXT_PUBLIC_BASE_URL || 'https://eduardoac.dev'
@@ -69,6 +70,7 @@ export default function HomePage() {
       <EngineeringImpact />
       <Projects />
       <EngineeringKnowledge />
+      <EngineeringMentoring />
       <Profiles />
       <JobsTimeline />
       <Greetings />
