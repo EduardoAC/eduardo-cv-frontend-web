@@ -74,6 +74,12 @@ docs
 docs/*
 !docs/software-factory/
 docs/software-factory/*
+!docs/software-factory/evolution/
+docs/software-factory/evolution/*
+!docs/software-factory/evolution/SEED.md
+!docs/software-factory/evolution/CONTENT-AND-DESIGN.md
+!docs/software-factory/evolution/FIRST-PROMPT.md
+!docs/software-factory/evolution/STATE.md
 !docs/software-factory/benchmarks/
 docs/software-factory/benchmarks/*
 !docs/software-factory/benchmarks/historical-observations-v1.1.0.json

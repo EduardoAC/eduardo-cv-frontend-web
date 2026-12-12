@@ -93,7 +93,7 @@ export function entityHistory(entity: Entity): CostRow[] {
 
 export const improvements = [
   {
-    slug: 'prove-capture-in-the-actual-checkout', date: '2026-12-05',
+    slug: 'prove-capture-in-the-actual-checkout' as const, date: '2026-12-05',
     title: 'Verify capture in the active checkout',
     problem: 'The previous hook definition pointed at another worktree. Checking project settings alone left automatic capture unproved.',
     rationale: 'Bind verification to the native workspace and compare the saved snapshot with the completed rollout.',
@@ -105,7 +105,7 @@ export const improvements = [
     evidence: executionPath(executions[0].id),
   },
   {
-    slug: 'separate-observed-usage-from-execution-cost', date: '2026-12-05',
+    slug: 'separate-observed-usage-from-execution-cost' as const, date: '2026-12-05',
     title: 'Give historical windows their own scope',
     problem: 'A partial review window can show real consumption without measuring the cost of the whole execution.',
     rationale: 'Keep the published observations, then apply the per-execution denominator only to reconciled attempts with a verified scope.',
