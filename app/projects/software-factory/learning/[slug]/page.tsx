@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import Container from '@/components/layout/Container';
 import { notFound } from 'next/navigation';
 import BlogPost from '@/components/blog/BlogPost';
 import { generateMetaTags } from '@/lib/blog/seo';
-import { learningArticles, learningPath } from '@/content/factory/learning';
-import { factoryPath } from '@/lib/factory/evolution';
-import { FactoryNav } from '../../FactorySections';
-import styles from '../../SoftwareFactoryPage.module.scss';
+import { learningArticles, learningPath, learningSummary } from '@/content/factory/learning';
+import { caseStudy, factoryPath } from '@/lib/factory/evolution';
+import { EditorialNav } from '../../FactoryEditorial';
+import styles from '../../FactoryEditorial.module.scss';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -46,10 +48,17 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function LearningArticlePage(props: Props) {
   const { post, meta, breadcrumbs } = await lookup(props);
-  return <main>
+  const standfirst = post.slug === caseStudy
+    ? 'I built the factory using the same engineering process it is designed to improve. The first challenge was not collecting more metrics. It was verifying that the measurements actually described the work being performed.'
+    : learningSummary(post);
+
+  return <main className={styles.detail}>
     <script type="application/ld+json" nonce="structured-data-nonce"
       dangerouslySetInnerHTML={{ __html: JSON.stringify(meta.structuredData).replace(/</g, '\\u003c') }} />
-    <div className={`${styles.page} ${styles.articleNavigation}`}><FactoryNav active="learning" /></div>
-    <BlogPost post={post} canonicalUrl={meta.canonical} breadcrumbs={breadcrumbs} relatedPosts={[]} seriesContext={null} />
+    <EditorialNav section="learning" />
+    <Container padding="small" variant="wide">
+      <Link className={styles.back} href={factoryPath + '/learning'}>Back to Learning</Link>
+    </Container>
+    <BlogPost post={{ ...post, description: standfirst }} canonicalUrl={meta.canonical} breadcrumbs={breadcrumbs} relatedPosts={[]} seriesContext={null} />
   </main>;
 }

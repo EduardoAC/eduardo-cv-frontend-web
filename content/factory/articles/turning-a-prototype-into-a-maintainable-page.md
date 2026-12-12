@@ -21,3 +21,7 @@ The existing learning articles kept their paragraphs in TypeScript. I moved the 
 ## See what the next comparable edit costs
 
 The [original Evolution case study](/projects/software-factory/learning/building-the-software-factory-with-the-software-factory) retains its measurement boundary. I registered this delivery separately as `software-factory-visual-editorial-v1.0.0`. The investment includes implementing and reviewing the overview and moving the existing articles. To see whether reuse pays off, I would compare future article edits with similar scope and review requirements. I would count implementation, checks and retries through the accepted outcome.
+
+## Related lesson
+
+[Visual regression is not a design review](/projects/software-factory/learning/visual-regression-is-not-a-design-review)

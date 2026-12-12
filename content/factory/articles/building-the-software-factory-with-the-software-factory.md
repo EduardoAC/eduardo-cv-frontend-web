@@ -9,6 +9,8 @@ image: "/images/blog/software-factory/factory-cycle.webp"
 imageAlt: "A cycle of discovering, implementing, verifying, measuring and reusing learning around accepted outcomes."
 ---
 
+The collector passed its tests, but the active checkout had not yet demonstrated automatic capture of an ordinary prompt. I verified the real execution path, corrected the capture setup and reconciled the native requests. The resulting evidence provides a baseline for later work, not proof of savings.
+
 ## What I wanted to measure
 
 I wanted to know what it cost to complete a piece of engineering work, and whether what I learnt from one delivery would help the next. Counting tokens from a convenient window was a start. It left me with two questions I could not answer from the figure alone. Which work did I count, and what had it achieved?
@@ -37,6 +39,8 @@ I reconciled the original delivery after the final reply. The root subtotal incl
 
 {{evidence:evolution.measurement}}
 
+> The original Evolution evidence covers four reconciled root prompts. Separately observed reviewer windows may overlap those prompts. Individual skill and tool consumption, monetary expenditure and savings remain unresolved.
+
 - {{evidence:evolution.verificationLink}}
 - [Read the Software Factory skill profile](/projects/software-factory/skills/software-factory)
 - [Follow the collector’s evidence and limits](/projects/software-factory/tools/collector)
@@ -45,7 +49,13 @@ I reconciled the original delivery after the final reply. The root subtotal incl
 
 ## What the factory can reuse
 
+Test instrumentation in the environment where engineering work actually happens, preserve measurement boundaries, and make repeatable checks part of the next delivery.
+
 - [Verify capture in the active checkout](/projects/software-factory/improvements/prove-capture-in-the-actual-checkout)
 - [Give historical windows their own scope](/projects/software-factory/improvements/separate-observed-usage-from-execution-cost)
 
 [Review the Software Factory engineering evidence](/projects/software-factory#evidence-title)
+
+## Related lesson
+
+[Measuring the factory without making it more expensive](/projects/software-factory/learning/measuring-the-factory-without-making-it-more-expensive)

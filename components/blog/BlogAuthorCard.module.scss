@@ -105,13 +105,13 @@
   margin-top: 0.25rem;
   border: 1px solid var(--color-accent);
   background: var(--color-accent);
-  color: var(--color-accent-contrast);
+  color: var(--blog-author-card-cta-text, var(--color-accent-contrast));
 }
 
 .author-card-cta:hover {
   background: var(--color-accent-hover);
   border-color: var(--color-accent-hover);
-  color: var(--color-accent-contrast);
+  color: var(--blog-author-card-cta-text, var(--color-accent-contrast));
   transform: translateY(-1px);
 }
 

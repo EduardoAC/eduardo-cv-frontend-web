@@ -44,3 +44,7 @@ I removed the local branches whose changes I could account for. I retained the b
 [Explore the Software Factory learning directory](/projects/software-factory/learning)
 
 [Review the Software Factory engineering evidence](/projects/software-factory#evidence-title)
+
+## Related lesson
+
+[Turning a prototype into a maintainable page](/projects/software-factory/learning/turning-a-prototype-into-a-maintainable-page)

@@ -26,3 +26,7 @@ In the corrected showcase I kept the background pattern in one strip outside the
 The lesson I take from this is that a test can pass and still leave the underlying question unanswered. Improving the factory means improving the questions it asks, not simply adding more tests.
 
 [Review the Software Factory engineering evidence](/projects/software-factory#evidence-title)
+
+## Related lesson
+
+[Turning a prototype into a maintainable page](/projects/software-factory/learning/turning-a-prototype-into-a-maintainable-page)

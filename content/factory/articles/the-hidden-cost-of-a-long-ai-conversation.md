@@ -30,3 +30,7 @@ The early measurements are useful for identifying where to investigate, but they
 For me, the interesting part is not simply making a conversation smaller. It is learning how to give each agent enough context to make a good decision, without repeatedly asking it to process information that does not contribute to that decision.
 
 [Review the Software Factory engineering evidence](/projects/software-factory#evidence-title)
+
+## Related lesson
+
+[Measuring the factory without making it more expensive](/projects/software-factory/learning/measuring-the-factory-without-making-it-more-expensive)

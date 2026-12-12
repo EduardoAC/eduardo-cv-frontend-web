@@ -32,3 +32,7 @@ The tests establish the collector’s behaviour with controlled inputs. Ordinary
 My goal is to build a measurement capability that becomes cheaper to operate as it matures, while giving me enough evidence to make better engineering decisions. Whether the factory achieves that goal is something the subsequent executions will need to demonstrate.
 
 [Review the Software Factory engineering evidence](/projects/software-factory#evidence-title)
+
+## Related lesson
+
+[The hidden cost of a long AI conversation](/projects/software-factory/learning/the-hidden-cost-of-a-long-ai-conversation)

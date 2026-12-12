@@ -9,12 +9,9 @@ import axe from 'axe-core';
 const dist = fileURLToPath(new URL('../dist', import.meta.url));
 const root = '/projects/software-factory';
 const reference = '/blog/from-release-candidates-to-continuous-deployment-player-cashier-journey';
-const articles = [
-  'building-the-software-factory-with-the-software-factory',
-  'visual-regression-is-not-a-design-review',
-  'the-hidden-cost-of-a-long-ai-conversation',
-  'measuring-the-factory-without-making-it-more-expensive',
-];
+const articles = fs.readdirSync(path.join(dist, root, 'learning'))
+  .filter((file) => file.endsWith('.html'))
+  .map((file) => file.slice(0, -5));
 
 async function visit(page, route) {
   const response = await page.goto('http://factory-preview.test' + route);
@@ -101,11 +98,71 @@ test('factory articles reuse Blog cover, reading styles, TOC and canonical route
       assert.ok(await cover.evaluate(async (image) => { await image.decode(); return image.naturalWidth; }));
       const toc = page.getByLabel('Table of contents', { exact: true });
       await toc.locator('summary').click();
+      if (theme === 'dark' && width === 390) {
+        await page.addScriptTag({ content: axe.source });
+        const violations = await page.evaluate(async () =>
+          (await window.axe.run('section[aria-labelledby="blog-author-card-title"]', {
+            runOnly: ['color-contrast'],
+          })).violations.map(({ id }) => id));
+        assert.deepEqual(violations, []);
+      }
       for (const href of await toc.getByRole('link').evaluateAll((links) => links.map((link) => link.hash))) {
         await expect(page.locator(href)).toHaveCount(1);
       }
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
     }
     await page.close();
+  }
+});
+
+
+async function computed(locator, properties) {
+  return locator.evaluate((element, names) => {
+    const style = getComputedStyle(element);
+    return names.map((name) => style.getPropertyValue(name));
+  }, properties);
+}
+
+test('Learning and Improvements use Blog cards and the case study link inherits prose sizing', async (t) => {
+  const newPage = await exportBrowser(t);
+  const type = ['font-family', 'font-size', 'line-height', 'font-weight', 'letter-spacing'];
+  const surface = ['background-color', 'border-color', 'border-radius', 'padding'];
+  for (const width of [375, 768, 1440]) {
+    for (const theme of ['light', 'dark']) {
+      const page = await newPage(width, theme);
+      await visit(page, '/blog');
+      const blogCard = page.locator('.snap-card').filter({ has: page.getByRole('link', { name: 'Read article →' }) }).first();
+      const expectedSurface = await computed(blogCard, surface);
+      const expectedTitle = await computed(blogCard.getByRole('heading'), type);
+      const expectedSummary = await computed(blogCard.locator('p'), type);
+      const expectedAction = await computed(blogCard.getByRole('link', { name: 'Read article →' }), type);
+
+      for (const section of ['learning', 'improvements']) {
+        await visit(page, root + '/' + section);
+        const card = page.locator('.snap-card').first();
+        const heading = card.getByRole('heading');
+        assert.deepEqual(await computed(card, surface), expectedSurface);
+        assert.deepEqual(await computed(heading, type), expectedTitle);
+        assert.deepEqual(await computed(card.locator('p').first(), type), expectedSummary);
+
+        const action = card.getByRole('link', { name: section === 'learning' ? /^Read article:/ : /^Read improvement:/ });
+        assert.deepEqual(await computed(action, type), expectedAction);
+        const href = await action.getAttribute('href');
+        await expect(card.locator('a[href="' + href + '"]')).toHaveCount(1);
+
+        if (section === 'improvements') {
+          const link = page.getByRole('link', { name: 'Read the measured feature case study' });
+          const paragraph = page.locator('p').filter({ has: link });
+          assert.deepEqual(await computed(link, ['font-size', 'line-height']), await computed(paragraph, ['font-size', 'line-height']));
+          await expect(link).toHaveCSS('text-decoration-line', 'underline');
+          await link.focus();
+          await expect(link).toHaveCSS('outline-width', '2px');
+          await link.press('Enter');
+          await expect(page).toHaveURL('http://factory-preview.test' + root + '/learning/building-the-software-factory-with-the-software-factory');
+        }
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+      }
+      await page.close();
+    }
   }
 });
