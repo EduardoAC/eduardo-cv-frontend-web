@@ -1,0 +1,9 @@
+# First Codex prompt: D01a only
+
+Read SEED.md and CONTENT-AND-DESIGN.md in full and open preview.html locally. Persist the package in the existing factory planning location. Initialise existing native telemetry before discovery and include all agents, reviewers, retries and failures. Verify capture in the active checkout. Discover existing reusable agents/skills/tools and apply editorial identity, web experience design, visual regression, frontend architecture and factory outcome audit as appropriate.
+
+Execute D01a only: shared scoped editorial styling and Learning/Improvements indexes and details. Correct the oversized case study inline link and reconcile the card surfaces, typography, spacing and link treatment with the real Blog listing and article. Use the approved exact copy and source registry; preserve every article, image, link, evidence and URL. The preview is the composition and reader hierarchy reference; actual Blog, Mentoring and Speaking computed styles are authoritative, not the prototype CSS. Do not touch overview, analytics behaviour, telemetry contracts or other deliverables except necessary scoped regression fixes.
+
+Create a branch/worktree from latest merged main. Work in small complete increments. Run focused checks, commit and push early; maintain STATE.md with exact progress and evidence. Reserve capacity for independent validation and PR closeout. Verify the D01a gates in both themes at desktop/tablet/mobile, protect the reference pages, and target 95/100 with applicable hard gates passed. If limits interrupt the run, preserve the pushed checkpoint and mark incomplete work honestly.
+
+Push the validated branch and create the PR. Stop. Do not merge, deploy or begin D01b without my instruction after merge. Report real PR/commit, evidence, scores, telemetry and blockers.
