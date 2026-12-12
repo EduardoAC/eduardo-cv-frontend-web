@@ -103,6 +103,30 @@ export function validPublicProjection(projection, schema) {
     }
     observationIds.add(row.id);
   }
+  const experimentIds = new Set();
+  for (const experiment of projection.experiments) {
+    if (experiment.windows && !experiment.id) fail('Experiment windows require a stable identity.');
+    if (experiment.id && experimentIds.has(experiment.id)) fail('Duplicate experiment identity.');
+    experimentIds.add(experiment.id);
+    if (greaterThan(experiment.planningPromptsWithUsage ?? null, experiment.planningPromptsMatched ?? null)) {
+      fail('Experiment planning coverage does not reconcile.');
+    }
+    const cutoff = new Map();
+    for (const row of [...(experiment.windows ?? [])].sort((a, b) => a.after.localeCompare(b.after))) {
+      const known = [row.input, row.cached, row.output, row.reasoning, row.total].every((value) => value !== null);
+      if (!Number.isFinite(Date.parse(row.after)) || !Number.isFinite(Date.parse(row.through)) ||
+        row.after >= row.through || (cutoff.has(row.stream) && cutoff.get(row.stream) > row.after) ||
+        (row.coverage === 'complete_core' && !known) ||
+        (row.input !== null && row.output !== null && row.total !== null && row.input + row.output !== row.total) ||
+        greaterThan(row.cached, row.input) || greaterThan(row.reasoning, row.output)) {
+        fail('Experiment window bounds do not reconcile.');
+      }
+      cutoff.set(row.stream, row.through);
+    }
+    if (greaterThan(cutoff.size, experiment.verification?.requiredStreams ?? null)) {
+      fail('Experiment stream coverage does not reconcile.');
+    }
+  }
   if (projection.series.some((series) => series.dimension === 'skill'
       && series.points.some((point) => point.attribution === 'association_only' && point.tokens !== null))) {
     fail('Skill associations cannot carry token attribution.');
@@ -847,6 +871,7 @@ export function renderDashboard(projection, schema, capture, history, registered
 </style></head><body><main><header><p class="eyebrow">Engineering evidence · Offline report</p><h1>Software Factory analytics</h1><p>Token use, measurement coverage and comparable accepted outcomes. Views by model, agent, phase and skill are alternate breakdowns; their values are not additive.</p><p id="scope" class="muted"></p></header>
 ${renderHistory(history)}
 ${registered ? renderHistory(registered, true) : ""}
+<section class="panel" aria-labelledby="experiment-title"><h2 id="experiment-title">Experiments</h2><div id="experiment-windows"></div></section>
 <section class="panel" aria-labelledby="import-title"><h2 id="import-title">Load a sanitised projection</h2><div class="controls"><label for="import">Dashboard projection JSON · schema 1.0.0<input id="import" type="file" accept="application/json,.json"></label><label for="from-date">From date<input id="from-date" type="date"></label><label for="to-date">To date<input id="to-date" type="date"></label><label for="dimension">Breakdown<select id="dimension">${dimensions.map((dimension) => `<option value="${dimension}">${dimension === 'model' ? 'Model and effort' : dimension[0].toUpperCase() + dimension.slice(1)}</option>`).join('')}</select></label><label for="series">Series<select id="series"></select></label><label for="metric">Measure<select id="metric"><option value="tokens">Total tokens</option><option value="per_task">Tokens per accepted task</option><option value="quality">Quality score</option><option value="coverage">Quality coverage</option></select></label></div><p id="status" role="status" class="muted">No observations loaded. Import validates structure; it cannot establish evidence provenance.</p></section>
 <section class="panel" aria-labelledby="summary-title"><h2 id="summary-title">Selected scope</h2><div class="grid"><div class="metric"><small>Total tokens</small><strong id="tokens">Unavailable</strong></div><div class="metric"><small>Cached input</small><strong id="cached">Unavailable</strong></div><div class="metric"><small>Uncached input</small><strong id="uncached">Unavailable</strong></div><div class="metric"><small>Output</small><strong id="output">Unavailable</strong></div><div class="metric"><small>Accepted tasks</small><strong id="accepted">Unavailable</strong></div><div class="metric"><small>Usage coverage</small><strong id="coverage">Unavailable</strong></div><div class="metric"><small>Actual billed cost</small><strong id="actual-cost">Unavailable</strong></div><div class="metric"><small>Rate estimate</small><strong id="estimated-cost">Unavailable</strong></div></div><p id="extended-usage"></p><p id="comparison-note" class="notice">No verified comparison available.</p></section>
 <section class="panel" aria-labelledby="historical-public-title"><h2 id="historical-public-title">Published historical windows</h2><p>Each window follows its own accounting boundary. Input includes cached input and output includes reasoning.</p><div class="scroll" tabindex="0" role="region" aria-label="Scrollable published historical windows"><table><caption>Recorded token counters and context</caption><thead><tr><th scope="col">Window</th><th scope="col">Input</th><th scope="col">Cached</th><th scope="col">Uncached</th><th scope="col">Output</th><th scope="col">Reasoning</th><th scope="col">Total</th><th scope="col">First input</th><th scope="col">Peak input</th><th scope="col">Boundary</th></tr></thead><tbody id="public-history"></tbody></table></div><p id="public-history-empty">No historical windows in this projection.</p></section>
@@ -864,6 +889,53 @@ ${validateSchema.toString()}
 ${validPublicProjection.toString()}
 const projectionSchema = ${escapeJsonForHtml(schema)};
 function renderPublicHistory() {
+  const experiments = $('experiment-windows');
+  experiments.replaceChildren();
+  if (!data.experiments.length) experiments.textContent = 'No published experiments in this projection.';
+  const element = (name, label) => Object.assign(document.createElement(name), { textContent: label });
+  for (const experiment of data.experiments) {
+    experiments.append(element('h3', experiment.label), element('p', experiment.result));
+    const verification = experiment.verification;
+    if (verification) {
+      const streams = new Set(experiment.windows?.map(({ stream }) => stream)).size;
+      const account = verification.accountEvidence === 'shared_allowance_only'
+        ? 'Shared allowance observed. Task-attributable account consumption is unavailable.'
+        : 'Account evidence unavailable.';
+      experiments.append(element('p', verification.scope), element('p', verification.evidence),
+        element('p', 'Native streams observed: ' + fmt(streams) + ' of ' + fmt(verification.requiredStreams) + '. ' + account));
+    }
+    if (!experiment.windows?.length) continue;
+    const summary = experiment.pendingTail ? 'Final reporting tail pending.' : 'See the individual capture boundaries.';
+    experiments.append(element('p', summary + ' Planning turns matched: ' + fmt(experiment.planningPromptsMatched) +
+      '. With native usage: ' + fmt(experiment.planningPromptsWithUsage) + '. Parent and reviewer streams remain separate.'));
+    const scroll = document.createElement('div');
+    scroll.className = 'scroll';
+    scroll.tabIndex = 0;
+    scroll.setAttribute('role', 'region');
+    scroll.setAttribute('aria-label', experiment.label + ' measurement windows');
+    const table = document.createElement('table');
+    table.append(element('caption', 'Native response windows (UTC)'));
+    const headings = table.createTHead().insertRow();
+    for (const label of ['Phase', 'Stream', 'Cutoff', 'Model', 'Effort', 'Outcome', 'Attempt', 'Input', 'Cached', 'Uncached', 'Output', 'Reasoning', 'Total', 'Tools', 'Responses', 'Coverage']) {
+      const heading = element('th', label);
+      heading.scope = 'col';
+      headings.append(heading);
+    }
+    const body = table.createTBody();
+    for (const row of experiment.windows) {
+      const tr = body.insertRow();
+      const heading = element('th', row.phase);
+      heading.scope = 'row';
+      tr.append(heading);
+      const uncached = row.input === null || row.cached === null ? null : row.input - row.cached;
+      for (const value of [row.stream, row.through, row.model, row.effort, row.outcome, row.attempt, row.input, row.cached, uncached,
+        row.output, row.reasoning, row.total, row.tools, row.responses, row.coverage.replaceAll('_', ' ')]) {
+        tr.append(element('td', typeof value === 'string' ? value : fmt(value)));
+      }
+    }
+    scroll.append(table);
+    experiments.append(scroll);
+  }
   const windows = data.observations ?? [];
   $('public-history-empty').hidden = windows.length > 0;
   $('public-history').replaceChildren(...windows.map(row => {

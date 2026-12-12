@@ -12,7 +12,7 @@ const filterOptions = { average: 'Tokens per execution', total: 'Total tokens', 
 const labels = { average: 'tokens per measured execution', total: 'tokens', duration: 'seconds', estimate: '' };
 const number = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 });
 const day = /^\d{4}-\d{2}-\d{2}$/;
-type EntityOption = { id: string; label: string; unit: string; rows: CostRow[] };
+type EntityOption = { id: string; label: string; unit: string; rows: CostRow[]; cutoff?: string };
 const noOptions: EntityOption[] = [];
 type Filters = { period: Period; metric: Metric; from: string; to: string; entity: string };
 
@@ -61,8 +61,9 @@ export default function CostHistory({ rows, filters = false, unit: defaultUnit =
   const visible = source.filter((row) => (!from || row.date >= from) && (!to || row.date <= to));
   const summary = summarize(visible, metric);
   const points = buckets(visible, period, metric);
-  const latestBucket = period !== 'execution' && cutoff
-    ? periodStart(cutoff.slice(0, 10), period) : null;
+  const selectedCutoff = option?.cutoff ?? cutoff;
+  const latestBucket = period !== 'execution' && selectedCutoff
+    ? periodStart(selectedCutoff.slice(0, 10), period) : null;
   const known = points.filter((point) => point.value !== null);
   const max = Math.max(1, ...known.map((point) => point.value ?? 0));
   const printableMetric = metrics[metric].replace('execution', unit);
@@ -112,6 +113,6 @@ export default function CostHistory({ rows, filters = false, unit: defaultUnit =
         </tr>)}</tbody>
       </table>
     </div>}
-    {period !== 'execution' && points.length > 0 && <p>Period totals cover the observed attempts within the selected dates. Weeks start on Monday UTC.{cutoff && <> Observation cutoff <time dateTime={cutoff}>{cutoff}</time>.</>}</p>}
+    {period !== 'execution' && points.length > 0 && <p>Period totals cover the observed attempts within the selected dates. Weeks start on Monday UTC.{selectedCutoff && <> Observation cutoff <time dateTime={selectedCutoff}>{selectedCutoff}</time>.</>}</p>}
   </div>;
 }
