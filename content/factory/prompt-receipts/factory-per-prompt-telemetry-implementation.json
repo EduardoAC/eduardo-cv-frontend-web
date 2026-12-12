@@ -1,0 +1,1232 @@
+{
+  "id": "factory-per-prompt-telemetry-implementation",
+  "started": "2026-12-12T14:20:44.580Z",
+  "finished": "2026-12-12T14:38:36.841Z",
+  "cutoff": "2026-12-12T14:38:32.429Z",
+  "duration": 1072261,
+  "outcome": "completed",
+  "streamComplete": true,
+  "executionComplete": false,
+  "streams": [
+    {
+      "id": "factory-per-prompt-telemetry-implementation",
+      "parent": null,
+      "exclusive": {
+        "input_tokens": 22609148,
+        "cached_input_tokens": 22543104,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 38060,
+        "reasoning_output_tokens": 16733,
+        "total_tokens": 22647208
+      },
+      "inclusive": null,
+      "tools": [
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-2",
+          "slug": "shell",
+          "finished": "2026-12-12T14:20:55.664Z",
+          "duration": 1,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-3",
+          "slug": "shell",
+          "finished": "2026-12-12T14:20:55.808Z",
+          "duration": 100,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-4",
+          "slug": "shell",
+          "finished": "2026-12-12T14:21:04.722Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-5",
+          "slug": "shell",
+          "finished": "2026-12-12T14:21:07.804Z",
+          "duration": 3130,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-6",
+          "slug": "shell",
+          "finished": "2026-12-12T14:21:17.263Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-7",
+          "slug": "shell",
+          "finished": "2026-12-12T14:21:17.279Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-8",
+          "slug": "shell",
+          "finished": "2026-12-12T14:21:26.420Z",
+          "duration": 1,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-9",
+          "slug": "shell",
+          "finished": "2026-12-12T14:21:40.275Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-10",
+          "slug": "shell",
+          "finished": "2026-12-12T14:21:49.883Z",
+          "duration": 31,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-11",
+          "slug": "shell",
+          "finished": "2026-12-12T14:22:04.887Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-12",
+          "slug": "shell",
+          "finished": "2026-12-12T14:22:37.409Z",
+          "duration": 1,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-15",
+          "slug": "shell",
+          "finished": "2026-12-12T14:23:24.611Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-17",
+          "slug": "shell",
+          "finished": "2026-12-12T14:23:54.317Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-19",
+          "slug": "shell",
+          "finished": "2026-12-12T14:24:31.202Z",
+          "duration": 86,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-20",
+          "slug": "shell",
+          "finished": "2026-12-12T14:24:44.457Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-21",
+          "slug": "shell",
+          "finished": "2026-12-12T14:24:50.453Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-23",
+          "slug": "shell",
+          "finished": "2026-12-12T14:25:33.141Z",
+          "duration": 293,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-25",
+          "slug": "shell",
+          "finished": "2026-12-12T14:26:13.112Z",
+          "duration": 104,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-26",
+          "slug": "shell",
+          "finished": "2026-12-12T14:26:25.884Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-27",
+          "slug": "shell",
+          "finished": "2026-12-12T14:26:38.872Z",
+          "duration": 12912,
+          "outcome": "failed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-29",
+          "slug": "shell",
+          "finished": "2026-12-12T14:27:11.863Z",
+          "duration": 2033,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-30",
+          "slug": "shell",
+          "finished": "2026-12-12T14:27:30.533Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-32",
+          "slug": "shell",
+          "finished": "2026-12-12T14:28:03.442Z",
+          "duration": 53,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-33",
+          "slug": "shell",
+          "finished": "2026-12-12T14:28:04.175Z",
+          "duration": 10490,
+          "outcome": "failed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-34",
+          "slug": "shell",
+          "finished": "2026-12-12T14:28:11.390Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-36",
+          "slug": "shell",
+          "finished": "2026-12-12T14:29:12.702Z",
+          "duration": 19380,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-37",
+          "slug": "shell",
+          "finished": "2026-12-12T14:29:13.279Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-38",
+          "slug": "shell",
+          "finished": "2026-12-12T14:29:13.689Z",
+          "duration": 329,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-39",
+          "slug": "shell",
+          "finished": "2026-12-12T14:29:19.474Z",
+          "duration": 6113,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-40",
+          "slug": "shell",
+          "finished": "2026-12-12T14:29:24.251Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-41",
+          "slug": "shell",
+          "finished": "2026-12-12T14:29:57.203Z",
+          "duration": 937,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-42",
+          "slug": "shell",
+          "finished": "2026-12-12T14:30:05.439Z",
+          "duration": 9332,
+          "outcome": "failed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-43",
+          "slug": "shell",
+          "finished": "2026-12-12T14:30:36.351Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-44",
+          "slug": "shell",
+          "finished": "2026-12-12T14:30:55.972Z",
+          "duration": 4287,
+          "outcome": "failed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-45",
+          "slug": "shell",
+          "finished": "2026-12-12T14:31:25.808Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-46",
+          "slug": "shell",
+          "finished": "2026-12-12T14:31:43.424Z",
+          "duration": 5189,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-48",
+          "slug": "shell",
+          "finished": "2026-12-12T14:32:13.633Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-49",
+          "slug": "shell",
+          "finished": "2026-12-12T14:32:39.201Z",
+          "duration": 7338,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-50",
+          "slug": "shell",
+          "finished": "2026-12-12T14:32:52.416Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-51",
+          "slug": "shell",
+          "finished": "2026-12-12T14:32:56.038Z",
+          "duration": 24168,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-52",
+          "slug": "shell",
+          "finished": "2026-12-12T14:33:24.411Z",
+          "duration": 5422,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-53",
+          "slug": "shell",
+          "finished": "2026-12-12T14:33:27.603Z",
+          "duration": 0,
+          "outcome": "failed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-54",
+          "slug": "shell",
+          "finished": "2026-12-12T14:33:42.798Z",
+          "duration": 79,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-56",
+          "slug": "shell",
+          "finished": "2026-12-12T14:33:59.490Z",
+          "duration": 149,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-57",
+          "slug": "shell",
+          "finished": "2026-12-12T14:34:12.853Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-58",
+          "slug": "shell",
+          "finished": "2026-12-12T14:34:25.624Z",
+          "duration": 37,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-60",
+          "slug": "shell",
+          "finished": "2026-12-12T14:34:50.586Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-61",
+          "slug": "shell",
+          "finished": "2026-12-12T14:35:31.535Z",
+          "duration": 3208,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-62",
+          "slug": "shell",
+          "finished": "2026-12-12T14:35:38.172Z",
+          "duration": 29507,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-64",
+          "slug": "shell",
+          "finished": "2026-12-12T14:36:00.935Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-65",
+          "slug": "shell",
+          "finished": "2026-12-12T14:36:39.065Z",
+          "duration": 669,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-66",
+          "slug": "shell",
+          "finished": "2026-12-12T14:36:52.884Z",
+          "duration": 5481,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-67",
+          "slug": "shell",
+          "finished": "2026-12-12T14:37:09.595Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-68",
+          "slug": "shell",
+          "finished": "2026-12-12T14:37:23.930Z",
+          "duration": 3025,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-69",
+          "slug": "shell",
+          "finished": "2026-12-12T14:38:00.034Z",
+          "duration": 3145,
+          "outcome": "completed"
+        },
+        {
+          "id": "factory-per-prompt-telemetry-implementation-tool-70",
+          "slug": "shell",
+          "finished": "2026-12-12T14:38:23.708Z",
+          "duration": 238,
+          "outcome": "completed"
+        }
+      ],
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "outcome": "completed",
+      "finished": "2026-12-12T14:38:36.841Z"
+    }
+  ],
+  "charges": [
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-1",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 313296,
+        "cached_input_tokens": 312704,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 349,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 313645
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-2",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 315465,
+        "cached_input_tokens": 313216,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 190,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 315655
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-3",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 320154,
+        "cached_input_tokens": 315520,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 280,
+        "reasoning_output_tokens": 59,
+        "total_tokens": 320434
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-4",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 323078,
+        "cached_input_tokens": 320384,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 277,
+        "reasoning_output_tokens": 52,
+        "total_tokens": 323355
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-5",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 330011,
+        "cached_input_tokens": 322944,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 485,
+        "reasoning_output_tokens": 365,
+        "total_tokens": 330496
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-6",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 333079,
+        "cached_input_tokens": 330368,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 288,
+        "reasoning_output_tokens": 142,
+        "total_tokens": 333367
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-7",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 336546,
+        "cached_input_tokens": 332928,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 550,
+        "reasoning_output_tokens": 430,
+        "total_tokens": 337096
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-8",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 338523,
+        "cached_input_tokens": 337024,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1426,
+        "reasoning_output_tokens": 367,
+        "total_tokens": 339949
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-9",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 340007,
+        "cached_input_tokens": 339840,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1234,
+        "reasoning_output_tokens": 88,
+        "total_tokens": 341241
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-10",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 341265,
+        "cached_input_tokens": 341120,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 650,
+        "reasoning_output_tokens": 140,
+        "total_tokens": 341915
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-11",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 342415,
+        "cached_input_tokens": 341888,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1266,
+        "reasoning_output_tokens": 415,
+        "total_tokens": 343681
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-12",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 343741,
+        "cached_input_tokens": 342400,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1626,
+        "reasoning_output_tokens": 124,
+        "total_tokens": 345367
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-13",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 345499,
+        "cached_input_tokens": 343680,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 479,
+        "reasoning_output_tokens": 381,
+        "total_tokens": 345978
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-14",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 346475,
+        "cached_input_tokens": 345472,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 89,
+        "reasoning_output_tokens": 30,
+        "total_tokens": 346564
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-15",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 346811,
+        "cached_input_tokens": 346496,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1856,
+        "reasoning_output_tokens": 366,
+        "total_tokens": 348667
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-16",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 348949,
+        "cached_input_tokens": 348544,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1794,
+        "reasoning_output_tokens": 359,
+        "total_tokens": 350743
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-17",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 351117,
+        "cached_input_tokens": 348800,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 454,
+        "reasoning_output_tokens": 311,
+        "total_tokens": 351571
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-18",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 353729,
+        "cached_input_tokens": 351104,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1919,
+        "reasoning_output_tokens": 400,
+        "total_tokens": 355648
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-19",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 355908,
+        "cached_input_tokens": 353664,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 288,
+        "reasoning_output_tokens": 82,
+        "total_tokens": 356196
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-20",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 356425,
+        "cached_input_tokens": 355712,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 130,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 356555
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-21",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 358148,
+        "cached_input_tokens": 356480,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 936,
+        "reasoning_output_tokens": 342,
+        "total_tokens": 359084
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-22",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 359349,
+        "cached_input_tokens": 359040,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 234,
+        "reasoning_output_tokens": 106,
+        "total_tokens": 359583
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-23",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 360041,
+        "cached_input_tokens": 359552,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 213,
+        "reasoning_output_tokens": 79,
+        "total_tokens": 360254
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-24",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 361645,
+        "cached_input_tokens": 359808,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1868,
+        "reasoning_output_tokens": 491,
+        "total_tokens": 363513
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-25",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 363773,
+        "cached_input_tokens": 363392,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 756,
+        "reasoning_output_tokens": 435,
+        "total_tokens": 364529
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-26",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 365081,
+        "cached_input_tokens": 364416,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 258,
+        "reasoning_output_tokens": 156,
+        "total_tokens": 365339
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-27",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 365722,
+        "cached_input_tokens": 364928,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1398,
+        "reasoning_output_tokens": 273,
+        "total_tokens": 367120
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-28",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 367150,
+        "cached_input_tokens": 365696,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 812,
+        "reasoning_output_tokens": 782,
+        "total_tokens": 367962
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-29",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 368362,
+        "cached_input_tokens": 366976,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 707,
+        "reasoning_output_tokens": 628,
+        "total_tokens": 369069
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-30",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 369400,
+        "cached_input_tokens": 369024,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 583,
+        "reasoning_output_tokens": 81,
+        "total_tokens": 369983
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-31",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 370013,
+        "cached_input_tokens": 369280,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1189,
+        "reasoning_output_tokens": 1159,
+        "total_tokens": 371202
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-32",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 371463,
+        "cached_input_tokens": 371072,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 82,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 371545
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-33",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 371883,
+        "cached_input_tokens": 371328,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 419,
+        "reasoning_output_tokens": 180,
+        "total_tokens": 372302
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-34",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 372332,
+        "cached_input_tokens": 371840,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 229,
+        "reasoning_output_tokens": 212,
+        "total_tokens": 372561
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-35",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 372810,
+        "cached_input_tokens": 372096,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1087,
+        "reasoning_output_tokens": 578,
+        "total_tokens": 373897
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-36",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 373981,
+        "cached_input_tokens": 373888,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 665,
+        "reasoning_output_tokens": 373,
+        "total_tokens": 374646
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-37",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 374938,
+        "cached_input_tokens": 373888,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 781,
+        "reasoning_output_tokens": 691,
+        "total_tokens": 375719
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-38",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 376007,
+        "cached_input_tokens": 375680,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 352,
+        "reasoning_output_tokens": 258,
+        "total_tokens": 376359
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-39",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 376575,
+        "cached_input_tokens": 375936,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 466,
+        "reasoning_output_tokens": 335,
+        "total_tokens": 377041
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-40",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 377071,
+        "cached_input_tokens": 376960,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 163,
+        "reasoning_output_tokens": 73,
+        "total_tokens": 377234
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-41",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 377833,
+        "cached_input_tokens": 377216,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 558,
+        "reasoning_output_tokens": 397,
+        "total_tokens": 378391
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-42",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 378515,
+        "cached_input_tokens": 377728,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 637,
+        "reasoning_output_tokens": 359,
+        "total_tokens": 379152
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-43",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 379262,
+        "cached_input_tokens": 378496,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 476,
+        "reasoning_output_tokens": 395,
+        "total_tokens": 379738
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-44",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 380068,
+        "cached_input_tokens": 379008,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 439,
+        "reasoning_output_tokens": 291,
+        "total_tokens": 380507
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-45",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 380649,
+        "cached_input_tokens": 380032,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 231,
+        "reasoning_output_tokens": 212,
+        "total_tokens": 380880
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-46",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 380994,
+        "cached_input_tokens": 380544,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 610,
+        "reasoning_output_tokens": 193,
+        "total_tokens": 381604
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-47",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 381663,
+        "cached_input_tokens": 381568,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 65,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 381728
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-48",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 381740,
+        "cached_input_tokens": 381568,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 354,
+        "reasoning_output_tokens": 226,
+        "total_tokens": 382094
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-49",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 382355,
+        "cached_input_tokens": 382080,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 753,
+        "reasoning_output_tokens": 528,
+        "total_tokens": 383108
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-50",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 383270,
+        "cached_input_tokens": 382336,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 516,
+        "reasoning_output_tokens": 489,
+        "total_tokens": 383786
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-51",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 384078,
+        "cached_input_tokens": 383104,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 494,
+        "reasoning_output_tokens": 81,
+        "total_tokens": 384572
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-52",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 384785,
+        "cached_input_tokens": 383872,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 284,
+        "reasoning_output_tokens": 204,
+        "total_tokens": 385069
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-53",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 385221,
+        "cached_input_tokens": 384640,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 657,
+        "reasoning_output_tokens": 195,
+        "total_tokens": 385878
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-54",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 386097,
+        "cached_input_tokens": 385152,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 213,
+        "reasoning_output_tokens": 78,
+        "total_tokens": 386310
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-55",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 386340,
+        "cached_input_tokens": 386176,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 273,
+        "reasoning_output_tokens": 257,
+        "total_tokens": 386613
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-56",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 387171,
+        "cached_input_tokens": 386176,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 63,
+        "reasoning_output_tokens": 33,
+        "total_tokens": 387234
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-57",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 387293,
+        "cached_input_tokens": 387200,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 60,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 387353
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-58",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 387576,
+        "cached_input_tokens": 387200,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 324,
+        "reasoning_output_tokens": 108,
+        "total_tokens": 387900
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-59",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 388062,
+        "cached_input_tokens": 387456,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 275,
+        "reasoning_output_tokens": 52,
+        "total_tokens": 388337
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-60",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 388360,
+        "cached_input_tokens": 388224,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 762,
+        "reasoning_output_tokens": 464,
+        "total_tokens": 389122
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-61",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 389285,
+        "cached_input_tokens": 388992,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 932,
+        "reasoning_output_tokens": 595,
+        "total_tokens": 390217
+      },
+      "estimate": null
+    },
+    {
+      "id": "factory-per-prompt-telemetry-implementation-request-62",
+      "owner": "factory-per-prompt-telemetry-implementation",
+      "usage": {
+        "input_tokens": 390294,
+        "cached_input_tokens": 389248,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 256,
+        "reasoning_output_tokens": 233,
+        "total_tokens": 390550
+      },
+      "estimate": null
+    }
+  ],
+  "label": "Per-prompt telemetry implementation"
+}
