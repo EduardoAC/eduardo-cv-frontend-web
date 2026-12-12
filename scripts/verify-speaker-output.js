@@ -464,8 +464,10 @@ function main() {
     planCompatibility({ changes: plan.changes, proposed: plan.redirects, appearances, redirects, file, report });
   } else {
     inventory = verifyExport({ dir, appearances, origin, report });
+    const retirements = JSON.parse(readFileSync(join(root, migrationPath), 'utf8'))
+      .filter((entry) => Object.hasOwn(entry, 'retiredDetailSlug'));
     verifyCompatibility({ redirects, appearances, file, previous,
-      previousRedirects: previousRules ? parseRedirects(previousRules) : [], report });
+      previousRedirects: previousRules ? parseRedirects(previousRules) : [], report, retirements });
   }
   const errors = findings.filter(({ severity }) => severity === 'error').length;
   const warnings = findings.length - errors;

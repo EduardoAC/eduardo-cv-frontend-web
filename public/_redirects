@@ -8,8 +8,8 @@
 /profile/frontend /profile/v2/frontend 301
 /profile/frontend/ /profile/v2/frontend 301
 /profile/frontend.html /profile/v2/frontend 301
-/speaker/cityjs-jsmonthly-april-2025 /speaker/automating-api-contracts 301
-/speaker/cityjs-jsmonthly-april-2025/ /speaker/automating-api-contracts 301
+/speaker/cityjs-jsmonthly-april-2025 /speaker/contract-first-development-with-openapi-and-orval 301
+/speaker/cityjs-jsmonthly-april-2025/ /speaker/contract-first-development-with-openapi-and-orval 301
 /mentor-profile /mentoring 301
 /mentor-profile/ /mentoring 301
 /mentor-profile.html /mentoring 301

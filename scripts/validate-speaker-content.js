@@ -3,7 +3,7 @@ const { readFile, realpath, stat } = require('node:fs/promises');
 const path = require('node:path');
 const { isDeepStrictEqual, parseArgs } = require('node:util');
 const sharp = require('sharp');
-const { assetDirectory, deckFilename, downloadFilename, isKey, previewFilename, smallPreviewPath } = require('./lib/speaker-slide-images');
+const { assetDirectory, deckFilename, downloadFilename, isDetailSlug, isKey, previewFilename, smallPreviewPath } = require('./lib/speaker-slide-images');
 
 const publicDir = path.join(__dirname, '../public');
 const isText = (value) => typeof value === 'string' && value.trim().length > 0;
@@ -26,10 +26,10 @@ async function locateMedia(src, roots) {
   throw new Error(`Missing media: ${src}`);
 }
 
-function validateKeys(items, label) {
+function validateKeys(items, label, valid = isKey) {
   const seen = new Set();
   for (const key of items) {
-    assert(isKey(key) && !seen.has(key), `Invalid or duplicate ${label}: ${key}`);
+    assert(valid(key) && !seen.has(key), `Invalid or duplicate ${label}: ${key}`);
     seen.add(key);
   }
 }
@@ -195,7 +195,7 @@ async function validateAppearance(appearance, { roots, articleSlugs, appearanceI
 
 function validateCatalogueKeys(appearances) {
   validateKeys(appearances.map(({ id }) => id), 'appearance IDs');
-  validateKeys(appearances.map(({ slug }) => slug), 'appearance routes');
+  validateKeys(appearances.map(({ slug }) => slug), 'appearance routes', isDetailSlug);
   const decks = appearances.flatMap(({ deck, date }) => deck ? [assetDirectory(deck, date)] : []);
   const seen = new Set();
   for (const directory of decks) {

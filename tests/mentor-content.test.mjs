@@ -208,5 +208,7 @@ test('keeps the two recordings distinct and the featured story source-backed', (
   assert.match(page, /<blockquote cite=\{story\.testimonial\.source\}>/);
   assert.match(page, /Watch our conversation/);
   assert.match(page, /href=\{story\.recording\}/);
-  assert.match(readFileSync(new URL('../lib/mentoring/evidence.ts', import.meta.url), 'utf8'), /recording: '\/speaker\/can-ai-take-this#recording'/);
+  const episode = readJson('../content/speaker/appearances.json').find(record => record.id === 'can-ai-take-this');
+  assert(readFileSync(new URL('../lib/mentoring/evidence.ts', import.meta.url), 'utf8')
+    .includes(`recording: '/speaker/${episode.slug}#recording'`));
 });

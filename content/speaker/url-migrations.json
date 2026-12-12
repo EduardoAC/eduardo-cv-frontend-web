@@ -18,5 +18,57 @@
     "id": "aws-ug-uk-2026",
     "slug": "aws-ug-uk-2026",
     "deckSlug": "zero-incidents-aws-migration"
+  },
+  {
+    "id": "halfstack-vienna-2026",
+    "retiredDetailSlug": "halfstack-vienna-2026"
+  },
+  {
+    "id": "react-alicante-2026",
+    "retiredDetailSlug": "payment-iframe-performance"
+  },
+  {
+    "id": "jsmonthly-london-july-2026",
+    "retiredDetailSlug": "outside-in-testing-at-system-boundaries"
+  },
+  {
+    "id": "cityjs-london-2026",
+    "retiredDetailSlug": "vue-hybrid-static-rendering"
+  },
+  {
+    "id": "halfstack-london-2025",
+    "retiredDetailSlug": "halfstack-london-2025"
+  },
+  {
+    "id": "react-native-london-may-2025",
+    "retiredDetailSlug": "react-native-london-may-2025"
+  },
+  {
+    "id": "react-advanced-london-may-2025",
+    "retiredDetailSlug": "react-advanced-london-may-2025"
+  },
+  {
+    "id": "cityjs-jsmonthly-april-2025",
+    "retiredDetailSlug": "automating-api-contracts"
+  },
+  {
+    "id": "jsmonthly-london-october-2024",
+    "retiredDetailSlug": "jsmonthly-london-october-2024"
+  },
+  {
+    "id": "moving-fast-with-confidence-2026-02-20",
+    "retiredDetailSlug": "moving-fast-with-confidence-2026-02-20"
+  },
+  {
+    "id": "building-payment-confidence-2026-02-26",
+    "retiredDetailSlug": "building-payment-confidence-2026-02-26"
+  },
+  {
+    "id": "mentorship-at-scale",
+    "retiredDetailSlug": "mentorship-at-scale"
+  },
+  {
+    "id": "can-ai-take-this",
+    "retiredDetailSlug": "can-ai-take-this"
   }
 ]

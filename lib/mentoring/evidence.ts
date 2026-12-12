@@ -54,7 +54,7 @@ export const featuredMentoringStory = {
   guestOf: 'Vishakha Motwani',
   programme: 'The Unfiltered Engineer',
   publishedOn: '2026-08-13',
-  recording: '/speaker/can-ai-take-this#recording',
+  recording: '/speaker/software-engineering-responsibility-and-accountability-in-the-age-of-ai#recording',
   testimonial: {
     status: 'pending',
     quote: "In our first session together, he pointed out strengths in my work I hadn't seen myself",

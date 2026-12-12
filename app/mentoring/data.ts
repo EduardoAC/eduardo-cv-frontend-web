@@ -23,7 +23,7 @@ export const mentoringRecording = {
   title: 'Mentorship at Scale',
   durationMinutes: 58,
   description: 'Discover how I approach mentoring engineers, from breaking down unfamiliar challenges and preparing for interviews to navigating promotions, communicating impact and growing into Staff and Principal engineering roles.',
-  href: '/speaker/mentorship-at-scale#recording',
+  href: '/speaker/software-engineering-mentorship-career-progression-and-burnout#recording',
   topics: ['Career growth', 'Technical leadership', 'Communication', 'Interviews'],
 };
 

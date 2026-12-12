@@ -203,7 +203,7 @@ test('the archive keeps its hierarchy, chronology and shareable discovery in bot
     const blog = await context.newPage();
     await blog.goto(origin + '/blog/testing-payment-flows-with-outside-in-testing-part-2');
     if (screenshotDir) {
-      await page.goto(origin + '/speaker/building-payment-confidence-2026-02-26');
+      await page.goto(origin + '/speaker/testing-payment-flows-with-outside-in-integration-testing');
       await capture(page, `detail-${suffix}`);
       await page.goto(origin + '/speaker/' + awsTalk.slug);
       await capture(page, `detail-aws-${suffix}`);
@@ -721,8 +721,8 @@ test('key Speaker and contact pages have no detected WCAG A/AA issues at the mob
     });
     await context.route('**/*', (r) => new URL(r.request().url()).origin === origin ? r.continue() : r.abort());
     const page = await context.newPage();
-    for (const path of ['/speaker', '/speaker/' + awsTalk.slug + '#talk-playbook', route + '#slides', '/speaker/react-native-london-may-2025#slides',
-      '/speaker/halfstack-london-2025#slides', '/speaker/automating-api-contracts#slides', '/contact?subject=speaking']) {
+    for (const path of ['/speaker', '/speaker/' + awsTalk.slug + '#talk-playbook', route + '#slides', '/speaker/balancing-developer-freedom-and-engineering-standards-in-react-native#slides',
+      '/speaker/automating-shared-openapi-client-generation-and-releases-with-genx-api#slides', '/speaker/contract-first-development-with-openapi-and-orval#slides', '/contact?subject=speaking']) {
       await page.goto(origin + path);
       await page.addScriptTag({ path: fileURLToPath(axe) });
       const failures = await page.evaluate(async () => {

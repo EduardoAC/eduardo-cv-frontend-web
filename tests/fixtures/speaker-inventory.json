@@ -67,7 +67,7 @@
     },
     {
       "id": "halfstack-vienna-2026",
-      "slug": "halfstack-vienna-2026",
+      "slug": "scaling-a-payment-frontend-20-months-of-engineering-evolution",
       "metadata": {
         "title": "The Little iFrame That Wanted to Become the Biggest Payment Platform",
         "status": "delivered",
@@ -139,7 +139,7 @@
     },
     {
       "id": "react-alicante-2026",
-      "slug": "payment-iframe-performance",
+      "slug": "optimising-payment-frontend-critical-path-from-16s-to-under-3s",
       "metadata": {
         "title": "From Isolation to Acceleration: Building the fastest payment platform on an iFrame",
         "status": "delivered",
@@ -185,7 +185,7 @@
     },
     {
       "id": "jsmonthly-london-july-2026",
-      "slug": "outside-in-testing-at-system-boundaries",
+      "slug": "outside-in-testing-strategy-for-customer-journeys-and-system-boundaries",
       "metadata": {
         "title": "Building Confidence at the Boundaries: An Outside-In Testing Strategy",
         "status": "delivered",
@@ -233,7 +233,7 @@
     },
     {
       "id": "cityjs-london-2026",
-      "slug": "vue-hybrid-static-rendering",
+      "slug": "improving-vue-spa-performance-with-hybrid-static-site-generation",
       "metadata": {
         "title": "From Isolation to Acceleration: Building the fastest payment platform on an iFrame",
         "status": "delivered",
@@ -274,7 +274,7 @@
     },
     {
       "id": "halfstack-london-2025",
-      "slug": "halfstack-london-2025",
+      "slug": "automating-shared-openapi-client-generation-and-releases-with-genx-api",
       "metadata": {
         "title": "Shift left on API client generation",
         "status": "delivered",
@@ -309,7 +309,7 @@
     },
     {
       "id": "react-native-london-may-2025",
-      "slug": "react-native-london-may-2025",
+      "slug": "balancing-developer-freedom-and-engineering-standards-in-react-native",
       "metadata": {
         "title": "Makers don’t need guidelines — The hidden cost of free hacking",
         "status": "delivered",
@@ -344,7 +344,7 @@
     },
     {
       "id": "react-advanced-london-may-2025",
-      "slug": "react-advanced-london-may-2025",
+      "slug": "generating-typescript-api-clients-with-openapi-and-zod",
       "metadata": {
         "title": "Shifting Left with Automated API Clients",
         "status": "delivered",
@@ -357,7 +357,7 @@
     },
     {
       "id": "cityjs-jsmonthly-april-2025",
-      "slug": "automating-api-contracts",
+      "slug": "contract-first-development-with-openapi-and-orval",
       "metadata": {
         "title": "Automating API Contracts: Shifting Left for Faster Frontend & Backend Development",
         "status": "delivered",
@@ -397,7 +397,7 @@
     },
     {
       "id": "jsmonthly-london-october-2024",
-      "slug": "jsmonthly-london-october-2024",
+      "slug": "communicating-business-value-with-software-engineering-metrics",
       "metadata": {
         "title": "Leveraging Metrics to Communicate Business Value",
         "status": "delivered",
@@ -410,7 +410,7 @@
     },
     {
       "id": "moving-fast-with-confidence-2026-02-20",
-      "slug": "moving-fast-with-confidence-2026-02-20",
+      "slug": "from-release-candidates-to-continuous-deployment-in-frontend-applications",
       "metadata": {
         "title": "Moving fast with confidence in Player Cashier world",
         "status": "presentation",
@@ -445,7 +445,7 @@
     },
     {
       "id": "building-payment-confidence-2026-02-26",
-      "slug": "building-payment-confidence-2026-02-26",
+      "slug": "testing-payment-flows-with-outside-in-integration-testing",
       "metadata": {
         "title": "Building Payment Confidence in Player.Cashier: Our Testing Journey (Outside-In Inspired)",
         "status": "presentation",

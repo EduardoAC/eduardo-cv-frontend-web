@@ -133,7 +133,7 @@ export default function AboutPage() {
             I liked the idea that a calculation could change how a machine understood its surroundings.
             I could learn how something worked, then use that knowledge to try an idea of my own.
             {' '}I shared what happened to that project in my talk{' '}
-            <Link href="/speaker/react-native-london-may-2025" prefetch={false}>Makers don’t need guidelines</Link>.
+            <Link href="/speaker/balancing-developer-freedom-and-engineering-standards-in-react-native" prefetch={false}>Makers don’t need guidelines</Link>.
             {' '}That’s one of the stories I’ve shared in my <Link href="/speaker" prefetch={false}>conference talks</Link>.
           </p>
         </section>
@@ -186,7 +186,7 @@ export default function AboutPage() {
             </p>
             <p>
               <Link href="/blog/channeling-failure-into-success-mentoring-lessons-for-engineers">Channeling failure into success</Link>
-              {' '}·{' '}<Link href="/speaker/mentorship-at-scale" prefetch={false}>Listen to the conversation</Link>
+              {' '}·{' '}<Link href="/speaker/software-engineering-mentorship-career-progression-and-burnout" prefetch={false}>Listen to the conversation</Link>
             </p>
           </section>
 

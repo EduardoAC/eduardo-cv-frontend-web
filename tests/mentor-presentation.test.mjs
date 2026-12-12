@@ -100,7 +100,7 @@ test('renders authorised local responsive visuals and actionable no-JS recording
   assert.equal(text(source), "Read Vishakha's original story");
   assert.match(source.attribs.href, /^https:\/\/www\.linkedin\.com\/posts\//);
   if (quote) assert.equal(quote.attribs.cite, source.attribs.href);
-  for (const [section, href] of [[story, '/speaker/can-ai-take-this#recording'], [recording, snapshot.recording.href]]) {
+  for (const [section, href] of [[story, '/speaker/software-engineering-responsibility-and-accountability-in-the-age-of-ai#recording'], [recording, snapshot.recording.href]]) {
     const links = findAll(section, 'a');
     assert.equal(links.filter(link => link.attribs.href === href).length, 2);
     const preview = links.find(link => find(link, 'img'));

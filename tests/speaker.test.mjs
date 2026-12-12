@@ -13,6 +13,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const readJson = (filename) => JSON.parse(readFileSync(join(root, filename), 'utf8'));
 const appearances = readJson('content/speaker/appearances.json');
 const baseline = readJson('tests/fixtures/speaker-inventory.json');
+const retirements = readJson('content/speaker/url-migrations.json');
 const exportDir = join(root, 'dist');
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const asset = (publicPath) => readFileSync(join(exportDir, publicPath));
@@ -42,7 +43,14 @@ test('retains public talk routes and media from the comparison ref', { skip: !re
     const current = appearances.find(({ id }) => id === old.id);
     assert(current, `Removed talk: ${old.id}`);
     if (current.slug !== old.slug) {
+      const retired = retirements.some(({ id, retiredDetailSlug }) => id === old.id && retiredDetailSlug === old.slug);
       for (const suffix of ['', '/']) {
+        if (retired) {
+          assert(!redirects.some(([from]) => from === '/speaker/' + old.slug + suffix),
+            `Retired detail must have no new redirect: ${old.slug}${suffix}`);
+          assert(!existsSync(join(exportDir, 'speaker', old.slug + '.html')), `Retired detail was exported: ${old.slug}`);
+          continue;
+        }
         assert(redirectsPermanently('/speaker/' + old.slug + suffix, '/speaker/' + current.slug),
           `Missing permanent redirect for the previous talk route: ${old.slug}${suffix}`);
       }
@@ -69,7 +77,7 @@ test('retains public talk routes and media from the comparison ref', { skip: !re
 
 test('the previous CityJS April URL points to the canonical talk', () => {
   const previousRoute = '/speaker/cityjs-jsmonthly-april-2025';
-  const canonicalRoute = '/speaker/automating-api-contracts';
+  const canonicalRoute = '/speaker/contract-first-development-with-openapi-and-orval';
   const redirects = asset('/_redirects').toString().split(/\r?\n/);
   assert(redirects.includes(`${previousRoute} ${canonicalRoute} 301`));
   assert(redirects.includes(`${previousRoute}/ ${canonicalRoute} 301`));
@@ -80,8 +88,8 @@ test('the previous CityJS April URL points to the canonical talk', () => {
 });
 
 test('the public export excludes private presentation material', () => {
-  for (const slug of ['react-native-london-may-2025', 'halfstack-london-2025']) {
-    const { deck } = appearances.find((appearance) => appearance.slug === slug);
+  for (const id of ['react-native-london-may-2025', 'halfstack-london-2025']) {
+    const { deck } = appearances.find((appearance) => appearance.id === id);
     assert.equal(deck.pdf, undefined);
   }
   for (const filename of ['makers-do-not-need-guidelines.pdf', 'Shift left in API client generation.pdf',
@@ -251,7 +259,7 @@ test('articles link back to appearances for both plain slugs and labelled refere
 test('Mentorship at Scale keeps its canonical identity, authentic poster, takeaways and mentoring return path', () => {
   const site = exportedHtml.resolveExport(exportDir, 'https://eduardoac.dev');
   const talk = appearances.find(({ id }) => id === 'mentorship-at-scale');
-  const page = site.page('/speaker/mentorship-at-scale');
+  const page = site.page('/speaker/software-engineering-mentorship-career-progression-and-burnout');
   assert.equal(talk.title, 'Mentorship at Scale with Eduardo Aparicio Cardenes');
   assert.equal(talk.date, '2025-08-24');
   assert.equal(talk.recording.youtubeId, 'e67nrLKoP-k');

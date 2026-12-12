@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { listMarkdownPostFiles } from './lib/blog-maintenance.js';
-import { assetDirectory, isKey, listSlideFiles } from './lib/speaker-slide-images.js';
+import { assetDirectory, isDetailSlug, isKey, listSlideFiles } from './lib/speaker-slide-images.js';
 import { validateAppearance, validateCatalogueKeys } from './validate-speaker-content.js';
 
 const siteRoot = process.cwd();
@@ -150,7 +150,7 @@ async function main() {
   if (!before) assert(typeof input.title === 'string' && input.title.trim(), 'Provide a sourced talk title');
   const slug = before?.slug ?? input.slug ?? input.id ?? slugify([input.title, input.date].filter(Boolean).join(' '));
   const appearance = { ...before, ...input, id: before?.id ?? input.id ?? slug, slug };
-  assert([appearance.id, slug].every(isKey), 'Use a stable lowercase ID and slug, up to 64 characters');
+  assert(isKey(appearance.id) && isDetailSlug(slug), 'Use a lowercase ID up to 64 characters and a detail slug up to 128');
   assert(before || !entries.some((entry) => entry.id === appearance.id || entry.slug === slug),
     'This talk ID or route already exists. Specify its exact appearance.id if this is an update.');
   assert(!before || input.slug === undefined || input.slug === before.slug, 'The published slug must stay stable');
