@@ -18,6 +18,10 @@ For material rendered composition, load web-experience-design, editorial-identit
 
 When creating or proposing a task branch, use `feature/` as the prefix. Follow the repository’s [branch naming rule](../../../.codex/factory/COMMITS.md#branch-names) for Git branches and worktrees.
 
+## Branch cleanup
+
+When cleaning branches, verify their changes against the current target; ancestry alone misses squash merges, and an old tree match may have been reverted later. Follow the [branch cleanup procedure](../../../.codex/factory/COMMITS.md#branch-cleanup), inspect worktree contents before removal, and keep remote deletion separate from local cleanup.
+
 ## Context and evidence controls
 
 Start native usage capture before loading substantial context. Read applicable instructions, the active contract and latest handoff. Discover specialists from tracked summaries. Open only the relevant rules and bounded references. Use deterministic selectors and filtered results for evidence. Reuse validation when source, configuration, runtime, assets and contract identities support it.

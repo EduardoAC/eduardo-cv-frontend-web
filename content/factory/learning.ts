@@ -7,6 +7,7 @@ export const learningPath = (slug: string) => `${factoryPath}/learning/${slug}`;
 
 const learningOrder = [
   caseStudy,
+  'a-squash-merge-can-hide-a-finished-branch',
   'visual-regression-is-not-a-design-review',
   'the-hidden-cost-of-a-long-ai-conversation',
   'measuring-the-factory-without-making-it-more-expensive',
