@@ -169,3 +169,61 @@ test('Learning and Improvements use Blog cards and the case study link inherits 
     }
   }
 });
+
+test('overview and analytics preserve navigation, measurement scopes and filter states', async (t) => {
+  const newPage = await exportBrowser(t);
+  for (const width of [375, 768, 1440]) for (const theme of ['light', 'dark']) {
+    const page = await newPage(width, theme);
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await visit(page, root);
+
+    const nav = page.getByRole('navigation', { name: 'Software Factory', exact: true });
+    await expect(nav.getByRole('link')).toHaveCount(7);
+    await expect(nav.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'location');
+    const navStyle = await computed(nav.getByRole('link', { name: 'Learning' }), ['font-size', 'min-block-size']);
+    const cover = page.locator('#case-study img');
+    await expect(cover).toHaveAttribute('alt', /\S/);
+    assert.ok(await cover.evaluate(async (image) => {
+      image.loading = 'eager';
+      await image.decode();
+      return image.naturalWidth > 0;
+    }));
+
+    const analyticsLink = page.getByRole('link', { name: 'Explore the analytics', exact: true });
+    await analyticsLink.focus();
+    await analyticsLink.press('Enter');
+    await expect(page).toHaveURL('http://factory-preview.test' + root + '/analytics');
+    await expect(nav.getByRole('link', { name: 'Analytics' })).toHaveAttribute('aria-current', 'location');
+    assert.deepEqual(await computed(nav.getByRole('link', { name: 'Learning' }), ['font-size', 'min-block-size']), navStyle);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+
+    const efficiency = page.locator('section[aria-labelledby="return"] p').first();
+    for (const link of await efficiency.getByRole('link').all()) {
+      assert.deepEqual(await computed(link, ['font-size', 'line-height']), await computed(efficiency, ['font-size', 'line-height']));
+      await link.focus();
+      await expect(link).toHaveCSS('outline-width', '2px');
+    }
+
+    const original = page.getByRole('table', { name: 'Root usage for the original delivery' });
+    await expect(original.getByRole('row', { name: /Measured root subtotal.*17,374,525/ })).toBeAttached();
+    const composition = page.getByRole('table', { name: 'What the measured root subtotal includes' });
+    await expect(composition.getByRole('rowheader', { name: 'Reasoning included in output' })).toBeAttached();
+    await expect(page.getByRole('table', { name: 'Separately measured reviewer streams' })).toBeAttached();
+
+    const filter = page.getByRole('group', { name: 'Filter history' });
+    const entity = filter.getByLabel('Entity');
+    const reviewer = await entity.locator('option').filter({ hasText: /^Engineering quality reviewer$/i }).first().getAttribute('value');
+    assert.ok(reviewer);
+    await entity.selectOption(reviewer);
+    await filter.getByLabel('Group by').selectOption('month');
+    await expect(page).toHaveURL(/period=month/);
+    await filter.getByLabel('Metric').selectOption('estimate');
+    const result = page.locator('section[aria-labelledby="cost"]').getByRole('status');
+    await expect(result).toContainText('unavailable');
+    await filter.getByLabel('From (UTC)').fill('2099-01-01');
+    await expect(result).toContainText(/0 measured of 0/);
+    assert.deepEqual(errors, [], 'Overview and Analytics should hydrate without errors');
+    await page.close();
+  }
+});
