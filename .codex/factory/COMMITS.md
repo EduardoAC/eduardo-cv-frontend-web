@@ -4,6 +4,14 @@
 
 Use `feature/<kebab-case-description>` whenever creating or proposing a new task branch, including for a worktree. For example, use `feature/mentoring-featured-story`. Never use the `codex/` prefix for a new branch. Keep existing branch names unless the owner asks to rename them.
 
+## Branch cleanup
+
+Refresh the target branch before deciding what is merged. `git branch --merged <target>` checks commit ancestry, so it misses squash merges. `git cherry <target> <branch>` compares individual patches and can also miss a multi-commit squash. Commit counts, branch names and matching titles are clues, not proof.
+
+For a candidate, compare its tip tree with the current target. If they differ, locate the relevant merge or pull request in target history and compare the branch-specific paths with that merged snapshot and the current target. A match only in older target history shows that content existed then; check later target changes for reverts or replacements. Keep the branch when any meaningful change is absent or integration evidence is uncertain. Check that no worktree is using the branch, and inspect its status before removing a worktree. If worktree metadata is broken, inventory the remaining files against the branch before cleanup; preserve unknown or changed files.
+
+Local branch deletion, remote branch deletion, stale remote-tracking cleanup and worktree pruning are separate actions. `git remote prune <remote>` removes local tracking refs only when their remote branches are already gone; it does not delete live server branches. Never delete a remote branch without explicit owner authority.
+
 ## Commit messages
 
 Discover actual repository rules, commitlint/hook configuration and recent accepted messages (`git log -12 --format=%s`). Existing enforced conventions win; do not change them to fit this document. If no convention exists, use the following Conventional Commits-style default.
