@@ -100,6 +100,7 @@ export function observation(manifest, readNative) {
     ...manifest.comparison,
     ...(manifest.canonical_execution_id ? { canonical_execution_id: manifest.canonical_execution_id } : {}),
     ...(manifest.canonical_inclusion ? { canonical_inclusion: manifest.canonical_inclusion } : {}),
+    ...(manifest.canonical_attribution ? { canonical_attribution: manifest.canonical_attribution } : {}),
     task_id: id, date: dates.at(-1).slice(0, 10), label, task_class: taskClass, public: false, accepted: manifest.accepted,
     investment_type: manifest.investment_type, actual_billed_cost: null, estimated_rate_cost: null, cost_currency: null,
     matched_case_id: manifest.comparison?.matched_case_id ?? null, comparison_group: manifest.comparison?.comparison_group ?? null,

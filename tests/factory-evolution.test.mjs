@@ -2,11 +2,59 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { buckets, periodStart, summarize } from '../lib/factory/cost-history.ts';
-import { requirePublishedEvolution, retainPublishedEvolution, validateEvolution } from '../scripts/factory/evolution-projection.mjs';
+import { appendPublishedPrompt, requirePublishedEvolution, retainPublishedEvolution, validateEvolution } from '../scripts/factory/evolution-projection.mjs';
+import { publicPromptReport, reviewedAllocations } from '../scripts/factory/prompt-breakdown.mjs';
 
 const data = () => JSON.parse(fs.readFileSync(new URL('../content/factory/evolution-v1.1.0.json', import.meta.url)));
 const row = (id, date, tokens, measured = true, estimate = null) => ({
   id, date, tokens, measured, estimate, title: id, href: '/execution/' + id, seconds: null,
+});
+
+test('reviewed prompt attribution partitions requests and strips native identities', () => {
+  const nativeId = (n) => n.toString(16).padStart(64, '0');
+  const tokens = [4_000_000, 1_000_000, 500_000, 3_000_000, 1_500_000];
+  const usage = (total) => ({
+    input_tokens: total, cached_input_tokens: 0, cache_write_input_tokens: 0,
+    output_tokens: 0, reasoning_output_tokens: 0, total_tokens: total,
+  });
+  const root = nativeId(991);
+  const shell = nativeId(992);
+  const execution = {
+    id: root, parent_id: null, started_at: '2026-12-01T00:00:00.000Z',
+    finished_at: '2026-12-01T00:01:00.000Z', elapsed_ms: 60_000, outcome: 'completed',
+    coverage: { responses: 'reconciled', cutoff: '2026-12-01T00:00:59.000Z' },
+    own_usage: usage(10_000_000), delegates: [],
+    requests: tokens.map((total, index) => ({ id: nativeId(index + 1), parent_id: root, usage: usage(total) })),
+    tools: [{ id: shell, category: 'shell', name: 'Private command name', elapsed_ms: 25,
+      finished_at: '2026-12-01T00:00:40.000Z', outcome: 'completed' }],
+  };
+  const evidence = {
+    execution_id: root, evidence_digest: nativeId(995), basis: 'independently_verified_request_attribution',
+    allocations: [['prompt', null], ['skill', 'software-factory'], ['skill', 'web-quality'], ['tool', shell]]
+      .map(([kind, name], index) => ({ stream_id: root, kind, name, charge_ids: [nativeId(index + 1)] })),
+  };
+  const withoutReceipt = appendPublishedPrompt(data(), execution, 'synthetic-prompt', 'Synthetic prompt');
+  const unattributed = publicPromptReport(withoutReceipt.executions.at(-1)).streams[0];
+  assert.equal(unattributed.unallocatedTokens, 10_000_000);
+  assert.equal(unattributed.promptTokens, null);
+  assert.equal(unattributed.tools[0].tokens, null);
+  const withReceipt = appendPublishedPrompt(data(), execution, 'synthetic-prompt', 'Synthetic prompt', evidence);
+  const report = publicPromptReport(withReceipt.executions.at(-1));
+  const stream = report.streams[0];
+  assert.deepEqual([stream.exclusiveTokens, stream.promptTokens, stream.unallocatedTokens],
+    [10_000_000, 4_000_000, 1_500_000]);
+  assert.deepEqual(stream.skills.map(({ tokens }) => tokens), [1_000_000, 500_000]);
+  assert.deepEqual(stream.tools, [{ category: 'shell', name: 'shell', invocations: 1, durationMs: 25, tokens: 3_000_000 }]);
+  assert.ok(!JSON.stringify(report).includes(root) && !JSON.stringify(report).includes('Private command'));
+  const invalidPublic = structuredClone(withReceipt);
+  invalidPublic.executions.at(-1).charges[3].allocation.name = nativeId(992);
+  assert.throws(() => validateEvolution(invalidPublic), /Invalid public prompt allocation/);
+  assert.equal(appendPublishedPrompt(withReceipt, execution, 'synthetic-prompt', 'Synthetic prompt', evidence), withReceipt);
+  const overlap = { ...evidence, allocations: [...evidence.allocations, evidence.allocations[0]] };
+  assert.throws(() => reviewedAllocations(execution, overlap, ['software-factory', 'web-quality']), /Overlapping or foreign/);
+  assert.throws(() => reviewedAllocations(execution, { ...evidence, allocations: [{
+    ...evidence.allocations[0], charge_ids: [nativeId(99)],
+  }] }, []), /Overlapping or foreign/);
 });
 
 test('execution averages use the complete cohort and a weighted denominator', () => {

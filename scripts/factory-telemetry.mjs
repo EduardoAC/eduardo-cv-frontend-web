@@ -4,9 +4,10 @@ import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { canonicalFiles, privateFile } from './factory/execution-store.mjs';
+import { atomicWrite, canonicalFiles, privateDirectory, privateFile } from './factory/execution-store.mjs';
 import { reconcileCanonical } from './factory/canonical-accounting.mjs';
 import { estimateRequest, loadRateCards } from './factory/pricing.mjs';
+import { promptBreakdown, reviewedAllocations } from './factory/prompt-breakdown.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const publicPath = path.join(root, 'content/factory/telemetry-v1.0.0.json');
@@ -741,6 +742,8 @@ function readCanonical(store, evidence) {
     const outcome = outcomes.get(value.id);
     if (outcome) outcomes.delete(value.id);
     const accounting = reconcileCanonical(value, outcome?.canonical_inclusion);
+    const skills = outcome?.configuration.skill_labels ?? [];
+    const allocations = reviewedAllocations(value, outcome?.canonical_attribution, skills);
     const inclusive = accounting.get(value.id).inclusive;
     const knownConfiguration = outcome && ['rubric', 'harness_version', 'tool_state', 'cache_state']
       .every((field) => !['unknown', 'unrecorded', 'unavailable'].includes(outcome.configuration[field].toLowerCase()));
@@ -785,12 +788,16 @@ function readCanonical(store, evidence) {
         priced ? currency + ' ' + estimates.reduce((sum, estimate) => sum + estimate.amount, 0).toFixed(6) : 'Unavailable',
         'Unavailable', 'Unavailable',
       ].map((cell) => cell ?? 'Unavailable');
-      return { cells, filters: {
+      const breakdown = promptBreakdown({
+        requests: node.requests, tools: node.tools, skills: node === value ? skills : [],
+        allocations: allocations.get(node.id), exclusiveTokens: accounting.get(node.id).exclusive?.total_tokens ?? null,
+      });
+      return { cells, breakdown, id: node.id, parent: node.parent_id, filters: {
         model: cells[2], effort: cells[3], role: cells[0], lifecycle: cells[1],
         task: outcome?.task_class, revision: outcome?.configuration.factory_version,
         attempt: Number.isSafeInteger(node.attempt) ? String(node.attempt) : null,
         quality: outcome ? (outcome.accepted ? 'Accepted' : 'Rejected') : null,
-        skill: outcome?.configuration.skill_labels.join(' '),
+        skill: breakdown.skills.map(({ name }) => name).join(' '),
         tool: node.tools.map(({ category, name }) => [category, name].map(runtimeLabel).join(' ')).join(' '),
         cost: cells[15], coverage: cells[14],
       } };
@@ -801,10 +808,32 @@ function readCanonical(store, evidence) {
       score: outcome.quality_score, evidence: outcome.observation.quality_evidence,
     } : null;
     return { label: value.id.slice(0, 12), started_at: new Date(value.started_at).toISOString(),
-      streams, quality, inclusive: inclusive?.total_tokens ?? null };
+      streams, quality, inclusive: inclusive?.total_tokens ?? null, report: {
+        version: '1.0.0', id: value.id, started: value.started_at, finished: value.finished_at,
+        cutoff: value.coverage.cutoff ?? null, inclusive: inclusive ?? null,
+        streams: streams.map(({ id, parent, breakdown, filters }) => ({
+          id, parent, role: filters.role, model: filters.model, effort: filters.effort,
+          outcome: filters.lifecycle, coverage: filters.coverage, usage: accounting.get(id).exclusive, ...breakdown,
+        })),
+      } };
   });
   if (outcomes.size) fail('Canonical quality evidence references an execution missing from the selected store.');
   return { observations, comparisons: makeComparisons(comparisons.outcomes, comparisons.runs) };
+}
+
+function renderBreakdown(stream) {
+  const { promptTokens, unallocatedTokens, skills, tools } = stream.breakdown;
+  const rows = [
+    ['Prompt', 'Verified prompt-only requests', 'Unavailable', 'Unavailable', promptTokens],
+    ...skills.map(({ name, tokens }) => ['Skill', name, 'Unavailable', 'Unavailable', tokens]),
+    ...tools.map(({ name, category, invocations, durationMs, tokens }) =>
+      ['Tool', name === category ? name : category + ' · ' + name, invocations, durationMs, tokens]),
+    ['Unallocated', 'Remaining model requests', 'Unavailable', 'Unavailable', unallocatedTokens],
+  ];
+  return `<div class="scroll" tabindex="0" role="region" aria-label="Scrollable stream attribution" data-canonical-breakdown="${escapeText(stream.id)}">
+<table><caption>${escapeText(stream.cells[0])} · ${escapeText(stream.id.slice(0, 12))}</caption>
+<thead><tr><th scope="col">Category</th><th scope="col">Activity</th><th scope="col">Invocations</th><th scope="col">Duration (ms)</th><th scope="col">Allocated tokens</th></tr></thead>
+<tbody>${rows.map((row) => '<tr>' + reportCells(row.map((cell) => cell ?? 'Unavailable')) + '</tr>').join('')}</tbody></table></div>`;
 }
 
 function renderCanonical(canonical) {
@@ -814,20 +843,22 @@ function renderCanonical(canonical) {
     ['lifecycle', 'Lifecycle'], ['task', 'Task class'], ['revision', 'Factory revision'], ['attempt', 'Attempt'],
     ['quality', 'Acceptance'], ['skill', 'Associated skill'], ['tool', 'Tool or category'], ['cost', 'API estimate'],
     ['coverage', 'Response coverage']]);
-  const entries = observations.map(({ label, started_at, streams, quality, inclusive }) => `<details data-canonical-date="${escapeText(started_at.slice(0, 10))}">
+  const entries = observations.map(({ label, started_at, streams, quality, inclusive, reportHref }) => `<details data-canonical-date="${escapeText(started_at.slice(0, 10))}">
 <summary>${escapeText(started_at)} · ${escapeText(label)}</summary>
+${reportHref ? `<p><a href="${escapeText(reportHref)}" download>Download prompt telemetry JSON</a></p>` : ''}
 <p>Inclusive tokens ${escapeText(inclusive ?? 'Unavailable')}. Acceptance ${escapeText(quality?.label ?? 'Unavailable')}.${quality
     ? ' ' + escapeText([quality.task, quality.revision, 'Gates ' + (quality.passed ?? 'unknown') + '/' + (quality.required ?? 'unknown'),
       'Quality ' + (quality.score ?? 'unavailable')].filter(Boolean).join(' · ')) : ''}</p>
 ${quality ? '<p>' + escapeText(quality.evidence) + '</p>' : ''}
 <div class="scroll" tabindex="0" role="region" aria-label="Canonical prompt usage"><table><caption>Exclusive native usage at observed boundaries</caption>
 <thead><tr><th>Stream</th><th>Lifecycle</th><th>Configured model</th><th>Configured effort</th><th>Responses</th><th>Tool items</th><th>First input</th><th>Peak input</th><th>Input</th><th>Cached</th><th>Uncached</th><th>Output</th><th>Reasoning</th><th>Total</th><th>Coverage</th><th>API equivalent</th><th>Credits</th><th>Actual charge</th></tr></thead>
-<tbody>${streams.map(({ cells, filters: values }) => '<tr data-canonical-stream ' + [...filters.keys()].map((key) =>
-    `data-filter-${key}="${escapeText(values[key] || 'Unavailable')}"`).join(' ') + '>' + reportCells(cells) + '</tr>').join('')}</tbody></table></div></details>`).join('');
+<tbody>${streams.map(({ id, cells, filters: values }) => '<tr data-canonical-stream="' + escapeText(id) + '" ' + [...filters.keys()].map((key) =>
+    `data-filter-${key}="${escapeText(values[key] || 'Unavailable')}"`).join(' ') + '>' + reportCells(cells) + '</tr>').join('')}</tbody></table></div>
+${streams.map(renderBreakdown).join('')}</details>`).join('');
   const compared = comparisons.map((entry) => '<tr>' + reportCells([entry.task_class, entry.candidate, entry.sample_size,
     entry.quality_equivalent ? 'Yes' : 'No', entry.tokens_per_accepted_task ?? 'Unavailable', entry.verdict]) + '</tr>').join('');
   return `<section class="panel" id="canonical-prompts"><h2>Canonical prompt observations</h2>
-<p>Canonical windows are non-additive with legacy observations. Quality evidence and comparisons require a linked private closeout.</p>
+<p>Each prompt has its own report. Allocations require reviewed model-request evidence. Skills and tools without an allocation can still have observed activity. Canonical windows are non-additive with legacy observations.</p>
 <div class="controls"><label>From date<input id="canonical-from" type="date"></label>
 <label>To date<input id="canonical-to" type="date"></label>
 <label>Filter by<select id="canonical-field">${[...filters].map(([field, title]) =>
@@ -851,8 +882,12 @@ const canonicalFilterScript = `(() => {
     for (const record of records) {
       const date = record.dataset.canonicalDate;
       let matches = false;
+      const breakdowns = new Map([...record.querySelectorAll('[data-canonical-breakdown]')]
+        .map((detail) => [detail.dataset.canonicalBreakdown, detail]));
       for (const row of record.querySelectorAll('[data-canonical-stream]')) {
         row.hidden = !(row.getAttribute('data-filter-' + field.value) ?? '').toLowerCase().includes(term);
+        const detail = breakdowns.get(row.dataset.canonicalStream);
+        if (detail) detail.hidden = row.hidden;
         if (!row.hidden) matches = true;
       }
       record.hidden = !matches || Boolean(from.value && date < from.value) || Boolean(to.value && date > to.value);
@@ -999,6 +1034,27 @@ export function externalPath(requested) {
   return target;
 }
 
+function writePromptReports(canonical, dashboard, check) {
+  if (!canonical) return;
+  const directory = dashboard + '.prompts';
+  if (externalPath(directory) !== directory) fail('Prompt report directory must not be a symlink.');
+  if (!check) privateDirectory(directory);
+  const directoryName = encodeURIComponent(path.basename(directory));
+  for (const observation of canonical.observations) {
+    const { report } = observation;
+    const basename = report.id + '.json';
+    const file = path.join(directory, basename);
+    observation.reportHref = directoryName + '/' + basename;
+    if (check) {
+      if (!fs.existsSync(file) || JSON.stringify(privateFile(file)) !== JSON.stringify(report)) {
+        fail('Private prompt JSON is stale; regenerate the canonical report.');
+      }
+    } else {
+      atomicWrite(file, report, true);
+    }
+  }
+}
+
 function main() {
   const options = parseArgs(process.argv.slice(2));
   if (options.help) {
@@ -1038,6 +1094,7 @@ function main() {
   const receipt = options.canonicalEvidence ? privateFile(externalPath(options.canonicalEvidence)) : null;
   const evidence = receipt ? validateUpstreamBundle(receipt.bundle ?? receipt, runSchema) : undefined;
   const canonical = options.canonical ? readCanonical(externalPath(options.canonical), evidence) : null;
+  writePromptReports(canonical, dashboardOutput, options.check);
   const outputHtml = renderDashboard(projection, publicSchema, localCapture, history, undefined, canonical);
   for (const [file, content] of [[publicOutput, outputJson], [dashboardOutput, outputHtml]]) {
     if (options.check) {

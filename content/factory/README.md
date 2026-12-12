@@ -196,3 +196,42 @@ This updates the feature summary without adding execution or charge records.
 Keep root and reviewer streams separate when inclusion is unresolved. To
 reconcile a later evidence-only revision, use the same finalizer with a
 separate private manifest scoped to that update under the original feature ID.
+
+### Per-prompt reports and allocations
+
+The canonical report writes one owner-only JSON file per captured prompt in
+the adjacent `<dashboard filename>.prompts/` directory. The dashboard links
+to these files and shows agent model usage, skill associations, and tool
+invocation counts and duration. Regenerate it after a prompt reaches Stop.
+The capture store remains the source of the native records.
+
+For measured prompt-only, skill or tool splits, use an independently reviewed
+`canonical_attribution` receipt on the linked private closeout outcome.
+Set `execution_id`, `basis: independently_verified_request_attribution`,
+`evidence_digest` (the SHA-256 of the supporting evidence), and `allocations`.
+Each allocation has `stream_id`, `kind` (prompt, skill, or tool), `name`,
+and `charge_ids`. Use null for a prompt name, an approved skill label for a
+skill, and the native tool item ID for a tool. Each allocation owns whole
+requests from its stream. The report rejects foreign or duplicated charge IDs
+and keeps the remainder unallocated. Timing, tool invocation counts and skill
+associations provide activity evidence. They cannot assign model tokens.
+
+To publish an explicitly reviewed terminal prompt, run:
+
+```sh
+node scripts/factory/evolution-projection.mjs --prompt-receipt \
+  /path/to/private/execution.json public-prompt-slug 'Public task label'
+```
+
+An optional fourth argument after the label is the private attribution receipt.
+Only registered public skill slugs and allowlisted tool categories can appear
+in the public allocation. The importer preserves one tracked JSON receipt per
+prompt in `content/factory/prompt-receipts/`. The analytics list and the
+execution page link to its generated `telemetry.json` download. The importer
+preserves the original Evolution cohort and rejects conflicting reimports.
+Raw prompt capture and new sessions remain private until separately reviewed.
+
+The published list also includes summary-only JSON for the other Evolution
+feature prompts. Those downloads preserve the existing counters and cutoff.
+The detailed hook-verification record covers the matching summary and appears
+once in the list.

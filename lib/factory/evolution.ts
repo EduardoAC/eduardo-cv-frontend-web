@@ -17,6 +17,7 @@ export const improvementPath = factoryPath + '/improvements';
 export const analyticsPath = factoryPath + '/analytics';
 export const entityPath = (kind: string, slug?: string) => factoryPath + '/' + kind + (slug ? '/' + slug : '');
 export const executionPath = (slug: string) => factoryPath + '/executions/' + slug;
+export const executionJsonPath = (slug: string) => executionPath(slug) + '/telemetry.json';
 
 export const entities = inventory.entities;
 export type Entity = typeof entities[number];
@@ -59,6 +60,8 @@ const experimentSnapshot: readonly FactoryExperiment[] = historical.experiments;
 export const experiments = experimentSnapshot.flatMap(({ id, windows, ...experiment }) =>
   id ? [{ ...experiment, id, windows: windows ?? [] }] : []);
 export const verifiedExecutionTitle = 'Automatic hook verification';
+export const executionTitle = (execution: { id: string; label?: string }) => execution.label ?? verifiedExecutionTitle;
+export const historyCutoff = executions[executions.length - 1]?.cutoff;
 export const history: CostRow[] = [
   ...executions.map((execution) => {
     const prices: CostRow['estimate'][] = execution.charges.map((charge) => charge.estimate);

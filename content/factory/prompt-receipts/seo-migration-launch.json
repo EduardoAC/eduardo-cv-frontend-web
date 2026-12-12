@@ -1,0 +1,2430 @@
+{
+  "id": "seo-migration-launch",
+  "started": "2026-12-12T12:05:13.792Z",
+  "finished": "2026-12-12T12:26:07.171Z",
+  "cutoff": "2026-12-12T12:26:06.520Z",
+  "duration": 1253379,
+  "outcome": "completed",
+  "streamComplete": true,
+  "executionComplete": false,
+  "streams": [
+    {
+      "id": "seo-migration-launch",
+      "parent": null,
+      "exclusive": {
+        "input_tokens": 18493583,
+        "cached_input_tokens": 18294016,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 40563,
+        "reasoning_output_tokens": 7860,
+        "total_tokens": 18534146
+      },
+      "inclusive": null,
+      "tools": [
+        {
+          "id": "seo-migration-launch-tool-3",
+          "slug": "shell",
+          "finished": "2026-12-12T12:05:26.390Z",
+          "duration": 1,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-4",
+          "slug": "shell",
+          "finished": "2026-12-12T12:05:30.274Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-5",
+          "slug": "shell",
+          "finished": "2026-12-12T12:05:36.345Z",
+          "duration": 509,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-6",
+          "slug": "shell",
+          "finished": "2026-12-12T12:05:42.577Z",
+          "duration": 1,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-7",
+          "slug": "shell",
+          "finished": "2026-12-12T12:05:42.600Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-8",
+          "slug": "shell",
+          "finished": "2026-12-12T12:05:42.669Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-9",
+          "slug": "shell",
+          "finished": "2026-12-12T12:05:50.701Z",
+          "duration": 0,
+          "outcome": "failed"
+        },
+        {
+          "id": "seo-migration-launch-tool-10",
+          "slug": "shell",
+          "finished": "2026-12-12T12:05:50.711Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-11",
+          "slug": "shell",
+          "finished": "2026-12-12T12:05:50.727Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-12",
+          "slug": "shell",
+          "finished": "2026-12-12T12:05:57.472Z",
+          "duration": 1,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-13",
+          "slug": "shell",
+          "finished": "2026-12-12T12:05:57.483Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-14",
+          "slug": "shell",
+          "finished": "2026-12-12T12:06:03.052Z",
+          "duration": 5652,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-15",
+          "slug": "shell",
+          "finished": "2026-12-12T12:06:11.005Z",
+          "duration": 3087,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-16",
+          "slug": "shell",
+          "finished": "2026-12-12T12:06:21.197Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-17",
+          "slug": "shell",
+          "finished": "2026-12-12T12:06:21.220Z",
+          "duration": 1,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-18",
+          "slug": "shell",
+          "finished": "2026-12-12T12:06:21.405Z",
+          "duration": 123,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-19",
+          "slug": "shell",
+          "finished": "2026-12-12T12:06:28.287Z",
+          "duration": 82,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-20",
+          "slug": "shell",
+          "finished": "2026-12-12T12:06:34.184Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-21",
+          "slug": "shell",
+          "finished": "2026-12-12T12:06:41.160Z",
+          "duration": 0,
+          "outcome": "failed"
+        },
+        {
+          "id": "seo-migration-launch-tool-22",
+          "slug": "shell",
+          "finished": "2026-12-12T12:06:51.267Z",
+          "duration": 107,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-23",
+          "slug": "shell",
+          "finished": "2026-12-12T12:06:59.378Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-24",
+          "slug": "shell",
+          "finished": "2026-12-12T12:07:17.758Z",
+          "duration": 26591,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-25",
+          "slug": "shell",
+          "finished": "2026-12-12T12:07:18.114Z",
+          "duration": 445,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-26",
+          "slug": "shell",
+          "finished": "2026-12-12T12:07:23.558Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-27",
+          "slug": "shell",
+          "finished": "2026-12-12T12:07:36.965Z",
+          "duration": 452,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-28",
+          "slug": "shell",
+          "finished": "2026-12-12T12:07:46.834Z",
+          "duration": 3948,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-29",
+          "slug": "shell",
+          "finished": "2026-12-12T12:07:57.468Z",
+          "duration": 269,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-30",
+          "slug": "shell",
+          "finished": "2026-12-12T12:08:17.264Z",
+          "duration": 199,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-32",
+          "slug": "shell",
+          "finished": "2026-12-12T12:08:47.356Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-33",
+          "slug": "shell",
+          "finished": "2026-12-12T12:08:48.576Z",
+          "duration": 1158,
+          "outcome": "failed"
+        },
+        {
+          "id": "seo-migration-launch-tool-34",
+          "slug": "shell",
+          "finished": "2026-12-12T12:08:52.687Z",
+          "duration": 5275,
+          "outcome": "failed"
+        },
+        {
+          "id": "seo-migration-launch-tool-35",
+          "slug": "shell",
+          "finished": "2026-12-12T12:08:54.594Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-36",
+          "slug": "shell",
+          "finished": "2026-12-12T12:09:04.162Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-37",
+          "slug": "shell",
+          "finished": "2026-12-12T12:09:09.696Z",
+          "duration": 1,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-39",
+          "slug": "shell",
+          "finished": "2026-12-12T12:09:33.549Z",
+          "duration": 8,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-40",
+          "slug": "shell",
+          "finished": "2026-12-12T12:09:34.573Z",
+          "duration": 1039,
+          "outcome": "failed"
+        },
+        {
+          "id": "seo-migration-launch-tool-41",
+          "slug": "shell",
+          "finished": "2026-12-12T12:09:42.371Z",
+          "duration": 1,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-42",
+          "slug": "shell",
+          "finished": "2026-12-12T12:09:47.850Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-43",
+          "slug": "shell",
+          "finished": "2026-12-12T12:09:54.821Z",
+          "duration": 221,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-44",
+          "slug": "shell",
+          "finished": "2026-12-12T12:09:59.871Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-46",
+          "slug": "shell",
+          "finished": "2026-12-12T12:10:25.350Z",
+          "duration": 375,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-47",
+          "slug": "shell",
+          "finished": "2026-12-12T12:10:31.995Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-48",
+          "slug": "shell",
+          "finished": "2026-12-12T12:10:40.766Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-49",
+          "slug": "shell",
+          "finished": "2026-12-12T12:10:45.991Z",
+          "duration": 21022,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-50",
+          "slug": "shell",
+          "finished": "2026-12-12T12:10:47.486Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-51",
+          "slug": "shell",
+          "finished": "2026-12-12T12:11:01.613Z",
+          "duration": 1894,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-52",
+          "slug": "shell",
+          "finished": "2026-12-12T12:11:04.705Z",
+          "duration": 4999,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-53",
+          "slug": "shell",
+          "finished": "2026-12-12T12:11:05.559Z",
+          "duration": 5847,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-55",
+          "slug": "shell",
+          "finished": "2026-12-12T12:11:25.590Z",
+          "duration": 170,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-57",
+          "slug": "shell",
+          "finished": "2026-12-12T12:11:39.381Z",
+          "duration": 39678,
+          "outcome": "failed"
+        },
+        {
+          "id": "seo-migration-launch-tool-59",
+          "slug": "shell",
+          "finished": "2026-12-12T12:11:49.538Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-60",
+          "slug": "shell",
+          "finished": "2026-12-12T12:11:54.046Z",
+          "duration": 1,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-61",
+          "slug": "shell",
+          "finished": "2026-12-12T12:11:58.305Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-62",
+          "slug": "shell",
+          "finished": "2026-12-12T12:12:07.966Z",
+          "duration": 1,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-64",
+          "slug": "shell",
+          "finished": "2026-12-12T12:13:01.296Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-65",
+          "slug": "shell",
+          "finished": "2026-12-12T12:13:07.722Z",
+          "duration": 1,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-66",
+          "slug": "shell",
+          "finished": "2026-12-12T12:13:10.744Z",
+          "duration": 42689,
+          "outcome": "failed"
+        },
+        {
+          "id": "seo-migration-launch-tool-68",
+          "slug": "shell",
+          "finished": "2026-12-12T12:13:43.312Z",
+          "duration": 75,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-69",
+          "slug": "shell",
+          "finished": "2026-12-12T12:13:48.041Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-71",
+          "slug": "shell",
+          "finished": "2026-12-12T12:14:16.259Z",
+          "duration": 304,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-74",
+          "slug": "shell",
+          "finished": "2026-12-12T12:15:02.081Z",
+          "duration": 337,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-76",
+          "slug": "shell",
+          "finished": "2026-12-12T12:15:22.493Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-77",
+          "slug": "shell",
+          "finished": "2026-12-12T12:15:35.900Z",
+          "duration": 2744,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-78",
+          "slug": "shell",
+          "finished": "2026-12-12T12:15:41.732Z",
+          "duration": 8423,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-79",
+          "slug": "shell",
+          "finished": "2026-12-12T12:15:49.003Z",
+          "duration": 15692,
+          "outcome": "failed"
+        },
+        {
+          "id": "seo-migration-launch-tool-81",
+          "slug": "shell",
+          "finished": "2026-12-12T12:15:59.890Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-83",
+          "slug": "shell",
+          "finished": "2026-12-12T12:16:12.031Z",
+          "duration": 2024,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-85",
+          "slug": "shell",
+          "finished": "2026-12-12T12:16:34.484Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-87",
+          "slug": "shell",
+          "finished": "2026-12-12T12:17:12.321Z",
+          "duration": 22957,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-88",
+          "slug": "shell",
+          "finished": "2026-12-12T12:17:19.919Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-90",
+          "slug": "shell",
+          "finished": "2026-12-12T12:17:30.544Z",
+          "duration": 118,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-91",
+          "slug": "shell",
+          "finished": "2026-12-12T12:17:47.107Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-93",
+          "slug": "shell",
+          "finished": "2026-12-12T12:17:55.027Z",
+          "duration": 104,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-94",
+          "slug": "shell",
+          "finished": "2026-12-12T12:18:23.270Z",
+          "duration": 28359,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-95",
+          "slug": "shell",
+          "finished": "2026-12-12T12:18:26.228Z",
+          "duration": 86,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-96",
+          "slug": "shell",
+          "finished": "2026-12-12T12:18:52.272Z",
+          "duration": 14475,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-97",
+          "slug": "shell",
+          "finished": "2026-12-12T12:19:02.129Z",
+          "duration": 24506,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-98",
+          "slug": "shell",
+          "finished": "2026-12-12T12:19:20.035Z",
+          "duration": 32,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-99",
+          "slug": "shell",
+          "finished": "2026-12-12T12:19:26.332Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-100",
+          "slug": "shell",
+          "finished": "2026-12-12T12:19:29.299Z",
+          "duration": 51677,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-102",
+          "slug": "shell",
+          "finished": "2026-12-12T12:19:33.624Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-103",
+          "slug": "shell",
+          "finished": "2026-12-12T12:19:42.194Z",
+          "duration": 1,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-104",
+          "slug": "shell",
+          "finished": "2026-12-12T12:19:52.512Z",
+          "duration": 127,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-105",
+          "slug": "shell",
+          "finished": "2026-12-12T12:19:57.289Z",
+          "duration": 1,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-106",
+          "slug": "shell",
+          "finished": "2026-12-12T12:20:08.860Z",
+          "duration": 26,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-107",
+          "slug": "shell",
+          "finished": "2026-12-12T12:20:25.950Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-108",
+          "slug": "shell",
+          "finished": "2026-12-12T12:20:34.019Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-109",
+          "slug": "shell",
+          "finished": "2026-12-12T12:20:34.362Z",
+          "duration": 255,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-110",
+          "slug": "shell",
+          "finished": "2026-12-12T12:20:58.770Z",
+          "duration": 66,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-111",
+          "slug": "shell",
+          "finished": "2026-12-12T12:21:03.645Z",
+          "duration": 1,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-112",
+          "slug": "shell",
+          "finished": "2026-12-12T12:21:09.241Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-113",
+          "slug": "shell",
+          "finished": "2026-12-12T12:21:22.813Z",
+          "duration": 48849,
+          "outcome": "failed"
+        },
+        {
+          "id": "seo-migration-launch-tool-115",
+          "slug": "shell",
+          "finished": "2026-12-12T12:21:26.943Z",
+          "duration": 1,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-116",
+          "slug": "shell",
+          "finished": "2026-12-12T12:21:33.467Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-117",
+          "slug": "shell",
+          "finished": "2026-12-12T12:21:39.010Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-118",
+          "slug": "shell",
+          "finished": "2026-12-12T12:21:44.669Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-120",
+          "slug": "shell",
+          "finished": "2026-12-12T12:22:07.958Z",
+          "duration": 82,
+          "outcome": "failed"
+        },
+        {
+          "id": "seo-migration-launch-tool-121",
+          "slug": "shell",
+          "finished": "2026-12-12T12:22:17.067Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-122",
+          "slug": "shell",
+          "finished": "2026-12-12T12:22:30.202Z",
+          "duration": 2638,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-123",
+          "slug": "shell",
+          "finished": "2026-12-12T12:22:52.512Z",
+          "duration": 1016,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-124",
+          "slug": "shell",
+          "finished": "2026-12-12T12:23:02.456Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-125",
+          "slug": "shell",
+          "finished": "2026-12-12T12:23:17.483Z",
+          "duration": 45,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-126",
+          "slug": "shell",
+          "finished": "2026-12-12T12:23:55.272Z",
+          "duration": 470,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-127",
+          "slug": "shell",
+          "finished": "2026-12-12T12:24:12.461Z",
+          "duration": 386,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-128",
+          "slug": "shell",
+          "finished": "2026-12-12T12:24:50.126Z",
+          "duration": 611,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-129",
+          "slug": "shell",
+          "finished": "2026-12-12T12:25:00.036Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-130",
+          "slug": "shell",
+          "finished": "2026-12-12T12:25:24.972Z",
+          "duration": 4204,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-131",
+          "slug": "shell",
+          "finished": "2026-12-12T12:25:30.086Z",
+          "duration": 24152,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-132",
+          "slug": "shell",
+          "finished": "2026-12-12T12:25:30.388Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-133",
+          "slug": "shell",
+          "finished": "2026-12-12T12:25:54.800Z",
+          "duration": 333,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-134",
+          "slug": "shell",
+          "finished": "2026-12-12T12:26:01.537Z",
+          "duration": 25615,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-migration-launch-tool-135",
+          "slug": "shell",
+          "finished": "2026-12-12T12:26:06.929Z",
+          "duration": 277,
+          "outcome": "completed"
+        }
+      ],
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "outcome": "completed",
+      "finished": "2026-12-12T12:26:07.171Z"
+    }
+  ],
+  "charges": [
+    {
+      "id": "seo-migration-launch-request-1",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 26963,
+        "cached_input_tokens": 7040,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 66,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 27029
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-2",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 27479,
+        "cached_input_tokens": 27008,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 142,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 27621
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-3",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 29090,
+        "cached_input_tokens": 27520,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 67,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 29157
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-4",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 32895,
+        "cached_input_tokens": 29056,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 137,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 33032
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-5",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 33149,
+        "cached_input_tokens": 32896,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 175,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 33324
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-6",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 38436,
+        "cached_input_tokens": 32896,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 264,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 38700
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-7",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 47313,
+        "cached_input_tokens": 38272,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 189,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 47502
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-8",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 56560,
+        "cached_input_tokens": 47488,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 88,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 56648
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-9",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 56721,
+        "cached_input_tokens": 56448,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 372,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 57093
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-10",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 64491,
+        "cached_input_tokens": 56960,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 196,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 64687
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-11",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 67793,
+        "cached_input_tokens": 64640,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 158,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 67951
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-12",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 73407,
+        "cached_input_tokens": 67712,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 191,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 73598
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-13",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 78780,
+        "cached_input_tokens": 73344,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 342,
+        "reasoning_output_tokens": 70,
+        "total_tokens": 79122
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-14",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 80614,
+        "cached_input_tokens": 78720,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 207,
+        "reasoning_output_tokens": 72,
+        "total_tokens": 80821
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-15",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 83318,
+        "cached_input_tokens": 80768,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 772,
+        "reasoning_output_tokens": 25,
+        "total_tokens": 84090
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-16",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 84319,
+        "cached_input_tokens": 83072,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 143,
+        "reasoning_output_tokens": 10,
+        "total_tokens": 84462
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-17",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 86636,
+        "cached_input_tokens": 84352,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 501,
+        "reasoning_output_tokens": 52,
+        "total_tokens": 87137
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-18",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 87477,
+        "cached_input_tokens": 86400,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 145,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 87622
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-19",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 87714,
+        "cached_input_tokens": 87424,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 359,
+        "reasoning_output_tokens": 115,
+        "total_tokens": 88073
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-20",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 91260,
+        "cached_input_tokens": 87680,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 822,
+        "reasoning_output_tokens": 74,
+        "total_tokens": 92082
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-21",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 92596,
+        "cached_input_tokens": 92032,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 878,
+        "reasoning_output_tokens": 78,
+        "total_tokens": 93474
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-22",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 93498,
+        "cached_input_tokens": 92544,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 366,
+        "reasoning_output_tokens": 33,
+        "total_tokens": 93864
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-23",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 96754,
+        "cached_input_tokens": 93824,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 171,
+        "reasoning_output_tokens": 17,
+        "total_tokens": 96925
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-24",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 102896,
+        "cached_input_tokens": 96896,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 321,
+        "reasoning_output_tokens": 61,
+        "total_tokens": 103217
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-25",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 104868,
+        "cached_input_tokens": 102784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 185,
+        "reasoning_output_tokens": 8,
+        "total_tokens": 105053
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-26",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 108183,
+        "cached_input_tokens": 104832,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 645,
+        "reasoning_output_tokens": 41,
+        "total_tokens": 108828
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-27",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 108852,
+        "cached_input_tokens": 108160,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 251,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 109103
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-28",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 110610,
+        "cached_input_tokens": 108672,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 226,
+        "reasoning_output_tokens": 97,
+        "total_tokens": 110836
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-29",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 114153,
+        "cached_input_tokens": 110720,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 128,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 114281
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-30",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 116516,
+        "cached_input_tokens": 114048,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 208,
+        "reasoning_output_tokens": 49,
+        "total_tokens": 116724
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-31",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 117699,
+        "cached_input_tokens": 116608,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 117,
+        "reasoning_output_tokens": 40,
+        "total_tokens": 117816
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-32",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 118087,
+        "cached_input_tokens": 117632,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 667,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 118754
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-33",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 118778,
+        "cached_input_tokens": 118656,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 309,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 119087
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-34",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 119296,
+        "cached_input_tokens": 118656,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 189,
+        "reasoning_output_tokens": 60,
+        "total_tokens": 119485
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-35",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 122905,
+        "cached_input_tokens": 119424,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 266,
+        "reasoning_output_tokens": 158,
+        "total_tokens": 123171
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-36",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 126314,
+        "cached_input_tokens": 122752,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 184,
+        "reasoning_output_tokens": 83,
+        "total_tokens": 126498
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-37",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 128247,
+        "cached_input_tokens": 126080,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 472,
+        "reasoning_output_tokens": 40,
+        "total_tokens": 128719
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-38",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 129132,
+        "cached_input_tokens": 128640,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 325,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 129457
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-39",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 129596,
+        "cached_input_tokens": 129408,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 365,
+        "reasoning_output_tokens": 67,
+        "total_tokens": 129961
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-40",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 131463,
+        "cached_input_tokens": 129920,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 52,
+        "reasoning_output_tokens": 21,
+        "total_tokens": 131515
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-41",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 132077,
+        "cached_input_tokens": 131456,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 59,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 132136
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-42",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 132352,
+        "cached_input_tokens": 131968,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 26,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 132378
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-43",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 133049,
+        "cached_input_tokens": 132224,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 140,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 133189
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-44",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 135779,
+        "cached_input_tokens": 132992,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 181,
+        "reasoning_output_tokens": 21,
+        "total_tokens": 135960
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-45",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 136706,
+        "cached_input_tokens": 135552,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 56,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 136762
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-46",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 137684,
+        "cached_input_tokens": 136576,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 81,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 137765
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-47",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 138785,
+        "cached_input_tokens": 137600,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 85,
+        "reasoning_output_tokens": 71,
+        "total_tokens": 138870
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-48",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 139042,
+        "cached_input_tokens": 138624,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 90,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 139132
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-49",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 141601,
+        "cached_input_tokens": 138880,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 542,
+        "reasoning_output_tokens": 46,
+        "total_tokens": 142143
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-50",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 142167,
+        "cached_input_tokens": 141440,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 165,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 142332
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-51",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 142362,
+        "cached_input_tokens": 142208,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 153,
+        "reasoning_output_tokens": 123,
+        "total_tokens": 142515
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-52",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 142699,
+        "cached_input_tokens": 142464,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1087,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 143786
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-53",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 144014,
+        "cached_input_tokens": 143744,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 150,
+        "reasoning_output_tokens": 33,
+        "total_tokens": 144164
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-54",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 144966,
+        "cached_input_tokens": 144000,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1083,
+        "reasoning_output_tokens": 90,
+        "total_tokens": 146049
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-55",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 146204,
+        "cached_input_tokens": 144768,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 395,
+        "reasoning_output_tokens": 173,
+        "total_tokens": 146599
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-56",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 147063,
+        "cached_input_tokens": 146560,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 77,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 147140
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-57",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 148896,
+        "cached_input_tokens": 147072,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 124,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 149020
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-58",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 152888,
+        "cached_input_tokens": 148864,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 878,
+        "reasoning_output_tokens": 50,
+        "total_tokens": 153766
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-59",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 153823,
+        "cached_input_tokens": 153728,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1469,
+        "reasoning_output_tokens": 100,
+        "total_tokens": 155292
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-60",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 155492,
+        "cached_input_tokens": 155264,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 534,
+        "reasoning_output_tokens": 102,
+        "total_tokens": 156026
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-61",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 156608,
+        "cached_input_tokens": 155264,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 851,
+        "reasoning_output_tokens": 83,
+        "total_tokens": 157459
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-62",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 157517,
+        "cached_input_tokens": 156544,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 404,
+        "reasoning_output_tokens": 116,
+        "total_tokens": 157921
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-63",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 158411,
+        "cached_input_tokens": 157824,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 105,
+        "reasoning_output_tokens": 19,
+        "total_tokens": 158516
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-64",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 162695,
+        "cached_input_tokens": 158336,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 61,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 162756
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-65",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 163984,
+        "cached_input_tokens": 162688,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 464,
+        "reasoning_output_tokens": 28,
+        "total_tokens": 164448
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-66",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 165670,
+        "cached_input_tokens": 163968,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 362,
+        "reasoning_output_tokens": 48,
+        "total_tokens": 166032
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-67",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 166244,
+        "cached_input_tokens": 166016,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 122,
+        "reasoning_output_tokens": 105,
+        "total_tokens": 166366
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-68",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 166565,
+        "cached_input_tokens": 166272,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 103,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 166668
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-69",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 166813,
+        "cached_input_tokens": 166528,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 328,
+        "reasoning_output_tokens": 114,
+        "total_tokens": 167141
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-70",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 167840,
+        "cached_input_tokens": 167040,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 585,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 168425
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-71",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 168647,
+        "cached_input_tokens": 168320,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1341,
+        "reasoning_output_tokens": 138,
+        "total_tokens": 169988
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-72",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 171087,
+        "cached_input_tokens": 169856,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 382,
+        "reasoning_output_tokens": 48,
+        "total_tokens": 171469
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-73",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 171661,
+        "cached_input_tokens": 171392,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 51,
+        "reasoning_output_tokens": 26,
+        "total_tokens": 171712
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-74",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 171953,
+        "cached_input_tokens": 171648,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 491,
+        "reasoning_output_tokens": 89,
+        "total_tokens": 172444
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-75",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 172762,
+        "cached_input_tokens": 172416,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 267,
+        "reasoning_output_tokens": 28,
+        "total_tokens": 173029
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-76",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 174489,
+        "cached_input_tokens": 172928,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 38,
+        "reasoning_output_tokens": 21,
+        "total_tokens": 174527
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-77",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 175020,
+        "cached_input_tokens": 174464,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 452,
+        "reasoning_output_tokens": 38,
+        "total_tokens": 175472
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-78",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 175495,
+        "cached_input_tokens": 174976,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 399,
+        "reasoning_output_tokens": 234,
+        "total_tokens": 175894
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-79",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 179052,
+        "cached_input_tokens": 175232,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 424,
+        "reasoning_output_tokens": 17,
+        "total_tokens": 179476
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-80",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 179506,
+        "cached_input_tokens": 178816,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 84,
+        "reasoning_output_tokens": 54,
+        "total_tokens": 179590
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-81",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 179914,
+        "cached_input_tokens": 179328,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1692,
+        "reasoning_output_tokens": 29,
+        "total_tokens": 181606
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-82",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 182178,
+        "cached_input_tokens": 179840,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 191,
+        "reasoning_output_tokens": 62,
+        "total_tokens": 182369
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-83",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 182723,
+        "cached_input_tokens": 182144,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 222,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 182945
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-84",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 183596,
+        "cached_input_tokens": 182912,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 281,
+        "reasoning_output_tokens": 157,
+        "total_tokens": 183877
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-85",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 184690,
+        "cached_input_tokens": 183424,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 337,
+        "reasoning_output_tokens": 106,
+        "total_tokens": 185027
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-86",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 186044,
+        "cached_input_tokens": 184960,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 105,
+        "reasoning_output_tokens": 41,
+        "total_tokens": 186149
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-87",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 186595,
+        "cached_input_tokens": 185984,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 400,
+        "reasoning_output_tokens": 85,
+        "total_tokens": 186995
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-88",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 187093,
+        "cached_input_tokens": 186496,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 222,
+        "reasoning_output_tokens": 126,
+        "total_tokens": 187315
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-89",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 187327,
+        "cached_input_tokens": 187264,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 268,
+        "reasoning_output_tokens": 146,
+        "total_tokens": 187595
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-90",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 188030,
+        "cached_input_tokens": 187520,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 247,
+        "reasoning_output_tokens": 24,
+        "total_tokens": 188277
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-91",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 188307,
+        "cached_input_tokens": 187776,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 314,
+        "reasoning_output_tokens": 284,
+        "total_tokens": 188621
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-92",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 189013,
+        "cached_input_tokens": 188544,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 543,
+        "reasoning_output_tokens": 84,
+        "total_tokens": 189556
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-93",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 190042,
+        "cached_input_tokens": 188800,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 113,
+        "reasoning_output_tokens": 19,
+        "total_tokens": 190155
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-94",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 190350,
+        "cached_input_tokens": 190080,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 140,
+        "reasoning_output_tokens": 24,
+        "total_tokens": 190490
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-95",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 191707,
+        "cached_input_tokens": 190336,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 35,
+        "reasoning_output_tokens": 17,
+        "total_tokens": 191742
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-96",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 192034,
+        "cached_input_tokens": 191616,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 513,
+        "reasoning_output_tokens": 264,
+        "total_tokens": 192547
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-97",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 194483,
+        "cached_input_tokens": 191872,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 141,
+        "reasoning_output_tokens": 33,
+        "total_tokens": 194624
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-98",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 197432,
+        "cached_input_tokens": 194432,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 106,
+        "reasoning_output_tokens": 13,
+        "total_tokens": 197538
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-99",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 197996,
+        "cached_input_tokens": 197504,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 113,
+        "reasoning_output_tokens": 36,
+        "total_tokens": 198109
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-100",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 199347,
+        "cached_input_tokens": 198016,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 983,
+        "reasoning_output_tokens": 140,
+        "total_tokens": 200330
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-101",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 200698,
+        "cached_input_tokens": 200320,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 310,
+        "reasoning_output_tokens": 218,
+        "total_tokens": 201008
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-102",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 201167,
+        "cached_input_tokens": 200576,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 329,
+        "reasoning_output_tokens": 67,
+        "total_tokens": 201496
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-103",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 201753,
+        "cached_input_tokens": 201088,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 153,
+        "reasoning_output_tokens": 66,
+        "total_tokens": 201906
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-104",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 202122,
+        "cached_input_tokens": 201856,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 155,
+        "reasoning_output_tokens": 139,
+        "total_tokens": 202277
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-105",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 202589,
+        "cached_input_tokens": 202112,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 268,
+        "reasoning_output_tokens": 98,
+        "total_tokens": 202857
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-106",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 203249,
+        "cached_input_tokens": 202368,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 340,
+        "reasoning_output_tokens": 225,
+        "total_tokens": 203589
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-107",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 204188,
+        "cached_input_tokens": 203136,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 50,
+        "reasoning_output_tokens": 33,
+        "total_tokens": 204238
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-108",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 204281,
+        "cached_input_tokens": 204160,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 364,
+        "reasoning_output_tokens": 296,
+        "total_tokens": 204645
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-109",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 204817,
+        "cached_input_tokens": 204160,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 203,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 205020
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-110",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 205565,
+        "cached_input_tokens": 204928,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 150,
+        "reasoning_output_tokens": 27,
+        "total_tokens": 205715
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-111",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 205750,
+        "cached_input_tokens": 205696,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 82,
+        "reasoning_output_tokens": 65,
+        "total_tokens": 205832
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-112",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 206064,
+        "cached_input_tokens": 205696,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 64,
+        "reasoning_output_tokens": 13,
+        "total_tokens": 206128
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-113",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 206140,
+        "cached_input_tokens": 205952,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 330,
+        "reasoning_output_tokens": 66,
+        "total_tokens": 206470
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-114",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 206889,
+        "cached_input_tokens": 205952,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 643,
+        "reasoning_output_tokens": 124,
+        "total_tokens": 207532
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-115",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 208349,
+        "cached_input_tokens": 207488,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 330,
+        "reasoning_output_tokens": 40,
+        "total_tokens": 208679
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-116",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 208700,
+        "cached_input_tokens": 208256,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1129,
+        "reasoning_output_tokens": 200,
+        "total_tokens": 209829
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-117",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 209937,
+        "cached_input_tokens": 209792,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 327,
+        "reasoning_output_tokens": 239,
+        "total_tokens": 210264
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-118",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 210775,
+        "cached_input_tokens": 209792,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 173,
+        "reasoning_output_tokens": 70,
+        "total_tokens": 210948
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-119",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 211207,
+        "cached_input_tokens": 210816,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 582,
+        "reasoning_output_tokens": 322,
+        "total_tokens": 211789
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-120",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 212286,
+        "cached_input_tokens": 211072,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 130,
+        "reasoning_output_tokens": 27,
+        "total_tokens": 212416
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-121",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 212884,
+        "cached_input_tokens": 212352,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 124,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 213008
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-122",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 213038,
+        "cached_input_tokens": 212864,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 269,
+        "reasoning_output_tokens": 239,
+        "total_tokens": 213307
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-123",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 213564,
+        "cached_input_tokens": 212864,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 296,
+        "reasoning_output_tokens": 158,
+        "total_tokens": 213860
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-migration-launch-request-124",
+      "owner": "seo-migration-launch",
+      "usage": {
+        "input_tokens": 214144,
+        "cached_input_tokens": 213376,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 446,
+        "reasoning_output_tokens": 152,
+        "total_tokens": 214590
+      },
+      "estimate": null
+    }
+  ],
+  "label": "SEO migration launch"
+}
