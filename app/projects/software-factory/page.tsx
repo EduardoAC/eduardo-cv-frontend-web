@@ -6,6 +6,7 @@ import { compactTokens, featuredDate, featuredDelivery, featuredPrompts } from '
 import { learningArticles, learningPath, learningSummary } from '@/content/factory/learning';
 import Breadcrumbs from '@/components/blog/Breadcrumbs';
 import archiveStyles from '@/components/blog/Blog.module.scss';
+import articleStyles from '@/components/blog/BlogPost.module.scss';
 import Container from '@/components/layout/Container';
 import { EditorialCard, EditorialCards, EditorialNav, EditorialProse } from './FactoryEditorial';
 import FeaturedCostChart from './FeaturedCostChart';
@@ -79,12 +80,12 @@ export default function SoftwareFactoryPage() {
     <script type="application/ld+json" nonce="structured-data-nonce" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
     <EditorialNav section="" />
     <Container padding="small" className={styles.overview}>
-      <header className={`${archiveStyles['blog-header']} ${styles.hero}`} id="overview">
+      <header className={`${archiveStyles['blog-header']} ${articleStyles['blog-post-page']} ${styles.hero}`} id="overview">
         <Breadcrumbs className={archiveStyles['archive-breadcrumbs']} items={[
           { label: 'Projects', href: '/projects' }, { label: 'Software Factory' },
         ]} />
         <p className={styles.eyebrow}>Engineering experiment · Ongoing</p>
-        <h1 className="text-align-left">Building a Software Factory That Learns</h1>
+        <h1 className={`text-align-left ${articleStyles['blog-post-title']}`}>Building a Software Factory That Learns</h1>
         <p className={styles.lead}>What if every engineering task made the next one cheaper, faster and more reliable?</p>
         <EditorialProse>
           <p>I use my own website as a real engineering environment to explore how AI agents, reusable skills and deterministic verification can improve the way we build software. I measure the resources each task consumes, assess the quality of the outcome and turn what I learn into reusable engineering practices.</p>

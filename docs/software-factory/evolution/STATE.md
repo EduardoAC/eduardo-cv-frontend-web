@@ -4,12 +4,12 @@
 | --- | --- |
 | Seed | 2.0 |
 | Slice | D01b |
-| Status | In progress through D01b.2 |
+| Status | In progress through D01b.3 |
 | Base | `37f707cd6433d6e202607c56e89345f64db62032` from fetched `origin/main` |
 | Branch | `feature/factory-evolution-d01b` |
-| Latest product | Overview composition and shared navigation in this commit |
-| Verified remote checkpoint entering this increment | `9f7167c` |
-| Pull request | Pending authenticated access |
+| Latest product | Overview visual alignment in this commit |
+| Verified remote checkpoint entering this increment | `f661449` |
+| Pull request | Pending. GitHub API returned HTTP 401 and the browser required sign-in. |
 
 ## D01a handoff
 
@@ -21,7 +21,8 @@ D01a is a provisional accounting reference. Observed root tokens were 20,899,886
 
 - **D01b.1 complete.** Main reproduced 41/42 Factory tests with the canonicalBreakdown TypeError. The fixture now supplies distinct stream and breakdown nodes joined by their stream key, rejects unexpected selectors, and checks both filtered rows and details. The original assertions and production script were preserved. Both implementer and independent engineering review verified 42/42 and zero skips. Pushed as `9f7167c`.
 - **D01b.2 complete.** The overview uses the approved experiment lead and four-step narrative, with shared Factory navigation, the four source-derived headline metrics and existing evidence. The static build and three existing Factory editorial browser tests passed.
-- **D01b.3–5 pending.** Next apply Blog, Mentoring and Speaking visual authority to the overview, then reconcile Analytics and run independent release acceptance.
+- **D01b.3 complete.** Overview uses the Blog archive and article typography, Mentoring metric hierarchy and Speaking featured evidence treatment. All six viewport and theme renders passed reflow and asset checks. The Node ICU build emitted lowercase compact token labels while Chromium emitted uppercase. Display casing is now explicit. The chart hydrates without errors and retains its exact values and period controls.
+- **D01b.4–5 pending.** Reconcile Analytics and complete independent release acceptance.
 
 ## Evidence and usage
 

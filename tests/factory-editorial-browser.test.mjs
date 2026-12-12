@@ -42,6 +42,8 @@ test('overview exposes the verified four-root chart, exact period means and no p
   const newPage = await exportBrowser(t);
   for (const [width, theme] of [[1440, 'light'], [1440, 'dark'], [768, 'light'], [390, 'dark'], [320, 'light']]) {
     const page = await newPage(width, theme);
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
     await visit(page, root);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
     const chart = page.getByRole('article', { name: /Measured root tokens|Average tokens per execution/ });
@@ -65,6 +67,7 @@ test('overview exposes the verified four-root chart, exact period means and no p
     const serious = await page.evaluate(async () =>
       (await window.axe.run('main')).violations.filter(({ impact }) => ['critical', 'serious'].includes(impact)));
     assert.deepEqual(serious.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) })), []);
+    assert.deepEqual(errors, [], 'Overview should hydrate without errors');
     await page.close();
   }
 });
