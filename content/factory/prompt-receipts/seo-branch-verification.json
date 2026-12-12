@@ -1,0 +1,114 @@
+{
+  "id": "seo-branch-verification",
+  "started": "2026-12-12T14:10:10.712Z",
+  "finished": "2026-12-12T14:11:05.780Z",
+  "cutoff": "2026-12-12T14:11:05.520Z",
+  "duration": 55068,
+  "outcome": "completed",
+  "streamComplete": true,
+  "executionComplete": false,
+  "streams": [
+    {
+      "id": "seo-branch-verification",
+      "parent": null,
+      "exclusive": {
+        "input_tokens": 1246718,
+        "cached_input_tokens": 1243904,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1682,
+        "reasoning_output_tokens": 405,
+        "total_tokens": 1248400
+      },
+      "inclusive": null,
+      "tools": [
+        {
+          "id": "seo-branch-verification-tool-2",
+          "slug": "shell",
+          "finished": "2026-12-12T14:10:23.839Z",
+          "duration": 133,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-branch-verification-tool-3",
+          "slug": "shell",
+          "finished": "2026-12-12T14:10:35.156Z",
+          "duration": 0,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-branch-verification-tool-4",
+          "slug": "shell",
+          "finished": "2026-12-12T14:10:39.105Z",
+          "duration": 4025,
+          "outcome": "completed"
+        },
+        {
+          "id": "seo-branch-verification-tool-5",
+          "slug": "shell",
+          "finished": "2026-12-12T14:10:53.628Z",
+          "duration": 548,
+          "outcome": "completed"
+        }
+      ],
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "outcome": "completed",
+      "finished": "2026-12-12T14:11:05.780Z"
+    }
+  ],
+  "charges": [
+    {
+      "id": "seo-branch-verification-request-1",
+      "owner": "seo-branch-verification",
+      "usage": {
+        "input_tokens": 310581,
+        "cached_input_tokens": 309632,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 412,
+        "reasoning_output_tokens": 139,
+        "total_tokens": 310993
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-branch-verification-request-2",
+      "owner": "seo-branch-verification",
+      "usage": {
+        "input_tokens": 311179,
+        "cached_input_tokens": 310912,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 367,
+        "reasoning_output_tokens": 175,
+        "total_tokens": 311546
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-branch-verification-request-3",
+      "owner": "seo-branch-verification",
+      "usage": {
+        "input_tokens": 312166,
+        "cached_input_tokens": 311424,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 495,
+        "reasoning_output_tokens": 91,
+        "total_tokens": 312661
+      },
+      "estimate": null
+    },
+    {
+      "id": "seo-branch-verification-request-4",
+      "owner": "seo-branch-verification",
+      "usage": {
+        "input_tokens": 312792,
+        "cached_input_tokens": 311936,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 408,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 313200
+      },
+      "estimate": null
+    }
+  ],
+  "label": "SEO branch and PR verification"
+}

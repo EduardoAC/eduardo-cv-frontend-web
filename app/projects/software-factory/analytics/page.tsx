@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { analyticsPath, caseStudyPath, entities, entityHistory, entityId, experiments, formatAmount, historicalWindows,
-  history, executions, improvementPath } from '@/lib/factory/evolution';
+import { analyticsPath, caseStudyPath, entities, entityHistory, entityId, executionJsonPath, executionPath, executionTitle, experiments, formatAmount, historicalWindows,
+  history, historyCutoff, improvementPath } from '@/lib/factory/evolution';
+import { promptExecutions, promptSummaries } from '@/lib/factory/prompt-records';
 import CostHistory from '../CostHistory';
 import DeliveryMeasurement from '../DeliveryMeasurement';
 import FactoryMethodology from './FactoryMethodology';
@@ -38,10 +39,20 @@ export default function AnalyticsPage() {
     <section className={styles.section} aria-labelledby="cost">
       <h2 id="cost">Cost per execution</h2>
       <p>Cost per execution shows the measured resources needed to complete an execution. Total consumption also depends on how much work the factory performs.</p>
-      <CostHistory rows={history} cutoff={executions[executions.length - 1]?.cutoff} filters options={[...entities.map((entity) => ({
+      <CostHistory rows={history} cutoff={historyCutoff} filters options={[...entities.map((entity) => ({
         id: entityId(entity), label: entity.label, rows: entityHistory(entity),
         unit: entity.kind === 'agents' ? 'agent execution' : entity.kind === 'skills' ? 'skill invocation' : 'tool invocation',
       })), ...experimentOptions]} />
+    </section>
+    <section className={styles.section} aria-labelledby="prompt-telemetry">
+      <h2 id="prompt-telemetry">Published prompt telemetry</h2>
+      <p>Open a prompt to see its measured execution streams, activity and attribution coverage.</p>
+      <ul>{promptExecutions.map((execution) => <li key={execution.id}>
+        <Link href={executionPath(execution.id)}>{executionTitle(execution)}</Link>
+        {' · '}<a href={executionJsonPath(execution.id)} download aria-label={'Download JSON for ' + executionTitle(execution)}>JSON</a>
+      </li>)}{promptSummaries.map((prompt) => <li key={prompt.id}>
+        {prompt.role} · <a href={executionJsonPath(prompt.id)} download aria-label={'Download JSON for ' + prompt.role}>JSON</a>
+      </li>)}</ul>
     </section>
     {experiments.map((experiment) => <section key={experiment.id} className={styles.section} aria-labelledby={experiment.id}>
       <h2 id={experiment.id}>{experiment.label}</h2>

@@ -5,10 +5,14 @@ import { pathToFileURL } from 'node:url';
 import { findCapture } from './verify-capture.mjs';
 import { reconcileCanonical } from './canonical-accounting.mjs';
 import { privateFile } from './execution-store.mjs';
+import { externalPath } from '../factory-telemetry.mjs';
+import { reviewedAllocations } from './prompt-breakdown.mjs';
 
 const counters = ['input_tokens', 'cached_input_tokens', 'cache_write_input_tokens', 'output_tokens',
   'reasoning_output_tokens', 'total_tokens'];
 const observedTools = new Map([['shell', 'shell']]);
+const publishedSkills = JSON.parse(fs.readFileSync(new URL('../../content/factory/inventory-v1.1.0.json', import.meta.url), 'utf8'))
+  .entities.filter(({ kind }) => kind === 'skills').map(({ slug }) => slug);
 const outcomes = new Set(['completed', 'failed', 'interrupted']);
 const positiveCount = (value) => Number.isSafeInteger(value) && value >= 0;
 const publicId = (value) => typeof value === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
@@ -29,22 +33,34 @@ export function publicUsage(value) {
   return Object.fromEntries(counters.map((key) => [key, positiveCount(value[key]) ? value[key] : null]));
 }
 
-export function projectPublicExecution(execution, id, { verifiedRootOnly = false } = {}) {
+export function projectPublicExecution(execution, id, { verifiedRootOnly = false, attribution } = {}) {
   assert.ok(publicId(id) && execution.finished_at && outcomes.has(execution.outcome));
   const accounting = reconcileCanonical(execution);
   const nodes = [execution, ...execution.delegates];
+  const partitions = reviewedAllocations(execution, attribution, publishedSkills);
   const identities = new Map(nodes.map((node, index) => [node.id, index ? id + '-agent-' + index : id]));
   const charges = [];
   const streams = nodes.map((node) => {
     const id = identities.get(node.id);
     const exclusive = accounting.get(node.id).exclusive;
-    node.requests.forEach((request, index) => {
-      charges.push({ id: id + '-request-' + (index + 1), owner: id, usage: publicUsage(request.usage),
-        estimate: null });
-    });
+    const toolIds = new Map();
     const tools = node.tools.flatMap((tool, index) => {
       const slug = observedTools.get(tool.category);
-      return slug ? [{ id: id + '-tool-' + (index + 1), slug, finished: tool.finished_at, duration: tool.elapsed_ms, outcome: tool.outcome }] : [];
+      if (!slug) return [];
+      const publicTool = id + '-tool-' + (index + 1);
+      toolIds.set(tool.id, publicTool);
+      return [{ id: publicTool, slug, finished: tool.finished_at, duration: tool.elapsed_ms, outcome: tool.outcome }];
+    });
+    const allocations = new Map();
+    for (const { kind, name, toolId, chargeIds } of partitions.get(node.id) ?? []) {
+      const publishedName = kind === 'tool' ? toolIds.get(toolId) : name;
+      if (publishedName === undefined) continue;
+      for (const chargeId of chargeIds) allocations.set(chargeId, { kind, name: publishedName });
+    }
+    node.requests.forEach((request, index) => {
+      const allocation = allocations.get(request.id);
+      charges.push({ id: id + '-request-' + (index + 1), owner: id, usage: publicUsage(request.usage),
+        estimate: null, ...(allocation ? { allocation } : {}) });
     });
     return { id, parent: identities.get(node.parent_id) ?? null,
       exclusive: publicUsage(exclusive), inclusive: null, tools,
@@ -158,8 +174,10 @@ export function validateEvolution(data) {
   const executionIds = new Set();
   const chargeIds = new Set();
   for (const execution of data.executions) {
+    const labelFields = Object.hasOwn(execution, 'label') ? ['label'] : [];
     strictKeys(execution, ['id', 'started', 'finished', 'cutoff', 'duration', 'outcome', 'streamComplete',
-      'executionComplete', 'streams', 'charges']);
+      'executionComplete', 'streams', 'charges', ...labelFields]);
+    if (labelFields.length) assert.match(execution.label, /^[\p{L}\p{N}][\p{L}\p{N} ()-]{0,99}$/u, 'Use a public task label.');
     assert.ok(publicId(execution.id) && !executionIds.has(execution.id) && outcomes.has(execution.outcome));
     executionIds.add(execution.id);
     assert.ok([execution.started, execution.finished, execution.cutoff].every(utc));
@@ -192,12 +210,20 @@ export function validateEvolution(data) {
     assert.ok(!execution.executionComplete || (execution.streamComplete && streams.size === 1));
     assert.ok(!execution.streamComplete || execution.streams[0]?.exclusive !== null);
     for (const charge of execution.charges) {
-      strictKeys(charge, ['id', 'owner', 'usage', 'estimate']);
+      const allocationFields = Object.hasOwn(charge, 'allocation') ? ['allocation'] : [];
+      strictKeys(charge, ['id', 'owner', 'usage', 'estimate', ...allocationFields]);
       assert.ok(publicId(charge.id) && charge.id.startsWith(charge.owner + '-request-')
         && !chargeIds.has(charge.id) && streams.has(charge.owner), 'Duplicate or unowned public charge.');
       chargeIds.add(charge.id);
       validUsage(charge.usage);
       assert.equal(charge.estimate, null, 'No reviewed public historical rate card for this release.');
+      if (allocationFields.length) {
+        strictKeys(charge.allocation, ['kind', 'name']);
+        const { kind, name } = charge.allocation;
+        assert.ok((kind === 'prompt' && name === null) || (kind === 'skill' && publishedSkills.includes(name))
+          || (kind === 'tool' && execution.streams.find(({ id }) => id === charge.owner).tools.some(({ id }) => id === name)),
+        'Invalid public prompt allocation.');
+      }
     }
     for (const stream of execution.streams.filter((stream) => stream.exclusive)) {
       const own = execution.charges.filter((charge) => charge.owner === stream.id);
@@ -226,10 +252,45 @@ export function retainPublishedEvolution(pending, previous) {
   return previous;
 }
 
+export function appendPublishedPrompt(data, execution, id, label, attribution) {
+  requirePublishedEvolution(data);
+  assert.ok(execution.outcome !== 'open' && execution.coverage.cutoff, 'A public prompt requires a captured terminal boundary.');
+  const record = { ...projectPublicExecution(execution, id, { attribution }), label };
+  assert.ok(record.streamComplete, 'A public prompt requires reconciled root counters.');
+  const previous = data.executions.find((item) => item.id === id || item.started === record.started);
+  if (previous) {
+    assert.deepEqual(record, previous, 'Conflicting public prompt identity or observation boundary.');
+    return data;
+  }
+  return requirePublishedEvolution({ ...data, executions: [...data.executions, record] });
+}
+
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   const target = new URL('../../content/factory/evolution-v1.1.0.json', import.meta.url);
+  const prompts = new URL('../../content/factory/prompt-receipts/', import.meta.url);
+  const combined = () => {
+    const data = JSON.parse(fs.readFileSync(target, 'utf8'));
+    if (!fs.existsSync(prompts)) return data;
+    for (const name of fs.readdirSync(prompts).sort()) {
+      if (!name.endsWith('.json')) continue;
+      const record = JSON.parse(fs.readFileSync(new URL(name, prompts), 'utf8'));
+      assert.equal(name, record.id + '.json', 'Prompt receipt filename must match its public identity.');
+      assert.ok(!data.executions.some(({ started }) => started === record.started), 'Duplicate public prompt boundary.');
+      data.executions.push(record);
+    }
+    return data;
+  };
   if (process.argv[2] === '--check') {
-    requirePublishedEvolution(JSON.parse(fs.readFileSync(target, 'utf8')));
+    requirePublishedEvolution(combined());
+  } else if (process.argv[2] === '--prompt-receipt') {
+    const [, , , file, id, label, evidenceFile] = process.argv;
+    const data = combined();
+    const attribution = evidenceFile ? privateFile(externalPath(evidenceFile)) : undefined;
+    const reviewed = appendPublishedPrompt(data, privateFile(externalPath(file)), id, label, attribution);
+    if (reviewed !== data) {
+      fs.mkdirSync(prompts, { recursive: true });
+      fs.writeFileSync(new URL(id + '.json', prompts), JSON.stringify(reviewed.executions.at(-1), null, 2) + '\n', { flag: 'wx' });
+    }
   } else if (process.argv[2] === '--delivery-receipt') {
     const data = validateEvolution(JSON.parse(fs.readFileSync(target, 'utf8')));
     const receipt = privateFile(process.argv[3]);
