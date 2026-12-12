@@ -440,11 +440,24 @@ test('canonical dashboard associates private quality and reuses comparison gates
   assert.match(html, /Canonical matched configuration evidence[\s\S]*<td>90<\/td><td>non-dominated<\/td>/);
   const script = [...html.matchAll(/<script>([\s\S]+?)<\/script>/g)].at(-1)[1];
   const listeners = {};
-  const models = ['Reference', 'Candidate'].map((model) => ({
-    dataset: { canonicalDate: '2026-12-05' },
-    querySelectorAll() { return [this.row]; },
-    row: { getAttribute: () => model },
-  }));
+  const models = ['Reference', 'Candidate'].map((model, index) => {
+    const stream = `root-${index}`;
+    const row = {
+      dataset: { canonicalStream: stream },
+      getAttribute(name) { return name === 'data-filter-model' ? model : null; },
+    };
+    const breakdown = { dataset: { canonicalBreakdown: stream } };
+    return {
+      dataset: { canonicalDate: '2026-12-05' },
+      querySelectorAll(selector) {
+        if (selector === '[data-canonical-stream]') return [row];
+        if (selector === '[data-canonical-breakdown]') return [breakdown];
+        throw new Error(`Unexpected dashboard selector ${selector}`);
+      },
+      row,
+      breakdown,
+    };
+  });
   const controls = Object.fromEntries(['from', 'to', 'field', 'query'].map((name) => ['canonical-' + name,
     { value: '', addEventListener: (_, fn) => { listeners[name] = fn; } }]));
   controls['canonical-field'].value = 'model';
@@ -455,6 +468,10 @@ test('canonical dashboard associates private quality and reuses comparison gates
   listeners.query();
   assert.equal(models[0].hidden, true);
   assert.equal(models[1].hidden, false);
+  assert.equal(models[0].row.hidden, true);
+  assert.equal(models[0].breakdown.hidden, true);
+  assert.equal(models[1].row.hidden, false);
+  assert.equal(models[1].breakdown.hidden, false);
   assert.equal(controls['canonical-count'].textContent, '1 of 2 prompts');
   delete outcomes[2].canonical_inclusion;
   assert.equal(render().status, 0);
