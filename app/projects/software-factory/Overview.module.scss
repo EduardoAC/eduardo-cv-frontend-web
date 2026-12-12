@@ -361,3 +361,20 @@
   .panel { padding: 0.75rem; }
   .periods button { padding-inline: 0.375rem; }
 }
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 1rem;
+  margin-block-start: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.storyImage { display: block; width: 100%; height: auto; }
+.storyEvidence { grid-column: 1 / -1; }
+.textAction { display: inline-block; margin-block-start: 0.75rem; }
+.lessonCards { margin-block-start: 1rem; }
+
+.hero { display: block; }
+.storyEvidence { min-inline-size: 0; }
