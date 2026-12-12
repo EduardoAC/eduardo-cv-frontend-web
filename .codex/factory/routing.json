@@ -180,6 +180,9 @@
     "factory": [
       "factory_learning_reviewer"
     ],
+    "telemetry": [
+      "engineering_quality_reviewer"
+    ],
     "docs": []
   },
   "order": [
@@ -280,6 +283,12 @@
         "delivery_cache_readiness",
         "redirect_deep_links",
         "canonical_metadata_sitemap_robots"
+      ],
+      "telemetry": [
+        "native_factory_tests",
+        "negative_controls",
+        "native_usage_reconciliation",
+        "history_and_disclosure_invariance"
       ],
       "factory": [
         "native_factory_tests",

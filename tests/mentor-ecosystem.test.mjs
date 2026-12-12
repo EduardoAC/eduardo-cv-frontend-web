@@ -22,7 +22,7 @@ const articleRoutes = [
   '/blog/strategic-mentorship-maximising-impact-with-new-joiners',
   '/blog/channeling-failure-into-success-mentoring-lessons-for-engineers',
 ];
-const recordings = ['/speaker/mentorship-at-scale', '/speaker/can-ai-take-this'];
+const recordings = ['/speaker/software-engineering-mentorship-career-progression-and-burnout', '/speaker/software-engineering-responsibility-and-accountability-in-the-age-of-ai'];
 const mentoringProfile = 'https://adplist.org/mentors/eduardo-dev';
 const otherHosts = new Set(['o4509820055126016.ingest.de.sentry.io']);
 async function browserPreview(t, options = {}) {

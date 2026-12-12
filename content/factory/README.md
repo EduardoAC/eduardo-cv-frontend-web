@@ -80,6 +80,12 @@ The default dashboard reads the tracked, sanitised v1.1.0 ledger transcription a
 
 Keep future completed exports immutable and run the import command above. Rerun it with `--check` and the same paths to verify the exact artefacts. Keep private projections and the offline dashboard outside deployable assets.
 
+### Publish an experiment window
+
+Use `node scripts/factory/project-experiment.mjs <private-closeout-receipt>` to derive the public experiment windows from an immutable closeout record. Review the projected labels, scope, cutoffs and counters before adding the entry to `experiments` in the existing public snapshot. Add the user-facing result, matched planning turn counts, and pending-tail status from independently reviewed evidence. Retain earlier windows and append only later measured, non-overlapping windows. Keep provider identifiers, account snapshots and billing evidence private.
+
+Experiment windows stay outside the historical comparison series. The dashboard renders each stream independently. The site's existing period filter groups the selected stream by its UTC observation cutoff. Concurrent stream durations and parent and reviewer tokens must not be combined without verified inclusion boundaries. After Stop, use the canonical capture reconciliation workflow for the residual tail and project only additional evidence.
+
 The website snapshot uses `projectHistoricalObservations` in `scripts/factory-telemetry.mjs` to select individual windows and explicit fields. `--validate-public` compares any populated historical window set with the derived rows. With unresolved inclusion, display primary and reviewer rows independently without an aggregate. Publish exact technical counters with their role, revision and evidence boundary. Private provider identifiers, raw sources and identifying paths stay out of Git and site assets.
 
 ## Opt-in prompt capture

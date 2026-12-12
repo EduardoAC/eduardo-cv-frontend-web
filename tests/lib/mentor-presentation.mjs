@@ -24,7 +24,7 @@ export function verifyMentorComposition(snapshot) {
   assert.deepEqual(snapshot.recording, {
     title: 'Mentorship at Scale',
     description: 'Discover how I approach mentoring engineers, from breaking down unfamiliar challenges and preparing for interviews to navigating promotions, communicating impact and growing into Staff and Principal engineering roles.',
-    href: '/speaker/mentorship-at-scale#recording',
+    href: '/speaker/software-engineering-mentorship-career-progression-and-burnout#recording',
   }, 'Complete recording row');
   assert.deepEqual(snapshot.articles, expectedArticles, 'Two article cards below recording row');
 }

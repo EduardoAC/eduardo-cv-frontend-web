@@ -4,6 +4,7 @@ const path = require('node:path');
 const sharp = require('sharp');
 
 const isKey = (value) => typeof value === 'string' && value.length <= 64 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
+const isDetailSlug = (value) => typeof value === 'string' && value.length <= 128 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
 const isSlideNumber = (number) => Number.isSafeInteger(number) && number > 0;
 const assetDirectory = ({ talkSlug }, date) => {
   if (!isKey(talkSlug) || (date !== undefined && (typeof date !== 'string' || !/^\d{4}-\d{2}(?:-\d{2})?$/.test(date)))) {
@@ -133,6 +134,6 @@ async function generateSpeakerSlidePreviews(publicDir) {
 }
 
 module.exports = {
-  assetDirectory, deckFilename, downloadFilename, isKey, isSlideNumber, listSlideFiles,
+  assetDirectory, deckFilename, downloadFilename, isDetailSlug, isKey, isSlideNumber, listSlideFiles,
   previewFilename, slideFilename, smallPreviewPath, sourceChecksum, writePreview, writeSmallPreview, generateSpeakerSlidePreviews, withDeckSlug,
 };

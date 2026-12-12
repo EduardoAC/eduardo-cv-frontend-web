@@ -1007,7 +1007,7 @@
   },
   {
     "id": "halfstack-vienna-2026",
-    "slug": "halfstack-vienna-2026",
+    "slug": "scaling-a-payment-frontend-20-months-of-engineering-evolution",
     "title": "The Little iFrame That Wanted to Become the Biggest Payment Platform",
     "event": "HalfStack Vienna",
     "status": "delivered",
@@ -2130,7 +2130,7 @@
   },
   {
     "id": "react-alicante-2026",
-    "slug": "payment-iframe-performance",
+    "slug": "optimising-payment-frontend-critical-path-from-16s-to-under-3s",
     "title": "From Isolation to Acceleration: Building the fastest payment platform on an iFrame",
     "event": "React Alicante",
     "status": "delivered",
@@ -2731,7 +2731,7 @@
   },
   {
     "id": "jsmonthly-london-july-2026",
-    "slug": "outside-in-testing-at-system-boundaries",
+    "slug": "outside-in-testing-strategy-for-customer-journeys-and-system-boundaries",
     "title": "Building Confidence at the Boundaries: An Outside-In Testing Strategy",
     "event": "JS Monthly London",
     "status": "delivered",
@@ -3372,14 +3372,14 @@
     "format": "meetup",
     "shortTitle": "Building Confidence at the Boundaries",
     "seo": {
-      "title": "Outside-In Testing: Building Confidence at System Boundaries — JS Monthly London 2026",
+      "title": "Outside-In Testing Strategy for Customer Journeys and System Boundaries",
       "description": "Learn how outside-in testing builds release confidence by starting with customer journeys and testing application boundaries, using a real payment experience as a case study.",
       "subject": "Outside-in testing methodology and release confidence"
     }
   },
   {
     "id": "cityjs-london-2026",
-    "slug": "vue-hybrid-static-rendering",
+    "slug": "improving-vue-spa-performance-with-hybrid-static-site-generation",
     "title": "From Isolation to Acceleration: Building the fastest payment platform on an iFrame",
     "event": "CityJS London",
     "status": "delivered",
@@ -3983,7 +3983,7 @@
   },
   {
     "id": "halfstack-london-2025",
-    "slug": "halfstack-london-2025",
+    "slug": "automating-shared-openapi-client-generation-and-releases-with-genx-api",
     "title": "Shift left on API client generation",
     "event": "HalfStack London",
     "status": "delivered",
@@ -4050,7 +4050,8 @@
           "appearanceId": "react-advanced-london-may-2025",
           "title": "Explore consuming the generated client as a versioned package"
         }
-      ]
+      ],
+      "introduction": "Generating an API client solves only part of the problem. At HalfStack London, I explored how teams can share generated clients across applications and automate the package lifecycle, introducing GenX API as an orchestration layer."
     },
     "deck": {
       "appearanceId": "halfstack-london-2025",
@@ -4484,14 +4485,14 @@
       ]
     },
     "seo": {
-      "title": "Automating Shared API Client Releases with GenX API",
-      "description": "How a change to an OpenAPI contract could trigger a shared TypeScript SDK release from backend CI, and where GenX API fits in that workflow.",
+      "title": "Automating Shared OpenAPI Client Generation and Releases with GenX API",
+      "description": "Explore how GenX API coordinates contract-driven client generation, shared packages, versioning and release automation across applications.",
       "subject": "Shared TypeScript SDK generation, package ownership and release automation"
     }
   },
   {
     "id": "react-native-london-may-2025",
-    "slug": "react-native-london-may-2025",
+    "slug": "balancing-developer-freedom-and-engineering-standards-in-react-native",
     "title": "Makers don’t need guidelines — The hidden cost of free hacking",
     "event": "React Native London",
     "status": "delivered",
@@ -4520,7 +4521,8 @@
       "relatedArticles": [
         "outside-in-testing-strategy-building-confidence-for-continuous-deployment",
         "stop-defaulting-to-options-objects-in-helper-functions-a-2026-decision-framework"
-      ]
+      ],
+      "introduction": "Can you build a great application without engineering guidelines? At React Native London, I explored how developer freedom and sustainable engineering practices can coexist, using personal experience to explain why resilience and maintainability matter."
     },
     "deck": {
       "appearanceId": "react-native-london-may-2025",
@@ -4959,14 +4961,14 @@
       ]
     },
     "seo": {
-      "title": "Developer Freedom and Engineering Standards in React Native",
+      "title": "Balancing Developer Freedom and Engineering Standards in React Native",
       "description": "What rebuilding a university robotics project taught me about room to experiment, and how shared conventions and automated checks help preserve it in React Native.",
       "subject": "Engineering guardrails that preserve room for experimentation"
     }
   },
   {
     "id": "react-advanced-london-may-2025",
-    "slug": "react-advanced-london-may-2025",
+    "slug": "generating-typescript-api-clients-with-openapi-and-zod",
     "title": "Shifting Left with Automated API Clients",
     "event": "React Advanced London Meetup",
     "status": "delivered",
@@ -4978,9 +4980,18 @@
     "format": "meetup",
     "detail": {
       "background": [
-        "The meetup description focuses on what frontend teams get from an npm package generated from the API contract. It describes TypeScript types, Zod validation for forms and responses, Axios and React Query for requests and caching, and automated versioning. The package gives both teams an interface they can test while the frontend and backend are still changing."
+        "At React Advanced London I used Orval to turn an OpenAPI contract into a TypeScript client package with Zod schemas. In the demo, a small app used the generated client to fetch dog breeds. Axios and React Query handled requests and caching, and the generated Zod schemas could validate form values and API responses at runtime.",
+        "Publishing the client as a versioned npm package gives frontend and backend teams an interface they can test while the application and API are still changing."
       ],
       "resources": [
+        {
+          "href": "https://www.linkedin.com/posts/eacardenes_shifting-left-in-automating-api-client-generation-activity-7331747360764571648-cQBe",
+          "title": "Read my recap of the generated API client demo"
+        },
+        {
+          "href": "https://github.com/EduardoAC/contract-api-generation-orval-demo",
+          "title": "Explore the dog breed demo and generated client"
+        },
         {
           "appearanceId": "cityjs-jsmonthly-april-2025",
           "title": "Start with contract-first design and mock responses in April"
@@ -4989,17 +5000,18 @@
           "appearanceId": "halfstack-london-2025",
           "title": "Continue with package ownership and release automation at HalfStack London"
         }
-      ]
+      ],
+      "introduction": "What if frontend teams could generate API types, runtime validation and client code from a shared contract? This presentation explores how generated TypeScript clients can reduce manual integration work and help teams validate contracts earlier."
     },
     "seo": {
-      "title": "Using Generated TypeScript API Clients",
-      "description": "The React Advanced London meetup abstract describes a versioned npm client with TypeScript types, Zod validation and React Query integration.",
+      "title": "Generating Type-Safe TypeScript API Clients with OpenAPI and Zod",
+      "description": "See how my React Advanced London demo used OpenAPI and Orval to generate a TypeScript client with Zod validation and React Query integration.",
       "subject": "Consumption and versioning of generated TypeScript API client packages"
     }
   },
   {
     "id": "cityjs-jsmonthly-april-2025",
-    "slug": "automating-api-contracts",
+    "slug": "contract-first-development-with-openapi-and-orval",
     "title": "Automating API Contracts: Shifting Left for Faster Frontend & Backend Development",
     "event": "CityJS × JS Monthly, London",
     "status": "delivered",
@@ -5040,7 +5052,8 @@
           "appearanceId": "react-advanced-london-may-2025",
           "title": "How the May meetup approached consuming and validating generated clients"
         }
-      ]
+      ],
+      "introduction": "How can frontend and backend teams work in parallel before an API is fully implemented? This presentation explores contract-first development with OpenAPI and Orval, using shared contracts, generated clients and mocks to support earlier feedback."
     },
     "deck": {
       "appearanceId": "cityjs-jsmonthly-april-2025",
@@ -5584,14 +5597,14 @@
       ]
     },
     "seo": {
-      "title": "Contract-First Collaboration with OpenAPI and Orval",
-      "description": "Use an OpenAPI contract to agree on API behaviour early and generate typed clients, validation and mocks that frontend and backend teams can test in parallel.",
+      "title": "Contract-First Development with OpenAPI and Orval",
+      "description": "Explore how OpenAPI and Orval support contract-first collaboration, generated TypeScript clients and mock-driven frontend development.",
       "subject": "Contract-first design and generation for parallel frontend and backend development"
     }
   },
   {
     "id": "jsmonthly-london-october-2024",
-    "slug": "jsmonthly-london-october-2024",
+    "slug": "communicating-business-value-with-software-engineering-metrics",
     "title": "Leveraging Metrics to Communicate Business Value",
     "event": "JS Monthly London",
     "status": "delivered",
@@ -5612,17 +5625,18 @@
           "slug": "leveraging-metrics-to-communicate-business-value",
           "title": "Worked examples of measuring and communicating engineering impact"
         }
-      ]
+      ],
+      "introduction": "Engineering improvements are not always easy to communicate to the business. This talk explores how meaningful metrics can help explain the value of reducing technical debt, preventing incidents and investing in better engineering practices."
     },
     "seo": {
-      "title": "Communicating Engineering Business Value with Metrics",
-      "description": "The JS Monthly London talk on making the case for incident prevention, design-system adoption and technical debt work with engineering measures.",
+      "title": "Communicating Business Value with Software Engineering Metrics",
+      "description": "Explore how software engineering metrics can help communicate the business impact of technical debt, incident prevention and engineering improvements.",
       "subject": "Engineering metrics for business decisions about incidents, adoption and technical debt"
     }
   },
   {
     "id": "moving-fast-with-confidence-2026-02-20",
-    "slug": "moving-fast-with-confidence-2026-02-20",
+    "slug": "from-release-candidates-to-continuous-deployment-in-frontend-applications",
     "status": "presentation",
     "title": "Moving fast with confidence in Player Cashier world",
     "date": "2026-02-20",
@@ -6006,17 +6020,18 @@
           "appearanceId": "halfstack-vienna-2026",
           "title": "The wider engineering evolution and measured outcomes."
         }
-      ]
+      ],
+      "introduction": "This presentation explores the transition from release candidates towards continuous deployment in a frontend application, and the role of branch deployments, integration testing and pull request validation."
     },
     "seo": {
-      "title": "From Release Candidates to Continuous Deployment",
-      "description": "The February slides trace the move from bundled release candidates to branch previews, earlier checks, a releasable main branch and a continuous deployment pilot.",
+      "title": "From Release Candidates to Continuous Deployment in Frontend Applications",
+      "description": "Explore how branch deployments, pull request validation and integration testing helped a frontend move from release candidates towards continuous deployment.",
       "subject": "Branch deployments and release readiness for a payment frontend"
     }
   },
   {
     "id": "building-payment-confidence-2026-02-26",
-    "slug": "building-payment-confidence-2026-02-26",
+    "slug": "testing-payment-flows-with-outside-in-integration-testing",
     "status": "presentation",
     "title": "Building Payment Confidence in Player.Cashier: Our Testing Journey (Outside-In Inspired)",
     "date": "2026-02-26",
@@ -6768,12 +6783,13 @@
           "appearanceId": "halfstack-vienna-2026",
           "title": "How the payment testing strategy evolved after this February snapshot"
         }
-      ]
+      ],
+      "introduction": "How do you test a payment journey when its behaviour depends on a host application, feature flags, backend services and external providers? This presentation walks through a deposit flow and explores testing across those boundaries."
     },
     "shortTitle": "Building Payment Confidence",
     "seo": {
-      "title": "Outside-In Integration Testing for a Deposit Flow",
-      "description": "See how we tested a deposit through the real cashier with controlled host and API responses, from feature flags and form states to the provider handoff.",
+      "title": "Testing Payment Flows with Outside-In Integration Testing: A Deposit Flow Case Study",
+      "description": "Explore a real deposit-flow example using outside-in integration testing across host context, feature flags, payment availability and provider handoffs.",
       "subject": "Outside-in integration testing for a worked payment deposit journey"
     }
   },
@@ -6818,13 +6834,14 @@
       "relatedArticles": [
         "channeling-failure-into-success-mentoring-lessons-for-engineers",
         "strategic-mentorship-maximising-impact-with-new-joiners"
-      ]
+      ],
+      "introduction": "In this podcast conversation, we explore how mentorship can help software engineers navigate career progression, promotions and burnout, alongside the communication skills needed to grow sustainably."
     },
-    "slug": "mentorship-at-scale",
+    "slug": "software-engineering-mentorship-career-progression-and-burnout",
     "datePrecision": "day",
     "seo": {
-      "title": "Mentoring Engineers Through Career Growth and Burnout",
-      "description": "A conversation with Dan Neciu about mentoring engineers through career changes, promotions and burnout, with Eduardo’s reflection on the episode.",
+      "title": "Software Engineering Mentorship: Career Progression, Promotions and Burnout",
+      "description": "Explore a conversation about engineering mentorship, career progression, promotions, communication and sustainable professional growth.",
       "subject": "Mentoring software engineers through career changes, promotions and burnout"
     }
   },
@@ -6856,13 +6873,14 @@
         "I knew Vishakha through mentoring. I was excited to be her first guest and see her turn the questions engineers ask each other into a series for the wider community.",
         "We talk about the lessons I’ve carried from building software and mentoring people, and what engineers still need to take responsibility for as their tools change.",
         "Vishakha’s episode notes point to questions about who is accountable for AI-assisted code, how reviewing it changes the work and what newer engineers still need to practise. That connects the discussion about tools to the everyday work of reviewing and maintaining software."
-      ]
+      ],
+      "introduction": "What remains an engineer’s responsibility when AI can do more of the work? In this podcast conversation, we explore human judgement, software ownership and accountability in AI-assisted development."
     },
-    "slug": "can-ai-take-this",
+    "slug": "software-engineering-responsibility-and-accountability-in-the-age-of-ai",
     "datePrecision": "day",
     "seo": {
-      "title": "Can AI Take This? Engineering Responsibility in the AI Era",
-      "description": "Vishakha Motwani and Eduardo discuss what engineers own when AI helps write code, and how the changes affect learning and technical decisions.",
+      "title": "Software Engineering Responsibility and Accountability in the Age of AI",
+      "description": "A conversation about AI-assisted software engineering, human judgement, code review and the responsibilities that remain with developers.",
       "subject": "Engineering responsibility and learning when AI assists software development"
     }
   },

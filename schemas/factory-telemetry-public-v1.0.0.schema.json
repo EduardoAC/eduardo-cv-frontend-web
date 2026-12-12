@@ -15,7 +15,32 @@
     "experiments",
     "limitations"
   ],
-  "$defs": { "count": { "type": ["integer", "null"], "minimum": 0 } },
+  "$defs": {
+    "count": { "type": ["integer", "null"], "minimum": 0 },
+    "experimentWindow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stream", "phase", "model", "effort", "after", "through", "coverage", "outcome", "attempt", "input", "cached", "output", "reasoning", "total", "tools", "responses"],
+      "properties": {
+        "stream": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+        "phase": {"type": "string", "minLength": 1},
+        "model": {"type": ["string", "null"]},
+        "effort": {"type": ["string", "null"]},
+        "after": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"},
+        "through": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"},
+        "coverage": {"enum": ["complete_core", "partial", "unavailable"]},
+        "outcome": {"enum": ["completed", "failed", "interrupted", "unavailable"]},
+        "attempt": {"type": "integer", "minimum": 1},
+        "input": {"$ref": "#/$defs/count"},
+        "cached": {"$ref": "#/$defs/count"},
+        "output": {"$ref": "#/$defs/count"},
+        "reasoning": {"$ref": "#/$defs/count"},
+        "total": {"$ref": "#/$defs/count"},
+        "tools": {"$ref": "#/$defs/count"},
+        "responses": {"$ref": "#/$defs/count"}
+      }
+    }
+  },
   "properties": {
     "schema_version": { "const": "1.0.0" },
     "methodology_version": { "type": "string", "minLength": 1 },
@@ -183,7 +208,23 @@
           "label": { "type": "string" },
           "task_class": { "type": "string" },
           "status": { "enum": ["ongoing", "accepted", "incomplete", "failed"] },
-          "result": { "type": "string" }
+          "result": { "type": "string" },
+          "id": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+          "planningPromptsMatched": {"$ref": "#/$defs/count"},
+          "planningPromptsWithUsage": {"$ref": "#/$defs/count"},
+          "pendingTail": {"type": "boolean"},
+          "windows": {"type": "array", "items": {"$ref": "#/$defs/experimentWindow"}},
+          "verification": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["scope", "requiredStreams", "accountEvidence", "evidence"],
+            "properties": {
+              "scope": { "type": "string", "minLength": 1 },
+              "requiredStreams": {"$ref": "#/$defs/count"},
+              "accountEvidence": { "enum": ["shared_allowance_only", "unavailable"] },
+              "evidence": { "type": "string", "minLength": 1 }
+            }
+          }
         }
       }
     },

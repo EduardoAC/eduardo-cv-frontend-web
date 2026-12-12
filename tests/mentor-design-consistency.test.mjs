@@ -101,7 +101,7 @@ test('Mentor resolved styles match equivalent Speaking roles in light and dark t
         ['body foreground', page => page.locator('p').filter({ hasText: 'Through my conference talks and meetups' }), page => page.locator('p').filter({ hasText: 'Growing as an engineer is about more' }), ['color']],
         ['muted foreground', page => page.getByText('Featured talk', { exact: true }), page => page.getByText('Software engineering mentorship', { exact: true }), ['color']],
         ['primary action', 'a[href="/contact?subject=speaking#contact-form"]', 'a[href="#booking"]', ['backgroundColor', 'color', 'borderColor', 'borderRadius', 'fontFamily', 'fontWeight', 'padding']],
-        ['secondary action', 'a[href="/speaker/payment-iframe-performance#slides"]', 'a[href="#testimonials"]', ['backgroundColor', 'color', 'borderColor', 'borderRadius', 'fontFamily', 'fontWeight', 'padding']],
+        ['secondary action', 'a[href="/speaker/optimising-payment-frontend-critical-path-from-16s-to-under-3s#slides"]', 'a[href="#testimonials"]', ['backgroundColor', 'color', 'borderColor', 'borderRadius', 'fontFamily', 'fontWeight', 'padding']],
         ['featured surface', 'section[aria-labelledby="featured-talk"] article', '#featured-story > div', ['backgroundColor', 'borderColor', 'borderRadius', 'boxShadow']],
         ['booking invitation surface', '#speaker-invitation', '#booking', ['backgroundColor', 'borderColor', 'borderRadius', 'boxShadow']],
         ['recording surface', '#selected-talks article', '#mentoring-resources > article', ['backgroundColor', 'borderColor', 'borderRadius', 'boxShadow']],
@@ -162,7 +162,7 @@ test('Mentor resolved styles match equivalent Speaking roles in light and dark t
 
       const interactivePairs = [
         ['primary action', speaker.locator('a[href="/contact?subject=speaking#contact-form"]').first(), mentor.locator('a[href="#booking"]').first()],
-        ['secondary action', speaker.locator('a[href="/speaker/payment-iframe-performance#slides"]').first(), mentor.locator('a[href="#testimonials"]').first()],
+        ['secondary action', speaker.locator('a[href="/speaker/optimising-payment-frontend-critical-path-from-16s-to-under-3s#slides"]').first(), mentor.locator('a[href="#testimonials"]').first()],
       ];
       for (const [role, speakerAction, mentorAction] of interactivePairs) {
         await Promise.all([speakerAction.scrollIntoViewIfNeeded(), mentorAction.scrollIntoViewIfNeeded()]);

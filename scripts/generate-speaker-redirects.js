@@ -50,6 +50,7 @@ function generateSpeakerRedirects(appearances, migrations = publishedAliases) {
     }
   }
   for (const { id, slug, deckSlug } of migrations) {
+    if (!slug) continue;
     const current = appearances.find((appearance) => appearance.id === id);
     if (!current) continue;
     const previous = { ...(deckSlug ? withDeckSlug(current, deckSlug) : current), slug };

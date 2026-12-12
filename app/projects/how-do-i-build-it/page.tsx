@@ -2,9 +2,9 @@ import ComingSoonLanding from '@/components/content/ComingSoonLanding';
 import { createComingSoonMetadata } from '@/lib/seo/comingSoon';
 
 export const metadata = createComingSoonMetadata({
-  title: 'How I build my interactive CV',
+  title: 'Building a Personal Developer Website with Next.js',
   description:
-    'A coming soon walkthrough of the architecture, content decisions, SEO work, and delivery trade offs behind this interactive CV.',
+    'A preview of my planned walkthrough of the Next.js architecture, content, SEO and delivery decisions behind my interactive CV.',
   path: '/projects/how-do-i-build-it',
   keywords: [
     'interactive CV build',

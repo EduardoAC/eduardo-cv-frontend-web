@@ -32,6 +32,32 @@ export const linksFor = (id: string) => inventory.edges
 export const feature = data.feature;
 export const executions = data.executions;
 export const observations = historical.observations;
+type FactoryExperiment = {
+  id?: string;
+  label: string;
+  result: string;
+  planningPromptsMatched?: number | null;
+  planningPromptsWithUsage?: number | null;
+  pendingTail?: boolean;
+  windows?: {
+    stream: string;
+    phase: string;
+    after: string;
+    through: string;
+    coverage: string;
+    total: number | null;
+  }[];
+  verification?: {
+    scope: string;
+    evidence: string;
+    requiredStreams: number | null;
+    accountEvidence: string;
+  };
+};
+
+const experimentSnapshot: readonly FactoryExperiment[] = historical.experiments;
+export const experiments = experimentSnapshot.flatMap(({ id, windows, ...experiment }) =>
+  id ? [{ ...experiment, id, windows: windows ?? [] }] : []);
 export const verifiedExecutionTitle = 'Automatic hook verification';
 export const history: CostRow[] = [
   ...executions.map((execution) => {

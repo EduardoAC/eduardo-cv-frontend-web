@@ -37,6 +37,8 @@ Speaking canonicals omit `lastmod` until a significant modification date is supp
 
 For metadata reviews, compare the route, `h1`, `canonical`, `title`, `description` and `social` from the two exported inventories. The controlled cases exercise missing and duplicate descriptions, a stale but unique title with matching social titles, an out-of-sync social description, and a search title appearing as the H1. An existing pair with the same conference title verifies that search titles can be distinct. Use the source review for competing intent, chronology and metric meaning.
 
+When the owner explicitly approves retiring specific detail URLs without redirects, record each previous slug and appearance ID as `retiredDetailSlug` in the existing URL migration registry. Verify that neither the page nor a redirect from that path is exported. Earlier aliases with a retired destination must point directly to the live canonical. Media compatibility and the default redirect requirement for other moves still apply.
+
 ## Verify cross-page relationships
 
 The export verifies the author profile and Projects against the shared Person ID. For each catalogue-linked article it checks the named `BlogPosting` author and publisher reference. The visible breadcrumb must agree with its structured breadcrumb. Initial recording markup must expose the publisher link with an idle facade. The browser suite observes YouTube-family requests and verifies stable player geometry after explicit activation. The article export test covers plain and labelled references, including an existing directly authored anchor. Source attribution, useful link placement and accurate technical scope remain editorial review items.

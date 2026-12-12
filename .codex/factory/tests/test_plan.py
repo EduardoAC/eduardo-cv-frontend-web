@@ -20,6 +20,12 @@ class RoutingTests(unittest.TestCase):
     def test_full_page(self): self.assertEqual(set(self.names([],full_page=True)),set(plan.load()['full_review']))
     def test_release_never_drops_seo(self): self.assertIn('seo_release_reviewer',self.names(['visual'],release=True))
     def test_no_duplicate_agent(self): self.assertEqual(len(self.names(['media','route','content'],release=True)),4)
+    def test_telemetry_selects_independent_reconciliation(self):
+        result = plan.plan(['telemetry'])
+        self.assertEqual(self.names(['telemetry']), ['engineering_quality_reviewer'])
+        self.assertIn('native_usage_reconciliation', result['validation_plan']['minimum_checks'])
+        self.assertIn('history_and_disclosure_invariance', result['validation_plan']['minimum_checks'])
+
     def test_optional(self): self.assertEqual(self.names(['docs'],scout=True,learning=True),['evidence_scout','factory_learning_reviewer'])
     def test_no_automatic_escalation(self): self.assertFalse(set(self.names(list(plan.load()['triggers']),full_page=True))&set(plan.load()['escalation_agents']))
     def test_unknown_fails(self):

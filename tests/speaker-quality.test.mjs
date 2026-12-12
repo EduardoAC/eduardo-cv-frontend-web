@@ -145,7 +145,8 @@ test('acceptance · the export and plan CLI detect source-bypassing faults', asy
   const rewrite = (file, change, id = talk.id) => (expected) => changedFile(file, change, () => check(expected, id));
   const withNoIndex = (change, checkOutcome) => {
     const records = structuredClone(stock);
-    delete records.find(({ id }) => id === noMedia.id).detail;
+    const fixture = records.find(({ id }) => id === noMedia.id);
+    fixture.detail = { background: [], introduction: fixture.detail?.introduction };
     writeFileSync(catalogue, JSON.stringify(records));
     return changedFile(join(dist, noMediaRoute + '.html'), (html) => html
       .replace('</head>', '<meta name="robots" content="noindex, follow"></head>')
@@ -429,6 +430,32 @@ test('acceptance · URL migration retains analytics and deck identity', () => {
     deck: { ...current.deck, id: 'fixture', revision: 'fixture' } };
   assert.deepEqual(check(changed).map(([rule, id, , expected]) => [rule, id, Object.keys(expected)[0]]),
     ['familyKey', 'workKey', 'deck.id', 'deck.revision'].map((field) => ['SPEAKER_IDENTITY', previous.id, field]));
+});
+
+test('acceptance · an approved detail retirement leaves media and historical alias requirements intact', () => {
+  const previous = stock.find(({ id }) => id === 'cityjs-london-2026');
+  const current = { ...previous, slug: 'retirement-fixture-canonical' };
+  const oldPath = '/speaker/' + previous.slug;
+  const currentPath = '/speaker/' + current.slug;
+  const retirements = [{ id: previous.id, retiredDetailSlug: previous.slug }];
+  const alias = { from: '/speaker/event-fixture-alias', to: currentPath, status: 301 };
+  const check = ({ redirects = [alias], registrations = retirements, extra = [], candidate = current } = {}) => {
+    const findings = [];
+    compatibility.verifyCompatibility({
+      redirects, previous: [previous], appearances: [candidate], retirements: registrations,
+      previousRedirects: [{ ...alias, to: oldPath }],
+      file: (path) => [currentPath, ...extra].includes(path),
+      report: (rule) => findings.push(rule),
+    });
+    return findings;
+  };
+  assert.deepEqual(check(), []);
+  assert(check({ registrations: [] }).includes('SEO_REDIRECT_MAPPING'));
+  assert(check({ redirects: [] }).includes('SEO_REDIRECT_MAPPING'));
+  assert(check({ redirects: [alias, { ...alias, from: oldPath }] }).includes('SEO_RETIREMENT'));
+  assert(check({ redirects: [alias, { ...alias, from: '/speaker/*' }] }).includes('SEO_RETIREMENT'));
+  assert(check({ extra: [oldPath + '.html'] }).includes('SEO_RETIREMENT'));
+  assert(check({ candidate: { ...current, deck: undefined } }).includes('SEO_REDIRECT_MAPPING'));
 });
 
 test('acceptance · a changed protected pixel fails the existing section comparator', async (t) => {

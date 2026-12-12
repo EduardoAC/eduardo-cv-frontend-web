@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { analyticsPath, caseStudyPath, entities, entityKinds, entityPath, feature, improvementLink, improvementPath, improvements } from '@/lib/factory/evolution';
+import { analyticsPath, caseStudyPath, entities, entityKinds, entityPath, experiments, feature, improvementLink, improvementPath, improvements } from '@/lib/factory/evolution';
 import { compactTokens, featuredDate, featuredDelivery, featuredPrompts } from '@/lib/factory/featured-delivery';
 import { learningArticles, learningPath } from '@/content/factory/learning';
 import { FactoryNav } from './FactorySections';
@@ -11,7 +11,7 @@ import styles from './Overview.module.scss';
 
 const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL ?? 'https://eduardoac.dev').replace(/\/$/, '');
 const pagePath = '/projects/software-factory';
-const pageTitle = 'Building a Learning Software Factory | Eduardo Aparicio Cardenes';
+const pageTitle = 'Building a Software Factory That Learns | Eduardo Aparicio Cardenes';
 const pageDescription =
   'How I build an AI-assisted software factory that measures engineering quality, token consumption and reusable learning to improve every accepted outcome.';
 
@@ -174,5 +174,6 @@ export default function SoftwareFactoryPage() {
     </div>
 
     <p className={styles.method} id="method-title"><strong>Measurement methodology.</strong> Figures describe the original Evolution feature ({featuredPrompts.length} reconciled root prompts). Reviewer inclusion, exclusive skill and tool costs, and historical rates remain unresolved. Efficiency requires comparable accepted outcomes. <Link href={analyticsPath + '#method'}>Read accounting details.</Link> <Link href={analyticsPath + '#background'}>Read how I run the factory.</Link></p>
+    {experiments.map(({ id, label }) => <p className={styles.method} key={id}><Link href={analyticsPath + '#' + id}>{label}</Link></p>)}
   </main>;
 }

@@ -1,7 +1,7 @@
 const { exportPathname } = require('./exported-html');
 const { getVariantWidths, toPublicVariantPath } = require('./image-pipeline');
 const { siteImageVariantOptions, speakerCoverImages, speakerCoverWidths } = require('./site-image-config');
-const { isKey, smallPreviewPath, withDeckSlug } = require('./speaker-slide-images');
+const { isDetailSlug, isKey, smallPreviewPath, withDeckSlug } = require('./speaker-slide-images');
 
 const route = ({ slug }) => `/speaker/${slug}`;
 const migrationIdentity = ({ familyKey, workKey, deck }) => ({
@@ -63,7 +63,9 @@ function pathPattern(path) {
     (part === '*' ? '.*' : '[^/]+') : RegExp.escape(part)).join('') + '$');
 }
 
-function verifyCompatibility({ redirects, file, previous = [], appearances, report, previousRedirects = [] }) {
+function verifyCompatibility({
+  redirects, file, previous = [], appearances, report, previousRedirects = [], retirements = [],
+}) {
   const sources = new Map();
   const predecessors = new Map();
   const changedPaths = new Map();
@@ -72,6 +74,26 @@ function verifyCompatibility({ redirects, file, previous = [], appearances, repo
   const referenced = (entry) => isSpeakerPath(entry.from) || isSpeakerPath(entry.to);
   const issue = (rule, entry, expected, observed, action, id = 'hosting') =>
     report(rule, id, entry.from ?? '_redirects', expected, observed, action, entry.line ? `_redirects:${entry.line}` : '_redirects');
+  const retired = new Map();
+  for (const { id, retiredDetailSlug } of retirements) {
+    const from = route({ slug: retiredDetailSlug });
+    const priorOwner = previous.find((entry) => route(entry) === from);
+    if (!isDetailSlug(retiredDetailSlug) || !currentById.has(id) || retired.has(from) ||
+      (priorOwner && priorOwner.id !== id)) {
+      issue('SEO_RETIREMENT', { from }, 'one approved retired detail path owned by its appearance',
+        id, 'Correct the scoped retirement record.', id);
+      continue;
+    }
+    retired.set(from, id);
+    for (const path of [from, from + '/', from + '.html', from + '/index.html']) {
+      const rule = redirects.find(({ from: source }) => source?.startsWith('/') &&
+        pathPattern(canonicalPath(source) ?? source).test(path));
+      if (file(path) || currentPaths.has(path) || rule) {
+        issue('SEO_RETIREMENT', { from: path }, 'no exported page or redirect',
+          rule?.from ?? 'exported route', 'Remove the legacy detail alias or route.', id);
+      }
+    }
+  }
 
   for (const entry of redirects) {
     const from = canonicalPath(entry.from);
@@ -128,7 +150,9 @@ function verifyCompatibility({ redirects, file, previous = [], appearances, repo
       }
     }
     for (const [oldPath, nextPath] of movedPublicPaths(old, current)) {
-      required(oldPath, nextPath, old.id);
+      const detailPath = oldPath.replace(/\/$/, '');
+      const approvedRetirement = detailPath === route(old) && current && retired.get(detailPath) === old.id;
+      if (!approvedRetirement) required(oldPath, nextPath, old.id);
       if (!nextPath) continue;
       if (predecessors.has(nextPath) && predecessors.get(nextPath) !== old.id) {
         issue('SEO_REDIRECT_GRAPH', { from: oldPath }, 'a destination owned by one presentation',
@@ -154,7 +178,7 @@ function planCompatibility({ changes, proposed, appearances, redirects, file, re
   const newPaths = new Set();
   for (const { id, slug, deckSlug } of changes) {
     const current = byId.get(id);
-    if (!current || requested.has(id) || !isKey(slug) || slug === 'index' ||
+    if (!current || requested.has(id) || !isDetailSlug(slug) || slug === 'index' ||
       (deckSlug !== undefined && (!current.deck || !isKey(deckSlug)))) {
       report('SEO_REDIRECT_MAPPING', id, slug, 'one valid public slug and optional deck slug for an existing ID',
         { slug, deckSlug }, 'Correct the migration plan.', 'changes');

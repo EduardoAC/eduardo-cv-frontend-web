@@ -21,8 +21,8 @@ const referringRoutes = [
   { route: '/about', within: 'main' },
   { route: '/my-experience' },
   { route: '/speaker' },
-  { route: '/speaker/can-ai-take-this', within: 'main', href: destination + '#approach' },
-  { route: '/speaker/mentorship-at-scale', within: 'main' },
+  { route: '/speaker/software-engineering-responsibility-and-accountability-in-the-age-of-ai', within: 'main', href: destination + '#approach' },
+  { route: '/speaker/software-engineering-mentorship-career-progression-and-burnout', within: 'main' },
   { route: '/blog/strategic-mentorship-maximising-impact-with-new-joiners', within: 'article' },
   { route: '/blog/channeling-failure-into-success-mentoring-lessons-for-engineers', within: 'article' },
 ];

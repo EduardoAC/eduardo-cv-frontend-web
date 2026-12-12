@@ -462,3 +462,33 @@ test('canonical dashboard associates private quality and reuses comparison gates
   assert.doesNotMatch(html, /<td>90<\/td><td>non-dominated/);
   assert.match(html, /Inclusive tokens Unavailable/);
 });
+
+test('experiment windows retain missing values and reject overlap within a stream', async () => {
+  const { validPublicProjection } = await import('../scripts/factory-telemetry.mjs');
+  const data = readJson('content/factory/telemetry-v1.0.0.json');
+  const schema = readJson('schemas/factory-telemetry-public-v1.0.0.schema.json');
+  const window = {
+    stream: 'parent', phase: 'Verification fixture', model: null, effort: null,
+    after: '2026-01-01T00:00:00.000Z', through: '2026-01-01T00:01:00.000Z',
+    coverage: 'complete_core', outcome: 'failed', attempt: 2,
+    input: 20, cached: 0, output: 5, reasoning: 3, total: 25, tools: null, responses: 1,
+  };
+  const experiment = {
+    id: 'experiment-fixture', date: '2026-01-01', label: 'Experiment fixture',
+    task_class: 'Test fixture', status: 'incomplete', result: 'Fixture evidence',
+    planningPromptsMatched: 2, planningPromptsWithUsage: 0, pendingTail: true,
+    windows: [window, { ...window, stream: 'reviewer', coverage: 'partial', input: null }],
+  };
+  const candidate = { ...data, experiments: [experiment] };
+  assert.equal(validPublicProjection(candidate, schema), candidate);
+  assert.deepEqual(candidate.measurement, data.measurement);
+  assert.deepEqual(candidate.observations, data.observations);
+  const invalid = patch => ({ ...candidate, experiments: [{ ...experiment, ...patch }] });
+  const unregistered = { ...experiment };
+  delete unregistered.id;
+  assert.throws(() => validPublicProjection({ ...candidate, experiments: [unregistered] }, schema), /stable identity/);
+  assert.throws(() => validPublicProjection(invalid({ windows: [window, window] }), schema), /window bounds/);
+  assert.throws(() => validPublicProjection(invalid({ windows: [{ ...window, total: 28 }] }), schema), /window bounds/);
+  assert.throws(() => validPublicProjection(invalid({ windows: [{ ...window, account_id: 'PRIVATE' }] }), schema), /not allowed/);
+  assert.throws(() => validPublicProjection(invalid({ planningPromptsWithUsage: 3 }), schema), /planning coverage/);
+});
