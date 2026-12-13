@@ -3,32 +3,29 @@
 | Field | Current record |
 | --- | --- |
 | Seed | 2.0 |
-| Slice | D03 automatic prompt and agent attribution |
-| Status | D03 accepted. Independent technical and learning gates and live capture passed. |
-| Baseline | `22d7b2f3b45d76704908ba6543ce6e0252faf833`, owner hook update after the verified D02 merge in [PR #184](https://github.com/EduardoAC/eduardo-cv-frontend-web/pull/184) |
-| Branch | `feature/factory-evolution-d03` |
-| Product commit and last product push | `336388c3cd677e88adc901d1cb7002b6af364551` |
+| Slice | D04 skill attribution |
+| Status | D04 accepted. Owner PR handoff pending. |
+| Baseline | `e8391c44eee54fd13014fc5e91ca85daa4fe3bc0`, verified D03 merge in [PR #185](https://github.com/EduardoAC/eduardo-cv-frontend-web/pull/185) |
+| Branch | `feature/factory-evolution-d04` |
+| Product commit and last product push | `1e4306f2b95fe08e7d015caa46487e3ab19d1150` |
 | Latest checkpoint | This evidence commit on the published branch |
-| PR | [Owner draft PR form](https://github.com/EduardoAC/eduardo-cv-frontend-web/pull/new/feature/factory-evolution-d03) |
+| PR | [Owner draft PR form](https://github.com/EduardoAC/eduardo-cv-frontend-web/pull/new/feature/factory-evolution-d04) |
 
-D03 extends the existing checkout-scoped collector. Native Codex thread and turn evidence links child attempts. Owner and reviewer data remain private. An exact capture replay reuses the same immutable trace revision. A late outcome or child can add a revision without altering prior trace evidence.
+D04 records explicit loading and activation of committed project skills in the private trace. The loader reports a Git revision and SHA-256 version. The capture adapter checks the complete native command result against the committed skill and its physical worktree root. A skill observation records its owner, invocation identity, status and any evidenced parent.
 
 ## Acceptance
 
-- The independent engineering and learning reviewers approved the frozen implementation. Engineering re-review closed late-child recovery, conflicting native request lineage and duplicate ownership findings. The rebase preserves all 14 registered lifecycle events. D03 handles its four capture events and exits quietly for the other ten. The rebased Factory suite passed 54/54. Lint and type checking passed on the implementation, and the public data validators passed after rebase.
-- Two completed genuine root rollouts replayed with 94 and 64 root requests and six explicitly linked reviewer attempts. The candidate reproduced root totals and leaf reviewer charges, while leaving the combined root total unavailable. Three identical replays per record produced one immutable version each. Replay median wall times were 105.3 ms and 94.7 ms. These observations measure local collector executions over the selected records.
-- Lifecycle fixtures cover an observed failure, an additional native attempt, an older root receiving a late child after an intervening completed turn, and a repeated response with ambiguous ownership. Exact retry intent, parent inclusion, served model proof, platform approval usage and charged cost remain unverified.
-- **Live-capture hard gate PASS.** The owner’s ordinary prompt started in the D03 worktree at 10:12:40.877 UTC on 13 December 2026. Before reconciliation, the automatic Stop snapshot and two private revisions already existed. The exact native request, cutoff and all counters matched. The checkout-bound verifier reconciled the terminal record at 10:12:42.679 UTC and verified the finalized trace. The observed cutoff was 10:12:42.473 UTC, with one request and 17,762 tokens. The verifier then passed in read-only mode on the rebased branch.
-- The capture schema, public projection, historical receipts, and application paths retain their formats and bytes. Production pages are outside the source dependency boundary for these private hooks.
+- **Hard gates PASS.** Independent engineering and Factory learning reviews approved the frozen product. The review correction rejects untracked definitions, lookalike subdirectories and mismatched content. The native suite passed 59/59, including five new skill tests. Scoped lint, project lint, type checking and existing public validators passed.
+- Genuine owner and reviewer activations were replayed from native command records. Both observations carried checked versions and associated once with a later canonical request in their own attempt. Identical linked replay reused one immutable revision. Production hook activation and trust configuration retain the verified D03 boundary.
+- Repeated and nested activities, same-request overlap, missing or duplicate evidence, unrecognised invocations and invalid workspaces have deterministic fixtures. The ordinary collector fixture verified an idempotent private trace write. Existing request identities, inclusive and exclusive usage, and all public data paths were preserved. No new hook handlers, dependencies or model requests were added.
+- Recorded skill use covers the explicit loader. Native automatic skill injection, skill-owned token allocation, and actual context footprint remain unavailable. An association to a later request is chronological evidence. Shared associations carry no additive usage.
 
-## Reusable learning
+The native adapter depends on Node and local Git. Tests ran on the configured macOS checkout. Over five local replays of 163 captured turn records, skill extraction took a median of 48.4 ms, including commit provenance checks. This measures the selected extraction only.
 
-Collect and verify parent thread, root turn, request owner and exact response identities independently. A link can exist before usage is available or appear after the owner prompt closes. Keep those cases in the tracked Factory runner and the [capture guidance](../../../content/factory/README.md#delegate-receipts-and-matched-outcomes).
+## Telemetry and reusable learning
 
-Root and reviewer telemetry is recorded privately in separate native windows. It excludes unmeasured trailing and provider overhead. Different scopes support no savings comparison.
+Native capture recorded prompt start before discovery. Private root and reviewer windows retain their observed cutoffs. Trailing usage, parent overlap and billing are unverified. Verified skill evidence requires the native owner and turn, repository root, exact committed content and independently preserved request accounting.
 
 ## Next action
 
-The owner can open or update the D03 PR from the link above. If Codex requests trust for the merged project configuration, review the exact hook definitions before using them.
-
-D04 awaits a merged D03 PR and explicit authorisation.
+The owner can open the D04 PR from the link above. D05 awaits a merged D04 PR and explicit authorisation.
