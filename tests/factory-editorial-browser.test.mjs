@@ -241,3 +241,82 @@ test('overview and analytics preserve navigation, measurement scopes and filter 
     await page.close();
   }
 });
+
+test('Factory capability directories use the Blog archive roles and retain every profile link', async (t) => {
+  const newPage = await exportBrowser(t);
+  const roles = ['font-family', 'font-size', 'line-height', 'font-weight', 'color'];
+  const surface = ['background-color', 'border-color', 'border-radius', 'padding'];
+  for (const width of [375, 768, 1440]) for (const theme of ['light', 'dark']) {
+    const page = await newPage(width, theme);
+    const heading = page.getByRole('heading', { level: 1 });
+    const lead = page.locator('header h1 + p');
+    await visit(page, '/blog');
+    const titleStyle = await computed(heading, roles);
+    const leadStyle = await computed(lead, roles);
+    const blogCard = page.locator('.snap-card').filter({ has: page.getByRole('link', { name: 'Explore topic' }) }).first();
+    const cardStyle = await computed(blogCard, [...surface, 'background-image']);
+    const cardTitle = await computed(blogCard.getByRole('heading'), roles);
+    const cardLead = await computed(blogCard.locator('p'), roles);
+    const cardAction = await computed(blogCard.getByRole('link'), roles);
+
+    for (const kind of ['agents', 'skills', 'tools']) {
+      await visit(page, root + '/' + kind);
+      assert.deepEqual(await computed(heading, roles), titleStyle);
+      assert.deepEqual(await computed(lead, roles), leadStyle);
+      const links = page.locator('main .snap-card a');
+      const targets = await links.evaluateAll((anchors) => anchors.map((anchor) => anchor.pathname));
+      const published = fs.readdirSync(path.join(dist, root, kind)).filter((file) => file.endsWith('.html'))
+        .map((file) => root + '/' + kind + '/' + file.slice(0, -5)).sort();
+      assert.ok(published.length);
+      assert.deepEqual(targets.slice().sort(), published);
+      const capability = page.locator('main .snap-card').first();
+      assert.deepEqual(await computed(capability, [...surface, 'background-image']), cardStyle);
+      assert.deepEqual(await computed(capability.getByRole('heading'), roles), cardTitle);
+      assert.deepEqual(await computed(capability.locator('p'), roles), cardLead);
+      assert.deepEqual(await computed(capability.getByRole('link'), roles), cardAction);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+    }
+    await page.close();
+  }
+});
+
+test('Factory evidence details preserve scope, unknown counters and keyboard navigation', async (t) => {
+  const newPage = await exportBrowser(t);
+  const receipt = 'factory-evolution-hook-verification';
+  const telemetry = JSON.parse(fs.readFileSync(path.join(dist, root, 'executions', receipt, 'telemetry.json'), 'utf8'));
+  const usage = telemetry.streams.find(({ parent }) => parent === null).usage;
+  const number = new Intl.NumberFormat('en-GB');
+  for (const [width, theme] of [[375, 'dark'], [768, 'light'], [1440, 'dark']]) {
+    const page = await newPage(width, theme);
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await visit(page, root + '/agents/design-style-reviewer');
+    await expect(page.getByText('Not measured', { exact: true })).toBeVisible();
+    const back = page.getByRole('link', { name: 'Back to Agents' });
+    await back.focus();
+    await expect(back).toHaveCSS('outline-width', '2px');
+    await back.press('Enter');
+    await expect(page).toHaveURL('http://factory-preview.test' + root + '/agents');
+
+    await visit(page, root + '/tools/shell#cost');
+    await expect(page.locator('#cost')).toBeVisible();
+    await page.getByLabel('Group by').selectOption('day');
+    await expect(page).toHaveURL(/period=day.*#cost/);
+    await expect(page.getByRole('status')).toContainText('unavailable');
+
+    await visit(page, root + '/executions/' + receipt);
+    const table = page.getByRole('table', { name: 'Token composition' });
+    await expect(table.getByRole('row', { name: 'Total tokens ' + number.format(usage.total_tokens) })).toBeAttached();
+    await expect(table.getByRole('row', { name: 'Uncached input ' + number.format(usage.input_tokens - usage.cached_input_tokens) })).toBeAttached();
+    await expect(page.getByRole('link', { name: 'Download prompt telemetry JSON' })).toHaveAttribute('href', root + '/executions/' + receipt + '/telemetry.json');
+    await expect(page.getByRole('table', { name: 'Unique observed model requests' })).toBeAttached();
+
+    await visit(page, root + '/executions/speaking-ecosystem-stream-1#boundary');
+    await expect(page.locator('#boundary')).toBeAttached();
+    await expect(page.getByText('This published historical window retains its original scope.', { exact: false })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Download prompt telemetry JSON' })).toHaveCount(0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+});

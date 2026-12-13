@@ -4,8 +4,17 @@ import { analyticsPath, caseStudyPath, entityPath, executionJsonPath, executionP
   observations } from '@/lib/factory/evolution';
 import { promptExecutions } from '@/lib/factory/prompt-records';
 import { publicPromptReport } from '@/scripts/factory/prompt-breakdown.mjs';
-import { FactoryHeader, factoryMetadata } from '../../FactorySections';
+import { EditorialProse, EditorialRecord, EvidenceSection } from '../../FactoryEditorial';
+import { factoryMetadata } from '../../FactorySections';
 import styles from '../../SoftwareFactoryPage.module.scss';
+import editorialStyles from '../../FactoryEditorial.module.scss';
+
+const receiptLeads: Partial<Record<string, string>> = {
+  'seo-migration-launch': 'This prompt opened the Speaking search-intent migration. The record covers its launch window.',
+  'seo-migration-continuation': 'This prompt resumed work on the Speaking search-intent migration. The record covers this continuation window.',
+  'seo-branch-verification': 'This prompt checked the branch and pull request for the Speaking search-intent migration.',
+  'factory-per-prompt-telemetry-implementation': 'This prompt implemented per-prompt telemetry for the Software Factory.',
+};
 
 type Stream = typeof promptExecutions[number]['streams'][number];
 function StreamTree({ streams, parent = null }: { streams: Stream[]; parent?: string | null }) {
@@ -39,42 +48,65 @@ export async function generateMetadata(props: Props) {
 }
 
 export default async function ExecutionPage(props: Props) {
-  const { execution, window, title } = await getExecution(props);
-  const root = execution?.streams[0];
+  const { execution, window, slug, title } = await getExecution(props);
+  const root = execution?.streams.find((stream) => stream.parent === null);
   const report = execution && publicPromptReport(execution);
   const usage = root?.exclusive;
+  const input = execution ? usage?.input_tokens : window?.input;
+  const cached = execution ? usage?.cached_input_tokens : window?.cached;
+  const uncached = execution ? (input != null && cached != null ? input - cached : null) : window?.uncached;
+  const total = execution ? usage?.total_tokens : window?.total;
+  const rootShellCount = root?.tools.filter((tool) => tool.slug === 'shell').length ?? 0;
   const fields = [
-    ['Input', usage?.input_tokens ?? window?.input],
-    ['Cached input', usage?.cached_input_tokens ?? window?.cached],
-    ['Output', usage?.output_tokens ?? window?.output],
-    ['Reasoning output', usage?.reasoning_output_tokens ?? window?.reasoning],
-    ['Total tokens', usage?.total_tokens ?? window?.total],
+    ['Input', input],
+    ['Cached input', cached],
+    ['Uncached input', uncached],
+    ['Output', execution ? usage?.output_tokens : window?.output],
+    ['Reasoning output', execution ? usage?.reasoning_output_tokens : window?.reasoning],
+    ['Total tokens', total],
   ] as const;
-  return <main className={styles.page}>
-    <FactoryHeader section="analytics" title={title} description={window?.boundary
-      ?? 'An ordinary prompt in the regular checkout, automatically saved and reconciled against the native response counters.'} />
-    <section className={styles.section} aria-labelledby="boundary">
-      <h2 id="boundary">Scope and coverage</h2>
-      {execution && <p><time dateTime={execution.finished}>{execution.finished.slice(0, 10)}</time>
-        {' · '}{execution.outcome} · {execution.charges.length} observed model requests.
-        {root?.model && <> Configured model {root.model}{root.effort ? ' · ' + root.effort + ' effort' : ''}.</>}
-        {' '}Native cutoff <time dateTime={execution.cutoff}>{execution.cutoff}</time>.</p>}
-      {window && <p>{window.date} · {window.role} · {window.model}. {window.qualityEvidence}</p>}
-      <p>{execution ? 'The values below cover the root stream. API-equivalent and billed costs remain unavailable.'
-        : 'This published historical window retains its original scope. It is outside the per-execution average.'}</p>
+  const lead = window?.boundary ?? (execution?.label === undefined
+    ? 'An ordinary prompt in the regular checkout, automatically saved and reconciled against the native response counters.'
+    : receiptLeads[slug] ?? `This record gives the native cutoff and observed activity for ${title}.`);
+
+  return <EditorialRecord section="analytics" title={title} lead={lead}>
+    <dl className={editorialStyles.evidenceMetrics}>
+      <div><dt>{execution ? 'Tokens in the published root scope' : 'Tokens in the published window'}</dt>
+        <dd>{formatAmount(total ?? null)}</dd></div>
+      {execution && <div><dt>Unique observed model requests</dt><dd>{execution.charges.length}</dd></div>}
+      {rootShellCount > 0 && <div><dt>Observed shell invocations in the root record</dt><dd>{rootShellCount}</dd></div>}
+    </dl>
+    <EvidenceSection id="boundary" title="Scope and coverage">
+      <EditorialProse>
+        {execution && <p><time dateTime={execution.finished}>{execution.finished.slice(0, 10)}</time>
+          {' · '}{execution.outcome} · {execution.charges.length} observed model requests.
+          {root?.model && <> Configured model {root.model}{root.effort ? ' · ' + root.effort + ' effort' : ''}.</>}
+          {' '}Native cutoff <time dateTime={execution.cutoff}>{execution.cutoff}</time>.</p>}
+        {execution && <p>Started <time dateTime={execution.started}>{execution.started}</time>.
+          Finished <time dateTime={execution.finished}>{execution.finished}</time>.
+          {' '}{usage ? 'Root counters reconciled.' : 'Root counters are unavailable.'}</p>}
+        {window && <p><time dateTime={window.date}>{window.date}</time> · {window.role} · {window.model}. {window.qualityEvidence}</p>}
+        {!execution && window && <p>Published coverage: {window.coverage.replace(/_/g, ' ')}.</p>}
+        <p>{execution ? 'The values below cover the root stream. API-equivalent and billed costs remain unavailable.'
+          : 'This published historical window retains its original scope. It is outside the per-execution average.'}</p>
+      </EditorialProse>
+    </EvidenceSection>
+    <EvidenceSection id="consumption" title="Measured consumption">
+      <EditorialProse><p>Input includes cached and uncached input. Output includes reasoning where reported.</p></EditorialProse>
       <div className={styles.comparisonTable} tabIndex={0} role="region" aria-label="Scrollable token composition">
         <table><caption>Token composition</caption>
           <thead><tr><th scope="col">Measure</th><th scope="col">Observed tokens</th></tr></thead>
           <tbody>{fields.map(([label, value]) => <tr key={label}><th scope="row">{label}</th><td>{formatAmount(value ?? null)}</td></tr>)}</tbody>
         </table>
       </div>
-    </section>
-    {execution && report && <section className={styles.section} aria-labelledby="participants">
-      <h2 id="participants">Execution streams</h2>
-      <p><a href={executionJsonPath(execution.id)} download>Download prompt telemetry JSON</a></p>
-      <StreamTree streams={execution.streams} />
-      <p>These records expose agent and tool activity. Prompt-only, skill and tool tokens require verified request-level attribution.</p>
-      {!report.executionComplete && <p>Participant inclusion remains unverified for this prompt.</p>}
+    </EvidenceSection>
+    {execution && report && <EvidenceSection id="participants" title="Execution streams">
+      <EditorialProse>
+        <p><a href={executionJsonPath(execution.id)} download>Download prompt telemetry JSON</a></p>
+        <StreamTree streams={execution.streams} />
+        <p>These records expose agent and tool activity. Prompt-only, skill and tool tokens require verified request-level attribution.</p>
+        {!report.executionComplete && <p>Participant inclusion remains unverified for this prompt.</p>}
+      </EditorialProse>
       {report.streams.map((stream) => <div key={stream.id} className={styles.comparisonTable} tabIndex={0} role="region"
         aria-label={stream.parent ? 'Delegate attribution' : 'Owner prompt attribution'}>
         <table>
@@ -104,8 +136,10 @@ export default async function ExecutionPage(props: Props) {
           </tr>)}</tbody>
         </table>
       </div>
-      {execution.label === undefined && <p><Link href={caseStudyPath}>See how this execution established the feature’s measurement baseline</Link></p>}
-    </section>}
-    <p><Link href={analyticsPath}>Return to factory analytics</Link></p>
-  </main>;
+      {execution.label === undefined && <EditorialProse>
+        <p><Link href={caseStudyPath}>See how this execution established the feature’s measurement baseline</Link></p>
+      </EditorialProse>}
+    </EvidenceSection>}
+    <EditorialProse><p><Link href={analyticsPath}>Return to factory analytics</Link></p></EditorialProse>
+  </EditorialRecord>;
 }

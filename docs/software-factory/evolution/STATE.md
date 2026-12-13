@@ -3,43 +3,45 @@
 | Field | Current record |
 | --- | --- |
 | Seed | 2.0 |
-| Slice | D01b |
-| Status | Local assessment complete. Publication awaiting GitHub sign-in. |
-| Base | `37f707cd6433d6e202607c56e89345f64db62032` from fetched `origin/main` |
-| Latest target incorporated | `8bab5f5`, PR #181, contains the identical fixture correction |
-| Branch | `feature/factory-evolution-d01b` |
-| Latest product | `dced7dbfee684ef6eb17fef8424d7f67b9147a8e` |
-| Last pushed product entering closeout | `dced7db` |
-| Pull request | No PR URL issued. [Open the PR form](https://github.com/EduardoAC/eduardo-cv-frontend-web/pull/new/feature/factory-evolution-d01b). The API returned HTTP 401 and the browser requested sign-in. |
+| Slice | D01c |
+| Status | D01c local acceptance complete. Owner PR handoff pending. |
+| Baseline | `4fcbd5353a95109fd8b742d5864dda7e1f871baf` from fetched main |
+| Branch | `feature/factory-evolution-d01c` |
+| Accepted product and last product push | `01c2205cb1dabb11fff6cee4fa6c3ef269d2d06f` |
+| Latest state revision | This evidence-only commit on the published branch |
+| PR | [GitHub draft PR form](https://github.com/EduardoAC/eduardo-cv-frontend-web/pull/new/feature/factory-evolution-d01c) |
 
-## D01a handoff
+D01b merged in [PR #182](https://github.com/EduardoAC/eduardo-cv-frontend-web/pull/182). The D01b version of this file records its 100/100 local assessment and preserved artefact evidence. The merged tree matches the reviewed D01b handoff. All 42 Factory tests passed on main.
 
-D01a merged in [PR #180](https://github.com/EduardoAC/eduardo-cv-frontend-web/pull/180). The D01a version of this file remains in the merged baseline. Its independent product assessment was 100/100 and its existing-checks gate failed on the canonical dashboard fixture.
+D01c covers the three capability directories, all existing capability profiles, and canonical and historical execution details. Keep all public routes, canonical metadata, existing source and evidence links, fragments, historical values and JSON. D02 attribution and later phases require separate authorisation.
 
-D01a is a provisional accounting reference. Observed root tokens were 20,899,886, including 20,854,479 input (20,634,880 cached and 219,599 uncached) and 45,407 output (9,267 reasoning). Reviewer overlap and trailing usage were unverified. The scopes differ, so these figures establish no efficiency savings.
+## Increments
 
-## Increment checkpoints
+- **Directory and detail increments validated.** Agents, Skills and Tools use the approved leads and stable-ID summary copy. Their shared archive heading and cards match Blog across the three required widths and both themes. The new browser test verified one action reaching each exported profile. Production export passed.
+- **Detail increment validated.** Capability profiles use the shared editorial record shell with approved summaries, existing definitions and verified relationships. Execution details distinguish recorded roots from historical windows and preserve the existing request, attribution and JSON evidence. Focused browser checks passed for links, keyboard activation, the tool history filter, unavailable counters and native root values.
+- **Editorial corrections validated.** Clarified registry listings and grounded four execution leads in recorded work.
+- **Compact cards validated.** Reused Blog topic card styling and added computed-style coverage, retaining one contextual link per card.
+- **Acceptance complete.** The full browser matrix and independent editorial, design, engineering and SEO reviews passed.
 
-- **D01b.1 complete.** Main reproduced 41/42 Factory tests with the canonicalBreakdown TypeError. The fixture now supplies distinct stream and breakdown nodes joined by their stream key, rejects unexpected selectors, and checks both filtered rows and details. The original assertions and production script were preserved. Both implementer and independent engineering review verified 42/42 and zero skips. Pushed as `9f7167c`. Main later merged the identical correction in [PR #181](https://github.com/EduardoAC/eduardo-cv-frontend-web/pull/181). Merging updated main into D01b preserved the reviewed product tree.
-- **D01b.2 complete.** The overview uses the approved experiment lead and four-step narrative, with shared Factory navigation, the four source-derived headline metrics and existing evidence. The static build and three existing Factory editorial browser tests passed.
-- **D01b.3 complete.** Overview uses the Blog archive and article typography, Mentoring metric hierarchy and Speaking featured evidence treatment. All six viewport and theme renders passed reflow and asset checks. The Node ICU build emitted lowercase compact token labels while Chromium emitted uppercase. Display casing is now explicit. The chart hydrates without errors and retains its exact values and period controls.
-- **D01b.4 complete.** Analytics uses the shared editorial header, prose and navigation. It retains the execution filters, chart and grouped results, prompt JSON and historical tables. Original Evolution root counters and reviewer windows are explicitly separate. Reasoning is shown as part of output. The production export and four Factory editorial browser tests passed.
-- **D01b.5 validation recorded.** Editorial review found the original hero anchor had been replaced. The corrected action keeps the approved label and restores `#cost`. The separate Analytics action still opens the Analytics page. Both journeys pass by keyboard. Design re-review verified the corrected Overview title and lead match the Blog index at every sampled width and in both themes.
+## Telemetry
 
-## Acceptance
+Native capture started before discovery on both turns. The first turn ended during a provider usage limit and the resumed turn completed acceptance. The first root receipt agrees with all 66 captured requests in the checkout-bound collector. The resumed root and reviewer totals are recorded privately through their observed cutoffs. Remaining provider allocation is unavailable.
 
-- Independent score and gate verdict. **100/100** for assessed scope. Editorial 25/25, design 30/30, usability 15/15, accessibility and responsiveness 10/10, technical and regression safety 10/10, local SEO and discovery 10/10. **All applicable local hard gates passed.** GitHub PR creation and production checks remain outside the local verdict.
-- Node 24.14.0 production export, type checking and full lint passed. Factory 42/42, Factory editorial browser 4/4, local SEO tests 5/5, Speaking 112/112 and service worker 5/5. The SEO graph verified 148 HTML files and 9,957 anchors with zero findings. Mentoring static and negative-control checks passed. Its two optional Pages server checks require that local server and were not part of the changed pages' release gates.
-- Overview and Analytics passed at 375, 768 and 1440 px in both themes. All 12 automated accessibility scans were clean. Their navigation has the same role dimensions and active-state model as Learning. Browser checks covered chart periods, the retained anchor and Analytics route, local focus, filters, unavailable estimates, an empty date range and media.
-- The 294 protected route conditions matched baseline rendered content, destinations, metadata and Factory navigation. All 48 reference screenshots matched. The desktop Learning snapshots were repeated baseline, candidate, candidate, baseline with decoded covers and were pixel identical in both themes. The eight published JSON files and sitemap, robots, response-header and redirect outputs matched byte for byte. Analytics retained the existing table cells and exact historical values.
-- Frozen source manifest SHA-256 `120992b6853866dd00db1020c76c8f531f6a9a7764f562f97b8e6bb24c0f6cfa`. Export SHA-256 `39b24d2c7d09e3310778f9aec3da51a378bd090ff8fc79eb974f41836d41292a` over sorted relative paths and per-file digests. The existing counters in the two affected routes were independently checked.
+## Final acceptance
 
-## Telemetry and reusable learning
+**Independent quality score 100/100** for D01c. Editorial clarity and value 25/25, design consistency 30/30, usability 15/15, accessibility and responsiveness 10/10, technical and regression safety 10/10, and SEO and discovery 10/10. Editorial approval covers the corrected copy and destinations. The later compact-card commit kept that copy, destination set and approved detail sources. The other three reviews cover the frozen final product.
 
-The native collector recorded the submitting checkout. It automatically persisted the first prompt through its terminal cutoff. The continuation was verified in progress and its pre-final cutoff captured. The linked worktree had no separately verified trusted hook session. Independent windows include the first editorial attempt interrupted by the provider limit and its completed retry. Review windows are retained separately from root usage since overlap is unverified. Tool and skill attribution relies on native evidence available to the collector. Exclusive activity consumption, final response tail, billing and remaining subscription allowance are unavailable.
+**Local hard-gate verdict PASS.** Published data, measurement scopes and cutoffs retain their original boundaries. Root and reviewer windows are reported separately, with reasoning as an output subset. Checks found no private data in the public projection, no broken destinations or new console errors, and no regressions in the protected reference states. All applicable deterministic checks and named independent roles were retained. Routine telemetry used existing native instrumentation and deterministic extraction.
 
-D01a reduced repeated discovery by supplying role selectors, reference measurements, archive components and a browser harness that could be reapplied. The differing scopes and interruption prevent a quality-equivalent efficiency comparison. The shared navigation and editorial wrappers can be reused for D01c. The existing browser harness now checks chart hydration, both overview actions, filter states, and non-additive measurement labels. The dashboard fixture models selector-specific nodes and verifies that their visibility moves together.
+- The export maintains 46 Factory HTML routes, with 34 changed routes checked at 375, 768 and 1440 CSS px in both themes. The browser evidence records 204 scoped renders, 92 clean automated accessibility scans, 102 protected checks and 66 matching reference screenshots. The 1440 px Learning screenshot was repeated baseline, candidate, candidate, baseline with decoded images after an initial capture mismatch.
+- All scoped historical tables retain their cells. Eight published JSON files, sitemap, robots, redirects and headers match baseline byte for byte. Public fragments, canonicals, metadata and pre-existing destinations were preserved. All 46 Factory routes are reachable within two contextual link steps from the Factory overview. The new uncached row uses the published historical counter or a verified input and cache difference within the same root scope.
+- Node 24.14.0 production export, type checking, full lint, Factory test suite (42/42), editorial browser suite (6/6), SEO tests (5/5), local SEO export verifier, Speaking tests (112/112 across the main run and the separate D01b baseline comparison), and service worker tests (5/5) passed. The Mentoring suite passed 4/4, including the legacy redirects and deep link in local Wrangler Pages using its supported compatibility date. Both new browser regressions failed against the earlier export as intended. The export reported the existing 71 Blog budget warnings. The largest reported Blog asset total moved from 902 KB to 903 KB with the shared styles, and no route crossed a new warning threshold.
+- Frozen product source manifest SHA-256 162ba6079008b9d70a9f9821ec85d9d52e7e579f5dda597bf6cdb718166acb75. Frozen static export SHA-256 123c01cd3bd46571e5bda2ab99af40f8024a7f71d114595876a9b7a90445a003.
 
-## Next bounded action
+## Learning and release boundary
 
-Open the D01b PR from the pushed branch, run GitHub CI and publish only after owner review. Production response, cache and indexing checks are deferred until publication. D01c awaits a merged D01b PR and explicit owner authorisation.
+D01a and D01b supplied the editorial shell, archive typography, focus and responsive evidence patterns, and the reusable browser harness. The updated browser tests discover exported directory destinations and guard explicit unavailable evidence and the distinction between historical and prompt JSON. The D01b controlled image-decode replay resolved a repeat capture anomaly. These iterations cover different routes and evidence, so the native usage receipts do not establish a savings comparison.
+
+The trusted collector recorded the submitting checkout. Reviewer windows and the root pre-final native cutoff remain separate. Parent overlap, trailing usage, skill-level counters, billing and unused provider allocation are unverified. No raw trace or browser evidence belongs in the public export.
+
+The owner will open the PR using the supplied title and description. [Open the GitHub PR form](https://github.com/EduardoAC/eduardo-cv-frontend-web/pull/new/feature/factory-evolution-d01c). Production response, cache and indexing checks await deployment. D02 awaits a merged D01c PR and explicit authorisation.

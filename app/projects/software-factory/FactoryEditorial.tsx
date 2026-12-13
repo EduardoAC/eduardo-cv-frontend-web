@@ -8,7 +8,7 @@ import articleStyles from '@/components/blog/BlogPost.module.scss';
 import Card from '@/components/content/Card';
 import Container from '@/components/layout/Container';
 import type { BlogResponsiveImageContext } from '@/lib/blog/markdown';
-import { factoryPath } from '@/lib/factory/evolution';
+import { factoryPath, navigation } from '@/lib/factory/evolution';
 import { FactoryNav } from './FactorySections';
 import factoryStyles from './SoftwareFactoryPage.module.scss';
 import styles from './FactoryEditorial.module.scss';
@@ -17,16 +17,18 @@ export const formatEditorialDate = (date: string) => new Intl.DateTimeFormat('en
   dateStyle: 'long', timeZone: 'UTC',
 }).format(new Date(date));
 
-export function EditorialNav({ section }: { section: '' | 'analytics' | 'learning' | 'improvements' }) {
+type FactorySection = typeof navigation[number][1];
+
+export function EditorialNav({ section }: { section: FactorySection }) {
   return <div className={`${factoryStyles.page} ${factoryStyles.articleNavigation}`}>
     <FactoryNav active={section} />
   </div>;
 }
 
 export function EditorialArchive({ section, title, lead, children }: {
-  section: 'analytics' | 'learning' | 'improvements'; title: string; lead: string; children: ReactNode;
+  section: Exclude<FactorySection, ''>; title: string; lead: string; children: ReactNode;
 }) {
-  const label = { analytics: 'Analytics', learning: 'Learning', improvements: 'Improvements' }[section];
+  const label = navigation.find(([, path]) => path === section)?.[0] ?? title;
   return <main>
     <EditorialNav section={section} />
     <Container padding="small" className={styles.archive}>
@@ -86,4 +88,37 @@ export function EditorialProse({ children }: { children: ReactNode }) {
       <div className="snap-markdown-content">{children}</div>
     </div>
   </div>;
+}
+
+export function EditorialRecord({ section, title, lead, children }: {
+  section: Exclude<FactorySection, ''>; title: string; lead: string; children: ReactNode;
+}) {
+  const label = navigation.find(([, path]) => path === section)?.[0] ?? title;
+  const parent = factoryPath + '/' + section;
+  return <main>
+    <EditorialNav section={section} />
+    <Container as="article" padding="small" variant="wide"
+      className={`${articleStyles['blog-post-page']} ${styles.record}`}>
+      <Link className={styles.back} href={parent}>Back to {label}</Link>
+      <header className={articleStyles['blog-post-header']}>
+        <Breadcrumbs className={articleStyles['blog-post-breadcrumbs']} items={[
+          { label: 'Software Factory', href: factoryPath },
+          { label, href: parent },
+          { label: title, isVisuallyHidden: true },
+        ]} />
+        <div className={articleStyles['blog-post-header-content']}>
+          <h1 className={`text-align-left ${articleStyles['blog-post-title']}`}>{title}</h1>
+          <p className={articleStyles['blog-post-dek']}>{lead}</p>
+        </div>
+      </header>
+      {children}
+    </Container>
+  </main>;
+}
+
+export function EvidenceSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return <section className={styles.evidence} aria-labelledby={id}>
+    <EditorialProse><h2 id={id}>{title}</h2></EditorialProse>
+    {children}
+  </section>;
 }
