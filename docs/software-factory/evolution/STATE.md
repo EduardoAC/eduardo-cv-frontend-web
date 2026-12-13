@@ -1,44 +1,45 @@
 # Software Factory evolution delivery state
 
-| Field | Recorded state |
+| Field | Current record |
 | --- | --- |
 | Seed | 2.0 |
-| Active slice | D01a |
-| Base | `c1b574aee45307d68a322dd146d1c231e1fda0c6` from fetched `origin/main` |
-| Branch | `feature/factory-evolution-d01a` |
-| Planning checkpoint | `0cb40a4` |
-| Reviewed product manifest SHA-256 | `92af2729b6d63598d8022819877679326f78755d27f7ca483a7e1ea39fc2775a` |
-| Product commit | `c73bdd3f4eec5590406ba53abf265ec5c25196d8` |
-| Status | Draft handoff. A pre-existing Factory telemetry test failure prevents a fully green release. |
-| Latest pushed product | `c73bdd3f4eec5590406ba53abf265ec5c25196d8` |
-| Pull request | Eduardo will create the PR from the pushed branch. |
+| Slice | D01b |
+| Status | Local assessment complete. Publication awaiting GitHub sign-in. |
+| Base | `37f707cd6433d6e202607c56e89345f64db62032` from fetched `origin/main` |
+| Latest target incorporated | `8bab5f5`, PR #181, contains the identical fixture correction |
+| Branch | `feature/factory-evolution-d01b` |
+| Latest product | `dced7dbfee684ef6eb17fef8424d7f67b9147a8e` |
+| Last pushed product entering closeout | `dced7db` |
+| Pull request | No PR URL issued. [Open the PR form](https://github.com/EduardoAC/eduardo-cv-frontend-web/pull/new/feature/factory-evolution-d01b). The API returned HTTP 401 and the browser requested sign-in. |
 
-## Completed scope
+## D01a handoff
 
-The user authorised D01a. [Seed](SEED.md), [content and design](CONTENT-AND-DESIGN.md) and the [first prompt](FIRST-PROMPT.md) define the delivery. The composition preview was opened in desktop light and mobile dark. Blog archive and article supply the production card, heading, metadata, action and prose roles. Mentoring and Speaking supply section references and protected samples.
+D01a merged in [PR #180](https://github.com/EduardoAC/eduardo-cv-frontend-web/pull/180). The D01a version of this file remains in the merged baseline. Its independent product assessment was 100/100 and its existing-checks gate failed on the canonical dashboard fixture.
 
-The two indexes and eight detail URLs use the approved editorial hierarchy and copy. Each card has one direct action for its entry. Learning summaries are scoped to the archive and standfirst so the Overview retains its text. Related lesson links use existing routes. The original case study covers, article bodies, telemetry callouts and public evidence links remain available. The Blog author action exposes a styling custom property default that D01a overrides to pass dark-theme contrast on its Learning detail routes.
+D01a is a provisional accounting reference. Observed root tokens were 20,899,886, including 20,854,479 input (20,634,880 cached and 219,599 uncached) and 45,407 output (9,267 reasoning). Reviewer overlap and trailing usage were unverified. The scopes differ, so these figures establish no efficiency savings.
 
-## Validation evidence
+## Increment checkpoints
 
-- Production-equivalent static export with Node 24.14.0. The complete Factory inventory was 46 HTML routes, including 10 in D01a. The sitemap, robots directives, and all eight Factory public JSON files matched the baseline byte for byte. Scoped metadata, image descriptors, and existing link destinations matched. There were no unresolved internal routes or fragments in D01a.
-- Chromium @ 375, 768 and 1440 CSS px in both themes. All 60 scoped render checks passed. The 20 scoped axe scans found no violations. Across 102 protected checks, all five Blog, Mentoring and Speaking reference routes matched their six viewport/theme screenshots, and all 36 other Factory routes matched their baseline rendered content, links and head signals at mobile widths. The Blog reference hero was decoded before comparison.
-- The Improvements link went from 24 px / 32 px to the exact paragraph sizes, 16 px / 26.88 px at 375 and 768, and 18 px / 30.96 px at 1440. The keyboard regression checks focus and Enter navigation. The Learning and Improvements card surfaces, title, summaries and action typography match the equivalent Blog role in each viewport/theme.
-- `npm run build`, lint, type checks, the three Factory editorial browser tests, five SEO tests, native SEO export verification, and five service-worker tests passed. Speaking reported 111 passes, and the comparison-ref test passed separately against the frozen baseline. Mentoring recorded two passes and two skips requiring a local Pages server.
-- `npm run test:factory` reported 41/42 passed on base and candidate. The canonical dashboard test already throws when reading `canonicalBreakdown` in the test VM. The existing test fixture returns the stream stub for the breakdown selector and that stub lacks a dataset. This is outside D01a and remains a release blocker under the seed's existing-check requirement.
+- **D01b.1 complete.** Main reproduced 41/42 Factory tests with the canonicalBreakdown TypeError. The fixture now supplies distinct stream and breakdown nodes joined by their stream key, rejects unexpected selectors, and checks both filtered rows and details. The original assertions and production script were preserved. Both implementer and independent engineering review verified 42/42 and zero skips. Pushed as `9f7167c`. Main later merged the identical correction in [PR #181](https://github.com/EduardoAC/eduardo-cv-frontend-web/pull/181). Merging updated main into D01b preserved the reviewed product tree.
+- **D01b.2 complete.** The overview uses the approved experiment lead and four-step narrative, with shared Factory navigation, the four source-derived headline metrics and existing evidence. The static build and three existing Factory editorial browser tests passed.
+- **D01b.3 complete.** Overview uses the Blog archive and article typography, Mentoring metric hierarchy and Speaking featured evidence treatment. All six viewport and theme renders passed reflow and asset checks. The Node ICU build emitted lowercase compact token labels while Chromium emitted uppercase. Display casing is now explicit. The chart hydrates without errors and retains its exact values and period controls.
+- **D01b.4 complete.** Analytics uses the shared editorial header, prose and navigation. It retains the execution filters, chart and grouped results, prompt JSON and historical tables. Original Evolution root counters and reviewer windows are explicitly separate. Reasoning is shown as part of output. The production export and four Factory editorial browser tests passed.
+- **D01b.5 validation recorded.** Editorial review found the original hero anchor had been replaced. The corrected action keeps the approved label and restores `#cost`. The separate Analytics action still opens the Analytics page. Both journeys pass by keyboard. Design re-review verified the corrected Overview title and lead match the Blog index at every sampled width and in both themes.
 
-## Independent acceptance and usage
+## Acceptance
 
-Independent scoped assessment **100/100**. Editorial 25/25, design 30/30, usability 15/15, accessibility and responsiveness 10/10, technical and regression safety 10/10, local SEO and discovery 10/10. Engineering marked the separate existing-checks hard gate **FAIL** on the baseline test fixture. Local SEO verified all ten self-canonicals, unchanged head and structured data, zero new unresolved local destinations, and byte-identical sitemap, robots, redirects and header configuration. Production verification is deferred until publication.
+- Independent score and gate verdict. **100/100** for assessed scope. Editorial 25/25, design 30/30, usability 15/15, accessibility and responsiveness 10/10, technical and regression safety 10/10, local SEO and discovery 10/10. **All applicable local hard gates passed.** GitHub PR creation and production checks remain outside the local verdict.
+- Node 24.14.0 production export, type checking and full lint passed. Factory 42/42, Factory editorial browser 4/4, local SEO tests 5/5, Speaking 112/112 and service worker 5/5. The SEO graph verified 148 HTML files and 9,957 anchors with zero findings. Mentoring static and negative-control checks passed. Its two optional Pages server checks require that local server and were not part of the changed pages' release gates.
+- Overview and Analytics passed at 375, 768 and 1440 px in both themes. All 12 automated accessibility scans were clean. Their navigation has the same role dimensions and active-state model as Learning. Browser checks covered chart periods, the retained anchor and Analytics route, local focus, filters, unavailable estimates, an empty date range and media.
+- The 294 protected route conditions matched baseline rendered content, destinations, metadata and Factory navigation. All 48 reference screenshots matched. The desktop Learning snapshots were repeated baseline, candidate, candidate, baseline with decoded covers and were pixel identical in both themes. The eight published JSON files and sitemap, robots, response-header and redirect outputs matched byte for byte. Analytics retained the existing table cells and exact historical values.
+- Frozen source manifest SHA-256 `120992b6853866dd00db1020c76c8f531f6a9a7764f562f97b8e6bb24c0f6cfa`. Export SHA-256 `39b24d2c7d09e3310778f9aec3da51a378bd090ff8fc79eb974f41836d41292a` over sorted relative paths and per-file digests. The existing counters in the two affected routes were independently checked.
 
-The final production-equivalent export was independently bound to digest `75318d23c5997047e3a44b74dcecc13578c82f24a6fba59bdf702367b89826a7` (sorted relative paths and per-file digests).
+## Telemetry and reusable learning
 
-The native collector automatically persisted an open prompt snapshot in the submitting checkout. The worktree was used for Git and review and had no separately verified hook session. Native counters reconciled through an observed cutoff before final response. Review windows are retained separately because overlap with root usage is unverified. Retain private manifests, screenshots and analysis outside Git. Subscription allowance and post-response tail are unavailable.
+The native collector recorded the submitting checkout. It automatically persisted the first prompt through its terminal cutoff. The continuation was verified in progress and its pre-final cutoff captured. The linked worktree had no separately verified trusted hook session. Independent windows include the first editorial attempt interrupted by the provider limit and its completed retry. Review windows are retained separately from root usage since overlap is unverified. Tool and skill attribution relies on native evidence available to the collector. Exclusive activity consumption, final response tail, billing and remaining subscription allowance are unavailable.
 
-## Reusable verification
-
-The tracked Factory browser harness discovers all exported lessons and exercises the equivalent Blog card roles, a single accessible entry action, inline link inheritance, focus and activation, and author CTA contrast. The new card assertion failed against the original export. Existing visual regression guidance already calls for waiting for protected images to decode, so the capture mismatch did not warrant a separate skill change.
+D01a reduced repeated discovery by supplying role selectors, reference measurements, archive components and a browser harness that could be reapplied. The differing scopes and interruption prevent a quality-equivalent efficiency comparison. The shared navigation and editorial wrappers can be reused for D01c. The existing browser harness now checks chart hydration, both overview actions, filter states, and non-additive measurement labels. The dashboard fixture models selector-specific nodes and verifies that their visibility moves together.
 
 ## Next bounded action
 
-Eduardo opens the PR from this branch as draft. A full release verdict requires resolving the existing dashboard test and normal GitHub CI. D01b awaits a merged D01a PR and explicit authorisation.
+Open the D01b PR from the pushed branch, run GitHub CI and publish only after owner review. Production response, cache and indexing checks are deferred until publication. D01c awaits a merged D01b PR and explicit owner authorisation.

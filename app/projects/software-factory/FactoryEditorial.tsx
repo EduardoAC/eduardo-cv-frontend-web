@@ -17,16 +17,16 @@ export const formatEditorialDate = (date: string) => new Intl.DateTimeFormat('en
   dateStyle: 'long', timeZone: 'UTC',
 }).format(new Date(date));
 
-export function EditorialNav({ section }: { section: 'learning' | 'improvements' }) {
+export function EditorialNav({ section }: { section: '' | 'analytics' | 'learning' | 'improvements' }) {
   return <div className={`${factoryStyles.page} ${factoryStyles.articleNavigation}`}>
     <FactoryNav active={section} />
   </div>;
 }
 
 export function EditorialArchive({ section, title, lead, children }: {
-  section: 'learning' | 'improvements'; title: string; lead: string; children: ReactNode;
+  section: 'analytics' | 'learning' | 'improvements'; title: string; lead: string; children: ReactNode;
 }) {
-  const label = section === 'learning' ? 'Learning' : 'Improvements';
+  const label = { analytics: 'Analytics', learning: 'Learning', improvements: 'Improvements' }[section];
   return <main>
     <EditorialNav section={section} />
     <Container padding="small" className={styles.archive}>
@@ -44,8 +44,8 @@ export function EditorialArchive({ section, title, lead, children }: {
   </main>;
 }
 
-export function EditorialCards({ children }: { children: ReactNode }) {
-  return <ul className={`${cardStyles.blogList} ${styles.cards}`}>{children}</ul>;
+export function EditorialCards({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <ul className={`${cardStyles.blogList} ${styles.cards} ${className}`.trimEnd()}>{children}</ul>;
 }
 
 export function EditorialCard({ title, href, date, summary, readingTime, image, imageAlt, action, headingLevel = 2, children }: {

@@ -21,9 +21,10 @@ export const featuredPrompts = featuredDelivery.details.prompts.map((prompt) => 
   estimate: null,
 })) satisfies CostRow[];
 
+// ICU versions can disagree on compact suffix case between the static build and browser.
 export const compactTokens = (value: number) => new Intl.NumberFormat('en-GB', {
   notation: 'compact', maximumFractionDigits: value >= 1_000_000 ? 2 : 0,
-}).format(value);
+}).format(value).toUpperCase();
 
 export const featuredRootComposition = [
   { label: 'Cached input', tokens: featuredPrompts.reduce((sum, p) => sum + p.usage.cached_input_tokens, 0) },

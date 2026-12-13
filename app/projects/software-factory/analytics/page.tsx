@@ -5,7 +5,9 @@ import { promptExecutions, promptSummaries } from '@/lib/factory/prompt-records'
 import CostHistory from '../CostHistory';
 import DeliveryMeasurement from '../DeliveryMeasurement';
 import FactoryMethodology from './FactoryMethodology';
-import { FactoryHeader, factoryMetadata } from '../FactorySections';
+import { EditorialArchive, EditorialProse } from '../FactoryEditorial';
+import { factoryMetadata } from '../FactorySections';
+import layout from './Analytics.module.scss';
 import styles from '../SoftwareFactoryPage.module.scss';
 
 export const metadata = factoryMetadata('Factory analytics',
@@ -34,84 +36,108 @@ export default function AnalyticsPage() {
       };
     }));
 
-  return <main className={styles.page}>
-    <FactoryHeader section="analytics" title="Factory analytics" />
-    <section className={styles.section} aria-labelledby="cost">
-      <h2 id="cost">Cost per execution</h2>
-      <p>Cost per execution shows the measured resources needed to complete an execution. Total consumption also depends on how much work the factory performs.</p>
-      <CostHistory rows={history} cutoff={historyCutoff} filters options={[...entities.map((entity) => ({
-        id: entityId(entity), label: entity.label, rows: entityHistory(entity),
-        unit: entity.kind === 'agents' ? 'agent execution' : entity.kind === 'skills' ? 'skill invocation' : 'tool invocation',
-      })), ...experimentOptions]} />
-    </section>
-    <section className={styles.section} aria-labelledby="prompt-telemetry">
-      <h2 id="prompt-telemetry">Published prompt telemetry</h2>
-      <p>Open a prompt to see its measured execution streams, activity and attribution coverage.</p>
-      <ul>{promptExecutions.map((execution) => <li key={execution.id}>
-        <Link href={executionPath(execution.id)}>{executionTitle(execution)}</Link>
-        {' · '}<a href={executionJsonPath(execution.id)} download aria-label={'Download JSON for ' + executionTitle(execution)}>JSON</a>
-      </li>)}{promptSummaries.map((prompt) => <li key={prompt.id}>
-        {prompt.role} · <a href={executionJsonPath(prompt.id)} download aria-label={'Download JSON for ' + prompt.role}>JSON</a>
-      </li>)}</ul>
-    </section>
-    {experiments.map((experiment) => <section key={experiment.id} className={styles.section} aria-labelledby={experiment.id}>
-      <h2 id={experiment.id}>{experiment.label}</h2>
-      <p>{experiment.result}</p>
-      {experiment.verification && <>
-        <p>{experiment.verification.scope}</p>
-        <p>{experiment.verification.evidence}</p>
-        <p>{new Set(experiment.windows.map(({ stream }) => stream)).size} native streams observed
-          {experiment.verification.requiredStreams === null ? '. Registered count unavailable.' : ` of ${experiment.verification.requiredStreams} registered.`}
-          {' '}{experiment.verification.accountEvidence === 'shared_allowance_only'
-            ? 'A shared allowance was observed. Task-attributable account consumption is unavailable.'
-            : 'Account evidence unavailable.'}</p>
-      </>}
-      <p>Planning turns matched {formatAmount(experiment.planningPromptsMatched ?? null)}. With native usage {formatAmount(experiment.planningPromptsWithUsage ?? null)}.
-        {' '}{experiment.pendingTail && 'The final reporting tail is pending. '}Bills and API-equivalent costs are unavailable for these windows.</p>
-      {experiment.windows.length > 0 && <>
-        <p>Select an experiment stream in the history filter to view its daily, weekly or monthly observations. Stream totals are kept separate while inclusion remains unresolved.</p>
-        <div className={styles.comparisonTable} tabIndex={0} role="region" aria-label="Scrollable experiment observations">
+  return <EditorialArchive section="analytics" title="Factory analytics"
+    lead="Understand the measured resources behind engineering work, how that work was verified and where measurement is still incomplete.">
+    <div className={layout.analytics}>
+      <section className={layout.section} aria-labelledby="cost">
+        <EditorialProse>
+          <h2 id="cost">Cost per execution</h2>
+          <p>Compare measured consumption within the selected scope. A lower total may reflect less work rather than greater efficiency.</p>
+          <p>The default view covers the recorded Factory execution series. Choose a specific stream to inspect its own window. The <Link href="#delivery-evidence">original Evolution delivery</Link> has a separate measurement boundary.</p>
+        </EditorialProse>
+        <div className={layout.historyPanel}><CostHistory rows={history} cutoff={historyCutoff} filters options={[...entities.map((entity) => ({
+          id: entityId(entity), label: entity.label, rows: entityHistory(entity),
+          unit: entity.kind === 'agents' ? 'agent execution' : entity.kind === 'skills' ? 'skill invocation' : 'tool invocation',
+        })), ...experimentOptions]} /></div>
+      </section>
+      <section className={layout.section} aria-labelledby="prompt-telemetry">
+        <EditorialProse>
+          <h2 id="prompt-telemetry">Published prompt telemetry</h2>
+          <p>Open a recorded prompt to inspect its observed model requests, execution streams, activity and measurement coverage.</p>
+        </EditorialProse>
+        <ul className={layout.promptList}>{promptExecutions.map((execution) => <li key={execution.id}>
+          <div>
+            <Link href={executionPath(execution.id)}>{executionTitle(execution)}</Link>
+            <small>Published cutoff <time dateTime={execution.cutoff}>{execution.cutoff.replace('T', ' ').replace('Z', ' UTC')}</time></small>
+          </div>
+          <a href={executionJsonPath(execution.id)} download aria-label={'Download JSON for ' + executionTitle(execution)}>JSON</a>
+        </li>)}{promptSummaries.map((prompt) => <li key={prompt.id}>
+          <div>
+            {prompt.role}
+            <small>Root window through <time dateTime={prompt.cutoff}>{prompt.cutoff.replace('T', ' ').replace('Z', ' UTC')}</time></small>
+          </div>
+          <a href={executionJsonPath(prompt.id)} download aria-label={'Download JSON for ' + prompt.role}>JSON</a>
+        </li>)}</ul>
+      </section>
+      {experiments.map((experiment) => <section key={experiment.id} className={layout.section} aria-labelledby={experiment.id}>
+        <EditorialProse>
+          <h2 id={experiment.id}>{experiment.label}</h2>
+          <p>{experiment.result}</p>
+          {experiment.verification && <>
+            <p>{experiment.verification.scope}</p>
+            <p>{experiment.verification.evidence}</p>
+            <p>{new Set(experiment.windows.map(({ stream }) => stream)).size} native streams observed
+              {experiment.verification.requiredStreams === null ? '. Registered count unavailable.' : ` of ${experiment.verification.requiredStreams} registered.`}
+              {' '}{experiment.verification.accountEvidence === 'shared_allowance_only'
+                ? 'A shared allowance was observed. Task-attributable account consumption is unavailable.'
+                : 'Account evidence unavailable.'}</p>
+          </>}
+          <p>Planning turns matched {formatAmount(experiment.planningPromptsMatched ?? null)}. With native usage {formatAmount(experiment.planningPromptsWithUsage ?? null)}.
+            {' '}{experiment.pendingTail && 'The final reporting tail is pending. '}Bills and API-equivalent costs are unavailable for these windows.</p>
+          {experiment.windows.length > 0 &&
+            <p>Select an experiment stream in the history filter to view its daily, weekly or monthly observations. Stream totals are kept separate while inclusion remains unresolved.</p>}
+        </EditorialProse>
+        {experiment.windows.length > 0 &&
+          <div className={styles.comparisonTable} tabIndex={0} role="region" aria-label="Scrollable experiment observations">
+            <table>
+              <caption>Observed windows, ordered by token volume</caption>
+              <thead><tr><th scope="col">Phase</th><th scope="col">Stream</th><th scope="col">Cutoff (UTC)</th>
+                <th scope="col">Observed tokens</th><th scope="col">Elapsed seconds</th><th scope="col">Coverage</th></tr></thead>
+              <tbody>{[...experiment.windows].sort((left, right) => (right.total ?? -1) - (left.total ?? -1)).map((row) => <tr key={row.stream + row.through}>
+                <th scope="row">{row.phase}</th><td>{row.stream.replace(/-/g, ' ')}</td><td>{row.through}</td>
+                <td>{formatAmount(row.total)}</td><td>{formatAmount((Date.parse(row.through) - Date.parse(row.after)) / 1000)}</td>
+                <td>{row.coverage.replace(/_/g, ' ')}</td>
+              </tr>)}</tbody>
+            </table>
+          </div>
+        }
+      </section>)}
+      <section className={layout.section} aria-labelledby="delivery-evidence">
+        <EditorialProse>
+          <h2 id="delivery-evidence">Software Factory evolution delivery</h2>
+          <p>This evidence describes the original delivery and sits outside the per-execution series above.</p>
+        </EditorialProse>
+        <DeliveryMeasurement />
+      </section>
+      <section className={layout.section} aria-labelledby="history">
+        <EditorialProse>
+          <h2 id="history">Historical engineering observations</h2>
+          <p>These published windows retain their original boundaries. Some overlap or exclude work from the same delivery, so each remains a separate observation.</p>
+        </EditorialProse>
+        <div className={styles.comparisonTable} tabIndex={0} role="region" aria-label="Scrollable historical observations">
           <table>
-            <caption>Observed windows, ordered by token volume</caption>
-            <thead><tr><th scope="col">Phase</th><th scope="col">Stream</th><th scope="col">Cutoff (UTC)</th>
-              <th scope="col">Observed tokens</th><th scope="col">Elapsed seconds</th><th scope="col">Coverage</th></tr></thead>
-            <tbody>{[...experiment.windows].sort((left, right) => (right.total ?? -1) - (left.total ?? -1)).map((row) => <tr key={row.stream + row.through}>
-              <th scope="row">{row.phase}</th><td>{row.stream.replace(/-/g, ' ')}</td><td>{row.through}</td>
-              <td>{formatAmount(row.total)}</td><td>{formatAmount((Date.parse(row.through) - Date.parse(row.after)) / 1000)}</td>
-              <td>{row.coverage.replace(/_/g, ' ')}</td>
+            <caption>Observed usage by historical window</caption>
+            <thead><tr><th scope="col">Date (UTC)</th><th scope="col">Observation</th><th scope="col">Observed tokens</th></tr></thead>
+            <tbody>{historicalWindows.map((row) => <tr key={row.id}>
+              <td>{row.date}</td><th scope="row"><Link href={row.href}>{row.title}</Link></th><td>{formatAmount(row.tokens)}</td>
             </tr>)}</tbody>
           </table>
         </div>
-      </>}
-    </section>)}
-    <section className={styles.section} aria-labelledby="delivery-evidence">
-      <h2 id="delivery-evidence">Software Factory evolution delivery</h2>
-      <p>This evidence describes the original delivery and sits outside the per-execution series above.</p>
-      <DeliveryMeasurement />
-    </section>
-    <section className={styles.section} aria-labelledby="history">
-      <h2 id="history">Historical engineering observations</h2>
-      <p>These published windows retain their original boundaries. Some overlap or exclude work from the same delivery, so each remains a separate observation.</p>
-      <div className={styles.comparisonTable} tabIndex={0} role="region" aria-label="Scrollable historical observations">
-        <table>
-          <caption>Observed usage by historical window</caption>
-          <thead><tr><th scope="col">Date (UTC)</th><th scope="col">Observation</th><th scope="col">Observed tokens</th></tr></thead>
-          <tbody>{historicalWindows.map((row) => <tr key={row.id}>
-            <td>{row.date}</td><th scope="row"><Link href={row.href}>{row.title}</Link></th><td>{formatAmount(row.tokens)}</td>
-          </tr>)}</tbody>
-        </table>
-      </div>
-    </section>
-    <section className={styles.section} aria-labelledby="return">
-      <h2 id="return">Self-improvement efficiency</h2>
-      <p>No quality-equivalent comparison yet. The history describes measured consumption. Verified savings and break-even remain unavailable.</p>
-      <p><Link href={improvementPath}>Explore the investment behind each improvement</Link> or <Link href={caseStudyPath}>read the feature case study</Link>.</p>
-    </section>
-    <section className={styles.section} aria-labelledby="method">
-      <h2 id="method">How I measure cost</h2>
-      <p>Each reconciled response contributes once to its execution. Cached input is part of input and reasoning is part of output. The denominator includes measured terminal attempts, including failures or interruptions when their boundaries reconcile.</p>
-      <p>Historical API-equivalent estimates require the model and tier actually served, plus a rate in force at the time. The figures in this release have no supported monetary estimate.</p>
-    </section>
-    <FactoryMethodology />
-  </main>;
+      </section>
+      <section className={layout.section} aria-labelledby="return">
+        <EditorialProse>
+          <h2 id="return">Self-improvement efficiency</h2>
+          <p>Comparable accepted work is needed to establish savings or break-even. <Link href={improvementPath}>Explore the investment behind each improvement</Link> or <Link href={caseStudyPath}>read the feature case study</Link>.</p>
+        </EditorialProse>
+      </section>
+      <section className={layout.section} aria-labelledby="method">
+        <EditorialProse>
+          <h2 id="method">How I measure cost</h2>
+          <p>Each reconciled response contributes once to its execution. Cached input is part of input and reasoning is part of output. The denominator includes measured terminal attempts, including failures or interruptions when their boundaries reconcile.</p>
+          <p>Historical API-equivalent estimates require the model and tier actually served, plus a rate in force at the time. The figures in this release have no supported monetary estimate.</p>
+        </EditorialProse>
+        <FactoryMethodology />
+      </section>
+    </div>
+  </EditorialArchive>;
 }
