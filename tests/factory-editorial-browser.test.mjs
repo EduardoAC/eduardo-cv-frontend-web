@@ -176,7 +176,15 @@ test('overview and analytics preserve navigation, measurement scopes and filter 
     const page = await newPage(width, theme);
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
+    const editorialType = ['font-family', 'font-size', 'font-weight', 'line-height', 'color'];
+    const title = page.getByRole('heading', { level: 1 });
+    const lead = page.locator('header h1 + p');
+    await visit(page, '/blog');
+    const titleStyle = await computed(title, editorialType);
+    const leadStyle = await computed(lead, editorialType);
     await visit(page, root);
+    assert.deepEqual(await computed(title, editorialType), titleStyle);
+    assert.deepEqual(await computed(lead, editorialType), leadStyle);
 
     const nav = page.getByRole('navigation', { name: 'Software Factory', exact: true });
     await expect(nav.getByRole('link')).toHaveCount(7);
@@ -198,6 +206,8 @@ test('overview and analytics preserve navigation, measurement scopes and filter 
     await fullAnalyticsLink.focus();
     await fullAnalyticsLink.press('Enter');
     await expect(page).toHaveURL('http://factory-preview.test' + root + '/analytics');
+    assert.deepEqual(await computed(title, editorialType), titleStyle);
+    assert.deepEqual(await computed(lead, editorialType), leadStyle);
     await expect(nav.getByRole('link', { name: 'Analytics' })).toHaveAttribute('aria-current', 'location');
     assert.deepEqual(await computed(nav.getByRole('link', { name: 'Learning' }), ['font-size', 'min-block-size']), navStyle);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
