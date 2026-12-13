@@ -8,7 +8,7 @@ import articleStyles from '@/components/blog/BlogPost.module.scss';
 import Card from '@/components/content/Card';
 import Container from '@/components/layout/Container';
 import type { BlogResponsiveImageContext } from '@/lib/blog/markdown';
-import { factoryPath } from '@/lib/factory/evolution';
+import { factoryPath, navigation } from '@/lib/factory/evolution';
 import { FactoryNav } from './FactorySections';
 import factoryStyles from './SoftwareFactoryPage.module.scss';
 import styles from './FactoryEditorial.module.scss';
@@ -17,16 +17,18 @@ export const formatEditorialDate = (date: string) => new Intl.DateTimeFormat('en
   dateStyle: 'long', timeZone: 'UTC',
 }).format(new Date(date));
 
-export function EditorialNav({ section }: { section: '' | 'analytics' | 'learning' | 'improvements' }) {
+type FactorySection = typeof navigation[number][1];
+
+export function EditorialNav({ section }: { section: FactorySection }) {
   return <div className={`${factoryStyles.page} ${factoryStyles.articleNavigation}`}>
     <FactoryNav active={section} />
   </div>;
 }
 
 export function EditorialArchive({ section, title, lead, children }: {
-  section: 'analytics' | 'learning' | 'improvements'; title: string; lead: string; children: ReactNode;
+  section: Exclude<FactorySection, ''>; title: string; lead: string; children: ReactNode;
 }) {
-  const label = { analytics: 'Analytics', learning: 'Learning', improvements: 'Improvements' }[section];
+  const label = navigation.find(([, path]) => path === section)?.[0] ?? title;
   return <main>
     <EditorialNav section={section} />
     <Container padding="small" className={styles.archive}>
@@ -49,7 +51,7 @@ export function EditorialCards({ children, className = '' }: { children: ReactNo
 }
 
 export function EditorialCard({ title, href, date, summary, readingTime, image, imageAlt, action, headingLevel = 2, children }: {
-  title: string; href: string; date: string; summary: string; readingTime?: number;
+  title: string; href: string; date?: string; summary: string; readingTime?: number;
   image?: BlogResponsiveImageContext; imageAlt?: string; action: string; headingLevel?: 2 | 3; children?: ReactNode;
 }) {
   const Heading = headingLevel === 3 ? 'h3' : 'h2';
@@ -66,10 +68,10 @@ export function EditorialCard({ title, href, date, summary, readingTime, image, 
           <Heading className={cardStyles['blog-card-title']}>
             {title}
           </Heading>
-          <div className={cardStyles['blog-card-meta']}>
-            <time dateTime={date}>{formatEditorialDate(date)}</time>
-            {readingTime !== undefined && <span>• {readingTime} min read</span>}
-          </div>
+          {(date || readingTime !== undefined) && <div className={cardStyles['blog-card-meta']}>
+            {date && <time dateTime={date}>{formatEditorialDate(date)}</time>}
+            {readingTime !== undefined && <span>{date ? '• ' : ''}{readingTime} min read</span>}
+          </div>}
         </header>
         <p className={cardStyles['blog-card-description']}>{summary}</p>
         {children}

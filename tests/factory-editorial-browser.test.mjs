@@ -241,3 +241,34 @@ test('overview and analytics preserve navigation, measurement scopes and filter 
     await page.close();
   }
 });
+
+test('Factory capability directories use the Blog archive roles and retain every profile link', async (t) => {
+  const newPage = await exportBrowser(t);
+  const roles = ['font-family', 'font-size', 'line-height', 'font-weight', 'color'];
+  const surface = ['background-color', 'border-color', 'border-radius', 'padding'];
+  for (const width of [375, 768, 1440]) for (const theme of ['light', 'dark']) {
+    const page = await newPage(width, theme);
+    const heading = page.getByRole('heading', { level: 1 });
+    const lead = page.locator('header h1 + p');
+    await visit(page, '/blog');
+    const titleStyle = await computed(heading, roles);
+    const leadStyle = await computed(lead, roles);
+    const blogCard = page.locator('.snap-card').filter({ has: page.getByRole('link', { name: 'Read article →' }) }).first();
+    const cardStyle = await computed(blogCard, surface);
+
+    for (const kind of ['agents', 'skills', 'tools']) {
+      await visit(page, root + '/' + kind);
+      assert.deepEqual(await computed(heading, roles), titleStyle);
+      assert.deepEqual(await computed(lead, roles), leadStyle);
+      const links = page.locator('main .snap-card a');
+      const targets = await links.evaluateAll((anchors) => anchors.map((anchor) => anchor.pathname));
+      const published = fs.readdirSync(path.join(dist, root, kind)).filter((file) => file.endsWith('.html'))
+        .map((file) => root + '/' + kind + '/' + file.slice(0, -5)).sort();
+      assert.ok(published.length);
+      assert.deepEqual(targets.slice().sort(), published);
+      assert.deepEqual(await computed(page.locator('main .snap-card').first(), surface), cardStyle);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+    }
+    await page.close();
+  }
+});
