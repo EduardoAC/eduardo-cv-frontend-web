@@ -9,6 +9,13 @@ import { factoryMetadata } from '../../FactorySections';
 import styles from '../../SoftwareFactoryPage.module.scss';
 import editorialStyles from '../../FactoryEditorial.module.scss';
 
+const receiptLeads: Partial<Record<string, string>> = {
+  'seo-migration-launch': 'This prompt opened the Speaking search-intent migration. The record covers its launch window.',
+  'seo-migration-continuation': 'This prompt resumed work on the Speaking search-intent migration. The record covers this continuation window.',
+  'seo-branch-verification': 'This prompt checked the branch and pull request for the Speaking search-intent migration.',
+  'factory-per-prompt-telemetry-implementation': 'This prompt implemented per-prompt telemetry for the Software Factory.',
+};
+
 type Stream = typeof promptExecutions[number]['streams'][number];
 function StreamTree({ streams, parent = null }: { streams: Stream[]; parent?: string | null }) {
   const children = streams.filter((stream) => stream.parent === parent);
@@ -41,7 +48,7 @@ export async function generateMetadata(props: Props) {
 }
 
 export default async function ExecutionPage(props: Props) {
-  const { execution, window, title } = await getExecution(props);
+  const { execution, window, slug, title } = await getExecution(props);
   const root = execution?.streams.find((stream) => stream.parent === null);
   const report = execution && publicPromptReport(execution);
   const usage = root?.exclusive;
@@ -60,7 +67,7 @@ export default async function ExecutionPage(props: Props) {
   ] as const;
   const lead = window?.boundary ?? (execution?.label === undefined
     ? 'An ordinary prompt in the regular checkout, automatically saved and reconciled against the native response counters.'
-    : 'A published prompt record with an explicit native cutoff and observed execution activity.');
+    : receiptLeads[slug] ?? `This record gives the native cutoff and observed activity for ${title}.`);
 
   return <EditorialRecord section="analytics" title={title} lead={lead}>
     <dl className={editorialStyles.evidenceMetrics}>

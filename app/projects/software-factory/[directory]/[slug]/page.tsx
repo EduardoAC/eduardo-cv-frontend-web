@@ -51,7 +51,7 @@ export default async function EntityPage(props: Props) {
     <EvidenceSection id="participation" title="How it participates">
       <EditorialProse>
         {'model' in entity && <p>Configured model {entity.model}, {entity.effort} effort. Served model is measured separately when available. The repository definition and linked guidance describe the review contract.</p>}
-        {kind === 'skills' && <p>The repository definition records activation guidance, constraints and tracked changes. Capability relationships show where the guidance is used.</p>}
+        {kind === 'skills' && <p>The repository definition records activation guidance, constraints and tracked changes. The related capabilities below show where the registry lists this guidance.</p>}
         {kind === 'tools' && <p>Tool observations record identity and timing where available. Shared model consumption has no independent tool charge here.</p>}
       </EditorialProse>
     </EvidenceSection>
