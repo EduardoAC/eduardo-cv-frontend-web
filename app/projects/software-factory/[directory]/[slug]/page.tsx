@@ -6,6 +6,7 @@ import { caseStudyPath, entities, entityHistory, entityId, entityKinds, entityPa
 import CostHistory from '../../CostHistory';
 import { EditorialProse, EditorialRecord, EvidenceSection } from '../../FactoryEditorial';
 import { EntityLink, SourceLink, factoryMetadata } from '../../FactorySections';
+import styles from '../../SoftwareFactoryPage.module.scss';
 
 type Props = { params: Promise<{ directory: string; slug: string }> };
 const costLabels = { agents: 'agent execution', skills: 'skill invocation', tools: 'tool invocation' };
@@ -70,8 +71,8 @@ export default async function EntityPage(props: Props) {
 
     <EvidenceSection id="related-capabilities" title="Related capabilities">
       <EditorialProse>
-        {related.length > 0 ? <ul>{related.map(({ entity: linked, relation }) =>
-          <li key={entityId(linked) + relation}><EntityLink entity={linked} /> · {relation}</li>)}</ul>
+        {related.length > 0 ? <ul className={styles.relationshipList}>{related.map(({ entity: linked, relation }) =>
+          <li key={entityId(linked) + relation}><EntityLink entity={linked} /><span>{relation}</span></li>)}</ul>
           : <p>No related capabilities are listed in the current registry.</p>}
       </EditorialProse>
     </EvidenceSection>

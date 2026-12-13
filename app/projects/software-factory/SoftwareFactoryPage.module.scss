@@ -372,7 +372,7 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
   min-inline-size: 0;
-  margin-block: 0 clamp(1.5rem, 3vw, 2.25rem);
+  margin-block: 0 clamp(1.25rem, 2.5vw, 1.75rem);
   text-align: start;
 
   a:focus-visible {
@@ -482,9 +482,25 @@
 .linkList {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem 1.3rem;
-  padding-inline-start: 1.15rem;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    &::marker { content: ''; }
+    > a { @include design.control; }
+  }
 }
+
+// Extra specificity for lists and actions nested in the editorial prose/card.
+ul.linkList { margin: 0; padding: 0; list-style: none; }
+ul.linkList > li { margin: 0; padding: 0; }
+a.sourceAction { @include design.control; }
 
 .filters {
   display: flex;
@@ -563,4 +579,15 @@
   margin-block-start: 1rem;
   > summary { cursor: pointer; font-weight: 650; }
   > p { margin-block: 1rem; }
+}
+
+.relationshipList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  > li { display: grid; align-content: start; gap: 0.25rem; margin: 0; padding: 0; min-inline-size: 0; list-style: none; }
+  > li > span { color: var(--color-text-secondary); font-size: 0.875rem; line-height: 1.5; }
 }

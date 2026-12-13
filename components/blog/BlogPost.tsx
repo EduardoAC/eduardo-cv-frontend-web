@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import Link from 'next/link';
 import { getMeaningfulTagHref } from '@/lib/blog/archive';
 import { BLOG_AUTHOR_PATH, getCanonicalBlogAuthorName } from '@/lib/blog/author';
@@ -16,13 +16,17 @@ import BlogShareActions from './BlogShareActions';
 import Card from '../content/Card';
 import Tag from '../content/Tag';
 import styles from './BlogPost.module.scss';
-
 interface BlogPostProps {
   post: BlogPostType;
   relatedPosts: BlogPostMeta[];
   seriesContext: BlogSeriesContext | null;
   canonicalUrl: string;
   breadcrumbs?: ReadonlyArray<BlogBreadcrumbItem>;
+  // Optional embedding hooks. The default Blog layout and breadcrumbs remain unchanged.
+  navigation?: ReactNode;
+  containerClassName?: string;
+  headerClassName?: string;
+  bodyClassName?: string;
 }
 
 const getImageFrameStyle = (imageWidth?: number, imageHeight?: number): CSSProperties | undefined => {
@@ -34,7 +38,6 @@ const getImageFrameStyle = (imageWidth?: number, imageHeight?: number): CSSPrope
     '--blog-post-image-aspect': `${imageWidth} / ${imageHeight}`,
   } as CSSProperties;
 };
-
 const getImageContext = (
   post: Pick<BlogPostType, 'coverImage' | 'image' | 'imageWidth' | 'imageHeight'>,
   usage: 'card' | 'hero' | 'related',
@@ -51,13 +54,16 @@ const getFallbackImageContext = (post: Pick<BlogPostType, 'image' | 'imageWidth'
     height: post.imageHeight ?? undefined,
   };
 };
-
 export default function BlogPost({
   post,
   relatedPosts,
   seriesContext,
   canonicalUrl,
   breadcrumbs: suppliedBreadcrumbs,
+  navigation,
+  containerClassName,
+  headerClassName,
+  bodyClassName,
 }: Readonly<BlogPostProps>) {
   const tagLinks = post.tags.map((tag) => ({
     tag,
@@ -90,11 +96,11 @@ export default function BlogPost({
           },
         ],
   );
-
   return (
-    <Container as="article" padding="small" variant="wide" className={styles['blog-post-page']}>
-      <header className={styles['blog-post-header']}>
-        <Breadcrumbs items={breadcrumbs} className={styles['blog-post-breadcrumbs']} />
+    <Container as="article" padding="small" variant="wide" className={[styles['blog-post-page'], containerClassName].filter(Boolean).join(' ')}>
+      {navigation}
+      <header className={[styles['blog-post-header'], headerClassName].filter(Boolean).join(' ')}>
+        {navigation == null && <Breadcrumbs items={breadcrumbs} className={styles['blog-post-breadcrumbs']} />}
         <div className={styles['blog-post-header-content']}>
           <h1 className={`text-align-left ${styles['blog-post-title']}`}>{post.title}</h1>
           <p className={styles['blog-post-dek']}>{post.description}</p>
@@ -181,7 +187,7 @@ export default function BlogPost({
           </div>
         </div>
       )}
-      <section className={styles['blog-post-body']}>
+      <section className={[styles['blog-post-body'], bodyClassName].filter(Boolean).join(' ')}>
         <MarkdownRenderer
           html={post.html}
           toc={post.toc}
@@ -215,7 +221,6 @@ export default function BlogPost({
               {relatedPosts.map((relatedPost) => {
                 const relatedImage = getImageContext(relatedPost, 'related');
                 const relatedFallbackImage = getFallbackImageContext(relatedPost);
-
                 return (
                   <Card key={relatedPost.slug} className={styles['related-post-card']}>
                     {(relatedImage || relatedFallbackImage) && (
@@ -255,7 +260,6 @@ export default function BlogPost({
                     <div className={styles['related-post-tags']}>
                       {relatedPost.tags.slice(0, 2).map((tag) => {
                         const href = getMeaningfulTagHref(tag) ?? undefined;
-
                         return (
                           <Tag
                             key={tag}

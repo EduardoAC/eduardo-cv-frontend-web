@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import ActiveFactoryTab from './ActiveFactoryTab';
 import { factoryPath, navigation, type Entity, entityPath, findEntity, sourceUrl } from '@/lib/factory/evolution';
 import styles from './SoftwareFactoryPage.module.scss';
 
@@ -11,8 +12,7 @@ export function factoryMetadata(title: string, description: string, route: strin
 export function FactoryNav({ active }: { active: string }) {
   return <nav className={styles.localNavigation} aria-label="Software Factory">
     <ul>{navigation.map(([label, route]) => <li key={route}>
-      <Link href={route ? factoryPath + '/' + route : factoryPath}
-        aria-current={active === route ? 'location' : undefined}>{label}</Link>
+      <ActiveFactoryTab href={route ? factoryPath + '/' + route : factoryPath} active={active === route}>{label}</ActiveFactoryTab>
     </li>)}</ul>
   </nav>;
 }
@@ -61,11 +61,11 @@ export function FactoryHeader({ section, title, description }: {
 }
 
 export function SourceLink({ source }: { source: string }) {
-  return <a href={sourceUrl(source)}>View the repository definition</a>;
+  return <a className={styles.sourceAction} href={sourceUrl(source)}>View the repository definition</a>;
 }
 
 export function EntityLink({ entity }: { entity: Entity }) {
-  return <Link href={entityPath(entity.kind, entity.slug)}>{entity.label}</Link>;
+  return <Link className={styles.sourceAction} href={entityPath(entity.kind, entity.slug)}>{entity.label}</Link>;
 }
 
 export function RelatedEntities({ ids }: { ids: readonly string[] }) {
