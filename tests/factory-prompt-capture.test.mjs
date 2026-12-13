@@ -282,3 +282,192 @@ test('inclusive accounting requires exact independently verified, finished charg
   child.requests[0].id = root.requests[0].id;
   assert.throws(() => reconcileCanonical(root, receipt), /Duplicate/);
 });
+
+test('ordinary hook captures scoped native agent attempts, reports model labels and appends distinct revisions', async (t) => {
+  const local = store(t);
+  const native = path.join(local, 'sessions');
+  fs.mkdirSync(native);
+  const telemetry = path.join(local, 'private-store');
+  const parent = '00000000-1234-1234-1234-123456789abc';
+  const agent = 'aaaaaaaa-1234-1234-1234-123456789abc';
+  const other = 'bbbbbbbb-1234-1234-1234-123456789abc';
+  const foreign = 'cccccccc-1234-1234-1234-123456789abc';
+  const guardian = 'dddddddd-1234-1234-1234-123456789abc';
+  const terminalRow = { type: 'event_msg', timestamp: finish,
+    payload: { type: 'task_complete', turn_id: 'turn-1' } };
+  const meta = (id, extra = {}) => ({ type: 'session_meta', payload: {
+    id, cwd: process.cwd(), creator_account_id: 'private-account', ...extra,
+  } });
+  const write = (id, rows) => {
+    const file = path.join(native, 'rollout-fixture-' + id + '.jsonl');
+    fs.writeFileSync(file, rows.map((row) => JSON.stringify(row)).join('\n') + '\n');
+    return file;
+  };
+  const child = (id, turn, parentTurn, rootTurn, ended) => [
+    { ...started, payload: { ...started.payload, turn_id: turn, root_turn_id: rootTurn,
+      turn_attribution: { turn_id: turn, parent_turn_id: parentTurn, root_turn_id: rootTurn } } },
+    { ...response, payload: { ...response.payload, session_id: parent, thread_id: id,
+      turn_id: turn, root_turn_id: rootTurn, response_id: 'request-' + turn, model: 'provider-reported' } },
+    ended,
+  ].filter(Boolean);
+  const rootResponse = { ...response, payload: { ...response.payload, session_id: parent,
+    thread_id: parent, model: 'provider-reported' } };
+  const calls = ['spawn_agent', 'followup_task', 'spawn_agent'].map((name) =>
+    ({ type: 'response_item', payload: { type: 'function_call', name, arguments: 'PRIVATE_PROMPT' } }));
+  const rootRows = [meta(parent), started, ...calls, rootResponse, terminalRow];
+  const transcript_path = write(parent, rootRows);
+  const scoped = meta(agent, { parent_thread_id: parent, thread_source: 'subagent', agent_role: 'engineering_quality_reviewer' });
+  const failed = { ...terminalRow, payload: { ...terminalRow.payload, turn_id: 'attempt-1',
+    error: { message: 'PRIVATE_FAILURE' } } };
+  const completed = { ...terminalRow, payload: { ...terminalRow.payload, turn_id: 'attempt-2' } };
+  const first = child(agent, 'attempt-1', 'turn-1', 'turn-1', failed);
+  const subsequent = child(agent, 'attempt-2', 'turn-1', 'turn-1');
+  write(agent, [scoped, ...first, ...subsequent, ...child(agent, 'unrelated-turn', 'foreign-parent', 'turn-1')]);
+  write(other, [meta(other, { parent_thread_id: parent, thread_source: 'subagent', cwd: local }), ...child(other, 'wrong-checkout', 'turn-1', 'turn-1')]);
+  write(foreign, [meta(foreign, { parent_thread_id: parent, thread_source: 'subagent', creator_account_id: 'other-account' }),
+    ...child(foreign, 'wrong-account', 'turn-1', 'turn-1')]);
+  write(guardian, [meta(guardian, { parent_thread_id: parent, thread_source: 'guardian_review' }),
+    ...child(guardian, 'platform-approval', 'turn-1', 'turn-1')]);
+
+  const invoke = (hook_event_name, turn_id = 'turn-1') => new Promise((resolve, reject) => {
+    const collector = spawn(process.execPath, [new URL('../scripts/factory/capture-prompt.mjs', import.meta.url).pathname], {
+      env: { ...process.env, CODEX_HOME: local, FACTORY_TELEMETRY_ROOT: telemetry },
+    });
+    let stderr = '';
+    collector.stderr.on('data', (data) => { stderr += data; });
+    collector.on('error', reject);
+    collector.on('exit', (status) => {
+      if (status === 0) resolve();
+      else reject(Error(stderr));
+    });
+    collector.stdin.end(JSON.stringify({ session_id: parent, turn_id, cwd: process.cwd(), hook_event_name, transcript_path }));
+  });
+  await invoke('UserPromptSubmit');
+  await invoke('Stop');
+  const receiptId = snapshot(rootRows, parent, 'turn-1').id;
+  const revisions = path.join(telemetry, 'agent-traces', receiptId);
+  const priorFiles = fs.readdirSync(revisions);
+  assert.equal(priorFiles.length, 2);
+  await invoke('Stop');
+  assert.deepEqual(fs.readdirSync(revisions), priorFiles);
+  write(agent, [scoped, ...first, ...subsequent, completed]);
+  await invoke('UserPromptSubmit', 'turn-2');
+  const after = fs.readdirSync(revisions);
+  const newFiles = after.filter((file) => !priorFiles.includes(file));
+  assert.equal(newFiles.length, 1);
+  const [file] = newFiles;
+  const text = fs.readFileSync(path.join(revisions, file), 'utf8');
+  assert.doesNotMatch(text, /PRIVATE_|private-account|123456789abc|wrong-checkout|wrong-account|unrelated-turn|platform-approval/);
+  assert.equal(fs.statSync(path.join(revisions, file)).mode & 0o777, 0o600);
+  const { trace, usage: measured } = JSON.parse(text);
+  const agents = trace.spans.filter(({ kind }) => kind === 'agent').sort((a, b) => a.attempt - b.attempt);
+  assert.deepEqual(agents.map(({ status, attempt, retry_of }) => [status, attempt, retry_of]),
+    [['failed', 1, null], ['completed', 2, null]]);
+  assert.equal(agents[0].capability.id, 'engineering_quality_reviewer');
+  const models = trace.spans.find(({ kind }) => kind === 'model_request').runtime;
+  assert.equal(models.reported_model, 'provider-reported');
+  assert.equal(models.served_model, null);
+  assert.equal(measured.spans[trace.root_span_id].exclusive.total_tokens, 14);
+  assert.equal(measured.spans[trace.root_span_id].reason, 'native_delegation_attempt_without_turn_link');
+  assert.equal(measured.spans[agents[0].id].inclusive.total_tokens, 14);
+  assert.equal(measured.inclusive, null);
+  assert.equal(findCapture(telemetry, receiptId).delegates.length, 2);
+
+  const secondRoot = [
+    { ...started, payload: { ...started.payload, turn_id: 'turn-2' } },
+    { ...terminalRow, payload: { ...terminalRow.payload, turn_id: 'turn-2' } },
+  ];
+  write(parent, [...rootRows, ...secondRoot]);
+  await invoke('Stop', 'turn-2');
+  const late = 'eeeeeeee-1234-1234-1234-123456789abc';
+  write(late, [meta(late, { parent_thread_id: parent, thread_source: 'subagent' }),
+    ...child(late, 'late-attempt', 'turn-1', 'turn-1',
+      { ...terminalRow, payload: { ...terminalRow.payload, turn_id: 'late-attempt' } })]);
+  await invoke('UserPromptSubmit', 'turn-3');
+  assert.equal(findCapture(telemetry, receiptId).delegates.length, 3);
+  assert.equal(fs.readdirSync(revisions).length, after.length + 1);
+
+  const buffered = 'ffffffff-1234-1234-1234-123456789abc';
+  const identity = meta(buffered, { parent_thread_id: parent, thread_source: 'subagent' });
+  const [begin, firstCharge, end] = child(buffered, 'buffered', 'turn-1', 'turn-1',
+    { ...terminalRow, payload: { ...terminalRow.payload, turn_id: 'buffered' } });
+  write(buffered, [identity, begin, end]);
+  await invoke('UserPromptSubmit', 'turn-4');
+  const withoutCharge = findCapture(telemetry, receiptId).delegates.find((node) => node.requests.length === 0);
+  assert.equal(withoutCharge.finished_at, finish);
+  assert.equal(withoutCharge.coverage.cutoff, null);
+  const beforeBuffer = fs.readdirSync(revisions).length;
+  write(buffered, [identity, begin, end, firstCharge]);
+  await invoke('UserPromptSubmit', 'turn-5');
+  assert.equal(findCapture(telemetry, receiptId).delegates.find((node) => node.id === withoutCharge.id).requests.length, 1);
+  assert.equal(fs.readdirSync(revisions).length, beforeBuffer + 1);
+  await invoke('UserPromptSubmit', 'turn-5');
+  assert.equal(fs.readdirSync(revisions).length, beforeBuffer + 1);
+});
+
+test('duplicate responses across scopes quarantine both owners in the agent trace', async () => {
+  const parent = '00000000-1234-1234-1234-123456789abc';
+  const agent = 'aaaaaaaa-1234-1234-1234-123456789abc';
+  const parentResponse = { ...response, payload: { ...response.payload, thread_id: parent } };
+  const childRows = [
+    { ...started, payload: { ...started.payload, turn_id: 'child', turn_attribution: {
+      root_turn_id: 'turn-1', parent_turn_id: 'turn-1',
+    } } },
+    { ...response, payload: { ...response.payload, turn_id: 'child', thread_id: agent } },
+  ];
+  const { agentTraceEvidence } = await import('../scripts/factory/codex-agent-trace.mjs');
+  const different = { ...usage, input_tokens: 40, total_tokens: 44 };
+  for (const counters of [usage, different]) {
+    childRows[1].payload.usage = counters;
+    childRows[1].payload.turn_token_usage = counters;
+    const result = captureTree([started, parentResponse], parent, 'turn-1', 'Stop', () => childRows,
+      null, (stream) => stream === parent ? [agent] : []);
+    assert.equal(result.own_usage, null);
+    assert.equal(result.coverage.ambiguous_requests.length, 1);
+    assert.deepEqual(result.delegates[0].requests, []);
+    assert.equal(result.delegates[0].own_usage, null);
+    assert.equal(result.delegates[0].coverage.ambiguous_requests.length, 1);
+    const evidence = agentTraceEvidence(result, new Map());
+    assert.equal(evidence.usage.requests, 0);
+    assert.equal(evidence.usage.spans[result.id].exclusive, null);
+    assert.equal(evidence.usage.spans[result.delegates[0].id].exclusive, null);
+  }
+});
+
+test('contradictory explicit root and owner identities cannot establish a native request charge', () => {
+  const shared = { ...response.payload, session_id: session, root_turn_id: 'turn-1' };
+  for (const bad of [{ root_turn_id: 'foreign-root' }, { session_id: 'foreign-session' }]) {
+    const mismatched = { ...response, payload: { ...shared, ...bad } };
+    const value = snapshot([started, mismatched], session, 'turn-1');
+    assert.equal(value.requests.length, 0);
+    assert.equal(value.own_usage, null);
+    assert.equal(value.coverage.responses, 'partial');
+    assert.match(value.coverage.gaps.join(' '), /Conflicting native request root or owner/);
+  }
+});
+
+test('additional configured lifecycle hooks leave the D03 collector and store idle', async (t) => {
+  const root = store(t);
+  const options = JSON.parse(fs.readFileSync(new URL('../.codex/hooks.json', import.meta.url), 'utf8'));
+  const captured = new Set(['UserPromptSubmit', 'Stop', 'Interrupt', 'SubagentStop']);
+  const otherEvents = Object.keys(options.hooks).filter((name) => !captured.has(name));
+  assert.ok(otherEvents.length > 0);
+  for (const hook_event_name of otherEvents) {
+    await new Promise((resolve, reject) => {
+      const collector = spawn(process.execPath, [new URL('../scripts/factory/capture-prompt.mjs', import.meta.url).pathname], {
+        env: { ...process.env, FACTORY_TELEMETRY_ROOT: root },
+      });
+      let output = '';
+      collector.stdout.on('data', (data) => { output += data; });
+      collector.stderr.on('data', (data) => { output += data; });
+      collector.on('error', reject);
+      collector.on('exit', (status) => {
+        if (status === 0 && output === '') resolve();
+        else reject(Error(`Unexpected collector result for ${hook_event_name}: ${status} ${output}`));
+      });
+      collector.stdin.end(JSON.stringify({ hook_event_name, session_id: '00000000-1234-1234-1234-123456789abc',
+        turn_id: 'turn-1', cwd: process.cwd() }));
+    });
+  }
+  assert.deepEqual(fs.readdirSync(root), []);
+});

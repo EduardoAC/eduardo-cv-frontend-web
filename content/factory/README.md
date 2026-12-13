@@ -90,8 +90,8 @@ The website snapshot uses `projectHistoricalObservations` in `scripts/factory-te
 
 ## Opt-in prompt capture
 
-The Node 24 collector accepts the native `UserPromptSubmit`, `Stop` and
-`Interrupt` command-hook envelope. It scopes collection to the checkout
+The Node 24 collector accepts native `UserPromptSubmit`, `Stop`,
+`Interrupt` and `SubagentStop` command-hook envelopes. It scopes collection to the checkout
 containing the script and the session named by Codex. It makes no network
 or model requests. Project hook loading and trust require explicit owner
 approval. Use the command-hook definition in the delivery handoff and
@@ -110,6 +110,8 @@ owner-only directory outside all linked worktrees. Each tracked turn has a
 UTC dated `execution.json` and the root records its installed schema.
 A differing installed schema requires explicit migration. Keep the existing
 closeout exchange and historical ledger separate from prompt totals.
+
+Run from the selected Git worktree root. The project hook resolves its collector from that worktree.
 
 The rollout format can change. A submit event can precede the first native
 turn record. A Stop snapshot can precede the terminal record, in which case
@@ -149,13 +151,29 @@ expense.
 
 ### Delegate receipts and matched outcomes
 
-Where the native hook browser offers `SubagentStop`, add it to the same
-scoped command definition and review its new trust entry. It records only
-a private, hashed parent-to-child link. It does not create a second owner
-prompt or retain the child transcript path. The root collector reads only
-linked native rollouts and requires matching root and parent turn evidence.
-A receipt verifies a link opportunity, not the child's consumption or
-coverage. Failed or interrupted children may leave no stop receipt.
+The project definition includes `SubagentStop` when the runtime offers it.
+It stores a hashed parent-to-child link for later correlation. At Stop and
+during recovery, the collector also discovers Codex subagent headers with
+an explicit parent thread. It checks the workspace and reported account
+and user identities before reading linked child turns, then requires the
+exact parent and root turn IDs.
+Platform approval threads are outside this agent scope. A launch attempt
+without a linked native turn leaves descendant coverage incomplete.
+
+Each observed version is stored under
+`agent-traces/<prompt-id>/<content-digest>.json` in the private store.
+An exact replay reuses the immutable revision. A later native terminal
+or agent observation can add a revision. The current execution receipt
+and its legacy readers keep their existing format. The trace distinguishes
+native failure and interruption from successful completion. Repeated turns
+of the same agent have stable IDs and attempt order. Retry relationships
+remain unknown when the runtime only indicates an additional turn.
+
+The private trace uses the D02 reconciler for root-direct and agent-exclusive
+charges. Leaf agent inclusive usage can reconcile inside its own window.
+Combined agent and descendant usage requires the independent boundary
+attestation described below. Native response model labels are retained
+separately from configured and independently verified served models.
 
 Attach acceptance evidence by setting the full `canonical_execution_id`
 in the existing private closeout manifest. Pass the resulting JSON

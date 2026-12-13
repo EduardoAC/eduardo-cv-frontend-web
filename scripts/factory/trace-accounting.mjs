@@ -65,6 +65,7 @@ function indexSpans(trace) {
       && [runtime.configured_model, runtime.served_model, runtime.effort].every((value) => value === null || id(value))),
     'Invalid span runtime metadata.');
     requireValid(span.evidence_ref === null || id(span.evidence_ref), 'Invalid span evidence reference.');
+    requireValid(span.descendants_reason === undefined || id(span.descendants_reason), 'Invalid descendant coverage gap.');
     nodes.set(span.id, { span, children: [], observed: new Map(), requestCount: 0, missing: false });
   }
   const root = nodes.get(trace.root_span_id);
@@ -163,7 +164,7 @@ function summarise(node, verified) {
   if (coverage === 'complete' && requestCount && !missing && (ownScopes.length === 1 || verified)) {
     exclusive = ownScopes.reduce((total, [, usage]) => plus(total, usage, false), counters(0));
   }
-  const accounted = children.every((child) => child.result.inclusive !== null);
+  const accounted = !span.descendants_reason && children.every((child) => child.result.inclusive !== null);
   // An evidenced empty span adds zero and introduces no counter window.
   let scope = ownScopes.length > 1 ? false : ownScopes[0]?.[0] ?? null;
   for (const child of children) {
@@ -176,7 +177,7 @@ function summarise(node, verified) {
     ? children.reduce((total, child) => plus(total, child.result.inclusive, false), exclusive) : null;
   return { exclusive, inclusive, observed_by_scope: Object.fromEntries(ownScopes), request_count: requestCount,
     reason: inclusive !== null ? null : exclusive === null ? span.coverage.reason ?? 'incomplete_request_counters'
-      : !canCombine ? 'unverified_scope_boundaries' : 'incomplete_descendant_coverage' };
+      : span.descendants_reason ?? (!canCombine ? 'unverified_scope_boundaries' : 'incomplete_descendant_coverage') };
 }
 
 export function reconcileTrace(trace) {

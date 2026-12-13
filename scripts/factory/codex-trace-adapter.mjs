@@ -14,7 +14,7 @@ const nativeFields = ['input_tokens', 'cached_input_tokens', 'cache_write_input_
   'reasoning_output_tokens', 'total_tokens'];
 
 // Adapts the existing private receipt. No filesystem access, hook wiring, or receipt mutation.
-export function traceFromCodexReceipt(execution, inclusionReceipt = null) {
+export function traceFromCodexReceipt(execution, inclusionReceipt = null, { includeTools = true } = {}) {
   if (execution?.schema_version !== '1.0.0' || execution.source !== 'codex_rollout') {
     throw Error('Unsupported Codex prompt receipt.');
   }
@@ -38,7 +38,7 @@ export function traceFromCodexReceipt(execution, inclusionReceipt = null) {
       coverage: own && stream.finished_at ? coverage('complete', stream.id)
         : coverage(stream.requests.length ? 'partial' : 'unavailable', 'legacy_stream_coverage'),
     }));
-    for (const tool of stream.tools) {
+    for (const tool of includeTools ? stream.tools : []) {
       spans.push(span({
         id: tool.id, parent_id: stream.id, kind: 'tool',
         started_at: tool.started_at ?? null, finished_at: tool.finished_at ?? null,
