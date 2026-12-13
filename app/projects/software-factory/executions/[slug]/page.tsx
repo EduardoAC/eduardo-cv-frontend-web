@@ -1,13 +1,18 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { analyticsPath, caseStudyPath, entityPath, executionJsonPath, executionPath, executionTitle, formatAmount,
+import { analyticsPath, caseStudyPath, entities, entityPath, executionJsonPath, executionPath, executionTitle, formatAmount,
   observations } from '@/lib/factory/evolution';
 import { promptExecutions } from '@/lib/factory/prompt-records';
+import { readApprovedBreakdowns } from '@/scripts/factory/execution-breakdown-schema.mjs';
+import { fromPublishedExecution } from '@/scripts/factory/execution-breakdown.mjs';
+import ExecutionBreakdown from '../../ExecutionBreakdown';
 import { publicPromptReport } from '@/scripts/factory/prompt-breakdown.mjs';
 import { EditorialProse, EditorialRecord, EvidenceSection } from '../../FactoryEditorial';
 import { factoryMetadata } from '../../FactorySections';
 import styles from '../../SoftwareFactoryPage.module.scss';
 import editorialStyles from '../../FactoryEditorial.module.scss';
+
+const promptBreakdowns = readApprovedBreakdowns(promptExecutions);
 
 const receiptLeads: Partial<Record<string, string>> = {
   'seo-migration-launch': 'This prompt opened the Speaking search-intent migration. The record covers its launch window.',
@@ -16,16 +21,9 @@ const receiptLeads: Partial<Record<string, string>> = {
   'factory-per-prompt-telemetry-implementation': 'This prompt implemented per-prompt telemetry for the Software Factory.',
 };
 
-type Stream = typeof promptExecutions[number]['streams'][number];
-function StreamTree({ streams, parent = null }: { streams: Stream[]; parent?: string | null }) {
-  const children = streams.filter((stream) => stream.parent === parent);
-  if (!children.length) return null;
-  return <ul>{children.map((stream) => <li key={stream.id}>
-    {parent ? 'Observed delegate' : 'Owner prompt'} · {formatAmount(stream.exclusive?.total_tokens ?? null)} exclusive tokens
-    {stream.tools.some((tool) => tool.slug === 'shell') && <> · <Link href={entityPath('tools', 'shell')}>Shell invocations</Link></>}
-    <StreamTree streams={streams} parent={stream.id} />
-  </li>)}</ul>;
-}
+const kinds = { agent: 'agents', skill: 'skills', tool: 'tools' } as const;
+const rowLabels = { prompt: 'Owner prompt', agent: 'Observed delegate', skill: 'Skill',
+  tool: 'Tool activity', direct: 'Direct model requests', shared: 'Shared / unattributed' } as const;
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -51,6 +49,14 @@ export default async function ExecutionPage(props: Props) {
   const { execution, window, slug, title } = await getExecution(props);
   const root = execution?.streams.find((stream) => stream.parent === null);
   const report = execution && publicPromptReport(execution);
+  const breakdown = execution ? promptBreakdowns.get(execution.id) ?? fromPublishedExecution(execution) : null;
+  const rows = breakdown?.nodes.map((node) => {
+    const group = node.kind === 'agent' || node.kind === 'skill' || node.kind === 'tool' ? kinds[node.kind] : null;
+    const capability = entities.find(({ kind, slug }) => kind === group && slug === node.capability);
+    const unknownLegacy = breakdown.mode === 'legacy' && node.kind === 'shared';
+    return { ...node, label: capability?.label ?? (unknownLegacy ? 'Unallocated requests' : rowLabels[node.kind]),
+      link: capability ? entityPath(capability.kind, capability.slug) : null };
+  }) ?? [];
   const usage = root?.exclusive;
   const input = execution ? usage?.input_tokens : window?.input;
   const cached = execution ? usage?.cached_input_tokens : window?.cached;
@@ -100,10 +106,21 @@ export default async function ExecutionPage(props: Props) {
         </table>
       </div>
     </EvidenceSection>
+    <EvidenceSection id="breakdown" title="Execution breakdown">
+      <EditorialProse>
+        {breakdown ? <>
+          <p>An inclusive total already includes the measured activity listed beneath it. Adding those rows again would count the same requests twice. Exclusive usage counts only requests assigned directly to the activity. A scoped allocation assigns measured requests to an activity for analysis and does not represent a separate charge.</p>
+          {breakdown.mode === 'legacy' && <p>Each stream subtotal already includes its allocation rows. A verified inclusive total also includes the stream subtotal. Delegate streams remain separate when their inclusion is unverified.</p>}
+          <p>Actual billed amount, API-equivalent estimate and subscription allocation are unavailable for this prompt.</p>
+        </> : <p>Execution-level attribution is unavailable for this historical window. The published totals above retain their original scope.</p>}
+      </EditorialProse>
+      {breakdown && <ExecutionBreakdown rows={rows} legacy={breakdown.mode === 'legacy'} rootScope={breakdown.rootScope} />}
+    </EvidenceSection>
     {execution && report && <EvidenceSection id="participants" title="Execution streams">
       <EditorialProse>
         <p><a href={executionJsonPath(execution.id)} download>Download prompt telemetry JSON</a></p>
-        <StreamTree streams={execution.streams} />
+        {execution.streams.some(stream => stream.tools.some(tool => tool.slug === 'shell'))
+          && <p><Link href={entityPath('tools', 'shell')}>Shell invocations</Link></p>}
         <p>These records expose agent and tool activity. Prompt-only, skill and tool tokens require verified request-level attribution.</p>
         {!report.executionComplete && <p>Participant inclusion remains unverified for this prompt.</p>}
       </EditorialProse>

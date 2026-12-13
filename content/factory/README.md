@@ -350,3 +350,32 @@ remains unavailable. Request references and direct external charges are
 separate from the D03 accounting layer. The tool overlay adds no model
 tokens to the root or an agent, and the existing public data stays as it
 was.
+
+## Published execution breakdowns
+
+The execution pages render a version 2 disclosure view over the existing
+published receipts. Legacy streams keep their published exclusive totals.
+Unknown inclusive totals and allocations stay unavailable. Historical
+observations and all existing JSON routes retain their original data.
+
+For a separately approved trace, generate a version 2 document from the
+private evidence and an owner-reviewed approval receipt. The three paths
+below point outside all linked worktrees.
+
+```sh
+node scripts/factory/execution-breakdown-projection.mjs private-trace.json approval.json output.json
+```
+
+The approval carries the public `execution` slug, its exact `cutoff`, a
+SHA-256 `traceDigest` over `JSON.stringify(trace)`, and `capabilities`
+entries with a private `span` ID and its approved public `slug`. The
+projector checks the native root scope and request counters against the
+published receipt. Only public aliases, enum labels, approved capability
+slugs and reconciled counters cross the projection boundary. Review the
+generated document before copying it to
+`content/factory/execution-breakdowns/<execution>.json`. Record its
+printed `publicationDigest` under the execution slug in the separately
+reviewed `execution-breakdown-approvals.json`. Prebuild and the server
+reader require exact agreement between the approved digest and
+published document.
+The synthetic million-token fixture belongs in tests.
