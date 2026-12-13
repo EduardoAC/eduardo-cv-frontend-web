@@ -272,3 +272,44 @@ test('Factory capability directories use the Blog archive roles and retain every
     await page.close();
   }
 });
+
+test('Factory evidence details preserve scope, unknown counters and keyboard navigation', async (t) => {
+  const newPage = await exportBrowser(t);
+  const receipt = 'factory-evolution-hook-verification';
+  const telemetry = JSON.parse(fs.readFileSync(path.join(dist, root, 'executions', receipt, 'telemetry.json'), 'utf8'));
+  const usage = telemetry.streams.find(({ parent }) => parent === null).usage;
+  const number = new Intl.NumberFormat('en-GB');
+  for (const [width, theme] of [[375, 'dark'], [768, 'light'], [1440, 'dark']]) {
+    const page = await newPage(width, theme);
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await visit(page, root + '/agents/design-style-reviewer');
+    await expect(page.getByText('Not measured', { exact: true })).toBeVisible();
+    const back = page.getByRole('link', { name: 'Back to Agents' });
+    await back.focus();
+    await expect(back).toHaveCSS('outline-width', '2px');
+    await back.press('Enter');
+    await expect(page).toHaveURL('http://factory-preview.test' + root + '/agents');
+
+    await visit(page, root + '/tools/shell#cost');
+    await expect(page.locator('#cost')).toBeVisible();
+    await page.getByLabel('Group by').selectOption('day');
+    await expect(page).toHaveURL(/period=day.*#cost/);
+    await expect(page.getByRole('status')).toContainText('unavailable');
+
+    await visit(page, root + '/executions/' + receipt);
+    const table = page.getByRole('table', { name: 'Token composition' });
+    await expect(table.getByRole('row', { name: 'Total tokens ' + number.format(usage.total_tokens) })).toBeAttached();
+    await expect(table.getByRole('row', { name: 'Uncached input ' + number.format(usage.input_tokens - usage.cached_input_tokens) })).toBeAttached();
+    await expect(page.getByRole('link', { name: 'Download prompt telemetry JSON' })).toHaveAttribute('href', root + '/executions/' + receipt + '/telemetry.json');
+    await expect(page.getByRole('table', { name: 'Unique observed model requests' })).toBeAttached();
+
+    await visit(page, root + '/executions/speaking-ecosystem-stream-1#boundary');
+    await expect(page.locator('#boundary')).toBeAttached();
+    await expect(page.getByText('This published historical window retains its original scope.', { exact: false })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Download prompt telemetry JSON' })).toHaveCount(0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+});

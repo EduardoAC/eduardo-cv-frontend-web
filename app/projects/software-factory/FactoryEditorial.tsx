@@ -89,3 +89,36 @@ export function EditorialProse({ children }: { children: ReactNode }) {
     </div>
   </div>;
 }
+
+export function EditorialRecord({ section, title, lead, children }: {
+  section: Exclude<FactorySection, ''>; title: string; lead: string; children: ReactNode;
+}) {
+  const label = navigation.find(([, path]) => path === section)?.[0] ?? title;
+  const parent = factoryPath + '/' + section;
+  return <main>
+    <EditorialNav section={section} />
+    <Container as="article" padding="small" variant="wide"
+      className={`${articleStyles['blog-post-page']} ${styles.record}`}>
+      <Link className={styles.back} href={parent}>Back to {label}</Link>
+      <header className={articleStyles['blog-post-header']}>
+        <Breadcrumbs className={articleStyles['blog-post-breadcrumbs']} items={[
+          { label: 'Software Factory', href: factoryPath },
+          { label, href: parent },
+          { label: title, isVisuallyHidden: true },
+        ]} />
+        <div className={articleStyles['blog-post-header-content']}>
+          <h1 className={`text-align-left ${articleStyles['blog-post-title']}`}>{title}</h1>
+          <p className={articleStyles['blog-post-dek']}>{lead}</p>
+        </div>
+      </header>
+      {children}
+    </Container>
+  </main>;
+}
+
+export function EvidenceSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return <section className={styles.evidence} aria-labelledby={id}>
+    <EditorialProse><h2 id={id}>{title}</h2></EditorialProse>
+    {children}
+  </section>;
+}
