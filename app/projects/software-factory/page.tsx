@@ -92,7 +92,7 @@ export default function SoftwareFactoryPage() {
           <p>The goal is to understand whether comparable work becomes cheaper, faster and more reliable without compromising quality. I share the results, decisions and measurement limitations so other engineers can apply what I learn.</p>
         </EditorialProse>
         <div className={styles.actions}>
-          <Link className={styles.primary} href={analyticsPath}>Explore the analytics</Link>
+          <Link className={styles.primary} href="#cost">Explore the analytics</Link>
           <Link href={caseStudyPath}>Read the latest case study →</Link>
         </div>
       </header>

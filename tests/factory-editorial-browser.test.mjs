@@ -193,6 +193,10 @@ test('overview and analytics preserve navigation, measurement scopes and filter 
     const analyticsLink = page.getByRole('link', { name: 'Explore the analytics', exact: true });
     await analyticsLink.focus();
     await analyticsLink.press('Enter');
+    await expect(page).toHaveURL('http://factory-preview.test' + root + '#cost');
+    const fullAnalyticsLink = page.getByRole('link', { name: 'Explore all analytics →', exact: true });
+    await fullAnalyticsLink.focus();
+    await fullAnalyticsLink.press('Enter');
     await expect(page).toHaveURL('http://factory-preview.test' + root + '/analytics');
     await expect(nav.getByRole('link', { name: 'Analytics' })).toHaveAttribute('aria-current', 'location');
     assert.deepEqual(await computed(nav.getByRole('link', { name: 'Learning' }), ['font-size', 'min-block-size']), navStyle);
