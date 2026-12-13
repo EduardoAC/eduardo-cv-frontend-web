@@ -581,13 +581,48 @@ a.sourceAction { @include design.control; }
   > p { margin-block: 1rem; }
 }
 
-.relationshipList {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1rem;
+// Relationship metadata is supporting navigation, not a row of primary CTAs.
+// Explicit list selectors also override the generic editorial prose list spacing.
+ul.relationshipList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  align-items: start;
+  gap: 0.25rem 1rem;
   margin: 0;
   padding: 0;
   list-style: none;
-  > li { display: grid; align-content: start; gap: 0.25rem; margin: 0; padding: 0; min-inline-size: 0; list-style: none; }
-  > li > span { color: var(--color-text-secondary); font-size: 0.875rem; line-height: 1.5; }
+
+  > li {
+    display: flex;
+    justify-content: flex-start;
+    margin: 0;
+    padding: 0;
+    min-inline-size: 0;
+    list-style: none;
+
+    &::marker { content: ''; }
+    > a.relationshipLink {
+      display: inline-flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 0.125rem;
+      box-sizing: border-box;
+      max-inline-size: 100%;
+      min-block-size: 2.75rem;
+      min-inline-size: min(2.75rem, 100%);
+      padding-block: 0.25rem;
+      color: var(--color-link);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      line-height: 1.5;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+
+      .relationshipLabel { text-decoration: underline; text-underline-offset: 0.15em; }
+      .relationshipMeta { color: var(--color-text-secondary); font-size: 0.875rem; font-weight: 400; line-height: 1.4; }
+      &:hover { color: var(--color-link-hover); }
+      &:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 3px; }
+    }
+  }
 }
