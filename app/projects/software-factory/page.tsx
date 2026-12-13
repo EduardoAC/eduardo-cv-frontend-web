@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { analyticsPath, caseStudyPath, entities, entityKinds, entityPath, experiments, feature, improvementLink, improvementPath, improvements } from '@/lib/factory/evolution';
 import { compactTokens, featuredDate, featuredDelivery, featuredPrompts } from '@/lib/factory/featured-delivery';
 import { learningArticles, learningPath, learningSummary } from '@/content/factory/learning';
-import Breadcrumbs from '@/components/blog/Breadcrumbs';
 import archiveStyles from '@/components/blog/Blog.module.scss';
 import Container from '@/components/layout/Container';
 import { EditorialCard, EditorialCards, EditorialNav, EditorialProse } from './FactoryEditorial';
@@ -77,12 +76,12 @@ export default function SoftwareFactoryPage() {
 
   return <main>
     <script type="application/ld+json" nonce="structured-data-nonce" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
-    <EditorialNav section="" />
     <Container padding="small" className={styles.overview}>
+      <EditorialNav section="" embedded items={[
+        { label: 'Projects', href: '/projects' },
+        { label: 'Software Factory' },
+      ]} />
       <header className={`${archiveStyles['blog-header']} ${styles.hero}`} id="overview">
-        <Breadcrumbs className={archiveStyles['archive-breadcrumbs']} items={[
-          { label: 'Projects', href: '/projects' }, { label: 'Software Factory' },
-        ]} />
         <p className={styles.eyebrow}>Engineering experiment · Ongoing</p>
         <h1 className="text-align-left">Building a Software Factory That Learns</h1>
         <p className={styles.lead}>What if every engineering task made the next one cheaper, faster and more reliable?</p>

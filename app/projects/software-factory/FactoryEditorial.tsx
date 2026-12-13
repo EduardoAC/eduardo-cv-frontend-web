@@ -1,7 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import type { CSSProperties, ReactNode } from 'react';
 import Link from 'next/link';
-import Breadcrumbs from '@/components/blog/Breadcrumbs';
 import archiveStyles from '@/components/blog/Blog.module.scss';
 import cardStyles from '@/components/blog/BlogList.module.scss';
 import articleStyles from '@/components/blog/BlogPost.module.scss';
@@ -9,7 +8,7 @@ import Card from '@/components/content/Card';
 import Container from '@/components/layout/Container';
 import type { BlogResponsiveImageContext } from '@/lib/blog/markdown';
 import { factoryPath, navigation } from '@/lib/factory/evolution';
-import { FactoryNav } from './FactorySections';
+import { FactoryNavigation, type FactoryBreadcrumbItem } from './FactorySections';
 import factoryStyles from './SoftwareFactoryPage.module.scss';
 import styles from './FactoryEditorial.module.scss';
 
@@ -19,9 +18,14 @@ export const formatEditorialDate = (date: string) => new Intl.DateTimeFormat('en
 
 type FactorySection = typeof navigation[number][1];
 
-export function EditorialNav({ section }: { section: FactorySection }) {
+export function EditorialNav({ section, items, embedded = false }: {
+  section: FactorySection; items?: readonly FactoryBreadcrumbItem[]; embedded?: boolean;
+}) {
+  const content = <FactoryNavigation active={section} items={items} />;
+  if (embedded) return content;
+
   return <div className={`${factoryStyles.page} ${factoryStyles.articleNavigation}`}>
-    <FactoryNav active={section} />
+    {content}
   </div>;
 }
 
@@ -30,14 +34,13 @@ export function EditorialArchive({ section, title, lead, children }: {
 }) {
   const label = navigation.find(([, path]) => path === section)?.[0] ?? title;
   return <main>
-    <EditorialNav section={section} />
     <Container padding="small" className={styles.archive}>
+      <EditorialNav section={section} embedded items={[
+        { label: 'Projects', href: '/projects' },
+        { label: 'Software Factory', href: factoryPath },
+        { label },
+      ]} />
       <header className={archiveStyles['blog-header']}>
-        <Breadcrumbs className={archiveStyles['archive-breadcrumbs']} items={[
-          { label: 'Software Factory', href: factoryPath },
-          { label, href: `${factoryPath}/${section}` },
-          { label: title, isVisuallyHidden: true },
-        ]} />
         <h1 className="text-align-left">{title}</h1>
         <p>{lead}</p>
       </header>
@@ -96,16 +99,16 @@ export function EditorialRecord({ section, title, lead, children }: {
   const label = navigation.find(([, path]) => path === section)?.[0] ?? title;
   const parent = factoryPath + '/' + section;
   return <main>
-    <EditorialNav section={section} />
     <Container as="article" padding="small" variant="wide"
       className={`${articleStyles['blog-post-page']} ${styles.record}`}>
+      <EditorialNav section={section} embedded items={[
+        { label: 'Projects', href: '/projects' },
+        { label: 'Software Factory', href: factoryPath },
+        { label, href: parent },
+        { label: title },
+      ]} />
       <Link className={styles.back} href={parent}>Back to {label}</Link>
       <header className={articleStyles['blog-post-header']}>
-        <Breadcrumbs className={articleStyles['blog-post-breadcrumbs']} items={[
-          { label: 'Software Factory', href: factoryPath },
-          { label, href: parent },
-          { label: title, isVisuallyHidden: true },
-        ]} />
         <div className={articleStyles['blog-post-header-content']}>
           <h1 className={`text-align-left ${articleStyles['blog-post-title']}`}>{title}</h1>
           <p className={articleStyles['blog-post-dek']}>{lead}</p>
