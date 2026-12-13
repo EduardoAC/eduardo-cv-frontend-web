@@ -1,92 +1,129 @@
 'use client';
 
 import { useState } from 'react';
-import { buckets, type Period } from '@/lib/factory/cost-history';
-import { compactTokens, featuredDate, featuredDelivery, featuredPrompts } from '@/lib/factory/featured-delivery';
-import { formatAmount } from '@/lib/factory/evolution';
+import Link from 'next/link';
+import { buckets, periodStart, summarize, type CostRow, type Period } from '@/lib/factory/cost-history';
 import styles from './Overview.module.scss';
 
-const formatDate = (date: string) => new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
-}).format(new Date(date + 'T00:00:00Z'));
+export type ChartRow = CostRow & { provenance?: string };
+type Scope = 'history' | 'featured';
+type TokenMetric = 'average' | 'total';
 
 const periods = [['execution', 'Execution'], ['day', 'Day'], ['week', 'Week'], ['month', 'Month']] as const;
+const metrics = [['average', 'Average tokens'], ['total', 'Total tokens']] as const;
+const scopes = [['history', 'Published history'], ['featured', 'Original Evolution']] as const;
+const exact = (value: number | null) => value === null ? 'Unavailable' : new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 }).format(value);
+const compact = (value: number) => new Intl.NumberFormat('en-GB', {
+  notation: 'compact', maximumFractionDigits: 2,
+}).format(value).toUpperCase();
+const formatDate = (date: string, monthOnly = false) => new Intl.DateTimeFormat('en-GB', {
+  ...(monthOnly ? {} : { day: 'numeric' as const }), month: 'short', year: '2-digit', timeZone: 'UTC',
+}).format(new Date(date + 'T00:00:00Z'));
 
-export default function FeaturedCostChart({ id = 'featured-chart' }: { id?: string }) {
-  const [period, setPeriod] = useState<Period>('execution');
+export default function FeaturedCostChart({ history, featured, id = 'featured-chart' }: {
+  history: ChartRow[]; featured: ChartRow[]; id?: string;
+}) {
+  const [period, setPeriod] = useState<Period>('week');
+  const [metric, setMetric] = useState<TokenMetric>('average');
+  const [scope, setScope] = useState<Scope>('history');
+  const rows = scope === 'history' ? history : featured;
   const individual = period === 'execution';
-  const data = buckets(featuredPrompts, period, individual ? 'total' : 'average');
-  const singleBucket = !individual && data.length === 1 ? data[0] : undefined;
+  const data = buckets(rows, period, metric);
+  const summary = summarize(rows, metric);
+  const cutoff = rows.reduce((latest, row) => {
+    const at = row.at ?? row.date;
+    return at > latest ? at : latest;
+  }, '');
+  const lastBucket = cutoff && !individual ? periodStart(cutoff.slice(0, 10), period) : null;
+  const scopeLabel = scope === 'history' ? 'Published root prompt history' : 'Original Evolution root prompts';
+  const heading = individual ? 'Tokens per execution' : metric === 'total' ? 'Total tokens' : 'Average tokens per execution';
   const largest = Math.max(1, ...data.map(({ value }) => value ?? 0));
   const unit = 10 ** Math.floor(Math.log10(largest / 4));
-  const step = Math.ceil(largest / (4 * unit)) * unit;
-  const baseline = 220;
-  const plotHeight = 176;
-  const gap = 520 / Math.max(1, data.length);
-  const barWidth = Math.min(90, gap * 0.62);
-
-  const chartLabel = data.map((row) =>
-    `${row.label}: ${formatAmount(row.value)} tokens (${row.measured}/${row.eligible} measured)`).join('; ');
+  const step = Math.max(1, Math.ceil(largest / (4 * unit)) * unit);
+  const baseline = 190;
+  const plotHeight = 150;
+  const chartWidth = Math.max(300, 58 + data.length * 84);
+  const right = chartWidth - 8;
+  const gap = (right - 48) / Math.max(1, data.length);
+  const barWidth = Math.min(58, gap * 0.62);
+  const chartLabel = `${heading}, ${scopeLabel}, UTC. ` + data.map((row, index) =>
+    `${individual ? `Execution ${index + 1}, ${row.label}` : formatDate(row.date, period === 'month')}: ${exact(row.value)} tokens (${row.measured}/${row.eligible} measured)`).join('; ');
 
   return <article className={styles.panel} aria-labelledby={id}>
     <div className={styles.panelTop}>
       <div>
-        <h3 id={id}>{individual ? 'Measured root tokens' : 'Average tokens per execution'}</h3>
-        <p>{featuredPrompts.length}/{featuredDelivery.roots} reconciled prompts · Original Evolution feature</p>
-      </div>
-      <div className={styles.periods} role="group" aria-label="Aggregate execution measurements">
-        {periods.map(([key, label]) => <button key={key} type="button"
-          aria-pressed={period === key} onClick={() => setPeriod(key)}>{label}</button>)}
+        <h3 id={id}>{heading}</h3>
+        <p>{scopeLabel} · {summary.measured}/{summary.eligible} measured · UTC</p>
       </div>
     </div>
-    {singleBucket ? <div className={styles.singleBucket}>
-      <dl>
-        <div><dt>Average per measured prompt</dt><dd>{singleBucket.value === null ? 'Unavailable' : compactTokens(singleBucket.value)}</dd></div>
-        <div><dt>Total tokens</dt><dd>{singleBucket.tokens === null ? 'Unavailable' : compactTokens(singleBucket.tokens)}</dd></div>
-      </dl>
-      <p>{formatDate(singleBucket.date)} · {singleBucket.measured}/{singleBucket.eligible} measured · UTC</p>
-    </div> : <svg className={styles.chart} viewBox="0 0 580 265" role="img" aria-label={chartLabel}>
-      {Array.from({ length: 5 }, (_, index) => {
-        const y = baseline - index * plotHeight / 4;
-        return <g key={index}>
-          <line x1="49" x2="569" y1={y} y2={y} />
-          <text x="41" y={y + 4} textAnchor="end">{compactTokens(step * index)}</text>
-        </g>;
-      })}
-      {data.map(({ key, label, date, value }, index) => {
-        const x = 49 + gap * (index + 0.5);
-        const height = value === null ? 0 : value / (step * 4) * plotHeight;
-        return <g key={key}>
-          {value !== null && <rect x={x - barWidth / 2} y={baseline - height} width={barWidth} height={height}
-            rx="4" className={key === 'delivery' ? styles.deliveryBar : undefined} />}
-          <text className={styles.chartValue} x={x} y={baseline - height - 9} textAnchor="middle">
-            {value === null ? 'Unavailable' : compactTokens(value)}
-          </text>
-          <text x={x} y="241" textAnchor="middle">{individual ? label : formatDate(date)}</text>
-        </g>;
-      })}
-      <text x="309" y="260" textAnchor="middle">{individual ? featuredDate + ' · UTC' : 'Average per measured prompt · UTC'}</text>
-    </svg>}
-    <p role="status" className={styles.chartNote}>{individual
-      ? 'Preflight prompts and delivery have different scopes. The chart describes consumption across those scopes.'
-      : `${data.length} observed ${period} ${data.length === 1 ? 'bucket' : 'buckets'} · ${formatAmount(featuredDelivery.rootTokens)} total tokens. The average combines different task scopes.${singleBucket ? ' One observed period does not establish a trend.' : ''}`}</p>
+    <div className={styles.chartControls}>
+      <div className={styles.periods} role="group" aria-label="Measurement scope">
+        {scopes.map(([key, label]) => <button key={key} type="button" aria-pressed={scope === key} onClick={() => setScope(key)}>{label}</button>)}
+      </div>
+      <div className={styles.periods} role="group" aria-label="Aggregate execution measurements">
+        {periods.map(([key, label]) => <button key={key} type="button" aria-pressed={period === key} onClick={() => setPeriod(key)}>{label}</button>)}
+      </div>
+      {!individual && <div className={styles.periods} role="group" aria-label="Token metric">
+        {metrics.map(([key, label]) => <button key={key} type="button" aria-pressed={metric === key} onClick={() => setMetric(key)}>{label}</button>)}
+      </div>}
+    </div>
+    {data.length > 0 ? <div className={styles.chartViewport} tabIndex={0} role="region" aria-label="Scrollable token chart">
+      <svg className={styles.chart} style={{ minWidth: chartWidth }} viewBox={`0 0 ${chartWidth} 230`} role="img" aria-label={chartLabel}>
+        {Array.from({ length: 5 }, (_, index) => {
+          const y = baseline - index * plotHeight / 4;
+          return <g key={index}>
+            <line x1="48" x2={right} y1={y} y2={y} />
+            <text x="42" y={y + 4} textAnchor="end">{compact(step * index)}</text>
+          </g>;
+        })}
+        {data.map(({ key, label, date, value, measured, eligible }, index) => {
+          const x = 48 + gap * (index + 0.5);
+          const height = value === null ? 0 : value / (step * 4) * plotHeight;
+          return <g key={key}>
+            <title>{label}: {exact(value)} tokens · {measured}/{eligible} measured</title>
+            {value !== null && <rect x={x - barWidth / 2} y={baseline - height} width={barWidth} height={height} rx="3"
+              className={measured < eligible || date === lastBucket ? styles.partialBar : undefined} />}
+            <text className={styles.chartValue} x={x} y={baseline - height - 7} textAnchor="middle">{value === null ? 'N/A' : compact(value)}</text>
+            <text x={x} y="207" textAnchor="middle">{individual ? `#${index + 1}` : formatDate(date, period === 'month')}{date === lastBucket ? '*' : ''}{measured < eligible ? '†' : ''}</text>
+          </g>;
+        })}
+        <text x={(48 + right) / 2} y="225" textAnchor="middle">{individual ? 'Execution number' : period === 'week' ? 'Week beginning (Mon)' : period === 'month' ? 'Month' : 'Day'} · UTC</text>
+      </svg>
+    </div> : <p>No published observations are available for this scope.</p>}
+    <dl className={styles.chartTotals}>
+      <div><dt>Average per measured root</dt><dd>{summary.tokens === null ? 'Unavailable' : compact(summary.tokens / summary.measured)}</dd></div>
+      <div><dt>Total measured root tokens</dt><dd>{summary.tokens === null ? 'Unavailable' : compact(summary.tokens)}</dd></div>
+    </dl>
+    <p role="status" className={styles.chartNote}>{data.length} observed {individual ? 'execution' : period + ' period'}{data.length === 1 ? '' : 's'}.
+      {cutoff && <> Latest observation cutoff: <time dateTime={cutoff}>{cutoff.replace('T', ' ').replace('Z', ' UTC')}</time>.</>}
+      {lastBucket && ' * Latest period is shown through the observation cutoff only.'}
+      {summary.measured < summary.eligible && ' † Some roots in these periods are unmeasured and excluded from totals and averages.'}
+      {' '}Periods without published records are not assumed to have zero consumption. Root-only measurements exclude separately reported delegates and do not establish whole-task cost or efficiency.
+      {data.length === 1 && ' One observation does not establish a trend.'}</p>
     <details className={styles.exactValues}>
       <summary>Exact values and accounting boundaries</summary>
       <div tabIndex={0} role="region" aria-label="Scrollable chart values">
         <table>
-          <caption>Original Evolution feature · UTC</caption>
+          <caption>{scopeLabel} · UTC</caption>
           <thead>{individual
             ? <tr><th scope="col">Execution</th><th scope="col">Provenance</th><th scope="col">Cutoff (UTC)</th><th scope="col">Tokens</th></tr>
             : <tr><th scope="col">Period start</th><th scope="col">Measured</th><th scope="col">Total</th><th scope="col">Average</th></tr>}</thead>
-          <tbody>{individual
-            ? featuredPrompts.map((row) => <tr key={row.id}><th scope="row">{row.title}</th>
-              <td>{row.provenance === 'canonical' ? 'Canonical' : 'Recovered native'}</td>
-              <td><time dateTime={row.cutoff}>{row.cutoff.replace('T', ' ').replace('Z', '')}</time></td>
-              <td>{formatAmount(row.tokens)}</td></tr>)
-            : data.map((row) => <tr key={row.key}><th scope="row"><time dateTime={row.date}>{formatDate(row.date)}</time></th><td>{row.measured}/{row.eligible}</td>
-              <td>{formatAmount(row.tokens)}</td><td>{formatAmount(row.value)}</td></tr>)}</tbody>
+          <tbody>{data.map((point, index) => {
+            const row = individual ? rows.find(({ id: rowId }) => rowId === point.key) : undefined;
+            return individual ? <tr key={point.key}>
+              <th scope="row">#{index + 1} {row?.href ? <Link href={row.href}>{point.label}</Link> : point.label}</th>
+              <td>{row?.provenance ?? 'Published record'}</td>
+              <td><time dateTime={row?.at ?? point.date}>{(row?.at ?? point.date).replace('T', ' ').replace('Z', '')}</time></td>
+              <td>{exact(point.tokens)}</td>
+            </tr> : <tr key={point.key}>
+              <th scope="row"><time dateTime={point.date}>{point.date}</time>{point.date === lastBucket && ' (through cutoff)'}</th>
+              <td>{point.measured}/{point.eligible}</td><td>{exact(point.tokens)}</td>
+              <td>{exact(point.tokens === null ? null : point.tokens / point.measured)}</td>
+            </tr>;
+          })}</tbody>
         </table>
       </div>
+      <p>Published history includes reviewed root records and original prompt summaries not already represented by a published record. The Original Evolution view is a subset, not an additional total. Historical partial windows and reviewer streams stay outside these aggregates. A reconciled root does not imply complete participant coverage.</p>
     </details>
   </article>;
 }

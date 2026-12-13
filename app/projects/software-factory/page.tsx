@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { analyticsPath, caseStudyPath, entities, entityKinds, entityPath, experiments, feature, improvementLink, improvementPath, improvements } from '@/lib/factory/evolution';
+import { analyticsPath, caseStudyPath, entities, entityKinds, entityPath, executionPath, executionTitle, experiments, feature, improvementLink, improvementPath, improvements } from '@/lib/factory/evolution';
 import { compactTokens, featuredDate, featuredDelivery, featuredPrompts } from '@/lib/factory/featured-delivery';
 import { learningArticles, learningPath, learningSummary } from '@/content/factory/learning';
 import { EditorialCard, EditorialCards, EditorialNav, EditorialProse } from './FactoryEditorial';
-import FeaturedCostChart from './FeaturedCostChart';
+import FeaturedCostChart, { type ChartRow } from './FeaturedCostChart';
+import { promptExecutions, promptSummaries } from '@/lib/factory/prompt-records';
 import FeaturedConsumption from './FeaturedConsumption';
 import LearningLoop from './LearningLoop';
 import styles from './Overview.module.scss';
@@ -58,6 +59,31 @@ const iconPaths = {
 
 export default function SoftwareFactoryPage() {
   const { details, closeout, rootTokens, roots } = featuredDelivery;
+  // The public receipt catalogue is loaded on the server, not in the chart bundle.
+  // Keep exclusive root counters separate from reviewer/delegate totals.
+  const historicalRows: ChartRow[] = promptExecutions.map((execution) => {
+    const root = execution.streams.find((stream) => stream.parent === null);
+    const tokens = root?.exclusive?.total_tokens ?? null;
+    return {
+      id: execution.id, title: executionTitle(execution), date: execution.cutoff.slice(0, 10),
+      at: execution.cutoff, href: executionPath(execution.id), measured: tokens !== null,
+      tokens, seconds: execution.duration / 1_000, estimate: null, provenance: 'Published record',
+    };
+  });
+  // promptSummaries excludes original prompts whose cutoff already has a public receipt.
+  promptSummaries.forEach((prompt) => {
+    historicalRows.push({
+      id: prompt.id, title: featuredPrompts.find(({ cutoff }) => cutoff === prompt.cutoff)?.title ?? prompt.role,
+      date: prompt.cutoff.slice(0, 10), at: prompt.cutoff, href: caseStudyPath,
+      measured: true, tokens: prompt.usage.total_tokens, seconds: null, estimate: null,
+      provenance: prompt.provenance === 'canonical' ? 'Canonical summary' : 'Recovered native summary',
+    });
+  });
+  const originalRows: ChartRow[] = featuredPrompts.map((prompt) => ({
+    id: prompt.id, title: prompt.title, date: prompt.date, at: prompt.cutoff,
+    href: caseStudyPath, measured: prompt.measured, tokens: prompt.tokens, seconds: null, estimate: null,
+    provenance: prompt.provenance === 'canonical' ? 'Canonical' : 'Recovered native',
+  }));
   const caseStudy = learningArticles.find((article) => learningPath(article.slug) === caseStudyPath);
   const cover = caseStudy?.coverImage?.contexts.related;
   const minutes = Math.round((Date.parse(details.finished) - Date.parse(details.started)) / 60_000);
@@ -114,7 +140,7 @@ export default function SoftwareFactoryPage() {
           <h2 id="evidence-title">What does engineering delivery cost?</h2>
           <p>Token consumption reveals how much model work was observed. It does not, by itself, establish billed cost or efficiency. Explore the recorded executions and the limits of their measurements.</p>
         </EditorialProse>
-        <div className={styles.analytics}><FeaturedCostChart /><FeaturedConsumption /></div>
+        <div className={styles.analytics}><FeaturedCostChart history={historicalRows} featured={originalRows} /><FeaturedConsumption /></div>
         <Link className={styles.textAction} href={analyticsPath}>Explore all analytics</Link>
       </section>
 

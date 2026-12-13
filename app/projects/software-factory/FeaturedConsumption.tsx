@@ -7,8 +7,8 @@ export default function FeaturedConsumption() {
   const { reviewers, rootTokens, details } = featuredDelivery;
   const ordered = [...reviewers].sort((left, right) => right.tokens - left.tokens);
   return <article className={styles.panel}>
-    <h3>What the factory consumed</h3>
-    <p>Root prompt token composition</p>
+    <h3>Original Evolution consumption</h3>
+    <p>Featured delivery only · Root prompt token composition</p>
     <div className={styles.composition} aria-hidden="true">
       {featuredRootComposition.map(({ label, tokens }) => <span key={label} style={{ width: tokens / rootTokens * 100 + '%' }} />)}
     </div>

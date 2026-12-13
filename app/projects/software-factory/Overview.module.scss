@@ -154,9 +154,9 @@ a.textAction {
   display: block;
   margin-block-start: 0.75rem;
   line { stroke: var(--color-border-primary); stroke-dasharray: 3 4; }
-  text { fill: var(--color-text-secondary); font-size: 16px; }
+  text { fill: var(--color-text-secondary); font-size: 12px; }
   rect { fill: var(--color-link); }
-  .deliveryBar { fill: var(--color-accent); }
+  .partialBar { opacity: 0.65; }
   .chartValue { fill: var(--color-text-primary); font-weight: 700; }
 }
 
@@ -328,13 +328,30 @@ a.textAction {
   .compare { grid-template-columns: minmax(0, 1fr); }
 }
 
-.singleBucket {
-  padding-block: 1rem 0.25rem;
-  dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 0.75rem; margin: 0 0 0.75rem; }
-  dt { font-size: 0.875rem; line-height: 1.4; color: var(--color-text-secondary); }
-  dd { margin: 0.25rem 0 0; font-size: clamp(1.4rem, 2.5vw, 2rem); font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.chartControls {
+  display: grid;
+  gap: 0.55rem;
 }
-.chart { max-inline-size: 36.25rem; margin-inline: auto; }
-@media (max-width: 540px) {
-  .chart text { font-size: 19px; }
+
+.chartViewport {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  margin-block-start: 0.75rem;
+}
+
+.chartViewport .chart {
+  max-inline-size: none;
+  block-size: 230px;
+  margin: 0;
+}
+
+.chartTotals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.75rem;
+  margin: 0.75rem 0 0;
+
+  dt { font-size: 0.875rem; line-height: 1.4; color: var(--color-text-secondary); }
+  dd { margin: 0.25rem 0 0; font-size: clamp(1.25rem, 2vw, 1.6rem); font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
 }
