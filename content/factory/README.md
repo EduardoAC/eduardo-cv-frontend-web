@@ -235,3 +235,34 @@ The published list also includes summary-only JSON for the other Evolution
 feature prompts. Those downloads preserve the existing counters and cutoff.
 The detailed hook-verification record covers the matching summary and appears
 once in the list.
+
+## Private prompt trace contract 1.0.0
+
+D02 adds a library for inspecting one owner prompt. The existing Codex collector, version 1 execution receipt, public projection and historical records keep their current formats. The library performs no I/O or model requests. D03 will decide how the runtime supplies trace context.
+
+### Records
+
+| Record | Required fields and meaning |
+| --- | --- |
+| Trace | `schema_version`, `id`, `root_span_id`, `prompt_id`, `session_ref`, `task_ref`, `scopes`, `spans`, `usage_events`, `boundary`. Session and task references may be null. A retry of an owner prompt has its own trace. |
+| Scope | `id`, `stream_span_id`, `started_at`, `cutoff`, `evidence_ref`. Each native counter window belongs to its prompt or agent stream and may overlap another window. Unknown times are null. |
+| Span | `id`, `trace_id`, `parent_id`, `kind`, `status`, `attempt`, `retry_of`, `started_at`, `finished_at`, `capability`, `runtime`, `evidence_ref`, `coverage`. Kinds are prompt, agent, skill, tool, model request, direct and shared. Capability metadata contains an ID and nullable version. Runtime metadata contains the provider and nullable configured model, served model and effort. |
+| Usage event | `provider`, `identity`, `scope_id`, `request_span_id`, `owner_span_id`, `counter_semantics`, `evidence_ref`, `observed_at`, `method`, `associated_span_ids`, `raw_counters`, `usage`. Every event represents one observed model request. |
+
+Use stable, opaque identifiers and UTC millisecond timestamps. Scope evidence identifies the actual counter window. A verified boundary cites an attestation of complete, disjoint request ownership across the included streams. An unverified boundary carries its gap as a reason. Distinct IDs, terminal status and non-overlapping timestamps alone cannot establish inclusion. The generic library checks the contract and honours the caller's boundary attestation. The Codex adapter verifies the existing inclusion receipt against canonical execution boundaries and charges before marking it verified.
+
+Coverage is declared per span for **exclusive request ownership**. Completed coverage and evidenced emptiness cite evidence. Partial or unavailable coverage carries a reason. Status describes lifecycle separately. Failed, cancelled and interrupted attempts can still have measured usage. Span retries point to an earlier attempt of the same capability, kind and parent. The full lineage remains visible and usage of a failed attempt still counts when verified.
+
+### Accounting
+
+The provider and stable identity together identify each charge. Prefer a provider request ID. Use a stable event identity when native IDs are unavailable or the existing source already stores an opaque digest. Exact duplicates count once. Conflicting identities, two events for one model request, invalid hierarchies or counters, and a request assigned outside its native stream fail closed.
+
+A request belongs to its declared span parent. If the request start is known it must fall within that owner's known lifecycle. The provider observation may arrive later. Model-request spans preserve the observation, while the parent owns its charge exactly once. A request can be directly measured, deterministically assigned to its scoped owner, or owned by a shared span. Associations are evidence, with no allocated tokens. Estimated allocation is outside this contract.
+
+The provider adapter supplies normalized input, cached input, output, reasoning and total, using null for unknown counters. Uncached input is derived from input minus cached input. Reasoning stays part of output. Preserve provider-specific counters and semantics separately in the original event. Normalized arithmetic cannot use extra provider counters as new token charges.
+
+Every complete reconciled span has inclusive usage equal to exclusive usage plus its immediate children's inclusive usage. Missing events or counters leave the affected exclusive or inclusive total unavailable. Use the observed subtotals by native scope to see measured contributions. Requests in one native scope can reconcile together. Combining charges from multiple scopes requires verified boundaries. Overlap with unknown ownership leaves owner and reviewer observations separate. Zero exclusive usage requires explicit evidence of an empty scope.
+
+### Existing Codex receipts
+
+Use `traceFromCodexReceipt(execution, inclusionReceipt)` from the private adapter, then `reconcileTrace(trace)`. The adapter preserves the retained provider fields and records their legacy receipt semantics. It cannot recover counters or identifiers omitted by the old capture. Tool item activity stays visible with unknown usage when request ownership is unavailable. This conservative view can leave a total unavailable even where an older reader reports a verified stream total under its own narrower boundary. The original receipt and existing reader continue to support that historical interpretation.
