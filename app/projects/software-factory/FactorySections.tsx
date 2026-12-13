@@ -17,20 +17,42 @@ export function FactoryNav({ active }: { active: string }) {
   </nav>;
 }
 
+export type FactoryBreadcrumbItem = { label: string; href?: string };
+
+export function FactoryBreadcrumbs({ items }: { items: readonly FactoryBreadcrumbItem[] }) {
+  return <nav className={styles.breadcrumb} aria-label="Breadcrumb">
+    <ol>{items.map(({ label, href }, index) => <li key={index}>
+      {index === items.length - 1
+        ? <span aria-current="page">{label}</span>
+        : href ? <Link href={href}>{label}</Link> : <span>{label}</span>}
+    </li>)}</ol>
+  </nav>;
+}
+
+export function FactoryNavigation({ active, items }: {
+  active: string; items?: readonly FactoryBreadcrumbItem[];
+}) {
+  return <div className={styles.navigationGroup}>
+    {items && <FactoryBreadcrumbs items={items} />}
+    <FactoryNav active={active} />
+  </div>;
+}
+
 export function FactoryHeader({ section, title, description }: {
   section: string; title: string; description?: string;
 }) {
   const sectionLabel = navigation.find(([, key]) => key === section)?.[0];
+  const items: FactoryBreadcrumbItem[] = [
+    { label: 'Projects', href: '/projects' },
+    { label: 'Software Factory', href: factoryPath },
+  ];
+  if (section && sectionLabel && sectionLabel !== title) {
+    items.push({ label: sectionLabel, href: factoryPath + '/' + section });
+  }
+  if (section || title !== 'Software Factory') items.push({ label: title });
+
   return <>
-    <nav className={styles.breadcrumb} aria-label="Breadcrumb">
-      <ol>
-        <li><Link href={factoryPath}>Software Factory</Link></li>
-        {sectionLabel && sectionLabel !== title
-          && <li><Link href={factoryPath + '/' + section}>{sectionLabel}</Link></li>}
-        <li aria-current="page">{title}</li>
-      </ol>
-    </nav>
-    <FactoryNav active={section} />
+    <FactoryNavigation active={section} items={items} />
     <header className={styles.subpageHeader}>
       <h1>{title}</h1>
       {description && <p className={styles.lead}>{description}</p>}

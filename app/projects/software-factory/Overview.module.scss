@@ -1,4 +1,4 @@
-@use '../../../styles/utilities/editorial';
+@use './factory-design' as design;
 
 .overview {
   text-align: left;
@@ -12,20 +12,24 @@
 
 .overview .hero {
   margin-block-end: 0;
-  padding-block-end: clamp(1.7rem, 4vw, 3.25rem);
+  padding-block-end: design.$section-space;
 }
 
 .hero .eyebrow, .eyebrow {
   margin-block: 0 0.65rem;
   color: var(--color-text-secondary);
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: 0.8125rem;
+  font-weight: 700;
   line-height: 1.5;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
 }
 
 .hero .lead {
   max-inline-size: 66ch;
-  margin-block-end: 1.25rem;
+  margin-block-end: 0.35rem;
+  font-size: clamp(1.125rem, 1rem + 0.4vw, 1.25rem);
+  line-height: 1.55;
 }
 
 .actions {
@@ -35,25 +39,19 @@
   gap: 0.65rem 1rem;
   margin-block-start: 1.4rem;
 
-  a { @include editorial.action; }
-  a.primary { @include editorial.primary-control; }
+  a { @include design.control; }
+  a.primary { @include design.control(true); }
 }
 
 .section {
   display: grid;
-  gap: clamp(1rem, 2.3vw, 1.65rem);
-  padding-block: clamp(1.7rem, 4vw, 3.25rem);
+  gap: design.$card-gap;
+  padding-block: design.$section-space;
   border-block-end: 1px solid var(--color-border-subtle);
 }
 
-.textAction {
-  width: fit-content;
-  color: var(--color-link);
-  font-size: 0.95rem;
-  line-height: 1.5;
-  font-weight: 600;
-
-  &:hover { color: var(--color-link-hover); }
+a.textAction {
+  @include design.control(true);
 }
 
 .steps, .kpis {
@@ -108,17 +106,15 @@
 
 .analytics, .story, .directory {
   display: grid;
-  gap: clamp(1rem, 1.8vw, 1.6rem);
+  gap: design.$card-gap;
 }
 
 .panel {
-  @include editorial.archive-panel;
-  min-inline-size: 0;
-  padding: clamp(1.1rem, 2.5vw, 1.6rem);
+  @include design.panel;
 
   h3 {
     margin-block: 0 0.45rem;
-    font-size: clamp(1.45rem, 2.1vw, 1.65rem);
+    font-size: design.$card-title;
     line-height: 1.25;
   }
 
@@ -146,9 +142,9 @@
   max-inline-size: 100%;
 
   button {
-    @include editorial.control;
+    @include design.control;
 
-    &[aria-pressed='true'] { @include editorial.primary-control; }
+    &[aria-pressed='true'] { @include design.control(true); }
   }
 }
 
@@ -249,10 +245,11 @@
   inline-size: 100%;
   block-size: auto;
   border: 1px solid var(--color-border-subtle);
-  border-radius: 0.85rem;
+  border-radius: 0.5rem;
 }
 
-.storyBody { align-self: center; }
+.story { position: relative; }
+.storyBody { align-self: center; min-inline-size: 0; }
 
 .storyEvidence {
   grid-column: 1 / -1;
@@ -314,11 +311,12 @@
 
 @media (min-width: 769px) {
   .steps, .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .story { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
-  .directory { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .story:has(> .storyImage) { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+  .directory { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (min-width: 1024px) {
+  .directory { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .analytics { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: start; }
   .overview .lessonCards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
