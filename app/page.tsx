@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description,
       images: [
-        `${baseUrl}/images/profiles/eduardo-aparicio-cardenes-homepage-490px.png`
+        `${baseUrl}/images/eduardo-aparicio-cardenes-software-engineer.jpg`
       ],
     },
   };
