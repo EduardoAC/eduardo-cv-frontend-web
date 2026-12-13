@@ -149,3 +149,12 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+.capabilityCard a:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (min-width: 1180px) {
+  .archive .capabilityGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

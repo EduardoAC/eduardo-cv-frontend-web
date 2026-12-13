@@ -51,7 +51,7 @@ export function EditorialCards({ children, className = '' }: { children: ReactNo
 }
 
 export function EditorialCard({ title, href, date, summary, readingTime, image, imageAlt, action, headingLevel = 2, children }: {
-  title: string; href: string; date?: string; summary: string; readingTime?: number;
+  title: string; href: string; date: string; summary: string; readingTime?: number;
   image?: BlogResponsiveImageContext; imageAlt?: string; action: string; headingLevel?: 2 | 3; children?: ReactNode;
 }) {
   const Heading = headingLevel === 3 ? 'h3' : 'h2';
@@ -68,10 +68,10 @@ export function EditorialCard({ title, href, date, summary, readingTime, image, 
           <Heading className={cardStyles['blog-card-title']}>
             {title}
           </Heading>
-          {(date || readingTime !== undefined) && <div className={cardStyles['blog-card-meta']}>
-            {date && <time dateTime={date}>{formatEditorialDate(date)}</time>}
-            {readingTime !== undefined && <span>{date ? '• ' : ''}{readingTime} min read</span>}
-          </div>}
+          <div className={cardStyles['blog-card-meta']}>
+            <time dateTime={date}>{formatEditorialDate(date)}</time>
+            {readingTime !== undefined && <span>• {readingTime} min read</span>}
+          </div>
         </header>
         <p className={cardStyles['blog-card-description']}>{summary}</p>
         {children}

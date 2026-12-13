@@ -253,8 +253,11 @@ test('Factory capability directories use the Blog archive roles and retain every
     await visit(page, '/blog');
     const titleStyle = await computed(heading, roles);
     const leadStyle = await computed(lead, roles);
-    const blogCard = page.locator('.snap-card').filter({ has: page.getByRole('link', { name: 'Read article →' }) }).first();
-    const cardStyle = await computed(blogCard, surface);
+    const blogCard = page.locator('.snap-card').filter({ has: page.getByRole('link', { name: 'Explore topic' }) }).first();
+    const cardStyle = await computed(blogCard, [...surface, 'background-image']);
+    const cardTitle = await computed(blogCard.getByRole('heading'), roles);
+    const cardLead = await computed(blogCard.locator('p'), roles);
+    const cardAction = await computed(blogCard.getByRole('link'), roles);
 
     for (const kind of ['agents', 'skills', 'tools']) {
       await visit(page, root + '/' + kind);
@@ -266,7 +269,11 @@ test('Factory capability directories use the Blog archive roles and retain every
         .map((file) => root + '/' + kind + '/' + file.slice(0, -5)).sort();
       assert.ok(published.length);
       assert.deepEqual(targets.slice().sort(), published);
-      assert.deepEqual(await computed(page.locator('main .snap-card').first(), surface), cardStyle);
+      const capability = page.locator('main .snap-card').first();
+      assert.deepEqual(await computed(capability, [...surface, 'background-image']), cardStyle);
+      assert.deepEqual(await computed(capability.getByRole('heading'), roles), cardTitle);
+      assert.deepEqual(await computed(capability.locator('p'), roles), cardLead);
+      assert.deepEqual(await computed(capability.getByRole('link'), roles), cardAction);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
     }
     await page.close();
