@@ -5,22 +5,27 @@ import { useCallback, useState } from 'react';
 import type { BlogResponsiveImageContext } from '@/lib/blog/markdown';
 import styles from './FactoryEditorial.module.scss';
 
-// Keep the card usable when a published image or responsive candidate is missing.
-// The actual asset URLs still need to be verified in the exported website.
-export default function FactoryImage({ image, alt, className }: {
-  image: BlogResponsiveImageContext; alt: string; className: string;
+export default function FactoryImage({ image, fallbackSrc, alt, className }: {
+  image?: BlogResponsiveImageContext; fallbackSrc?: string; alt: string; className: string;
 }) {
-  const [failedSource, setFailedSource] = useState<string | null>(null);
-  const source = image.src + '|' + (image.srcSet ?? '');
+  const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set());
+  const responsiveKey = image ? image.src + '|' + (image.srcSet ?? '') : undefined;
+  const useResponsive = !!responsiveKey && !failed.has(responsiveKey);
+  const originalKey = fallbackSrc ? 'original|' + fallbackSrc : undefined;
+  const source = useResponsive ? image?.src : originalKey && !failed.has(originalKey) ? fallbackSrc : undefined;
+  const activeKey = useResponsive ? responsiveKey : originalKey;
+  const markFailed = useCallback(() => {
+    if (!activeKey) return;
+    setFailed((previous) => previous.has(activeKey) ? previous : new Set([...previous, activeKey]));
+  }, [activeKey]);
   const checkImage = useCallback((element: HTMLImageElement | null) => {
-    if (element?.complete && element.naturalWidth === 0) setFailedSource(source);
-  }, [source]);
+    if (element?.complete && element.naturalWidth === 0) markFailed();
+  }, [markFailed]);
 
-  if (failedSource === source) {
-    return alt ? <span className={styles.imageFallback}>{alt}</span> : null;
-  }
+  if (!source) return alt ? <span className={styles.imageFallback}>{alt}</span> : null;
 
-  return <img ref={checkImage} className={className} src={image.src} srcSet={image.srcSet} sizes={image.sizes}
-    width={image.width} height={image.height} alt={alt} loading="lazy" decoding="async"
-    onError={() => setFailedSource(source)} />;
+  return <img key={activeKey} ref={checkImage} className={className} src={source}
+    srcSet={useResponsive ? image?.srcSet : undefined} sizes={useResponsive ? image?.sizes : undefined}
+    width={image?.width} height={image?.height} alt={alt} loading="lazy" decoding="async"
+    onError={markFailed} />;
 }

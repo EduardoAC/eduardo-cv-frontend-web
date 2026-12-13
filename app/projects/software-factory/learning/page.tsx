@@ -12,7 +12,7 @@ export default function LearningPage() {
     <EditorialCards>{learningArticles.map((article) =>
       <EditorialCard key={article.slug} title={article.title} href={learningPath(article.slug)}
         date={article.date} action="Read article" summary={learningSummary(article)} readingTime={article.readingTime}
-        image={article.coverImage?.contexts.card ?? undefined} imageAlt={article.imageAlt ?? undefined} />,
+        image={article.coverImage?.contexts.card ?? undefined} imageFallbackSrc={article.image ?? undefined} imageAlt={article.imageAlt ?? undefined} />,
     )}</EditorialCards>
   </EditorialArchive>;
 }

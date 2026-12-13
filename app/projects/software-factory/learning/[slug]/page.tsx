@@ -1,6 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import Container from '@/components/layout/Container';
 import { notFound } from 'next/navigation';
 import BlogPost from '@/components/blog/BlogPost';
 import { generateMetaTags } from '@/lib/blog/seo';
@@ -21,7 +19,7 @@ async function lookup({ params }: Props) {
     { label: 'Projects', href: '/projects' },
     { label: 'Software Factory', href: factoryPath },
     { label: 'Learning', href: factoryPath + '/learning' },
-    { label: post.title, isVisuallyHidden: true },
+    { label: post.title },
   ];
   return { post, breadcrumbs, meta: generateMetaTags(post, siteUrl, {
     path: learningPath(post.slug), breadcrumbs, section: 'Software Factory',
@@ -55,10 +53,9 @@ export default async function LearningArticlePage(props: Props) {
   return <main className={styles.detail}>
     <script type="application/ld+json" nonce="structured-data-nonce"
       dangerouslySetInnerHTML={{ __html: JSON.stringify(meta.structuredData).replace(/</g, '\\u003c') }} />
-    <EditorialNav section="learning" />
-    <Container padding="small" variant="wide">
-      <Link className={styles.back} href={factoryPath + '/learning'}>Back to Learning</Link>
-    </Container>
-    <BlogPost post={{ ...post, description: standfirst }} canonicalUrl={meta.canonical} breadcrumbs={breadcrumbs} relatedPosts={[]} seriesContext={null} />
+    <BlogPost post={{ ...post, description: standfirst }} canonicalUrl={meta.canonical} breadcrumbs={breadcrumbs}
+      relatedPosts={[]} seriesContext={null}
+      navigation={<EditorialNav section="learning" items={breadcrumbs} />}
+      containerClassName={styles.container} headerClassName={styles.learningHeader} bodyClassName={styles.learningBody} />
   </main>;
 }

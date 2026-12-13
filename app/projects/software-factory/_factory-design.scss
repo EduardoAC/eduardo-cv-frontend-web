@@ -20,30 +20,32 @@ $control-radius: 0.5rem;
   border-radius: $card-radius;
 }
 
+// Match the Mentoring page's shared control geometry.
 @mixin control($primary: false) {
-  @include editorial.action;
+  @include editorial.control;
   @if $primary { @include editorial.primary-control; }
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   align-self: flex-start;
   box-sizing: border-box;
   inline-size: fit-content;
   max-inline-size: 100%;
-  min-block-size: 2.75rem;
-  padding: 0.65rem 0.9rem;
   border-radius: $control-radius;
-  font-family: inherit;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  line-height: 1.35;
   text-align: center;
-  text-decoration: none;
   white-space: normal;
   overflow-wrap: anywhere;
   &:hover { text-decoration: none; }
-  &:focus-visible {
-    outline: 2px solid var(--color-focus-ring);
-    outline-offset: 3px;
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    &:hover { transform: none; }
   }
+}
+
+@mixin container {
+  --factory-gutter: clamp(1.125rem, 5vw, 2rem);
+  box-sizing: border-box;
+  inline-size: min(calc(100% - 2 * var(--factory-gutter)), 73rem);
+  max-inline-size: none;
+  min-inline-size: 0;
+  margin-inline: auto;
+  padding: 1rem 0 clamp(3rem, 6vw, 5rem);
+  text-align: start;
 }

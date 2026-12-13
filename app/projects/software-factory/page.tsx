@@ -3,8 +3,6 @@ import Link from 'next/link';
 import { analyticsPath, caseStudyPath, entities, entityKinds, entityPath, experiments, feature, improvementLink, improvementPath, improvements } from '@/lib/factory/evolution';
 import { compactTokens, featuredDate, featuredDelivery, featuredPrompts } from '@/lib/factory/featured-delivery';
 import { learningArticles, learningPath, learningSummary } from '@/content/factory/learning';
-import archiveStyles from '@/components/blog/Blog.module.scss';
-import Container from '@/components/layout/Container';
 import { EditorialCard, EditorialCards, EditorialNav, EditorialProse } from './FactoryEditorial';
 import FeaturedCostChart from './FeaturedCostChart';
 import FeaturedConsumption from './FeaturedConsumption';
@@ -77,12 +75,12 @@ export default function SoftwareFactoryPage() {
 
   return <main>
     <script type="application/ld+json" nonce="structured-data-nonce" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
-    <Container padding="small" className={styles.overview}>
-      <EditorialNav section="" embedded items={[
+    <div className={`${editorialStyles.container} ${styles.overview}`}>
+      <EditorialNav section="" items={[
         { label: 'Projects', href: '/projects' },
         { label: 'Software Factory' },
       ]} />
-      <header className={`${archiveStyles['blog-header']} ${editorialStyles.heading} ${styles.hero}`} id="overview">
+      <header className={`${editorialStyles.heading} ${styles.hero}`} id="overview">
         <p className={styles.eyebrow}>Engineering experiment · Ongoing</p>
         <h1 className="text-align-left">Building a Software Factory That Learns</h1>
         <p className={styles.lead}>What if every engineering task made the next one cheaper, faster and more reliable?</p>
@@ -126,7 +124,7 @@ export default function SoftwareFactoryPage() {
           <p>Improving the factory consumes resources. I record that investment and compare later accepted work against equivalent quality requirements. Savings are only established when the evidence supports them.</p>
         </EditorialProse>
         <article className={`${styles.panel} ${styles.story}`}>
-          {cover && <FactoryImage image={cover} alt={caseStudy?.imageAlt ?? ''} className={styles.storyImage} />}
+          {(cover || caseStudy?.image) && <FactoryImage image={cover} fallbackSrc={caseStudy?.image ?? undefined} alt={caseStudy?.imageAlt ?? ''} className={styles.storyImage} />}
           <div className={styles.storyBody}>
             <p className={styles.eyebrow}>Featured case study · {featuredDate}</p>
             <h3>{caseStudy?.title}</h3>
@@ -187,7 +185,7 @@ export default function SoftwareFactoryPage() {
         <EditorialCards className={styles.lessonCards}>
           {learningArticles.slice(1, 4).map((article) => <EditorialCard key={article.slug} title={article.title} href={learningPath(article.slug)}
             date={article.date} readingTime={article.readingTime} summary={learningSummary(article)} headingLevel={3} action="Read article"
-            image={article.coverImage?.contexts.card ?? undefined} imageAlt={article.imageAlt ?? undefined} />)}
+            image={article.coverImage?.contexts.card ?? undefined} imageFallbackSrc={article.image ?? undefined} imageAlt={article.imageAlt ?? undefined} />)}
         </EditorialCards>
         <Link className={styles.textAction} href={pagePath + '/learning'}>All engineering lessons</Link>
       </section>
@@ -200,6 +198,6 @@ export default function SoftwareFactoryPage() {
           <ul>{experiments.map(({ id, label }) => <li key={id}><Link href={analyticsPath + '#' + id}>{label}</Link></li>)}</ul>
         </EditorialProse>
       </section>
-    </Container>
+    </div>
   </main>;
 }
