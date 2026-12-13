@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-img-element */
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { analyticsPath, caseStudyPath, entities, entityKinds, entityPath, experiments, feature, improvementLink, improvementPath, improvements } from '@/lib/factory/evolution';
@@ -11,6 +10,8 @@ import FeaturedCostChart from './FeaturedCostChart';
 import FeaturedConsumption from './FeaturedConsumption';
 import LearningLoop from './LearningLoop';
 import styles from './Overview.module.scss';
+import FactoryImage from './FactoryImage';
+import editorialStyles from './FactoryEditorial.module.scss';
 
 const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL ?? 'https://eduardoac.dev').replace(/\/$/, '');
 const pagePath = '/projects/software-factory';
@@ -81,7 +82,7 @@ export default function SoftwareFactoryPage() {
         { label: 'Projects', href: '/projects' },
         { label: 'Software Factory' },
       ]} />
-      <header className={`${archiveStyles['blog-header']} ${styles.hero}`} id="overview">
+      <header className={`${archiveStyles['blog-header']} ${editorialStyles.heading} ${styles.hero}`} id="overview">
         <p className={styles.eyebrow}>Engineering experiment · Ongoing</p>
         <h1 className="text-align-left">Building a Software Factory That Learns</h1>
         <p className={styles.lead}>What if every engineering task made the next one cheaper, faster and more reliable?</p>
@@ -91,7 +92,7 @@ export default function SoftwareFactoryPage() {
         </EditorialProse>
         <div className={styles.actions}>
           <Link className={styles.primary} href="#cost">Explore the analytics</Link>
-          <Link href={caseStudyPath}>Read the latest case study →</Link>
+          <Link href={caseStudyPath}>Read the latest case study</Link>
         </div>
       </header>
 
@@ -116,7 +117,7 @@ export default function SoftwareFactoryPage() {
           <p>Token consumption reveals how much model work was observed. It does not, by itself, establish billed cost or efficiency. Explore the recorded executions and the limits of their measurements.</p>
         </EditorialProse>
         <div className={styles.analytics}><FeaturedCostChart /><FeaturedConsumption /></div>
-        <Link className={styles.textAction} href={analyticsPath}>Explore all analytics →</Link>
+        <Link className={styles.textAction} href={analyticsPath}>Explore all analytics</Link>
       </section>
 
       <section id="case-study" className={styles.section} aria-labelledby="efficiency-title">
@@ -125,13 +126,12 @@ export default function SoftwareFactoryPage() {
           <p>Improving the factory consumes resources. I record that investment and compare later accepted work against equivalent quality requirements. Savings are only established when the evidence supports them.</p>
         </EditorialProse>
         <article className={`${styles.panel} ${styles.story}`}>
-          {cover && <img className={styles.storyImage} src={cover.src} srcSet={cover.srcSet} sizes={cover.sizes}
-            width={cover.width} height={cover.height} alt={caseStudy?.imageAlt ?? ''} loading="lazy" decoding="async" />}
+          {cover && <FactoryImage image={cover} alt={caseStudy?.imageAlt ?? ''} className={styles.storyImage} />}
           <div className={styles.storyBody}>
             <p className={styles.eyebrow}>Featured case study · {featuredDate}</p>
             <h3>{caseStudy?.title}</h3>
             {caseStudy && <p>{learningSummary(caseStudy)}</p>}
-            <Link className={styles.textAction} href={caseStudyPath}>Read the complete case study →</Link>
+            <Link className={styles.textAction} href={caseStudyPath}>Read the complete case study</Link>
           </div>
           <div className={styles.storyEvidence}>
             <div className={styles.compare}>
@@ -144,7 +144,7 @@ export default function SoftwareFactoryPage() {
             </dl>
           </div>
         </article>
-        <Link className={styles.textAction} href={improvementPath}>Explore improvements →</Link>
+        <Link className={styles.textAction} href={improvementPath}>Explore improvements</Link>
       </section>
 
       <section className={styles.section} aria-labelledby="directory-title">
@@ -162,7 +162,7 @@ export default function SoftwareFactoryPage() {
               <div className={styles.profileLinks}>
                 {links.map(([slug, label]) => <Link key={slug} href={entityPath(kind, slug)}>{label}</Link>)}
               </div>
-              <Link className={styles.textAction} href={entityPath(kind)}>Explore all {count} {kind} →</Link>
+              <Link className={styles.textAction} href={entityPath(kind)}>Explore all {count} {kind}</Link>
             </article>;
           })}
         </div>
@@ -189,7 +189,7 @@ export default function SoftwareFactoryPage() {
             date={article.date} readingTime={article.readingTime} summary={learningSummary(article)} headingLevel={3} action="Read article"
             image={article.coverImage?.contexts.card ?? undefined} imageAlt={article.imageAlt ?? undefined} />)}
         </EditorialCards>
-        <Link className={styles.textAction} href={pagePath + '/learning'}>All engineering lessons →</Link>
+        <Link className={styles.textAction} href={pagePath + '/learning'}>All engineering lessons</Link>
       </section>
 
       <section className={styles.section} aria-labelledby="method-title">

@@ -1,10 +1,7 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { entities, entityHistory, entityKinds, entityPath } from '@/lib/factory/evolution';
 import { capabilitySummary, directoryLead } from '@/content/factory/capability-editorial';
-import Card from '@/components/content/Card';
-import topicStyles from '@/components/blog/Blog.module.scss';
-import { EditorialArchive } from '../FactoryEditorial';
+import { EditorialArchive, EditorialCard, EditorialCards } from '../FactoryEditorial';
 import styles from '../FactoryEditorial.module.scss';
 import { factoryMetadata } from '../FactorySections';
 
@@ -34,23 +31,16 @@ const actions = { agents: 'Explore agent', skills: 'Explore skill', tools: 'Expl
 export default async function DirectoryPage(props: Props) {
   const { kind, title } = await getDirectory(props);
   return <EditorialArchive section={kind} title={title} lead={directoryLead[kind]}>
-    <ul className={`${topicStyles['topic-hub-grid']} ${styles.capabilityGrid}`}>
+    <EditorialCards>
       {entities.filter((entity) => entity.kind === kind).map((entity) => {
         const observed = entityHistory(entity).length;
-        return <li key={entity.slug}>
-          <Card className={`${topicStyles['topic-hub-card']} ${styles.capabilityCard}`}>
-            <h2 className={topicStyles['topic-hub-title']}>{entity.label}</h2>
-            <p>{capabilitySummary(entity)}</p>
-            {observed > 0 && <div className={topicStyles['topic-hub-meta']}>
-              <small className={topicStyles['topic-hub-count']}>{observed} observed {observed === 1 ? 'invocation' : 'invocations'}</small>
-            </div>}
-            <Link className={`snap-link snap-read-more ${topicStyles['topic-hub-cta']}`}
-              href={entityPath(kind, entity.slug)} aria-label={`${actions[kind]}: ${entity.label}`}>
-              {actions[kind]} →
-            </Link>
-          </Card>
-        </li>;
+        return <EditorialCard key={entity.slug} title={entity.label} href={entityPath(kind, entity.slug)}
+          summary={capabilitySummary(entity)} action={actions[kind]}>
+          {observed > 0 && <small className={styles.cardMeta}>
+            {observed} observed {observed === 1 ? 'invocation' : 'invocations'}
+          </small>}
+        </EditorialCard>;
       })}
-    </ul>
+    </EditorialCards>
   </EditorialArchive>;
 }

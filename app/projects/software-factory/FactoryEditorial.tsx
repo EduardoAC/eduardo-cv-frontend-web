@@ -1,16 +1,14 @@
-/* eslint-disable @next/next/no-img-element */
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import archiveStyles from '@/components/blog/Blog.module.scss';
-import cardStyles from '@/components/blog/BlogList.module.scss';
 import articleStyles from '@/components/blog/BlogPost.module.scss';
-import Card from '@/components/content/Card';
 import Container from '@/components/layout/Container';
 import type { BlogResponsiveImageContext } from '@/lib/blog/markdown';
 import { factoryPath, navigation } from '@/lib/factory/evolution';
 import { FactoryNavigation, type FactoryBreadcrumbItem } from './FactorySections';
 import factoryStyles from './SoftwareFactoryPage.module.scss';
 import styles from './FactoryEditorial.module.scss';
+import FactoryImage from './FactoryImage';
 
 export const formatEditorialDate = (date: string) => new Intl.DateTimeFormat('en-GB', {
   dateStyle: 'long', timeZone: 'UTC',
@@ -40,7 +38,7 @@ export function EditorialArchive({ section, title, lead, children }: {
         { label: 'Software Factory', href: factoryPath },
         { label },
       ]} />
-      <header className={archiveStyles['blog-header']}>
+      <header className={`${archiveStyles['blog-header']} ${styles.heading}`}>
         <h1 className="text-align-left">{title}</h1>
         <p>{lead}</p>
       </header>
@@ -50,38 +48,31 @@ export function EditorialArchive({ section, title, lead, children }: {
 }
 
 export function EditorialCards({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <ul className={`${cardStyles.blogList} ${styles.cards} ${className}`.trimEnd()}>{children}</ul>;
+  return <ul className={`${styles.cards} ${className}`.trimEnd()}>{children}</ul>;
 }
 
 export function EditorialCard({ title, href, date, summary, readingTime, image, imageAlt, action, headingLevel = 2, children }: {
-  title: string; href: string; date: string; summary: string; readingTime?: number;
+  title: string; href: string; date?: string; summary: string; readingTime?: number;
   image?: BlogResponsiveImageContext; imageAlt?: string; action: string; headingLevel?: 2 | 3; children?: ReactNode;
 }) {
   const Heading = headingLevel === 3 ? 'h3' : 'h2';
 
-  return <li className={cardStyles.blogListItem}>
-    <Card className={`${cardStyles['blog-card']} ${styles.card}`}>
-      {image && <div className={cardStyles['blog-image-frame']}
-        style={{ '--blog-image-aspect': `${image.width} / ${image.height}` } as CSSProperties}>
-        <img className={cardStyles['blog-image']} src={image.src} srcSet={image.srcSet} sizes={image.sizes}
-          width={image.width} height={image.height} alt={imageAlt ?? title} loading="lazy" decoding="async" />
-      </div>}
-      <div className={`${cardStyles['blog-card-body']} ${styles.cardBody}`}>
-        <header className={cardStyles['blog-card-header']}>
-          <Heading className={cardStyles['blog-card-title']}>
-            {title}
-          </Heading>
-          <div className={cardStyles['blog-card-meta']}>
-            <time dateTime={date}>{formatEditorialDate(date)}</time>
-            {readingTime !== undefined && <span>• {readingTime} min read</span>}
-          </div>
+  return <li className={styles.cardItem}>
+    <article className={styles.card}>
+      {image && <FactoryImage image={image} alt={imageAlt ?? title} className={styles.cardImage} />}
+      <div className={styles.cardBody}>
+        <header className={styles.cardHeader}>
+          <Heading className={styles.cardTitle}>{title}</Heading>
+          {(date || readingTime !== undefined) && <div className={styles.cardMeta}>
+            {date && <time dateTime={date}>{formatEditorialDate(date)}</time>}
+            {readingTime !== undefined && <span>{date && '• '}{readingTime} min read</span>}
+          </div>}
         </header>
-        <p className={cardStyles['blog-card-description']}>{summary}</p>
+        <p className={styles.cardDescription}>{summary}</p>
         {children}
-        <Link className={`snap-link snap-read-more ${cardStyles['blog-card-read-more']} ${styles.cardAction}`}
-          href={href} aria-label={`${action}: ${title}`}>{action} →</Link>
+        <Link className={styles.cardAction} href={href} aria-label={`${action}: ${title}`}>{action}</Link>
       </div>
-    </Card>
+    </article>
   </li>;
 }
 
@@ -108,7 +99,7 @@ export function EditorialRecord({ section, title, lead, children }: {
         { label: title },
       ]} />
       <Link className={styles.back} href={parent}>Back to {label}</Link>
-      <header className={articleStyles['blog-post-header']}>
+      <header className={`${articleStyles['blog-post-header']} ${styles.recordHeading}`}>
         <div className={articleStyles['blog-post-header-content']}>
           <h1 className={`text-align-left ${articleStyles['blog-post-title']}`}>{title}</h1>
           <p className={articleStyles['blog-post-dek']}>{lead}</p>

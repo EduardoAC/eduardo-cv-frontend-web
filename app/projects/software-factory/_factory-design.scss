@@ -1,0 +1,49 @@
+// Factory-local composition of the site's existing editorial design primitives.
+@use '../../../styles/utilities/editorial';
+
+$page-title: clamp(2.125rem, 1.65rem + 2vw, 3.25rem);
+$section-title: clamp(1.5rem, 1.25rem + 1vw, 2.125rem);
+$card-title: clamp(1.2rem, 1.1rem + 0.4vw, 1.4rem);
+$body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+$body-line: 1.65;
+$card-gap: clamp(1rem, 1.8vw, 1.5rem);
+$card-padding: clamp(1rem, 1.6vw, 1.25rem);
+$section-space: clamp(1.5rem, 3vw, 2.5rem);
+$card-radius: 0.875rem;
+$control-radius: 0.5rem;
+
+@mixin panel {
+  @include editorial.archive-panel;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: $card-padding;
+  border-radius: $card-radius;
+}
+
+@mixin control($primary: false) {
+  @include editorial.action;
+  @if $primary { @include editorial.primary-control; }
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  box-sizing: border-box;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: $control-radius;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  &:hover { text-decoration: none; }
+  &:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 3px;
+  }
+}

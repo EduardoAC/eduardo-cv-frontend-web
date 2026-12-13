@@ -1,5 +1,6 @@
 @use '../../../styles/utilities/editorial';
 @use '../../../styles/utilities/mixins';
+@use './factory-design' as design;
 
 .page {
   --editorial-gutter: clamp(1.125rem, 5vw, 2rem);
@@ -253,9 +254,7 @@
   ul { display: flex; flex-wrap: wrap; gap: 0.7rem; margin: 1rem 0 0; padding: 0; list-style: none; }
 
   a {
-    @include editorial.control;
-    border-radius: 0.5rem;
-    text-decoration: none;
+    @include design.control;
   }
 }
 
@@ -503,7 +502,7 @@
     color: var(--color-text-primary);
     background: var(--site-page-background);
     border: 1px solid var(--color-border-subtle);
-    border-radius: 0.375rem;
+    border-radius: design.$control-radius;
     min-block-size: 2.75rem;
     min-inline-size: 0;
     max-inline-size: 100%;

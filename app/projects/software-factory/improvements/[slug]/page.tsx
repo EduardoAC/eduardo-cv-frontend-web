@@ -31,7 +31,7 @@ export default async function ImprovementPage(props: Props) {
     <EditorialNav section="improvements" />
     <Container as="article" padding="small" variant="wide" className={articleStyles['blog-post-page']}>
       <Link className={styles.back} href={improvementPath}>Back to Improvements</Link>
-      <header className={articleStyles['blog-post-header']}>
+      <header className={`${articleStyles['blog-post-header']} ${styles.recordHeading}`}>
         <Breadcrumbs className={articleStyles['blog-post-breadcrumbs']} items={[
           { label: 'Software Factory', href: factoryPath },
           { label: 'Improvements', href: improvementPath },
