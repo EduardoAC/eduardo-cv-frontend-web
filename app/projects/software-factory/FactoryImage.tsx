@@ -16,7 +16,12 @@ export default function FactoryImage({ image, fallbackSrc, alt, className }: {
   const activeKey = useResponsive ? responsiveKey : originalKey;
   const markFailed = useCallback(() => {
     if (!activeKey) return;
-    setFailed((previous) => previous.has(activeKey) ? previous : new Set([...previous, activeKey]));
+    setFailed((previous) => {
+      if (previous.has(activeKey)) return previous;
+      const next = new Set(Array.from(previous));
+      next.add(activeKey);
+      return next;
+    });
   }, [activeKey]);
   const checkImage = useCallback((element: HTMLImageElement | null) => {
     if (element?.complete && element.naturalWidth === 0) markFailed();

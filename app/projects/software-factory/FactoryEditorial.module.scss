@@ -130,8 +130,8 @@ header.heading, header.recordHeading {
 }
 
 .cardBody > a.cardAction {
-  @include design.control(true);
   margin-block-start: auto;
+  @include design.control(true);
 }
 
 .cardBody > :nth-last-child(2) { margin-block-end: 0.35rem; }

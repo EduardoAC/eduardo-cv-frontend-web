@@ -124,7 +124,7 @@ export default function SoftwareFactoryPage() {
           <p>Improving the factory consumes resources. I record that investment and compare later accepted work against equivalent quality requirements. Savings are only established when the evidence supports them.</p>
         </EditorialProse>
         <article className={`${styles.panel} ${styles.story}`}>
-          {(cover || caseStudy?.image) && <FactoryImage image={cover} fallbackSrc={caseStudy?.image ?? undefined} alt={caseStudy?.imageAlt ?? ''} className={styles.storyImage} />}
+          {(cover || caseStudy?.image) && <FactoryImage image={cover ?? undefined} fallbackSrc={caseStudy?.image ?? undefined} alt={caseStudy?.imageAlt ?? ''} className={styles.storyImage} />}
           <div className={styles.storyBody}>
             <p className={styles.eyebrow}>Featured case study · {featuredDate}</p>
             <h3>{caseStudy?.title}</h3>

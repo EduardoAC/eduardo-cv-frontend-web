@@ -298,7 +298,10 @@ a.textAction {
   a { font-size: 0.9375rem; line-height: 1.5; }
 }
 
-.entity > a.textAction { @include design.control(true); margin-block-start: auto; }
+.entity > a.textAction {
+  margin-block-start: auto;
+  @include design.control(true);
+}
 
 .visuallyHidden {
   position: absolute;
