@@ -109,8 +109,8 @@ export default async function ExecutionPage(props: Props) {
     <EvidenceSection id="breakdown" title="Execution breakdown">
       <EditorialProse>
         {breakdown ? <>
-          <p>Inclusive usage covers a node and its verified descendants. Exclusive usage covers requests attributed directly to the node. A scoped allocation assigns measured requests to one activity for analysis. Each request is counted once.</p>
-          {breakdown.mode === 'legacy' && <p>The published stream totals include the allocation rows below them. Unallocated requests remain within their published stream.</p>}
+          <p>An inclusive total already includes the measured activity listed beneath it. Adding those rows again would count the same requests twice. Exclusive usage counts only requests assigned directly to the activity. A scoped allocation assigns measured requests to an activity for analysis and does not represent a separate charge.</p>
+          {breakdown.mode === 'legacy' && <p>Each stream subtotal already includes its allocation rows. A verified inclusive total also includes the stream subtotal. Delegate streams remain separate when their inclusion is unverified.</p>}
           <p>Actual billed amount, API-equivalent estimate and subscription allocation are unavailable for this prompt.</p>
         </> : <p>Execution-level attribution is unavailable for this historical window. The published totals above retain their original scope.</p>}
       </EditorialProse>

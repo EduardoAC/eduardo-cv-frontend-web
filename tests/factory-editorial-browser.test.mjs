@@ -332,6 +332,7 @@ test('published execution breakdown preserves exact totals and exposes bounded c
     const summary = breakdown.locator('summary').first();
     await expect(summary).toContainText('676,914');
     await expect(summary).toContainText('Stream subtotal');
+    await expect(breakdown).toContainText('Adding those rows again would count the same requests twice.');
     await summary.focus();
     await summary.press('Enter');
     await expect(summary.locator('..')).not.toHaveAttribute('open', '');
@@ -380,9 +381,9 @@ test('prompt catalogue filters exact entries and preserves an explicit empty sta
   await catalogue.getByRole('searchbox', { name: 'Execution' }).fill('does-not-exist');
   await expect(page.getByText('No published prompts match the filters.')).toBeVisible();
   await catalogue.getByRole('searchbox', { name: 'Execution' }).fill('');
-  await catalogue.getByLabel('Prompt from (UTC)').fill('2099-01-01');
+  await catalogue.getByLabel('Cutoff from (UTC)').fill('2099-01-01');
   await expect(page.getByText('No published prompts match the filters.')).toBeVisible();
-  await catalogue.getByLabel('Prompt from (UTC)').fill('');
+  await catalogue.getByLabel('Cutoff from (UTC)').fill('');
   await expect(page.getByRole('link', { name: /Automatic hook verification/ }).first()).toBeVisible();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
 });

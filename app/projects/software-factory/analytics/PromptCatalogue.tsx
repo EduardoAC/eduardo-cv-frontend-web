@@ -34,8 +34,8 @@ export default function PromptCatalogue({ rows }: { rows: CatalogueRow[] }) {
         <option value="">All outcomes</option>
         {outcomes.map(value => <option key={value}>{value}</option>)}
       </select></label>}
-      <label>Prompt from (UTC)<input type="date" value={from} onChange={(event) => setFrom(event.target.value)} /></label>
-      <label>Prompt through (UTC)<input type="date" value={through} onChange={(event) => setThrough(event.target.value)} /></label>
+      <label>Cutoff from (UTC)<input type="date" value={from} onChange={(event) => setFrom(event.target.value)} /></label>
+      <label>Cutoff through (UTC)<input type="date" value={through} onChange={(event) => setThrough(event.target.value)} /></label>
     </fieldset>
     {active && <p role="status" className={layout.catalogueStatus}>{visible.length
       ? <>{visible.length} {visible.length === 1 ? 'prompt matches' : 'prompts match'} the filters.</>
