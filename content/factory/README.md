@@ -318,3 +318,35 @@ skill owned the request, what text entered model context, or how caching
 affected that text, so exclusive tokens and context footprint stay
 unavailable. The existing D03 accounting, receipt schema, capture hooks
 and public projections retain their formats.
+
+## Private tool observations
+
+The private trace retains stable invocation IDs, the owning prompt or
+agent attempt, lifecycle status and observed duration. Codex shell and
+MCP records can include a second duration reported by the provider and
+the UTF-8 byte counts of selected recorded payload fields. The footprint
+basis identifies a text field or a JSON serialization. These numbers
+describe the recorded value, which may have been truncated upstream.
+They carry no inference about transmission size, CPU use or model context.
+The projection keeps raw arguments, results and native identifiers out
+of the trace. Conflicting duplicate lifecycle data stays unavailable.
+
+The native rollout does not currently prove nested tool relationships,
+retry intent, CPU or memory counters, external charges or model request
+ownership. Repeated similar invocations and a later response supply no
+such proof. The D05 library accepts an optional, already verified private
+receipt for an exact invocation. A receipt must use version 1.0.0 and
+source `verified_scoped`. It carries an opaque evidence reference,
+optional parent and retry IDs, optional CPU and memory counters, an
+optional charge identity with currency, integer minor units and scale,
+and exact canonical request links. The collector never synthesizes these
+receipts from shell output or tool activity.
+
+Request links are `arguments`, `result_context` or `owned`. Each is
+validated against the canonical owner and known timing. Competing
+ownership stays unresolved. A verified complete direct-request window requires known start and end
+times and a terminal lifecycle. It can report zero direct requests while associated model fragment usage
+remains unavailable. Request references and direct external charges are
+separate from the D03 accounting layer. The tool overlay adds no model
+tokens to the root or an agent, and the existing public data stays as it
+was.

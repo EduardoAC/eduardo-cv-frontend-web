@@ -7,6 +7,7 @@ import { externalPath } from '../factory-telemetry.mjs';
 import { reconcileResponses } from './usage.mjs';
 import { codexRolloutLinks } from './codex-rollout-links.mjs';
 import { agentTraceEvidence, appendAgentTrace, codexAttempt } from './codex-agent-trace.mjs';
+import { toolItems } from './codex-tool-evidence.mjs';
 import { atomicWrite, canonicalFiles, markInterruption, privateDirectory, privateFile, storeSnapshot } from './execution-store.mjs';
 
 const schemaFile = new URL('../../schemas/factory-execution-v1.0.0.schema.json', import.meta.url);
@@ -17,10 +18,6 @@ const elapsed = (start, end) => start && end && end >= start ? Date.parse(end) -
 const fileData = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const uuid = (value) => typeof value === 'string' && /^[a-f0-9-]{36}$/i.test(value);
 const terminal = new Map([['task_complete', 'completed'], ['turn_aborted', 'interrupted']]);
-const toolItems = new Map([
-  ['CommandExecution', 'shell'], ['McpToolCall', 'mcp'], ['DynamicToolCall', 'dynamic'],
-  ['FileChange', 'edit'], ['WebSearch', 'search'], ['CollabAgentToolCall', 'delegation'],
-]);
 const count = (value) => Number.isSafeInteger(value) && value >= 0 ? value : null;
 
 export function rolloutRows(text) {

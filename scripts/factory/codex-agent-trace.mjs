@@ -3,6 +3,8 @@ import { createHash } from 'node:crypto';
 import { atomicWrite, privateDirectory, privateFile } from './execution-store.mjs';
 import { traceFromCodexReceipt } from './codex-trace-adapter.mjs';
 import { reconcileTrace } from './trace-accounting.mjs';
+import { codexToolObservations } from './codex-tool-evidence.mjs';
+import { toolEvidence } from './tool-evidence.mjs';
 import { codexSkillObservations, skillEvidence } from './codex-skill-evidence.mjs';
 
 const digest = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -26,7 +28,8 @@ export function codexAttempt(rows, session, turn) {
   const models = new Map(records.filter(({ type, payload }) => type === 'token_usage_record'
     && payload.thread_id === session && payload.session_id && payload.response_id)
     .map(({ payload }) => [digest(['response', payload.response_id]), label(payload.model)]));
-  return { status, models, delegationCalls, skills: codexSkillObservations(records, session, turn), role: label(meta?.agent_role ?? meta?.source?.subagent?.thread_spawn?.agent_role) };
+  return { status, models, delegationCalls, skills: codexSkillObservations(records, session, turn),
+    tools: codexToolObservations(records, session, digest([session, turn])), role: label(meta?.agent_role ?? meta?.source?.subagent?.thread_spawn?.agent_role) };
 }
 
 export function agentTraceEvidence(execution, attempts) {
@@ -71,7 +74,9 @@ export function agentTraceEvidence(execution, attempts) {
   }
   const usage = reconcileTrace(trace);
   const skills = skillEvidence(trace, attempts);
-  return { schema_version: '1.0.0', trace, usage, ...(skills.invocations.length ? { skill_evidence: skills } : {}) };
+  const tools = toolEvidence(execution, trace, attempts);
+  return { schema_version: '1.0.0', trace, usage, ...(skills.invocations.length ? { skill_evidence: skills } : {}),
+    ...(tools.invocations.length ? { tool_evidence: tools } : {}) };
 }
 
 export function appendAgentTrace(store, evidence) {
