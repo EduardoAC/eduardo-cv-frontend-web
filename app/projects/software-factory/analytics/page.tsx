@@ -5,6 +5,7 @@ import { promptExecutions, promptSummaries } from '@/lib/factory/prompt-records'
 import CostHistory from '../CostHistory';
 import DeliveryMeasurement from '../DeliveryMeasurement';
 import FactoryMethodology from './FactoryMethodology';
+import PromptCatalogue from './PromptCatalogue';
 import { EditorialArchive, EditorialProse } from '../FactoryEditorial';
 import { factoryMetadata } from '../FactorySections';
 import layout from './Analytics.module.scss';
@@ -55,19 +56,14 @@ export default function AnalyticsPage() {
           <h2 id="prompt-telemetry">Published prompt telemetry</h2>
           <p>Open a recorded prompt to inspect its observed model requests, execution streams, activity and measurement coverage.</p>
         </EditorialProse>
-        <ul className={layout.promptList}>{promptExecutions.map((execution) => <li key={execution.id}>
-          <div>
-            <Link href={executionPath(execution.id)}>{executionTitle(execution)}</Link>
-            <small>Published cutoff <time dateTime={execution.cutoff}>{execution.cutoff.replace('T', ' ').replace('Z', ' UTC')}</time></small>
-          </div>
-          <a href={executionJsonPath(execution.id)} download aria-label={'Download JSON for ' + executionTitle(execution)}>JSON</a>
-        </li>)}{promptSummaries.map((prompt) => <li key={prompt.id}>
-          <div>
-            {prompt.role}
-            <small>Root window through <time dateTime={prompt.cutoff}>{prompt.cutoff.replace('T', ' ').replace('Z', ' UTC')}</time></small>
-          </div>
-          <a href={executionJsonPath(prompt.id)} download aria-label={'Download JSON for ' + prompt.role}>JSON</a>
-        </li>)}</ul>
+        <PromptCatalogue rows={[...promptExecutions.map((execution) => ({
+          id: execution.id, label: executionTitle(execution), cutoff: execution.cutoff,
+          href: executionPath(execution.id), json: executionJsonPath(execution.id),
+          model: execution.streams[0]?.model ?? null, outcome: execution.outcome,
+        })), ...promptSummaries.map((prompt) => ({
+          id: prompt.id, label: prompt.role, cutoff: prompt.cutoff,
+          href: null, json: executionJsonPath(prompt.id), model: null, outcome: null,
+        }))]} />
       </section>
       {experiments.map((experiment) => <section key={experiment.id} className={layout.section} aria-labelledby={experiment.id}>
         <EditorialProse>

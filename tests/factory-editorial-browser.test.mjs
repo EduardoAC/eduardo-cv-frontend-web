@@ -22,8 +22,8 @@ async function visit(page, route) {
 async function exportBrowser(t) {
   const browser = await chromium.launch();
   t.after(() => browser.close());
-  return async (width, colorScheme) => {
-    const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme, reducedMotion: 'reduce' });
+  return async (width, colorScheme, javaScriptEnabled = true) => {
+    const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme, reducedMotion: 'reduce', javaScriptEnabled });
     t.after(() => page.close().catch(() => {}));
     await page.route('**/*', async (route) => {
       const url = new URL(route.request().url());
@@ -319,4 +319,70 @@ test('Factory evidence details preserve scope, unknown counters and keyboard nav
     assert.deepEqual(errors, []);
     await page.close();
   }
+});
+
+test('published execution breakdown preserves exact totals and exposes bounded controls to keyboard users', async (t) => {
+  const newPage = await exportBrowser(t);
+  for (const theme of ['light', 'dark']) {
+    const page = await newPage(375, theme);
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await visit(page, root + '/executions/factory-evolution-hook-verification');
+    const breakdown = page.getByRole('region', { name: 'Execution breakdown' });
+    const summary = breakdown.locator('summary').first();
+    await expect(summary).toContainText('676,914');
+    await expect(summary).toContainText('Stream subtotal');
+    await summary.focus();
+    await summary.press('Enter');
+    await expect(summary.locator('..')).not.toHaveAttribute('open', '');
+    await summary.press('Enter');
+    const toggle = breakdown.getByRole('button', { name: 'Show share of root' });
+    await toggle.focus();
+    await toggle.press('Space');
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await expect(summary).toContainText('100%');
+    await expect(breakdown.getByText('Unallocated requests', { exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Download prompt telemetry JSON' })).toBeVisible();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+    await page.addScriptTag({ content: axe.source });
+    const violations = await page.evaluate(async () =>
+      (await window.axe.run('section[aria-labelledby=breakdown]')).violations.map(({ id }) => id));
+    assert.deepEqual(violations, []);
+    await visit(page, root + '/executions/seo-migration-launch');
+    await expect(page.getByRole('region', { name: 'Execution breakdown' }).getByRole('button', { name: 'Show share of root' })).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'Execution breakdown' }).locator('summary').first()).toContainText('Unavailable');
+    await visit(page, root + '/executions/seo-verified-stream-1');
+    await expect(page.getByRole('region', { name: 'Execution breakdown' })).toContainText('historical window');
+    assert.deepEqual(errors, []);
+  }
+});
+
+test('execution breakdown keeps published evidence accessible without JavaScript', async (t) => {
+  const newPage = await exportBrowser(t);
+  const page = await newPage(375, 'light', false);
+  const response = await page.goto('http://factory-preview.test' + root + '/executions/factory-evolution-hook-verification');
+  assert.equal(response.status(), 200);
+  const breakdown = page.getByRole('region', { name: 'Execution breakdown' });
+  await expect(breakdown.getByText(/Published owner subtotal 676,914 tokens/)).toBeVisible();
+  await expect(breakdown.locator('[data-interactive-breakdown]')).toBeHidden();
+  const evidence = breakdown.getByRole('link', { name: 'Read the published stream and request tables' });
+  await expect(evidence).toHaveAttribute('href', '#participants');
+  await expect(page.locator('#participants')).toBeVisible();
+});
+
+test('prompt catalogue filters exact entries and preserves an explicit empty state', async (t) => {
+  const newPage = await exportBrowser(t);
+  const page = await newPage(375, 'dark');
+  await visit(page, root + '/analytics');
+  const catalogue = page.getByRole('group', { name: 'Filter published prompts' });
+  await catalogue.getByRole('searchbox', { name: 'Execution' }).fill('SEO migration');
+  await expect(page.getByRole('link', { name: /migration.*launch|launch.*migration/i }).first()).toBeVisible();
+  await catalogue.getByRole('searchbox', { name: 'Execution' }).fill('does-not-exist');
+  await expect(page.getByText('No published prompts match the filters.')).toBeVisible();
+  await catalogue.getByRole('searchbox', { name: 'Execution' }).fill('');
+  await catalogue.getByLabel('Prompt from (UTC)').fill('2099-01-01');
+  await expect(page.getByText('No published prompts match the filters.')).toBeVisible();
+  await catalogue.getByLabel('Prompt from (UTC)').fill('');
+  await expect(page.getByRole('link', { name: /Automatic hook verification/ }).first()).toBeVisible();
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
 });
