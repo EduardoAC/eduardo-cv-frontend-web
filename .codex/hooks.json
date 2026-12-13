@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/Users/eduardo/.nvm/versions/node/v24.12.0/bin/node /Users/eduardo/projects/eduardo-cv-frontend-web/scripts/factory/capture-prompt.mjs",
+            "command": "/Users/eduardo/.nvm/versions/node/v24.12.0/bin/node \"$(git rev-parse --show-toplevel)/scripts/factory/capture-prompt.mjs\"",
             "timeout": 10
           }
         ]
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/Users/eduardo/.nvm/versions/node/v24.12.0/bin/node /Users/eduardo/projects/eduardo-cv-frontend-web/scripts/factory/capture-prompt.mjs",
+            "command": "/Users/eduardo/.nvm/versions/node/v24.12.0/bin/node \"$(git rev-parse --show-toplevel)/scripts/factory/capture-prompt.mjs\"",
             "timeout": 10
           }
         ]
@@ -27,7 +27,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/Users/eduardo/.nvm/versions/node/v24.12.0/bin/node /Users/eduardo/projects/eduardo-cv-frontend-web/scripts/factory/capture-prompt.mjs",
+            "command": "/Users/eduardo/.nvm/versions/node/v24.12.0/bin/node \"$(git rev-parse --show-toplevel)/scripts/factory/capture-prompt.mjs\"",
             "timeout": 3
           }
         ]
