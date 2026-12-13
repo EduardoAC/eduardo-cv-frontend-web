@@ -64,8 +64,10 @@ export function SourceLink({ source }: { source: string }) {
   return <a className={styles.sourceAction} href={sourceUrl(source)}>View the repository definition</a>;
 }
 
-export function EntityLink({ entity }: { entity: Entity }) {
-  return <Link className={styles.sourceAction} href={entityPath(entity.kind, entity.slug)}>{entity.label}</Link>;
+export function EntityLink({ entity, compact = false, relation }: { entity: Entity; compact?: boolean; relation?: string }) {
+  return <Link className={compact ? styles.relationshipLink : styles.sourceAction} href={entityPath(entity.kind, entity.slug)}>
+    {compact ? <><span className={styles.relationshipLabel}>{entity.label}</span>{relation && <span className={styles.relationshipMeta}>{relation}</span>}</> : entity.label}
+  </Link>;
 }
 
 export function RelatedEntities({ ids }: { ids: readonly string[] }) {

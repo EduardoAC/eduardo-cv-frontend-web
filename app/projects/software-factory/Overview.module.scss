@@ -106,6 +106,7 @@ a.textAction {
 
 .analytics, .story, .directory {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: design.$card-gap;
 }
 
@@ -156,7 +157,7 @@ a.textAction {
   line { stroke: var(--color-border-primary); stroke-dasharray: 3 4; }
   text { fill: var(--color-text-secondary); font-size: 12px; }
   rect { fill: var(--color-link); }
-  .partialBar { opacity: 0.65; }
+  .partialBar { fill-opacity: 0.65; }
   .chartValue { fill: var(--color-text-primary); font-weight: 700; }
 }
 
@@ -171,8 +172,20 @@ a.textAction {
   font-size: 0.9375rem;
   line-height: 1.5;
 
-  summary { cursor: pointer; font-weight: 600; min-block-size: 1.5rem; }
-  > div { overflow-x: auto; }
+  summary {
+    box-sizing: border-box;
+    cursor: pointer;
+    font-weight: 600;
+    min-block-size: 2.75rem;
+    padding-block: 0.65rem;
+    overflow-wrap: anywhere;
+  }
+  > div {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    &:focus-visible { outline-offset: -2px; }
+  }
   table { inline-size: 100%; border-collapse: collapse; text-align: start; }
   caption { text-align: start; padding-block: 0.7rem; }
   th, td { border-block-end: 1px solid var(--color-border-subtle); padding: 0.55rem; text-align: start; }
@@ -330,19 +343,77 @@ a.textAction {
 
 .chartControls {
   display: grid;
-  gap: 0.55rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.75rem), 1fr));
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  gap: 0.5rem 0.75rem;
+  align-items: end;
+}
+
+.chartFilter {
+  display: grid;
+  gap: 0.25rem;
+  min-inline-size: 0;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.4;
+
+  select {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 2.75rem;
+    padding: 0.35rem 0.5rem;
+    border: 1px solid var(--color-border-subtle);
+    border-radius: design.$control-radius;
+    background: var(--color-surface-subtle);
+    color: var(--color-text-primary);
+    font: inherit;
+    font-size: 1rem;
+    text-align: start;
+    color-scheme: inherit;
+
+    &:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+    &:disabled { opacity: 0.65; }
+  }
+}
+
+.chartFigure {
+  min-inline-size: 0;
+  margin: 0.75rem 0 0;
+}
+
+.chartFigure p.scrollHint {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.chartAxis {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: center;
 }
 
 .chartViewport {
+  box-sizing: border-box;
+  inline-size: 100%;
   min-inline-size: 0;
   max-inline-size: 100%;
+  block-size: 238px;
   overflow-x: auto;
-  margin-block-start: 0.75rem;
+  overflow-y: hidden;
+  margin: 0;
+  &:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: -2px; }
 }
 
 .chartViewport .chart {
   max-inline-size: none;
-  block-size: 230px;
+  block-size: 218px;
   margin: 0;
 }
 
@@ -351,7 +422,16 @@ a.textAction {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
   gap: 0.75rem;
   margin: 0.75rem 0 0;
+  > div { min-inline-size: 0; overflow-wrap: anywhere; }
 
   dt { font-size: 0.875rem; line-height: 1.4; color: var(--color-text-secondary); }
   dd { margin: 0.25rem 0 0; font-size: clamp(1.25rem, 2vw, 1.6rem); font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+}
+
+@media (forced-colors: active) {
+  .chart line { stroke: GrayText; }
+  .chart text, .chart .chartValue { fill: CanvasText; }
+  .chart rect { fill: CanvasText; }
+  .chart .partialBar { fill-opacity: 1; }
+  .chartFilter select { border-color: ButtonText; }
 }

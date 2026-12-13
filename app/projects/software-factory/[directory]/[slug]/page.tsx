@@ -71,8 +71,8 @@ export default async function EntityPage(props: Props) {
 
     <EvidenceSection id="related-capabilities" title="Related capabilities">
       <EditorialProse>
-        {related.length > 0 ? <ul className={styles.relationshipList}>{related.map(({ entity: linked, relation }) =>
-          <li key={entityId(linked) + relation}><EntityLink entity={linked} /><span>{relation}</span></li>)}</ul>
+        {related.length > 0 ? <ul className={styles.relationshipList} role="list">{related.map(({ entity: linked, relation }) =>
+          <li key={entityId(linked) + relation}><EntityLink entity={linked} compact relation={relation} /></li>)}</ul>
           : <p>No related capabilities are listed in the current registry.</p>}
       </EditorialProse>
     </EvidenceSection>

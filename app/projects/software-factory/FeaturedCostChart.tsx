@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { buckets, periodStart, summarize, type CostRow, type Period } from '@/lib/factory/cost-history';
 import styles from './Overview.module.scss';
@@ -26,10 +26,40 @@ export default function FeaturedCostChart({ history, featured, id = 'featured-ch
   const [period, setPeriod] = useState<Period>('week');
   const [metric, setMetric] = useState<TokenMetric>('average');
   const [scope, setScope] = useState<Scope>('history');
+  const chartViewport = useRef<HTMLDivElement>(null);
+  const [plotWidth, setPlotWidth] = useState(0);
   const rows = scope === 'history' ? history : featured;
   const individual = period === 'execution';
-  const data = buckets(rows, period, metric);
-  const summary = summarize(rows, metric);
+  const activeMetric = individual ? 'total' : metric;
+  const data = buckets(rows, period, activeMetric);
+  const summary = summarize(rows, activeMetric);
+  const hasData = data.length > 0;
+
+  // Follow the panel, not the number of selected periods. Expand the SVG only
+  // when labels need additional horizontal space.
+  useEffect(() => {
+    const element = chartViewport.current;
+    if (!element) return;
+
+    const measure = () => {
+      const width = Math.floor(element.clientWidth);
+      if (width > 0) setPlotWidth((previous) => previous === width ? previous : width);
+    };
+
+    measure();
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(measure);
+      observer.observe(element);
+      return () => observer.disconnect();
+    }
+
+    const frame = window.requestAnimationFrame(measure);
+    window.addEventListener('resize', measure);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('resize', measure);
+    };
+  }, [hasData]);
   const cutoff = rows.reduce((latest, row) => {
     const at = row.at ?? row.date;
     return at > latest ? at : latest;
@@ -42,10 +72,15 @@ export default function FeaturedCostChart({ history, featured, id = 'featured-ch
   const step = Math.max(1, Math.ceil(largest / (4 * unit)) * unit);
   const baseline = 190;
   const plotHeight = 150;
-  const chartWidth = Math.max(300, 58 + data.length * 84);
-  const right = chartWidth - 8;
+  // Keep the plot full width with one or two buckets, even on narrow phones.
+  // Only overflow when there is insufficient space for readable labels.
+  const minimumChartWidth = Math.max(156, 60 + data.length * (individual ? 64 : 90));
+  const chartWidth = Math.max(plotWidth || 240, minimumChartWidth);
+  const scrollable = plotWidth > 0 && minimumChartWidth > plotWidth;
+  const axisLabel = (individual ? 'Execution number' : period === 'week' ? 'Week beginning (Mon)' : period === 'month' ? 'Month' : 'Day') + ' · UTC';
+  const right = chartWidth - 12;
   const gap = (right - 48) / Math.max(1, data.length);
-  const barWidth = Math.min(58, gap * 0.62);
+  const barWidth = Math.min(72, gap * 0.62);
   const chartLabel = `${heading}, ${scopeLabel}, UTC. ` + data.map((row, index) =>
     `${individual ? `Execution ${index + 1}, ${row.label}` : formatDate(row.date, period === 'month')}: ${exact(row.value)} tokens (${row.measured}/${row.eligible} measured)`).join('; ');
 
@@ -56,19 +91,33 @@ export default function FeaturedCostChart({ history, featured, id = 'featured-ch
         <p>{scopeLabel} · {summary.measured}/{summary.eligible} measured · UTC</p>
       </div>
     </div>
-    <div className={styles.chartControls}>
-      <div className={styles.periods} role="group" aria-label="Measurement scope">
-        {scopes.map(([key, label]) => <button key={key} type="button" aria-pressed={scope === key} onClick={() => setScope(key)}>{label}</button>)}
-      </div>
-      <div className={styles.periods} role="group" aria-label="Aggregate execution measurements">
-        {periods.map(([key, label]) => <button key={key} type="button" aria-pressed={period === key} onClick={() => setPeriod(key)}>{label}</button>)}
-      </div>
-      {!individual && <div className={styles.periods} role="group" aria-label="Token metric">
-        {metrics.map(([key, label]) => <button key={key} type="button" aria-pressed={metric === key} onClick={() => setMetric(key)}>{label}</button>)}
-      </div>}
-    </div>
-    {data.length > 0 ? <div className={styles.chartViewport} tabIndex={0} role="region" aria-label="Scrollable token chart">
-      <svg className={styles.chart} style={{ minWidth: chartWidth }} viewBox={`0 0 ${chartWidth} 230`} role="img" aria-label={chartLabel}>
+    <fieldset className={styles.chartControls}>
+      <legend className={styles.visuallyHidden}>Token chart filters</legend>
+      <label className={styles.chartFilter}>
+        <span>Scope</span>
+        <select value={scope} onChange={(event) => setScope(event.target.value as Scope)}>
+          {scopes.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        </select>
+      </label>
+      <label className={styles.chartFilter}>
+        <span>Group by</span>
+        <select value={period} onChange={(event) => setPeriod(event.target.value as Period)}>
+          {periods.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        </select>
+      </label>
+      <label className={styles.chartFilter}>
+        <span>Metric</span>
+        <select value={activeMetric} disabled={individual} aria-describedby={individual ? `${id}-metric-help` : undefined} onChange={(event) => setMetric(event.target.value as TokenMetric)}>
+          {metrics.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        </select>
+      </label>
+    </fieldset>
+    {individual && <p id={`${id}-metric-help`} className={styles.visuallyHidden}>Individual executions always show total tokens.</p>}
+    <p role="status" className={styles.visuallyHidden}>{heading}. {scopeLabel}. {data.length} observations, {summary.measured} of {summary.eligible} roots measured. Total: {exact(summary.tokens)} tokens.</p>
+    {hasData ? <figure className={styles.chartFigure}>
+      {scrollable && <p id={`${id}-scroll-help`} className={styles.scrollHint}>Scroll the chart horizontally to see all observations. Keyboard: focus the chart and use the arrow keys.</p>}
+      <div ref={chartViewport} className={styles.chartViewport} tabIndex={scrollable ? 0 : undefined} role={scrollable ? 'region' : undefined} aria-label={scrollable ? 'Scrollable token chart' : undefined} aria-describedby={scrollable ? `${id}-scroll-help` : undefined}>
+      <svg className={styles.chart} style={{ width: chartWidth }} viewBox={`0 0 ${chartWidth} 218`} role="img" aria-label={chartLabel}>
         {Array.from({ length: 5 }, (_, index) => {
           const y = baseline - index * plotHeight / 4;
           return <g key={index}>
@@ -87,14 +136,15 @@ export default function FeaturedCostChart({ history, featured, id = 'featured-ch
             <text x={x} y="207" textAnchor="middle">{individual ? `#${index + 1}` : formatDate(date, period === 'month')}{date === lastBucket ? '*' : ''}{measured < eligible ? '†' : ''}</text>
           </g>;
         })}
-        <text x={(48 + right) / 2} y="225" textAnchor="middle">{individual ? 'Execution number' : period === 'week' ? 'Week beginning (Mon)' : period === 'month' ? 'Month' : 'Day'} · UTC</text>
       </svg>
-    </div> : <p>No published observations are available for this scope.</p>}
+      </div>
+      <figcaption className={styles.chartAxis}>{axisLabel}</figcaption>
+    </figure> : <p>No published observations are available for this scope.</p>}
     <dl className={styles.chartTotals}>
-      <div><dt>Average per measured root</dt><dd>{summary.tokens === null ? 'Unavailable' : compact(summary.tokens / summary.measured)}</dd></div>
+      <div><dt>Average per measured root</dt><dd>{summary.tokens === null || summary.measured === 0 ? 'Unavailable' : compact(summary.tokens / summary.measured)}</dd></div>
       <div><dt>Total measured root tokens</dt><dd>{summary.tokens === null ? 'Unavailable' : compact(summary.tokens)}</dd></div>
     </dl>
-    <p role="status" className={styles.chartNote}>{data.length} observed {individual ? 'execution' : period + ' period'}{data.length === 1 ? '' : 's'}.
+    <p className={styles.chartNote}>{data.length} observed {individual ? 'execution' : period + ' period'}{data.length === 1 ? '' : 's'}.
       {cutoff && <> Latest observation cutoff: <time dateTime={cutoff}>{cutoff.replace('T', ' ').replace('Z', ' UTC')}</time>.</>}
       {lastBucket && ' * Latest period is shown through the observation cutoff only.'}
       {summary.measured < summary.eligible && ' † Some roots in these periods are unmeasured and excluded from totals and averages.'}
@@ -102,7 +152,7 @@ export default function FeaturedCostChart({ history, featured, id = 'featured-ch
       {data.length === 1 && ' One observation does not establish a trend.'}</p>
     <details className={styles.exactValues}>
       <summary>Exact values and accounting boundaries</summary>
-      <div tabIndex={0} role="region" aria-label="Scrollable chart values">
+      <div tabIndex={0} role="region" aria-label="Exact token values, horizontally scrollable if needed">
         <table>
           <caption>{scopeLabel} · UTC</caption>
           <thead>{individual
@@ -118,7 +168,7 @@ export default function FeaturedCostChart({ history, featured, id = 'featured-ch
             </tr> : <tr key={point.key}>
               <th scope="row"><time dateTime={point.date}>{point.date}</time>{point.date === lastBucket && ' (through cutoff)'}</th>
               <td>{point.measured}/{point.eligible}</td><td>{exact(point.tokens)}</td>
-              <td>{exact(point.tokens === null ? null : point.tokens / point.measured)}</td>
+              <td>{exact(point.tokens === null || point.measured === 0 ? null : point.tokens / point.measured)}</td>
             </tr>;
           })}</tbody>
         </table>
