@@ -120,7 +120,9 @@ function createSeoGraph({ root, origin, revision = null, routes = [] }) {
     });
     return [route, {
       rawUrl, route, url, file, status, indexability, sitemap, robotDirectives, canonical: html.canonical, schema,
-      title: html.withTag('title').map(html.text),
+      title: html.withTag('title')
+        .filter((node) => node.parent?.name === 'head')
+        .map(html.text),
       h1,
       description: html.meta('description'),
       breadcrumbs: html.withTag('nav').filter((node) => /breadcrumb/i.test(node.attribs['aria-label'] ?? '')).map(html.text),
