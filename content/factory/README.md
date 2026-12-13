@@ -284,3 +284,37 @@ Every complete reconciled span has inclusive usage equal to exclusive usage plus
 ### Existing Codex receipts
 
 Use `traceFromCodexReceipt(execution, inclusionReceipt)` from the private adapter, then `reconcileTrace(trace)`. The adapter preserves the retained provider fields and records their legacy receipt semantics. It cannot recover counters or identifiers omitted by the old capture. Tool item activity stays visible with unknown usage when request ownership is unavailable. This conservative view can leave a total unavailable even where an older reader reports a verified stream total under its own narrower boundary. The original receipt and existing reader continue to support that historical interpretation.
+
+## Private skill observations
+
+Use the existing tracked project skills through the explicit loader when
+observable invocation evidence is useful. Run from the repository root.
+
+```sh
+node scripts/factory/load-skill.mjs load software-factory
+node scripts/factory/load-skill.mjs activate frontend-architecture
+```
+
+`load` records a successful definition read. Use `activate` when starting
+work that applies that skill's instructions. The command returns the exact
+committed definition and a receipt containing its Git revision, SHA-256
+version and an invocation reference. A nested invocation can pass the parent reference as the final
+argument. The collector links the parent only from an earlier valid
+observation in the same owner or reviewer attempt.
+
+The Codex adapter accepts a completed and successful native command record
+for the loader from a checkout root in this Git repository. Its receipt,
+Git revision and committed definition must match the native output.
+Incomplete output, generic file reads and automatic runtime injection
+leave activation coverage incomplete. The private trace stores the skill
+identity, version, status and evidence references. Skill text, shell
+arguments, native IDs and paths stay outside this projection.
+
+The next matching canonical request in the same attempt can be recorded
+as a chronological association. Several invocations associated with one
+request remain shared and unattributed. The associated request is counted
+once in its original native stream. The receipt provides no proof of which
+skill owned the request, what text entered model context, or how caching
+affected that text, so exclusive tokens and context footprint stay
+unavailable. The existing D03 accounting, receipt schema, capture hooks
+and public projections retain their formats.
