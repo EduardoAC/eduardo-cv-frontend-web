@@ -3,16 +3,13 @@ import { notFound } from 'next/navigation';
 import { analyticsPath, caseStudyPath, entities, entityPath, executionJsonPath, executionPath, executionTitle, formatAmount,
   observations } from '@/lib/factory/evolution';
 import { promptExecutions } from '@/lib/factory/prompt-records';
-import { readApprovedBreakdowns } from '@/scripts/factory/execution-breakdown-schema.mjs';
-import { fromPublishedExecution } from '@/scripts/factory/execution-breakdown.mjs';
+import { publicBreakdowns } from '@/lib/factory/public-breakdowns';
 import ExecutionBreakdown from '../../ExecutionBreakdown';
 import { publicPromptReport } from '@/scripts/factory/prompt-breakdown.mjs';
 import { EditorialProse, EditorialRecord, EvidenceSection } from '../../FactoryEditorial';
 import { factoryMetadata } from '../../FactorySections';
 import styles from '../../SoftwareFactoryPage.module.scss';
 import editorialStyles from '../../FactoryEditorial.module.scss';
-
-const promptBreakdowns = readApprovedBreakdowns(promptExecutions);
 
 const receiptLeads: Partial<Record<string, string>> = {
   'seo-migration-launch': 'This prompt opened the Speaking search-intent migration. The record covers its launch window.',
@@ -49,7 +46,7 @@ export default async function ExecutionPage(props: Props) {
   const { execution, window, slug, title } = await getExecution(props);
   const root = execution?.streams.find((stream) => stream.parent === null);
   const report = execution && publicPromptReport(execution);
-  const breakdown = execution ? promptBreakdowns.get(execution.id) ?? fromPublishedExecution(execution) : null;
+  const breakdown = execution ? publicBreakdowns.get(execution.id) : null;
   const rows = breakdown?.nodes.map((node) => {
     const group = node.kind === 'agent' || node.kind === 'skill' || node.kind === 'tool' ? kinds[node.kind] : null;
     const capability = entities.find(({ kind, slug }) => kind === group && slug === node.capability);

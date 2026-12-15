@@ -423,3 +423,32 @@ test('catalogue controls meet boundary contrast and retain keyboard focus in bot
     await page.close();
   }
 });
+
+test('capability histories preserve unknown measurements and filter published execution links by UTC cutoff', async (t) => {
+  const newPage = await exportBrowser(t);
+  for (const [width, theme] of [[375, 'light'], [768, 'dark'], [1440, 'light']]) {
+    const page = await newPage(width, theme);
+    await visit(page, root + '/tools/shell');
+    const history = page.getByRole('region', { name: 'Published capability history' });
+    const filter = history.getByRole('group', { name: 'Filter capability history' });
+    const link = history.getByRole('link', { name: 'Automatic hook verification' }).first();
+    await expect(link).toHaveAttribute('href', root + '/executions/factory-evolution-hook-verification#breakdown');
+    await expect(history.getByRole('listitem').filter({ has: page.getByRole('link', { name: 'Automatic hook verification' }) }).first()).toContainText('Not measured');
+    await expect(history.getByText('10 of 112 known outcomes')).toBeVisible();
+    await filter.getByLabel('Cutoff from (UTC)').fill('2099-01-01');
+    await expect(history.getByRole('status')).toContainText('No published execution evidence');
+    await expect(link).toHaveCount(0);
+    await filter.getByLabel('Cutoff from (UTC)').fill('2026-12-05');
+    await filter.getByLabel('Cutoff through (UTC)').fill('2026-12-05');
+    await expect(link).toBeVisible();
+    await link.focus();
+    await link.press('Enter');
+    await expect(page.locator('#breakdown')).toBeVisible();
+    await visit(page, root + '/agents/design-style-reviewer');
+    await expect(page.getByRole('region', { name: 'Published capability history' })).toContainText('No published breakdown identifies');
+    await visit(page, root + '/skills/software-factory');
+    await expect(page.getByRole('region', { name: 'Published capability history' })).toContainText('no separate measure');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+    await page.close();
+  }
+});

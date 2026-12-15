@@ -20,6 +20,7 @@ export const executionPath = (slug: string) => factoryPath + '/executions/' + sl
 export const executionJsonPath = (slug: string) => executionPath(slug) + '/telemetry.json';
 
 export const entities = inventory.entities;
+export const inventoryVersion = inventory.version;
 export type Entity = typeof entities[number];
 export const entityId = (entity: Entity) => entity.kind + '/' + entity.slug;
 export const findEntity = (id: string) => entities.find((entity) => entityId(entity) === id);
