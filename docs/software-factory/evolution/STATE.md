@@ -3,38 +3,34 @@
 | Field | Current record |
 | --- | --- |
 | Seed | 2.0 |
-| Slice | D08 comparable efficiency and reusable learning |
-| Status | Scoped independent acceptance passed. Owner PR handoff pending. |
-| Baseline | `b580661ecf91c424a368e98d11eb174e8b534bc7`, exact D07 checkpoint tree, [PR #195](https://github.com/EduardoAC/eduardo-cv-frontend-web/pull/195) |
-| Branch | `feature/factory-evolution-d08` |
-| Last product push | `3fb08ac424e582e7cfc6cf4e7fce153b8f01fa53` |
-| Archive correction push | `ecc12fd4edb582ca6b423da01da2e2e5ae0d3157` |
-| Editorial correction push | `f061f3e38f3f3cdb5391ad62266e88add26e200a` |
+| Slice | Final acceptance audit repair |
+| Status | Scoped independent acceptance approved. All applicable hard gates passed. Owner PR handoff ready. |
+| Baseline | `fc9597b0861883a10b050893f30f782849a72c4e`, merged D08 [PR #196](https://github.com/EduardoAC/eduardo-cv-frontend-web/pull/196) |
+| Branch | `feature/factory-acceptance-repair` |
+| Product push | `756614dec1db3b529fd9485033e2baa2e003c3e3` |
 | Latest checkpoint | This evidence commit on the published branch |
-| PR | [Owner PR form](https://github.com/EduardoAC/eduardo-cv-frontend-web/pull/new/feature/factory-evolution-d08) |
+| PR | [Owner PR form](https://github.com/EduardoAC/eduardo-cv-frontend-web/pull/new/feature/factory-acceptance-repair) |
 
-Improvements distinguishes shared preflight investment, independent delivery quality and the evidence required for a comparable outcome. The two existing improvement records now link the lessons to their observed result, investment boundary and current capability registry. The historical evidence does not identify the revisions that actually ran. Analytics links directly to the comparison criteria.
+The repair closes the D08 retry and monetary provenance findings. A comparison requires the declared retries to match measured consecutive attempts within the same run, experiment, agent and phase. Available timestamp bounds must be consistent, even across untimed attempts. A standalone rollup cannot prove retry coverage under the current contract. The prebuild requires reviewed digests that bind public monetary amounts to their exact published rows, with underlying evidence retained privately.
 
-The public snapshot provides no matched eligible cohort. The original preflight counters and reviewer boundaries are preserved. No public savings, break-even, per-accepted-task costs or programme-wide unique totals are inferred.
+The Overview’s SVG bar title renders one text value and the production export hydrates successfully. Factory archive headings, card treatments and Learning reading measure use the Blog roles established by the approved D01 references. The full browser test follows the current chart controls and Agents breadcrumb and still verifies exact chart denominators, canonical destinations, role styling, keyboard focus and published counters.
 
 ## Acceptance
 
-- **Scoped D08 hard gates passed.** Engineering, design, editorial, SEO and Factory learning independently approved. The inherited browser suite remains a separate open baseline issue.
-- A comparison requires a designated reference, the same matched workload and acceptance contract, recorded provider/runtime and execution conditions, independently equivalent quality and complete accounting. Linked attempted work stays within the accounting boundary. Authoritative rollups stand alone. Contradictory retry ordinals, unreconciled counters and unsupported rate estimates block publication of the affected figures.
-- The comparator retains billed amounts and estimates as separate cost measures. A task cost must reconcile to its linked records with a common reported basis. An estimate also needs effective rate evidence. Break-even requires linked measured investment and a positive observed difference per accepted task.
-- Factory tests passed 71/71. Focused browser checks include inherited D06/D07 journeys, the exact investment figures, keyboard disclosure and the lack of a savings claim. The production-equivalent build and protected comparisons use the verified D07 baseline.
-- Independent design approved the early jump to engineering changes and existing shared keyboard focus styling. The jump is visible at 320, 375, 768 and 1440 pixels in both themes. The final wording recheck passed all eight no-JavaScript viewport/theme combinations.
-- Independent SEO approved 148 canonical pages, matching metadata and structured data, eight intact JSON endpoints and four resolving new static links.
-- Independent editorial approved the restored source wording and inline link. The evidence matches the published preflight token splits, cutoff and quality results.
-- The browser matrix covers Analytics, Improvements and both improvement details at 375, 768 and 1440 pixels in both themes. All 24 scoped axe runs passed. The comparison covered 282 protected renders, 54 identical reference screenshots, all 46 Factory routes and eight byte-identical telemetry JSON files.
-- Six inherited browser assertions reproduce on untouched D07 main. Scoped hard-gate evidence stays separate from that baseline issue. The local Improvements archive added 787 gzip bytes of HTML, with no new runtime dependency. Production delivery and field performance remain outside local acceptance.
+The scoped repair passed independent engineering, design, SEO and Factory learning review on product tree `9b369496094086dd39395a01b4a543ff3d5341da`. The export SHA-256 was `3d3b6e27eeef781b2c1a1bd285750e30dd2bc758433c3bad48f3f46cda9fda1b`. The reviewers issued scoped verdicts. No new whole-seed numeric score was assigned.
+
+- Independent engineering approved the comparison and monetary controls. The exact estimate passed with separate approval. Self-attested and modified amounts failed. Missing, unrelated, overlapping or contradicted retries withheld comparison figures. Ordered or wholly untimed measured attempts within one run remained eligible in the positive fixture.
+- Factory tests passed 73/73. The full Factory browser suite passed 12/12. The six inherited checks are green through the current native controls and the restored computed design roles. The browser test selects chart values through the native select control and verifies keyboard focus and tab order separately.
+- Production export and type checking, lint, worker type checking, SEO tests and service-worker tests passed. The static SEO verifier reports 148 HTML pages, 10,004 anchors and zero findings.
+- The six-variant browser matrix checked all 46 Factory routes, with 276 axe runs and no detected violations, page errors or page overflow. It compared 78 scoped renders and 228 protected renders, including 42 byte-identical protected screenshots. All eight public telemetry JSON files, robots, sitemap, headers and redirects matched the audit baseline byte for byte. Independent comparison found no change to initial document titles, metadata, canonical and alternate links, H1s, JSON-LD or anchor destinations across the 148 pages.
+- The verification boundary is local source and exported output. Production HTTP behaviour, real-world indexation and comparative efficiency remain unmeasured.
 
 ## Telemetry and reusable learning
 
-Native capture started before discovery. Reviewer windows remain separate in the private closeout. Parent inclusion, trailing use and complete economic attribution are unverified. The D08 work reused the existing cohort comparator, published evidence, editorial components and browser harness. The different delivery scopes do not establish an efficiency change.
+Native capture started before discovery. Reviewer windows remain separate in the private Factory closeout. Parent inclusion, trailing usage, approval-service usage and billing remain unverified.
 
-A complete-looking rollup can still omit failed review. Validate the accounting boundary before computing a denominator. Eligibility is a cohort decision and applies to the availability of all per-task figures. Record measurement availability and review evidence before publishing any economic number. Preserve wording from the approved editorial source and verify the inline link against its paragraph. Where new evidence moves the archive cards down, provide an early fragment link and test the jump with JavaScript disabled across the viewport matrix.
+Reconcile both the count and chronology of retried attempts. Review monetary provenance separately from a projection’s own assertion. Exercise archived typography against shared production styles, and keep the functional chart and navigation assertions where the component’s controls change. The tracked telemetry README and native tests capture these lessons. Independent Factory learning review found no need for another skill or rule change.
 
 ## Next action
 
-The owner can open the D08 PR using the link above.
+The owner can open the PR from the link above. The audit-repair branch is ready for handoff. Any further implementation requires separate authorisation.
