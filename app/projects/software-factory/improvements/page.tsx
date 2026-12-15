@@ -17,7 +17,7 @@ export default function ImprovementsPage() {
     <section className={styles.changes} aria-labelledby="engineering-changes">
       <EditorialProse><h2 id="engineering-changes">Engineering changes</h2></EditorialProse>
       <EditorialCards>{improvements.map((change) =>
-        <EditorialCard key={change.slug} title={change.title} href={improvementLink(change.slug)}
+        <EditorialCard reference="article" key={change.slug} title={change.title} href={improvementLink(change.slug)}
           date={change.date} summary={improvementEditorial[change.slug].summary} headingLevel={3} action="Read improvement">
           <RelatedEntities ids={change.links} />
         </EditorialCard>,

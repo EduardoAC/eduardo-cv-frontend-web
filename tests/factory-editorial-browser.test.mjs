@@ -46,21 +46,39 @@ test('overview exposes the verified four-root chart, exact period means and no p
     page.on('pageerror', (error) => errors.push(error.message));
     await visit(page, root);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
-    const chart = page.getByRole('article', { name: /Measured root tokens|Average tokens per execution/ });
+    const filters = page.getByRole('group', { name: 'Token chart filters' });
+    const chart = page.getByRole('article').filter({ has: filters });
     const svg = chart.getByRole('img');
+    const scope = filters.getByLabel('Scope');
+    const period = filters.getByLabel('Group by');
+    const metric = filters.getByLabel('Metric');
+    await expect(scope).toHaveValue('history');
+    await expect(period).toHaveValue('week');
+    await expect(svg).toHaveAccessibleName(/Published root prompt history/);
+    await expect(svg.locator('rect')).toHaveCount(2);
+    await scope.focus();
+    await expect(scope).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(period).toBeFocused();
+    await scope.selectOption('featured');
+    await expect(scope).toHaveValue('featured');
+    await period.selectOption('execution');
+    await expect(period).toHaveValue('execution');
+    await expect(metric).toBeDisabled();
     await expect(svg.locator('rect')).toHaveCount(4);
     await expect(svg).toHaveAccessibleName(/Preflight: 1,362,106.*Delivery: 14,581,819/);
     await chart.getByText('Exact values and accounting boundaries').click();
     await expect(chart.getByRole('row')).toHaveCount(5);
     await expect(chart.getByRole('cell', { name: 'Recovered native' })).toHaveCount(2);
-    for (const [label, date] of [['Day', '2026-12-05'], ['Week', '2026-11-30'], ['Month', '2026-12-01']]) {
-      const button = page.getByRole('button', { name: label, exact: true });
-      await button.focus();
-      await button.press('Enter');
-      await expect(button).toHaveAttribute('aria-pressed', 'true');
+    for (const [label, date] of [['day', '2026-12-05'], ['week', '2026-11-30'], ['month', '2026-12-01']]) {
+      await period.selectOption(label);
+      await expect(period).toHaveValue(label);
       await expect(svg.locator('rect')).toHaveCount(1);
-      await expect(page.getByRole('row', { name: new RegExp(date + '.*4/4.*17,374,525.*4,343,631.25') })).toBeVisible();
+      await expect(chart.getByRole('row', { name: new RegExp(date + '.*4/4.*17,374,525.*4,343,631.25') })).toBeVisible();
     }
+    await metric.selectOption('total');
+    await expect(metric).toHaveValue('total');
+    await expect(svg).toHaveAccessibleName(/Total tokens.*17,374,525/);
     const reviewers = page.getByRole('article').filter({ hasText: 'Separately measured reviewer streams' });
     await expect(reviewers.getByRole('link')).toHaveCount(5);
     await page.addScriptTag({ content: axe.source });
@@ -142,13 +160,14 @@ test('Learning and Improvements use Blog cards and the case study link inherits 
 
       for (const section of ['learning', 'improvements']) {
         await visit(page, root + '/' + section);
-        const card = page.locator('.snap-card').first();
+        const actionName = section === 'learning' ? /^Read article:/ : /^Read improvement:/;
+        const card = page.getByRole('article').filter({ has: page.getByRole('link', { name: actionName }) }).first();
         const heading = card.getByRole('heading');
         assert.deepEqual(await computed(card, surface), expectedSurface);
         assert.deepEqual(await computed(heading, type), expectedTitle);
         assert.deepEqual(await computed(card.locator('p').first(), type), expectedSummary);
 
-        const action = card.getByRole('link', { name: section === 'learning' ? /^Read article:/ : /^Read improvement:/ });
+        const action = card.getByRole('link', { name: actionName });
         assert.deepEqual(await computed(action, type), expectedAction);
         const href = await action.getAttribute('href');
         await expect(card.locator('a[href="' + href + '"]')).toHaveCount(1);
@@ -202,7 +221,7 @@ test('overview and analytics preserve navigation, measurement scopes and filter 
     await analyticsLink.focus();
     await analyticsLink.press('Enter');
     await expect(page).toHaveURL('http://factory-preview.test' + root + '#cost');
-    const fullAnalyticsLink = page.getByRole('link', { name: 'Explore all analytics →', exact: true });
+    const fullAnalyticsLink = page.getByRole('link', { name: 'Explore all analytics', exact: true });
     await fullAnalyticsLink.focus();
     await fullAnalyticsLink.press('Enter');
     await expect(page).toHaveURL('http://factory-preview.test' + root + '/analytics');
@@ -263,13 +282,14 @@ test('Factory capability directories use the Blog archive roles and retain every
       await visit(page, root + '/' + kind);
       assert.deepEqual(await computed(heading, roles), titleStyle);
       assert.deepEqual(await computed(lead, roles), leadStyle);
-      const links = page.locator('main .snap-card a');
+      const actionName = new RegExp('^Explore ' + kind.slice(0, -1) + ':');
+      const links = page.getByRole('link', { name: actionName });
       const targets = await links.evaluateAll((anchors) => anchors.map((anchor) => anchor.pathname));
       const published = fs.readdirSync(path.join(dist, root, kind)).filter((file) => file.endsWith('.html'))
         .map((file) => root + '/' + kind + '/' + file.slice(0, -5)).sort();
       assert.ok(published.length);
       assert.deepEqual(targets.slice().sort(), published);
-      const capability = page.locator('main .snap-card').first();
+      const capability = page.getByRole('article').filter({ has: links }).first();
       assert.deepEqual(await computed(capability, [...surface, 'background-image']), cardStyle);
       assert.deepEqual(await computed(capability.getByRole('heading'), roles), cardTitle);
       assert.deepEqual(await computed(capability.locator('p'), roles), cardLead);
@@ -292,7 +312,7 @@ test('Factory evidence details preserve scope, unknown counters and keyboard nav
     page.on('pageerror', (error) => errors.push(error.message));
     await visit(page, root + '/agents/design-style-reviewer');
     await expect(page.getByText('Not measured', { exact: true })).toBeVisible();
-    const back = page.getByRole('link', { name: 'Back to Agents' });
+    const back = page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Agents', exact: true });
     await back.focus();
     await expect(back).toHaveCSS('outline-width', '2px');
     await back.press('Enter');
@@ -300,9 +320,10 @@ test('Factory evidence details preserve scope, unknown counters and keyboard nav
 
     await visit(page, root + '/tools/shell#cost');
     await expect(page.locator('#cost')).toBeVisible();
-    await page.getByLabel('Group by').selectOption('day');
+    const history = page.getByRole('region', { name: 'Observed execution evidence' });
+    await history.getByLabel('Group by').selectOption('day');
     await expect(page).toHaveURL(/period=day.*#cost/);
-    await expect(page.getByRole('status')).toContainText('unavailable');
+    await expect(history.getByRole('status')).toContainText('unavailable');
 
     await visit(page, root + '/executions/' + receipt);
     const table = page.getByRole('table', { name: 'Token composition' });

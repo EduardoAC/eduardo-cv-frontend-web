@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { linkSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
-import { validPublicProjection } from '../scripts/factory-telemetry.mjs';
+import { requireApprovedPublicMoney, validPublicProjection } from '../scripts/factory-telemetry.mjs';
 
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const { required } = readJson('schemas/upstream/agent-run.v1.1.0.schema.json');
@@ -573,4 +574,56 @@ test('public projections reject an estimate without reconciled rate evidence', (
   snapshot.measurement.estimated_rate_cost = 1;
   snapshot.measurement.cost_currency = 'USD';
   assert.throws(() => validPublicProjection(snapshot, schema), /estimate lacks reconciled rate evidence/);
+});
+
+test('declared retries must reconcile to consecutive measured attempts before break-even', () => {
+  const ids = ['a', 'b', 'c', 'd', 'investment'];
+  const runs = ids.map((id, index) => coherentRun(id, index < 2 ? 150 : 100));
+  const cohort = ids.slice(0, 4).map((id, index) => task(id, {
+    retry_count: index === 2 ? 1 : 0,
+    comparison_group: 'retry-coverage', comparison_reference: index < 2,
+    matched_case_id: index % 2 ? 'second' : 'first',
+    configuration: { ...task(id).configuration, model: index < 2 ? 'Reference' : 'Candidate' },
+  }));
+  const investment = task('investment', { investment_type: 'one_time_learning', learning_comparison_group: 'retry-coverage' });
+  const missing = execute(bundle(runs, [...cohort, investment])).data;
+  assert.ok(missing.comparisons.every((row) => row.tokens_per_accepted_task === null));
+  assert.equal(missing.learning_roi.break_even_accepted_tasks, null);
+  const retry = coherentRun('c', 90, { attempt: 2, started_at: '2026-12-05T10:01:00Z' });
+  const timed = runs.map((entry) => entry.run_id === 'c' ? { ...entry, ended_at: '2026-12-05T10:00:00Z' } : entry);
+  const unrelated = { ...retry, run_id: 'other', experiment_id: 'other' };
+  const unrelatedCases = cohort.map((entry) => entry.task_id === 'c' ? { ...entry, run_ids: ['c', unrelated.run_id] } : entry);
+  assert.equal(execute(bundle([...timed, unrelated], [...unrelatedCases, investment])).data.learning_roi.break_even_accepted_tasks, null);
+  assert.equal(execute(bundle([...timed, { ...retry, started_at: '2026-12-05T09:59:00Z' }],
+    [...cohort, investment])).data.learning_roi.break_even_accepted_tasks, null);
+  const partial = timed.map((entry) => entry.run_id === 'c'
+    ? { ...entry, started_at: '2026-12-05T10:00:00Z', ended_at: null } : entry);
+  const untimedRetry = { ...retry, started_at: null, ended_at: null };
+  const outOfOrder = { ...untimedRetry, ended_at: '2026-12-05T09:59:00Z' };
+  assert.equal(execute(bundle([...partial, outOfOrder], [...cohort, investment])).data.learning_roi.break_even_accepted_tasks, null);
+  const twoRetries = cohort.map((entry) => entry.task_id === 'c' ? { ...entry, retry_count: 2 } : entry);
+  const afterGap = execute(bundle([...partial, untimedRetry, { ...outOfOrder, attempt: 3 }], [...twoRetries, investment])).data;
+  assert.equal(afterGap.learning_roi.break_even_accepted_tasks, null);
+  const complete = execute(bundle([...timed, retry], [...cohort, investment])).data;
+  assert.equal(complete.comparisons.find((row) => row.candidate.includes(' · Candidate · ')).tokens_per_accepted_task, 145);
+  assert.equal(complete.learning_roi.break_even_accepted_tasks, 20);
+  const rollup = runs.map((entry) => entry.run_id === 'c' ? { ...entry, accounting_scope: 'inclusive_rollup' } : entry);
+  assert.equal(execute(bundle(rollup, [...cohort, investment])).data.learning_roi.break_even_accepted_tasks, null);
+});
+
+test('public monetary approval binds the exact row and cannot come from its own flag', () => {
+  const snapshot = readJson('content/factory/telemetry-v1.0.0.json');
+  const schema = readJson('schemas/factory-telemetry-public-v1.0.0.schema.json');
+  const row = { task_class: 'Fixture', candidate: 'Fixture candidate', sample_size: 2, quality_equivalent: true,
+    coverage_percent: 100, tokens_per_accepted_task: 100, cached_input_per_accepted_task: 30,
+    uncached_input_per_accepted_task: 50, actual_cost_per_accepted_task: null, estimated_cost_per_accepted_task: 987.65,
+    cost_currency: 'USD', cost_basis: 'rate estimate only', elapsed_seconds: 1, retries: 0,
+    verdict: 'eligible', reason: 'Fixture', estimated_rate_evidence: true };
+  const projection = validPublicProjection({ ...snapshot, comparisons: [row] }, schema);
+  assert.throws(() => requireApprovedPublicMoney(projection, []), /matching reviewed approval/);
+  const approval = createHash('sha256').update(JSON.stringify(['comparison', row])).digest('hex');
+  assert.doesNotThrow(() => requireApprovedPublicMoney(projection, [approval]));
+  row.estimated_cost_per_accepted_task += 1;
+  assert.throws(() => requireApprovedPublicMoney(projection, [approval]), /matching reviewed approval/);
+  assert.throws(() => requireApprovedPublicMoney(snapshot, [approval]), /no matching public figure/);
 });

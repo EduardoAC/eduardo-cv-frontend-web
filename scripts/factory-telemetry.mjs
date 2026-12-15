@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { atomicWrite, canonicalFiles, privateDirectory, privateFile } from './factory/execution-store.mjs';
@@ -11,6 +11,7 @@ import { promptBreakdown, reviewedAllocations } from './factory/prompt-breakdown
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const publicPath = path.join(root, 'content/factory/telemetry-v1.0.0.json');
+const monetaryApprovalsPath = path.join(root, 'content/factory/telemetry-money-approvals.json');
 const publicSchemaPath = path.join(root, 'schemas/factory-telemetry-public-v1.0.0.schema.json');
 const upstreamRunSchemaPath = path.join(root, 'schemas/upstream/agent-run.v1.1.0.schema.json');
 const historicalPath = path.join(root, 'docs/software-factory/benchmarks/historical-observations-v1.1.0.json');
@@ -143,6 +144,26 @@ export function validPublicProjection(projection, schema) {
     fail('Skill associations cannot carry token attribution.');
   }
   return projection;
+}
+
+// A released amount must match a separately reviewed record. A flag within the projection is insufficient.
+export function requireApprovedPublicMoney(projection, approvals) {
+  if (!Array.isArray(approvals) || approvals.some((digest) => typeof digest !== 'string' || !/^[a-f0-9]{64}$/.test(digest))
+    || new Set(approvals).size !== approvals.length) fail('Invalid public monetary approval list.');
+  const measured = projection.measurement;
+  const entries = [];
+  if (measured.estimated_rate_cost !== null || measured.actual_billed_cost !== null) entries.push(['measurement', measured]);
+  for (const row of projection.comparisons) {
+    if (row.estimated_cost_per_accepted_task !== null || row.actual_cost_per_accepted_task !== null) {
+      entries.push(['comparison', row]);
+    }
+  }
+  const approved = new Set(approvals);
+  for (const entry of entries) {
+    const digest = createHash('sha256').update(JSON.stringify(entry)).digest('hex');
+    if (!approved.delete(digest)) fail('Public monetary figures require a matching reviewed approval.');
+  }
+  if (approved.size > 0) fail('Reviewed monetary approval has no matching public figure.');
 }
 
 // This allowlist publishes individual evidence windows, never the private bundle.
@@ -480,6 +501,34 @@ const comparisonBoundaries = ['provider', 'runtime', 'acceptance_contract', 'rub
 const knownComparisonValue = (value) => typeof value === 'string' && value.trim().length > 0
   && !['unknown', 'unrecorded', 'unavailable'].includes(value.trim().toLowerCase());
 
+function countLinkedRetries(records) {
+  const scopes = new Map();
+  for (const record of records) {
+    const key = JSON.stringify([record.experiment_id, record.run_id, record.agent_id, record.phase]);
+    if (!scopes.has(key)) scopes.set(key, new Map());
+    const attempts = scopes.get(key);
+    const started = record.started_at == null ? Infinity : Date.parse(record.started_at);
+    const ended = record.ended_at == null ? -Infinity : Date.parse(record.ended_at);
+    if (Number.isNaN(started) || Number.isNaN(ended) || (started !== Infinity && ended !== -Infinity && ended < started)) return null;
+    const previous = attempts.get(record.attempt);
+    attempts.set(record.attempt, {
+      earliest: Math.min(started, ended === -Infinity ? Infinity : ended, previous?.earliest ?? Infinity),
+      latest: Math.max(ended, started === Infinity ? -Infinity : started, previous?.latest ?? -Infinity),
+    });
+  }
+  let retries = 0;
+  for (const attempts of scopes.values()) {
+    let latest = -Infinity;
+    for (let ordinal = 1; ordinal <= attempts.size; ordinal++) {
+      const attempt = attempts.get(ordinal);
+      if (!attempt || latest > attempt.earliest) return null;
+      latest = Math.max(latest, attempt.latest);
+    }
+    retries += attempts.size - 1;
+  }
+  return retries;
+}
+
 function completeComparison(task, runs) {
   const config = task.configuration;
   if (task.attempt_coverage !== 'complete' || !Number.isSafeInteger(task.retry_count)
@@ -487,11 +536,13 @@ function completeComparison(task, runs) {
     || !comparisonBoundaries.every((field) => knownComparisonValue(config[field]))
     || taskUsage(task, runs) === null) return false;
   const records = task.run_ids.flatMap((id) => runs.get(id));
-  if (records.some((record) => record.attempt > task.retry_count + 1)) return false;
-  // A rollup plus other linked records leaves their inclusion in that rollup unproved.
+  // The existing rollup contract has no independently verifiable retry inventory.
   const rollup = records.length === 1 && records[0].accounting_scope === 'inclusive_rollup';
-  return (rollup || records.every((record) => runUsage(record) !== undefined))
-    && records.every((record) => knownUsageFields.every((field) => Number.isSafeInteger(record[field]) && record[field] >= 0)
+  if (rollup) {
+    if (task.retry_count !== 0 || (records[0].attempt ?? 1) !== 1) return false;
+  } else if (records.some((record) => runUsage(record) === undefined)
+    || countLinkedRetries(records) !== task.retry_count) return false;
+  return records.every((record) => knownUsageFields.every((field) => Number.isSafeInteger(record[field]) && record[field] >= 0)
       && record.cached_input_tokens + record.uncached_input_tokens === record.input_tokens
       && record.input_tokens + record.output_tokens === record.total_tokens);
 }
@@ -1144,6 +1195,7 @@ function main() {
   const runSchema = readJson(upstreamRunSchemaPath);
   const existing = validPublicProjection(readJson(publicPath), publicSchema);
   if (options.validatePublic) {
+    requireApprovedPublicMoney(existing, readJson(monetaryApprovalsPath));
     const history = validateUpstreamBundle(readJson(historicalPath), runSchema);
     const expected = projectHistoricalObservations(history);
     if (existing.observations?.length && JSON.stringify(existing.observations) !== JSON.stringify(expected)) {
