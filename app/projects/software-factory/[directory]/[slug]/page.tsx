@@ -1,3 +1,4 @@
+import { ArchiveCapability } from '../../ArchiveAnalytics';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { capabilitySummary } from '@/content/factory/capability-editorial';
@@ -71,6 +72,10 @@ export default async function EntityPage(props: Props) {
       </EditorialProse>
     </EvidenceSection>
 
+    <EvidenceSection id="archive-activity" title="Activity in the recovered archive">
+      <ArchiveCapability id={id} />
+    </EvidenceSection>
+
     <EvidenceSection id="cost" title="Observed execution evidence">
       <EditorialProse>
         {rows.length > 0 ? <>
@@ -79,7 +84,7 @@ export default async function EntityPage(props: Props) {
             {' '}{failed} observed failures across {knownOutcomes} recorded outcomes.</p>
         </> : evidence.length > 0
           ? <p><Link href="#execution-history">Read the published capability history</Link>.</p>
-          : <p>There is no verified public {unit} history for this definition yet.</p>}
+          : <p>No standalone {unit} receipt has been published for this definition.</p>}
       </EditorialProse>
       {rows.length > 0 ? <CostHistory rows={rows} filters unit={unit} /> : evidence.length === 0 &&
         <EditorialProse><dl><dt>Direct consumption</dt><dd>Not measured</dd></dl></EditorialProse>}
@@ -95,7 +100,7 @@ export default async function EntityPage(props: Props) {
           attributed model requests. CPU, memory and direct charges are unavailable in these public records.</p>}
         {evidence.length > 0
           ? <p>Rows use the cutoff of each published execution. Values are shown separately because windows can overlap.</p>
-          : <p>No published breakdown identifies this capability. This evidence cannot establish its activity, usage or outcomes.</p>}
+          : <p>No published breakdown identifies this capability among the individual prompt receipts.</p>}
       </EditorialProse>
       {evidence.length > 0 && <CapabilityHistory kind={kind} rows={evidence} />}
     </EvidenceSection>

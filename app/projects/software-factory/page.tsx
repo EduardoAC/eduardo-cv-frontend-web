@@ -1,3 +1,4 @@
+import { ArchiveOverview } from './ArchiveAnalytics';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { analyticsPath, caseStudyPath, entities, entityKinds, entityPath, executionPath, executionTitle, experiments, feature, improvementLink, improvementPath, improvements } from '@/lib/factory/evolution';
@@ -121,6 +122,11 @@ export default function SoftwareFactoryPage() {
       </header>
 
       <LearningLoop />
+
+      <section className={styles.section} aria-labelledby="archive-at-a-glance">
+        <EditorialProse><h2 id="archive-at-a-glance">The measured archive</h2></EditorialProse>
+        <ArchiveOverview />
+      </section>
 
       <section className={styles.section} aria-labelledby="experiment-metrics">
         <EditorialProse>

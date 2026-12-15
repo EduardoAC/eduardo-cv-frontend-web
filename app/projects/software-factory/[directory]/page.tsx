@@ -1,5 +1,6 @@
+import { archiveCapabilities, archiveTotals } from '@/lib/factory/archive';
 import { notFound } from 'next/navigation';
-import { entities, entityHistory, entityKinds, entityPath } from '@/lib/factory/evolution';
+import { entities, entityId, entityKinds, entityPath } from '@/lib/factory/evolution';
 import { capabilitySummary, directoryLead } from '@/content/factory/capability-editorial';
 import { EditorialArchive, EditorialCard, EditorialCards } from '../FactoryEditorial';
 import styles from '../FactoryEditorial.module.scss';
@@ -33,12 +34,13 @@ export default async function DirectoryPage(props: Props) {
   return <EditorialArchive section={kind} title={title} lead={directoryLead[kind]}>
     <EditorialCards>
       {entities.filter((entity) => entity.kind === kind).map((entity) => {
-        const observed = entityHistory(entity).length;
+        const observed = archiveTotals(archiveCapabilities.get(entityId(entity)) ?? []).count;
+        const unit = kind === 'agents' ? 'execution' : kind === 'skills' ? 'verified invocation' : 'tool item';
         return <EditorialCard reference="topic" key={entity.slug} title={entity.label} href={entityPath(kind, entity.slug)}
           summary={capabilitySummary(entity)} action={actions[kind]}>
-          {observed > 0 && <small className={styles.cardMeta}>
-            {observed} observed {observed === 1 ? 'invocation' : 'invocations'}
-          </small>}
+          <small className={styles.cardMeta}>{observed > 0
+            ? `${observed.toLocaleString('en-GB')} recorded ${unit}${observed === 1 ? '' : 's'}`
+            : 'Archive usage unavailable'}</small>
         </EditorialCard>;
       })}
     </EditorialCards>

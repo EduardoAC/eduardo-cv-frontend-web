@@ -1,3 +1,4 @@
+import { ArchiveCapabilityLinks, ArchiveConsumption, ArchiveDevelopment, ArchiveModels, ArchiveTools, ArchiveWorkflows } from '../ArchiveAnalytics';
 import Link from 'next/link';
 import { analyticsPath, caseStudyPath, entities, entityHistory, entityId, executionJsonPath, executionPath, executionTitle, experiments, formatAmount, historicalWindows,
   history, historyCutoff, improvementPath } from '@/lib/factory/evolution';
@@ -40,6 +41,34 @@ export default function AnalyticsPage() {
   return <EditorialArchive section="analytics" title="Factory analytics"
     lead="Understand the measured resources behind engineering work, how that work was verified and where measurement is still incomplete.">
     <div className={layout.analytics}>
+      <section className={layout.section} aria-labelledby="archive-trends">
+        <EditorialProse>
+          <h2 id="archive-trends">Historical consumption</h2>
+          <p>Explore terminal executions by period. Confirmed request totals are shown separately for primary and delegate streams.
+            Dates use the execution’s terminal day in UTC, with a recorded message date for older entries without a terminal timestamp.</p>
+        </EditorialProse>
+        <ArchiveConsumption />
+      </section>
+      <section className={layout.section} aria-labelledby="archive-models">
+        <EditorialProse><h2 id="archive-models">Consumption by model</h2></EditorialProse>
+        <ArchiveModels />
+      </section>
+      <section className={layout.section} aria-labelledby="archive-workflows">
+        <EditorialProse><h2 id="archive-workflows">Consumption by workflow</h2></EditorialProse>
+        <ArchiveWorkflows />
+      </section>
+      <section className={layout.section} aria-labelledby="archive-development">
+        <EditorialProse><h2 id="archive-development">Building the Factory</h2></EditorialProse>
+        <ArchiveDevelopment />
+      </section>
+      <section className={layout.section} aria-labelledby="archive-activity">
+        <EditorialProse>
+          <h2 id="archive-activity">Capability activity</h2>
+          <p>Tool items and verified skill loads can occur inside other executions. These activity counts describe their own scope. Direct Factory commands on tool profiles are already included in shell activity.</p>
+        </EditorialProse>
+        <ArchiveCapabilityLinks />
+        <ArchiveTools />
+      </section>
       <section className={layout.section} aria-labelledby="cost">
         <EditorialProse>
           <h2 id="cost">Cost per execution</h2>
