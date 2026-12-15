@@ -34,3 +34,13 @@ Reconcile both the count and chronology of retried attempts. Review monetary pro
 ## Next action
 
 The owner can open the PR from the link above. The audit-repair branch is ready for handoff. Any further implementation requires separate authorisation.
+
+## Final analytics delivery
+
+The final analytics branch uses the merged acceptance repair as its baseline and publishes a generated, reconciled execution archive alongside the original Evolution evidence. Execution coverage spans 21 December 2025 to 15 December 2026. The archive contains 583 prompts across 88 workflows and 2,465 terminal executions. Reconciled primary and delegate usage stays in separate series.
+
+Independent feature acceptance scored 96/100. The scoped telemetry and visual gates approved the candidate. The 84 Factory tests, 13 browser tests, lint, type checking, production export and 148-page SEO verification passed. Chromium checked all 46 Factory pages at five widths in both themes, with a separate screenshot and accessibility matrix for representative pages and protected references. The generated archive was unchanged in byte-identical replay. Its SHA-256 is `111f8d41221a57277ee87a9a909fb8d1a26f1a9416ef2fbb9fe577d7f45b7a2f`.
+
+The review tightened three reusable controls. Sum sibling development buckets before testing a parent total. Apply a historical cutoff to both the collected rows and the verified skill invocation. Match the source index’s whole-second precision at replay boundaries. The archive tests exercise each negative case. Browser coverage now exercises compact chart labels through production hydration and tests the inherited 320px breakpoint.
+
+Execution tails and reviewer windows are measured separately in the private closeout. The local refresh mechanism was exercised using a completed native turn, and the current delivery is queued for projection after its own terminal event. Whole-archive pricing, subscriber expenditure, complete exclusive phase attribution and production performance remain unavailable.
