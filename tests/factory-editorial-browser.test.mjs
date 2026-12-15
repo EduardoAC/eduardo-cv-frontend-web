@@ -462,7 +462,12 @@ test('efficiency evidence keeps shared investment, quality and missing compariso
     await expect(evidence).toContainText('2,792,706 reconciled tokens');
     await expect(evidence).toContainText('2,671,104 cached and 101,901 uncached input tokens');
     await expect(evidence).toContainText('97.5/100');
-    await expect(evidence).toContainText('Savings, break-even and comparable usage per accepted task remain unavailable.');
+    await expect(evidence).toContainText('This is shared preflight investment, not the cost of any individual improvement.');
+    const caseLink = evidence.getByRole('link', { name: 'Read the measured feature case study' });
+    const savings = evidence.locator('p').filter({ has: page.getByRole('link', { name: 'Read the measured feature case study' }) });
+    await expect(savings).toContainText('Savings and break-even have not been established.');
+    assert.deepEqual(await computed(caseLink, ['font-size', 'line-height']), await computed(savings, ['font-size', 'line-height']));
+    await expect(evidence).toContainText('Comparable usage per accepted task remains unavailable.');
     await expect(evidence.locator('svg, canvas')).toHaveCount(0);
     const changes = evidence.getByRole('link', { name: 'Browse engineering changes' });
     await expect(changes).toHaveAttribute('href', '#engineering-changes');

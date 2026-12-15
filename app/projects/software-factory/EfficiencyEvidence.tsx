@@ -36,8 +36,10 @@ export default function EfficiencyEvidence() {
     <h2 id="efficiency">Self-improvement efficiency</h2>
     <p><a href="#engineering-changes">Browse engineering changes</a></p>
     <p>The original Evolution setup consumed {formatAmount(usage.total_tokens)} reconciled tokens across{' '}
-      {feature.setupRoots === 3 ? 'three' : formatAmount(feature.setupRoots)} prompts, through{' '}
-      <time dateTime={feature.setupThrough}>{feature.setupThrough.slice(0, 10)} UTC</time>. This was shared preflight investment.</p>
+      {feature.setupRoots === 3 ? 'three' : formatAmount(feature.setupRoots)} prompts. This is shared preflight investment, not the cost of any individual improvement.</p>
+    {eligible.length === 0 && <p>Savings and break-even have not been established. I need comparable accepted outcomes before making an efficiency claim.{' '}
+      <Link href={caseStudyPath}>Read the measured feature case study</Link>.</p>}
+    <p>The preflight cut off at <time dateTime={feature.setupThrough}>{feature.setupThrough.slice(0, 10)} UTC</time>.</p>
     <ul>
       <li>{formatAmount(usage.cached_input_tokens)} cached and {formatAmount(usage.input_tokens - usage.cached_input_tokens)} uncached input tokens</li>
       <li>{formatAmount(usage.output_tokens)} output tokens, including {formatAmount(usage.reasoning_output_tokens)} reasoning tokens</li>
@@ -61,10 +63,10 @@ export default function EfficiencyEvidence() {
       </div>)}
       {breakEven !== null && <p>The linked investment would break even after {formatAmount(breakEven)} accepted tasks
         if the observed token difference recurs.</p>}
-    </> : <p>Savings, break-even and comparable usage per accepted task remain unavailable.
-      The public evidence has no matched cohort with the same quality requirements and complete accounting.</p>}
-    <p>Actual bills and rate estimates for the historical investment are unavailable.{' '}
-      <Link href={caseStudyPath}>Read the measured feature case study</Link>.</p>
+      <p><Link href={caseStudyPath}>Read the measured feature case study</Link>.</p>
+    </> : <p>Comparable usage per accepted task remains unavailable. The public evidence has no matched cohort with
+      the same quality requirements and complete accounting.</p>}
+    <p>Actual bills and rate estimates for the historical investment are unavailable.</p>
     <details className={styles.window}>
       <summary>How I assess comparable work</summary>
       <p>I match the same workload against an explicit reference and versioned acceptance gates. I record the
