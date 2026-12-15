@@ -89,7 +89,7 @@ export function promptBreakdown({ requests, tools, skills = [], allocations = []
  * @typedef {{ input_tokens: number | null, cached_input_tokens: number | null, cache_write_input_tokens: number | null,
  * output_tokens: number | null, reasoning_output_tokens: number | null, total_tokens: number | null }} Usage
  * @typedef {{ id: string, parent: string | null, model: string | null, effort: string | null, outcome: string | null,
- * exclusive: Usage | null, tools: { id: string, slug: string, duration: number | null }[] }} PublicStream
+ * exclusive: Usage | null, tools: { id: string, slug: string, duration: number | null, outcome?: string | null }[] }} PublicStream
  * @typedef {{ id: string, label?: string, started: string, finished: string, cutoff: string, duration: number,
  * outcome: string, executionComplete: boolean, streams: PublicStream[], charges: (Charge & { owner: string, usage: Usage | null,
  * allocation?: { kind: string, name: string | null } })[] }} PublicExecution

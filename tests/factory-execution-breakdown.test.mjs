@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import test from 'node:test';
+import { capabilityHistory } from '../scripts/factory/capability-history.mjs';
 import { fromPublishedExecution } from '../scripts/factory/execution-breakdown.mjs';
 import { projectApprovedTrace } from '../scripts/factory/execution-breakdown-projection.mjs';
 import { validateApprovedBreakdown, validatePublication } from '../scripts/factory/execution-breakdown-schema.mjs';
@@ -126,4 +127,43 @@ test('downgrades claimed complete coverage when a direct request counter is miss
   assert.equal(affected.inclusive, null);
   affected.coverage = 'complete';
   assert.throws(() => validateApprovedBreakdown(view, execution), /differs from reconciled usage/);
+});
+
+test('capability profiles project the same approved rows without summing inclusive usage or naming unknown activity', () => {
+  const { trace, approval, execution } = fixture();
+  approval.capabilities.push({ span: 'one', slug: 'engineering-quality-reviewer' },
+    { span: 'deep-skill', slug: 'frontend-architecture' });
+  const view = projectApprovedTrace(trace, approval, execution);
+  const profiles = capabilityHistory(new Map([[execution.id, view]]));
+  const [agent] = profiles.get('agents/engineering-quality-reviewer');
+  const [skill] = profiles.get('skills/frontend-architecture');
+  const [tool] = profiles.get('tools/shell');
+  const measuredSkill = view.nodes.find(node => node.capability === 'frontend-architecture');
+  assert.equal(agent.inclusive, 400_000);
+  assert.equal(agent.exclusive, 0);
+  assert.equal(skill.exclusive, measuredSkill.exclusive);
+  assert.equal(skill.exclusive, 160_000);
+  assert.equal(skill.coverage, 'complete');
+  assert.deepEqual(skill.methods, ['scoped_allocation']);
+  assert.deepEqual(skill.related, ['agents/engineering-quality-reviewer', 'tools/shell']);
+  assert.equal(tool.duration, 60_000);
+  assert.equal(tool.cutoff, execution.cutoff);
+  assert.equal(profiles.size, 4);
+  assert.doesNotMatch(JSON.stringify([...profiles]), /private-|customer-secret|raw_counters|request-/);
+});
+
+test('capability history keeps legacy timing and unknown attribution within each published window', () => {
+  const execution = JSON.parse(fs.readFileSync(new URL('../content/factory/evolution-v1.1.0.json', import.meta.url), 'utf8')).executions[0];
+  const view = fromPublishedExecution(execution);
+  const [shell] = capabilityHistory(new Map([[execution.id, view]])).get('tools/shell');
+  assert.equal(shell.exclusive, null);
+  assert.equal(shell.inclusive, null);
+  assert.equal(shell.coverage, null);
+  assert.equal(shell.duration, view.nodes.find(node => node.capability === 'shell').duration);
+  assert.equal(shell.execution, execution.id);
+  assert.equal(shell.legacyTool.invocations, 11);
+  const launch = JSON.parse(fs.readFileSync(new URL('../content/factory/prompt-receipts/seo-migration-launch.json', import.meta.url), 'utf8'));
+  const launchView = fromPublishedExecution(launch);
+  const [launchShell] = capabilityHistory(new Map([[launch.id, launchView]])).get('tools/shell');
+  assert.deepEqual(launchShell.legacyTool, { invocations: 112, outcomes: 112, failures: 10 });
 });

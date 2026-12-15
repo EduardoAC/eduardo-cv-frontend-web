@@ -1,0 +1,33 @@
+.filters label input {
+  border-color: var(--color-text-secondary);
+}
+
+.history {
+  list-style: none;
+  padding: 0;
+
+  > li {
+    padding-block: 1rem;
+    border-block-start: 1px solid var(--color-border-subtle);
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: 0.75rem 1rem;
+    margin-block: 0.65rem 0;
+  }
+
+  dt,
+  .cutoff {
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+  }
+
+  dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cutoff { margin-block: 0.25rem 0; }
+}
