@@ -2,7 +2,7 @@
 
 .summary {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   gap: 1rem;
   margin: 0;
   text-align: start;
@@ -20,7 +20,7 @@
     font-size: clamp(1.2rem, 2vw, 1.6rem);
     font-variant-numeric: tabular-nums;
     font-weight: 650;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
   }
 }
 
@@ -33,7 +33,7 @@
   text-align: start;
 }
 
-.controls {
+.trend .controls {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
@@ -42,6 +42,7 @@
   margin: 0;
   padding: 0;
   border: 0;
+  background: transparent;
 
   legend, label, input, select { font-size: 0.875rem; }
   legend { margin-block-end: 0.5rem; font-weight: 650; }

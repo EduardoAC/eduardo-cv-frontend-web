@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { archive, archiveCapabilities, archiveDelegates, archiveRoot, archiveTotals, type ArchiveMeasures } from '@/lib/factory/archive';
+import { archive, archiveCapabilities, archiveDelegates, archiveRoot, archiveTotals, primaryArchiveDays, type ArchiveMeasures } from '@/lib/factory/archive';
 import { analyticsPath, entities, entityId, entityPath } from '@/lib/factory/evolution';
 import ArchiveTrend from './ArchiveTrend';
 import { EditorialProse } from './FactoryEditorial';
@@ -42,7 +42,7 @@ export function ArchiveConsumption() {
   const lanes = [{ id: 'root', label: 'Primary' }, { id: 'delegate', label: 'Delegate' }];
   return <ArchiveTrend series={[
     ...lanes.map(({ id, label }) => ({
-      id, label: label + ' execution streams', days: archive.days.filter((row) => row.lane === id),
+      id, label: label + ' execution streams', days: id === 'root' ? primaryArchiveDays : archive.days.filter((row) => row.lane === id),
     })),
     ...lanes.flatMap(({ id, label }) => {
       const rows = archive.models.filter((row) => row.lane === id);

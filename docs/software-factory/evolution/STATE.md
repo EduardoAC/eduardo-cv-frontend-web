@@ -44,3 +44,9 @@ Independent feature acceptance scored 96/100. The scoped telemetry and visual ga
 The review tightened three reusable controls. Sum sibling development buckets before testing a parent total. Apply a historical cutoff to both the collected rows and the verified skill invocation. Match the source index’s whole-second precision at replay boundaries. The archive tests exercise each negative case. Browser coverage now exercises compact chart labels through production hydration and tests the inherited 320px breakpoint.
 
 Execution tails and reviewer windows are measured separately in the private closeout. The post-terminal refresh captured this delivery at the 15 December 2026 20:44:39 UTC cutoff. The new primary execution contributes 20,559,630 tokens across 143 reconciled requests. The refresh replay matched the watcher snapshot byte for byte. Whole-archive pricing, subscriber expenditure, complete exclusive phase attribution and production performance remain unavailable.
+
+### Overview and Analytics scope alignment
+
+The overview’s existing token chart defaults to the recorded primary execution history. Analytics owns the full archive summary and detailed filters. Both routes use the daily primary archive series. At the current snapshot, 493,439,715 tokens come from 61 measured primary executions out of 590 recorded. Three of eleven recorded weeks have measured token totals. The chart plots those three weeks and the exact table retains coverage for all eleven. Published prompt records and the four Original Evolution roots remain separately selectable.
+
+The browser suite now reconciles totals and measured-period coverage between routes, exercises the individual prompt view and verifies that the archive token count stays on one line. The local production export, 84 Factory tests and 13 Factory browser tests passed. The changed surfaces were checked at 390px and 1440px in both themes. Publication requires separate authorisation.

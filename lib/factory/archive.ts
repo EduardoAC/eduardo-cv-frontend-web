@@ -26,7 +26,8 @@ export function archiveTotals(rows: ArchiveMeasures[]): ArchiveMeasures {
   }), { count: 0, measured: 0, tokens: 0, timed: 0, milliseconds: 0, completed: 0, failed: 0, interrupted: 0 });
 }
 
-export const archiveRoot = archiveTotals(archive.days.filter((row) => row.lane === 'root'));
+export const primaryArchiveDays = archive.days.filter(({ lane }) => lane === 'root');
+export const archiveRoot = archiveTotals(primaryArchiveDays);
 export const archiveDelegates = archiveTotals(archive.days.filter((row) => row.lane === 'delegate'));
 export const archiveCapabilities = new Map<string, ArchiveDay[]>();
 for (const row of archive.capabilities) {

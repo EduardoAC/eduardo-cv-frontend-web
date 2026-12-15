@@ -8,6 +8,26 @@ import axe from 'axe-core';
 
 const dist = fileURLToPath(new URL('../dist', import.meta.url));
 const root = '/projects/software-factory';
+const archiveSnapshot = JSON.parse(fs.readFileSync(new URL('../content/factory/archive-v1.json', import.meta.url), 'utf8'));
+const primaryDays = archiveSnapshot.days.filter(({ lane }) => lane === 'root');
+const primaryCoverage = primaryDays.reduce((totals, day) => ({
+  count: totals.count + day.count,
+  measured: totals.measured + day.measured,
+  tokens: totals.tokens + day.tokens,
+}), { count: 0, measured: 0, tokens: 0 });
+const primaryTotal = new Intl.NumberFormat('en-GB').format(primaryCoverage.tokens);
+function countWeeks(days) {
+  return new Set(days.map(({ day }) => {
+    const date = new Date(day + 'T00:00:00Z');
+    date.setUTCDate(date.getUTCDate() - (date.getUTCDay() + 6) % 7);
+    return date.toISOString().slice(0, 10);
+  })).size;
+}
+const measuredWeeks = countWeeks(primaryDays.filter(({ measured }) => measured > 0));
+const archiveWeekCoverage = `${measuredWeeks} of ${countWeeks(primaryDays)} recorded periods have measured token totals.`;
+const primaryAverage = new Intl.NumberFormat('en-GB', {
+  notation: 'compact', maximumFractionDigits: 2,
+}).format(primaryCoverage.tokens / primaryCoverage.measured).toUpperCase();
 const reference = '/blog/from-release-candidates-to-continuous-deployment-player-cashier-journey';
 const articles = fs.readdirSync(path.join(dist, root, 'learning'))
   .filter((file) => file.endsWith('.html'))
@@ -52,8 +72,17 @@ test('overview exposes the verified four-root chart, exact period means and no p
     const scope = filters.getByLabel('Scope');
     const period = filters.getByLabel('Group by');
     const metric = filters.getByLabel('Metric');
-    await expect(scope).toHaveValue('history');
+    await expect(scope).toHaveValue('archive');
+    await expect(scope.getByRole('option', { name: 'Primary archive' })).toBeAttached();
     await expect(period).toHaveValue('week');
+    await expect(period.getByRole('option', { name: 'Execution', exact: true })).toHaveCount(0);
+    await expect(chart.getByText(`Recorded primary executions · ${primaryCoverage.measured}/${primaryCoverage.count} measured · UTC`)).toBeVisible();
+    await expect(chart.getByRole('status')).toContainText(`Total: ${primaryTotal} tokens`);
+    await expect(chart.getByRole('status')).toContainText(archiveWeekCoverage);
+    await expect(svg.locator('rect')).toHaveCount(measuredWeeks);
+    await expect(chart.locator('dl').getByText(primaryAverage, { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'The measured archive' })).toHaveCount(0);
+    await scope.selectOption('history');
     await expect(svg).toHaveAccessibleName(/Published root prompt history/);
     await expect(svg.locator('rect')).toHaveCount(2);
     await scope.focus();
@@ -532,7 +561,17 @@ test('recovered history preserves stable panel width, keyboard controls and a re
       const box = await link.boundingBox();
       assert.ok(box.x >= 0 && box.x + box.width <= width);
     }
+    const archive = page.getByRole('region', { name: 'The measured archive' });
+    const metricValue = archive.getByText(primaryTotal, { exact: true });
+    await expect(metricValue).toBeVisible();
+    assert.equal(await metricValue.evaluate((element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      return range.getClientRects().length;
+    }), 1);
     const chart = page.getByRole('region', { name: 'Historical consumption' }).locator('[data-archive-trend]');
+    await expect(chart.getByRole('status')).toContainText(`${primaryTotal} observed tokens`);
+    await expect(chart.getByRole('status')).toContainText(archiveWeekCoverage);
     const initialWidth = (await chart.boundingBox()).width;
     const scope = chart.getByLabel('Scope');
     const period = chart.getByLabel('Group by');
