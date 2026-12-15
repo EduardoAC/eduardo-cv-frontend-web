@@ -3,30 +3,37 @@
 | Field | Current record |
 | --- | --- |
 | Seed | 2.0 |
-| Slice | D05 tool attribution |
-| Status | D05 accepted. Owner PR handoff pending. |
-| Baseline | `e51467adbc55efc167c4db3bd2d9f62359ce3516`, verified D04 merge in [PR #186](https://github.com/EduardoAC/eduardo-cv-frontend-web/pull/186) |
-| Branch | `feature/factory-evolution-d05` |
-| Product commit and last product push | `6d4e3e1f55fd3280350ff9c47edde81b6263b0a6` |
-| Latest checkpoint | This evidence commit on the published branch |
-| PR | [Owner draft PR form](https://github.com/EduardoAC/eduardo-cv-frontend-web/pull/new/feature/factory-evolution-d05) |
+| Slice | D06 public execution breakdown and prompt catalogue |
+| Product | Merged in [PR #192](https://github.com/EduardoAC/eduardo-cv-frontend-web/pull/192) at `d90969a5505ab4b5661ba8bdfae247115a4063e1`. Verified exact tree match with product commit `05098e5efe65ba1ada1cd36b83f294534db2bb12`. |
+| Original baseline | `69c6f14fa7c98ad786075fbe2fc5c77e4052f1b1`, including D05 merge [PR #187](https://github.com/EduardoAC/eduardo-cv-frontend-web/pull/187) |
+| Follow-up baseline | `b084b4537c89428c9c2aa36d8cddbb7fa7228bbc` |
+| Follow-up branch | `feature/factory-evolution-d06-checkpoint` |
+| Follow-up product push | `2e27c7dcfbb6f22ac9d91da5d68af9ed84f89de2` |
+| Latest checkpoint | This evidence commit on the follow-up branch |
+| Follow-up status | Scoped D06 acceptance passed. The follow-up awaits owner PR and merge. |
+| Follow-up PR | [Owner PR form](https://github.com/EduardoAC/eduardo-cv-frontend-web/pull/new/feature/factory-evolution-d06-checkpoint) |
 
-D05 adds private tool observations under the existing agent trace. Each invocation is identified within its native prompt or reviewer turn. Reported duration and recorded payload footprint are explicit measurements. Verified parent, retry, resource, external charge and canonical request evidence can augment an exact invocation.
+D06 adds an expandable execution breakdown and a searchable catalogue with cutoff, configured-model and outcome filters. Legacy rows retain their published stream boundaries, unknown values and source links. Richer traces require private counter reconciliation and a separately reviewed publication digest. The approved digest list is empty. The million-token fixture runs in tests only.
+
+The follow-up addresses the independent design finding that catalogue fields were hard to see before focus. The scoped theme token preserves the historical chart controls and makes all five catalogue fields visible.
 
 ## Acceptance
 
-- **Hard gates PASS.** Independent engineering and Factory learning reviewers approved the frozen product. The native Factory suite passed 64/64, including five D05 tool cases. Lint, type checking and the three existing public data validators passed.
-- The genuine native replay recovered 51 owner and 55 reviewer tool invocations, including seven failures. It verified 101 canonical requests against the unchanged D03 usage and D04 skill evidence. Exact replay retained one private trace revision. The native sample supplied zero direct external charge receipts.
-- Correctness and coverage were tested for nested and parallel tools, failure and retry evidence, zero and missing counters, shared and conflicting request links, and duplicate charges. Raw arguments, results, paths and native IDs are absent from the overlay.
-- The implementation uses Node's standard library and the existing capture hooks. The evidence covers the configured macOS checkout. The selected projection replay measured a median of 1.1 ms across five local executions after native parsing. This excludes collector I/O and provider runtime. No additional hooks, model requests or dependencies were added.
-- Existing receipt formats, native request totals, hook definitions, D04 skill evidence, public telemetry and historical data were preserved. No rendered routes were affected.
+- **Scoped D06 hard gates passed.** Engineering, editorial, design, SEO and Factory learning independently approved. The inherited browser suite remains a separate open baseline issue.
+- Independent engineering and editorial reviewers approved the original product after corrections to publication approval, request coverage, JavaScript-disabled access and usage explanations. They verified privacy, historical evidence boundaries, and the distinction between allocation and a separate charge.
+- Independent design approved the follow-up after reproducing the original low-contrast boundary. The corrected minimum was 8.98:1 in light mode and 7.07:1 in dark mode at 320, 375, 768 and 1440 px. The 2 px keyboard focus indicator and computed historical chart controls were preserved.
+- The Factory suite passed 68/68. The four D06 Chromium checks cover keyboard disclosure and shares, access to existing evidence with JavaScript disabled, catalogue filters and visible control boundaries. The private fixture reconciles one million tokens, exercises nine disclosure levels and verifies bounded sibling batches.
+- Build, static export, lint, type checks, service-worker tests and SEO verification passed across the scoped product and follow-up checks. Independent SEO approved both exports and verified the exact route set, retained evidence links and fragment IDs, stable Factory head metadata and JSON-LD. The follow-up export has 148 HTML files and zero SEO findings. Its three unrelated editorial relationship candidates remain outside the D06 scope.
+- The browser matrix covers 66 modified route renders at 375, 768 and 1440 px in both themes, with 66 axe runs. It compares 240 protected renders and 60 identical protected reference screenshots. All eight existing public JSON responses, robots, sitemap, headers and redirects are byte-identical against the original D06 baseline. The follow-up reran this comparison and introduced no new broken destinations.
+- Six older D01 browser assertions also fail on untouched original main. Their expectations for chart markup, card and reading dimensions, typography and navigation wording predate owner changes. The assertions remain in place. The exact before-and-after comparison confirms D06 preserved the current protected surfaces. The full legacy browser suite remains red.
+- Provider filtering remains unavailable because the published evidence offers no provider distinction. Historical date and period controls remain available. Billing, field performance and production deployment were outside local acceptance.
 
 ## Telemetry and reusable learning
 
-Native capture recorded prompt start before discovery. Private reviewer and root windows retain their measured cutoffs. Parent inclusion, billing and trailing usage remain unverified.
+Native capture began before discovery. Private closeout records each primary and reviewer window separately. Parent inclusion, trailing usage, approval-service usage and billing remain unverified. D01a remains a provisional historical reference. D06 reused the D01 editorial components, the existing route matrix and the D02 reconciliation library. These removed the need for a new design system, browser runner or accounting engine. The different scopes do not support a token savings estimate.
 
-Reconcile lifecycle facts across replayed starts and terminal records. Reject conflicting or reversed observations. Complete coverage requires an evidenced terminal window before recording zero direct requests. A tool completion supplies lifecycle and selected recorded payload data. Tool ownership and model argument or result context require separate evidence. Neither overlapping activity nor an adjacent response establishes an allocation. The existing Factory runner and README capture these controls for later use.
+Validate direct coverage against reconciled counters before publication. Keep immutable source receipts, private reconciliation and approved public projections separate. The privacy and arithmetic tests reject missing or substituted request evidence. For an empty field whose edge identifies it as interactive, include a normal-state contrast check as well as focus and axe. The new browser assertion fails on the original translucent boundary and passes on the corrected theme token.
 
 ## Next action
 
-The owner can open the D05 PR from the link above. D06 awaits a merged D05 PR and explicit authorisation.
+Open the D06 follow-up PR from the checkpoint branch above. Begin D07 only after the required merge and explicit owner authorisation.

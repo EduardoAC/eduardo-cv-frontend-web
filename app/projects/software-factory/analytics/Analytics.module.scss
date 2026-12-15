@@ -95,6 +95,10 @@
   }
 }
 
+.catalogueFilters label :is(input, select) {
+  border-color: var(--color-text-secondary);
+}
+
 .catalogueStatus {
   margin: 0;
   font-size: 0.9375rem;
