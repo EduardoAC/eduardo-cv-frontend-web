@@ -452,3 +452,38 @@ test('capability histories preserve unknown measurements and filter published ex
     await page.close();
   }
 });
+
+test('efficiency evidence keeps shared investment, quality and missing comparisons distinct', async (t) => {
+  const newPage = await exportBrowser(t);
+  for (const [width, theme] of [[375, 'light'], [768, 'dark'], [1440, 'light']]) {
+    const page = await newPage(width, theme);
+    await visit(page, root + '/improvements');
+    const evidence = page.getByRole('region', { name: 'Self-improvement efficiency' });
+    await expect(evidence).toContainText('2,792,706 reconciled tokens');
+    await expect(evidence).toContainText('2,671,104 cached and 101,901 uncached input tokens');
+    await expect(evidence).toContainText('97.5/100');
+    await expect(evidence).toContainText('Savings, break-even and comparable usage per accepted task remain unavailable.');
+    await expect(evidence.locator('svg, canvas')).toHaveCount(0);
+    const conditions = evidence.locator('summary');
+    await conditions.focus();
+    await conditions.press('Enter');
+    await expect(evidence.getByText(/I include failed attempts/)).toBeVisible();
+    await visit(page, root + '/improvements/prove-capture-in-the-actual-checkout');
+    await expect(page.getByRole('heading', { name: 'What I can reuse' })).toBeVisible();
+    await expect(page.getByText(/capability registry version 1.1.0/)).toBeVisible();
+    await page.getByRole('link', { name: /See the comparison criteria/ }).press('Enter');
+    await expect(page).toHaveURL(/improvements#efficiency$/);
+    await visit(page, root + '/analytics');
+    await expect(page.getByRole('link', { name: 'Read the comparison criteria and published limits' }))
+      .toHaveAttribute('href', root + '/improvements#efficiency');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+    await page.close();
+  }
+  const withoutJavaScript = await newPage(375, 'light', false);
+  const response = await withoutJavaScript.goto('http://factory-preview.test' + root + '/improvements#efficiency');
+  assert.equal(response.status(), 200);
+  const evidence = withoutJavaScript.getByRole('region', { name: 'Self-improvement efficiency' });
+  await evidence.locator('summary').click();
+  await expect(evidence.getByText(/I include failed attempts/)).toBeVisible();
+  await expect(evidence.getByRole('link', { name: 'Read the measured feature case study' })).toBeVisible();
+});

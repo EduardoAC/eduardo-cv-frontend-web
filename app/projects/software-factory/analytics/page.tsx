@@ -124,6 +124,7 @@ export default function AnalyticsPage() {
         <EditorialProse>
           <h2 id="return">Self-improvement efficiency</h2>
           <p>Comparable accepted work is needed to establish savings or break-even. <Link href={improvementPath}>Explore the investment behind each improvement</Link> or <Link href={caseStudyPath}>read the feature case study</Link>.</p>
+          <p><Link href={improvementPath + '#efficiency'}>Read the comparison criteria and published limits</Link>.</p>
         </EditorialProse>
       </section>
       <section className={layout.section} aria-labelledby="method">

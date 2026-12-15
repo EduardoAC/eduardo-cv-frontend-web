@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
+import { validPublicProjection } from '../scripts/factory-telemetry.mjs';
 
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const { required } = readJson('schemas/upstream/agent-run.v1.1.0.schema.json');
@@ -23,8 +24,9 @@ const task = (id, overrides = {}) => ({
   critical_recall: 100, high_priority_false_positives: 0, required_gates: 15, passed_gates: 15,
   run_ids: [id], comparison_group: null, investment_type: 'steady_state',
   configuration: { model: 'Fixture model', effort: 'medium', agent_roles: ['Implementation'],
-    skill_labels: ['Skill A', 'Skill B'], skill_strategy: 'Selective', topology: 'Solo', rubric: 'v1', harness_version: 'v1', tool_state: 'same', cache_state: 'cold' },
-  elapsed_seconds: 60, retry_count: 0, actual_billed_cost: null, estimated_rate_cost: null, cost_currency: null,
+    skill_labels: ['Skill A', 'Skill B'], skill_strategy: 'Selective', topology: 'Solo', rubric: 'v1', harness_version: 'v1', tool_state: 'same', cache_state: 'cold',
+    provider: 'Fixture provider', runtime: 'Fixture environment', acceptance_contract: 'Fixture gate contract' },
+  attempt_coverage: 'complete', elapsed_seconds: 60, retry_count: 0, actual_billed_cost: null, estimated_rate_cost: null, cost_currency: null,
   ...overrides,
 });
 const bundle = (runs, outcomes) => ({ schema_version: '1.1.0', generated_at: null,
@@ -115,13 +117,15 @@ test('unsupported versions, duplicate task accounting and invalid subsets fail c
   assert.match(execute(bundle([run('a', { prompt: 'PRIVATE-CANARY' })], [task('a')])).error, /not allowed/);
 });
 
+const coherentRun = (id, total, overrides = {}) => run(id, { total_tokens: total, output_tokens: total - 80, ...overrides });
+
 test('a lower token count cannot compensate for a quality regression or an unmatched case', () => {
-  const refs = [task('a', { comparison_group: 'matched' }), task('b', { comparison_group: 'matched' })];
+  const refs = [task('a', { comparison_group: 'matched', comparison_reference: true }), task('b', { comparison_group: 'matched', comparison_reference: true })];
   const candidate = (id, matched_case_id, quality_score = 98) => task(id, {
     matched_case_id, quality_score, comparison_group: 'matched',
     configuration: { ...refs[0].configuration, skill_strategy: 'Different' },
   });
-  const compare = (cases) => execute(bundle([run('a'), run('b'), run('c', { total_tokens: 0 }), run('d')], [...refs, ...cases])).data.comparisons;
+  const compare = (cases) => execute(bundle([run('a'), run('b'), coherentRun('c', 90), run('d')], [...refs, ...cases])).data.comparisons;
   assert.ok(compare([candidate('c', 'a'), candidate('d', 'b')]).some((item) => item.verdict === 'non-dominated'));
   assert.ok(compare([candidate('c', 'a', 97), candidate('d', 'b')]).every((item) => item.verdict === 'insufficient evidence'));
   assert.ok(compare([candidate('c', 'a'), candidate('d', 'different')]).every((item) => item.verdict === 'insufficient evidence'));
@@ -203,19 +207,52 @@ test('adapter adds scoped dimensions and never exposes raw agent keys', () => {
 
 test('learning break-even requires linked investment and explicit matched reference', () => {
   const ids = ['a', 'b', 'c', 'd', 'learning'];
-  const runs = ids.map((id, index) => run(id, { total_tokens: index < 2 ? 150 : 100 }));
+  const runs = ids.map((id, index) => coherentRun(id, index < 2 ? 150 : 100));
   const cohort = ids.slice(0, 4).map((id, index) => task(id, {
     comparison_group: 'roi', comparison_reference: index < 2,
     matched_case_id: index % 2 ? 'second' : 'first',
     configuration: { ...task(id).configuration, model: index < 2 ? 'Reference' : 'Candidate' },
   }));
   const investment = task('learning', { investment_type: 'one_time_learning', learning_comparison_group: 'roi' });
-  const { data } = execute(bundle(runs, [...cohort, investment]));
+  const { data, error } = execute(bundle(runs, [...cohort, investment]));
+  assert.equal(error, undefined);
   assert.equal(data.learning_roi.comparable_savings_tokens, 100);
   assert.equal(data.learning_roi.break_even_accepted_tasks, 2);
+  const candidate = data.comparisons.find((entry) => entry.candidate.includes(' · Candidate · '));
+  assert.equal(candidate.cached_input_per_accepted_task, 30);
+  assert.equal(candidate.uncached_input_per_accepted_task, 50);
+  for (const change of [
+    { configuration: { ...cohort[2].configuration, provider: 'Another provider' } },
+    { configuration: { ...cohort[2].configuration, runtime: null } },
+    { configuration: { ...cohort[2].configuration, acceptance_contract: 'Different checks' } },
+    { attempt_coverage: 'partial' },
+  ]) {
+    const missing = execute(bundle(runs, [...cohort.slice(0, 2), { ...cohort[2], ...change }, cohort[3], investment])).data;
+    assert.ok(missing.comparisons.every((row) => row.verdict === 'insufficient evidence'
+      && row.tokens_per_accepted_task === null && row.actual_cost_per_accepted_task === null
+      && row.estimated_cost_per_accepted_task === null));
+    assert.equal(missing.learning_roi.break_even_accepted_tasks, null);
+  }
+  const missingReference = execute(bundle(runs, [...cohort.map((entry) => ({ ...entry, comparison_reference: false })), investment])).data;
+  assert.ok(missingReference.comparisons.every((row) => row.verdict === 'insufficient evidence' && row.tokens_per_accepted_task === null));
+  const badCounter = runs.map((entry, index) => index === 2 ? { ...entry, total_tokens: 99 } : entry);
+  assert.equal(execute(bundle(badCounter, [...cohort, investment])).data.learning_roi.break_even_accepted_tasks, null);
+  const retry = run('failed-review', { outcome: 'failed', included_in_aggregate: false });
+  const excluded = execute(bundle([...runs, retry], [...cohort.slice(0, 2),
+    { ...cohort[2], run_ids: [...cohort[2].run_ids, retry.run_id] }, cohort[3], investment])).data;
+  assert.equal(excluded.learning_roi.break_even_accepted_tasks, null);
+  const mixed = runs.map((entry, index) => index === 2 ? { ...entry, accounting_scope: 'inclusive_rollup' } : entry);
+  const unproved = execute(bundle([...mixed, retry], [...cohort.slice(0, 2),
+    { ...cohort[2], run_ids: [...cohort[2].run_ids, retry.run_id] }, cohort[3], investment])).data;
+  assert.ok(unproved.comparisons.every((row) => row.tokens_per_accepted_task === null));
+  assert.equal(unproved.learning_roi.break_even_accepted_tasks, null);
+  const included = execute(bundle([...runs, { ...retry, included_in_aggregate: true }], [...cohort.slice(0, 2),
+    { ...cohort[2], run_ids: [...cohort[2].run_ids, retry.run_id] }, cohort[3], investment])).data;
+  assert.equal(included.comparisons.find((entry) => entry.candidate.includes(' · Candidate · ')).tokens_per_accepted_task, 150);
+  assert.equal(included.learning_roi.break_even_accepted_tasks, null);
   for (const candidateTokens of [150, 175]) {
     const noSaving = runs.map((entry, index) => index === 2 || index === 3
-      ? { ...entry, total_tokens: candidateTokens } : entry);
+      ? coherentRun(entry.run_id, candidateTokens) : entry);
     const result = execute(bundle(noSaving, [...cohort, investment])).data;
     assert.equal(result.learning_roi.comparable_savings_tokens, null);
     assert.equal(result.learning_roi.break_even_accepted_tasks, null);
@@ -228,6 +265,26 @@ test('learning break-even requires linked investment and explicit matched refere
   assert.equal(incompleteCandidate.actual_cost_per_accepted_task, null);
   assert.equal(incompleteCandidate.estimated_cost_per_accepted_task, null);
   assert.ok(incomplete.comparisons.every((entry) => entry.verdict === 'insufficient evidence'));
+  const inconsistent = execute(bundle([...runs, { ...retry, included_in_aggregate: true, attempt: 2 }], [
+    ...cohort.slice(0, 2), { ...cohort[2], run_ids: [...cohort[2].run_ids, retry.run_id] }, cohort[3], investment,
+  ])).data;
+  assert.ok(inconsistent.comparisons.every((row) => row.verdict === 'insufficient evidence'));
+
+  const withoutCosts = execute(bundle(runs, priced)).data;
+  assert.ok(withoutCosts.comparisons.every((row) => row.actual_cost_per_accepted_task === null
+    && row.estimated_cost_per_accepted_task === null));
+  const bills = runs.map((entry) => ({ ...entry, actual_billed_cost: 5, cost_currency: 'USD', cost_basis: 'provider_reported_bill' }));
+  const billed = execute(bundle(bills, priced)).data;
+  assert.ok(billed.comparisons.every((row) => row.actual_cost_per_accepted_task === 5
+    && row.estimated_cost_per_accepted_task === null));
+  const estimates = runs.map((entry) => ({ ...entry, estimated_rate_cost: 4, cost_currency: 'USD',
+    cost_basis: 'api_equivalent_rate', rates_source: 'Versioned test rate card',
+    rates_effective_date: '2026-12-01', started_at: '2026-12-05T10:00:00.000Z' }));
+  const estimated = execute(bundle(estimates, priced)).data;
+  assert.ok(estimated.comparisons.every((row) => row.actual_cost_per_accepted_task === null
+    && row.estimated_cost_per_accepted_task === 4));
+  const futureRates = estimates.map((entry) => ({ ...entry, rates_effective_date: '2027-01-01' }));
+  assert.ok(execute(bundle(futureRates, priced)).data.comparisons.every((row) => row.estimated_cost_per_accepted_task === null));
   const unrelated = execute(bundle(runs, [...cohort, { ...investment, learning_comparison_group: 'elsewhere' }]));
   assert.equal(unrelated.data.learning_roi.break_even_accepted_tasks, null);
   const changed = [...cohort];
@@ -508,4 +565,12 @@ test('experiment windows retain missing values and reject overlap within a strea
   assert.throws(() => validPublicProjection(invalid({ windows: [{ ...window, total: 28 }] }), schema), /window bounds/);
   assert.throws(() => validPublicProjection(invalid({ windows: [{ ...window, account_id: 'PRIVATE' }] }), schema), /not allowed/);
   assert.throws(() => validPublicProjection(invalid({ planningPromptsWithUsage: 3 }), schema), /planning coverage/);
+});
+
+test('public projections reject an estimate without reconciled rate evidence', () => {
+  const snapshot = readJson('content/factory/telemetry-v1.0.0.json');
+  const schema = readJson('schemas/factory-telemetry-public-v1.0.0.schema.json');
+  snapshot.measurement.estimated_rate_cost = 1;
+  snapshot.measurement.cost_currency = 'USD';
+  assert.throws(() => validPublicProjection(snapshot, schema), /estimate lacks reconciled rate evidence/);
 });

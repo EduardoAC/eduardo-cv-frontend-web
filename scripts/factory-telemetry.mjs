@@ -79,6 +79,16 @@ function readJson(file) {
 
 export function validPublicProjection(projection, schema) {
   validateSchema(projection, schema);
+  const { measurement } = projection;
+  if (measurement.estimated_rate_cost !== null
+    && (!measurement.rate_evidence_runs || measurement.rate_evidence_runs !== measurement.registered_runs
+      || !/^[A-Z]{3}$/.test(measurement.cost_currency ?? ''))) fail('Public estimate lacks reconciled rate evidence.');
+  for (const row of projection.comparisons) {
+    if (row.estimated_cost_per_accepted_task !== null
+      && (row.estimated_rate_evidence !== true || !/^[A-Z]{3}$/.test(row.cost_currency ?? ''))) {
+      fail('Public comparison estimate lacks reconciled rate evidence.');
+    }
+  }
   const evidence = projection.historical_evidence;
   if (evidence && (evidence.measured_observations > evidence.observations
     || evidence.earlier_first_k > evidence.earlier_peak_k
@@ -466,6 +476,56 @@ function makeSeries(outcomes, runs, internal) {
   return [...grouped.values()].sort((a, b) => dimensions.indexOf(a.dimension) - dimensions.indexOf(b.dimension) || a.label.localeCompare(b.label));
 }
 
+const comparisonBoundaries = ['provider', 'runtime', 'acceptance_contract', 'rubric', 'harness_version', 'tool_state', 'cache_state'];
+const knownComparisonValue = (value) => typeof value === 'string' && value.trim().length > 0
+  && !['unknown', 'unrecorded', 'unavailable'].includes(value.trim().toLowerCase());
+
+function completeComparison(task, runs) {
+  const config = task.configuration;
+  if (task.attempt_coverage !== 'complete' || !Number.isSafeInteger(task.retry_count)
+    || !knownComparisonValue(config.model) || !knownComparisonValue(config.effort)
+    || !comparisonBoundaries.every((field) => knownComparisonValue(config[field]))
+    || taskUsage(task, runs) === null) return false;
+  const records = task.run_ids.flatMap((id) => runs.get(id));
+  if (records.some((record) => record.attempt > task.retry_count + 1)) return false;
+  // A rollup plus other linked records leaves their inclusion in that rollup unproved.
+  const rollup = records.length === 1 && records[0].accounting_scope === 'inclusive_rollup';
+  return (rollup || records.every((record) => runUsage(record) !== undefined))
+    && records.every((record) => knownUsageFields.every((field) => Number.isSafeInteger(record[field]) && record[field] >= 0)
+      && record.cached_input_tokens + record.uncached_input_tokens === record.input_tokens
+      && record.input_tokens + record.output_tokens === record.total_tokens);
+}
+
+function perAcceptedUsage(sample, runs, field) {
+  const values = sample.flatMap((task) => {
+    const records = task.run_ids.flatMap((id) => runs.get(id));
+    return records.filter((record) => runUsage(record) !== undefined
+      || (record.accounting_scope === 'inclusive_rollup' && record.included_in_aggregate)).map((record) => record[field]);
+  });
+  return values.length && values.every((value) => Number.isSafeInteger(value) && value >= 0)
+    ? values.reduce((sum, value) => sum + value, 0) / sample.length : null;
+}
+
+const verifiedRateAtRun = (record) => record.cost_basis === 'api_equivalent_rate'
+  && knownComparisonValue(record.rates_source) && Number.isFinite(Date.parse(record.rates_effective_date))
+  && Number.isFinite(Date.parse(record.started_at)) && Date.parse(record.rates_effective_date) <= Date.parse(record.started_at);
+
+function comparisonCost(sample, runs, field, currency) {
+  if (!/^[A-Z]{3}$/.test(currency ?? '')) return null;
+  const estimated = field === 'estimated_rate_cost';
+  const basis = estimated ? 'api_equivalent_rate' : 'provider_reported_bill';
+  const amounts = sample.map((task) => {
+    const records = task.run_ids.flatMap((id) => runs.get(id));
+    if (records.some((record) => record.cost_currency !== currency || record.cost_basis !== basis
+      || !Number.isFinite(record[field]) || record[field] < 0
+      || (estimated && !verifiedRateAtRun(record)))) return null;
+    const total = records.reduce((sum, record) => sum + record[field], 0);
+    return task[field] !== null && Math.abs(total - task[field]) <= Number.EPSILON * Math.max(1, total) * records.length
+      ? total : null;
+  });
+  return amounts.every((value) => value !== null) ? amounts.reduce((sum, value) => sum + value, 0) / sample.length : null;
+}
+
 function makeComparisons(outcomes, runs, savings = []) {
   const cohorts = new Map();
   for (const outcome of outcomes) {
@@ -493,15 +553,15 @@ function makeComparisons(outcomes, runs, savings = []) {
       && new Set(sample.map((task) => task.matched_case_id)).size === sample.length
       && sample.every((task) => reference.some((base) => base.matched_case_id === task.matched_case_id)));
     const compatible = (task, base) => base && task.required_gates === base.required_gates
-      && ['rubric', 'harness_version', 'tool_state', 'cache_state'].every((field) =>
-        task.configuration[field] === base.configuration[field]);
+      && comparisonBoundaries.every((field) => knownComparisonValue(task.configuration[field])
+        && task.configuration[field] === base.configuration[field]);
     const referenceCoherent = reference.every((task) => compatible(task, reference[0]));
     const refQuality = referenceCoherent && reference.every((task) => task.accepted && task.required_gates > 0 && task.passed_gates === task.required_gates
       && task.quality_score !== null && task.quality_score >= 95 && task.quality_coverage === 100
       && task.critical_recall !== null);
     const cohortResults = [];
     for (const [candidate, sample] of byCandidate) {
-      const completeUsage = sample.every((task) => taskUsage(task, runs) !== null) && reference.every((task) => taskUsage(task, runs) !== null);
+      const completeUsage = sample.every((task) => completeComparison(task, runs)) && reference.every((task) => completeComparison(task, runs));
       const pairs = sample.map((task) => [task, reference.find((base) => base.matched_case_id === task.matched_case_id)]);
       const sameGates = pairs.every(([task, base]) => compatible(task, base)
         && task.task_complexity === base.task_complexity);
@@ -512,28 +572,31 @@ function makeComparisons(outcomes, runs, savings = []) {
           && task.high_priority_false_positives !== null && base.high_priority_false_positives !== null
           && task.high_priority_false_positives <= base.high_priority_false_positives);
       const sizesMatch = allMatched && sample.length === reference.length;
-      const eligible = (candidate === referenceCandidate ? refQuality && allMatched : qualityEquivalent) && sizesMatch && sample.length >= 2 && completeUsage;
+      const eligible = marked.length === 1 && (candidate === referenceCandidate ? refQuality && allMatched : qualityEquivalent) && sizesMatch && sample.length >= 2 && completeUsage;
       const verdict = eligible ? 'eligible' : 'insufficient evidence';
       const tokenValues = sample.map((task) => taskUsage(task, runs));
-      const accepted = sample.filter((task) => task.accepted).length;
-      const currencies = new Set(sample.map((task) => task.cost_currency).filter(Boolean));
-      const actualCost = completeUsage && currencies.size === 1 && accepted === sample.length && sample.every((task) => task.actual_billed_cost !== null)
-        ? sample.reduce((sum, task) => sum + task.actual_billed_cost, 0) / accepted : null;
-      const estimatedCost = completeUsage && currencies.size === 1 && accepted === sample.length && sample.every((task) => task.estimated_rate_cost !== null)
-        ? sample.reduce((sum, task) => sum + task.estimated_rate_cost, 0) / accepted : null;
+      const currencies = new Set(sample.map((task) => task.cost_currency));
+      const currency = currencies.size === 1 ? [...currencies][0] : null;
+      const actualCost = eligible ? comparisonCost(sample, runs, 'actual_billed_cost', currency) : null;
+      const estimatedCost = eligible ? comparisonCost(sample, runs, 'estimated_rate_cost', currency) : null;
       cohortResults.push({
         task_class: taskClass,
         candidate,
         sample_size: sample.length,
         quality_equivalent: qualityEquivalent && sizesMatch,
         coverage_percent: sample.length ? sample.reduce((sum, task) => sum + (task.quality_coverage ?? 0), 0) / sample.length : null,
-        tokens_per_accepted_task: completeUsage && accepted === sample.length && sample.length ? tokenValues.reduce((a, b) => a + b, 0) / accepted : null,
+        tokens_per_accepted_task: eligible ? tokenValues.reduce((a, b) => a + b, 0) / sample.length : null,
         actual_cost_per_accepted_task: actualCost,
         estimated_cost_per_accepted_task: estimatedCost,
-        cost_currency: currencies.size === 1 ? [...currencies][0] : null,
+        ...(estimatedCost !== null && { estimated_rate_evidence: true }),
+        cost_currency: actualCost !== null || estimatedCost !== null ? [...currencies][0] : null,
         cost_basis: actualCost !== null ? 'actual billed cost; rate estimate reported separately' : estimatedCost !== null ? 'rate estimate only; not an actual bill' : 'cost unavailable',
-        elapsed_seconds: sample.every((task) => task.elapsed_seconds !== null) ? sample.reduce((sum, task) => sum + task.elapsed_seconds, 0) / sample.length : null,
-        retries: sample.every((task) => task.retry_count !== null) ? sample.reduce((sum, task) => sum + task.retry_count, 0) : null,
+        ...(eligible && {
+          cached_input_per_accepted_task: perAcceptedUsage(sample, runs, 'cached_input_tokens'),
+          uncached_input_per_accepted_task: perAcceptedUsage(sample, runs, 'uncached_input_tokens'),
+        }),
+        elapsed_seconds: eligible && sample.every((task) => task.elapsed_seconds !== null) ? sample.reduce((sum, task) => sum + task.elapsed_seconds, 0) / sample.length : null,
+        retries: eligible && sample.every((task) => task.retry_count !== null) ? sample.reduce((sum, task) => sum + task.retry_count, 0) : null,
         verdict,
         reason: verdict === 'eligible' ? 'Matched cohort meets the current quality and usage gates; compare cost and tokens before retaining a task-specific recommendation.' : 'Matched sample, quality, coverage or exclusive usage evidence is incomplete.',
       });
@@ -550,7 +613,16 @@ function makeComparisons(outcomes, runs, savings = []) {
         perTask: base.tokens_per_accepted_task - variant.tokens_per_accepted_task,
       });
     }
-    if (eligible.length === 1) eligible[0].verdict = 'insufficient evidence';
+    if (eligible.length === 1) {
+      // A reference alone does not supply a comparison.
+      delete eligible[0].estimated_rate_evidence;
+      Object.assign(eligible[0], {
+        tokens_per_accepted_task: null, cached_input_per_accepted_task: null, uncached_input_per_accepted_task: null,
+        actual_cost_per_accepted_task: null, estimated_cost_per_accepted_task: null, cost_currency: null,
+        cost_basis: 'cost unavailable', elapsed_seconds: null, retries: null, verdict: 'insufficient evidence',
+        reason: 'No other configuration met the matched quality and usage gates.',
+      });
+    }
     if (eligible.length > 1) {
       const useCost = eligible.every((entry) => entry.actual_cost_per_accepted_task !== null && entry.cost_currency)
         && new Set(eligible.map((entry) => entry.cost_currency)).size === 1;
@@ -608,6 +680,8 @@ function projectUpstream(bundle, schema, runSchema, { internal = false } = {}) {
   const costBasis = new Set(additive.map((run) => run.cost_basis));
   const actualCosts = additive.map((run) => run.actual_billed_cost);
   const estimateCosts = additive.map((run) => run.estimated_rate_cost);
+  const verifiedEstimates = componentTotals && measured.length === additive.length && costBasisComplete
+    && additive.every(verifiedRateAtRun) && estimateCosts.every((value) => value !== null);
   const currencies = new Set(additive.map((run) => run.cost_currency).filter(Boolean));
   const acceptedDurations = acceptedOutcomes.map((task) => task.elapsed_seconds).filter((value) => value !== null);
   const sortedDurations = acceptedDurations.toSorted((a, b) => a - b);
@@ -618,7 +692,7 @@ function projectUpstream(bundle, schema, runSchema, { internal = false } = {}) {
   const comparisons = makeComparisons(outcomes, runs, savings);
   const learning = outcomes.filter((task) => task.investment_type === 'one_time_learning');
   const linked = savings.length === 1 && learning.length > 0
-    && learning.every((task) => task.learning_comparison_group === savings[0].group);
+    && learning.every((task) => task.learning_comparison_group === savings[0].group && completeComparison(task, runs));
   const investment = tokenSumFor('one_time_learning');
   const breakEven = linked && investment !== null && savings[0].perTask > 0
     ? Math.ceil(investment / savings[0].perTask) : null;
@@ -643,7 +717,8 @@ function projectUpstream(bundle, schema, runSchema, { internal = false } = {}) {
         ? outcomes.reduce((sum, task) => sum + task.rework_seconds, 0) : null,
       provider_credits: verifiedCredits ? additive.reduce((sum, run) => sum + run.credits, 0) : null,
       actual_billed_cost: componentTotals && costBasisComplete && costBasis.size === 1 && actualCosts.every((value) => value !== null) && currencies.size === 1 ? actualCosts.reduce((sum, value) => sum + value, 0) : null,
-      estimated_rate_cost: componentTotals && costBasisComplete && costBasis.size === 1 && estimateCosts.every((value) => value !== null) && currencies.size === 1 ? estimateCosts.reduce((sum, value) => sum + value, 0) : null,
+      estimated_rate_cost: verifiedEstimates && currencies.size === 1 ? estimateCosts.reduce((sum, value) => sum + value, 0) : null,
+      ...(verifiedEstimates && currencies.size === 1 && { rate_evidence_runs: additive.length }),
       cost_currency: currencies.size === 1 ? [...currencies][0] : null,
       median_seconds_to_acceptance: medianDuration,
       quality_gate_rate_percent: outcomes.length ? (outcomes.filter((task) => task.required_gates > 0 && task.passed_gates === task.required_gates).length / outcomes.length) * 100 : null,
@@ -753,6 +828,10 @@ function readCanonical(store, evidence) {
       comparisons.runs.set(value.id, [{
         accounting_scope: 'inclusive_rollup', included_in_aggregate: true,
         coverage: inclusive ? 'complete_core' : 'unavailable', total_tokens: inclusive?.total_tokens ?? null,
+        input_tokens: inclusive?.input_tokens ?? null, output_tokens: inclusive?.output_tokens ?? null,
+        cached_input_tokens: inclusive?.cached_input_tokens ?? null,
+        uncached_input_tokens: inclusive && Number.isSafeInteger(inclusive.input_tokens)
+          && Number.isSafeInteger(inclusive.cached_input_tokens) ? inclusive.input_tokens - inclusive.cached_input_tokens : null,
       }]);
     }
     const nodes = [value, ...value.delegates];
