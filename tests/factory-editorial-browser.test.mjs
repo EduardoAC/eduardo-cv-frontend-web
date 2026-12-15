@@ -519,3 +519,49 @@ test('efficiency evidence keeps shared investment, quality and missing compariso
   await expect(evidence.getByText(/I include failed attempts/)).toBeVisible();
   await expect(evidence.getByRole('link', { name: 'Read the measured feature case study' })).toBeVisible();
 });
+
+test('recovered history preserves stable panel width, keyboard controls and a readable exact-value alternative', async (t) => {
+  const newPage = await exportBrowser(t);
+  for (const width of [375, 390, 768, 1024, 1440]) {
+    const page = await newPage(width, width === 390 || width === 1024 ? 'dark' : 'light');
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await visit(page, root + '/analytics');
+    const nav = page.getByRole('navigation', { name: 'Software Factory', exact: true });
+    for (const link of await nav.getByRole('link').all()) {
+      const box = await link.boundingBox();
+      assert.ok(box.x >= 0 && box.x + box.width <= width);
+    }
+    const chart = page.getByRole('region', { name: 'Historical consumption' }).locator('[data-archive-trend]');
+    const initialWidth = (await chart.boundingBox()).width;
+    const scope = chart.getByLabel('Scope');
+    const period = chart.getByLabel('Group by');
+    const measure = chart.getByLabel('Measure');
+    await scope.focus();
+    await page.keyboard.press('Tab');
+    await expect(period).toBeFocused();
+    assert.notEqual(await period.evaluate((element) => getComputedStyle(element).outlineStyle), 'none');
+    await scope.selectOption('delegate');
+    await period.selectOption('day');
+    await measure.selectOption('count');
+    await chart.getByLabel('Cumulative').check();
+    await chart.getByText('Exact values and coverage').click();
+    await expect(chart.getByRole('table')).toBeVisible();
+    assert.ok(await chart.getByRole('row').count() > 3);
+    await measure.selectOption('tokens');
+    await expect(chart.getByRole('status')).toContainText('observed tokens');
+    await scope.selectOption('root:gpt-6.2-sol');
+    await expect(chart.getByText('Cumulative Observed tokens · Primary · gpt-6.2-sol')).toBeVisible();
+    const workflows = page.getByRole('region', { name: 'Consumption by workflow' });
+    await workflows.getByText('Compare measured workflows').click();
+    await expect(workflows.getByRole('table', { name: 'Primary usage by workflow, ordered by observed tokens' })).toBeVisible();
+    await chart.getByLabel('From (UTC)').fill('2027-01-01');
+    await chart.getByLabel('Through (UTC)').fill('2026-01-01');
+    await expect(chart.getByRole('status')).toHaveText('No measured values for these filters.');
+    await expect(chart.getByRole('table')).toHaveCount(0);
+    assert.equal((await chart.boundingBox()).width, initialWidth);
+    assert.deepEqual(errors, [], 'Archive chart hydrates without locale-dependent text changes');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+    await page.close();
+  }
+});
