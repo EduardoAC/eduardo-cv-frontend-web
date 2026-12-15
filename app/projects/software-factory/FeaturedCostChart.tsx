@@ -2,16 +2,21 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import type { ArchiveDay } from '@/lib/factory/archive';
 import { buckets, periodStart, summarize, type CostRow, type Period } from '@/lib/factory/cost-history';
 import styles from './Overview.module.scss';
 
 export type ChartRow = CostRow & { provenance?: string };
-type Scope = 'history' | 'featured';
+type Scope = 'archive' | 'history' | 'featured';
 type TokenMetric = 'average' | 'total';
 
 const periods = [['execution', 'Execution'], ['day', 'Day'], ['week', 'Week'], ['month', 'Month']] as const;
 const metrics = [['average', 'Average tokens'], ['total', 'Total tokens']] as const;
-const scopes = [['history', 'Published history'], ['featured', 'Original Evolution']] as const;
+const scopes = {
+  archive: { option: 'Primary archive', label: 'Recorded primary executions' },
+  history: { option: 'Published records', label: 'Published root prompt history' },
+  featured: { option: 'Original Evolution', label: 'Original Evolution root prompts' },
+} as const;
 const exact = (value: number | null) => value === null ? 'Unavailable' : new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 }).format(value);
 const compact = (value: number) => new Intl.NumberFormat('en-GB', {
   notation: 'compact', maximumFractionDigits: 2,
@@ -20,20 +25,55 @@ const formatDate = (date: string, monthOnly = false) => new Intl.DateTimeFormat(
   ...(monthOnly ? {} : { day: 'numeric' as const }), month: 'short', year: '2-digit', timeZone: 'UTC',
 }).format(new Date(date + 'T00:00:00Z'));
 
-export default function FeaturedCostChart({ history, featured, id = 'featured-chart' }: {
-  history: ChartRow[]; featured: ChartRow[]; id?: string;
+function archiveMeasurement(days: ArchiveDay[], metric: TokenMetric) {
+  const { count, measured, tokens } = days.reduce((total, day) => ({
+    count: total.count + day.count,
+    measured: total.measured + day.measured,
+    tokens: total.tokens + day.tokens,
+  }), { count: 0, measured: 0, tokens: 0 });
+  return {
+    eligible: count,
+    measured,
+    tokens: measured ? tokens : null,
+    value: measured ? (metric === 'average' ? tokens / measured : tokens) : null,
+  };
+}
+
+function archiveBuckets(days: ArchiveDay[], period: Period, metric: TokenMetric) {
+  const groups = new Map<string, ArchiveDay[]>();
+  for (const day of days) {
+    const start = periodStart(day.day, period);
+    const group = groups.get(start) ?? [];
+    group.push(day);
+    groups.set(start, group);
+  }
+
+  return Array.from(groups).sort(([left], [right]) => left.localeCompare(right)).map(([date, group]) => ({
+    key: date, date, label: date, ...archiveMeasurement(group, metric),
+  }));
+}
+
+export default function FeaturedCostChart({ archiveDays, archiveThrough, history, featured, id = 'featured-chart' }: {
+  archiveDays: ArchiveDay[];
+  archiveThrough: string;
+  history: ChartRow[];
+  featured: ChartRow[];
+  id?: string;
 }) {
   const [period, setPeriod] = useState<Period>('week');
   const [metric, setMetric] = useState<TokenMetric>('average');
-  const [scope, setScope] = useState<Scope>('history');
+  const [scope, setScope] = useState<Scope>('archive');
   const chartViewport = useRef<HTMLDivElement>(null);
   const [plotWidth, setPlotWidth] = useState(0);
   const rows = scope === 'history' ? history : featured;
   const individual = period === 'execution';
   const activeMetric = individual ? 'total' : metric;
-  const data = buckets(rows, period, activeMetric);
-  const summary = summarize(rows, activeMetric);
+  const periodsWithRecords = scope === 'archive' ? archiveBuckets(archiveDays, period, activeMetric) : buckets(rows, period, activeMetric);
+  const data = scope === 'archive' ? periodsWithRecords.filter(({ value }) => value !== null) : periodsWithRecords;
+  const summary = scope === 'archive' ? archiveMeasurement(archiveDays, activeMetric) : summarize(rows, activeMetric);
   const hasData = data.length > 0;
+  const coverage = scope === 'archive' ? `${data.length} of ${periodsWithRecords.length} recorded periods have measured token totals.`
+    : `${data.length} observed ${individual ? 'execution' : period + ' period'}${data.length === 1 ? '' : 's'}.`;
 
   // Follow the panel, not the number of selected periods. Expand the SVG only
   // when labels need additional horizontal space.
@@ -60,12 +100,12 @@ export default function FeaturedCostChart({ history, featured, id = 'featured-ch
       window.removeEventListener('resize', measure);
     };
   }, [hasData]);
-  const cutoff = rows.reduce((latest, row) => {
+  const cutoff = scope === 'archive' ? archiveThrough : rows.reduce((latest, row) => {
     const at = row.at ?? row.date;
     return at > latest ? at : latest;
   }, '');
   const lastBucket = cutoff && !individual ? periodStart(cutoff.slice(0, 10), period) : null;
-  const scopeLabel = scope === 'history' ? 'Published root prompt history' : 'Original Evolution root prompts';
+  const scopeLabel = scopes[scope].label;
   const heading = individual ? 'Tokens per execution' : metric === 'total' ? 'Total tokens' : 'Average tokens per execution';
   const largest = Math.max(1, ...data.map(({ value }) => value ?? 0));
   const unit = 10 ** Math.floor(Math.log10(largest / 4));
@@ -95,14 +135,19 @@ export default function FeaturedCostChart({ history, featured, id = 'featured-ch
       <legend className={styles.visuallyHidden}>Token chart filters</legend>
       <label className={styles.chartFilter}>
         <span>Scope</span>
-        <select value={scope} onChange={(event) => setScope(event.target.value as Scope)}>
-          {scopes.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        <select value={scope} onChange={(event) => {
+          const nextScope = event.target.value as Scope;
+          if (nextScope === 'archive' && individual) setPeriod('week');
+          setScope(nextScope);
+        }}>
+          {Object.entries(scopes).map(([key, { option }]) => <option key={key} value={key}>{option}</option>)}
         </select>
       </label>
       <label className={styles.chartFilter}>
         <span>Group by</span>
         <select value={period} onChange={(event) => setPeriod(event.target.value as Period)}>
-          {periods.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          {periods.filter(([key]) => scope !== 'archive' || key !== 'execution')
+            .map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>
       </label>
       <label className={styles.chartFilter}>
@@ -113,7 +158,7 @@ export default function FeaturedCostChart({ history, featured, id = 'featured-ch
       </label>
     </fieldset>
     {individual && <p id={`${id}-metric-help`} className={styles.visuallyHidden}>Individual executions always show total tokens.</p>}
-    <p role="status" className={styles.visuallyHidden}>{heading}. {scopeLabel}. {data.length} observations, {summary.measured} of {summary.eligible} roots measured. Total: {exact(summary.tokens)} tokens.</p>
+    <p role="status" className={styles.visuallyHidden}>{heading}. {scopeLabel}. {coverage} {summary.measured} of {summary.eligible} primary executions measured. Total: {exact(summary.tokens)} tokens.</p>
     {hasData ? <figure className={styles.chartFigure}>
       {scrollable && <p id={`${id}-scroll-help`} className={styles.scrollHint}>Scroll the chart horizontally to see all observations. Keyboard: focus the chart and use the arrow keys.</p>}
       <div ref={chartViewport} className={styles.chartViewport} tabIndex={scrollable ? 0 : undefined} role={scrollable ? 'region' : undefined} aria-label={scrollable ? 'Scrollable token chart' : undefined} aria-describedby={scrollable ? `${id}-scroll-help` : undefined}>
@@ -144,11 +189,11 @@ export default function FeaturedCostChart({ history, featured, id = 'featured-ch
       <div><dt>Average per measured root</dt><dd>{summary.tokens === null || summary.measured === 0 ? 'Unavailable' : compact(summary.tokens / summary.measured)}</dd></div>
       <div><dt>Total measured root tokens</dt><dd>{summary.tokens === null ? 'Unavailable' : compact(summary.tokens)}</dd></div>
     </dl>
-    <p className={styles.chartNote}>{data.length} observed {individual ? 'execution' : period + ' period'}{data.length === 1 ? '' : 's'}.
-      {cutoff && <> Latest observation cutoff: <time dateTime={cutoff}>{cutoff.replace('T', ' ').replace('Z', ' UTC')}</time>.</>}
-      {lastBucket && ' * Latest period is shown through the observation cutoff only.'}
+    <p className={styles.chartNote}>{coverage}
+      {cutoff && <> {scope === 'archive' ? 'Archive coverage date' : 'Latest observation cutoff'}: <time dateTime={cutoff}>{scope === 'archive' ? cutoff + ' UTC' : cutoff.replace('T', ' ').replace('Z', ' UTC')}</time>.</>}
+      {lastBucket && (scope === 'archive' ? ' * The latest archive period may be partial.' : ' * Latest period is shown through the observation cutoff only.')}
       {summary.measured < summary.eligible && ' † Some roots in these periods are unmeasured and excluded from totals and averages.'}
-      {' '}Periods without published records are not assumed to have zero consumption. Root-only measurements exclude separately reported delegates and do not establish whole-task cost or efficiency.
+      {' '}Periods without records are not assumed to have zero consumption. Root-only measurements exclude separately reported delegates and do not establish whole-task cost or efficiency.
       {data.length === 1 && ' One observation does not establish a trend.'}</p>
     <details className={styles.exactValues}>
       <summary>Exact values and accounting boundaries</summary>
@@ -158,7 +203,7 @@ export default function FeaturedCostChart({ history, featured, id = 'featured-ch
           <thead>{individual
             ? <tr><th scope="col">Execution</th><th scope="col">Provenance</th><th scope="col">Cutoff (UTC)</th><th scope="col">Tokens</th></tr>
             : <tr><th scope="col">Period start</th><th scope="col">Measured</th><th scope="col">Total</th><th scope="col">Average</th></tr>}</thead>
-          <tbody>{data.map((point, index) => {
+          <tbody>{periodsWithRecords.map((point, index) => {
             const row = individual ? rows.find(({ id: rowId }) => rowId === point.key) : undefined;
             return individual ? <tr key={point.key}>
               <th scope="row">#{index + 1} {row?.href ? <Link href={row.href}>{point.label}</Link> : point.label}</th>
@@ -173,7 +218,9 @@ export default function FeaturedCostChart({ history, featured, id = 'featured-ch
           })}</tbody>
         </table>
       </div>
-      <p>Published history includes reviewed root records and original prompt summaries not already represented by a published record. The Original Evolution view is a subset, not an additional total. Historical partial windows and reviewer streams stay outside these aggregates. A reconciled root does not imply complete participant coverage.</p>
+      {scope === 'archive'
+        ? <p>This view uses the same primary execution data as <Link href="/projects/software-factory/analytics#archive-trends">Historical consumption</Link>. The average divides observed tokens by executions with reconciled request counters. The archive is published as daily aggregates.</p>
+        : <p>Published prompt records include reviewed root records and original prompt summaries deduplicated by cutoff. Original Evolution shows the four roots from that delivery. These scopes overlap. A reconciled root does not imply complete participant coverage.</p>}
     </details>
   </article>;
 }

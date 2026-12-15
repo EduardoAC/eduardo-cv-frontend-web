@@ -70,7 +70,8 @@ export default function ArchiveTrend({ series, defaultMetric = 'tokens' }: { ser
         onChange={(event) => setCumulative(event.target.checked)} /> Cumulative</label>
     </fieldset>
     <p className={styles.status} role="status">
-      {known.length ? <><strong>{exact(running)}</strong> {metrics[metric].toLowerCase()} across {known.length} observed {known.length === 1 ? 'period' : 'periods'}.</>
+      {known.length ? <><strong>{exact(running)}</strong> {metrics[metric].toLowerCase()}.
+        {' '}{known.length} of {points.length} recorded periods have {metric === 'tokens' ? 'measured token totals' : 'values for this measure'}.</>
         : 'No measured values for these filters.'}
     </p>
     <figure className={styles.figure} aria-labelledby={title}>

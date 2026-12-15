@@ -1,4 +1,4 @@
-import { ArchiveCapabilityLinks, ArchiveConsumption, ArchiveDevelopment, ArchiveModels, ArchiveTools, ArchiveWorkflows } from '../ArchiveAnalytics';
+import { ArchiveCapabilityLinks, ArchiveConsumption, ArchiveDevelopment, ArchiveModels, ArchiveOverview, ArchiveTools, ArchiveWorkflows } from '../ArchiveAnalytics';
 import Link from 'next/link';
 import { analyticsPath, caseStudyPath, entities, entityHistory, entityId, executionJsonPath, executionPath, executionTitle, experiments, formatAmount, historicalWindows,
   history, historyCutoff, improvementPath } from '@/lib/factory/evolution';
@@ -41,6 +41,10 @@ export default function AnalyticsPage() {
   return <EditorialArchive section="analytics" title="Factory analytics"
     lead="Understand the measured resources behind engineering work, how that work was verified and where measurement is still incomplete.">
     <div className={layout.analytics}>
+      <section className={layout.section} aria-labelledby="archive-at-a-glance">
+        <EditorialProse><h2 id="archive-at-a-glance">The measured archive</h2></EditorialProse>
+        <ArchiveOverview />
+      </section>
       <section className={layout.section} aria-labelledby="archive-trends">
         <EditorialProse>
           <h2 id="archive-trends">Historical consumption</h2>

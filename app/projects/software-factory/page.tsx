@@ -1,4 +1,4 @@
-import { ArchiveOverview } from './ArchiveAnalytics';
+import { archive, primaryArchiveDays } from '@/lib/factory/archive';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { analyticsPath, caseStudyPath, entities, entityKinds, entityPath, executionPath, executionTitle, experiments, feature, improvementLink, improvementPath, improvements } from '@/lib/factory/evolution';
@@ -123,11 +123,6 @@ export default function SoftwareFactoryPage() {
 
       <LearningLoop />
 
-      <section className={styles.section} aria-labelledby="archive-at-a-glance">
-        <EditorialProse><h2 id="archive-at-a-glance">The measured archive</h2></EditorialProse>
-        <ArchiveOverview />
-      </section>
-
       <section className={styles.section} aria-labelledby="experiment-metrics">
         <EditorialProse>
           <h2 id="experiment-metrics">The experiment in numbers</h2>
@@ -146,7 +141,7 @@ export default function SoftwareFactoryPage() {
           <h2 id="evidence-title">What does engineering delivery cost?</h2>
           <p>Token consumption reveals how much model work was observed. It does not, by itself, establish billed cost or efficiency. Explore the recorded executions and the limits of their measurements.</p>
         </EditorialProse>
-        <div className={styles.analytics}><FeaturedCostChart history={historicalRows} featured={originalRows} /><FeaturedConsumption /></div>
+        <div className={styles.analytics}><FeaturedCostChart archiveDays={primaryArchiveDays} archiveThrough={archive.through} history={historicalRows} featured={originalRows} /><FeaturedConsumption /></div>
         <Link className={styles.textAction} href={analyticsPath}>Explore all analytics</Link>
       </section>
 
