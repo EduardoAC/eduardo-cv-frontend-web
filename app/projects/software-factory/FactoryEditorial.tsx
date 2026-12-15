@@ -1,5 +1,8 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
+import Card from '@/components/content/Card';
+import blog from '@/components/blog/Blog.module.scss';
+import blogList from '@/components/blog/BlogList.module.scss';
 import type { BlogResponsiveImageContext } from '@/lib/blog/markdown';
 import { factoryPath, navigation } from '@/lib/factory/evolution';
 import { FactoryNavigation, type FactoryBreadcrumbItem } from './FactorySections';
@@ -42,11 +45,45 @@ export function EditorialCards({ children, className = '' }: { children: ReactNo
   return <ul className={`${styles.cards} ${className}`.trimEnd()}>{children}</ul>;
 }
 
-export function EditorialCard({ title, href, date, summary, readingTime, image, imageFallbackSrc, imageAlt, action, headingLevel = 2, children }: {
+export function EditorialCard({ title, href, date, summary, readingTime, image, imageFallbackSrc, imageAlt, action, headingLevel = 2, reference, children }: {
   title: string; href: string; date?: string; summary: string; readingTime?: number;
-  image?: BlogResponsiveImageContext; imageFallbackSrc?: string; imageAlt?: string; action: string; headingLevel?: 2 | 3; children?: ReactNode;
+  image?: BlogResponsiveImageContext; imageFallbackSrc?: string; imageAlt?: string; action: string; headingLevel?: 2 | 3; reference?: 'article' | 'topic'; children?: ReactNode;
 }) {
   const Heading = headingLevel === 3 ? 'h3' : 'h2';
+
+  if (reference === 'topic') {
+    return <li className={styles.cardItem}>
+      <Card className={`${blog['topic-hub-card']} ${styles.referenceCard}`}>
+        <Heading className={blog['topic-hub-title']}>{title}</Heading>
+        <p>{summary}</p>
+        {children}
+        <Link className={`snap-link snap-read-more ${blog['topic-hub-cta']}`} href={href}
+          aria-label={`${action}: ${title}`}>{action}</Link>
+      </Card>
+    </li>;
+  }
+
+  if (reference === 'article') {
+    return <li className={styles.cardItem}>
+      <Card className={`${blogList['blog-card']} ${blogList.blogCardTypography} ${styles.referenceCard}`}>
+        {(image || imageFallbackSrc) && <FactoryImage image={image} fallbackSrc={imageFallbackSrc}
+          alt={imageAlt ?? title} className={styles.cardImage} />}
+        <div className={`${blogList['blog-card-body']} ${styles.referenceBody}`}>
+          <header className={blogList['blog-card-header']}>
+            <Heading className={blogList['blog-card-title']}>{title}</Heading>
+            {(date || readingTime !== undefined) && <div className={blogList['blog-card-meta']}>
+              {date && <time dateTime={date}>{formatEditorialDate(date)}</time>}
+              {readingTime !== undefined && <span>{date && '• '}{readingTime} min read</span>}
+            </div>}
+          </header>
+          <p className={blogList['blog-card-description']}>{summary}</p>
+          {children}
+          <Link className={`snap-link snap-read-more ${blogList['blog-card-read-more']}`} href={href}
+            aria-label={`${action}: ${title}`}>{action}</Link>
+        </div>
+      </Card>
+    </li>;
+  }
 
   return <li className={styles.cardItem}>
     <article className={styles.card}>

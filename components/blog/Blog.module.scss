@@ -19,9 +19,7 @@
 
 .blog-header p {
   margin: 0 0 0.8rem;
-  color: var(--color-text-secondary);
-  font-size: 1.0625rem;
-  line-height: 1.7;
+  @include editorial.archive-lead-type;
   text-align: left;
 }
 
@@ -394,11 +392,6 @@
 }
 
 @media (max-width: 768px) {
-  .blog-header p {
-    font-size: 1rem;
-    line-height: 1.65;
-  }
-
   .archive-tags-panel,
   .archive-pagination {
     padding: 1rem;

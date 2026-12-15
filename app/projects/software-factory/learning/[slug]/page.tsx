@@ -56,6 +56,6 @@ export default async function LearningArticlePage(props: Props) {
     <BlogPost post={{ ...post, description: standfirst }} canonicalUrl={meta.canonical} breadcrumbs={breadcrumbs}
       relatedPosts={[]} seriesContext={null}
       navigation={<EditorialNav section="learning" items={breadcrumbs} />}
-      containerClassName={styles.container} headerClassName={styles.learningHeader} bodyClassName={styles.learningBody} />
+      headerClassName={styles.learningHeader} />
   </main>;
 }

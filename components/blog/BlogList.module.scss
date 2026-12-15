@@ -1,8 +1,11 @@
-.blogList {
+.blogList, .blogCardTypography {
   --blog-card-title-size: clamp(1.6rem, 2.8vw, 2rem);
   --blog-card-summary-size: 1.0625rem;
   --blog-card-summary-line-height: 1.7;
   --blog-card-meta-size: 0.9375rem;
+}
+
+.blogList {
   list-style: none;
   padding: 0;
   margin: 0;
@@ -132,10 +135,11 @@
 }
 
 @media (max-width: 768px) {
-  .blogList {
+  .blogList, .blogCardTypography {
     --blog-card-title-size: 1.45rem;
     --blog-card-summary-size: 1rem;
     --blog-card-meta-size: 0.875rem;
-    gap: 1.25rem;
   }
+
+  .blogList { gap: 1.25rem; }
 }

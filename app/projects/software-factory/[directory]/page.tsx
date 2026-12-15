@@ -34,7 +34,7 @@ export default async function DirectoryPage(props: Props) {
     <EditorialCards>
       {entities.filter((entity) => entity.kind === kind).map((entity) => {
         const observed = entityHistory(entity).length;
-        return <EditorialCard key={entity.slug} title={entity.label} href={entityPath(kind, entity.slug)}
+        return <EditorialCard reference="topic" key={entity.slug} title={entity.label} href={entityPath(kind, entity.slug)}
           summary={capabilitySummary(entity)} action={actions[kind]}>
           {observed > 0 && <small className={styles.cardMeta}>
             {observed} observed {observed === 1 ? 'invocation' : 'invocations'}

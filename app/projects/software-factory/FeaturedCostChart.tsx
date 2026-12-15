@@ -129,7 +129,7 @@ export default function FeaturedCostChart({ history, featured, id = 'featured-ch
           const x = 48 + gap * (index + 0.5);
           const height = value === null ? 0 : value / (step * 4) * plotHeight;
           return <g key={key}>
-            <title>{label}: {exact(value)} tokens · {measured}/{eligible} measured</title>
+            <title>{`${label}: ${exact(value)} tokens · ${measured}/${eligible} measured`}</title>
             {value !== null && <rect x={x - barWidth / 2} y={baseline - height} width={barWidth} height={height} rx="3"
               className={measured < eligible || date === lastBucket ? styles.partialBar : undefined} />}
             <text className={styles.chartValue} x={x} y={baseline - height - 7} textAnchor="middle">{value === null ? 'N/A' : compact(value)}</text>

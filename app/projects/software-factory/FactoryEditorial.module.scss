@@ -1,12 +1,9 @@
 @use './factory-design' as design;
+@use '../../../styles/utilities/editorial';
 
 // Local styles remain separate from the global Markdown renderer.
 
 .container { @include design.container; }
-
-// Same container geometry for the optional BlogPost integration. The outer main
-// adds specificity over Container's wide variant without changing other pages.
-.detail > article.container { @include design.container; }
 
 header.heading, header.recordHeading {
   display: grid;
@@ -34,6 +31,26 @@ header.heading, header.recordHeading {
     line-height: design.$body-line;
     text-align: start;
   }
+}
+header.heading {
+  > h1 {
+    font-size: var(--font-size-heading1);
+    line-height: var(--line-height-heading1);
+    letter-spacing: var(--letter-spacing-tight);
+  }
+
+  > p { @include editorial.archive-lead-type; }
+}
+
+.referenceCard {
+  box-sizing: border-box;
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.referenceBody {
+  min-inline-size: 0;
 }
 .recordMeta { color: var(--color-text-secondary); font-size: 0.875rem; line-height: 1.5; }
 .recordMeta time { font: inherit; color: inherit; }
@@ -190,7 +207,6 @@ header.heading, header.recordHeading {
   h1 { font-size: design.$page-title; line-height: 1.15; letter-spacing: -0.035em; overflow-wrap: anywhere; }
   p { font-size: design.$body-size; line-height: design.$body-line; }
 }
-.detail .learningBody { max-inline-size: 47rem; margin-inline: auto; }
 
 .outcome {
   @include design.panel;
