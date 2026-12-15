@@ -6,6 +6,7 @@ type ImprovementCopy = {
   change: string;
   outcome: string;
   investment: string;
+  takeaway: string;
   next: string;
 };
 
@@ -16,6 +17,7 @@ export const improvementEditorial: Record<(typeof improvements)[number]['slug'],
     change: 'Verify the native lifecycle and canonical record in the actual checkout, then reconcile the requests at Stop.',
     outcome: 'An ordinary prompt produced a reconciled record. Its recorded requests reconciled after Stop.',
     investment: 'No exclusive allocation. Shared preflight investment belongs to the feature boundary, not this individual change.',
+    takeaway: 'I use an ordinary prompt in the checkout where the work will happen. I check that the automatic record appeared and compare its request counters with the native record after Stop.',
     next: 'Confirm ordinary prompts continue to produce reconciled records in later deliveries, including interrupted runs where observable.',
   },
   'separate-observed-usage-from-execution-cost': {
@@ -24,6 +26,7 @@ export const improvementEditorial: Record<(typeof improvements)[number]['slug'],
     change: 'Preserve each original window and its measurement boundary; expose links to supporting evidence.',
     outcome: 'Readers can inspect figures without implying a combined unique total. The historical figures link to the definition of each measurement boundary.',
     investment: 'Not exclusively allocated.',
+    takeaway: 'I keep the original cutoff with each record. I combine windows only after I can reconcile unique requests across them, including any reviewer activity.',
     next: 'Reconcile future prompt and delegated execution events when the provider exposes reliable ownership.',
   },
 };

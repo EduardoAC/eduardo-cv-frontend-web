@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { improvementEditorial } from '@/content/factory/improvements';
-import { analyticsPath, caseStudyPath, improvementLink, improvements } from '@/lib/factory/evolution';
+import { analyticsPath, caseStudyPath, improvementLink, improvementPath, improvements, inventoryVersion } from '@/lib/factory/evolution';
 import { EditorialRecord, EditorialProse, formatEditorialDate } from '../../FactoryEditorial';
 import { RelatedEntities, SourceLink, factoryMetadata } from '../../FactorySections';
 import styles from '../../FactoryEditorial.module.scss';
@@ -44,12 +44,17 @@ export default async function ImprovementPage(props: Props) {
         <dl>
           <dt>Responsible</dt><dd>{change.responsible}</dd>
           <dt>Shared investment</dt><dd>{change.investment}</dd>
-          <dt>Savings and break-even</dt><dd>Unavailable. A quality-equivalent comparison has yet to establish an efficiency gain.</dd>
+          <dt>Comparable outcomes</dt><dd>No matched accepted tasks are linked to this improvement.
+            <Link href={improvementPath + '#efficiency'}> See the comparison criteria and evidence.</Link></dd>
+          <dt>Savings and break-even</dt><dd>Unavailable for this improvement.</dd>
         </dl>
         <p><Link href={caseStudyPath}>Read the feature case study</Link> · <Link href={analyticsPath}>Inspect the accounting method</Link></p>
+        <h2>What I can reuse</h2>
+        <p>{copy.takeaway}</p>
         <h2>Next validation</h2>
         <p>{copy.next}</p>
         <h2>Related capabilities</h2>
+        <p>These links use capability registry version {inventoryVersion}. The evidence does not establish which revision of each capability ran.</p>
         <RelatedEntities ids={change.links} />
       </EditorialProse>
   </EditorialRecord>;
