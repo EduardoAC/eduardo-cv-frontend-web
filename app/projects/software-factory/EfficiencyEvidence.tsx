@@ -2,6 +2,7 @@ import Link from 'next/link';
 import published from '@/content/factory/telemetry-v1.0.0.json';
 import { caseStudyPath, feature, formatAmount } from '@/lib/factory/evolution';
 import { EditorialProse } from './FactoryEditorial';
+import styles from './SoftwareFactoryPage.module.scss';
 
 type Comparison = {
   task_class: string;
@@ -33,6 +34,7 @@ export default function EfficiencyEvidence() {
 
   return <EditorialProse>
     <h2 id="efficiency">Self-improvement efficiency</h2>
+    <p><a href="#engineering-changes">Browse engineering changes</a></p>
     <p>The original Evolution setup consumed {formatAmount(usage.total_tokens)} reconciled tokens across{' '}
       {feature.setupRoots === 3 ? 'three' : formatAmount(feature.setupRoots)} prompts, through{' '}
       <time dateTime={feature.setupThrough}>{feature.setupThrough.slice(0, 10)} UTC</time>. This was shared preflight investment.</p>
@@ -63,7 +65,7 @@ export default function EfficiencyEvidence() {
       The public evidence has no matched cohort with the same quality requirements and complete accounting.</p>}
     <p>Actual bills and rate estimates for the historical investment are unavailable.{' '}
       <Link href={caseStudyPath}>Read the measured feature case study</Link>.</p>
-    <details>
+    <details className={styles.window}>
       <summary>How I assess comparable work</summary>
       <p>I match the same workload against an explicit reference and versioned acceptance gates. I record the
         provider, model, reasoning effort, runtime, tools and cache conditions for each run. Changing the model or

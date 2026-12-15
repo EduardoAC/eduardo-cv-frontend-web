@@ -464,8 +464,14 @@ test('efficiency evidence keeps shared investment, quality and missing compariso
     await expect(evidence).toContainText('97.5/100');
     await expect(evidence).toContainText('Savings, break-even and comparable usage per accepted task remain unavailable.');
     await expect(evidence.locator('svg, canvas')).toHaveCount(0);
+    const changes = evidence.getByRole('link', { name: 'Browse engineering changes' });
+    await expect(changes).toHaveAttribute('href', '#engineering-changes');
+    await changes.focus();
+    await changes.press('Enter');
+    await expect(page).toHaveURL(/improvements#engineering-changes$/);
     const conditions = evidence.locator('summary');
     await conditions.focus();
+    await expect(conditions).toHaveCSS('outline-width', '2px');
     await conditions.press('Enter');
     await expect(evidence.getByText(/I include failed attempts/)).toBeVisible();
     await visit(page, root + '/improvements/prove-capture-in-the-actual-checkout');
