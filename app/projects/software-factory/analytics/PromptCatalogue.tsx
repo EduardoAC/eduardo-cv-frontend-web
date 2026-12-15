@@ -23,7 +23,7 @@ export default function PromptCatalogue({ rows }: { rows: CatalogueRow[] }) {
     && (!model || model === row.model) && (!outcome || outcome === row.outcome)
     && (!from || row.cutoff.slice(0, 10) >= from) && (!through || row.cutoff.slice(0, 10) <= through));
   return <>
-    <fieldset className={styles.filters}>
+    <fieldset className={`${styles.filters} ${layout.catalogueFilters}`}>
       <legend>Filter published prompts</legend>
       <label>Execution<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
       {models.length > 0 && <label>Configured model<select value={model} onChange={(event) => setModel(event.target.value)}>

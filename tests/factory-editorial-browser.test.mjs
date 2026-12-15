@@ -387,3 +387,39 @@ test('prompt catalogue filters exact entries and preserves an explicit empty sta
   await expect(page.getByRole('link', { name: /Automatic hook verification/ }).first()).toBeVisible();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
 });
+
+test('catalogue controls meet boundary contrast and retain keyboard focus in both themes', async (t) => {
+  const newPage = await exportBrowser(t);
+  for (const width of [320, 375, 768, 1440]) for (const theme of ['light', 'dark']) {
+    const page = await newPage(width, theme);
+    await visit(page, root + '/analytics');
+    const catalogue = page.getByRole('group', { name: 'Filter published prompts' });
+    const controls = catalogue.locator('input, select');
+    const measurements = await controls.evaluateAll(elements => {
+      const channels = color => color.match(/[\d.]+/g).map(Number);
+      function luminance(rgb) {
+        return rgb.map(value => value / 255)
+          .map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)
+          .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
+      }
+      return elements.map(element => {
+        const style = getComputedStyle(element);
+        const fill = channels(style.backgroundColor);
+        // The surrounding page gradient uses the base and alternate surface tokens.
+        const alternate = style.getPropertyValue('--site-page-background-alt').trim()
+          .slice(1).match(/[\da-f]{2}/gi).map(value => Number.parseInt(value, 16));
+        const [red, green, blue, alpha = 1] = channels(style.borderTopColor);
+        const border = luminance([red, green, blue].map((channel, index) => channel * alpha + fill[index] * (1 - alpha)));
+        const backgrounds = [fill, alternate].map(luminance);
+        return backgrounds.map(color => (Math.max(color, border) + 0.05) / (Math.min(color, border) + 0.05));
+      });
+    });
+    assert.equal(measurements.length, 5);
+    for (const ratios of measurements) assert(ratios.every(ratio => ratio >= 3), String(ratios));
+    const search = catalogue.getByRole('searchbox', { name: 'Execution' });
+    await search.focus();
+    await expect(search).toHaveCSS('outline-width', '2px');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+    await page.close();
+  }
+});
