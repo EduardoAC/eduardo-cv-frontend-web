@@ -197,23 +197,33 @@ function CategoryCohorts({ payload, cutoffUtc }: { payload: JsonRow; cutoffUtc: 
   </EditorialProse>;
 }
 
+// Long numbers inside published text ("13440 cached input tokens") get thousands separators.
+const readable = (value: unknown) => text(value).replace(/\d{4,}/g, digits => Number(digits).toLocaleString('en-GB'));
+
+// Matched cases side by side: one column per case, one row per measure, so the cases can be compared directly.
 function Comparisons({ payload }: { payload: JsonRow }) {
   const comparisons = rows(payload.comparisons);
-  return <>
-    {comparisons.length > 0 && <ul>{comparisons.map((row, index) =>
-      <li key={text(row.id, String(index))}>
-        <strong>{text(row.title)}</strong> · {count(row.sampleSize, 'accepted pair')}
-        {typeof row.basis === 'string' && <p>{row.basis}.</p>}
-        <dl><dt>Baseline</dt><dd>{amount(asRow(row.baseline).meanTokens, 'tokens per execution')}</dd>
-          <dt>Candidate</dt><dd>{amount(asRow(row.candidate).meanTokens, 'tokens per execution')}</dd>
-          <dt>Model and effort</dt><dd>{text(row.provider)} · {text(row.model)} · {text(row.effort)}</dd>
-          <dt>Cache and rubric</dt><dd>{text(row.cache)} · {text(row.rubric)}</dd>
-          <dt>Independent acceptance</dt><dd>{text(row.quality)} · {text(row.status)}</dd>
-          <dt>Observed difference</dt><dd>{amount(row.tokensSavedPerAcceptedExecution, 'tokens per accepted execution')}</dd>
-          <dt>Estimated API-equivalent difference</dt><dd>{amount(row.estimatedSavings, text(row.currency, ''))}</dd>
-        </dl>
-      </li>)}</ul>}
-  </>;
+  if (!comparisons.length) return null;
+  const measures: [string, (row: JsonRow) => ReactNode][] = [
+    ['Accepted pairs', row => count(row.sampleSize, 'accepted pair')],
+    ['Baseline', row => amount(asRow(row.baseline).meanTokens, 'tokens per execution')],
+    ['Candidate', row => amount(asRow(row.candidate).meanTokens, 'tokens per execution')],
+    ['Observed difference', row => amount(row.tokensSavedPerAcceptedExecution, 'tokens per accepted execution')],
+    ['Estimated API-equivalent difference', row => amount(row.estimatedSavings, text(row.currency, ''))],
+    ['Model and effort', row => <>{text(row.provider)} · {text(row.model)} · {text(row.effort)}</>],
+    ['Cache and rubric', row => <>{readable(row.cache)} · {readable(row.rubric)}</>],
+    ['Independent acceptance', row => <>{text(row.quality)} · {text(row.status)}</>],
+    ['Basis', row => typeof row.basis === 'string' ? readable(row.basis) : 'Unavailable'],
+  ];
+  return <div className={styles.tableRegion} role="region" tabIndex={0} aria-label="Matched comparisons">
+    <table className={styles.table + ' ' + styles.comparisonTable}>
+      <caption>Matched comparisons, one column per case</caption>
+      <thead><tr><th scope="col">Measure</th>{comparisons.map((row, index) =>
+        <th scope="col" key={text(row.id, String(index))}>{text(row.title)}</th>)}</tr></thead>
+      <tbody>{measures.map(([label, cell]) => <tr key={label}><th scope="row">{label}</th>
+        {comparisons.map((row, index) => <td key={text(row.id, String(index))}>{cell(row)}</td>)}</tr>)}</tbody>
+    </table>
+  </div>;
 }
 
 export function AnalyticsEvidenceDatasets() {
@@ -235,13 +245,21 @@ export function AnalyticsEvidenceDatasets() {
       <EvidenceSection id="version-comparisons" title="Version and improvement comparisons">
         <EditorialProse>
           {rows(payload.versions).map(row => <p key={text(row.version)}>{text(row.label)} {text(row.version)} · {text(row.changedOn)}. {text(row.basis)}</p>)}
-          {rows(payload.improvements).length > 0 ? <ul>{rows(payload.improvements).map(row =>
-          <li key={text(row.slug)}><RecordLink kind="improvements" slug={row.slug}>{text(row.title)}</RecordLink>
-            {' · '}{text(row.outcome, 'Result unavailable')} · {text(row.changedOn, 'Date unavailable')}
-            <dl><dt>Investment</dt><dd>{amount(row.investmentTokens, 'tokens')}</dd>
-              <dt>Recurring savings</dt><dd>{evidenced(row.tokensSavedPerAcceptedExecution, 'tokens per accepted execution')}</dd>
-              <dt>Payback</dt><dd>{evidenced(row.executionsToRecover, 'accepted executions')}</dd></dl>
-          </li>)}</ul> : <p>No published matched version comparisons.</p>}
+          {rows(payload.improvements).length > 0
+            ? <div className={styles.tableRegion} role="region" tabIndex={0} aria-label="Improvement comparisons">
+              <table className={styles.table + ' ' + styles.comparisonTable}>
+                <caption>Improvements with their investment, recurring savings and payback</caption>
+                <thead><tr><th scope="col">Improvement</th><th scope="col">Result</th><th scope="col">Changed on</th>
+                  <th scope="col">Investment</th><th scope="col">Recurring savings</th><th scope="col">Payback</th></tr></thead>
+                <tbody>{rows(payload.improvements).map(row => <tr key={text(row.slug)}>
+                  <th scope="row"><RecordLink kind="improvements" slug={row.slug}>{text(row.title)}</RecordLink></th>
+                  <td>{text(row.outcome, 'Result unavailable')}</td><td>{text(row.changedOn, 'Date unavailable')}</td>
+                  <td>{amount(row.investmentTokens, 'tokens')}</td>
+                  <td>{evidenced(row.tokensSavedPerAcceptedExecution, 'tokens per accepted execution')}</td>
+                  <td>{evidenced(row.executionsToRecover, 'accepted executions')}</td></tr>)}</tbody>
+              </table>
+            </div>
+            : <p>No published matched version comparisons.</p>}
           <Comparisons payload={payload} />
         </EditorialProse>
       </EvidenceSection>}

@@ -106,7 +106,7 @@ export default function AnalyticsDatasetChart({ payload, historical = false, cap
     </figure>
     <div className={styles.datasetStatus} role="status">
       {!capability && points.length > 0 && <p>{amount(totalMeasured)} measured out of {count(totalTracked, 'tracked prompt')} in these periods.</p>}
-      <p>{!last ? 'No measured values for these filters.'
+      <p className={!last && known.length === 0 ? styles.visuallyHidden : undefined}>{!last ? 'No measured values for these filters.'
         : capability === 'activity' ? count(last.calls, 'invocation') + ' in the latest period'
         : <>{amount(last.value, last.unit)} in the latest measured period.
           {' '}{amount(last.measured)} of {amount(last.tracked)} measured.
