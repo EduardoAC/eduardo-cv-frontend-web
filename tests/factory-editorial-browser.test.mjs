@@ -40,6 +40,10 @@ async function visit(page, route) {
   await page.evaluate(() => document.fonts.ready);
 }
 
+// The reference archive is what the routes show when no approved snapshot manifest is served.
+const referenceArchive = () => new Map([['/factory-analytics/manifest.json', null]]);
+const approvedSnapshot = fs.existsSync(path.join(dist, 'factory-analytics', 'manifest.json'));
+
 async function exportBrowser(t, assets = new Map()) {
   const browser = await chromium.launch();
   t.after(() => browser.close());
@@ -50,6 +54,7 @@ async function exportBrowser(t, assets = new Map()) {
       const url = new URL(route.request().url());
       if (url.hostname !== 'factory-preview.test') return route.abort();
       const asset = assets.get(url.pathname);
+      if (asset === null) return route.fulfill({ status: 404, body: 'Missing' });
       if (asset !== undefined) return route.fulfill({ contentType: 'application/json', body: asset });
       const stem = path.join(dist, decodeURIComponent(url.pathname));
       if (!stem.startsWith(dist + path.sep)) return route.abort();
@@ -62,7 +67,7 @@ async function exportBrowser(t, assets = new Map()) {
 }
 
 test('overview exposes the verified four-root chart, exact period means and no page overflow', async (t) => {
-  const newPage = await exportBrowser(t);
+  const newPage = await exportBrowser(t, referenceArchive());
   for (const [width, theme] of [[1440, 'light'], [1440, 'dark'], [768, 'light'], [390, 'dark'], [320, 'light']]) {
     const page = await newPage(width, theme);
     const errors = [];
@@ -553,7 +558,7 @@ test('efficiency evidence keeps shared investment, quality and missing compariso
 });
 
 test('recovered history preserves stable panel width, keyboard controls and a readable exact-value alternative', async (t) => {
-  const newPage = await exportBrowser(t);
+  const newPage = await exportBrowser(t, referenceArchive());
   for (const width of [375, 390, 768, 1024, 1440]) {
     const page = await newPage(width, width === 390 || width === 1024 ? 'dark' : 'light');
     const errors = [];
@@ -752,3 +757,27 @@ test('O17: exact analytics values keep headers and UTC dates intact in a local s
     await expect(table).toBeFocused();
   }
 });
+
+test('the approved static snapshot renders Overview and Analytics without overflow, errors or serious axe violations',
+  { skip: !approvedSnapshot && 'No approved snapshot in the export' }, async (t) => {
+    const newPage = await exportBrowser(t);
+    for (const width of [375, 768, 1440]) for (const theme of ['light', 'dark']) {
+      const page = await newPage(width, theme);
+      const errors = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      for (const route of [root, root + '/analytics']) {
+        const manifest = page.waitForResponse((response) => response.url().endsWith('/factory-analytics/manifest.json'));
+        await visit(page, route);
+        assert.equal((await manifest).status(), 200, route);
+        await page.waitForLoadState('networkidle');
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, route + ' ' + width);
+        await page.addScriptTag({ content: axe.source });
+        const serious = await page.evaluate(async () =>
+          (await window.axe.run('main')).violations.filter(({ impact }) => ['critical', 'serious'].includes(impact)));
+        assert.deepEqual(serious.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) })), [],
+          route + ' ' + width + ' ' + theme);
+      }
+      assert.deepEqual(errors, []);
+      await page.close();
+    }
+  });
