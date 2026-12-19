@@ -67,7 +67,9 @@ export default function AnalyticsDatasetChart({ payload, historical = false, cap
     (finite(row.invocationCount) ?? 0) === 0 && (finite(asRow(row.coverage).eligibleCount) ?? 0) === 0);
   if (inactive) return <p className={styles.trend + ' ' + styles.note}>No recorded invocations in the published period.</p>;
 
-  return <div className={styles.trend + ' ' + styles.datasetTrend + (embedded ? ' ' + styles.embedded : '')}>
+  return <div className={styles.trend + ' ' + styles.datasetTrend + (embedded ? ' ' + styles.embedded : '')
+    // Prompt measures carry a multi-line status whose length varies by filter, so its height is reserved.
+    + (capability ? '' : ' ' + styles.statusReserved)}>
     <fieldset className={styles.controls}>
       <legend>Filter {historical ? 'historical consumption' : 'the chart'}</legend>
       {historical && <label>Model<select value={model} onChange={event => setModel(event.target.value)}>

@@ -93,6 +93,8 @@
 // With no measured value the plot area keeps its height and shows the status instead of an empty frame.
 // Same height as the plot plus its date row, so switching to an empty cohort does not move the content below.
 .plotEmpty { display: grid; place-items: center; block-size: calc(clamp(7.5rem, 20vw, 11rem) + 0.5rem + 1.2rem); margin: 0; color: var(--color-text-secondary); font-size: 0.875rem; }
+.statusSlot { min-block-size: calc(0.95rem * 1.5 * 2); }
+@media (max-width: 800px) { .statusSlot { min-block-size: calc(0.95rem * 1.5 * 3); } }
 .visuallyHidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 // Status text starts clear of the filters above it.
 .trend .controls + p { margin-block-start: 1rem; }
@@ -143,7 +145,7 @@
 }
 
 // contain keeps a wide table from widening its ancestors: the region scrolls instead of the page.
-.tableRegion { overflow-x: auto; contain: inline-size; }
+.tableRegion { overflow-x: auto; container-type: inline-size; }
 // Six-column measure tables scroll inside their region instead of breaking row labels one character per line.
 .measureTable { min-inline-size: 32rem; }
 .measureTable th { overflow-wrap: normal; }
@@ -158,7 +160,6 @@
 }
 
 .datasetTrend .datasetStatus {
-  min-block-size: 5.5rem;
   margin-block: 0.8rem;
   color: var(--color-text-secondary);
   font-size: 0.875rem;
@@ -174,8 +175,15 @@
 
 .datasetTrend .chartDates { min-block-size: 1.2rem; }
 
-@media (max-width: 800px) {
-  .datasetTrend .datasetStatus { min-block-size: 8.5rem; }
+// An empty dataset chart moves its first status line into the plot; the empty block absorbs that line so the
+// panel keeps its height without padding the data state.
+.datasetTrend .plotEmpty { block-size: calc(clamp(7.5rem, 20vw, 11rem) + 0.5rem + 1.2rem + 0.875rem * 1.45); }
+// Prompt measure charts reserve their status height instead, so their empty block matches the plot alone.
+.datasetTrend.statusReserved {
+  .plotEmpty { block-size: calc(clamp(7.5rem, 20vw, 11rem) + 0.5rem + 1.2rem); }
+  .datasetStatus { min-block-size: 4rem; }
+
+  @media (max-width: 800px) { .datasetStatus { min-block-size: 6.5rem; } }
 }
 
 .datasetTrend .table {
@@ -191,4 +199,7 @@
 
   thead th { vertical-align: bottom; }
   :is(td, th) { vertical-align: top; overflow-wrap: normal; }
+  // The caption wraps to the visible region width instead of running under the scroll edge.
+  caption { max-inline-size: calc(100cqi - 0.5rem); }
+  time { white-space: nowrap; }
 }

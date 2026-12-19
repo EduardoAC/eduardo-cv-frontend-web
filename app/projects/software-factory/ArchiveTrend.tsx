@@ -69,15 +69,17 @@ export default function ArchiveTrend({ series, defaultMetric = 'tokens' }: { ser
       <label className={styles.checkbox}><input type="checkbox" checked={cumulative}
         onChange={(event) => setCumulative(event.target.checked)} /> Cumulative</label>
     </fieldset>
-    <p className={styles.status} role="status">
+    {/* The slot keeps its height when the status moves into the plot, so the chart does not jump. */}
+    <div className={styles.statusSlot}><p className={known.length ? styles.status : styles.visuallyHidden} role="status">
       {known.length ? <><strong>{exact(running)}</strong> {metrics[metric].toLowerCase()}.
         {' '}{known.length} of {points.length} recorded periods have {metric === 'tokens' ? 'measured token totals' : 'values for this measure'}.</>
         : 'No measured values for these filters.'}
-    </p>
+    </p></div>
     <figure className={styles.figure} aria-labelledby={title}>
       <figcaption id={title}>{label} · {selected?.label}</figcaption>
-      <div className={styles.plot}>
-        {known.length > 0 && <>
+      {known.length === 0 && <div className={styles.plotEmpty} aria-hidden="true">No measured values for these filters.</div>}
+      {known.length > 0 && <div className={styles.plot}>
+        {<>
           <div className={styles.axis} aria-hidden="true">{[1, 0.5, 0].map((step) => <span key={step}>{axisLabel(max * step)}</span>)}</div>
           <svg aria-hidden="true" viewBox="0 0 1000 120" preserveAspectRatio="none">
             {line.map((step) => <line key={step} x1="0" x2="1000" y1={119 * step} y2={119 * step} vectorEffect="non-scaling-stroke" />)}
@@ -86,7 +88,7 @@ export default function ArchiveTrend({ series, defaultMetric = 'tokens' }: { ser
               y={119 * (1 - display / max)} height={119 * display / max} rx="2" />)}
           </svg>
         </>}
-      </div>
+      </div>}
       {known.length > 0 && <div className={styles.chartDates}><time dateTime={known[0].day}>{known[0].day}</time>
         {known.length > 1 && <time dateTime={known[known.length - 1].day}>{known[known.length - 1].day}</time>}
       </div>}

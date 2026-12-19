@@ -253,7 +253,7 @@ export function AnalyticsEvidenceDatasets() {
                   <th scope="col">Investment</th><th scope="col">Recurring savings</th><th scope="col">Payback</th></tr></thead>
                 <tbody>{rows(payload.improvements).map(row => <tr key={text(row.slug)}>
                   <th scope="row"><RecordLink kind="improvements" slug={row.slug}>{text(row.title)}</RecordLink></th>
-                  <td>{text(row.outcome, 'Result unavailable')}</td><td>{text(row.changedOn, 'Date unavailable')}</td>
+                  <td>{text(row.outcome, 'Result unavailable')}</td><td>{typeof row.changedOn === 'string' ? <time dateTime={row.changedOn}>{row.changedOn}</time> : 'Date unavailable'}</td>
                   <td>{amount(row.investmentTokens, 'tokens')}</td>
                   <td>{evidenced(row.tokensSavedPerAcceptedExecution, 'tokens per accepted execution')}</td>
                   <td>{evidenced(row.executionsToRecover, 'accepted executions')}</td></tr>)}</tbody>
