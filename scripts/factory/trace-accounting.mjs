@@ -5,7 +5,8 @@ const kinds = new Set(['prompt', 'agent', 'skill', 'tool', 'model_request', 'dir
 const statuses = new Set(['open', 'completed', 'failed', 'cancelled', 'interrupted', 'unknown']);
 const coverages = new Set(['complete', 'empty', 'partial', 'unavailable']);
 const methods = new Set(['native_measured', 'scoped_allocation', 'shared_unattributed']);
-const counterNames = ['input_tokens', 'cached_input_tokens', 'uncached_input_tokens', 'output_tokens',
+// Cache writes are a separate input dimension: uncached input excludes both cache reads and cache writes.
+const counterNames = ['input_tokens', 'cached_input_tokens', 'cache_write_input_tokens', 'uncached_input_tokens', 'output_tokens',
   'reasoning_output_tokens', 'total_tokens'];
 const id = (value) => typeof value === 'string' && /^[\w.:-]{1,180}$/.test(value);
 const count = (value) => Number.isSafeInteger(value) && value >= 0;
@@ -33,9 +34,10 @@ function normalise(usage) {
   requireValid(usage && typeof usage === 'object', 'Missing request counters.');
   const { input_tokens: input, cached_input_tokens: cached, output_tokens: output,
     reasoning_output_tokens: reasoning, total_tokens: total } = usage;
-  requireValid([input, cached, output, reasoning, total].every((value) => value === null || count(value)),
+  const written = usage.cache_write_input_tokens ?? 0;
+  requireValid([input, cached, output, reasoning, total, written].every((value) => value === null || count(value)),
     'Invalid request counter. Use null for unknown.');
-  const uncached = input === null || cached === null ? null : input - cached;
+  const uncached = input === null || cached === null || written === null ? null : input - cached - written;
   requireValid(uncached === null || count(uncached), 'Cached input exceeds total input.');
   requireValid(reasoning === null || output === null || reasoning <= output, 'Reasoning exceeds output.');
   const inputMinimum = input ?? cached ?? 0;
@@ -43,7 +45,7 @@ function normalise(usage) {
   requireValid(total === null || (inputMinimum <= total - outputMinimum
     && (input === null || output === null || input === total - output)),
   'Request total differs from its known input and output.');
-  return { input_tokens: input, cached_input_tokens: cached, uncached_input_tokens: uncached,
+  return { input_tokens: input, cached_input_tokens: cached, cache_write_input_tokens: written, uncached_input_tokens: uncached,
     output_tokens: output, reasoning_output_tokens: reasoning, total_tokens: total };
 }
 
@@ -121,6 +123,10 @@ function validateEvent(event, nodes, scopes) {
   requireValid(event.raw_counters && Object.keys(event.raw_counters).length > 0 && !Array.isArray(event.raw_counters)
     && Object.entries(event.raw_counters).every(([name, value]) => id(name) && (value === null || count(value))),
   'Invalid native raw counters.');
+  // A provider may declare a canonical counter it does not report (Anthropic thinking). It must be null.
+  requireValid(event.unreported_counters === undefined || (Array.isArray(event.unreported_counters)
+    && event.unreported_counters.every((name) => name === 'reasoning_output_tokens' && event.usage?.[name] === null)),
+  'Invalid unreported counter declaration.');
   return owner;
 }
 
@@ -141,8 +147,9 @@ function scopeObservations(trace, nodes, scopes) {
     const usage = normalise(event.usage);
     owner.requestCount += 1;
     const scope = scopes.get(event.scope_id);
+    const unreported = new Set(event.unreported_counters ?? []);
     owner.missing ||= event.observed_at === null || scope.window.started_at === null || scope.window.cutoff === null
-      || Object.values(usage).includes(null);
+      || Object.entries(usage).some(([name, value]) => value === null && !unreported.has(name));
     owner.observed.set(event.scope_id, plus(owner.observed.get(event.scope_id) ?? counters(null), usage, true));
     scope.observed = plus(scope.observed, usage, true);
   }

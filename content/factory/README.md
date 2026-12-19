@@ -172,6 +172,62 @@ To backfill a past session, run
 `npm run factory:claude:backfill -- <transcript.jsonl>`. It records `capture: "backfill"` and never
 downgrades an automatic record.
 
+#### Per-model telemetry
+
+Both providers record usage per model at every level:
+
+- **Requests.** Each Claude response is a `model_request` span in
+  `agent-traces/<prompt>/<id>.json`, written by `scripts/factory/claude-trace-adapter.mjs` from
+  Stop, SubagentStop and SessionEnd. Its `runtime` holds `provider: "anthropic"`, the requested
+  model as `configured_model`, and `message.model` as `served_model` and `reported_model`. Each
+  deduplicated message ID has one `native_measured` usage event with
+  `counter_semantics: "anthropic.messages.v1"`. Its `raw_counters` keep the native Anthropic fields, and
+  thinking appears only where a response reports it. An unreported thinking count is declared in
+  `unreported_counters` and stays null.
+- **Prompts and agents.** Ledger prompts and agent invocations carry
+  `modelUsage: { [model]: { requests, usage, estimatedCost, currency, costReason } }`. When one model
+  served, `servedModel` and `reportedModel` name it. When several served, for example Opus with a Haiku
+  helper, those fields are null and `modelUsage` has one entry per model. Tokens that cannot be
+  attributed go to an explicit `unattributed` entry. The entries always sum exactly to the scope total,
+  and the ledger refuses a record where they do not. Codex derives the split from its agent traces,
+  using the served model, or the reported model where Codex reports no served model.
+- **History.** Completed, interrupted and failed prompts move to `history` at capture for both providers.
+  A root left at `stop_observed` moves only through the sweep, which freezes it as `stop_observed` once
+  its last counter is six hours old. A later terminal capture still replaces it.
+- **Links.** SubagentStop links record the parent prompt, the agent and the model. Both are opaque
+  digests. A Claude agent not yet in its transcript gets no link file.
+- **Models.** `scripts/factory/model-registry.json` scopes each model to a provider. Cohorts stay
+  `provider:model`. A label registered to another provider never names a row. Public labels still need
+  owner approval through `approvedModels`. By model, analytics count each prompt once, under the model
+  that served most of its tokens, and split its tokens across the models that served it.
+- **Cost.** Estimates come only from approved rate cards in the private `pricing/` folder, matched on
+  provider, served model and service tier. Anthropic cards need `cache_write_input`, and
+  `cache_write_1h_input` where one-hour cache writes occur, or a request that wrote to the cache stays
+  unpriced. Until the owner approves a card copied from the official pricing page, with its
+  `source_url`, Claude estimates stay null with `costReason: "No approved rate evidence"`.
+
+Ledger version 3 adds `modelUsage` to existing records in its single-model form. The upgrade keeps a
+private pre-migration copy. Earlier releases cannot open a version 3 ledger, so restore that copy before
+running an older checkout. To refine existing records per request, run
+`sh scripts/factory/run-node.sh scripts/factory/backfill-model-usage.mjs`. It reads Codex agent traces,
+replays this checkout's Claude transcripts, and prints counts only. Add `--dry-run` to count without writing.
+
+`npm run factory:capture:health` reports these counts for each provider: the last automatic capture,
+receipts with no indexed prompt, backfill-only rows, links with an empty payload, and aged
+`stop_observed` roots. Two conditions fail the check: a receipt since the watermark with no prompt, and
+an aged root the sweep has not frozen. A session's newest submit counts as in flight until its Stop
+indexes it. Each Claude hook failure logs a fixed reason, such as `capture-failed:transcript-missing`.
+
+A Claude prompt is `automatic` when the hook receipted its submit within a minute of its start or the Stop
+names it. Earlier prompts first indexed by a hook, for example from a session that predates the hooks,
+are `reconciled`. Each native message and tool call has one owner: a copy in a subagent transcript is
+not counted again.
+
+Claude Code runs project hooks only after the owner reviews them. When `.claude/settings.json` or the
+capture scripts change, open `/hooks` in a terminal session of `claude` in this checkout once, review
+the five Factory entries and accept them. Then complete one ordinary turn and check
+`npm run factory:capture:health`.
+
 For an occasional cross-check, enable Claude Code's built-in OpenTelemetry in your shell or user
 settings (project settings do not apply telemetry variables): `CLAUDE_CODE_ENABLE_TELEMETRY=1`,
 `OTEL_METRICS_EXPORTER=console` and `OTEL_METRIC_EXPORT_INTERVAL=60000`. Compare

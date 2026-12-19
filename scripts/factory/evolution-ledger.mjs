@@ -5,6 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { atomicWrite, privateDirectory } from './execution-store.mjs';
 
 import { applyMigrations, initializeLedgerV1, ledgerVersion, migrationAudit } from './ledger-migrations.mjs';
+import { assertExactModelUsage, costReasons, NO_RATE_EVIDENCE, UNATTRIBUTED } from './model-usage.mjs';
 
 export { ledgerVersion };
 export const digest = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -91,12 +92,38 @@ function metrics(usage) {
   return result;
 }
 
+// Per-model usage. Records without it get the single-model form the v3 migration also writes: the
+// served (or reported) model, or "unattributed", carries the whole measured total.
+export function modelUsageDocument(value, usage, fallback) {
+  const label = (key) => key === UNATTRIBUTED || (typeof key === 'string' && /^[\w.:/-]{1,96}$/.test(key));
+  let source = value;
+  if (source === undefined) {
+    if (!Number.isSafeInteger(usage?.total_tokens)) return null;
+    source = { [fallback.model ?? UNATTRIBUTED]: { requests: fallback.requests, usage,
+      estimatedCost: null, currency: null, costReason: NO_RATE_EVIDENCE } };
+  }
+  if (source === null) return null;
+  if (typeof source !== 'object' || Array.isArray(source)) throw Error('Invalid per-model usage.');
+  const entries = Object.entries(source).map(([key, entry]) => {
+    if (!label(key) || !entry || typeof entry !== 'object') throw Error('Invalid per-model usage.');
+    const estimatedCost = number(entry.estimatedCost);
+    return [key, { requests: number(entry.requests), usage: metrics(entry.usage), estimatedCost,
+      currency: estimatedCost !== null && /^[A-Z]{3}$/.test(entry.currency ?? '') ? entry.currency : null,
+      costReason: estimatedCost === null ? (costReasons.has(entry.costReason) ? entry.costReason : NO_RATE_EVIDENCE) : null }];
+  });
+  const result = Object.fromEntries(entries.sort(([a], [b]) =>
+    a === UNATTRIBUTED ? 1 : b === UNATTRIBUTED ? -1 : a < b ? -1 : a > b ? 1 : 0));
+  assertExactModelUsage(usage, result);
+  return result;
+}
+
 export function promptDocument(record) {
   const instant = (value) => typeof value === 'string' && Number.isFinite(Date.parse(value))
     ? new Date(value).toISOString() : null;
   if (!idPattern.test(record.id) || !idPattern.test(record.workflow) || !instant(record.started)
     || !outcomes.has(record.outcome)) throw Error('Invalid prompt identity, start or lifecycle.');
   const label = (value) => typeof value === 'string' && /^[\w.:/-]{1,96}$/.test(value) ? value : null;
+  const usage = metrics(record.usage);
   return {
     id: record.id, workflow: record.workflow, started: instant(record.started), finished: instant(record.finished),
     outcome: record.outcome, cutoff: instant(record.cutoff),
@@ -107,7 +134,7 @@ export function promptDocument(record) {
     reportedModel: label(record.reportedModel), configuredModel: label(record.configuredModel), reasoning: label(record.reasoning),
     repositoryCommit: typeof record.repositoryCommit === 'string' && /^[a-f0-9]{40}$/.test(record.repositoryCommit)
       ? record.repositoryCommit : null,
-    usage: metrics(record.usage), contextFootprint: number(record.contextFootprint), duration: number(record.duration),
+    usage, contextFootprint: number(record.contextFootprint), duration: number(record.duration),
     requests: number(record.requests), delegates: number(record.delegates), tools: number(record.tools),
     skills: number(record.skills), retries: number(record.retries), failures: number(record.failures),
     quality: number(record.quality), acceptanceCoverage: number(record.acceptanceCoverage),
@@ -119,6 +146,8 @@ export function promptDocument(record) {
       if (!idPattern.test(id) || !idPattern.test(parent)) throw Error('Invalid hierarchy identity.');
       return { id, parent };
     }),
+    modelUsage: modelUsageDocument(record.modelUsage, usage, {
+      model: label(record.servedModel) ?? label(record.reportedModel), requests: number(record.requests) }),
   };
 }
 
@@ -151,6 +180,33 @@ export function recordLive(db, record, manifest = null) {
     )`).run(prompt.id, prompt.workflow, prompt.started, prompt.outcome, manifest, JSON.stringify(prompt));
 }
 
+// History finalization, shared by both providers. A live record moves to history once it is terminal
+// (completed, interrupted or failed, with a finish time). A root left at stop_observed moves only through
+// the sweep below. recordHistory keeps the record with the latest cutoff, so this is idempotent.
+export const terminalOutcomes = new Set(['completed', 'interrupted', 'failed']);
+
+export function finalizeHistory(db, record) {
+  if (!terminalOutcomes.has(record.outcome) || !record.finished) return false;
+  recordHistory(db, record);
+  return true;
+}
+
+// B1 sweep: a root whose provider never sent a terminal signal (Codex can send Stop before task_complete,
+// and a session's last turn may never be reconciled) is frozen into history as stop_observed once its last
+// observed counter is older than the age limit. It is not relabelled as completed: nothing is inferred.
+// A later terminal capture still replaces the live record, and the selected record follows it.
+export const STOP_OBSERVED_MAX_AGE_MS = 6 * 60 * 60 * 1000;
+
+export function sweepStopObserved(db, { now = Date.now(), maxAgeMs = STOP_OBSERVED_MAX_AGE_MS, provider = null } = {}) {
+  const limit = new Date(now - maxAgeMs).toISOString();
+  const rows = db.prepare(`SELECT live FROM prompts WHERE history IS NULL
+      AND json_extract(live, '$.outcome') = 'stop_observed'
+      AND coalesce(json_extract(live, '$.cutoff'), json_extract(live, '$.started')) < ?
+      AND (? IS NULL OR json_extract(live, '$.provider') = ?)`).all(limit, provider, provider);
+  for (const { live } of rows) recordHistory(db, JSON.parse(live));
+  return rows.length;
+}
+
 export function recordInvocations(db, prompt, invocations) {
   const select = db.prepare('SELECT document FROM prompt_invocations WHERE prompt = ? AND id = ?');
   const insert = db.prepare(`INSERT INTO prompt_invocations VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -167,8 +223,13 @@ export function recordInvocations(db, prompt, invocations) {
       throw Error('Conflicting observed invocation identity.');
     }
     const evidence = Object.fromEntries(Object.entries(row).filter(([, value]) => value != null));
+    // A Claude agent re-derives its model fields from the whole transcript on every pass, so the latest
+    // values replace earlier ones, nulls included: a second model makes a stored single model stale.
+    const derived = row.kind === 'agent' && Array.isArray(row.models)
+      ? Object.fromEntries(['model', 'models', 'exclusiveUsage', 'modelUsage', 'estimatedCost', 'currency']
+        .filter((key) => Object.hasOwn(row, key)).map((key) => [key, row[key] ?? null])) : {};
     const version = previous?.version ?? row.version ?? null;
-    const state = { ...row, ...previous, ...evidence, capability, version };
+    const state = { ...row, ...previous, ...evidence, ...derived, capability, version };
     insert.run(prompt, row.id, state.parent, state.kind, capability, version, JSON.stringify(state));
   }
 }

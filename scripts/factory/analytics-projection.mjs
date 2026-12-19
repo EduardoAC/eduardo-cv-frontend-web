@@ -3,6 +3,8 @@ import { fromPublishedExecution } from './execution-breakdown.mjs';
 import { readApprovedBreakdowns } from './execution-breakdown-schema.mjs';
 import { promptRows } from './evolution-ledger.mjs';
 import { classify, loadRules } from './classify-history.mjs';
+import { belongsToProvider } from './model-registry.mjs';
+import { dominantModel } from './model-usage.mjs';
 
 export const publicVersion = /^(?:[a-f0-9]{64}|\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)$/;
 
@@ -75,22 +77,63 @@ function periods(rows, project) {
   }));
 }
 
+// A model slice (see modelCohorts) may carry another model's share of a prompt's tokens without
+// counting the prompt itself: countsPrompt false adds tokens but no prompt to the denominators.
 function tokenPoint(rows) {
-  const values = rows.map(row => total(row.usage));
-  const measured = values.filter(value => value !== null).length;
-  const tokenSum = sum(values);
+  const prompts = rows.filter(row => row.countsPrompt !== false);
+  const measured = prompts.filter(row => total(row.usage) !== null).length;
+  const tokenSum = sum(rows.map(row => total(row.usage)));
   return {
-    trackedPromptCount: rows.length, measuredPromptCount: measured, tokenSum,
-    meanTokens: measured ? tokenSum / measured : null, coverage: coverage(rows.length, measured),
+    trackedPromptCount: prompts.length, measuredPromptCount: measured, tokenSum,
+    meanTokens: measured ? tokenSum / measured : null, coverage: coverage(prompts.length, measured),
   };
 }
 
 // Provider is part of the model identity, so Claude and OpenAI models never share a cohort.
 const providerLabels = { codex: 'Codex', anthropic: 'Claude Code' };
 
+// A model is public only when it is permitted (historical archive models or owner-approved labels) and is
+// not registered to another provider, so an approved Claude label never names a Codex row or the reverse.
+// A prompt served by several models belongs to its dominant model.
+const permitted = (row, model, permittedModels) => typeof model === 'string' && Object.hasOwn(providerLabels, row.provider)
+  && belongsToProvider(row.provider, model) && permittedModels.has(model);
+const cohortOf = (row, model, permittedModels) => permitted(row, model, permittedModels) ? row.provider + ':' + model : 'unknown';
+
 function modelId(row, permittedModels) {
-  const choice = ['servedModel', 'reportedModel'].map(key => row[key]).find(value => permittedModels.has(value));
-  return Object.hasOwn(providerLabels, row.provider) && choice ? row.provider + ':' + choice : 'unknown';
+  const dominant = dominantModel(row.modelUsage);
+  if (dominant && (permitted(row, dominant, permittedModels) || Object.keys(row.modelUsage).length > 1)) {
+    return cohortOf(row, dominant, permittedModels);
+  }
+  // A single-model record keeps the earlier choice: the served model, else the reported model.
+  const choice = ['servedModel', 'reportedModel'].map(key => row[key]).find(value => permitted(row, value, permittedModels));
+  return cohortOf(row, choice, permittedModels);
+}
+
+// Model cohorts without double counting: each prompt counts once, in its dominant model's cohort, and its
+// tokens are split across the models that served them (an unattributed remainder stays in "unknown").
+// The slices of one prompt sum exactly to its total, so every model cohort adds up to the all-models total.
+export function modelCohorts(rows, permittedModels) {
+  const cohorts = new Map();
+  const put = (id, row) => {
+    if (!cohorts.has(id)) cohorts.set(id, []);
+    cohorts.get(id).push(row);
+  };
+  for (const row of rows) {
+    const home = modelId(row, permittedModels);
+    const entries = Object.entries(row.modelUsage ?? {});
+    if (!entries.length || total(row.usage) === null) {
+      put(home, row);
+      continue;
+    }
+    const slices = new Map();
+    for (const [model, entry] of entries) {
+      const id = model === 'unattributed' ? 'unknown' : cohortOf(row, model, permittedModels);
+      slices.set(id, (slices.get(id) ?? 0) + (total(entry.usage) ?? 0));
+    }
+    if (!slices.has(home)) slices.set(home, 0);
+    for (const [id, tokens] of slices) put(id, { ...row, usage: { total_tokens: tokens }, countsPrompt: id === home });
+  }
+  return cohorts;
 }
 
 const modelLabel = id => {
@@ -185,13 +228,9 @@ function addOriginalEvidence(put, published) {
 }
 
 function categoryData(promptCohort, allowedModels) {
-  const dimensions = [...classificationRules.dimensions, 'category', 'model', 'workflow', 'version'];
+  const dimensions = [...classificationRules.dimensions, 'category', 'workflow', 'version'];
   const enriched = promptCohort.map(row => ({ row, derived: classify(row, classificationRules).dimensions }));
   const safeLabel = (dimension, { row, derived }) => {
-    if (dimension === 'model') {
-      const model = modelId(row, allowedModels);
-      return model === 'unknown' ? 'Unknown' : modelLabel(model);
-    }
     // Opaque workflow and execution-manifest keys do not identify a public workflow or release.
     if (dimension === 'workflow' || dimension === 'version') return 'Unknown';
     if (dimension === 'outcome') return row.outcome;
@@ -202,6 +241,12 @@ function categoryData(promptCohort, allowedModels) {
       const records = entries.map(({ row }) => row);
       return { id: dimension + ':' + label, dimension, label, ...tokenPoint(records), periods: periods(records, tokenPoint) };
     }));
+  const modelPosition = categories.findIndex(row => row.dimension === 'workflow');
+  const models = Array.from(modelCohorts(promptCohort, allowedModels), ([id, records]) => {
+    const label = id === 'unknown' ? 'Unknown' : modelLabel(id);
+    return { id: 'model:' + label, dimension: 'model', label, ...tokenPoint(records), periods: periods(records, tokenPoint) };
+  });
+  categories.splice(modelPosition < 0 ? categories.length : modelPosition, 0, ...models);
   return { taxonomyVersion: classificationRules.taxonomyVersion, categories,
     periods: periods(promptCohort, tokenPoint), coverage: tokenPoint(promptCohort).coverage };
 }
@@ -397,7 +442,7 @@ export function publicationRows(db, cutoff, disclosures, approvedModels = []) {
     sourceCoverage: 'Tracked terminal prompts in the local historical and canonical index. Open receipts and incomplete counters remain separate.',
   });
   const allowed = new Set([...historicalModels, ...approvedModels]);
-  const grouped = by(cohort, row => modelId(row, allowed));
+  const grouped = modelCohorts(cohort, allowed);
   grouped.set('all', cohort);
   const modelOptions = [{ id: 'all', label: 'All models' }, ...Array.from(grouped.keys()).filter(id => id !== 'all').sort()
     .map(id => ({ id, label: modelLabel(id) }))];
@@ -407,7 +452,9 @@ export function publicationRows(db, cutoff, disclosures, approvedModels = []) {
       costCoverage: coverage(point.trackedPromptCount, 0), currency: null,
     })))]));
   put('analytics/historical-consumption.json', { modelOptions, periods: history, coverage: aggregate.coverage,
-    method: 'Sum of reconciled root tokens divided by measured prompts in each UTC period. Historical estimates unavailable.' });
+    method: 'Sum of reconciled root tokens divided by measured prompts in each UTC period. Historical estimates unavailable.'
+      + ' By model, each prompt counts once, under the model that served most of its tokens, and its tokens are split'
+      + ' across the models that served them. Model totals therefore add up to the all-models total without double counting.' });
   put('analytics/published-prompts.json', { approvedPromptCount: published.length, prompts: published });
   for (const { record, detail } of publicRecords) put('prompts/' + record.slug + '/detail.json', detail, { coverage: detail.coverage });
   put('analytics/categories.json', categoryData(cohort, allowed));

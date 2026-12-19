@@ -84,7 +84,31 @@ const versionTwo = `
   ${fields.map(name => `CREATE INDEX prompt_${name} ON prompts(${cohortValueSql(name)}, started, id);`).join('\n')}
 `;
 
-export const migrations = [{ version: 2, sql: versionTwo, checksum: createHash('sha256').update(versionTwo).digest('hex') }];
+// Version 3: per-model usage. Every prompt document (history and live) and every agent invocation gets
+// modelUsage. Existing records were served by at most one recorded model, so the single-model form is
+// exact: the served (or reported) model, or "unattributed", carries the whole measured total. Records
+// without a measured total get null. Codex prompts with private agent traces are refined per request by
+// backfill-model-usage.mjs; Claude prompts by replaying their transcripts.
+const singleModel = (column, model, requests, usage) => `json_set(${column}, '$.modelUsage',
+  CASE WHEN json_type(${column}, '${usage}.total_tokens') = 'integer' THEN json_object(
+    coalesce(${model}, 'unattributed'),
+    json_object('requests', ${requests}, 'usage', json_extract(${column}, '${usage}'),
+      'estimatedCost', NULL, 'currency', NULL, 'costReason', 'No approved rate evidence'))
+  ELSE json('null') END)`;
+const promptModel = (column) => `coalesce(json_extract(${column}, '$.servedModel'), json_extract(${column}, '$.reportedModel'))`;
+const versionThree = `
+  UPDATE prompts SET history = ${singleModel('history', promptModel('history'), "json_extract(history, '$.requests')", '$.usage')}
+    WHERE history IS NOT NULL AND json_type(history, '$.modelUsage') IS NULL;
+  UPDATE prompts SET live = ${singleModel('live', promptModel('live'), "json_extract(live, '$.requests')", '$.usage')}
+    WHERE live IS NOT NULL AND json_type(live, '$.modelUsage') IS NULL;
+  UPDATE prompt_invocations SET document = ${singleModel('document', "json_extract(document, '$.model')", 'NULL', '$.exclusiveUsage')}
+    WHERE kind = 'agent' AND json_type(document, '$.modelUsage') IS NULL;
+`;
+
+export const migrations = [
+  { version: 2, sql: versionTwo, checksum: createHash('sha256').update(versionTwo).digest('hex') },
+  { version: 3, sql: versionThree, checksum: createHash('sha256').update(versionThree).digest('hex') },
+];
 export const ledgerVersion = migrations[migrations.length - 1].version;
 
 export function migrationAudit(db) {

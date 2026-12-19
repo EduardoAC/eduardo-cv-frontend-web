@@ -9,17 +9,23 @@ const label = (value) => typeof value === 'string' && /^[\w.:-]{1,120}$/.test(va
 const rate = (value) => Number.isFinite(value) && value >= 0;
 const scope = (value) => JSON.stringify([value.provider, value.served_model, value.tier]);
 
+// Cache writes are a separate, separately priced input dimension (Anthropic prices 5-minute and 1-hour
+// writes differently). A card that omits a write rate cannot price a request that wrote to the cache.
+const optionalRates = ['cache_write_input', 'cache_write_1h_input'];
+
 function verifyCard(card) {
   const { provider, served_model, tier, effective_at, observed_at, currency, unit,
     uncached_input, cached_input, output, multiplier, source_url, synthetic } = card;
   if (![provider, served_model, tier].every(label) || !utc(effective_at) || !utc(observed_at)
     || !/^[A-Z]{3}$/.test(currency) || !Number.isSafeInteger(unit) || unit <= 0
     || ![uncached_input, cached_input, output, multiplier].every(rate) || multiplier <= 0
+    || optionalRates.some((name) => card[name] !== undefined && !rate(card[name]))
     || typeof synthetic !== 'boolean' || new URL(source_url).protocol !== 'https:') {
     throw Error('Invalid historical pricing card.');
   }
+  const optional = Object.fromEntries(optionalRates.filter((name) => card[name] !== undefined).map((name) => [name, card[name]]));
   return { provider, served_model, tier, effective_at, observed_at, currency, unit,
-    uncached_input, cached_input, output, multiplier, source_url, synthetic };
+    uncached_input, cached_input, output, ...optional, multiplier, source_url, synthetic };
 }
 
 function cardIdentity(card) {
@@ -61,7 +67,13 @@ export function estimateRequest(request, cards, { synthetic = false } = {}) {
   if (!card || candidates.some((other) => other.id !== card.id && other.effective_at === card.effective_at)) return null;
   const { uncached_input_tokens: uncached, cached_input_tokens: cached, output_tokens: output } = request.usage;
   if (![uncached, cached, output].every((value) => Number.isSafeInteger(value) && value >= 0)) return null;
-  const amount = (uncached * card.uncached_input + cached * card.cached_input + output * card.output)
+  const written = request.usage.cache_write_input_tokens ?? 0;
+  const longWrites = request.cache_write_1h_input_tokens ?? 0;
+  if (![written, longWrites].every((value) => Number.isSafeInteger(value) && value >= 0) || longWrites > written) return null;
+  if ((written - longWrites > 0 && card.cache_write_input === undefined)
+    || (longWrites > 0 && card.cache_write_1h_input === undefined)) return null;
+  const writes = (written - longWrites) * (card.cache_write_input ?? 0) + longWrites * (card.cache_write_1h_input ?? 0);
+  const amount = (uncached * card.uncached_input + cached * card.cached_input + writes + output * card.output)
     * card.multiplier / card.unit;
   return Number.isFinite(amount) ? { amount, currency: card.currency, price_ref: card.id, basis: 'api_equivalent' } : null;
 }

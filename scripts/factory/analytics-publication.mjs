@@ -139,8 +139,11 @@ function checkPayload(key, payload, approved, contract = contractByPath.get(key)
           throw Error('Invalid public UTC period at ' + key);
         }
         if (num(row.trackedPromptCount) && num(row.measuredPromptCount)) {
+          // A single-model point may hold a helper model's share of tokens from prompts counted under their
+          // dominant model, so tokens without a measured prompt are valid there and nowhere else.
+          const tokenShare = typeof row.modelId === 'string' && row.modelId !== 'all' && num(row.tokenSum);
           if (row.measuredPromptCount > row.trackedPromptCount
-            || (row.measuredPromptCount === 0 ? row.meanTokens !== null || row.tokenSum !== null
+            || (row.measuredPromptCount === 0 ? row.meanTokens !== null || (row.tokenSum !== null && !tokenShare)
               : row.meanTokens !== row.tokenSum / row.measuredPromptCount)) throw Error('Unreconciled period counts at ' + key);
         }
       }

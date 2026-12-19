@@ -1,7 +1,10 @@
 // Capture health: hooks always exit 0, so this check is what refuses a silent capture loss.
 // It fails when the private failure counter has risen since the last accepted watermark, when a
 // native turn in this checkout has no captured prompt, or when a completed turn is still waiting
-// for late reconciliation. Output contains counts only.
+// for late reconciliation. Per provider it also reports the last automatic capture, receipts with no
+// indexed prompt, backfill-only rows, links with an empty payload and aged stop_observed roots the sweep
+// has not frozen. Receipts since the watermark without a prompt, and unswept aged roots, fail the check.
+// Output contains counts only.
 //
 // Usage: capture-health.mjs [--since <UTC>] [--reconcile] [--accept]
 import { createHash } from 'node:crypto';
@@ -11,8 +14,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { rolloutRows } from './capture-prompt.mjs';
-import { atomicWrite } from './execution-store.mjs';
-import { openLedger } from './evolution-ledger.mjs';
+import { atomicWrite, canonicalFiles, privateFile } from './execution-store.mjs';
+import { openLedger, STOP_OBSERVED_MAX_AGE_MS } from './evolution-ledger.mjs';
 import { claudePromptId, indexClaudeSession, parseTranscript } from './claude-capture.mjs';
 
 const promptId = (session, turn) => createHash('sha256').update(JSON.stringify([session, turn])).digest('hex');
@@ -79,6 +82,93 @@ export function claudeTurns({ claudeHome, project, since }) {
   return turns;
 }
 
+const providers = ['codex', 'anthropic'];
+
+function readLines(file) {
+  return fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).flatMap((line) => {
+    try { return [JSON.parse(line)]; } catch { return []; }
+  });
+}
+
+// Receipts that should have become ledger prompts: Claude submit receipts and Codex canonical receipts.
+function receipts(store) {
+  const rows = [];
+  const claude = path.join(store, 'claude', 'receipts');
+  if (fs.existsSync(claude)) {
+    for (const name of fs.readdirSync(claude).filter((file) => file.endsWith('.jsonl'))) {
+      const submits = readLines(path.join(claude, name)).filter((row) => row.event === 'UserPromptSubmit');
+      // A session's newest submit may still be running: it is indexed at Stop, so it is not yet missing.
+      // A completed turn that was never indexed is still caught by the native transcript comparison.
+      submits.forEach((row, index) => rows.push({ provider: 'anthropic',
+        id: /^[a-f0-9]{64}$/.test(row.ledgerId ?? '') ? row.ledgerId : null, at: Date.parse(row.at),
+        inFlight: index === submits.length - 1 }));
+    }
+  }
+  for (const file of canonicalFiles(path.join(store, 'prompts'))) {
+    const value = privateFile(file);
+    rows.push({ provider: 'codex', id: value.id, at: Date.parse(value.started_at) });
+  }
+  return rows;
+}
+
+// Links are directories of per-agent files. A file with only a source marker names no parent, agent or model.
+function links(store) {
+  const counts = Object.fromEntries(providers.map((name) => [name, { links: 0, emptyPayload: 0 }]));
+  const directory = path.join(store, 'links');
+  if (!fs.existsSync(directory)) return counts;
+  for (const parent of fs.readdirSync(directory)) {
+    const folder = path.join(directory, parent);
+    if (!fs.statSync(folder).isDirectory()) continue;
+    for (const name of fs.readdirSync(folder).filter((file) => file.endsWith('.json'))) {
+      let value = null;
+      try { value = JSON.parse(fs.readFileSync(path.join(folder, name), 'utf8')); } catch { /* Counted as empty. */ }
+      const provider = value?.provider === 'anthropic' ? 'anthropic' : 'codex';
+      counts[provider].links++;
+      if (!value?.parentPrompt || !value.agent) counts[provider].emptyPayload++;
+    }
+  }
+  return counts;
+}
+
+export function providerHealth({ store, since, now = Date.now(), graceMs = 60_000, db }) {
+  const report = Object.fromEntries(providers.map((name) => [name, { lastAutomaticCapture: null, automaticRows: 0,
+    backfillOnlyRows: 0, receipts: 0, receiptsInFlight: 0, receiptsWithoutPrompt: 0, newReceiptsWithoutPrompt: 0,
+    receiptsWithoutLedgerId: 0,
+    links: 0, emptyLinkPayloads: 0, agedStopObserved: 0 }]));
+  const rows = db.prepare(`SELECT id, history IS NOT NULL AS frozen, json_extract(coalesce(live, history), '$.provider') AS provider,
+    json_extract(coalesce(live, history), '$.capture') AS capture, json_extract(coalesce(live, history), '$.outcome') AS outcome,
+    coalesce(json_extract(live, '$.cutoff'), json_extract(live, '$.started')) AS observed, live IS NOT NULL AS live
+    FROM prompts`).all();
+  const known = new Set(rows.map((row) => row.id));
+  const aged = new Date(now - STOP_OBSERVED_MAX_AGE_MS).toISOString();
+  for (const row of rows) {
+    const entry = report[row.provider];
+    if (!entry) continue;
+    // Codex live rows written before capture provenance was recorded are automatic hook captures.
+    const automatic = row.capture === 'automatic' || (row.provider === 'codex' && row.live && row.capture === null);
+    if (automatic) {
+      entry.automaticRows++;
+      if (row.observed && (!entry.lastAutomaticCapture || row.observed > entry.lastAutomaticCapture)) entry.lastAutomaticCapture = row.observed;
+    }
+    if (row.capture === 'backfill') entry.backfillOnlyRows++;
+    if (row.outcome === 'stop_observed' && !row.frozen && row.observed && row.observed < aged) entry.agedStopObserved++;
+  }
+  for (const receipt of receipts(store)) {
+    const entry = report[receipt.provider];
+    entry.receipts++;
+    if (!receipt.id) { entry.receiptsWithoutLedgerId++; continue; }
+    if (known.has(receipt.id) || now - receipt.at < graceMs) continue;
+    if (receipt.inFlight) { entry.receiptsInFlight++; continue; }
+    entry.receiptsWithoutPrompt++;
+    if (receipt.at >= since) entry.newReceiptsWithoutPrompt++;
+  }
+  for (const [provider, value] of Object.entries(links(store))) {
+    report[provider].links = value.links;
+    report[provider].emptyLinkPayloads = value.emptyPayload;
+  }
+  return report;
+}
+
 export function captureHealth({ store, codexHome, claudeHome = null, project, since, now = Date.now(), graceMs = 60_000,
   acceptedErrors = 0, reconcile = null }) {
   const turns = [...nativeTurns({ codexHome, project, since }), ...claudeTurns({ claudeHome, project, since })]
@@ -87,7 +177,9 @@ export function captureHealth({ store, codexHome, claudeHome = null, project, si
   const outcome = db.prepare('SELECT outcome FROM prompts WHERE id = ?');
   const missing = [];
   let pending = [];
+  let byProvider;
   try {
+    byProvider = providerHealth({ store, since, now, graceMs, db });
     for (const turn of turns) {
       turn.id ??= promptId(turn.session, turn.turn);
       const row = outcome.get(turn.id);
@@ -112,8 +204,12 @@ export function captureHealth({ store, codexHome, claudeHome = null, project, si
   if (errors > acceptedErrors) failures.push('capture failures recorded since the accepted watermark');
   if (missing.length) failures.push('native turns without a captured prompt');
   if (pending.length) failures.push('completed native turns awaiting late reconciliation');
+  const values = Object.values(byProvider);
+  if (values.some((entry) => entry.newReceiptsWithoutPrompt)) failures.push('prompt receipts since the watermark without an indexed prompt');
+  if (values.some((entry) => entry.agedStopObserved)) failures.push('aged stop_observed roots not yet swept into history');
   return { healthy: failures.length === 0, failures, nativeTurns: turns.length, missingCaptures: missing.length,
-    awaitingReconciliation: pending.length, reconciled, newCaptureErrors: Math.max(0, errors - acceptedErrors) };
+    awaitingReconciliation: pending.length, reconciled, newCaptureErrors: Math.max(0, errors - acceptedErrors),
+    providers: byProvider };
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
@@ -133,7 +229,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   const reconcile = args.includes('--reconcile') ? turn => turn.provider === 'claude'
     ? indexClaudeSession(store, { transcriptPath: turn.file, capture: 'reconciled' }) : spawnSync(process.execPath, [collector], {
     input: JSON.stringify({ hook_event_name: 'Stop', cwd: project, session_id: turn.session, turn_id: turn.turn,
-      transcript_path: turn.file }), encoding: 'utf8' }) : null;
+      transcript_path: turn.file }), encoding: 'utf8', env: { ...process.env, FACTORY_CAPTURE_SOURCE: 'reconciled' } }) : null;
   const claudeHome = process.env.CLAUDE_CONFIG_DIR ?? path.join(os.homedir(), '.claude');
   const result = captureHealth({ store, codexHome, claudeHome, project, since: Date.parse(sinceText),
     acceptedErrors: watermark?.errorLines ?? 0, reconcile });

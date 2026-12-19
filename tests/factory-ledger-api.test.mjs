@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
-import { initializeLedgerV1 } from '../scripts/factory/ledger-migrations.mjs';
+import { initializeLedgerV1, migrations } from '../scripts/factory/ledger-migrations.mjs';
 import { digest, openLedger, recordHistory, recordInvocations, recordLive } from '../scripts/factory/evolution-ledger.mjs';
 import { cli, fixture } from './fixtures/factory-analytics-ledger.mjs';
 
@@ -256,7 +256,7 @@ test('O13: failed v1 upgrade rolls back and an accepted upgrade replays idempote
   try {
     assert.equal(approved.prepare('PRAGMA quick_check').get().quick_check, 'ok');
     assert.equal(approved.prepare('SELECT count(*) AS count FROM prompts').get().count, 2);
-    assert.equal(approved.prepare('SELECT count(*) AS count FROM ledger_migrations').get().count, 1);
+    assert.equal(approved.prepare('SELECT count(*) AS count FROM ledger_migrations').get().count, migrations.length);
   } finally { approved.close(); }
   const preserved = path.join(source, 'pre-migration');
   assert.equal(fs.statSync(preserved).mode & 0o077, 0);
