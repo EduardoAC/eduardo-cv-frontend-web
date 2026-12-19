@@ -16,7 +16,7 @@ const number = (value) => Number.isFinite(value) && value >= 0 ? value : null;
 // Canonical usage across providers; see provider-usage.mjs. Cache writes are a separate input dimension.
 export const usageMetrics = ['input_tokens', 'cached_input_tokens', 'cache_write_input_tokens', 'uncached_input_tokens',
   'output_tokens', 'reasoning_output_tokens', 'total_tokens'];
-const captureSources = new Set(['automatic', 'backfill', 'import']);
+const captureSources = new Set(['automatic', 'reconciled', 'backfill', 'import']);
 
 export function openLedger(directory, readOnly = false) {
   if (!readOnly) privateDirectory(directory);

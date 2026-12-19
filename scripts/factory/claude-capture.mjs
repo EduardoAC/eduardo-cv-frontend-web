@@ -74,6 +74,8 @@ export function parseTranscript(text) {
       continue;
     }
     if (row.type !== 'assistant' || !row.message || typeof row.message.id !== 'string') continue;
+    // Client-generated error messages are not model responses: no request, model or usage to count.
+    if (row.isApiErrorMessage || row.message.model === '<synthetic>') continue;
     const id = promptOf(row);
     if (!id) continue;
     const prompt = promptFor(id);
@@ -106,6 +108,7 @@ export function readSubagents(transcriptPath) {
     let meta = {};
     try { meta = JSON.parse(fs.readFileSync(metaFile, 'utf8')); } catch { /* Type stays unknown. */ }
     return { agent, type: typeof meta.agentType === 'string' ? meta.agentType : null, toolUseId: meta.toolUseId ?? null,
+      finished: meta.finished === true,
       parsed: parseTranscript(fs.readFileSync(path.join(directory, name), 'utf8')) };
   });
 }
@@ -154,7 +157,7 @@ export function claudeRecords({ transcriptPath, terminalPrompt = null, capture =
       const models = [...new Set([...responses.values()].map(({ model }) => model).filter(Boolean))];
       const agentId = opaque(session, 'agent', sub.agent);
       invocations.push({ id: agentId, parent: id, kind: 'agent', capability: 'agents/' + (slug(sub.type) || 'unknown'),
-        version: null, outcome: 'completed', ...span(started, finishedAt), model: models.length === 1 ? models[0] : null,
+        version: null, outcome: sub.finished ? 'completed' : 'open', ...span(started, finishedAt), model: models.length === 1 ? models[0] : null,
         exclusiveUsage: responseUsage(responses), inclusiveUsage: null });
       for (const row of own) for (const tool of row.tools.values()) {
         if (['Agent', 'Task'].includes(tool.name)) continue;
@@ -180,22 +183,25 @@ export function claudeRecords({ transcriptPath, terminalPrompt = null, capture =
       capabilities: [...new Set(invocations.map(row => row.capability).filter(value => !value.endsWith('/unknown')))],
       hierarchy: agents.map(row => ({ id: row.id, parent: id })),
     };
-    return { document, invocations, digest };
+    return { document, invocations, digest, nativePrompt: prompt.id };
   });
 }
 
 // Persist all prompts of one session. Idempotent: replaying the same transcript changes nothing,
 // and a terminal record is never replaced by an older, less complete one.
-export function indexClaudeSession(store, options, manifest = null) {
+// Manifests are keyed by native prompt ID and attach only to the prompt whose submit recorded them.
+export function indexClaudeSession(store, options, manifests = new Map()) {
   const records = claudeRecords(options);
   const db = openLedger(path.join(store, 'evolution'));
   let written = 0;
   try {
     transaction(db, () => {
-      const manifestId = manifest ? recordManifest(db, manifest) : null;
-      for (const { document, invocations, digest } of records) {
+      for (const { document, invocations, digest, nativePrompt } of records) {
         const previous = getPrompt(db, document.id);
-        if (previous?.capture === 'automatic' && document.capture === 'backfill') document.capture = 'automatic';
+        // The first capture's provenance is kept; a later replay never relabels it.
+        if (previous?.capture) document.capture = previous.capture;
+        const manifest = manifests.get(nativePrompt);
+        const manifestId = manifest ? recordManifest(db, manifest) : null;
         if (recordLive(db, document, manifestId).changes) {
           written++;
           recordInvocations(db, document.id, invocations);

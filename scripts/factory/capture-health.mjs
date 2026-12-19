@@ -131,7 +131,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   }
   const collector = fileURLToPath(new URL('./capture-prompt.mjs', import.meta.url));
   const reconcile = args.includes('--reconcile') ? turn => turn.provider === 'claude'
-    ? indexClaudeSession(store, { transcriptPath: turn.file, capture: 'automatic' }) : spawnSync(process.execPath, [collector], {
+    ? indexClaudeSession(store, { transcriptPath: turn.file, capture: 'reconciled' }) : spawnSync(process.execPath, [collector], {
     input: JSON.stringify({ hook_event_name: 'Stop', cwd: project, session_id: turn.session, turn_id: turn.turn,
       transcript_path: turn.file }), encoding: 'utf8' }) : null;
   const claudeHome = process.env.CLAUDE_CONFIG_DIR ?? path.join(os.homedir(), '.claude');

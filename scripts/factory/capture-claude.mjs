@@ -49,11 +49,12 @@ export async function handle(event, { store, project, claudeHome, now = () => ne
   }
   const receipts = readReceipts(store, event.session_id);
   const submits = receipts.filter(row => row.event === 'UserPromptSubmit');
-  const manifest = (submits.findLast(row => row.promptId && row.promptId === event.prompt_id) ?? submits.at(-1))?.manifest ?? null;
+  const manifests = new Map(submits.filter(row => typeof row.promptId === 'string' && row.manifest)
+    .map(row => [row.promptId, row.manifest]));
   const { indexClaudeSession } = await import('./claude-capture.mjs');
   const result = indexClaudeSession(store, { transcriptPath: transcript, capture: 'automatic',
     terminalPrompt: event.hook_event_name === 'Stop' ? event.prompt_id ?? null : null,
-    receipts: submits.map(row => row.digest).filter(Boolean) }, manifest);
+    receipts: submits.map(row => row.digest).filter(Boolean) }, manifests);
   atomicWrite(path.join(store, 'claude', 'last-index.json'), { at: now(), event: event.hook_event_name, ...result }, true);
   return result;
 }

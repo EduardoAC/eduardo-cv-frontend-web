@@ -58,6 +58,8 @@ function session(t) {
           { type: 'tool_use', id: 'tool-agent', name: 'Agent', input: { subagent_type: 'Explore' } }] : [] } })),
     { ...base, type: 'user', uuid: 'r1', parentUuid: 'a2', promptId: 'p1', timestamp: '2026-12-19T10:00:05.000Z',
       message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'tool-bash' }, { type: 'tool_result', tool_use_id: 'tool-skill' }] } },
+    { ...base, type: 'assistant', uuid: 'e1', parentUuid: 'r1', isApiErrorMessage: true, timestamp: '2026-12-19T10:00:06.000Z',
+      message: { id: 'msg-error', model: '<synthetic>', usage: { input_tokens: 0, output_tokens: 0 }, content: [] } },
     { ...base, type: 'assistant', uuid: 'a3', parentUuid: 'r1', requestId: 'req-2', timestamp: '2026-12-19T10:00:09.000Z',
       message: { id: 'msg-2', model: 'claude-opus-5-5', usage: { ...usage, output_tokens: 20 }, stop_reason: 'end_turn', content: [] } },
     { ...base, type: 'user', uuid: 'u2', parentUuid: 'a3', promptId: 'p2', timestamp: '2026-12-19T10:01:00.000Z',
@@ -77,7 +79,7 @@ function session(t) {
       timestamp: '2026-12-19T10:01:02.000Z', message: { id: 'msg-s2', model: 'claude-haiku-5-5', stop_reason: 'end_turn',
         usage: { input_tokens: 4, cache_creation_input_tokens: 0, cache_read_input_tokens: 0, output_tokens: 1 }, content: [] } },
   ].map(line => JSON.stringify(line)).join('\n') + '\n');
-  fs.writeFileSync(path.join(directory, id, 'subagents', 'agent-sub1.meta.json'), JSON.stringify({ agentType: 'Explore', toolUseId: 'tool-agent' }));
+  fs.writeFileSync(path.join(directory, id, 'subagents', 'agent-sub1.meta.json'), JSON.stringify({ agentType: 'Explore', toolUseId: 'tool-agent', finished: true }));
   return { root, claudeHome, store, id, transcriptPath };
 }
 
@@ -101,6 +103,7 @@ test('O21/O22: one native prompt is indexed once, with deduplicated usage and an
     const { invocations } = pageInvocations(db, first.id, 0);
     const agent = invocations.find(row => row.kind === 'agent');
     assert.equal(agent.model, 'claude-haiku-5-5');
+    assert.equal(agent.outcome, 'completed', 'the subagent metadata reports it finished');
     assert.equal(agent.exclusiveUsage.total_tokens, 15, 'subagent usage is exclusive and not added to the parent');
     assert.equal(pageInvocations(db, claudePromptId(s.id, 'p2'), 0).invocations.length, 0,
       'a background subagent stays with the prompt that spawned it');
@@ -179,4 +182,32 @@ test('O21/O24: capture health fails for an uncaptured Claude prompt and reconcil
   assert.equal(missing.missingCaptures, 2);
   indexClaudeSession(s.store, { transcriptPath: s.transcriptPath });
   assert.equal(check().healthy, true, 'the final prompt has no terminal response yet, so it is not awaiting reconciliation');
+});
+
+test('O21: the first capture provenance is kept and a manifest attaches only to its own prompt', async (t) => {
+  const s = session(t);
+  indexClaudeSession(s.store, { transcriptPath: s.transcriptPath, capture: 'backfill' });
+  const options = { store: s.store, project, claudeHome: s.claudeHome };
+  const base = { session_id: s.id, transcript_path: s.transcriptPath, cwd: project };
+  await handle({ ...base, hook_event_name: 'UserPromptSubmit', prompt_id: 'p2', prompt: 'SECOND PRIVATE PROMPT' }, options);
+  await handle({ ...base, hook_event_name: 'Stop', prompt_id: 'p2' }, options);
+  const db = openLedger(path.join(s.store, 'evolution'), true);
+  try {
+    for (const prompt of ['p1', 'p2']) assert.equal(getPrompt(db, claudePromptId(s.id, prompt)).capture, 'backfill');
+    const manifest = (prompt) => db.prepare('SELECT manifest FROM prompts WHERE id = ?').get(claudePromptId(s.id, prompt)).manifest;
+    assert.equal(manifest('p1'), null, 'a later submit does not stamp an earlier prompt');
+    assert.ok(manifest('p2'));
+  } finally { db.close(); }
+});
+
+test('O22: an unfinished subagent stays open', (t) => {
+  const s = session(t);
+  const meta = path.join(path.dirname(s.transcriptPath), s.id, 'subagents', 'agent-sub1.meta.json');
+  fs.writeFileSync(meta, JSON.stringify({ agentType: 'Explore', toolUseId: 'tool-agent' }));
+  indexClaudeSession(s.store, { transcriptPath: s.transcriptPath });
+  const db = openLedger(path.join(s.store, 'evolution'), true);
+  try {
+    const agent = pageInvocations(db, claudePromptId(s.id, 'p1'), 0).invocations.find(row => row.kind === 'agent');
+    assert.equal(agent.outcome, 'open');
+  } finally { db.close(); }
 });
