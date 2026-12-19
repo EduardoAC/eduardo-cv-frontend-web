@@ -57,7 +57,7 @@ export function OverviewAverage({ children }: { children: ReactNode }) {
     <section className={overview.panel} aria-labelledby="average-tokens-per-measured-prompt">
       <h3 id="average-tokens-per-measured-prompt">Average tokens per measured prompt</h3>
       <p>{amount(payload.totalMeasuredPromptCount)} of {amount(payload.totalTrackedPromptCount)} tracked prompts have measured tokens.</p>
-      <AnalyticsDatasetChart payload={payload} />
+      <AnalyticsDatasetChart payload={payload} embedded />
       <details className={styles.disclosure}><summary>Earlier published token series</summary>{children}</details>
     </section>}
   </Dataset>;

@@ -6,11 +6,9 @@ import ArchiveTrend from './ArchiveTrend';
 import { EditorialProse } from './FactoryEditorial';
 import styles from './ArchiveAnalytics.module.scss';
 
-// Shows short totals in seconds or minutes so a measured duration never rounds to 0 h.
-const hours = (milliseconds: number) => milliseconds < 60_000
-  ? (milliseconds / 1000).toLocaleString('en-GB', { maximumFractionDigits: 2 }) + ' s'
-  : milliseconds < 3_600_000 ? (milliseconds / 60_000).toLocaleString('en-GB', { maximumFractionDigits: 1 }) + ' min'
-    : (milliseconds / 3_600_000).toLocaleString('en-GB', { maximumFractionDigits: 2 }) + ' h';
+// One unit per column: hours. A measured total below 0.01 h is shown as "< 0.01 h", never as 0 h.
+const hours = (milliseconds: number) => milliseconds > 0 && milliseconds < 36_000 ? '< 0.01 h'
+  : (milliseconds / 3_600_000).toLocaleString('en-GB', { maximumFractionDigits: 2 }) + ' h';
 const number = (value: number) => value.toLocaleString('en-GB');
 const amount = (value: ArchiveMeasures) => value.measured ? number(value.tokens) : 'Unavailable';
 const elapsed = (value: ArchiveMeasures) => value.timed ? hours(value.milliseconds) : 'Unavailable';

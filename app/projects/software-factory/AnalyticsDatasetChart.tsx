@@ -2,6 +2,7 @@
 
 import { useId, useState } from 'react';
 import { asRow, finite, rows, text, type JsonRow } from '@/lib/factory/analytics-datasets';
+import { formatDuration, signed } from '@/lib/factory/format';
 import styles from './ArchiveAnalytics.module.scss';
 
 const periods = { day: 'Daily', week: 'Weekly', month: 'Monthly' };
@@ -21,7 +22,9 @@ const missing = (unit: string) => {
 
 export function amount(value: unknown, unit = '') {
   const number = finite(value);
-  return number === null ? missing(unit) : format.format(number) + (unit ? ' ' + unit : '');
+  if (number === null) return missing(unit);
+  if (unit === 'ms') return signed(formatDuration(number));
+  return signed(format.format(number)) + (unit ? ' ' + unit : '');
 }
 
 export function count(value: unknown, singular: string, plural = singular + 's') {
@@ -29,8 +32,8 @@ export function count(value: unknown, singular: string, plural = singular + 's')
   return number === null ? missing(plural) : format.format(number) + ' ' + (number === 1 ? singular : plural);
 }
 
-export default function AnalyticsDatasetChart({ payload, historical = false, capability, cutoffUtc = '' }: {
-  payload: JsonRow; historical?: boolean; capability?: 'activity' | 'cost'; cutoffUtc?: string;
+export default function AnalyticsDatasetChart({ payload, historical = false, capability, cutoffUtc = '', embedded = false }: {
+  payload: JsonRow; historical?: boolean; capability?: 'activity' | 'cost'; cutoffUtc?: string; embedded?: boolean;
 }) {
   const title = useId();
   const [period, setPeriod] = useState<Period>('week');
@@ -64,7 +67,7 @@ export default function AnalyticsDatasetChart({ payload, historical = false, cap
     (finite(row.invocationCount) ?? 0) === 0 && (finite(asRow(row.coverage).eligibleCount) ?? 0) === 0);
   if (inactive) return <p className={styles.trend + ' ' + styles.note}>No recorded invocations in the published period.</p>;
 
-  return <div className={styles.trend + " " + styles.datasetTrend}>
+  return <div className={styles.trend + ' ' + styles.datasetTrend + (embedded ? ' ' + styles.embedded : '')}>
     <fieldset className={styles.controls}>
       <legend>Filter {historical ? 'historical consumption' : 'the chart'}</legend>
       {historical && <label>Model<select value={model} onChange={event => setModel(event.target.value)}>
@@ -84,8 +87,9 @@ export default function AnalyticsDatasetChart({ payload, historical = false, cap
     </fieldset>
     <figure className={styles.figure} aria-labelledby={title}>
       <figcaption id={title}>{titleText} by {period}</figcaption>
-      <div className={styles.plot}>
-        {known.length > 0 && <>
+      {known.length === 0 && <div className={styles.plotEmpty} aria-hidden="true">No measured values for these filters.</div>}
+      {known.length > 0 && <div className={styles.plot}>
+        <>
           <div className={styles.axis} aria-hidden="true">{[1, 0.5, 0].map(ratio => <span key={ratio}>{tick.format(max * ratio)}</span>)}</div>
           <svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
             {[0, 59.5, 119].map(y => <line key={y} x1="0" x2="1000" y1={y} y2={y} vectorEffect="non-scaling-stroke" />)}
@@ -93,9 +97,9 @@ export default function AnalyticsDatasetChart({ payload, historical = false, cap
               x={(index + 0.13) * 1000 / points.length} width={740 / points.length}
               y={119 * (1 - value / max)} height={Math.max(1, 119 * value / max)} rx="2" />)}
           </svg>
-        </>}
-      </div>
-      {points.length > 0 && <div className={styles.chartDates}>
+        </>
+      </div>}
+      {known.length > 0 && <div className={styles.chartDates}>
         <time dateTime={points[0].start}>{points[0].start}</time>
         {points.length > 1 && <time dateTime={points[points.length - 1].start}>{points[points.length - 1].start}</time>}
       </div>}
