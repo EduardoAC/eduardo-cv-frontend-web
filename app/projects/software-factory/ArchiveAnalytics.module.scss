@@ -52,7 +52,7 @@
   legend { margin-block-end: 0.5rem; font-weight: 650; }
   label { display: grid; gap: 0.23rem; min-inline-size: 0; max-inline-size: 100%; }
   :is(input[type='date'], select) {
-    @include design.control;
+    @include design.field;
     box-sizing: border-box;
     min-block-size: 2.75rem;
     min-inline-size: 0;
@@ -85,7 +85,13 @@
 
 .trend .status { margin: 0.85rem 0; }
 .figure { margin: 0; }
-.figure figcaption { font-weight: 650; }
+.figure figcaption { margin-block-start: 1rem; font-weight: 650; }
+// Axis ticks keep the axis size even where a global span rule applies.
+.axis span { font: inherit; }
+// A chart inside another panel drops its own panel chrome.
+.trend.embedded { padding: 0; border: 0; background: none; box-shadow: none; }
+// With no measured value the plot area keeps its height and shows the status instead of an empty frame.
+.plotEmpty { display: grid; place-items: center; min-block-size: 9rem; color: var(--color-text-secondary); font-size: 0.875rem; }
 
 .plot {
   display: flex;

@@ -24,7 +24,7 @@ header.heading, header.recordHeading {
     overflow-wrap: anywhere;
   }
   > p {
-    max-inline-size: none;
+    max-inline-size: design.$prose-measure;
     margin: 0;
     color: var(--color-text-secondary);
     font-size: design.$body-size;
@@ -32,6 +32,7 @@ header.heading, header.recordHeading {
     text-align: start;
   }
 }
+// Hub pages keep the Blog archive heading and lead roles.
 header.heading {
   > h1 {
     font-size: var(--font-size-heading1);

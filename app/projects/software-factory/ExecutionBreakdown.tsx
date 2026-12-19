@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useMemo, useState } from 'react';
+import { formatDuration } from '@/lib/factory/format';
 import type { BreakdownNode } from '@/scripts/factory/execution-breakdown.mjs';
 import styles from './ExecutionBreakdown.module.scss';
 
@@ -43,18 +44,18 @@ function BreakdownBranch({ row, branches, denominator, retries, legacy, depth = 
     {row.coverage && <span>{coverageLabels[row.coverage]}</span>}
     {row.methods?.map(method => <span key={method}>{methodLabels[method]}</span>)}
     {row.status && <span>{lifecycle[row.status]}</span>}
-    {row.duration !== null && <span>{number.format(row.duration)} ms</span>}
+    {row.duration !== null && <span>{formatDuration(row.duration)}</span>}
     {row.retryOf && <span>Retry of {retries.get(row.retryOf)}</span>}
     {row.link && <a href={row.link}>{row.label} profile</a>}
   </div>;
-  const indent = { '--breakdown-depth': Math.min(depth, 3) } as CSSProperties;
+  const nested = depth >= 1 && depth <= 3 ? styles.nested : undefined;
 
-  if (!children.length) return <li>
-    <div className={styles.row} style={indent}>{name}{counters}</div>
+  if (!children.length) return <li className={nested}>
+    <div className={styles.row}>{name}{counters}</div>
     {metadata}
   </li>;
-  return <li><details open={expanded} onToggle={(event) => setExpanded(event.currentTarget.open)}>
-    <summary className={styles.row} style={indent}>{name}{counters}</summary>
+  return <li className={nested}><details open={expanded} onToggle={(event) => setExpanded(event.currentTarget.open)}>
+    <summary className={styles.row}>{name}{counters}</summary>
     {metadata}
     {expanded && <ul className={styles.list}>
       {children.slice(0, limit).map(child => <BreakdownBranch key={child.id} row={child} branches={branches}
