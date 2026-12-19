@@ -107,11 +107,11 @@ export default function SoftwareFactoryPage() {
         { label: 'Projects', href: '/projects' },
         { label: 'Software Factory' },
       ]} />
-      <header className={`${editorialStyles.heading} ${styles.hero}`} id="overview">
+      <header className={styles.hero} id="overview">
         <p className={styles.eyebrow}>Engineering experiment · Ongoing</p>
         <h1 className="text-align-left">Building a Software Factory That Learns</h1>
         <p className={styles.lead}>What if every engineering task made the next one cheaper, faster and more reliable?</p>
-        <EditorialProse>
+        <EditorialProse variant="reading">
           <p>I use my own website as a real engineering environment to explore how AI agents, reusable skills and deterministic verification can improve the way we build software. I measure the resources each task consumes, assess the quality of the outcome and turn what I learn into reusable engineering practices.</p>
           <p>The goal is to understand whether comparable work becomes cheaper, faster and more reliable without compromising quality. I share the results, decisions and measurement limitations so other engineers can apply what I learn.</p>
         </EditorialProse>
@@ -124,7 +124,7 @@ export default function SoftwareFactoryPage() {
       <LearningLoop />
 
       <section className={styles.section} aria-labelledby="experiment-metrics">
-        <EditorialProse>
+        <EditorialProse variant="reading">
           <h2 id="experiment-metrics">The experiment in numbers</h2>
           <p>Original Evolution feature · {featuredDate}</p>
         </EditorialProse>
@@ -137,7 +137,7 @@ export default function SoftwareFactoryPage() {
       </section>
 
       <section className={styles.section} id="cost" aria-labelledby="evidence-title">
-        <EditorialProse>
+        <EditorialProse variant="reading">
           <h2 id="evidence-title">What does engineering delivery cost?</h2>
           <p>Token consumption reveals how much model work was observed. It does not, by itself, establish billed cost or efficiency. Explore the recorded executions and the limits of their measurements.</p>
         </EditorialProse>
@@ -146,7 +146,7 @@ export default function SoftwareFactoryPage() {
       </section>
 
       <section id="case-study" className={styles.section} aria-labelledby="efficiency-title">
-        <EditorialProse>
+        <EditorialProse variant="reading">
           <h2 id="efficiency-title">Does the factory become more efficient?</h2>
           <p>Improving the factory consumes resources. I record that investment and compare later accepted work against equivalent quality requirements. Savings are only established when the evidence supports them.</p>
         </EditorialProse>
@@ -173,7 +173,7 @@ export default function SoftwareFactoryPage() {
       </section>
 
       <section className={styles.section} aria-labelledby="directory-title">
-        <EditorialProse>
+        <EditorialProse variant="reading">
           <h2 id="directory-title">Meet the factory</h2>
           <p>Agents execute and review work, skills preserve engineering knowledge, and tools perform operations and checks. Explore how these capabilities work together and what has been measured.</p>
         </EditorialProse>
@@ -194,7 +194,7 @@ export default function SoftwareFactoryPage() {
       </section>
 
       <section className={styles.section} aria-labelledby="improved-title">
-        <EditorialProse>
+        <EditorialProse variant="reading">
           <h2 id="improved-title">What has improved</h2>
           <p>See the engineering decisions, their observed outcomes and the next validation needed.</p>
         </EditorialProse>
@@ -205,7 +205,7 @@ export default function SoftwareFactoryPage() {
       </section>
 
       <section className={styles.section} aria-labelledby="learning-title">
-        <EditorialProse>
+        <EditorialProse variant="reading">
           <h2 id="learning-title">What I am learning</h2>
           <p>Practical lessons from the experiment, with evidence and takeaways that other engineers can apply.</p>
         </EditorialProse>
@@ -218,7 +218,7 @@ export default function SoftwareFactoryPage() {
       </section>
 
       <section className={styles.section} aria-labelledby="method-title">
-        <EditorialProse>
+        <EditorialProse variant="reading">
           <h2 id="method-title">Measurement methodology</h2>
           <p>Figures retain their original measurement windows. Missing attribution, overlapping reviewer streams and unavailable monetary costs are reported explicitly. The original Evolution feature covers {featuredPrompts.length} reconciled root prompts.</p>
           <p><Link href={analyticsPath + '#method'}>Read accounting details.</Link> <Link href={analyticsPath + '#background'}>Read how I run the factory.</Link></p>

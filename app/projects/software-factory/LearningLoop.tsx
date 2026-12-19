@@ -10,7 +10,7 @@ const steps = [
 
 export default function LearningLoop() {
   return <section className={styles.section} aria-labelledby="factory-loop">
-    <EditorialProse>
+    <EditorialProse variant="reading">
       <h2 id="factory-loop">Every delivery informs the next</h2>
       <p>Measure what the work consumes. Understand where effort goes. Build reusable improvements. Repeat with equivalent quality requirements. A lesson becomes an efficiency improvement only when comparable evidence supports it.</p>
     </EditorialProse>
