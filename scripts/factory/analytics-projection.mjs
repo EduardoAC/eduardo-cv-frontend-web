@@ -119,14 +119,18 @@ function approvedPromptDatasets(disclosures, cutoff) {
     }));
     const rootStream = execution.streams.find(stream => stream.parent === null);
     const usage = usageObject(rootStream?.exclusive);
-    const attributedRoot = sum((nodes.get(root.id) ?? []).filter(row => ['direct', 'skill', 'tool'].includes(row.kind))
-      .map(row => number(row.exclusive)));
+    // Same rule as the published execution breakdown: tokens allocated to children with measured usage.
+    // Children without measured usage allocate nothing, so their share stays within the unallocated total.
+    const attributedRoot = (nodes.get(root.id) ?? []).filter(row => ['direct', 'skill', 'tool'].includes(row.kind))
+      .map(row => number(row.exclusive)).filter(value => value !== null).reduce((total, value) => total + value, 0);
     const disjoint = root.exclusive !== null && attributedRoot !== null && attributedRoot <= root.exclusive
       ? attributedRoot : null;
     const detailCoverage = coverage(1, usage.totalTokens === null ? 0 : 1);
     const detail = {
       publicSlug: execution.id, workflow: null, workflowVersion: null,
-      orchestrator: { provider: providerLabels[execution.provider] ?? 'Codex', model: rootStream?.model ?? null },
+      // Published receipts are written only by the Codex capture pipeline, so a receipt without a provider is Codex.
+      // A provider value that is present but not recognised is shown as unknown.
+      orchestrator: { provider: providerLabels[execution.provider ?? 'codex'] ?? 'Unknown', model: rootStream?.model ?? null },
       usage, duration: execution.duration ?? null, outcome: execution.outcome ?? null,
       originalPromptDisclosure: disclosures.get(execution.id) ?? { status: 'withheld' },
       directInvocations: { skills: picks(nodes.get(root.id), 'skill'), tools: picks(nodes.get(root.id), 'tool') },
