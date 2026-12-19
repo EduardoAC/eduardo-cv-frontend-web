@@ -3,6 +3,8 @@ import { fromPublishedExecution } from './execution-breakdown.mjs';
 import { readApprovedBreakdowns } from './execution-breakdown-schema.mjs';
 import { promptRows } from './evolution-ledger.mjs';
 
+export const publicVersion = /^(?:[a-f0-9]{64}|\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)$/;
+
 const contents = new URL('../../content/factory/', import.meta.url);
 const read = file => JSON.parse(fs.readFileSync(new URL(file, contents), 'utf8'));
 const archive = read('archive-v1.json');
@@ -228,7 +230,7 @@ function addCapabilities(db, put, cohort, published, cutoff) {
       distinctPromptCount: stored.size > 0 ? stored.size : invocationCount ? null : 0, invocationCount,
       dateRange: times, observedUsage: { totalTokens: sum(amounts) }, estimatedCost: null, coverage: seen };
     catalogue[entity.kind].push(label);
-    const versions = Array.from(new Set(observed.flatMap(row => row.version ? [row.version] : []))).sort()
+    const versions = Array.from(new Set(observed.flatMap(row => publicVersion.test(row.version ?? '') ? [row.version] : []))).sort()
       .map(version => ({ version }));
     const base = id + '/';
     const combined = [...historical.map(row => ({ day: row.day, count: row.count, prompt: null, value: null })),

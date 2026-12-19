@@ -449,6 +449,9 @@ The owner ledger opens older versions read-only. Its writer upgrades using an or
 migration. The upgrade records its checksum in the database audit and rolls back the transaction if schema
 validation fails. Before upgrading the working database, take a consistent SQLite backup and validate the
 upgrade on a separate restored copy. Use fresh absolute directories inside an owner-only parent.
+The writer, including the prompt hooks, also keeps a consistent owner-only copy in the ledger's
+`pre-migration` directory before it applies any schema upgrade, and stops if that copy fails. Delete these copies
+only after the upgraded ledger has been verified.
 
 ```sh
 npm run factory:evolution -- backup "$FACTORY_BACKUP_DIR"
@@ -484,8 +487,10 @@ npm run factory:evolution -- publish "$FACTORY_SNAPSHOT_DIR" "$FACTORY_CUTOFF_UT
 node scripts/factory/check-analytics-release.mjs "$FACTORY_SNAPSHOT_DIR"
 ```
 
-Review the output and carry only its validated asset files and release manifests into the website's
-`public/factory-analytics` directory. The static build validates the directory when it is present and can build
+Review the output and carry only its `manifest.json`, validated asset files and release manifests into the
+website's `public/factory-analytics` directory. Any other file there, including `.DS_Store` or an interrupted
+`.asset-*` staging file, fails the build. Retained releases are checked for identity, checksums, privacy and
+current disclosure consent, but not against datasets added later. The static build validates the directory when it is present and can build
 from an approved snapshot without access to the private database or token. The public routes use the reference
 archive if the approved dataset is unavailable. Keep the manifest revalidatable and serve its content-addressed
 assets directly with immutable caching. Keep the existing Pages static hosting approach for these paths.
@@ -493,7 +498,7 @@ assets directly with immutable caching. Keep the existing Pages static hosting a
 Only exact first-run content with an approved digest and a matching native submission and published receipt
 can enter a detail projection. A reviewed public approval in `analytics-disclosure-approvals.json` binds each
 approved slug to that exact content digest before a website build accepts it. Keep source files and private
-approval records outside Git. When withdrawing consent, omit the affected historical assets and manifests
+approval records outside Git. If an interrupted run leaves `<snapshot>.publish-lock`, remove it once no publish is running. When withdrawing consent, omit the affected historical assets and manifests
 from subsequent website exports. Use the approved hosting process for cache removal if an earlier release
 may have included the content.
 

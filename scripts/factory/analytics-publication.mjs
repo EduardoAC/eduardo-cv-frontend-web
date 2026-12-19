@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { approvedPromptSlugsThrough, existingPublicSlugs, matchesPublishedRoot, publicationRows } from './analytics-projection.mjs';
+import { approvedPromptSlugsThrough, existingPublicSlugs, matchesPublishedRoot, publicationRows, publicVersion } from './analytics-projection.mjs';
 import { atomicWrite, privateDirectory, privateFile } from './execution-store.mjs';
 import { getPrompt } from './evolution-ledger.mjs';
 
@@ -82,6 +82,9 @@ function checkValues(value, scope) {
     const entry = value[key];
     if (!allowedValues.has(key)) throw Error('Unapproved field in public dataset ' + scope);
     if (typeof entry === 'number' && (!Number.isFinite(entry) || entry < 0)) throw Error('Invalid public amount in ' + scope);
+    if (key === 'version' && entry !== null && (typeof entry !== 'string' || !publicVersion.test(entry))) {
+      throw Error('Unsupported public version identifier in ' + scope);
+    }
     if (moneyAmounts.has(key) && entry !== null) {
       throw Error('Unsupported monetary estimate in ' + scope);
     }
@@ -94,8 +97,32 @@ function fields(record, required, scope) {
   if (!required.every(field => record && Object.hasOwn(record, field))) throw Error('Missing required dataset fields in ' + scope);
 }
 
-function checkPayload(key, payload, approved) {
-  const contract = contractByPath.get(key);
+function checkDisclosure(key, payload, approved) {
+  const disclosure = payload?.originalPromptDisclosure;
+  if (disclosure?.status === 'approved') {
+    const { originalFirstRunTextIfApproved, approvedContentDigestIfApproved } = disclosure;
+    if (typeof originalFirstRunTextIfApproved !== 'string'
+      || hash(originalFirstRunTextIfApproved) !== approvedContentDigestIfApproved
+      || approved?.get(key.split('/')[1])?.approvedContentDigestIfApproved !== approvedContentDigestIfApproved) {
+      throw Error('Missing exact first-run disclosure approval for ' + key);
+    }
+  } else if (!exact(disclosure, ['status']) || disclosure.status !== 'withheld') {
+    throw Error('Invalid withheld disclosure state for ' + key);
+  }
+}
+
+// Match a logical path to its registry definition regardless of which slugs exist today.
+function templateContract(key) {
+  const segments = key.split('/');
+  return registry.datasets.find(entry => {
+    if (entry.id === 'manifest') return false;
+    const template = entry.file.split('/');
+    return template.length === segments.length && template.every((part, index) =>
+      part === segments[index] || (/^<(?:public-)?slug>$/.test(part) && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(segments[index])));
+  });
+}
+
+function checkPayload(key, payload, approved, contract = contractByPath.get(key)) {
   if (!contract) throw Error('Unexpected public dataset path.');
   fields(payload, contract.requiredPayloadFields, key);
   const allowed = new Set([...contract.requiredPayloadFields, ...(topLevelFields[contract.id] ?? [])]);
@@ -118,9 +145,9 @@ function checkPayload(key, payload, approved) {
     }
   }
   if (contract.rowFields) {
-    const rows = payload.prompts ?? payload.capabilities ?? payload.relationships ?? payload.agents;
-    if (!Array.isArray(rows)) throw Error('Invalid dataset rows at ' + key);
-    rows.forEach(row => fields(row, contract.rowFields, key));
+    const present = ['prompts', 'capabilities', 'relationships', 'agents'].filter(name => Object.hasOwn(payload, name));
+    if (!present.length || present.some(name => !Array.isArray(payload[name]))) throw Error('Invalid dataset rows at ' + key);
+    for (const name of present) payload[name].forEach(row => fields(row, contract.rowFields, key));
   }
   if (contract.sliceFields) {
     for (const row of payload.slices) fields(row, contract.sliceFields, key);
@@ -137,17 +164,7 @@ function checkPayload(key, payload, approved) {
       || Object.values(payload.usage).some(value => value !== null && !num(value))) {
       throw Error('Missing or invalid root projection in ' + key);
     }
-    const disclosure = payload.originalPromptDisclosure;
-    if (disclosure?.status === 'approved') {
-      const { originalFirstRunTextIfApproved, approvedContentDigestIfApproved } = disclosure;
-      if (typeof originalFirstRunTextIfApproved !== 'string'
-        || hash(originalFirstRunTextIfApproved) !== approvedContentDigestIfApproved
-        || approved?.get(expected)?.approvedContentDigestIfApproved !== approvedContentDigestIfApproved) {
-        throw Error('Missing exact first-run disclosure approval for ' + key);
-      }
-    } else if (!exact(disclosure, ['status']) || disclosure.status !== 'withheld') {
-      throw Error('Invalid withheld disclosure state for ' + key);
-    }
+    checkDisclosure(key, payload, approved);
     const { totalTokens, exclusiveTokens, unallocatedTokens } = payload.reconciliation;
     if (payload.usage.totalTokens !== totalTokens) throw Error('Root usage differs from reconciliation in ' + key);
     if (exclusiveTokens !== null && (!num(totalTokens) || !num(exclusiveTokens) || !num(unallocatedTokens)
@@ -244,7 +261,7 @@ function readAsset(target, entry, key) {
   return value;
 }
 
-function verifyManifest(target, manifest, approved) {
+function verifyManifest(target, manifest, approved, retained = false) {
   const contract = registry.datasets.find(entry => entry.id === 'manifest');
   if (!exact(manifest, contract.requiredPayloadFields) || manifest.schemaVersion !== schemaVersion
     || !utc(manifest.cutoffUtc) || manifest.generatedAtUtc !== manifest.cutoffUtc
@@ -256,7 +273,11 @@ function verifyManifest(target, manifest, approved) {
     if (value.cutoffUtc > manifest.cutoffUtc) throw Error('Dataset cutoff is after the release.');
     return [key, value];
   }));
-  validateProjectionBundle(bundle, approved, manifest.cutoffUtc);
+  if (retained) {
+    // Retained releases are immutable: verify identity, checksums, privacy and current consent,
+    // not completeness against an inventory or receipt set that may have changed since.
+    for (const [key, value] of bundle) checkPayload(key, value.payload, approved, templateContract(key));
+  } else validateProjectionBundle(bundle, approved, manifest.cutoffUtc);
   return { files: bundle.size + 1, cutoffUtc: manifest.cutoffUtc, snapshotId: manifest.snapshotId };
 }
 
@@ -279,7 +300,7 @@ export function verifyAnalyticsDelivery(target, approved = new Map()) {
     if (!fs.lstatSync(filepath).isFile()) throw Error('Retained analytics manifest must be regular.');
     const manifest = JSON.parse(fs.readFileSync(filepath, 'utf8'));
     if (file !== manifest.snapshotId + '.json') throw Error('Retained manifest reference differs.');
-    verifyManifest(target, manifest, approved);
+    verifyManifest(target, manifest, approved, true);
     expectedFiles.add('releases/' + file);
     recordAssets(manifest);
   }
@@ -355,7 +376,11 @@ export function publishAnalytics(db, target, cutoffInput, approvalFile, external
   const cutoff = cutoffInput;
   privateDirectory(path.dirname(target));
   const lock = target + '.publish-lock';
-  fs.mkdirSync(lock, { mode: 0o700 });
+  try { fs.mkdirSync(lock, { mode: 0o700 }); }
+  catch (error) {
+    if (error.code !== 'EEXIST') throw error;
+    throw Error('Another publication holds ' + lock + '. Remove it only after confirming no publish is running.');
+  }
   let transaction = false;
   try {
     db.exec('BEGIN');

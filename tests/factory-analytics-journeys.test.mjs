@@ -5,7 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { digest, openLedger, recordLive, recordOriginalDigest } from '../scripts/factory/evolution-ledger.mjs';
 import { publicationRows } from '../scripts/factory/analytics-projection.mjs';
-import { publishAnalyticsBundle, verifyAnalyticsSnapshot } from '../scripts/factory/analytics-publication.mjs';
+import { publishAnalyticsBundle, verifyAnalyticsDelivery, verifyAnalyticsSnapshot } from '../scripts/factory/analytics-publication.mjs';
 import { fixture, version } from './fixtures/factory-analytics-ledger.mjs';
 
 test('O03/O05/O06/O14/O15/O20: static publication counts, model periods, stable files and recovery', (t) => {
@@ -185,4 +185,45 @@ test('O15/O20: rehashed envelopes and swapped logical paths cannot pass static r
   fs.writeFileSync(file, JSON.stringify(manifest));
   assert.throws(() => verifyAnalyticsSnapshot(isolated), /dataset envelope/);
   assert.doesNotThrow(() => verifyAnalyticsSnapshot(target));
+});
+
+test('O14/O20: retained releases stay valid when the current contract grows, but still fail closed on privacy', (t) => {
+  const sample = fixture(t);
+  const target = path.join(sample.directory, 'published');
+  sample.command('publish', target, version);
+  const releases = path.join(target, 'releases');
+  const [release] = fs.readdirSync(releases);
+  const retained = JSON.parse(fs.readFileSync(path.join(releases, release), 'utf8'));
+  const digestBytes = value => createHash('sha256').update(value).digest('hex');
+  const rebind = (datasets, folder) => {
+    const manifest = { ...retained, datasets };
+    manifest.snapshotId = digestBytes(JSON.stringify({ cutoff: manifest.cutoffUtc, datasets }) + '\n');
+    fs.rmSync(path.join(folder, 'releases', release));
+    fs.writeFileSync(path.join(folder, 'releases', manifest.snapshotId + '.json'), JSON.stringify(manifest));
+  };
+  // An older release that predates a dataset the current contract now requires.
+  const older = path.join(sample.directory, 'older');
+  fs.cpSync(target, older, { recursive: true });
+  const previous = Object.fromEntries(Object.entries(retained.datasets).filter(([name]) => name !== 'tools/shell/overview.json'));
+  rebind(previous, older);
+  assert.doesNotThrow(() => verifyAnalyticsDelivery(older));
+  // A retained release still cannot carry an unapproved field.
+  const leaking = path.join(sample.directory, 'leaking');
+  fs.cpSync(target, leaking, { recursive: true });
+  const key = 'analytics/measured-archive.json';
+  const asset = JSON.parse(fs.readFileSync(path.join(target, retained.datasets[key].file)));
+  const payload = { ...asset.payload, privatePromptText: 'SYNTHETIC_UNAPPROVED_PRIVATE_MARKER' };
+  const envelope = { ...asset, payload };
+  envelope.snapshotId = digestBytes(JSON.stringify({ logicalPath: envelope.logicalPath, scope: envelope.scope,
+    units: envelope.units, method: envelope.method, coverage: envelope.coverage, payload }) + '\n');
+  const bytes = JSON.stringify(envelope) + '\n';
+  const sha256 = digestBytes(bytes);
+  fs.writeFileSync(path.join(leaking, 'assets', sha256 + '.json'), bytes);
+  rebind({ ...retained.datasets, [key]: { file: 'assets/' + sha256 + '.json', sha256, schemaVersion: 1 } }, leaking);
+  assert.throws(() => verifyAnalyticsDelivery(leaking), /Unexpected public payload field/);
+  // A retained release cannot introduce a path outside the registry.
+  const foreign = path.join(sample.directory, 'foreign');
+  fs.cpSync(target, foreign, { recursive: true });
+  rebind({ ...retained.datasets, 'analytics/unregistered.json': retained.datasets[key] }, foreign);
+  assert.throws(() => verifyAnalyticsDelivery(foreign), /envelope|Unexpected public dataset path/);
 });
