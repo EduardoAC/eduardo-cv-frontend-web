@@ -13,8 +13,10 @@ const keyPattern = /^[a-z][a-z0-9-]{0,95}$/;
 const outcomes = new Set(['open', 'stop_observed', 'completed', 'interrupted', 'failed', 'unresolved']);
 const number = (value) => Number.isFinite(value) && value >= 0 ? value : null;
 
-export const usageMetrics = ['input_tokens', 'cached_input_tokens', 'uncached_input_tokens', 'output_tokens',
-  'reasoning_output_tokens', 'total_tokens'];
+// Canonical usage across providers; see provider-usage.mjs. Cache writes are a separate input dimension.
+export const usageMetrics = ['input_tokens', 'cached_input_tokens', 'cache_write_input_tokens', 'uncached_input_tokens',
+  'output_tokens', 'reasoning_output_tokens', 'total_tokens'];
+const captureSources = new Set(['automatic', 'backfill', 'import']);
 
 export function openLedger(directory, readOnly = false) {
   if (!readOnly) privateDirectory(directory);
@@ -82,8 +84,10 @@ export function recordManifest(db, document) {
 
 function metrics(usage) {
   const result = Object.fromEntries(usageMetrics.map((key) => [key, number(usage?.[key])]));
-  const { input_tokens: input, cached_input_tokens: cached } = result;
-  if (input !== null && cached !== null && cached <= input) result.uncached_input_tokens = input - cached;
+  const { input_tokens: input, cached_input_tokens: cached, cache_write_input_tokens: written } = result;
+  if (input !== null && cached !== null && cached + (written ?? 0) <= input) {
+    result.uncached_input_tokens = input - cached - (written ?? 0);
+  }
   return result;
 }
 
@@ -98,7 +102,8 @@ export function promptDocument(record) {
     outcome: record.outcome, cutoff: instant(record.cutoff),
     category: label(record.category), intent: label(record.intent), domain: label(record.domain),
     contentType: label(record.contentType), complexity: label(record.complexity),
-    taxonomyVersion: 'factory-prompt-v1', provider: label(record.provider), servedModel: label(record.servedModel),
+    taxonomyVersion: 'factory-prompt-v1', provider: label(record.provider), client: label(record.client),
+    capture: captureSources.has(record.capture) ? record.capture : null, servedModel: label(record.servedModel),
     reportedModel: label(record.reportedModel), configuredModel: label(record.configuredModel), reasoning: label(record.reasoning),
     repositoryCommit: typeof record.repositoryCommit === 'string' && /^[a-f0-9]{40}$/.test(record.repositoryCommit)
       ? record.repositoryCommit : null,

@@ -83,10 +83,18 @@ function tokenPoint(rows) {
   };
 }
 
+// Provider is part of the model identity, so Claude and OpenAI models never share a cohort.
+const providerLabels = { codex: 'Codex', anthropic: 'Claude Code' };
+
 function modelId(row, permittedModels) {
   const choice = ['servedModel', 'reportedModel'].map(key => row[key]).find(value => permittedModels.has(value));
-  return row.provider === 'codex' && choice ? 'codex:' + choice : 'unknown';
+  return Object.hasOwn(providerLabels, row.provider) && choice ? row.provider + ':' + choice : 'unknown';
 }
+
+const modelLabel = id => {
+  const split = id.indexOf(':');
+  return id === 'unknown' ? 'Model unavailable' : id.slice(split + 1) + ' (' + providerLabels[id.slice(0, split)] + ')';
+};
 
 function approvedPromptDatasets(disclosures, cutoff) {
   const breakdowns = readApprovedBreakdowns(promptReceipts);
@@ -118,7 +126,7 @@ function approvedPromptDatasets(disclosures, cutoff) {
     const detailCoverage = coverage(1, usage.totalTokens === null ? 0 : 1);
     const detail = {
       publicSlug: execution.id, workflow: null, workflowVersion: null,
-      orchestrator: { provider: 'Codex', model: rootStream?.model ?? null },
+      orchestrator: { provider: providerLabels[execution.provider] ?? 'Codex', model: rootStream?.model ?? null },
       usage, duration: execution.duration ?? null, outcome: execution.outcome ?? null,
       originalPromptDisclosure: disclosures.get(execution.id) ?? { status: 'withheld' },
       directInvocations: { skills: picks(nodes.get(root.id), 'skill'), tools: picks(nodes.get(root.id), 'tool') },
@@ -305,7 +313,7 @@ export function publicationRows(db, cutoff, disclosures, approvedModels = []) {
   const grouped = by(cohort, row => modelId(row, allowed));
   grouped.set('all', cohort);
   const modelOptions = [{ id: 'all', label: 'All models' }, ...Array.from(grouped.keys()).filter(id => id !== 'all').sort()
-    .map(id => ({ id, label: id === 'unknown' ? 'Model unavailable' : id.slice(6) + ' (Codex)' }))];
+    .map(id => ({ id, label: modelLabel(id) }))];
   const history = Object.fromEntries(bucketTypes.map(period => [period, modelOptions.flatMap(({ id }) =>
     periods(grouped.get(id), tokenPoint)[period].map(point => ({
       ...point, modelId: id, estimatedCostSum: null, meanEstimatedCost: null,

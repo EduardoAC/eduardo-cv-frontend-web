@@ -97,7 +97,9 @@ function commonCurrency(rows) {
 export function compareCohorts(db, baseline, candidate) {
   const a = summarize(selectCohort(db, baseline));
   const b = summarize(selectCohort(db, candidate));
-  return { confidence: 'observational', baseline: a, candidate: b, differences: Object.fromEntries(metrics.map((metric) => {
+  // Cohort comparisons are observational. Only matched benchmarks support efficiency claims.
+  const scope = baseline.provider && baseline.provider === candidate.provider ? 'same-provider' : 'cross-provider-or-unscoped';
+  return { confidence: 'observational', scope, baseline: a, candidate: b, differences: Object.fromEntries(metrics.map((metric) => {
     const base = a.measures[metric];
     const next = b.measures[metric];
     const comparableCurrency = !['estimatedCost', 'actualCost'].includes(metric) || (a.currency && a.currency === b.currency);
