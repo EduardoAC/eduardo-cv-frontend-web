@@ -12,9 +12,11 @@ This is an execution policy, not a replacement for native scripts or existing ga
 ## Fast inference controls
 Parent Luna Medium remains the measured default for focused work; existing configured reviewer models/efforts unchanged. No routine model escalation or optional scout/learning agent just to satisfy a ritual. Use exact grep paths and bounded output; read sources once, compact handoffs, avoid repeated planning and status narration. Prefer native deterministic scripts to LLM scanning. Do not make multiple builds, screenshots, full audit passes or complete histories a default. Run independent cheap native checks together when safe; no concurrent agents beyond configured bound. No hard token or time budget that suppresses mandatory checks. If repeated steps add no evidence, stop and identify root cause. Compare same-scope outcomes, actual wall time, builds, cache/uncached/output tokens and per-agent usage; record unavailable values honestly. Improve existing tracked learning only when validated. Do not force learning commits for routine work.
 
-## Formatting scope
+## Toolchain scope
 
 Run `npm run format:check` for managed factory configuration. Keep the checked paths explicit so formatter adoption can expand with reviewed mechanical changes. Compare tools on the same paths and a passing configuration. Require managed inputs explicitly because Oxfmt can succeed when only some supplied paths exist. Preserve package key order and leave transitive dependencies with their callers.
+
+Use `lint:native` for fast feedback and `lint` for both passes. Compare effective ESLint rules and options before and after a lint migration, including configured component aliases such as Next Image. Keep framework and React compatibility rules and check a deliberate violation for each changed risk, including type-aware rules.
 
 Native TypeScript checks app and Worker sources. Keep the JavaScript compiler API while the pinned Next.js build and ESLint require it. Measure cold asset generation separately from warm type checks. Replay a type error before accepting a compiler or compatibility change.
 
