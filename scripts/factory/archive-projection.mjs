@@ -218,7 +218,7 @@ function factoryTool(command) {
 
 const repository = /^(?:https:\/\/github\.com\/|git@github\.com:)eduardoac\/eduardo-cv-frontend-web(?:\.git)?\/?$/i;
 
-export function projectArchive({ threads, readRows, readTurns, readTools, through, until, canonical = new Map(), phaseWindows = new Map(), verifySkills = codexSkillObservations }) {
+export function projectArchive({ threads, readRows, readTurns, readTools, through, until, canonical = new Map(), phaseWindows = new Map(), verifySkills = codexSkillObservations, observePrompt }) {
   if (!validDay(through)) throw Error('Provide a fixed UTC end date.');
   const cutoff = until === undefined ? Date.parse(through) + 86_400_000 : Date.parse(until);
   if (!safeMillis(cutoff) || (until && (cutoff % 1000 !== 0 || new Date(cutoff).toISOString() !== until || isoDay(cutoff) !== through))) {
@@ -330,7 +330,14 @@ export function projectArchive({ threads, readRows, readTurns, readTools, throug
     const threadTotals = new Map();
     for (const [id, turn] of turns) {
       const archivedAt = turn.finish ?? turn.activity;
-      if (!results.includes(turn.status) || !safeMillis(archivedAt) || archivedAt < turn.start || archivedAt >= cutoff) continue;
+      if (!results.includes(turn.status) || !safeMillis(archivedAt) || archivedAt < turn.start || archivedAt >= cutoff) {
+        if (lane === 'root' && turn.user) observePrompt?.({
+          id: digest(thread.id, id), workflow: digest('workflow', thread.id),
+          started: new Date(turn.start).toISOString(), cutoff: new Date(cutoff).toISOString(),
+          outcome: 'unresolved', provider: 'codex', repositoryCommit: thread.repositoryCommit,
+        });
+        continue;
+      }
       if (!safeMillis(turn.finish)) itemDated++;
       hasTerminal = true;
       if (lane === 'root' && turn.user) { prompts++; hasPrompt = true; }
@@ -340,6 +347,10 @@ export function projectArchive({ threads, readRows, readTurns, readTools, throug
       const conflicted = uncertainTurns.has(key);
       if (conflicted) quarantined++;
       let tokens = null;
+      let usage = null;
+      let contextFootprint = null;
+      let measuredRequests = null;
+      let servedModel = null;
       const nativeTurn = rollout?.nativeTurns.get(id);
       if (safeMillis(turn.finish) && records.length && !conflicted && records.every(({ usage, timestamp, session_id, root_turn_id }) =>
         Date.parse(timestamp) >= turn.start - 999 && Date.parse(timestamp) <= turn.finish + 999
@@ -351,6 +362,11 @@ export function projectArchive({ threads, readRows, readTurns, readTools, throug
         const stream = reconcileResponses(records, [{ key: thread.id, label: lane }]).streams[0];
         if (!stream.gaps.length) {
           tokens = stream.usage.total_tokens;
+          usage = stream.usage;
+          contextFootprint = stream.input_per_response.maximum;
+          measuredRequests = stream.response_count;
+          const served = new Set(records.map(({ model }) => model));
+          if (served.size === 1) servedModel = [...served][0];
           for (const request of new Map(records.map((record) => [record.response_id, record])).values()) {
             const model = models.has(request.model) ? request.model : 'Unattributed';
             add(scopes.models, day + '|' + lane + '|' + model, { tokens: request.usage.total_tokens });
@@ -376,6 +392,8 @@ export function projectArchive({ threads, readRows, readTurns, readTools, throug
         add(scopes.development, day + '|' + lane + '|' + (attributedPhase ?? phase), stats);
       }
       if (agent) add(scopes.capabilities, day + '|' + agent, stats);
+      const capabilities = [];
+      let skills = 0;
       for (const { invocation } of rollout ? verifySkills(rollout.rows, thread.id, id) : []) {
         const capability = 'skills/' + invocation?.skill;
         const observed = Date.parse(invocation?.observed);
@@ -384,7 +402,18 @@ export function projectArchive({ threads, readRows, readTurns, readTools, throug
           || observed > turn.finish + 999 || observed >= cutoff) continue;
         seenSkills.add(invocation.invocation);
         add(scopes.capabilities, day + '|' + capability, { status: 'completed' });
+        capabilities.push(capability);
+        skills++;
       }
+      if (lane === 'root' && turn.user) observePrompt?.({
+        id: digest(thread.id, id), workflow: digest('workflow', thread.id), provider: 'codex',
+        started: new Date(turn.start).toISOString(),
+        finished: safeMillis(turn.finish) ? new Date(turn.finish).toISOString() : null,
+        cutoff: new Date(cutoff).toISOString(), outcome: turn.status,
+        category: attributedPhase ?? phase, servedModel, repositoryCommit: thread.repositoryCommit,
+        usage: usage ?? (tokens === null ? null : { total_tokens: tokens }), requests: measuredRequests,
+        contextFootprint, duration: stats.elapsed, capabilities, skills: skills || null,
+      });
     }
     if (hasPrompt) {
       const day = [...threadTotals.keys()].sort()[0];
@@ -421,7 +450,7 @@ export function projectArchive({ threads, readRows, readTurns, readTools, throug
   });
 }
 
-async function nativeSources(root) {
+export async function nativeSources(root) {
   const { DatabaseSync } = await import('node:sqlite');
   const state = new DatabaseSync(path.join(root, 'state_5.sqlite'), { readOnly: true });
   const history = new DatabaseSync(path.join(root, 'thread_history_1.sqlite'), { readOnly: true });
@@ -440,7 +469,7 @@ async function nativeSources(root) {
     CASE WHEN item_type = 'commandExecution' THEN json_extract(item_json, '$.command') END AS command
     FROM thread_items WHERE thread_id = ? AND completed_at_ms IS NOT NULL`);
   return {
-    threads: state.prepare(`SELECT id, rollout_path AS rollout, created_at * 1000 AS created,
+    threads: state.prepare(`SELECT id, rollout_path AS rollout, created_at * 1000 AS created, git_sha AS repositoryCommit,
       git_origin_url AS origin, git_branch AS branch, agent_role AS role,
       source LIKE '%subagent%' AS delegate,
       (lower(title) LIKE '%software factory%' OR lower(title) LIKE '%factory evolution%') AS factory
@@ -453,6 +482,7 @@ async function nativeSources(root) {
     },
     readTurns: ({ id }) => turns.all(id),
     readTools: ({ id }) => tools.all(id),
+    close: () => { history.close(); state.close(); },
   };
 }
 
