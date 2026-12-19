@@ -8,6 +8,8 @@ import styles from './ArchiveAnalytics.module.scss';
 import overview from './Overview.module.scss';
 
 const factoryPath = '/projects/software-factory';
+// Savings and payback require verified investment and recurring savings; never imply a zero.
+const evidenced = (value: unknown, unit: string) => finite(value) === null ? 'Insufficient evidence' : amount(value, unit);
 type CapabilityKind = 'agents' | 'skills' | 'tools';
 
 function RecordLink({ kind, slug, children }: { kind: CapabilityKind | 'executions' | 'improvements'; slug: unknown; children?: ReactNode }) {
@@ -207,8 +209,8 @@ export function AnalyticsEvidenceDatasets() {
           <li key={text(row.slug)}><RecordLink kind="improvements" slug={row.slug}>{text(row.title)}</RecordLink>
             {' · '}{text(row.outcome, 'Result unavailable')} · {text(row.changedOn, 'Date unavailable')}
             <dl><dt>Investment</dt><dd>{amount(row.investmentTokens, 'tokens')}</dd>
-              <dt>Recurring savings</dt><dd>{amount(row.tokensSavedPerAcceptedExecution, 'tokens per accepted execution')}</dd>
-              <dt>Payback</dt><dd>{amount(row.executionsToRecover, 'accepted executions')}</dd></dl>
+              <dt>Recurring savings</dt><dd>{evidenced(row.tokensSavedPerAcceptedExecution, 'tokens per accepted execution')}</dd>
+              <dt>Payback</dt><dd>{evidenced(row.executionsToRecover, 'accepted executions')}</dd></dl>
           </li>)}</ul> : <p>No published matched version comparisons.</p>}
           <Comparisons payload={payload} />
         </EditorialProse>
