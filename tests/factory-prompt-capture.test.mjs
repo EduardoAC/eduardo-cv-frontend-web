@@ -446,12 +446,20 @@ test('contradictory explicit root and owner identities cannot establish a native
   }
 });
 
-test('additional configured lifecycle hooks leave the D03 collector and store idle', async (t) => {
+test('only captured lifecycle events are registered, through the portable launcher, and others stay idle', async (t) => {
   const root = store(t);
   const options = JSON.parse(fs.readFileSync(new URL('../.codex/hooks.json', import.meta.url), 'utf8'));
   const captured = new Set(['UserPromptSubmit', 'Stop', 'Interrupt', 'SubagentStop']);
-  const otherEvents = Object.keys(options.hooks).filter((name) => !captured.has(name));
-  assert.ok(otherEvents.length > 0);
+  assert.deepEqual(Object.keys(options.hooks).sort(), [...captured].sort());
+  for (const groups of Object.values(options.hooks)) {
+    for (const { command } of groups.flatMap(group => group.hooks)) {
+      assert.match(command, /scripts\/factory\/run-node\.sh" scripts\/factory\/capture-prompt\.mjs$/);
+      assert.doesNotMatch(command, /\/Users\/|\.nvm\//);
+    }
+  }
+  // Attribution comes from native rollouts at Stop; these events carry nothing the collector reads.
+  const otherEvents = ['SessionStart', 'SessionEnd', 'PreModelRequest', 'PostModelRequest', 'PreToolUse', 'PostToolUse',
+    'SubagentStart', 'PermissionRequest', 'PreCompact', 'PostCompact'];
   for (const hook_event_name of otherEvents) {
     await new Promise((resolve, reject) => {
       const collector = spawn(process.execPath, [new URL('../scripts/factory/capture-prompt.mjs', import.meta.url).pathname], {

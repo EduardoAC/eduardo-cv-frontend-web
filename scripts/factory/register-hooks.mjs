@@ -1,26 +1,10 @@
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 
-const events = [
-  'SessionStart',
-  'SessionEnd',
-  'UserPromptSubmit',
-  'PreModelRequest',
-  'PostModelRequest',
-  'PreToolUse',
-  'PostToolUse',
-  'SubagentStart',
-  'SubagentStop',
-  'PermissionRequest',
-  'PreCompact',
-  'PostCompact',
-  'Stop',
-  'Interrupt',
-];
+// Only these events are read. Tool, agent and request attribution comes from the native rollouts at Stop.
+const events = ['UserPromptSubmit', 'Stop', 'Interrupt', 'SubagentStop'];
 
-const command = [
-  process.execPath,
-  '"$(git rev-parse --show-toplevel)/scripts/factory/capture-prompt.mjs"',
-].join(' ');
+// The launcher resolves a Node runtime with node:sqlite and never blocks the agent.
+const command = 'sh "$(git rev-parse --show-toplevel)/scripts/factory/run-node.sh" scripts/factory/capture-prompt.mjs';
 
 const file = '.codex/hooks.json';
 
@@ -28,16 +12,14 @@ const config = existsSync(file)
   ? JSON.parse(readFileSync(file, 'utf8'))
   : { hooks: {} };
 
-config.hooks ??= {};
+config.hooks = {};
 
 for (const event of events) {
-  if (config.hooks[event]?.length) continue;
-
   config.hooks[event] = [{
     hooks: [{
       type: 'command',
       command,
-      timeout: ['Interrupt', 'SessionEnd'].includes(event)
+      timeout: event === 'Interrupt'
         ? 3
         : 10,
     }],

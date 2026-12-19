@@ -122,6 +122,30 @@ review it with `/hooks`. See the
 A checkout attached to a chat does not establish the native recording workspace.
 Confirm the checkout recorded by the native turn before verifying its receipt.
 
+`node scripts/factory/register-hooks.mjs` rewrites `.codex/hooks.json` with only those four events. Tool, agent and request attribution
+comes from the native rollouts at `Stop`, so other lifecycle events add process starts
+without evidence. Each hook runs `scripts/factory/run-node.sh`. The launcher selects
+`FACTORY_NODE`, then the `.nvmrc` version under `~/.nvm`, then `node` on `PATH`. It accepts
+Node 24 or later with `node:sqlite` and caches the choice in the private store, keyed by the
+`.nvmrc` version, `FACTORY_NODE` and the binary modification time. Hooks never block the
+agent. A missing runtime or a failed capture exits 0 and adds a line to the owner-only
+`capture-errors.log`.
+
+Because a hook cannot report failure, run the health check after capture changes and
+before accepting telemetry evidence:
+
+```sh
+npm run factory:capture:health -- --since "$FACTORY_FROM_UTC"
+npm run factory:capture:health -- --reconcile --accept
+```
+
+It fails if the failure log grew since the accepted watermark, if a native root turn in
+this checkout has no captured prompt, or if a completed turn still awaits late
+reconciliation. Codex emits `Stop` before the terminal record. The final turn of a
+session therefore stays `stop_observed` until a later submit in that session, or
+until `--reconcile` replays `Stop` through the collector. `--accept` records a new
+watermark only when the check passes.
+
 Review the exact definitions again when moving capture to a different
 checkout. Project trust alone does not approve individual hooks. Verify
 one completed ordinary turn against the new checkout's native rollout
