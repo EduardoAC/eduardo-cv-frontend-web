@@ -4,6 +4,7 @@
   @include design.panel;
   min-inline-size: 0;
   color: var(--color-text-primary);
+  font-size: 1rem;
   text-align: start;
   padding-inline: clamp(0.65rem, 2vw, 1.25rem);
 
@@ -19,6 +20,8 @@
 }
 
 .list {
+  // List items otherwise take the global 24px list size; rows keep the panel's body size.
+  li { font-size: 1rem; }
   list-style: none;
   margin: 0;
   padding: 0;

@@ -176,6 +176,7 @@ header.heading {
     line-height: inherit;
     text-align: start;
   }
+  > :where(p) { max-inline-size: design.$prose-measure; }
   > :where(ul, ol) { padding-inline-start: 1.25rem; }
   li, dt, dd { font-size: inherit; line-height: inherit; }
   :where(li + li) { margin-block-start: 0.25rem; }
