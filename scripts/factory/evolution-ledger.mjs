@@ -223,8 +223,13 @@ export function recordInvocations(db, prompt, invocations) {
       throw Error('Conflicting observed invocation identity.');
     }
     const evidence = Object.fromEntries(Object.entries(row).filter(([, value]) => value != null));
+    // A Claude agent re-derives its model fields from the whole transcript on every pass, so the latest
+    // values replace earlier ones, nulls included: a second model makes a stored single model stale.
+    const derived = row.kind === 'agent' && Array.isArray(row.models)
+      ? Object.fromEntries(['model', 'models', 'exclusiveUsage', 'modelUsage', 'estimatedCost', 'currency']
+        .filter((key) => Object.hasOwn(row, key)).map((key) => [key, row[key] ?? null])) : {};
     const version = previous?.version ?? row.version ?? null;
-    const state = { ...row, ...previous, ...evidence, capability, version };
+    const state = { ...row, ...previous, ...evidence, ...derived, capability, version };
     insert.run(prompt, row.id, state.parent, state.kind, capability, version, JSON.stringify(state));
   }
 }

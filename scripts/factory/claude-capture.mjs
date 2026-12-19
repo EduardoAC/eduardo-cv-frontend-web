@@ -18,6 +18,8 @@ const sha = (value) => createHash('sha256').update(value).digest('hex');
 export const claudePromptId = (session, prompt) => sha(JSON.stringify(['claude-code', session, prompt]));
 const opaque = (...parts) => sha(JSON.stringify(['claude-code', ...parts]));
 const modelLabel = (value) => typeof value === 'string' && /^[\w.:-]{1,96}$/.test(value) ? value : null;
+// A configured model may carry a context-window suffix such as "[1m]". The model identity is the label before it.
+const configuredLabel = (value) => modelLabel(typeof value === 'string' ? value.replace(/\[[\w.-]{1,16}\]$/, '') : value);
 const slug = (value) => typeof value === 'string' ? value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : '';
 const instant = (value) => typeof value === 'string' && Number.isFinite(Date.parse(value)) ? new Date(value).toISOString() : null;
 const span = (started, finished) => ({ started, finished,
@@ -88,13 +90,13 @@ export function parseTranscript(text) {
     if (!id) continue;
     const prompt = promptFor(id);
     if (at && (!prompt.last || at > prompt.last)) prompt.last = at;
-    prompt.configuredModel ??= modelLabel(row.requestedModel);
+    prompt.configuredModel ??= configuredLabel(row.requestedModel);
     prompt.effort ??= typeof row.effort === 'string' ? row.effort : null;
     const usage = anthropicUsage(row.message.usage);
     const known = prompt.responses.get(row.message.id);
     if (!known) {
       prompt.responses.set(row.message.id, { id: row.message.id, model: modelLabel(row.message.model), at,
-        requestedModel: modelLabel(row.requestedModel), effort: typeof row.effort === 'string' ? row.effort : null,
+        requestedModel: configuredLabel(row.requestedModel), effort: typeof row.effort === 'string' ? row.effort : null,
         tier: typeof row.message.usage?.service_tier === 'string' ? row.message.usage.service_tier : null,
         usage, raw: row.message.usage ?? null, stop: row.message.stop_reason ?? null });
       if (modelLabel(row.message.model)) prompt.models.add(row.message.model);
@@ -182,6 +184,39 @@ export function claudeRecords({ transcriptPath, terminalPrompt = null, capture =
     const earliest = [...sub.parsed.prompts.values()].filter(row => row.started).sort((a, b) => a.started.localeCompare(b.started))[0];
     return [sub.agent, parent?.id ?? earliest?.id ?? null];
   }));
+  // Each native message and tool call has exactly one owner: the main transcript first, in prompt order,
+  // then subagents in a stable order. A copy of an owned message or tool call in a later stream (for
+  // example a subagent that starts from its parent's history) is skipped, never counted twice.
+  const ownedMessages = new Set();
+  const ownedTools = new Set();
+  for (const prompt of ordered) {
+    for (const key of [...prompt.responses.keys()]) {
+      if (ownedMessages.has(key)) prompt.responses.delete(key); else ownedMessages.add(key);
+    }
+    for (const key of [...prompt.tools.keys()]) {
+      if (ownedTools.has(key)) prompt.tools.delete(key); else ownedTools.add(key);
+    }
+    prompt.models = new Set([...prompt.responses.values()].map(({ model }) => model).filter(Boolean));
+  }
+  const streams = new Map();
+  for (const sub of [...subagents].sort((a, b) => a.agent < b.agent ? -1 : a.agent > b.agent ? 1 : 0)) {
+    const own = [...sub.parsed.prompts.values()];
+    const responses = new Map();
+    for (const row of own) for (const [key, response] of row.responses) {
+      if (ownedMessages.has(key) && !responses.has(key)) continue;
+      const known = responses.get(key);
+      // Within one agent, the copy with the largest counters is the complete one.
+      if (!known || (response.usage && (!known.usage || response.usage.total_tokens > known.usage.total_tokens))) responses.set(key, response);
+    }
+    for (const key of responses.keys()) ownedMessages.add(key);
+    const tools = [];
+    for (const row of own) for (const tool of row.tools.values()) {
+      if (ownedTools.has(tool.id)) continue;
+      ownedTools.add(tool.id);
+      tools.push(tool);
+    }
+    streams.set(sub.agent, { own, responses, tools });
+  }
   return ordered.map((prompt, index) => {
     const id = claudePromptId(session, prompt.id);
     const digest = [...prompt.digests].find(value => receipts.includes(value)) ?? null;
@@ -204,9 +239,8 @@ export function claudeRecords({ transcriptPath, terminalPrompt = null, capture =
     }
     for (const sub of subagents) {
       if (spawnedBy.get(sub.agent) !== prompt.id) continue;
-      const own = [...sub.parsed.prompts.values()];
+      const { own, responses, tools } = streams.get(sub.agent);
       if (!own.length) continue;
-      const responses = new Map(own.flatMap(row => [...row.responses]));
       const started = own.map(row => row.started).filter(Boolean).sort()[0] ?? null;
       const finishedAt = own.map(row => row.last).filter(Boolean).sort().at(-1) ?? null;
       const models = [...new Set([...responses.values()].map(({ model }) => model).filter(Boolean))];
@@ -218,7 +252,7 @@ export function claudeRecords({ transcriptPath, terminalPrompt = null, capture =
         ...scopeCost(agentModelUsage) };
       invocations.push(agent);
       const agentTools = [];
-      for (const row of own) for (const tool of row.tools.values()) {
+      for (const tool of tools) {
         if (['Agent', 'Task'].includes(tool.name)) continue;
         const record = toolRecord(session, agentId, tool);
         invocations.push(record);
@@ -231,7 +265,8 @@ export function claudeRecords({ transcriptPath, terminalPrompt = null, capture =
     const agents = invocations.filter(row => row.kind === 'agent');
     const document = {
       id, workflow, started: prompt.started, finished: outcome === 'stop_observed' ? null : prompt.last,
-      cutoff: prompt.last, outcome, provider: 'anthropic', client: 'claude-code', capture: observedLive ? 'automatic' : capture,
+      cutoff: prompt.last, outcome, provider: 'anthropic', client: 'claude-code',
+      capture: observedLive || prompt.id === terminalPrompt ? 'automatic' : capture,
       // One serving model sets the single-model fields. Several leave them null and modelUsage splits them.
       servedModel: models.length === 1 ? models[0] : null, reportedModel: models.length === 1 ? models[0] : null,
       configuredModel: prompt.configuredModel, reasoning: prompt.effort, ...scopeCost(modelUsage),
@@ -308,10 +343,8 @@ export function indexClaudeSession(store, options, manifests = new Map()) {
       } catch { traceFailures++; }
     }
   }
-  const result = { prompts: records.length, written, finalized, swept, traces };
-  // The ledger is already consistent. A trace that fails validation is still a capture loss to count.
-  if (traceFailures) throw Object.assign(Error('Agent trace failed validation.'), { reason: 'trace-invalid', result });
-  return result;
+  // The ledger is already consistent. A trace that fails validation is still a capture loss: callers count it.
+  return { prompts: records.length, written, finalized, swept, traces, traceFailures };
 }
 
 // Backfill: index a past Claude Code session from its transcript with provenance "backfill".

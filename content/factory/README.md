@@ -215,8 +215,13 @@ replays this checkout's Claude transcripts, and prints counts only. Add `--dry-r
 `npm run factory:capture:health` reports these counts for each provider: the last automatic capture,
 receipts with no indexed prompt, backfill-only rows, links with an empty payload, and aged
 `stop_observed` roots. Two conditions fail the check: a receipt since the watermark with no prompt, and
-an aged root the sweep has not frozen. Each Claude hook failure logs a fixed reason, such as
-`capture-failed:transcript-missing`.
+an aged root the sweep has not frozen. A session's newest submit counts as in flight until its Stop
+indexes it. Each Claude hook failure logs a fixed reason, such as `capture-failed:transcript-missing`.
+
+A Claude prompt is `automatic` when the hook receipted its submit within a minute of its start or the Stop
+names it. Earlier prompts first indexed by a hook, for example from a session that predates the hooks,
+are `reconciled`. Each native message and tool call has one owner: a copy in a subagent transcript is
+not counted again.
 
 Claude Code runs project hooks only after the owner reviews them. When `.claude/settings.json` or the
 capture scripts change, open `/hooks` in a terminal session of `claude` in this checkout once, review

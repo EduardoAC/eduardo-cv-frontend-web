@@ -96,11 +96,12 @@ function receipts(store) {
   const claude = path.join(store, 'claude', 'receipts');
   if (fs.existsSync(claude)) {
     for (const name of fs.readdirSync(claude).filter((file) => file.endsWith('.jsonl'))) {
-      for (const row of readLines(path.join(claude, name))) {
-        if (row.event !== 'UserPromptSubmit') continue;
-        rows.push({ provider: 'anthropic', id: /^[a-f0-9]{64}$/.test(row.ledgerId ?? '') ? row.ledgerId : null,
-          at: Date.parse(row.at) });
-      }
+      const submits = readLines(path.join(claude, name)).filter((row) => row.event === 'UserPromptSubmit');
+      // A session's newest submit may still be running: it is indexed at Stop, so it is not yet missing.
+      // A completed turn that was never indexed is still caught by the native transcript comparison.
+      submits.forEach((row, index) => rows.push({ provider: 'anthropic',
+        id: /^[a-f0-9]{64}$/.test(row.ledgerId ?? '') ? row.ledgerId : null, at: Date.parse(row.at),
+        inFlight: index === submits.length - 1 }));
     }
   }
   for (const file of canonicalFiles(path.join(store, 'prompts'))) {
@@ -131,7 +132,8 @@ function links(store) {
 
 export function providerHealth({ store, since, now = Date.now(), graceMs = 60_000, db }) {
   const report = Object.fromEntries(providers.map((name) => [name, { lastAutomaticCapture: null, automaticRows: 0,
-    backfillOnlyRows: 0, receipts: 0, receiptsWithoutPrompt: 0, newReceiptsWithoutPrompt: 0, receiptsWithoutLedgerId: 0,
+    backfillOnlyRows: 0, receipts: 0, receiptsInFlight: 0, receiptsWithoutPrompt: 0, newReceiptsWithoutPrompt: 0,
+    receiptsWithoutLedgerId: 0,
     links: 0, emptyLinkPayloads: 0, agedStopObserved: 0 }]));
   const rows = db.prepare(`SELECT id, history IS NOT NULL AS frozen, json_extract(coalesce(live, history), '$.provider') AS provider,
     json_extract(coalesce(live, history), '$.capture') AS capture, json_extract(coalesce(live, history), '$.outcome') AS outcome,
@@ -156,6 +158,7 @@ export function providerHealth({ store, since, now = Date.now(), graceMs = 60_00
     entry.receipts++;
     if (!receipt.id) { entry.receiptsWithoutLedgerId++; continue; }
     if (known.has(receipt.id) || now - receipt.at < graceMs) continue;
+    if (receipt.inFlight) { entry.receiptsInFlight++; continue; }
     entry.receiptsWithoutPrompt++;
     if (receipt.at >= since) entry.newReceiptsWithoutPrompt++;
   }

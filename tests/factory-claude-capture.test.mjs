@@ -130,7 +130,8 @@ test('O21/O24: replaying the transcript or a duplicate receipt leaves totals unc
 
 test('O21/O24: hooks store only a digest, write nothing to stdout, and index at Stop', async (t) => {
   const s = session(t);
-  const options = { store: s.store, project, claudeHome: s.claudeHome };
+  // The submit is receipted as it happens, so the prompt is observed live.
+  const options = { store: s.store, project, claudeHome: s.claudeHome, now: () => '2026-12-19T10:00:00.300Z' };
   const base = { session_id: s.id, transcript_path: s.transcriptPath, cwd: project };
   assert.equal(await handle({ ...base, hook_event_name: 'UserPromptSubmit', prompt_id: 'p1', prompt: 'SYNTHETIC PRIVATE PROMPT' }, options),
     'UserPromptSubmit');

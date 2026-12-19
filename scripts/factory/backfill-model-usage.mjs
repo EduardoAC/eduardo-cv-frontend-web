@@ -71,16 +71,20 @@ export function backfillCodex(store, { dryRun = false } = {}) {
 
 export function backfillClaude(store, { claudeHome, project, dryRun = false }) {
   const directory = path.join(claudeHome, 'projects', project.replace(/[^A-Za-z0-9]/g, '-'));
-  const result = { transcripts: 0, prompts: 0, written: 0, finalized: 0, traces: 0 };
+  const result = { transcripts: 0, prompts: 0, written: 0, finalized: 0, traces: 0, traceFailures: 0, failedTranscripts: 0 };
   if (!fs.existsSync(directory)) return result;
   for (const name of fs.readdirSync(directory).filter((file) => /^[\w-]+\.jsonl$/.test(file))) {
     result.transcripts++;
     if (dryRun) continue;
     // Prompts the hooks receipted keep their automatic provenance.
     const submits = readReceipts(store, name.slice(0, -6)).filter((row) => row.event === 'UserPromptSubmit');
-    const outcome = indexClaudeSession(store, { transcriptPath: path.join(directory, name), capture: 'backfill',
-      receipts: submits.map((row) => row.digest).filter(Boolean), submits });
-    for (const key of ['prompts', 'written', 'finalized', 'traces']) result[key] += outcome[key];
+    let outcome;
+    // One unreadable transcript is counted and the rest are still processed.
+    try {
+      outcome = indexClaudeSession(store, { transcriptPath: path.join(directory, name), capture: 'backfill',
+        receipts: submits.map((row) => row.digest).filter(Boolean), submits });
+    } catch { result.failedTranscripts++; continue; }
+    for (const key of ['prompts', 'written', 'finalized', 'traces', 'traceFailures']) result[key] += outcome[key];
   }
   return result;
 }

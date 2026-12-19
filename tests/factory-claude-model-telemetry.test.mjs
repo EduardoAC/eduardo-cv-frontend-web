@@ -247,11 +247,13 @@ test('C07: capture health reports each provider and fails for an unindexed recei
   const options = { store: s.store, project, claudeHome: s.claudeHome };
   const base = { session_id: s.id, transcript_path: s.transcriptPath, cwd: project };
   await handle({ ...base, hook_event_name: 'UserPromptSubmit', prompt_id: 'p9', prompt: 'never answered' }, options);
+  await handle({ ...base, hook_event_name: 'UserPromptSubmit', prompt_id: 'p10', prompt: 'still running' }, options);
   indexClaudeSession(s.store, { transcriptPath: s.transcriptPath, sweep: false });
   const check = () => captureHealth({ store: s.store, codexHome: path.join(s.root, 'none'), claudeHome: s.claudeHome,
     project: '/synthetic', since: Date.parse('2026-12-19T09:00:00Z'), now: Date.now() + 120_000 });
   const report = check();
   assert.equal(report.providers.anthropic.automaticRows, 4);
+  assert.equal(report.providers.anthropic.receiptsInFlight, 1, "the session's newest submit may still be running");
   assert.equal(report.providers.anthropic.receiptsWithoutPrompt, 1);
   assert.equal(report.providers.anthropic.newReceiptsWithoutPrompt, 1);
   assert.equal(report.providers.anthropic.agedStopObserved, 1, 'the final prompt is aged and unswept');
@@ -413,4 +415,65 @@ test('C14: a prompt the hook observed live stays automatic even when a backfill 
     assert.equal(getPrompt(db, claudePromptId(s.id, 'p2')).capture, 'automatic');
     assert.equal(getPrompt(db, claudePromptId(s.id, 'p1')).capture, 'backfill', 'an unobserved prompt keeps its backfill provenance');
   } finally { db.close(); }
+});
+
+test('C16: an agent that adds a second model later loses its stale single model', (t) => {
+  const s = session(t);
+  const file = path.join(s.directory, s.id, 'subagents', 'agent-bg1.jsonl');
+  const lines = fs.readFileSync(file, 'utf8').trim().split('\n');
+  fs.writeFileSync(file, lines.slice(0, 4).join('\n') + '\n');
+  indexClaudeSession(s.store, { transcriptPath: s.transcriptPath });
+  const agent = () => {
+    const db = openLedger(path.join(s.store, 'evolution'), true);
+    try { return pageInvocations(db, claudePromptId(s.id, 'p1'), 0).invocations.find(row => row.kind === 'agent'); } finally { db.close(); }
+  };
+  assert.equal(agent().model, SONNET);
+  fs.writeFileSync(file, lines.join('\n') + '\n');
+  indexClaudeSession(s.store, { transcriptPath: s.transcriptPath });
+  assert.equal(agent().model, null, 'two models now served the agent');
+  assert.deepEqual(Object.keys(agent().modelUsage), [HAIKU, SONNET]);
+});
+
+test('C17: a message or tool copied into a subagent transcript is owned once', (t) => {
+  const s = session(t);
+  const file = path.join(s.directory, s.id, 'subagents', 'agent-bg1.jsonl');
+  const main = fs.readFileSync(s.transcriptPath, 'utf8').split('\n');
+  // The subagent transcript starts with a copy of the parent's streamed response m1 and its tool calls.
+  const copied = main.slice(1, 4).map(line => JSON.stringify({ ...JSON.parse(line), isSidechain: true, agentId: 'bg1' }));
+  const sub = fs.readFileSync(file, 'utf8').trim().split('\n');
+  fs.writeFileSync(file, [sub[0], ...copied.map(line => line.replace('"parentUuid":"a1"', '"parentUuid":"s0"')
+    .replace('"parentUuid":"u1"', '"parentUuid":"s0"')), ...sub.slice(1)].join('\n') + '\n');
+  const result = indexClaudeSession(s.store, { transcriptPath: s.transcriptPath });
+  assert.equal(result.traces, 4, 'every trace still validates');
+  const db = openLedger(path.join(s.store, 'evolution'), true);
+  try {
+    const p1 = getPrompt(db, claudePromptId(s.id, 'p1'));
+    assert.equal(p1.modelUsage[OPUS].requests, 2);
+    const agent = pageInvocations(db, p1.id, 0).invocations.find(row => row.kind === 'agent');
+    assert.equal(agent.modelUsage[OPUS], undefined, 'the parent message is not counted again in the agent');
+    assert.equal(agent.modelUsage[SONNET].requests, 2);
+  } finally { db.close(); }
+});
+
+test('C18: hooks label earlier unobserved prompts reconciled and the Stop prompt automatic', async (t) => {
+  const s = session(t);
+  const options = { store: s.store, project, claudeHome: s.claudeHome };
+  const base = { session_id: s.id, transcript_path: s.transcriptPath, cwd: project };
+  await handle({ ...base, hook_event_name: 'Stop', prompt_id: 'p2' }, options);
+  const db = openLedger(path.join(s.store, 'evolution'), true);
+  try {
+    assert.equal(getPrompt(db, claudePromptId(s.id, 'p1')).capture, 'reconciled', 'no live submit was observed');
+    assert.equal(getPrompt(db, claudePromptId(s.id, 'p2')).capture, 'automatic', 'this Stop names the prompt');
+  } finally { db.close(); }
+});
+
+test('C19: a context-window suffix keeps the configured model, and a single-model row keeps its reported cohort', (t) => {
+  const s = session(t);
+  const text = fs.readFileSync(s.transcriptPath, 'utf8').replaceAll('"requestedModel":"claude-opus-5-5"', '"requestedModel":"claude-opus-5-5[1m]"');
+  fs.writeFileSync(s.transcriptPath, text);
+  const [first] = claudeRecords({ transcriptPath: s.transcriptPath });
+  assert.equal(first.document.configuredModel, OPUS);
+  const row = { provider: 'codex', servedModel: 'unlisted-model', reportedModel: 'gpt-6-luna', usage: { total_tokens: 10 },
+    modelUsage: { 'unlisted-model': { requests: 1, usage: { total_tokens: 10 } } } };
+  assert.ok(modelCohorts([row], new Set(['gpt-6-luna'])).has('codex:gpt-6-luna'));
 });

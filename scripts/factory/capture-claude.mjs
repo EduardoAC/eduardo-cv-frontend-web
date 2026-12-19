@@ -86,7 +86,9 @@ export async function handle(event, { store, project, claudeHome, now = () => ne
     .map(row => [row.promptId, row.manifest]));
   const { indexClaudeSession } = await import('./claude-capture.mjs');
   let records = [];
-  const options = { transcriptPath: transcript, capture: 'automatic',
+  // A prompt is automatic when the hook saw its submit live or this Stop names it. Earlier prompts of a
+  // session that predates the hooks are indexed now, so they are reconciled.
+  const options = { transcriptPath: transcript, capture: 'reconciled',
     terminalPrompt: event.hook_event_name === 'Stop' ? event.prompt_id ?? null : null,
     receipts: submits.map(row => row.digest).filter(Boolean), submits, onRecords: (value) => { records = value; } };
   let result;
@@ -103,6 +105,7 @@ export async function handle(event, { store, project, claudeHome, now = () => ne
   // Hook overhead (O18): wall time of this indexing pass, recorded privately with counts only.
   atomicWrite(path.join(store, 'claude', 'last-index.json'), { at: now(), event: event.hook_event_name, ...result,
     durationMs: Math.round(performance.now() - clock) }, true);
+  if (result.traceFailures) throw Object.assign(Error('Agent trace failed validation.'), { reason: 'trace-invalid' });
   return result;
 }
 
