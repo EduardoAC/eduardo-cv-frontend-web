@@ -367,6 +367,41 @@ The score does not override the open mandatory gates. Live capture and late reco
 Codex and Claude Code session after the owner trusts the changed hooks. The design corrections need
 independent acceptance, and production routing needs the owner's deployment.
 
+### Final audit and visual corrections
+
+A final read-only audit with an independent visual reviewer scored the visual quality 76/100 and returned
+changes required. Three bounded correction rounds followed, the third approved by the owner beyond the
+two-cycle limit. The reviewer scored the second round 83/100 and the third 91/100, with "Website design and
+accessibility" at 9/10, and confirmed the fixes for empty charts, card and section tokens, the execution
+hierarchy, field styles, durations, comparison tables and stable chart heights. The four findings from the third
+review were corrected and measured locally without another independent review.
+
+The owner then set two layout rules that take precedence over the reviewer's reading-measure finding. Summary
+cards and evidence lists show the name and key measured figures, leaving versions, coverage, costs, caveats and
+unknown values to detail pages. Sections without images use the full content width. The Original Evolution
+pie chart, dominated by one slice, became a plain list. These changes were not independently re-reviewed.
+
+The checks after these corrections passed: lint, type checking, the production export, 149 Factory checks,
+21 browser checks with no accessibility violations on the real snapshot, the SEO, service worker and speaker
+suites, the static release check of 125 datasets and the privacy scan with no findings.
+
+| Area | Score | Limiting evidence |
+| --- | ---: | --- |
+| Persistence and migration | 12/15 | The classification table sits outside the migration path |
+| Traceability | 13/15 | A session replay labels a prompt whose own hook failed as automatic |
+| Attribution and token accuracy | 14/15 | Two Codex usage calculations remain |
+| API | 10/10 | |
+| Classification | 6/10 | No source metadata records intent or content type |
+| Evolution and efficiency evidence | 8/10 | The cached-input condition was not reproducible and most arms have fewer than three runs |
+| Website design and accessibility | 9/10 | Third independent review; later owner-directed layout changes not re-reviewed |
+| Privacy and security | 9/10 | Low residual gaps in the scanner's identifier coverage |
+| Operational efficiency | 3/5 | Routine capture overhead is small, but delivery used tens of millions of tokens |
+| **Total** | **84/100** | |
+
+The audit verdict remains changes required until live capture is verified. Hooks changed on 19 December
+have not run since: no Codex or Claude Code capture has been recorded with them, and no capture failure has
+been counted. The owner needs to trust the changed hooks and run one session in each provider.
+
 ### Audit pull request draft
 
 **Title**
@@ -383,13 +418,15 @@ Add Claude Code capture and publish the reviewed analytics snapshot
   consistently.
 - Classify historical prompts from recorded metadata and repeat the matched benchmarks.
 - Add a fail-closed privacy scan and a ledger, API and export parity check.
-- Verified with 144 Factory checks, 18 browser checks, the production export, the release and privacy scans,
-  and four independent reviews.
+- Align Factory pages with the site design: card and section tokens, field styles, readable durations,
+  comparison tables, stable chart heights and empty states, lean summary cards and full-width prose.
+- Verified with 149 Factory checks, 21 browser checks, the SEO, service worker and speaker suites, the production
+  export, the release and privacy scans, four independent reviews and three visual review rounds.
 
 ### Why (Rationale)
 
 The Factory recorded Codex prompts only, with hooks that depended on one machine's Node path, and the
 analytics pages had not been accepted with real data. This change makes capture portable and provider
 neutral, keeps private evidence outside Git and the static build, and publishes only approved aggregates.
-Live capture still needs the owner's sessions, the last design corrections need independent acceptance, and
-the benchmark repeats do not establish savings.
+Live capture still needs the owner's sessions, the owner-directed layout changes have not been independently
+re-reviewed, and the benchmark repeats do not establish savings.
