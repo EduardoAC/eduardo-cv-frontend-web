@@ -362,10 +362,10 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
 }
 
 export function countCaptureFailure(reason, store = process.env.FACTORY_TELEMETRY_ROOT
-  ?? path.join(os.homedir(), '.software-factory', 'telemetry')) {
+  ?? path.join(os.homedir(), '.software-factory', 'telemetry'), client = 'codex') {
   try {
     fs.mkdirSync(store, { recursive: true, mode: 0o700 });
     fs.appendFileSync(path.join(store, 'capture-errors.log'), new Date().toISOString().slice(0, 19) + 'Z '
-      + reason + ' codex\n', { mode: 0o600 });
+      + reason + ' ' + client + '\n', { mode: 0o600 });
   } catch { /* The health check also compares native turns with captured records. */ }
 }

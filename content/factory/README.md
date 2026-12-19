@@ -146,6 +146,38 @@ session therefore stays `stop_observed` until a later submit in that session, or
 until `--reconcile` replays `Stop` through the collector. `--accept` records a new
 watermark only when the check passes.
 
+### Claude Code capture
+
+Claude Code uses the same ledger, API, exports and projections through a provider adapter.
+`.claude/settings.json` runs `scripts/factory/capture-claude.mjs` through the launcher for
+`UserPromptSubmit`, `PreCompact`, `Stop`, `SubagentStop` and `SessionEnd`. Every hook is
+asynchronous and discards stdout, so capture adds no model call, no context and no wait.
+
+A submit stores the prompt digest and the checkout manifest, never the prompt text. Stop and
+the other closing events read the native session transcript and any `subagents/` transcripts.
+They index one ledger prompt per native prompt ID with `provider: "anthropic"`,
+`client: "claude-code"` and `capture: "automatic"`. Responses repeat across streamed lines and
+are counted once per message ID. Subagent usage is recorded on the agent invocation and never
+added to the parent prompt. Tools, skills and subagents come from the transcript, with
+`mcp__*` tools categorised as MCP. Per-skill and per-tool tokens stay unknown.
+
+Canonical usage follows `scripts/factory/provider-usage.mjs`. For OpenAI and Codex, cached input
+is part of input and reasoning is part of output. For Anthropic, input is
+`input_tokens + cache_read_input_tokens + cache_creation_input_tokens`. Cache reads are
+`cached_input_tokens`, and cache writes are the separate `cache_write_input_tokens`. Reasoning is
+taken from `output_tokens_details.thinking_tokens` when a response reports it, and stays unknown
+otherwise. Totals are input plus output for both providers. Each response records its served model.
+
+To backfill a past session, run
+`npm run factory:claude:backfill -- <transcript.jsonl>`. It records `capture: "backfill"` and never
+downgrades an automatic record.
+
+For an occasional cross-check, enable Claude Code's built-in OpenTelemetry in your shell or user
+settings (project settings do not apply telemetry variables): `CLAUDE_CODE_ENABLE_TELEMETRY=1`,
+`OTEL_METRICS_EXPORTER=console` and `OTEL_METRIC_EXPORT_INTERVAL=60000`. Compare
+`claude_code.token.usage` by `type` (`input`, `output`, `cacheRead`, `cacheCreation`) with the ledger
+totals. Leave prompt and tool-content logging disabled and add no collector service.
+
 Review the exact definitions again when moving capture to a different
 checkout. Project trust alone does not approve individual hooks. Verify
 one completed ordinary turn against the new checkout's native rollout

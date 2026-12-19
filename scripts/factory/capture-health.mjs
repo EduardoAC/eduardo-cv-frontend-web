@@ -13,6 +13,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { rolloutRows } from './capture-prompt.mjs';
 import { atomicWrite } from './execution-store.mjs';
 import { openLedger } from './evolution-ledger.mjs';
+import { claudePromptId, indexClaudeSession, parseTranscript } from './claude-capture.mjs';
 
 const promptId = (session, turn) => createHash('sha256').update(JSON.stringify([session, turn])).digest('hex');
 
@@ -56,16 +57,40 @@ export function nativeTurns({ codexHome, project, since }) {
   return turns;
 }
 
-export function captureHealth({ store, codexHome, project, since, now = Date.now(), graceMs = 60_000,
+// Claude Code owner prompts in this checkout's transcripts since the watermark.
+export function claudeTurns({ claudeHome, project, since }) {
+  const directory = path.join(claudeHome ?? '', 'projects', project.replace(/[^A-Za-z0-9]/g, '-'));
+  if (!claudeHome || !fs.existsSync(directory)) return [];
+  const turns = [];
+  for (const name of fs.readdirSync(directory)) {
+    const file = path.join(directory, name);
+    if (!name.endsWith('.jsonl') || fs.statSync(file).mtimeMs < since) continue;
+    const { session, prompts } = parseTranscript(fs.readFileSync(file, 'utf8'));
+    const ordered = [...prompts.values()].filter(prompt => prompt.started && prompt.digests.size)
+      .sort((a, b) => a.started.localeCompare(b.started));
+    ordered.forEach((prompt, index) => {
+      const started = Date.parse(prompt.started);
+      if (started < since) return;
+      const done = index < ordered.length - 1 || [...prompt.responses.values()].at(-1)?.stop === 'end_turn';
+      turns.push({ provider: 'claude', file, session, id: claudePromptId(session, prompt.id), started,
+        finished: done ? Date.parse(prompt.last) : null, terminal: done ? 'task_complete' : null });
+    });
+  }
+  return turns;
+}
+
+export function captureHealth({ store, codexHome, claudeHome = null, project, since, now = Date.now(), graceMs = 60_000,
   acceptedErrors = 0, reconcile = null }) {
-  const turns = nativeTurns({ codexHome, project, since }).filter(turn => now - turn.started >= graceMs);
+  const turns = [...nativeTurns({ codexHome, project, since }), ...claudeTurns({ claudeHome, project, since })]
+    .filter(turn => now - turn.started >= graceMs);
   const db = openLedger(path.join(store, 'evolution'), true);
   const outcome = db.prepare('SELECT outcome FROM prompts WHERE id = ?');
   const missing = [];
   let pending = [];
   try {
     for (const turn of turns) {
-      const row = outcome.get(promptId(turn.session, turn.turn));
+      turn.id ??= promptId(turn.session, turn.turn);
+      const row = outcome.get(turn.id);
       if (!row) missing.push(turn);
       else if (['open', 'stop_observed'].includes(row.outcome) && turn.terminal === 'task_complete'
         && now - turn.finished >= graceMs) pending.push(turn);
@@ -77,7 +102,7 @@ export function captureHealth({ store, codexHome, project, since, now = Date.now
     const again = openLedger(path.join(store, 'evolution'), true);
     try {
       const check = again.prepare('SELECT outcome FROM prompts WHERE id = ?');
-      const still = pending.filter(turn => check.get(promptId(turn.session, turn.turn))?.outcome !== 'completed');
+      const still = pending.filter(turn => check.get(turn.id)?.outcome !== 'completed');
       reconciled = pending.length - still.length;
       pending = still;
     } finally { again.close(); }
@@ -105,10 +130,12 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
     process.exit(2);
   }
   const collector = fileURLToPath(new URL('./capture-prompt.mjs', import.meta.url));
-  const reconcile = args.includes('--reconcile') ? turn => spawnSync(process.execPath, [collector], {
+  const reconcile = args.includes('--reconcile') ? turn => turn.provider === 'claude'
+    ? indexClaudeSession(store, { transcriptPath: turn.file, capture: 'automatic' }) : spawnSync(process.execPath, [collector], {
     input: JSON.stringify({ hook_event_name: 'Stop', cwd: project, session_id: turn.session, turn_id: turn.turn,
       transcript_path: turn.file }), encoding: 'utf8' }) : null;
-  const result = captureHealth({ store, codexHome, project, since: Date.parse(sinceText),
+  const claudeHome = process.env.CLAUDE_CONFIG_DIR ?? path.join(os.homedir(), '.claude');
+  const result = captureHealth({ store, codexHome, claudeHome, project, since: Date.parse(sinceText),
     acceptedErrors: watermark?.errorLines ?? 0, reconcile });
   console.log(JSON.stringify({ since: new Date(Date.parse(sinceText)).toISOString(), ...result }, null, 2));
   if (result.healthy && args.includes('--accept')) {

@@ -1,0 +1,175 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { anthropicUsage, cacheRatio, openaiUsage, sumUsage } from '../scripts/factory/provider-usage.mjs';
+import { claudePromptId, indexClaudeSession, parseTranscript } from '../scripts/factory/claude-capture.mjs';
+import { handle } from '../scripts/factory/capture-claude.mjs';
+import { getPrompt, openLedger, pageInvocations } from '../scripts/factory/evolution-ledger.mjs';
+
+const project = fs.realpathSync(fileURLToPath(new URL('../', import.meta.url)));
+const sha = (value) => createHash('sha256').update(value).digest('hex');
+
+test('O23: OpenAI cached input and reasoning are subsets; the reconciliation example totals exactly', () => {
+  const usage = openaiUsage({ input_tokens: 243_977, cached_input_tokens: 243_567, output_tokens: 501,
+    reasoning_output_tokens: 29, total_tokens: 244_478 });
+  assert.deepEqual(usage, { input_tokens: 243_977, cached_input_tokens: 243_567, cache_write_input_tokens: 0,
+    uncached_input_tokens: 410, output_tokens: 501, reasoning_output_tokens: 29, total_tokens: 244_478 });
+  assert.equal(openaiUsage({ input_tokens: 10, cached_input_tokens: 2, output_tokens: 3, total_tokens: 99 }), null);
+  assert.equal(cacheRatio(usage), 243_567 / 243_977);
+});
+
+test('O23: Anthropic input adds cache reads and writes; reasoning is known only when reported', () => {
+  const raw = { input_tokens: 12, cache_creation_input_tokens: 2_000, cache_read_input_tokens: 30_000, output_tokens: 400 };
+  const unknown = anthropicUsage(raw);
+  assert.deepEqual(unknown, { input_tokens: 32_012, cached_input_tokens: 30_000, cache_write_input_tokens: 2_000,
+    uncached_input_tokens: 12, output_tokens: 400, reasoning_output_tokens: null, total_tokens: 32_412 });
+  assert.equal(anthropicUsage({ ...raw, output_tokens_details: { thinking_tokens: 120 } }).reasoning_output_tokens, 120);
+  assert.equal(anthropicUsage({ ...raw, output_tokens_details: { thinking_tokens: 401 } }), null, 'reasoning cannot exceed output');
+  assert.equal(cacheRatio(unknown), 30_000 / 32_012);
+  assert.equal(sumUsage([unknown, anthropicUsage({ ...raw, output_tokens_details: { thinking_tokens: 1 } })]).reasoning_output_tokens, null);
+});
+
+// A synthetic Claude Code session: a prompt that streams one response over three lines, uses a shell
+// tool, a skill and a subagent, followed by a second prompt.
+function session(t) {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'factory-claude-')));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const claudeHome = path.join(root, 'claude');
+  const store = path.join(root, 'store');
+  const id = '11111111-2222-3333-4444-555555555555';
+  const directory = path.join(claudeHome, 'projects', '-synthetic');
+  fs.mkdirSync(path.join(directory, id, 'subagents'), { recursive: true });
+  const usage = { input_tokens: 5, cache_creation_input_tokens: 100, cache_read_input_tokens: 1_000, output_tokens: 50,
+    output_tokens_details: { thinking_tokens: 10 } };
+  const base = { sessionId: id, cwd: project };
+  const lines = [
+    { ...base, type: 'user', uuid: 'u1', parentUuid: null, promptId: 'p1', timestamp: '2026-12-19T10:00:00.000Z',
+      message: { role: 'user', content: 'SYNTHETIC PRIVATE PROMPT' } },
+    ...[0, 1, 2].map(n => ({ ...base, type: 'assistant', uuid: 'a' + n, parentUuid: n ? 'a' + (n - 1) : 'u1',
+      requestId: 'req-1', timestamp: '2026-12-19T10:00:0' + (n + 1) + '.000Z', requestedModel: 'claude-opus-5-5', effort: 'high',
+      message: { id: 'msg-1', model: 'claude-opus-5-5', usage, stop_reason: n === 2 ? 'tool_use' : null,
+        content: n === 2 ? [{ type: 'tool_use', id: 'tool-bash', name: 'Bash', input: { command: 'pwd' } },
+          { type: 'tool_use', id: 'tool-skill', name: 'Skill', input: { skill: 'software-factory' } },
+          { type: 'tool_use', id: 'tool-agent', name: 'Agent', input: { subagent_type: 'Explore' } }] : [] } })),
+    { ...base, type: 'user', uuid: 'r1', parentUuid: 'a2', promptId: 'p1', timestamp: '2026-12-19T10:00:05.000Z',
+      message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'tool-bash' }, { type: 'tool_result', tool_use_id: 'tool-skill' }] } },
+    { ...base, type: 'assistant', uuid: 'a3', parentUuid: 'r1', requestId: 'req-2', timestamp: '2026-12-19T10:00:09.000Z',
+      message: { id: 'msg-2', model: 'claude-opus-5-5', usage: { ...usage, output_tokens: 20 }, stop_reason: 'end_turn', content: [] } },
+    { ...base, type: 'user', uuid: 'u2', parentUuid: 'a3', promptId: 'p2', timestamp: '2026-12-19T10:01:00.000Z',
+      message: { role: 'user', content: 'SECOND PRIVATE PROMPT' } },
+  ];
+  const transcriptPath = path.join(directory, id + '.jsonl');
+  fs.writeFileSync(transcriptPath, lines.map(line => JSON.stringify(line)).join('\n') + '\n');
+  fs.writeFileSync(path.join(directory, id, 'subagents', 'agent-sub1.jsonl'), [
+    { ...base, type: 'user', uuid: 's0', parentUuid: null, promptId: 'p1', isSidechain: true, agentId: 'sub1',
+      timestamp: '2026-12-19T10:00:04.000Z', message: { role: 'user', content: [{ type: 'text', text: 'brief' }] } },
+    { ...base, type: 'assistant', uuid: 's1', parentUuid: 's0', isSidechain: true, agentId: 'sub1', requestId: 'req-s',
+      timestamp: '2026-12-19T10:00:06.000Z', message: { id: 'msg-s', model: 'claude-haiku-5-5', stop_reason: 'end_turn',
+        usage: { input_tokens: 7, cache_creation_input_tokens: 0, cache_read_input_tokens: 0, output_tokens: 3 }, content: [] } },
+  ].map(line => JSON.stringify(line)).join('\n') + '\n');
+  fs.writeFileSync(path.join(directory, id, 'subagents', 'agent-sub1.meta.json'), JSON.stringify({ agentType: 'Explore', toolUseId: 'tool-agent' }));
+  return { root, claudeHome, store, id, transcriptPath };
+}
+
+test('O21/O22: one native prompt is indexed once, with deduplicated usage and an exclusive subagent', (t) => {
+  const s = session(t);
+  const { prompts } = parseTranscript(fs.readFileSync(s.transcriptPath, 'utf8'));
+  assert.equal(prompts.get('p1').responses.size, 2, 'three streamed lines are one response');
+  indexClaudeSession(s.store, { transcriptPath: s.transcriptPath });
+  const db = openLedger(path.join(s.store, 'evolution'), true);
+  try {
+    const first = getPrompt(db, claudePromptId(s.id, 'p1'));
+    assert.equal(first.provider, 'anthropic');
+    assert.equal(first.client, 'claude-code');
+    assert.equal(first.outcome, 'completed');
+    assert.equal(first.servedModel, 'claude-opus-5-5');
+    assert.equal(first.requests, 2);
+    assert.deepEqual(first.usage, { input_tokens: 2_210, cached_input_tokens: 2_000, cache_write_input_tokens: 200,
+      uncached_input_tokens: 10, output_tokens: 70, reasoning_output_tokens: 20, total_tokens: 2_280 });
+    assert.equal(first.delegates, 1);
+    assert.deepEqual(first.capabilities, ['agents/explore', 'skills/software-factory', 'tools/shell']);
+    const { invocations } = pageInvocations(db, first.id, 0);
+    const agent = invocations.find(row => row.kind === 'agent');
+    assert.equal(agent.model, 'claude-haiku-5-5');
+    assert.equal(agent.exclusiveUsage.total_tokens, 10, 'subagent usage is exclusive and not added to the parent');
+    assert.equal(invocations.find(row => row.capability === 'tools/shell').duration, 2_000);
+    const second = getPrompt(db, claudePromptId(s.id, 'p2'));
+    assert.equal(second.outcome, 'stop_observed');
+    assert.equal(second.usage.total_tokens, null);
+  } finally { db.close(); }
+});
+
+test('O21/O24: replaying the transcript or a duplicate receipt leaves totals unchanged', (t) => {
+  const s = session(t);
+  indexClaudeSession(s.store, { transcriptPath: s.transcriptPath });
+  const total = () => {
+    const db = openLedger(path.join(s.store, 'evolution'), true);
+    try { return db.prepare("SELECT count(*) AS n, sum(json_extract(live, '$.usage.total_tokens')) AS tokens FROM prompts").get(); }
+    finally { db.close(); }
+  };
+  const before = total();
+  indexClaudeSession(s.store, { transcriptPath: s.transcriptPath });
+  indexClaudeSession(s.store, { transcriptPath: s.transcriptPath, capture: 'backfill' });
+  assert.deepEqual(total(), before);
+});
+
+test('O21/O24: hooks store only a digest, write nothing to stdout, and index at Stop', async (t) => {
+  const s = session(t);
+  const options = { store: s.store, project, claudeHome: s.claudeHome };
+  const base = { session_id: s.id, transcript_path: s.transcriptPath, cwd: project };
+  assert.equal(await handle({ ...base, hook_event_name: 'UserPromptSubmit', prompt_id: 'p1', prompt: 'SYNTHETIC PRIVATE PROMPT' }, options),
+    'UserPromptSubmit');
+  const stored = fs.readdirSync(s.store, { recursive: true }).filter(name => !name.includes('evolution'))
+    .map(name => path.join(s.store, name)).filter(file => fs.statSync(file).isFile());
+  assert.ok(stored.every(file => !fs.readFileSync(file, 'utf8').includes('SYNTHETIC PRIVATE PROMPT')));
+  const result = await handle({ ...base, hook_event_name: 'Stop', prompt_id: 'p2' }, options);
+  assert.equal(result.prompts, 2);
+  const db = openLedger(path.join(s.store, 'evolution'), true);
+  try {
+    assert.equal(getPrompt(db, claudePromptId(s.id, 'p2')).outcome, 'completed');
+    assert.equal(getPrompt(db, claudePromptId(s.id, 'p1')).capture, 'automatic');
+    assert.equal(db.prepare('SELECT sha256 FROM prompt_originals WHERE prompt = ?').get(claudePromptId(s.id, 'p1')).sha256,
+      sha('SYNTHETIC PRIVATE PROMPT'));
+    assert.ok(db.prepare('SELECT manifest FROM prompts WHERE id = ?').get(claudePromptId(s.id, 'p1')).manifest);
+  } finally { db.close(); }
+  assert.equal(await handle({ ...base, cwd: os.tmpdir(), hook_event_name: 'Stop' }, options), null, 'other checkouts are ignored');
+});
+
+test('O24: a failing Claude hook exits 0 silently and is counted', (t) => {
+  const store = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-claude-fail-'));
+  t.after(() => fs.rmSync(store, { recursive: true, force: true }));
+  const result = spawnSync(process.execPath, [fileURLToPath(new URL('../scripts/factory/capture-claude.mjs', import.meta.url))],
+    { input: '{"hook_event_name":"Stop","session_id":"x","cwd":"' + project + '","transcript_path":"/nonexistent"}',
+      encoding: 'utf8', env: { ...process.env, FACTORY_TELEMETRY_ROOT: store } });
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, '');
+  assert.match(fs.readFileSync(path.join(store, 'capture-errors.log'), 'utf8'), /capture-failed claude-code\n$/);
+});
+
+test('O24: registered Claude hooks are asynchronous, use the launcher and discard stdout', () => {
+  const settings = JSON.parse(fs.readFileSync(path.join(project, '.claude', 'settings.json'), 'utf8'));
+  assert.deepEqual(Object.keys(settings.hooks).sort(), ['PreCompact', 'SessionEnd', 'Stop', 'SubagentStop', 'UserPromptSubmit']);
+  for (const hook of Object.values(settings.hooks).flatMap(groups => groups.flatMap(group => group.hooks))) {
+    assert.equal(hook.async, true);
+    assert.match(hook.command, /run-node\.sh" scripts\/factory\/capture-claude\.mjs >\/dev\/null 2>&1$/);
+  }
+});
+
+test('O21/O24: capture health fails for an uncaptured Claude prompt and reconciles a pending one', async (t) => {
+  const { captureHealth } = await import('../scripts/factory/capture-health.mjs');
+  const s = session(t);
+  openLedger(path.join(s.store, 'evolution')).close();
+  // The synthetic transcripts live under the projects folder named after '/synthetic'.
+  const check = (options = {}) => captureHealth({ store: s.store, codexHome: path.join(s.root, 'none'), claudeHome: s.claudeHome,
+    project: '/synthetic', since: Date.parse('2026-12-19T09:00:00Z'), now: Date.parse('2026-12-19T12:00:00Z'), ...options });
+  const missing = check();
+  assert.equal(missing.healthy, false);
+  assert.equal(missing.missingCaptures, 2);
+  indexClaudeSession(s.store, { transcriptPath: s.transcriptPath });
+  assert.equal(check().healthy, true, 'the final prompt has no terminal response yet, so it is not awaiting reconciliation');
+});

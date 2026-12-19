@@ -7,7 +7,8 @@ import { reconcileCanonical } from './canonical-accounting.mjs';
 import { getPrompt, openLedger, recordInvocations, recordLive, recordManifest, recordOriginalDigest, transaction } from './evolution-ledger.mjs';
 
 const hash = (value) => createHash('sha256').update(value).digest('hex');
-const paths = ['AGENTS.md', '.codex/config.toml', '.codex/hooks.json', '.codex/agents', '.codex/factory',
+const paths = ['AGENTS.md', 'CLAUDE.md', '.codex/config.toml', '.codex/hooks.json', '.codex/agents', '.codex/factory',
+  '.claude/settings.json', '.claude/agents', '.claude/skills',
   '.agents/skills', '.agents/context', 'scripts/factory', 'schemas/factory-execution-v1.0.0.schema.json'];
 
 export function captureManifest(root) {
@@ -25,7 +26,7 @@ export function captureManifest(root) {
       orchestration: '.codex/factory/routing.json', modelsAndReasoning: '.codex/config.toml',
       learning: '.codex/factory/PROJECT-LEARNING.md', contextRetrieval: 'AGENTS.md',
       qualityGates: '.codex/factory/VALIDATION-STRATEGY.md',
-      toolConfiguration: '.codex/hooks.json', captureSchema: 'schemas/factory-execution-v1.0.0.schema.json',
+      toolConfiguration: '.codex/hooks.json', claudeHooks: '.claude/settings.json', captureSchema: 'schemas/factory-execution-v1.0.0.schema.json',
       taxonomy: 'native-archive-phase-v1',
     },
     limitations: ['Runtime configuration overrides, external tool settings and actual skill activation require separate evidence.'],
