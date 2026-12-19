@@ -92,7 +92,24 @@ test('economics require accepted matched nonoverlapping prompts with observed co
 
 test('published improvement evidence contains only aggregate numeric observations', () => {
   const evidence = JSON.parse(fs.readFileSync(new URL('../content/factory/evolution-evidence-v1.json', import.meta.url)));
-  assert.deepEqual(Object.keys(evidence), ['version', 'historical', 'context']);
+  assert.deepEqual(Object.keys(evidence), ['version', 'historical', 'context', 'matchedExecution', 'recordedChanges']);
+  // Matched benchmark pairs publish aggregate token counts and reviewed labels only, never native identifiers.
+  const matched = evidence.matchedExecution;
+  assert.deepEqual(Object.keys(matched), ['reviewedThroughUtc', 'provider', 'model', 'effort', 'pairs']);
+  assert.ok(!Number.isNaN(Date.parse(matched.reviewedThroughUtc)));
+  for (const pair of matched.pairs) {
+    assert.deepEqual(Object.keys(pair), ['id', 'title', 'baseline', 'candidate', 'cachedInputTokens', 'rubric', 'quality']);
+    assert.match(pair.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+    assert.ok([pair.baseline, pair.candidate, pair.cachedInputTokens].every((value) => Number.isInteger(value) && value >= 0));
+  }
+  // Recorded changes link public improvement slugs with a date and a reviewed outcome.
+  for (const change of evidence.recordedChanges) {
+    assert.deepEqual(Object.keys(change), ['slug', 'title', 'changedOn', 'outcome']);
+    assert.match(change.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+    assert.match(change.changedOn, /^\d{4}-\d{2}-\d{2}$/);
+  }
+  const serialized = JSON.stringify(evidence);
+  assert.doesNotMatch(serialized, /\/Users\/|\/home\/|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|response_id|session_id|turn_id/i);
   assert.deepEqual(Object.keys(evidence.historical), ['cutoff', 'terminal', 'usageMeasured']);
   const archive = JSON.parse(fs.readFileSync(new URL('../content/factory/archive-v1.json', import.meta.url)));
   assert.equal(evidence.historical.terminal, archive.prompts);
