@@ -119,6 +119,9 @@ approval. Use the command-hook definition in the delivery handoff and
 review it with `/hooks`. See the
 [Codex hook reference](https://learn.chatgpt.com/docs/hooks).
 
+A checkout attached to a chat does not establish the native recording workspace.
+Confirm the checkout recorded by the native turn before verifying its receipt.
+
 Review the exact definitions again when moving capture to a different
 checkout. Project trust alone does not approve individual hooks. Verify
 one completed ordinary turn against the new checkout's native rollout
@@ -469,6 +472,30 @@ tools, with parent relationships and explicit unknowns. Filter by `capability` a
 observed invocation. The existing `definition` filter continues to select a checkout configuration.
 The current taxonomy retains explicit intent, domain, content type, complexity and outcome where the source
 establishes them. Earlier observations keep their original category and missing evidence.
+
+### Verify a static analytics snapshot
+
+Generate a snapshot from a closed UTC evidence boundary in the private ledger. Use an owner-only path outside the
+worktrees, and keep the sibling publication state private. A new manifest is installed after validation.
+Unchanged payloads retain their asset paths. The versioned release manifests retain the exact asset references.
+
+```sh
+npm run factory:evolution -- publish "$FACTORY_SNAPSHOT_DIR" "$FACTORY_CUTOFF_UTC"
+node scripts/factory/check-analytics-release.mjs "$FACTORY_SNAPSHOT_DIR"
+```
+
+Review the output and carry only its validated asset files and release manifests into the website's
+`public/factory-analytics` directory. The static build validates the directory when it is present and can build
+from an approved snapshot without access to the private database or token. The public routes use the reference
+archive if the approved dataset is unavailable. Keep the manifest revalidatable and serve its content-addressed
+assets directly with immutable caching. Keep the existing Pages static hosting approach for these paths.
+
+Only exact first-run content with an approved digest and a matching native submission and published receipt
+can enter a detail projection. A reviewed public approval in `analytics-disclosure-approvals.json` binds each
+approved slug to that exact content digest before a website build accepts it. Keep source files and private
+approval records outside Git. When withdrawing consent, omit the affected historical assets and manifests
+from subsequent website exports. Use the approved hosting process for cache removal if an earlier release
+may have included the content.
 
 ### Register and measure a change
 

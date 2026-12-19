@@ -124,7 +124,7 @@ function recordFor(db, table, id) {
 const [command, ...args] = process.argv.slice(2);
 const store = externalPath(process.env.FACTORY_TELEMETRY_ROOT ?? path.join(os.homedir(), '.software-factory', 'telemetry'));
 const directory = externalPath(process.env.FACTORY_EVOLUTION_ROOT ?? path.join(store, 'evolution'));
-const readOnly = ['prompt', 'export', 'analytics', 'compare', 'benchmark', 'serve', 'backup', 'restore'].includes(command);
+const readOnly = ['prompt', 'export', 'analytics', 'compare', 'benchmark', 'serve', 'backup', 'restore', 'publish'].includes(command);
 const db = command === 'restore' ? null : openLedger(directory, readOnly);
 const json = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 try {
@@ -134,6 +134,11 @@ try {
     case 'migrate': result = await migrate(db, args[0], process.env.FACTORY_CODEX_ROOT ?? path.join(os.homedir(), '.codex'), store); break;
     case 'prompt': result = getPrompt(db, args[0]); break;
     case 'upgrade': result = migrationAudit(db); break;
+    case 'publish': {
+      const { publishAnalytics } = await import('./analytics-publication.mjs');
+      result = publishAnalytics(db, externalPath(args[0]), args[1], args[2], externalPath);
+      break;
+    }
     case 'backup': result = await backupLedger(db, externalPath(args[0])); break;
     case 'restore': result = restoreLedger(externalPath(args[0]), externalPath(args[1])); break;
     case 'export': result = exportPrompts(db, externalPath(args[0])); break;
@@ -146,7 +151,7 @@ try {
     }
     case 'register': registerImprovement(db, json(args[0])); result = { registered: true }; break;
     case 'serve': serve(db, Number(args[0]), externalPath(args[1])); break;
-    default: throw Error('Use manifest, migrate, upgrade, backup, restore, prompt, export, analytics, compare, benchmark, register or serve.');
+    default: throw Error('Use manifest, migrate, upgrade, backup, restore, publish, prompt, export, analytics, compare, benchmark, register or serve.');
   }
   if (command !== 'serve') console.log(JSON.stringify(result, null, 2));
 } finally {

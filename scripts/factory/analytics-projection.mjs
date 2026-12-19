@@ -1,0 +1,338 @@
+import fs from 'node:fs';
+import { fromPublishedExecution } from './execution-breakdown.mjs';
+import { readApprovedBreakdowns } from './execution-breakdown-schema.mjs';
+import { promptRows } from './evolution-ledger.mjs';
+
+const contents = new URL('../../content/factory/', import.meta.url);
+const read = file => JSON.parse(fs.readFileSync(new URL(file, contents), 'utf8'));
+const archive = read('archive-v1.json');
+const inventory = read('inventory-v1.1.0.json');
+const evidence = read('evolution-evidence-v1.json');
+const evolution = read('evolution-v1.1.0.json');
+const receiptFiles = new URL('prompt-receipts/', contents);
+const promptReceipts = [...evolution.executions, ...fs.readdirSync(receiptFiles).sort()
+  .filter(file => file.endsWith('.json')).map(file => read('prompt-receipts/' + file))];
+const date = value => value?.slice(0, 10) ?? null;
+const number = value => Number.isSafeInteger(value) && value >= 0 ? value : null;
+const total = usage => number(usage?.total_tokens);
+const historicalModels = new Set(archive.models.map(row => row.model).filter(model => model !== 'Unattributed'));
+const terminal = new Set(['completed', 'failed', 'interrupted']);
+const kinds = ['agents', 'skills', 'tools'];
+const bucketTypes = ['day', 'week', 'month'];
+const entityById = new Map(inventory.entities.map(entity => [entity.kind + '/' + entity.slug, entity]));
+const taxonomyLabels = new Set(['Discovery', 'Implementation', 'Testing', 'Review', 'Corrective work',
+  'Telemetry development', 'Planning', 'engineering', 'documentation', 'architecture', 'frontend',
+  'research', 'small', 'medium', 'large']);
+const coverage = (eligibleCount, measuredCount, provisionalCount = 0) => ({
+  eligibleCount, measuredCount, provisionalCount, unknownCount: eligibleCount - measuredCount - provisionalCount,
+});
+const emptyCoverage = coverage(0, 0);
+const sum = values => {
+  const known = values.filter(value => value !== null);
+  return known.length ? known.reduce((accumulated, value) => accumulated + value, 0) : null;
+};
+const by = (rows, key) => {
+  const groups = new Map();
+  for (const row of rows) {
+    const name = key(row);
+    const list = groups.get(name) ?? [];
+    if (!groups.has(name)) groups.set(name, list);
+    list.push(row);
+  }
+  return groups;
+};
+const range = dates => {
+  const sorted = dates.filter(Boolean).sort();
+  return { from: sorted[0] ?? null, through: sorted.at(-1) ?? null };
+};
+const usageObject = value => ({
+  totalTokens: total(value), inputTokens: number(value?.input_tokens), cachedInputTokens: number(value?.cached_input_tokens),
+  uncachedInputTokens: number(value?.uncached_input_tokens)
+    ?? (number(value?.input_tokens) !== null && number(value?.cached_input_tokens) !== null
+      && value.cached_input_tokens <= value.input_tokens ? value.input_tokens - value.cached_input_tokens : null),
+  outputTokens: number(value?.output_tokens), reasoningTokens: number(value?.reasoning_output_tokens),
+});
+
+function bucket(day, period) {
+  const start = new Date(day + 'T00:00:00.000Z');
+  if (period === 'month') start.setUTCDate(1);
+  if (period === 'week') start.setUTCDate(start.getUTCDate() - ((start.getUTCDay() + 6) % 7));
+  const end = new Date(start);
+  if (period === 'month') end.setUTCMonth(start.getUTCMonth() + 1);
+  else end.setUTCDate(start.getUTCDate() + (period === 'week' ? 7 : 1));
+  return { bucketStartUtc: start.toISOString(), bucketEndUtc: end.toISOString() };
+}
+
+function periods(rows, project) {
+  return Object.fromEntries(bucketTypes.map(period => {
+    const grouped = by(rows, row => bucket(row.day, period).bucketStartUtc);
+    return [period, Array.from(grouped).sort(([a], [b]) => a.localeCompare(b))
+      .map(([day, group]) => ({ ...bucket(day.slice(0, 10), period), ...project(group) }))];
+  }));
+}
+
+function tokenPoint(rows) {
+  const values = rows.map(row => total(row.usage));
+  const measured = values.filter(value => value !== null).length;
+  const tokenSum = sum(values);
+  return {
+    trackedPromptCount: rows.length, measuredPromptCount: measured, tokenSum,
+    meanTokens: measured ? tokenSum / measured : null, coverage: coverage(rows.length, measured),
+  };
+}
+
+function modelId(row, permittedModels) {
+  const choice = ['servedModel', 'reportedModel'].map(key => row[key]).find(value => permittedModels.has(value));
+  return row.provider === 'codex' && choice ? 'codex:' + choice : 'unknown';
+}
+
+function approvedPromptDatasets(disclosures, cutoff) {
+  const breakdowns = readApprovedBreakdowns(promptReceipts);
+  return promptReceipts.filter(execution => Date.parse(execution.cutoff) <= Date.parse(cutoff)).map(execution => {
+    const report = breakdowns.get(execution.id) ?? fromPublishedExecution(execution);
+    const root = report.nodes.find(row => row.kind === 'prompt' && row.parent === null);
+    if (!root) throw Error('Approved execution projection is missing its root.');
+    const nodes = by(report.nodes, row => row.parent);
+    const models = new Map(execution.streams.map((stream, index) => ['b' + index, stream.model]));
+    const actual = (row, kind) => {
+      const entity = entityById.get(kind + '/' + row.capability);
+      return { slug: entity?.slug ?? null, name: entity?.label ?? 'Unattributed ' + kind.slice(0, -1),
+        invocationCount: kind === 'tools' ? report.legacyTools?.[row.id]?.invocations ?? 1 : 1,
+        duration: row.duration ?? null, attributionBasis: 'published execution receipt',
+        exclusiveTokens: row.exclusive ?? null, estimatedCost: null };
+    };
+    const picks = (entries, kind) => (entries ?? []).filter(row => row.kind === kind)
+      .map(row => actual(row, kind + 's'));
+    const summary = kind => Array.from(by(picks(report.nodes, kind), row => row.name), ([name, found]) => ({
+      name, slug: found[0].slug, invocationCount: found.reduce((accumulated, row) => accumulated + row.invocationCount, 0),
+      duration: sum(found.map(row => row.duration)), estimatedCost: null,
+    }));
+    const rootStream = execution.streams.find(stream => stream.parent === null);
+    const usage = usageObject(rootStream?.exclusive);
+    const attributedRoot = sum((nodes.get(root.id) ?? []).filter(row => ['direct', 'skill', 'tool'].includes(row.kind))
+      .map(row => number(row.exclusive)));
+    const disjoint = root.exclusive !== null && attributedRoot !== null && attributedRoot <= root.exclusive
+      ? attributedRoot : null;
+    const detailCoverage = coverage(1, usage.totalTokens === null ? 0 : 1);
+    const detail = {
+      publicSlug: execution.id, workflow: null, workflowVersion: null,
+      orchestrator: { provider: 'Codex', model: rootStream?.model ?? null },
+      usage, duration: execution.duration ?? null, outcome: execution.outcome ?? null,
+      originalPromptDisclosure: disclosures.get(execution.id) ?? { status: 'withheld' },
+      directInvocations: { skills: picks(nodes.get(root.id), 'skill'), tools: picks(nodes.get(root.id), 'tool') },
+      agentExecutions: report.nodes.filter(row => row.kind === 'agent').map(row => ({
+        ...actual(row, 'agents'), id: row.id, parent: row.parent === root.id ? null : row.parent,
+        version: null, model: models.get(row.id) ?? null, outcome: row.status, duration: row.duration,
+        exclusiveTokens: row.exclusive, inclusiveTokens: row.inclusive, exclusiveEstimatedCost: null, inclusiveEstimatedCost: null,
+        skills: picks(nodes.get(row.id), 'skill'), tools: picks(nodes.get(row.id), 'tool'),
+      })),
+      skillsSummary: summary('skill'), toolsSummary: summary('tool'),
+      reconciliation: { totalTokens: root.exclusive, exclusiveTokens: disjoint,
+        unallocatedTokens: disjoint === null ? null : root.exclusive - disjoint,
+        estimatedCost: null, exclusiveEstimatedCost: null, unallocatedEstimatedCost: null,
+        costMethod: 'No approved rate evidence for this receipt' },
+      coverage: detailCoverage,
+    };
+    return { detail, record: { slug: execution.id, title: execution.label ?? 'Automatic hook verification',
+      approvedDate: date(execution.cutoff), category: null, workflow: null, modelId: rootStream?.model ?? null,
+      usage, estimatedCost: null, coverage: detailCoverage, outcome: execution.outcome ?? null } };
+  });
+}
+
+function addOriginalEvidence(put, published) {
+  const delivery = evolution.feature.delivery;
+  const rows = delivery.details.prompts;
+  const scope = 'Original Evolution delivery root prompt cohort';
+  const sourceCutoffUtc = new Date(delivery.through).toISOString();
+  const coverage = { eligibleCount: rows.length, measuredCount: rows.length, provisionalCount: 0, unknownCount: 0 };
+  const views = [
+    ['Cached input', row => row.usage.cached_input_tokens],
+    ['Uncached input', row => row.usage.input_tokens - row.usage.cached_input_tokens],
+    ['Output', row => row.usage.output_tokens],
+  ];
+  const slices = views.map(([label, accessor]) => ({
+    label, attributionBasis: 'disjoint root counter', value: rows.reduce((accumulated, row) => accumulated + accessor(row), 0),
+  }));
+  const total = rows.reduce((accumulated, row) => accumulated + row.usage.total_tokens, 0);
+  if (slices.reduce((accumulated, row) => accumulated + row.value, 0) !== total) throw Error('Original Evolution root usage differs.');
+  const approvedPromptRefs = published.filter(row => rows.some(prompt => date(prompt.cutoff) === row.approvedDate
+    && prompt.usage.total_tokens === row.usage.totalTokens)).map(row => row.slug);
+  put('overview/original-evolution-consumption.json', { scope, sourceCutoffUtc, total, unit: 'tokens', slices, unallocated: 0, coverage }, { scope, coverage });
+  put('overview/original-evolution-agents.json', { scope, sourceCutoffUtc,
+    agents: delivery.reviewers.map(row => ({ slug: row.slug, name: row.role, invocationCount: row.windows,
+      distinctPromptCount: null, measuredUsage: { totalTokens: row.tokens }, estimatedCost: null,
+      attributionBasis: 'Separate reviewer windows; possible overlap with root usage', coverage: emptyCoverage })),
+    orchestration: null, unallocated: null, coverage,
+  }, { scope, coverage });
+  put('overview/original-evolution-prompts.json', { scope, sourceCutoffUtc, trackedPromptCount: rows.length, measuredPromptCount: rows.length,
+    approvedPromptRefs, reconciliation: { totalTokens: total, basis: 'approved root-only receipt counters' } }, { scope, coverage });
+}
+
+function categoryData(promptCohort) {
+  const dimensions = ['intent', 'domain', 'contentType', 'complexity', 'outcome', 'category'];
+  const categories = dimensions.flatMap(dimension => Array.from(by(promptCohort, row => {
+    const label = row[dimension];
+    return taxonomyLabels.has(label) || (dimension === 'outcome' && terminal.has(label)) ? label : 'Unknown';
+  }), ([label, records]) => ({ id: dimension + ':' + label, dimension, label, ...tokenPoint(records),
+    periods: periods(records, tokenPoint) })));
+  return { taxonomyVersion: 1, categories, periods: periods(promptCohort, tokenPoint), coverage: tokenPoint(promptCohort).coverage };
+}
+
+function addCapabilities(db, put, cohort, published, cutoff) {
+  const ids = new Map(cohort.map(row => [row.id, row]));
+  const indexed = db.prepare('PRAGMA user_version').get().user_version >= 2;
+  const invocationRows = indexed ? db.prepare('SELECT prompt, document FROM prompt_invocations').all()
+    .flatMap(({ prompt, document }) => {
+      const parent = ids.get(prompt);
+      const row = JSON.parse(document);
+      return parent && entityById.has(row.capability) && (row.started ?? parent.started) <= cutoff
+        ? [{ ...row, prompt, day: date(row.started) ?? parent.day }] : [];
+    }) : [];
+  const invocationIndex = new Map(invocationRows.map(row => [row.id, row]));
+  const relationships = new Map();
+  function addLink(source, target, row) {
+    const key = source + '|' + target;
+    const group = relationships.get(key) ?? [];
+    if (!relationships.has(key)) relationships.set(key, group);
+    group.push(row);
+  }
+  for (const row of invocationRows) {
+    const parent = invocationIndex.get(row.parent);
+    if (parent?.prompt === row.prompt && parent.capability !== row.capability) {
+      addLink(parent.capability, row.capability, row);
+      addLink(row.capability, parent.capability, row);
+    }
+  }
+  const archiveByEntity = by(archive.capabilities, row => row.capability);
+  const calls = by(invocationRows, row => row.capability);
+  const recordedPrompts = new Map();
+  for (const row of cohort) for (const capability of row.capabilities ?? []) {
+    const group = recordedPrompts.get(capability) ?? new Set();
+    if (!recordedPrompts.has(capability)) recordedPrompts.set(capability, group);
+    group.add(row.id);
+  }
+  const catalogue = { agents: [], skills: [], tools: [] };
+  for (const entity of inventory.entities) {
+    const id = entity.kind + '/' + entity.slug;
+    const observed = calls.get(id) ?? [];
+    const earliestObservedDay = range(observed.map(row => row.day)).from;
+    const historical = (archiveByEntity.get(id) ?? []).filter(row =>
+      row.day + 'T23:59:59.999Z' <= cutoff && (!earliestObservedDay || row.day < earliestObservedDay));
+    const stored = new Set([...recordedPrompts.get(id) ?? [], ...observed.map(row => row.prompt)]);
+    const invocationCount = observed.length + historical.reduce((n, row) => n + row.count, 0);
+    const amounts = observed.map(row => total(row.exclusiveUsage));
+    const known = amounts.filter(value => value !== null).length;
+    const seen = coverage(invocationCount, known);
+    const times = range([...observed.map(row => row.day), ...historical.map(row => row.day)]);
+    const label = { slug: entity.slug, name: entity.label, version: inventory.version,
+      distinctPromptCount: stored.size > 0 ? stored.size : invocationCount ? null : 0, invocationCount,
+      dateRange: times, observedUsage: { totalTokens: sum(amounts) }, estimatedCost: null, coverage: seen };
+    catalogue[entity.kind].push(label);
+    const versions = Array.from(new Set(observed.flatMap(row => row.version ? [row.version] : []))).sort()
+      .map(version => ({ version }));
+    const base = id + '/';
+    const combined = [...historical.map(row => ({ day: row.day, count: row.count, prompt: null, value: null })),
+      ...observed.map(row => ({ day: row.day, count: 1, prompt: row.prompt, value: total(row.exclusiveUsage) }))];
+    put(base + 'overview.json', { ...label, duration: sum(observed.map(row => number(row.duration))),
+      usage: label.observedUsage, versions, directInvocationCount: observed.length ? observed.filter(row => row.parent === row.prompt).length : null,
+      failureCount: observed.length ? observed.filter(row => row.outcome === 'failed').length : null,
+      retryCount: observed.length ? observed.filter(row => row.retryOf).length : null,
+      approvedPromptRefs: published.filter(row => row.detail[{
+        agents: 'agentExecutions', skills: 'skillsSummary', tools: 'toolsSummary',
+      }[entity.kind]].some(item => item.slug === entity.slug)).map(row => row.record.slug) }, { coverage: seen });
+    const timePoints = group => {
+      const invocationCount = group.reduce((n, row) => n + row.count, 0);
+      const measuredCount = group.filter(row => row.value !== null).length;
+      const distinct = new Set(group.flatMap(row => row.prompt ? [row.prompt] : [])).size;
+      return { invocationCount, distinctPromptCount: distinct || null, measuredCount, coverage: coverage(invocationCount, measuredCount) };
+    };
+    put(base + 'activity.json', { periods: periods(combined, timePoints), coverage: seen }, { coverage: seen });
+    put(base + 'cost.json', { periods: periods(combined, group => ({
+      ...timePoints(group), observedTokens: sum(group.map(row => row.value)),
+      estimatedCost: null, perMeasuredExecutionCost: null, attributionBasis: 'exclusive observed requests',
+    })), costMethod: 'Unavailable', coverage: seen }, { coverage: seen });
+    for (const kind of kinds.filter(group => group !== entity.kind)) {
+      const related = inventory.entities.filter(entry => entry.kind === kind).flatMap(entry => {
+        const evidence = relationships.get(id + '|' + entry.kind + '/' + entry.slug);
+        if (!evidence?.length) return [];
+        const dates = range(evidence.map(row => row.day));
+        return [{ slug: entry.slug, name: entry.label, relationshipBasis: 'observed parent relationship',
+          invocationCount: evidence.length, distinctPromptCount: new Set(evidence.map(row => row.prompt)).size,
+          firstUseBucket: dates.from, lastUseBucket: dates.through, duration: sum(evidence.map(row => number(row.duration))),
+          attributionBasis: 'No separate cost observation', estimatedCost: null, coverage: coverage(evidence.length, 0) }];
+      });
+      put(base + kind + '.json', { relationships: related, coverage: coverage(related.length, 0) });
+    }
+  }
+  for (const kind of kinds) put(kind + '/index.json', { capabilities: catalogue[kind], coverage: coverage(catalogue[kind].length, 0) });
+  put('analytics/capability-breakdown.json', { ...catalogue, unallocated: null, coverage: coverage(inventory.entities.length, 0) });
+}
+
+export function publicationRows(db, cutoff, disclosures, approvedModels = []) {
+  const selected = [...promptRows(db)].filter(row =>
+    row.started <= cutoff && (row.source !== 'history' || !row.cutoff || row.cutoff <= cutoff));
+  const cohort = selected.filter(row => terminal.has(row.outcome) && (!row.finished || row.finished <= cutoff) && (!row.cutoff || row.cutoff <= cutoff))
+    .map(row => ({ ...row, day: date(row.finished ?? row.started) }));
+  const aggregate = tokenPoint(cohort);
+  const publicRecords = approvedPromptDatasets(disclosures, cutoff);
+  const published = publicRecords.map(row => row.record);
+  const output = new Map();
+  const put = (key, payload, options = {}) => output.set(key, { payload, ...options });
+  put('overview/average-tokens.json', {
+    totalTrackedPromptCount: aggregate.trackedPromptCount, totalMeasuredPromptCount: aggregate.measuredPromptCount,
+    coverage: aggregate.coverage, periods: periods(cohort, tokenPoint),
+  });
+  addOriginalEvidence(put, published);
+  const imported = db.prepare('SELECT document FROM imports').all().map(({ document }) => JSON.parse(document))
+    .filter(receipt => !receipt.cutoff || Date.parse(receipt.cutoff) <= Date.parse(cutoff))
+    .flatMap(receipt => receipt.retiredOrUnmatchedCanonical ?? []);
+  const tracked = new Set(selected.map(row => row.id));
+  const pending = selected.length - selected.filter(row => terminal.has(row.outcome) && (!row.finished || row.finished <= cutoff) && (!row.cutoff || row.cutoff <= cutoff)).length;
+  const measures = cohort.map(row => usageObject(row.usage));
+  const counters = Object.keys(usageObject(null));
+  const usage = Object.fromEntries(counters.map(key => [key, sum(measures.map(row => row[key]))]));
+  const metricCoverage = Object.fromEntries(counters.map(key => [key, coverage(cohort.length,
+    measures.filter(row => row[key] !== null).length)]));
+  put('analytics/measured-archive.json', { trackedPromptCount: cohort.length,
+    reconciledPromptCount: aggregate.measuredPromptCount, workflowCount: new Set(cohort.map(row => row.workflow)).size,
+    approvedPublicPromptCount: published.length, openPendingCount: pending + new Set(imported.filter(id => !tracked.has(id))).size,
+    dateRange: range(cohort.map(row => row.day)), usage, metricCoverage, coverage: aggregate.coverage,
+    sourceCoverage: 'Tracked terminal prompts in the local historical and canonical index. Open receipts and incomplete counters remain separate.',
+  });
+  const allowed = new Set([...historicalModels, ...approvedModels]);
+  const grouped = by(cohort, row => modelId(row, allowed));
+  grouped.set('all', cohort);
+  const modelOptions = [{ id: 'all', label: 'All models' }, ...Array.from(grouped.keys()).filter(id => id !== 'all').sort()
+    .map(id => ({ id, label: id === 'unknown' ? 'Model unavailable' : id.slice(6) + ' (Codex)' }))];
+  const history = Object.fromEntries(bucketTypes.map(period => [period, modelOptions.flatMap(({ id }) =>
+    periods(grouped.get(id), tokenPoint)[period].map(point => ({
+      ...point, modelId: id, estimatedCostSum: null, meanEstimatedCost: null,
+      costCoverage: coverage(point.trackedPromptCount, 0), currency: null,
+    })))]));
+  put('analytics/historical-consumption.json', { modelOptions, periods: history, coverage: aggregate.coverage,
+    method: 'Sum of reconciled root tokens divided by measured prompts in each UTC period. Historical estimates unavailable.' });
+  put('analytics/published-prompts.json', { approvedPromptCount: published.length, prompts: published });
+  for (const { record, detail } of publicRecords) put('prompts/' + record.slug + '/detail.json', detail, { coverage: detail.coverage });
+  put('analytics/efficiency-evidence.json', { comparisons: [], methodology: 'No matched execution comparison has been approved for this snapshot.',
+    coverage: emptyCoverage });
+  put('analytics/categories.json', categoryData(cohort));
+  put('analytics/evolution.json', { versions: [],
+    improvements: (evidence.context.improvements ?? []).map(row => ({ slug: row.slug, title: row.title,
+      outcome: 'Measured planning packet bytes', investmentTokens: null, tokensSavedPerAcceptedExecution: null, executionsToRecover: null })),
+    comparisons: [], coverage: emptyCoverage });
+  addCapabilities(db, put, cohort, publicRecords, cutoff);
+  return { output, sourceRows: cohort.length, coverage: aggregate.coverage };
+}
+
+export const existingPublicSlugs = new Set(promptReceipts.map(row => row.id));
+
+export function matchesPublishedRoot(slug, prompt) {
+  const execution = promptReceipts.find(row => row.id === slug);
+  const root = execution?.streams.find(stream => stream.parent === null);
+  return !!root && prompt.started === execution.started && prompt.finished === execution.finished
+    && total(prompt.usage) !== null && total(prompt.usage) === total(root.exclusive);
+}
+
+export function approvedPromptSlugsThrough(cutoff) {
+  return new Set(promptReceipts.filter(receipt => Date.parse(receipt.cutoff) <= Date.parse(cutoff)).map(receipt => receipt.id));
+}

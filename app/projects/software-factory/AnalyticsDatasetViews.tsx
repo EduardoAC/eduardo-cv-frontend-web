@@ -74,7 +74,9 @@ export function OverviewEvolution({ children }: { children: ReactNode }) {
     const unit = text(payload.unit, 'tokens');
     return <article className={overview.panel}>
       <h3>Original Evolution consumption</h3>
-      <p>{text(payload.scope)} · {amount(payload.total, unit)}</p>
+      <p>{text(payload.scope)} · {amount(payload.total, unit)}.
+        {typeof payload.sourceCutoffUtc === 'string' && <> Published scope through <time dateTime={payload.sourceCutoffUtc}>
+          {payload.sourceCutoffUtc.slice(0, 10)}</time> UTC.</>}</p>
       <div className={overview.datasetComposition} aria-hidden="true" style={{ background: 'conic-gradient(' + stops.join(', ') + ')' }} />
       <dl className={overview.legend}>{parts.map(({ name, value }) => <div key={name}><dt>{name}</dt><dd>{amount(value, unit)}</dd></div>)}</dl>
       {typeof payload.unallocated === 'number' && <p>{amount(payload.unallocated)} unallocated {unit}</p>}

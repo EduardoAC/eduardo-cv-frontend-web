@@ -142,7 +142,7 @@ export function publicAnalyticsFixture() {
   for (const [logical, payload] of Object.entries(payloads)) {
     const snapshotId = digest(JSON.stringify(payload));
     const body = JSON.stringify({
-      schemaVersion: 1, snapshotId, cutoffUtc: cutoff, generatedAtUtc: cutoff, scope: 'Synthetic verification',
+      schemaVersion: 1, logicalPath: logical, snapshotId, cutoffUtc: cutoff, generatedAtUtc: cutoff, scope: 'Synthetic verification',
       units: 'tokens, USD estimates and invocations', method: 'Synthetic verification', coverage, payload,
     });
     const hash = digest(body);

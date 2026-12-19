@@ -72,7 +72,7 @@ async function dataset(key: string): Promise<DatasetState> {
   }
   const document = await requestJson(file);
   const payload = asRow(document.payload);
-  if (document.schemaVersion !== entry.schemaVersion
+  if (document.schemaVersion !== entry.schemaVersion || document.logicalPath !== key
     || !registry.sharedEnvelope.required.every(field => Object.prototype.hasOwnProperty.call(document, field))
     || !contract.requiredPayloadFields.every(field => Object.prototype.hasOwnProperty.call(payload, field))) return { status: 'unavailable' };
   return { status: 'ready', payload, coverage: asRow(document.coverage), metadata: document };
