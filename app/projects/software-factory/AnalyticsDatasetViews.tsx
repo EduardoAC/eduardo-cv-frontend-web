@@ -71,31 +71,30 @@ export function OverviewEvolution({ children }: { children: ReactNode }) {
     const reconciles = total > 0 && parts.every(row => Number.isFinite(row.value) && row.value >= 0)
       && Math.abs(parts.reduce((sum, part) => sum + part.value, 0) - total) < 0.000001;
     if (!reconciles) return children;
-    const palette = ['var(--color-link)', 'var(--color-warning)', 'var(--color-success)', 'var(--color-text-secondary)'];
-    let position = 0;
-    const stops = parts.map(({ value }, index) => {
-      const start = position;
-      position += value / total * 100;
-      return palette[index % palette.length] + ' ' + start + '% ' + position + '%';
-    });
     const unit = text(payload.unit, 'tokens');
     return <article className={overview.panel}>
       <h3>Original Evolution consumption</h3>
       <p>{text(payload.scope)} · {amount(payload.total, unit)}.
         {typeof payload.sourceCutoffUtc === 'string' && <> Published scope through <time dateTime={payload.sourceCutoffUtc}>
           {payload.sourceCutoffUtc.slice(0, 10)}</time> UTC.</>}</p>
-      <div className={overview.datasetComposition} aria-hidden="true" style={{ background: 'conic-gradient(' + stops.join(', ') + ')' }} />
-      <dl className={overview.legend}>{parts.map(({ name, value }) => <div key={name}><dt>{name}</dt><dd>{amount(value, unit)}</dd></div>)}</dl>
+      {/* One slice dominated the former pie chart, so the parts are listed with their values only. */}
+      <dl className={overview.legend + ' ' + overview.plainLegend}>{parts.map(({ name, value }) => <div key={name}><dt>{name}</dt><dd>{amount(value, unit)}</dd></div>)}</dl>
       {typeof payload.unallocated === 'number' && <p className={styles.note}>{amount(payload.unallocated)} unallocated {unit}</p>}
       <Coverage value={payload.coverage} />
       <Dataset file="overview/original-evolution-agents.json" label="Original Evolution agent evidence">
         {agents => <EditorialProse><h4>Agent evidence</h4>
-          <p>Direct orchestration {amount(agents.orchestration, unit)}. Unallocated {amount(agents.unallocated, unit)}.</p>
-          <ul>{rows(agents.agents).map(row =>
-          <li key={text(row.slug)}><RecordLink kind="agents" slug={row.slug}>{text(row.name)}</RecordLink>
-            {' · '}{count(row.invocationCount, 'invocation')} · {amount(asRow(row.measuredUsage).totalTokens, 'tokens')}
-            {' · '}{text(row.attributionBasis, 'Attribution unavailable')}
-            {' · '}{estimatedCost(row.estimatedCost, row.currency)}</li>)}</ul></EditorialProse>}
+          {/* Summary entries stay lean: name and key figures. Unknown values, costs and caveats live on the
+              agent's own page, and a caveat shared by every entry is stated once. */}
+          {(finite(agents.orchestration) !== null || finite(agents.unallocated) !== null) && <p>
+            {finite(agents.orchestration) !== null && <>Direct orchestration {amount(agents.orchestration, unit)}. </>}
+            {finite(agents.unallocated) !== null && <>Unallocated {amount(agents.unallocated, unit)}.</>}</p>}
+          <ul>{rows(agents.agents).map(row => {
+            const tokens = finite(asRow(row.measuredUsage).totalTokens);
+            return <li key={text(row.slug)}><RecordLink kind="agents" slug={row.slug}>{text(row.name)}</RecordLink>
+              {' · '}{count(row.invocationCount, 'invocation')}{tokens !== null && <> · {amount(tokens, 'tokens')}</>}</li>;
+          })}</ul>
+          {Array.from(new Set(rows(agents.agents).map(row => text(row.attributionBasis, '')).filter(Boolean)))
+            .map(basis => <p key={basis} className={styles.note}>{basis}.</p>)}</EditorialProse>}
       </Dataset>
       <Dataset file="overview/original-evolution-prompts.json" label="Original Evolution prompt evidence">
         {prompts => <EditorialProse><h4>Prompt evidence</h4>
@@ -271,18 +270,12 @@ export function CapabilityDatasetStats({ kind, slug, children }: { kind: Capabil
   return <Dataset file={kind + '/index.json'} fallback={children}>{payload => {
     const entry = rows(payload.capabilities).find(row => row.slug === slug);
     if (!entry) return children;
-    const coverage = asRow(entry.coverage);
-    const period = asRow(entry.dateRange ?? payload.dateRange);
     const observed = finite(entry.invocationCount);
-    return <>
-      {count(entry.distinctPromptCount, 'distinct prompt')} · {count(entry.invocationCount, 'invocation')}
-      {' · '}Version {text(entry.version)} · {observed === 0 ? 'No tokens recorded' : amount(asRow(entry.observedUsage).totalTokens, 'tokens')}
-      {' · '}{estimatedCost(entry.estimatedCost, entry.currency)}.
-      {' '}{amount(coverage.measuredCount)} of {amount(coverage.eligibleCount)} measured.
-      {' '}{typeof period.from === 'string' && typeof period.through === 'string'
-        ? 'UTC coverage ' + period.from + ' to ' + period.through + '.' : 'Activity period unavailable.'}
-      {observed === 0 && <> Configured, with no recorded invocations in this period.</>}
-    </>;
+    // Directory cards stay lean: how often the capability ran and, when measured, its tokens. Prompts, version,
+    // cost and coverage belong to the capability's own page.
+    if (observed === 0) return <>Configured, with no recorded invocations in this period.</>;
+    const tokens = finite(asRow(entry.observedUsage).totalTokens);
+    return <>{count(entry.invocationCount, 'invocation')}{tokens !== null && <> · {amount(tokens, 'tokens')}</>}</>;
   }}</Dataset>;
 }
 

@@ -689,12 +689,16 @@ test('O03–O12/O17: public analytics renders independent datasets through the e
       await capture('prompt');
       for (const [kind, slug] of [['agents', 'engineering-quality-reviewer'], ['skills', 'software-factory'], ['tools', 'shell']]) {
         await visitUnclipped(root + '/' + kind);
-        await expect(page.getByText('1 distinct prompt', { exact: false }).first()).toBeVisible();
+        // Directory cards stay lean: invocations and measured tokens only. The detail page holds the rest.
         await expect(page.getByText((kind === 'skills' ? '3' : '2') + ' invocations', { exact: false }).first()).toBeVisible();
         await expect(page.getByText('Configured, with no recorded invocations in this period.', { exact: false }).first()).toBeVisible();
-        if (kind === 'agents') await expect(page.getByText('Estimated cost 0.12 USD', { exact: false }).first()).toBeVisible();
+        for (const detail of [/distinct prompt/, /UTC coverage/, /Estimated cost/, /unavailable/i, /Version \d/])
+          await expect(page.locator('main').getByText(detail)).toHaveCount(0);
         await capture(kind + '-catalogue');
         await visitUnclipped(root + '/' + kind + '/' + slug);
+        const recorded = page.getByRole('region', { name: 'Recorded activity' });
+        await expect(recorded.locator('div').filter({ has: page.getByText('Distinct prompts', { exact: true }) }).locator('dd')).toHaveText('1');
+        if (kind === 'agents') await expect(recorded.locator('div').filter({ has: page.getByText('Estimated cost', { exact: true }) }).locator('dd')).toHaveText('0.12 USD');
         await expect(page.getByRole('heading', { name: 'Activity over time' })).toBeVisible();
         await expect(page.getByRole('heading', { name: 'Consumption over time' })).toBeVisible();
         await expect(page.getByText('Cost unavailable', { exact: false }).first()).toBeVisible();

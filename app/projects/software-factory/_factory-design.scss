@@ -12,7 +12,6 @@ $card-gap: clamp(1rem, 1.8vw, 1.5rem);
 $card-padding: clamp(1rem, 2.3vw, 1.55rem);
 $section-space: clamp(1.7rem, 4vw, 3.25rem);
 $card-radius: 1rem;
-$prose-measure: 72ch;
 $control-radius: 0.5rem;
 
 @mixin panel {
@@ -55,11 +54,10 @@ $control-radius: 0.5rem;
 }
 
 // Paragraphs keep the Blog content face. Inline elements inherit their container's face and size instead of the
-// global element rules, so a paragraph, control or axis never mixes faces. Prose keeps a readable measure; tables,
-// charts and panels do not.
+// global element rules, so a paragraph, control or axis never mixes faces. Sections without images use the full
+// content width (owner preference, 2026-12-19).
 @mixin body-reset {
   :where(a, time, span) { font: inherit; }
-  :where(p) { max-inline-size: $prose-measure; }
 }
 
 // One form-field style for every Factory filter: 14px semibold text with a 3:1 contrast border.

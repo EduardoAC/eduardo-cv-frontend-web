@@ -26,6 +26,7 @@
 }
 
 .hero .lead {
+  max-inline-size: none;
   margin-block-end: 0.35rem;
 }
 
@@ -190,7 +191,7 @@ a.textAction {
   :is(th, td):last-child { text-align: end; font-variant-numeric: tabular-nums; }
 }
 
-.composition, .datasetComposition, .legend {
+.composition, .legend {
   --cached: var(--color-link);
   --uncached: var(--color-warning);
   --output: var(--color-success);
@@ -206,13 +207,6 @@ a.textAction {
   span:nth-child(1) { background: var(--cached); }
   span:nth-child(2) { background: var(--uncached); }
   span:nth-child(3) { background: var(--output); }
-}
-
-.datasetComposition {
-  block-size: clamp(7rem, 22vw, 10rem);
-  aspect-ratio: 1;
-  margin: 1rem auto;
-  border-radius: 50%;
 }
 
 .legend {
@@ -431,3 +425,6 @@ a.textAction {
   .chart .partialBar { fill-opacity: 1; }
   .chartFilter select { border-color: ButtonText; }
 }
+
+// A list of parts without a chart has no colour key.
+.plainLegend { margin-block: 1rem; dt::before { content: none; } }

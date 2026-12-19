@@ -41,7 +41,8 @@ export default async function DirectoryPage(props: Props) {
           summary={capabilitySummary(entity)} action={actions[kind]}>
           <small className={styles.cardMeta}><CapabilityDatasetStats kind={kind} slug={entity.slug}>{observed > 0
             ? `${observed.toLocaleString('en-GB')} recorded ${unit}${observed === 1 ? '' : 's'}`
-            : 'Archive usage unavailable'}</CapabilityDatasetStats></small>
+            // Unknown usage is left off the card rather than shown as a placeholder; the detail page explains it.
+            : null}</CapabilityDatasetStats></small>
         </EditorialCard>;
       })}
     </EditorialCards>
