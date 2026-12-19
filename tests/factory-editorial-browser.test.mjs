@@ -119,9 +119,9 @@ test('overview exposes the verified four-root chart, exact period means and no p
     const reviewers = page.getByRole('article').filter({ hasText: 'Separately measured reviewer streams' });
     await expect(reviewers.getByRole('link')).toHaveCount(5);
     await page.addScriptTag({ content: axe.source });
-    const serious = await page.evaluate(async () =>
-      (await window.axe.run('main')).violations.filter(({ impact }) => ['critical', 'serious'].includes(impact)));
-    assert.deepEqual(serious.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) })), []);
+    const violations = await page.evaluate(async () =>
+      (await window.axe.run('main')).violations);
+    assert.deepEqual(violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) })), []);
     assert.deepEqual(errors, [], 'Overview should hydrate without errors');
     await page.close();
   }
@@ -635,7 +635,7 @@ test('O03–O12/O17: public analytics renders independent datasets through the e
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, section);
         await page.addScriptTag({ content: axe.source });
         const violations = await page.evaluate(async () =>
-          (await window.axe.run('main')).violations.filter(({ impact }) => ['critical', 'serious'].includes(impact)));
+          (await window.axe.run('main')).violations);
         assert.deepEqual(violations.map(({ id }) => id), [], section + ' at ' + width + ' ' + theme);
         if (screenshotFolder) await page.screenshot({ path: path.join(screenshotFolder, section + '-' + width + '-' + theme + '.png'), fullPage: true });
       };
@@ -758,7 +758,7 @@ test('O17: exact analytics values keep headers and UTC dates intact in a local s
   }
 });
 
-test('the approved static snapshot renders Overview and Analytics without overflow, errors or serious axe violations',
+test('the approved static snapshot renders Overview and Analytics without overflow, errors or axe violations',
   { skip: !approvedSnapshot && 'No approved snapshot in the export' }, async (t) => {
     const newPage = await exportBrowser(t);
     for (const width of [375, 768, 1440]) for (const theme of ['light', 'dark']) {
@@ -772,9 +772,9 @@ test('the approved static snapshot renders Overview and Analytics without overfl
         await page.waitForLoadState('networkidle');
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, route + ' ' + width);
         await page.addScriptTag({ content: axe.source });
-        const serious = await page.evaluate(async () =>
-          (await window.axe.run('main')).violations.filter(({ impact }) => ['critical', 'serious'].includes(impact)));
-        assert.deepEqual(serious.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) })), [],
+        // Acceptance requires zero violations at every impact level, not only serious ones.
+        const violations = await page.evaluate(async () => (await window.axe.run('main')).violations);
+        assert.deepEqual(violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map(({ target }) => target) })), [],
           route + ' ' + width + ' ' + theme);
       }
       assert.deepEqual(errors, []);
