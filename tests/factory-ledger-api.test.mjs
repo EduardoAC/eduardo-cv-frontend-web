@@ -141,6 +141,17 @@ test('O13: failed v1 upgrade rolls back and an accepted upgrade replays idempote
     assert.equal(approved.prepare('SELECT count(*) AS count FROM prompts').get().count, 2);
     assert.equal(approved.prepare('SELECT count(*) AS count FROM ledger_migrations').get().count, 1);
   } finally { approved.close(); }
+  const preserved = path.join(source, 'pre-migration');
+  assert.equal(fs.statSync(preserved).mode & 0o077, 0);
+  const copies = fs.readdirSync(preserved).filter(name => /^evolution-v1-.*\.sqlite$/.test(name)).sort();
+  assert.ok(copies.length >= 1);
+  const copy = path.join(preserved, copies.at(-1));
+  assert.equal(fs.statSync(copy).mode & 0o077, 0);
+  const restorable = new DatabaseSync(copy, { readOnly: true });
+  try {
+    assert.equal(restorable.prepare('PRAGMA user_version').get().user_version, 1);
+    assert.equal(restorable.prepare('SELECT count(*) AS count FROM prompts').get().count, 2);
+  } finally { restorable.close(); }
 });
 
 test('O02: terminal history controls both API views while newer live evidence is provisional', async (t) => {

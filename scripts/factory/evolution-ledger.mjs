@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { atomicWrite, privateDirectory } from './execution-store.mjs';
 
@@ -36,6 +36,7 @@ export function openLedger(directory, readOnly = false) {
       migrationAudit(db);
       return db;
     }
+    if (version) preserveBeforeMigration(db, directory, version);
     transaction(db, () => {
       const current = db.prepare('PRAGMA user_version').get().user_version;
       if (!current) initializeLedgerV1(db);
@@ -47,6 +48,18 @@ export function openLedger(directory, readOnly = false) {
     db.close();
     throw error;
   }
+}
+
+// Keep a consistent owner-only copy before any automatic schema upgrade so that an older
+// release can still be restored. A failed copy stops the upgrade.
+function preserveBeforeMigration(db, directory, version) {
+  const folder = path.join(directory, 'pre-migration');
+  privateDirectory(folder);
+  const file = path.join(folder, 'evolution-v' + version + '-' + new Date().toISOString().replace(/[:.]/g, '-')
+    + '-' + randomUUID() + '.sqlite');
+  fs.closeSync(fs.openSync(file, 'wx', 0o600));
+  db.prepare('VACUUM INTO ?').run(file);
+  return file;
 }
 
 export function transaction(db, action) {

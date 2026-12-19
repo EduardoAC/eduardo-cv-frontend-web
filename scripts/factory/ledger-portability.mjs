@@ -49,6 +49,17 @@ function stageDirectory(destination) {
   return fs.mkdtempSync(path.join(parent, '.factory-stage-'));
 }
 
+// Claim the destination atomically so an entry created after the earlier check is never replaced.
+function claimStage(stage, destination) {
+  fs.mkdirSync(destination, { mode: 0o700 });
+  try {
+    for (const name of fs.readdirSync(stage)) fs.renameSync(path.join(stage, name), path.join(destination, name));
+  } catch (error) {
+    fs.rmSync(destination, { recursive: true, force: true });
+    throw error;
+  }
+}
+
 export async function backupLedger(db, directory) {
   const stage = stageDirectory(directory);
   const file = path.join(stage, databaseName);
@@ -60,7 +71,7 @@ export async function backupLedger(db, directory) {
     finally { snapshot.close(); }
     const receipt = { format: 1, database: databaseName, ...inspectBackup(file) };
     atomicWrite(path.join(stage, manifestName), receipt, false);
-    fs.renameSync(stage, directory);
+    claimStage(stage, directory);
     return receipt;
   } finally {
     fs.rmSync(stage, { recursive: true, force: true });
@@ -82,7 +93,7 @@ export function restoreLedger(backupDirectory, destination) {
     if (!Object.entries(inspected).every(([key, value]) => JSON.stringify(value) === JSON.stringify(receipt[key]))) {
       throw Error('Portable backup checksum or schema mismatch.');
     }
-    fs.renameSync(stage, destination);
+    claimStage(stage, destination);
     return inspected;
   } finally {
     fs.rmSync(stage, { recursive: true, force: true });
