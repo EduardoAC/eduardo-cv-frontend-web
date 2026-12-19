@@ -98,7 +98,7 @@ export default function FactoryMethodology() {
           <ul className={styles.limitations}>
             {telemetry.limitations.map((limitation) => <li key={limitation}>{limitation}</li>)}
           </ul>
-          <p className={styles.methodVersion}>Projection schema {telemetry.schema_version} · Methodology {telemetry.methodology_version} · Snapshot date {telemetry.generated_at ?? 'unavailable'} · Coverage {formatMetric(measurement.usage_coverage_percent, '%')}</p>
+          <p className={styles.methodVersion}>Reference telemetry: projection schema {telemetry.schema_version} · Methodology {telemetry.methodology_version} · Snapshot date {telemetry.generated_at ?? 'unavailable'} · Coverage {formatMetric(measurement.usage_coverage_percent, '%')}</p>
         </div>
       </section>
 

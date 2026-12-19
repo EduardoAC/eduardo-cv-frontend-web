@@ -640,7 +640,7 @@ test('O03–O12/O17: public analytics renders independent datasets through the e
         if (screenshotFolder) await page.screenshot({ path: path.join(screenshotFolder, section + '-' + width + '-' + theme + '.png'), fullPage: true });
       };
       await visitUnclipped(root);
-      const average = page.getByRole('region', { name: 'Average tokens per execution', exact: true });
+      const average = page.getByRole('region', { name: 'Average tokens per tracked prompt', exact: true });
       await expect(average.getByText('3 of 4 tracked prompts', { exact: false }).first()).toBeVisible();
       await expect(page.getByRole('link', { name: 'Engineering quality reviewer', exact: true }).first()).toBeVisible();
       await expect(page.getByText('80 unallocated tokens', { exact: false }).first()).toBeVisible();
@@ -679,7 +679,7 @@ test('O03–O12/O17: public analytics renders independent datasets through the e
       await expect(skillSummary.getByText('3 invocations', { exact: false })).toBeVisible();
       const toolSummary = page.getByRole('region', { name: 'Tool summary' });
       await expect(toolSummary.getByText('2 invocations', { exact: false })).toBeVisible();
-      const reconciliation = page.getByRole('region', { name: 'Cost reconciliation' });
+      const reconciliation = page.getByRole('region', { name: 'Token and cost reconciliation' });
       await expect(reconciliation.getByText('300 observed tokens', { exact: false })).toBeVisible();
       await expect(reconciliation.getByText('220 exclusively attributed tokens', { exact: false })).toBeVisible();
       await expect(reconciliation.getByText('80 unallocated tokens', { exact: false })).toBeVisible();
@@ -695,7 +695,7 @@ test('O03–O12/O17: public analytics renders independent datasets through the e
         await capture(kind + '-catalogue');
         await visitUnclipped(root + '/' + kind + '/' + slug);
         await expect(page.getByRole('heading', { name: 'Activity over time' })).toBeVisible();
-        await expect(page.getByRole('heading', { name: 'Cost over time' })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Consumption over time' })).toBeVisible();
         await expect(page.getByText('Cost unavailable', { exact: false }).first()).toBeVisible();
         const links = kind === 'agents' ? ['skills/software-factory', 'tools/shell']
           : kind === 'skills' ? ['agents/engineering-quality-reviewer', 'tools/shell']
@@ -729,8 +729,8 @@ test('O09/O20: a missing capability cost asset does not remove the independent a
   const newPage = await exportBrowser(t, assets);
   const page = await newPage(768, 'dark');
   await visit(page, root + '/agents/engineering-quality-reviewer');
-  const cost = page.getByRole('region', { name: 'Cost over time' });
-  await expect(cost.getByText(/cost over time data unavailable/i)).toBeVisible();
+  const cost = page.getByRole('region', { name: 'Consumption over time' });
+  await expect(cost.getByText(/consumption over time data unavailable/i)).toBeVisible();
   const activity = page.getByRole('region', { name: 'Activity over time' });
   await expect(activity.getByText('2 invocations', { exact: false }).first()).toBeVisible();
 });
@@ -740,7 +740,7 @@ test('O17: exact analytics values keep headers and UTC dates intact in a local s
   for (const width of [320, 375]) for (const theme of ['light', 'dark']) {
     const page = await newPage(width, theme);
     await visit(page, root);
-    const average = page.getByRole('region', { name: 'Average tokens per execution' });
+    const average = page.getByRole('region', { name: 'Average tokens per tracked prompt' });
     await average.getByText('Exact values and coverage', { exact: true }).click();
     const table = average.getByRole('region', { name: 'Mean tokens exact values' });
     const metrics = await table.evaluate(node => ({

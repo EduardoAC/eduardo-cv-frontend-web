@@ -46,7 +46,7 @@ export default async function ImprovementPage(props: Props) {
           <dt>Shared investment</dt><dd>{change.investment}</dd>
           <dt>Comparable outcomes</dt><dd>No matched accepted tasks are linked to this improvement.
             <Link href={improvementPath + '#efficiency'}> See the comparison criteria and evidence.</Link></dd>
-          <dt>Savings and break-even</dt><dd>Unavailable for this improvement.</dd>
+          <dt>Savings and break-even</dt><dd>Not established for this improvement.</dd>
         </dl>
         <p><Link href={caseStudyPath}>Read the feature case study</Link> · <Link href={analyticsPath}>Inspect the accounting method</Link></p>
         <h2>What I can reuse</h2>

@@ -59,7 +59,9 @@ export default function PromptCatalogue({ rows: referenceRows }: { rows: Catalog
         <small>{row.href ? 'Published cutoff' : 'Root window through'} <time dateTime={row.cutoff}>
           {row.cutoff.replace('T', ' ').replace('Z', ' UTC')}
         </time></small>
-        {row.category && <small>{row.category} · {row.workflow} · {row.tokens?.toLocaleString('en-GB') ?? 'Unavailable'} tokens
+        {row.category && <small>{row.category === 'Unavailable' ? 'Category unavailable' : row.category}
+          {' · '}{row.workflow === 'Unavailable' ? 'Workflow unavailable' : row.workflow}
+          {' · '}{row.tokens === null || row.tokens === undefined ? 'Tokens unavailable' : row.tokens.toLocaleString('en-GB') + ' tokens'}
           {' · '}{row.cost === null || row.cost === undefined ? 'Cost unavailable' : row.cost.toLocaleString('en-GB') + ' estimated cost'}</small>}
       </div>
       <a href={row.json} download aria-label={'Download JSON for ' + row.label}>JSON</a>

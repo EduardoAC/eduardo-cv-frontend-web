@@ -169,7 +169,7 @@ export default function SoftwareFactoryPage() {
             </div>
             <dl className={styles.investment}>
               <div><dt>Shared preflight investment</dt><dd>{compactTokens(feature.setupUsage.total_tokens)} tokens</dd></div>
-              <div><dt>Savings &amp; break-even</dt><dd>Not established</dd></div>
+              <div><dt>Savings and break-even</dt><dd>Not established</dd></div>
             </dl>
           </div>
         </article>

@@ -9,15 +9,24 @@ type Period = keyof typeof periods;
 type Measure = 'tokens' | 'estimatedCost' | 'activity';
 const labels = { tokens: 'Mean tokens', estimatedCost: 'Mean estimated cost', activity: 'Recorded invocations' };
 const format = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 });
+// Axis ticks use compact whole numbers ("14.3M") so they fit the fixed axis column.
+const tick = new Intl.NumberFormat('en-GB', { notation: 'compact', maximumFractionDigits: 1 });
+// A word unit names the missing value ("Tokens unavailable"). Abbreviated units are named in words, and a currency
+// code or no unit gives plain "Unavailable" where a label already names the value.
+const unitNames: Record<string, string> = { ms: 'duration', bytes: 'size', 'bytes context': 'context size' };
+const missing = (unit: string) => {
+  const name = unitNames[unit] ?? unit;
+  return /^[a-z]/.test(name) ? name[0].toUpperCase() + name.slice(1) + ' unavailable' : 'Unavailable';
+};
 
 export function amount(value: unknown, unit = '') {
   const number = finite(value);
-  return number === null ? 'Unavailable' : format.format(number) + (unit ? ' ' + unit : '');
+  return number === null ? missing(unit) : format.format(number) + (unit ? ' ' + unit : '');
 }
 
 export function count(value: unknown, singular: string, plural = singular + 's') {
   const number = finite(value);
-  return number === null ? 'Unavailable' : format.format(number) + ' ' + (number === 1 ? singular : plural);
+  return number === null ? missing(plural) : format.format(number) + ' ' + (number === 1 ? singular : plural);
 }
 
 export default function AnalyticsDatasetChart({ payload, historical = false, capability }: {
@@ -50,6 +59,11 @@ export default function AnalyticsDatasetChart({ payload, historical = false, cap
   const totalMeasured = points.reduce((sum, point) => sum + (point.measured ?? 0), 0);
   const titleText = capability === 'cost' && measure === 'tokens' ? 'Observed tokens' : labels[measure];
 
+  // A capability with no recorded activity gets one status line instead of an empty chart and filters.
+  const inactive = capability && rows(asRow(payload.periods).week).every(row =>
+    (finite(row.invocationCount) ?? 0) === 0 && (finite(asRow(row.coverage).eligibleCount) ?? 0) === 0);
+  if (inactive) return <p className={styles.trend + ' ' + styles.note}>No recorded invocations in the published period.</p>;
+
   return <div className={styles.trend + " " + styles.datasetTrend}>
     <fieldset className={styles.controls}>
       <legend>Filter {historical ? 'historical consumption' : 'the chart'}</legend>
@@ -72,7 +86,7 @@ export default function AnalyticsDatasetChart({ payload, historical = false, cap
       <figcaption id={title}>{titleText} by {period}</figcaption>
       <div className={styles.plot}>
         {known.length > 0 && <>
-          <div className={styles.axis} aria-hidden="true">{[1, 0.5, 0].map(ratio => <span key={ratio}>{amount(max * ratio)}</span>)}</div>
+          <div className={styles.axis} aria-hidden="true">{[1, 0.5, 0].map(ratio => <span key={ratio}>{tick.format(max * ratio)}</span>)}</div>
           <svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
             {[0, 59.5, 119].map(y => <line key={y} x1="0" x2="1000" y1={y} y2={y} vectorEffect="non-scaling-stroke" />)}
             {points.map(({ start, value }, index) => value !== null && <rect key={start}
@@ -102,7 +116,7 @@ export default function AnalyticsDatasetChart({ payload, historical = false, cap
         <table className={styles.table}>
           <caption>{titleText} and measurement coverage. Weeks start on Monday in UTC.</caption>
           <thead><tr><th scope="col">Period starts</th><th scope="col">{titleText}</th>
-            {!capability && <th scope="col">Period total</th>}<th scope="col">Measured</th><th scope="col">Prompts</th></tr></thead>
+            {!capability && <th scope="col">Period total</th>}<th scope="col">Measured</th><th scope="col">{capability ? 'Eligible' : 'Prompts'}</th></tr></thead>
           <tbody>{points.map(point => <tr key={point.start}>
             <th scope="row"><time dateTime={point.start}>{point.start}</time>{point.end && <small> to {point.end}</small>}</th>
             <td>{amount(point.value, point.unit)}</td>{!capability && <td>{amount(point.sum, point.unit)}</td>}

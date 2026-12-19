@@ -6,7 +6,11 @@ import ArchiveTrend from './ArchiveTrend';
 import { EditorialProse } from './FactoryEditorial';
 import styles from './ArchiveAnalytics.module.scss';
 
-const hours = (milliseconds: number) => (milliseconds / 3_600_000).toLocaleString('en-GB', { maximumFractionDigits: 2 }) + ' h';
+// Shows short totals in seconds or minutes so a measured duration never rounds to 0 h.
+const hours = (milliseconds: number) => milliseconds < 60_000
+  ? (milliseconds / 1000).toLocaleString('en-GB', { maximumFractionDigits: 2 }) + ' s'
+  : milliseconds < 3_600_000 ? (milliseconds / 60_000).toLocaleString('en-GB', { maximumFractionDigits: 1 }) + ' min'
+    : (milliseconds / 3_600_000).toLocaleString('en-GB', { maximumFractionDigits: 2 }) + ' h';
 const number = (value: number) => value.toLocaleString('en-GB');
 const amount = (value: ArchiveMeasures) => value.measured ? number(value.tokens) : 'Unavailable';
 const elapsed = (value: ArchiveMeasures) => value.timed ? hours(value.milliseconds) : 'Unavailable';
@@ -58,7 +62,7 @@ function MeasureTable({ caption, label, rows, activity = 'Executions' }: {
   caption: string; label: string; rows: { id: string; label: ReactNode; measures: ArchiveMeasures }[]; activity?: string;
 }) {
   return <div className={styles.tableRegion} tabIndex={0} role="region" aria-label={caption}>
-    <table className={styles.table}>
+    <table className={styles.table + ' ' + styles.measureTable}>
       <caption>{caption}</caption>
       <thead><tr><th scope="col">{label}</th><th scope="col">{activity}</th><th scope="col">Observed tokens</th>
         <th scope="col">Summed time</th><th scope="col">Failed</th><th scope="col">Interrupted</th></tr></thead>

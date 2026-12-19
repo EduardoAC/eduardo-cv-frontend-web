@@ -20,7 +20,7 @@
     font-size: clamp(1.2rem, 2vw, 1.6rem);
     font-variant-numeric: tabular-nums;
     font-weight: 650;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -32,6 +32,10 @@
   padding: clamp(0.8rem, 2.4vw, 1.5rem);
   text-align: start;
 }
+
+// Dataset text uses the section text size, not the global body size.
+.trend :is(p, li), .note { font-size: 1rem; line-height: 1.55; }
+.trend li a { font-size: inherit; }
 
 .trend .controls {
   display: flex;
@@ -95,19 +99,19 @@
   line { stroke: var(--color-border-subtle); }
 }
 
-// The axis column has a fixed width that fits labels up to 999,999,999, so changing a filter never
+// The axis column has a fixed width that fits compact tick labels such as "999.9M", so changing a filter never
 // resizes the plot. Tabular figures keep every label the same width per digit.
 .axis {
   display: flex;
   flex: none;
   flex-direction: column;
   justify-content: space-between;
-  inline-size: 11ch;
+  inline-size: 7ch;
   text-align: end;
 }
 
 .axis, .chartDates { color: var(--color-text-secondary); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
-.chartDates { display: flex; justify-content: space-between; padding-inline-start: calc(11ch + 0.5rem); }
+.chartDates { display: flex; justify-content: space-between; padding-inline-start: calc(7ch + 0.5rem); }
 .chartDates time { font-size: inherit; }
 .disclosure { margin-block-start: 0.9rem; }
 .disclosure summary { cursor: pointer; font-weight: 600; margin-block-end: 0.45rem; }
@@ -128,7 +132,11 @@
   a { font-size: inherit; }
 }
 
-.tableRegion { overflow-x: auto; }
+// contain keeps a wide table from widening its ancestors: the region scrolls instead of the page.
+.tableRegion { overflow-x: auto; contain: inline-size; }
+// Six-column measure tables scroll inside their region instead of breaking row labels one character per line.
+.measureTable { min-inline-size: 32rem; }
+.measureTable th { overflow-wrap: normal; }
 .tableRegion:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 3px; }
 
 .literalPrompt {
@@ -157,7 +165,7 @@
 .datasetTrend .chartDates { min-block-size: 1.2rem; }
 
 @media (max-width: 800px) {
-  .datasetTrend .datasetStatus { min-block-size: 5.5rem; }
+  .datasetTrend .datasetStatus { min-block-size: 6.5rem; }
 }
 
 .datasetTrend .table {

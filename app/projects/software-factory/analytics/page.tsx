@@ -79,7 +79,7 @@ export default function AnalyticsPage() {
       <AnalyticsEvidenceDatasets />
       <section className={layout.section} aria-labelledby="cost">
         <EditorialProse>
-          <h2 id="cost">Cost per execution</h2>
+          <h2 id="cost">Consumption per execution</h2>
           <p>Compare measured consumption within the selected scope. A lower total may reflect less work rather than greater efficiency.</p>
           <p>The default view covers the recorded Factory execution series. Choose a specific stream to inspect its own window. The <Link href="#delivery-evidence">original Evolution delivery</Link> has a separate measurement boundary.</p>
         </EditorialProse>
