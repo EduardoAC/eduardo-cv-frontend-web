@@ -14,6 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { finalizeHistory, openLedger, recordHistory, recordInvocations, recordLive, transaction } from './evolution-ledger.mjs';
 import { codexModelUsage } from './factory-manifest.mjs';
 import { indexClaudeSession } from './claude-capture.mjs';
+import { readReceipts } from './capture-claude.mjs';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -75,7 +76,10 @@ export function backfillClaude(store, { claudeHome, project, dryRun = false }) {
   for (const name of fs.readdirSync(directory).filter((file) => /^[\w-]+\.jsonl$/.test(file))) {
     result.transcripts++;
     if (dryRun) continue;
-    const outcome = indexClaudeSession(store, { transcriptPath: path.join(directory, name), capture: 'backfill' });
+    // Prompts the hooks receipted keep their automatic provenance.
+    const submits = readReceipts(store, name.slice(0, -6)).filter((row) => row.event === 'UserPromptSubmit');
+    const outcome = indexClaudeSession(store, { transcriptPath: path.join(directory, name), capture: 'backfill',
+      receipts: submits.map((row) => row.digest).filter(Boolean), submits });
     for (const key of ['prompts', 'written', 'finalized', 'traces']) result[key] += outcome[key];
   }
   return result;

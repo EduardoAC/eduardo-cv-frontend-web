@@ -88,7 +88,7 @@ export async function handle(event, { store, project, claudeHome, now = () => ne
   let records = [];
   const options = { transcriptPath: transcript, capture: 'automatic',
     terminalPrompt: event.hook_event_name === 'Stop' ? event.prompt_id ?? null : null,
-    receipts: submits.map(row => row.digest).filter(Boolean), onRecords: (value) => { records = value; } };
+    receipts: submits.map(row => row.digest).filter(Boolean), submits, onRecords: (value) => { records = value; } };
   let result;
   try { result = indexClaudeSession(store, options, manifests); }
   catch (error) { throw Object.assign(error, { reason: error.reason ?? 'index-failed' }); }

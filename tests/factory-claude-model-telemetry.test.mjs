@@ -400,3 +400,17 @@ test('C13: an agent that finishes after its prompt is still updated, with a new 
   assert.equal(agentOutcome(), 'completed');
   assert.equal(fs.readdirSync(path.join(s.store, 'agent-traces', id)).length, 2);
 });
+
+test('C14: a prompt the hook observed live stays automatic even when a backfill indexed it first', async (t) => {
+  const s = session(t);
+  const options = { store: s.store, project, claudeHome: s.claudeHome, now: () => '2026-12-19T10:01:00.500Z' };
+  const base = { session_id: s.id, transcript_path: s.transcriptPath, cwd: project };
+  await handle({ ...base, hook_event_name: 'UserPromptSubmit', prompt_id: 'p2', prompt: 'PRIVATE TWO' }, options);
+  indexClaudeSession(s.store, { transcriptPath: s.transcriptPath, capture: 'backfill' });
+  await handle({ ...base, hook_event_name: 'Stop', prompt_id: 'p2' }, options);
+  const db = openLedger(path.join(s.store, 'evolution'), true);
+  try {
+    assert.equal(getPrompt(db, claudePromptId(s.id, 'p2')).capture, 'automatic');
+    assert.equal(getPrompt(db, claudePromptId(s.id, 'p1')).capture, 'backfill', 'an unobserved prompt keeps its backfill provenance');
+  } finally { db.close(); }
+});

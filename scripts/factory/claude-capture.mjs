@@ -163,7 +163,13 @@ const traceTool = (row) => ({ id: row.id, kind: row.kind, capability: row.capabi
   started: row.started, finished: row.finished, outcome: row.outcome });
 
 // Build ledger documents and invocations for every prompt in the session.
-export function claudeRecords({ transcriptPath, terminalPrompt = null, capture = 'automatic', receipts = [], cards = [] }) {
+// A submit receipt proves the hook observed a prompt live when it carries the prompt's native ID and was
+// written within a minute of the prompt's start. Such a prompt was captured automatically, whichever pass
+// indexes it first; a later receipt for an older prompt proves nothing.
+const LIVE_SUBMIT_MS = 60_000;
+
+export function claudeRecords({ transcriptPath, terminalPrompt = null, capture = 'automatic', receipts = [], cards = [],
+  submits = [] }) {
   const { session, prompts } = parseTranscript(fs.readFileSync(transcriptPath, 'utf8'));
   if (!session) return [];
   const subagents = readSubagents(transcriptPath);
@@ -178,6 +184,9 @@ export function claudeRecords({ transcriptPath, terminalPrompt = null, capture =
   }));
   return ordered.map((prompt, index) => {
     const id = claudePromptId(session, prompt.id);
+    const digest = [...prompt.digests].find(value => receipts.includes(value)) ?? null;
+    const observedLive = submits.some(row => row.promptId === prompt.id
+      && Math.abs(Date.parse(row.at) - Date.parse(prompt.started)) <= LIVE_SUBMIT_MS);
     const later = index < ordered.length - 1;
     const lastStop = [...prompt.responses.values()].at(-1)?.stop;
     const finished = later || prompt.id === terminalPrompt || lastStop === 'end_turn';
@@ -220,10 +229,9 @@ export function claudeRecords({ transcriptPath, terminalPrompt = null, capture =
     }
     const models = [...prompt.models];
     const agents = invocations.filter(row => row.kind === 'agent');
-    const digest = [...prompt.digests].find(value => receipts.includes(value)) ?? null;
     const document = {
       id, workflow, started: prompt.started, finished: outcome === 'stop_observed' ? null : prompt.last,
-      cutoff: prompt.last, outcome, provider: 'anthropic', client: 'claude-code', capture,
+      cutoff: prompt.last, outcome, provider: 'anthropic', client: 'claude-code', capture: observedLive ? 'automatic' : capture,
       // One serving model sets the single-model fields. Several leave them null and modelUsage splits them.
       servedModel: models.length === 1 ? models[0] : null, reportedModel: models.length === 1 ? models[0] : null,
       configuredModel: prompt.configuredModel, reasoning: prompt.effort, ...scopeCost(modelUsage),
@@ -239,7 +247,7 @@ export function claudeRecords({ transcriptPath, terminalPrompt = null, capture =
     const trace = traceFromClaudePrompt({ id, session, started: prompt.started, finished: document.finished,
       cutoff: prompt.last, outcome, configuredModel: prompt.configuredModel, effort: prompt.effort,
       responses: [...prompt.responses.values()], tools: promptTools, agents: traceAgents });
-    return { document, invocations, digest, nativePrompt: prompt.id, trace };
+    return { document, invocations, digest, observedLive, nativePrompt: prompt.id, trace };
   });
 }
 
@@ -258,10 +266,11 @@ export function indexClaudeSession(store, options, manifests = new Map()) {
     const invocationState = db.prepare('SELECT document FROM prompt_invocations WHERE prompt = ? ORDER BY id');
     transaction(db, () => {
       for (const record of records) {
-        const { document, invocations, digest, nativePrompt } = record;
+        const { document, invocations, digest, observedLive, nativePrompt } = record;
         const previous = getPrompt(db, document.id);
-        // The first capture's provenance is kept; a later replay never relabels it.
-        if (previous?.capture) document.capture = previous.capture;
+        // The first capture's provenance is kept; a later replay never relabels it. A prompt the hook observed
+        // live was first captured automatically, even if a backfill indexed it before the hook's Stop.
+        if (previous?.capture && !(previous.capture === 'backfill' && observedLive)) document.capture = previous.capture;
         const manifest = manifests.get(nativePrompt);
         const manifestId = manifest ? recordManifest(db, manifest) : null;
         const stored = db.prepare('SELECT live, manifest FROM prompts WHERE id = ?').get(document.id);
@@ -271,6 +280,8 @@ export function indexClaudeSession(store, options, manifests = new Map()) {
           const before = invocationState.all(document.id).map(row => row.document).join('\n');
           recordInvocations(db, document.id, invocations);
           if (invocationState.all(document.id).map(row => row.document).join('\n') !== before) changed.push(record);
+          if (!JSON.parse(db.prepare('SELECT history IS NOT NULL AS frozen FROM prompts WHERE id = ?').get(document.id).frozen)
+            && finalizeHistory(db, getPrompt(db, document.id))) finalized++;
           continue;
         }
         if (recordLive(db, document, manifestId).changes) {
