@@ -54,8 +54,8 @@ function PromptRefs({ refs }: { refs: unknown }) {
 
 export function OverviewAverage({ children }: { children: ReactNode }) {
   return <Dataset file="overview/average-tokens.json" fallback={children}>{payload =>
-    <section className={overview.panel} aria-labelledby="average-tokens-per-tracked-prompt">
-      <h3 id="average-tokens-per-tracked-prompt">Average tokens per tracked prompt</h3>
+    <section className={overview.panel} aria-labelledby="average-tokens-per-measured-prompt">
+      <h3 id="average-tokens-per-measured-prompt">Average tokens per measured prompt</h3>
       <p>{amount(payload.totalMeasuredPromptCount)} of {amount(payload.totalTrackedPromptCount)} tracked prompts have measured tokens.</p>
       <AnalyticsDatasetChart payload={payload} />
       <details className={styles.disclosure}><summary>Earlier published token series</summary>{children}</details>

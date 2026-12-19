@@ -640,7 +640,7 @@ test('O03–O12/O17: public analytics renders independent datasets through the e
         if (screenshotFolder) await page.screenshot({ path: path.join(screenshotFolder, section + '-' + width + '-' + theme + '.png'), fullPage: true });
       };
       await visitUnclipped(root);
-      const average = page.getByRole('region', { name: 'Average tokens per tracked prompt', exact: true });
+      const average = page.getByRole('region', { name: 'Average tokens per measured prompt', exact: true });
       await expect(average.getByText('3 of 4 tracked prompts', { exact: false }).first()).toBeVisible();
       await expect(page.getByRole('link', { name: 'Engineering quality reviewer', exact: true }).first()).toBeVisible();
       await expect(page.getByText('80 unallocated tokens', { exact: false }).first()).toBeVisible();
@@ -740,7 +740,7 @@ test('O17: exact analytics values keep headers and UTC dates intact in a local s
   for (const width of [320, 375]) for (const theme of ['light', 'dark']) {
     const page = await newPage(width, theme);
     await visit(page, root);
-    const average = page.getByRole('region', { name: 'Average tokens per tracked prompt' });
+    const average = page.getByRole('region', { name: 'Average tokens per measured prompt' });
     await average.getByText('Exact values and coverage', { exact: true }).click();
     const table = average.getByRole('region', { name: 'Mean tokens exact values' });
     const metrics = await table.evaluate(node => ({
@@ -762,6 +762,38 @@ test('O17: exact analytics values keep headers and UTC dates intact in a local s
 const snapshotRoutes = [root, root + '/analytics', root + '/executions/factory-evolution-hook-verification',
   root + '/agents', root + '/agents/evidence-scout', root + '/skills', root + '/skills/software-factory',
   root + '/tools', root + '/tools/shell'];
+
+test('O03: the approved Overview reconciles mean, observed total and coverage', async (t) => {
+  const directory = path.join(dist, 'factory-analytics');
+  const manifest = JSON.parse(fs.readFileSync(path.join(directory, 'manifest.json'), 'utf8'));
+  const file = manifest.datasets['overview/average-tokens.json'].file;
+  const { payload } = JSON.parse(fs.readFileSync(path.join(directory, file), 'utf8'));
+  const format = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 });
+  const newPage = await exportBrowser(t);
+  const page = await newPage(768, 'light');
+  await visit(page, root);
+  const average = page.getByRole('region', { name: 'Average tokens per measured prompt', exact: true });
+  const measured = format.format(payload.totalMeasuredPromptCount);
+  const tracked = format.format(payload.totalTrackedPromptCount);
+  await expect(average.getByText(`${measured} of ${tracked} tracked prompts have measured tokens.`)).toBeVisible();
+  const group = average.getByRole('group', { name: 'Filter the chart' }).getByRole('combobox', { name: 'Group by' });
+  await expect(group).toHaveValue('week');
+  await average.getByText('Exact values and coverage', { exact: true }).click();
+  for (const period of ['day', 'week', 'month']) {
+    await group.selectOption(period);
+    const bucket = payload.periods[period].find(row =>
+      row.tokenSum > 0 && row.measuredPromptCount > 0 && row.measuredPromptCount < row.trackedPromptCount);
+    assert.ok(bucket, period + ' has a partially measured cohort');
+    const row = average.getByRole('row', { name: new RegExp('^' + bucket.bucketStartUtc.slice(0, 10)) });
+    await expect(row).toBeVisible();
+    assert.deepEqual(await row.getByRole('cell').allTextContents(), [
+      format.format(bucket.tokenSum / bucket.measuredPromptCount) + ' tokens',
+      format.format(bucket.tokenSum) + ' tokens',
+      format.format(bucket.measuredPromptCount),
+      format.format(bucket.trackedPromptCount),
+    ]);
+  }
+});
 
 test('the approved static snapshot renders every analytics page without overflow, errors or axe violations',
   { skip: !approvedSnapshot && 'No approved snapshot in the export' }, async (t) => {
