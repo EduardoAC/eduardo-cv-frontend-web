@@ -55,6 +55,29 @@ def plan(impacts, release=False, full_page=False, scout=False, learning=False, p
             'validation_plan': validation_plan(impacts, release, full_page, p),
             'note': 'Existing task contract may require additional roles/gates; never drop them. Escalation is separate and finding-specific.'}
 
+def learning_context(document, impacts, full=False):
+    """Select tracked guidance by declared impact; retain unmatched and general text."""
+    if full or not impacts:
+        return document
+    selected = set(impacts)
+    known = load()['triggers'].keys()
+    lines = []
+    for line in document.splitlines(keepends=True):
+        prefix = '<!-- impacts: '
+        if prefix in line and line.startswith('| '):
+            text, _, marker = line.partition(prefix)
+            tags, _, suffix = marker.partition(' -->')
+            if not suffix:
+                lines.append(line)
+                continue
+            scope = set(tags.split())
+            if not scope or selected & scope or scope - known:
+                lines.append(text.rstrip() + suffix)
+        else:
+            lines.append(line)
+    return ''.join(lines)
+
+
 def design_evidence_findings(evidence):
     """Fail closed on the evidence requirements; reviewers still judge design."""
     findings = []
@@ -113,6 +136,8 @@ def main():
     parser.add_argument('--scout',action='store_true'); parser.add_argument('--learning',action='store_true')
     parser.add_argument('--resolve',type=Path); parser.add_argument('--validate',action='store_true')
     parser.add_argument('--design-evidence',type=Path)
+    parser.add_argument('--compact', action='store_true', help='Keep the same plan fields with compact JSON.')
+    parser.add_argument('--learning-context', action='store_true', help='Include the applicable tracked learning rows.')
     a=parser.parse_args()
     if a.design_evidence:
         findings = design_evidence_findings(json.loads(a.design_evidence.read_text()))
@@ -128,6 +153,10 @@ def main():
             required.update(r['required_skills']); conditional.update(r['conditional_skills'])
         out['required_skill_inventory']=resolve(a.resolve,required)
         out['conditional_skill_inventory']=resolve(a.resolve,conditional-required)
-    print(json.dumps(out,indent=2)); return 0
+    if a.learning_context:
+        document = (FACTORY / 'PROJECT-LEARNING.md').read_text()
+        out['learning_context'] = learning_context(document, a.impact, full=a.release or a.full_page or a.learning)
+    print(json.dumps(out, separators=(',', ':') if a.compact else None, indent=None if a.compact else 2))
+    return 0
 
 if __name__=='__main__': raise SystemExit(main())

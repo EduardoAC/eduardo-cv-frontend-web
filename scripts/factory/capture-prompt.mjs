@@ -214,7 +214,7 @@ export function captureTree(rows, session, turn, signal, readChild, hookTime = n
 
 const captureEvents = new Set(['Stop', 'UserPromptSubmit', 'Interrupt', 'SubagentStop']);
 
-export function collect(event, rows, store, readChild, receivedAt = null, linkedChildren, hasNewAttempt = () => false) {
+export function collect(event, rows, store, readChild, receivedAt = null, linkedChildren, hasNewAttempt = () => false, onSaved = () => {}) {
   const { hook_event_name: name, session_id: session, turn_id: turn } = event;
   if (!label(session) || !label(turn) || !captureEvents.has(name)) {
     throw Error('Unsupported hook identity or event.');
@@ -238,7 +238,11 @@ export function collect(event, rows, store, readChild, receivedAt = null, linked
       throw Error('Installed execution schema differs. Explicit migration required.');
     }
     const file = storeSnapshot(store, value, { existingOnly });
-    if (file) appendAgentTrace(store, agentTraceEvidence(value, observed));
+    if (file) {
+      const evidence = agentTraceEvidence(value, observed);
+      appendAgentTrace(store, evidence);
+      onSaved(file, signal, evidence);
+    }
     return file;
   }
   // Only recover prompts already tracked in this store. This is not a history importer.
@@ -299,7 +303,7 @@ export function nativeAgentLinks(sessions, workspace, metadata, store) {
   return { read: links.read, children: linkedChildren, hasNewAttempt };
 }
 
-function main(event) {
+async function main(event) {
   if (!captureEvents.has(event.hook_event_name)) return;
   const home = os.homedir();
   if (!uuid(event.session_id) || !label(event.turn_id)) return;
@@ -312,8 +316,11 @@ function main(event) {
   // Persist the signal within the short Interrupt budget. A later submit reconciles the native terminal record.
   if (event.hook_event_name === 'Interrupt') return collect(event, [], store);
   const submit = event.hook_event_name === 'UserPromptSubmit';
+  const { captureManifest, indexCapture } = await import('./factory-manifest.mjs');
+  const index = (file, signal, evidence) => indexCapture(store, file, event.session_id,
+    signal === 'UserPromptSubmit' ? captureManifest(project) : null, evidence);
   const recordReceipt = () => {
-    if (submit) collect(event, [], store, undefined, receivedAt);
+    if (submit) collect(event, [], store, undefined, receivedAt, undefined, undefined, index);
   };
   if (!event.transcript_path) return recordReceipt();
   let sessions;
@@ -337,13 +344,13 @@ function main(event) {
   }
   if (metadata.payload.parent_thread_id || metadata.payload.source?.subagent) return;
   const links = nativeAgentLinks(sessions, project, metadata.payload, store);
-  collect(event, rows, store, links.read, receivedAt, links.children, links.hasNewAttempt);
+  collect(event, rows, store, links.read, receivedAt, links.children, links.hasNewAttempt, index);
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   try {
     const event = JSON.parse(fs.readFileSync(0, 'utf8'));
-    main(event);
+    await main(event);
     if (['Stop', 'SubagentStop'].includes(event.hook_event_name)) process.stdout.write('{}\n');
   }
   catch { process.stderr.write('Factory capture unavailable. Check the hook, rollout and private store.\n'); process.exitCode = 1; }

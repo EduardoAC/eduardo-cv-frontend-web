@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "rubric": [
+    "All case acceptance checks pass and required evidence survives selection.",
+    "Record the starting tree, runtime, available capabilities and cache condition per attempt.",
+    "Record each paired sample separately. Withhold accepted-engineering savings without reviewed quality-equivalent prompts."
+  ],
+  "defaults": {
+    "startingState": "Pin the task's clean pre-edit tree and replay each sample in isolation.",
+    "providerAndModel": "Use the same observed provider, served model and reasoning effort on both sides; record exact values before running.",
+    "cache": "Label warm, cold or unknown for every sample and compare like conditions.",
+    "capabilities": "Use the workflow and validation plan for the declared impact at each factory version.",
+    "budget": "Use one paired sample initially. Repeat only to resolve a decision where the observed variability could change it."
+  },
+  "cases": [
+    {"id":"visual-small","complexity":"small","impacts":["visual"],"requirements":"Adjust an existing local chart label at mobile width.","deliverable":"A scoped styling or label fix.","acceptance":"Verify both themes at 375, 768 and 1440 px, chart interaction and accessible text."},
+    {"id":"docs-update","complexity":"small","impacts":["docs"],"requirements":"Document an existing native command and failure state.","deliverable":"A concise runbook update.","acceptance":"The command works and links resolve."},
+    {"id":"frontend-feature","complexity":"medium","impacts":["behavior","visual"],"requirements":"Add a filter to an existing analytics surface.","deliverable":"An accessible control with a stable empty state.","acceptance":"Verify selection, keyboard, empty range and previous default."},
+    {"id":"bug-fix","complexity":"medium","impacts":["behavior","telemetry"],"requirements":"Correct a duplicate-count regression in archived telemetry.","deliverable":"The smallest fix plus a failing fixture on the old version.","acceptance":"Exact replay is idempotent and conflicts remain withheld."},
+    {"id":"refactor","complexity":"medium","impacts":["architecture"],"requirements":"Consolidate two duplicate transformations.","deliverable":"One shared implementation with preserved callers.","acceptance":"Fixture outputs match on both versions."},
+    {"id":"architecture","complexity":"large","impacts":["architecture","privacy"],"requirements":"Design a private data store and static disclosure boundary.","deliverable":"A proposed design and migration plan.","acceptance":"Identify source ownership, failure recovery and forbidden public fields."},
+    {"id":"multi-agent","complexity":"large","impacts":["factory","architecture","telemetry"],"requirements":"Deliver a scoped schema change and obtain independent review.","deliverable":"An implementation, negative controls and review evidence.","acceptance":"Reviews reproduce critical checks and phase accounting documents overlap."},
+    {"id":"code-review","complexity":"medium","impacts":["behavior","privacy"],"requirements":"Review a fixed candidate with planted provenance and concurrency defects.","deliverable":"Evidence-backed findings by severity.","acceptance":"Detect seeded faults without rejecting valid fixtures."},
+    {"id":"design-accessibility","complexity":"medium","impacts":["visual","shared_style"],"requirements":"Review a fixed candidate against the approved rendered reference.","deliverable":"Responsive design and accessibility findings.","acceptance":"Reproduce keyboard and contrast checks in both themes."},
+    {"id":"learning-extraction","complexity":"small","impacts":["factory"],"requirements":"Extract an actionable reusable lesson from a documented regression.","deliverable":"A change to the owning tracked instruction or a justified retain verdict.","acceptance":"The lesson points to a tested failure mechanism without private evidence."},
+    {"id":"historical-retrieval","complexity":"small","impacts":["delivery","metadata"],"requirements":"Find the relevant cache and metadata checks from existing project learning.","deliverable":"A source-bound context packet.","acceptance":"Retain cache and metadata rules and all general safeguards."},
+    {"id":"telemetry-maintenance","complexity":"medium","impacts":["telemetry","privacy"],"requirements":"Reconcile duplicate and missing request evidence.","deliverable":"A reconciliation and scoped comparison.","acceptance":"Missing data stays unavailable and history remains non-additive."}
+  ]
+}

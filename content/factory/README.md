@@ -400,3 +400,76 @@ reviewed `execution-breakdown-approvals.json`. Prebuild and the server
 reader require exact agreement between the approved digest and
 published document.
 The synthetic million-token fixture belongs in tests.
+
+## Continuous evolution ledger
+
+The native receipts remain the source for automatic capture. The ledger is an owner-only SQLite index at
+`$FACTORY_TELEMETRY_ROOT/evolution/evolution.sqlite`. The native archive reconciler provides historical
+prompt membership. It imports reconciled counters and leaves unavailable values null. Live submit and Stop
+index the canonical receipt using the same prompt ID. The archive and the live index do not create additive
+usage streams. The submit hook writes a content-addressed checkout manifest and keeps its original association
+when later evidence changes. Checkout manifests record configuration files and their hashes. Served models,
+runtime overrides, external configuration and actual invocations require separate evidence.
+
+Use the existing opt-in hook procedure above to activate and independently verify live capture. A tested hook
+envelope does not establish that a particular workstation or session has trusted the collector.
+
+Run these commands from the selected worktree with Node 24:
+
+```sh
+npm run factory:evolution -- migrate 2026-12-15T20:44:39.000Z
+npm run factory:evolution -- export /absolute/private/exports
+npm run factory:evolution -- prompt <opaque-id>
+npm run factory:evolution -- analytics /absolute/private/filters.json
+npm run factory:evolution -- compare /absolute/private/baseline-filter.json /absolute/private/candidate-filter.json
+npm run factory:evolution -- benchmark /absolute/private/matched-pairs.json
+npm run factory:evolution -- register /absolute/private/improvement-revision.json
+```
+
+Use a fixed UTC end date or timestamp for migration. Run with `FACTORY_CODEX_ROOT` for an alternate native
+source and `FACTORY_EVOLUTION_ROOT` for an isolated index. Keep these directories outside all worktrees.
+The migration receipt identifies prompt coverage, unmatched canonical IDs and quarantined executions. An export
+writes one JSON file per prompt and a content-addressed manifest. Keep these reports private.
+
+The optional private HTTP API binds to `127.0.0.1`. Use
+`npm run factory:evolution -- serve <port> /absolute/private/access.json` with a mode-0600 access file containing
+a random 32-byte hex `token`. Requests use the `Authorization: Bearer` header and the exact loopback host.
+Endpoints include `/v1/prompts`, `/v1/prompts/<id>`, `/v1/manifests/<id>`, `/v1/imports/<id>`,
+`/v1/analytics` and `/v1/compare`. List offsets page through the filtered prompts. The comparison accepts
+`baseline.<filter>` and `candidate.<filter>` query keys. Filters cover dates, execution, workflow, manifest,
+category, model, reasoning, reviewed improvement links, observed capability and definition path/hash. A
+definition filter selects which configuration was recorded. It supplies no evidence of invocation or token ownership.
+
+### Register and measure a change
+
+1. Record the clean starting tree, matching benchmark IDs, provider/model/effort and cache conditions.
+2. Create revision 1 with the experiment and improvement IDs, problem, hypothesis, description, capability list,
+   expected benefits, baseline and rollback references. Link prompt IDs by `baseline`, `candidate`, `implementation`
+   and `verification` in the `prompts` object when the evidence exists. Each benchmark pair needs an independent
+   review receipt with the source `evidenceDigest`, a `reviewed_complete_root_only` accounting scope, and a
+   `pairDigest` over `{ baseline, candidate, prompts: [baselinePrompt, candidatePrompt] }` in the ledger's JSON
+   representation. The independent reviewer checks served model, effective effort, cache and quality evidence,
+   including absence of unaccounted delegates and retries. The digest binds the review to the records. It
+   does not identify or authenticate the reviewer. Retain the underlying review in the private evidence store.
+   A native reported model and configured effort remain distinct from an attested served model and effective effort.
+3. Run targeted regression checks for minor changes and selected cases from the
+   [benchmark catalogue](../../docs/software-factory/benchmarks/evolution-catalogue.json) for material work.
+   Use isolated starting trees and record actual conditions. Use independent review for architecture changes.
+4. Append an immutable result revision with the candidate references, quality evidence, phase costs, remaining
+   unknowns and outcome. Deduplicate the accepted prompt pairs before comparing individual or combined changes.
+   Keep estimated API-equivalent cost, actual expenditure and subscription observations separate.
+5. Update the allowlisted aggregate evidence in the existing Analytics page after disclosure review. Preserve private
+   records and exact identifiers in the ledger. Existing publication approval controls still apply.
+
+The context benchmark runner accepts a baseline checkout or Git archive extracted into an isolated directory:
+
+```sh
+python3 .codex/factory/tools/benchmark_context.py /absolute/path/to/baseline-checkout
+```
+
+It reports serialized UTF-8 JSON packet sizes for the baseline, both independent changes and the combination.
+The baseline appends the original complete learning text to the original plan using its existing JSON formatting.
+The candidate measures the selected learning context and compact formatting through the planner's normal CLI.
+It verifies normalized review roles and gate fields plus specified learning coverage. Provider usage and
+accepted engineering outcomes require equivalent prompt executions. The benchmark catalogue describes engineering
+cases for that next layer. Its planning replay does not execute their implementation tasks.

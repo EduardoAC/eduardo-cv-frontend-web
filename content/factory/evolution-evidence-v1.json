@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "historical": {
+    "cutoff": "2026-12-15T20:44:39.000Z",
+    "terminal": 584,
+    "usageMeasured": 58
+  },
+  "context": {
+    "metric": "utf8_bytes_removed",
+    "sampleSize": 12,
+    "repetitionsPerCase": 1,
+    "summary": {
+      "selectiveLearning": {
+        "min": 1112,
+        "median": 2691.0,
+        "max": 3275
+      },
+      "compactPlan": {
+        "min": 198,
+        "median": 355.0,
+        "max": 579
+      },
+      "combined": {
+        "min": 1691,
+        "median": 3046.5,
+        "max": 3608
+      }
+    }
+  }
+}

@@ -5,6 +5,7 @@ import { analyticsPath, caseStudyPath, entities, entityHistory, entityId, execut
 import { promptExecutions, promptSummaries } from '@/lib/factory/prompt-records';
 import CostHistory from '../CostHistory';
 import DeliveryMeasurement from '../DeliveryMeasurement';
+import EvolutionEvidence from './EvolutionEvidence';
 import FactoryMethodology from './FactoryMethodology';
 import PromptCatalogue from './PromptCatalogue';
 import { EditorialArchive, EditorialProse } from '../FactoryEditorial';
@@ -73,6 +74,7 @@ export default function AnalyticsPage() {
         <ArchiveCapabilityLinks />
         <ArchiveTools />
       </section>
+      <EvolutionEvidence />
       <section className={layout.section} aria-labelledby="cost">
         <EditorialProse>
           <h2 id="cost">Cost per execution</h2>
