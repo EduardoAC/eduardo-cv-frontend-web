@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -81,6 +81,123 @@ test('O13: the backup restores the owner ledger in a fresh location and rejects 
   fs.appendFileSync(path.join(backup, 'evolution.sqlite'), 'fixture change');
   assert.throws(() => sample.command('restore', backup, path.join(sample.directory, 'untrusted')), /checksum/i);
   assert.equal(fs.existsSync(path.join(sample.directory, 'untrusted', 'evolution.sqlite')), false);
+});
+
+test('R04: interrupted backup publication retries without partial output or changing the last valid backup', (t) => {
+  const sample = fixture(t);
+  const stable = path.join(sample.directory, 'last-valid');
+  const initial = sample.command('backup', stable);
+  const stableFile = path.join(stable, initial.database);
+  const stableBytes = fs.readFileSync(stableFile);
+
+  const interruption = path.join(sample.directory, 'interrupt-backup.mjs');
+  fs.writeFileSync(interruption, `
+    import fs from 'node:fs';
+    import path from 'node:path';
+    import childProcess from 'node:child_process';
+    import { syncBuiltinESMExports } from 'node:module';
+    const publish = childProcess.spawnSync;
+    childProcess.spawnSync = (command, args, options) => {
+      const destination = args?.at(-1);
+      const requested = process.env.FACTORY_TEST_BACKUP_DESTINATION;
+      const target = path.join(fs.realpathSync(path.dirname(requested)), path.basename(requested));
+      const publication = destination === target;
+      if (publication && process.env.FACTORY_TEST_INTERRUPT === 'before') process.kill(process.pid, 'SIGKILL');
+      const result = publish(command, args, options);
+      if (publication) process.kill(process.pid, 'SIGKILL');
+      return result;
+    };
+    syncBuiltinESMExports();
+  `);
+  for (const boundary of ['after', 'before']) {
+    const target = path.join(sample.directory, 'interrupted-' + boundary);
+    const attempts = boundary === 'before' ? 2 : 1;
+    for (let attempt = 0; attempt < attempts; attempt++) {
+      const stopped = spawnSync(process.execPath, ['--import', interruption, cli, 'backup', target], {
+        ...sample.options, env: { ...sample.options.env,
+          FACTORY_TEST_BACKUP_DESTINATION: target, FACTORY_TEST_INTERRUPT: boundary },
+      });
+      assert.equal(stopped.signal, 'SIGKILL', stopped.stderr);
+      if (boundary === 'before') assert.equal(fs.existsSync(target), false);
+      else assert.deepEqual(fs.readdirSync(target).sort(), ['backup.json', 'evolution.sqlite']);
+    }
+    const recovered = sample.command('backup', target);
+    assert.equal(recovered.promptCount, initial.promptCount);
+    assert.deepEqual(sample.command('backup', target), recovered);
+    const restored = sample.command('restore', target, path.join(sample.directory, 'restored-' + boundary));
+    assert.equal(restored.sha256, recovered.sha256);
+    assert.deepEqual(fs.readdirSync(sample.directory).filter(name => name.startsWith('.factory-stage-')), []);
+  }
+  assert.deepEqual(fs.readFileSync(stableFile), stableBytes);
+  assert.deepEqual(sample.command('backup', stable), initial);
+});
+
+test('R04: backup and restore preserve a concurrent owner-managed destination', (t) => {
+  const sample = fixture(t);
+  const stable = path.join(sample.directory, 'last-valid');
+  sample.command('backup', stable);
+  const injection = path.join(sample.directory, 'concurrent-destination.mjs');
+  fs.writeFileSync(injection, `
+    import fs from 'node:fs';
+    import path from 'node:path';
+    import childProcess from 'node:child_process';
+    import { syncBuiltinESMExports } from 'node:module';
+    const publish = childProcess.spawnSync;
+    const requested = process.env.FACTORY_TEST_BACKUP_DESTINATION;
+    const target = path.join(fs.realpathSync(path.dirname(requested)), path.basename(requested));
+    childProcess.spawnSync = (command, args, options) => {
+      if (args?.at(-1) === target) {
+        const mode = process.env.FACTORY_TEST_DESTINATION_MODE === '300' ? 0o300 : 0o700;
+        fs.mkdirSync(target, { mode });
+        fs.writeFileSync(target + '.inode', String(fs.statSync(target).ino));
+      }
+      return publish(command, args, options);
+    };
+    syncBuiltinESMExports();
+  `);
+  for (const action of ['backup', 'restore']) {
+    const target = path.join(sample.directory, 'contended-' + action);
+    const args = action === 'backup' ? [action, target] : [action, stable, target];
+    const run = spawnSync(process.execPath, ['--import', injection, cli, ...args], {
+      ...sample.options, env: { ...sample.options.env, FACTORY_TEST_BACKUP_DESTINATION: target, FACTORY_TEST_DESTINATION_MODE: action === 'backup' ? '300' : '700' },
+    });
+    assert.notEqual(run.status, 0);
+    assert.equal(String(fs.statSync(target).ino), fs.readFileSync(target + '.inode', 'utf8'));
+    fs.chmodSync(target, 0o700);
+    assert.deepEqual(fs.readdirSync(target), []);
+  }
+});
+
+test('R04: replay of a concurrent winner removes the interrupted stage', (t) => {
+  const sample = fixture(t);
+  const target = path.join(sample.directory, 'concurrent-backup');
+  const injection = path.join(sample.directory, 'interrupted-contender.mjs');
+  fs.writeFileSync(injection, `
+    import fs from 'node:fs';
+    import path from 'node:path';
+    import childProcess from 'node:child_process';
+    import { syncBuiltinESMExports } from 'node:module';
+    const publish = childProcess.spawnSync;
+    const requested = process.env.FACTORY_TEST_BACKUP_DESTINATION;
+    const target = path.join(fs.realpathSync(path.dirname(requested)), path.basename(requested));
+    childProcess.spawnSync = (command, args, options) => {
+      if (args?.at(-1) === target) {
+        childProcess.execFileSync(process.execPath, [process.argv[1], 'backup', target]);
+        process.kill(process.pid, 'SIGKILL');
+      }
+      return publish(command, args, options);
+    };
+    syncBuiltinESMExports();
+  `);
+  const stopped = spawnSync(process.execPath, ['--import', injection, cli, 'backup', target], {
+    ...sample.options, env: { ...sample.options.env, FACTORY_TEST_BACKUP_DESTINATION: target },
+  });
+  assert.equal(stopped.signal, 'SIGKILL', stopped.stderr);
+  const receipt = fs.readFileSync(path.join(target, 'backup.json'), 'utf8');
+  assert.equal(fs.readdirSync(sample.directory).filter(name => name.startsWith('.factory-stage-')).length, 1);
+  assert.deepEqual(sample.command('backup', target), JSON.parse(receipt));
+  assert.equal(fs.readFileSync(path.join(target, 'backup.json'), 'utf8'), receipt);
+  assert.deepEqual(fs.readdirSync(sample.directory).filter(name => name.startsWith('.factory-stage-')), []);
 });
 
 test('O02: the API exposes bounded recorded invocations and supports version filtering', async (t) => {
