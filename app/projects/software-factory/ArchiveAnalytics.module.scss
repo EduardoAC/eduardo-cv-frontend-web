@@ -95,16 +95,19 @@
   line { stroke: var(--color-border-subtle); }
 }
 
+// The axis column has a fixed width that fits labels up to 999,999,999, so changing a filter never
+// resizes the plot. Tabular figures keep every label the same width per digit.
 .axis {
   display: flex;
+  flex: none;
   flex-direction: column;
   justify-content: space-between;
-  min-inline-size: 2.25rem;
+  inline-size: 11ch;
   text-align: end;
 }
 
-.axis, .chartDates { color: var(--color-text-secondary); font-size: 0.75rem; }
-.chartDates { display: flex; justify-content: space-between; padding-inline-start: 2.75rem; }
+.axis, .chartDates { color: var(--color-text-secondary); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+.chartDates { display: flex; justify-content: space-between; padding-inline-start: calc(11ch + 0.5rem); }
 .chartDates time { font-size: inherit; }
 .disclosure { margin-block-start: 0.9rem; }
 .disclosure summary { cursor: pointer; font-weight: 600; margin-block-end: 0.45rem; }
