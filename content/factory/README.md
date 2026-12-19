@@ -440,6 +440,36 @@ Endpoints include `/v1/prompts`, `/v1/prompts/<id>`, `/v1/manifests/<id>`, `/v1/
 category, model, reasoning, reviewed improvement links, observed capability and definition path/hash. A
 definition filter selects which configuration was recorded. It supplies no evidence of invocation or token ownership.
 
+### Back up and restore the owner ledger
+
+The owner ledger opens older versions read-only. Its writer upgrades using an ordered, checksummed SQLite
+migration. The upgrade records its checksum in the database audit and rolls back the transaction if schema
+validation fails. Before upgrading the working database, take a consistent SQLite backup and validate the
+upgrade on a separate restored copy. Use fresh absolute directories inside an owner-only parent.
+
+```sh
+npm run factory:evolution -- backup "$FACTORY_BACKUP_DIR"
+npm run factory:evolution -- restore "$FACTORY_BACKUP_DIR" "$FACTORY_RESTORE_DIR"
+FACTORY_EVOLUTION_ROOT="$FACTORY_RESTORE_DIR" npm run factory:evolution -- upgrade
+FACTORY_EVOLUTION_ROOT="$FACTORY_RESTORE_DIR" npm run factory:evolution -- analytics
+```
+
+A portable backup contains the database and a receipt with the format, database checksum, schema and migration
+checksums, and reconciled row counts. It includes the manifests and import records stored in SQLite.
+Keep the separately checksummed individual exports and referenced native sources in the owner backup location.
+They contain finer evidence than the ledger and have their own retention policies.
+Store the package outside every website worktree. Keep directories at mode 0700 and files at mode 0600.
+Use the operating system's encrypted private storage when available. Keep API credentials separate from backups.
+Issue a token locally when starting the API on a restored machine. Confirm integrity and counts before switching
+the environment variable to a restored ledger. A failed restore leaves the working database usable.
+Delete retired packages and their separately exported copies together when applying the owner's retention policy.
+
+The authenticated `/v1/prompts/<id>/invocations` endpoint returns a bounded page of observed agents, skills and
+tools, with parent relationships and explicit unknowns. Filter by `capability` and `capabilityVersion` for an
+observed invocation. The existing `definition` filter continues to select a checkout configuration.
+The current taxonomy retains explicit intent, domain, content type, complexity and outcome where the source
+establishes them. Earlier observations keep their original category and missing evidence.
+
 ### Register and measure a change
 
 1. Record the clean starting tree, matching benchmark IDs, provider/model/effort and cache conditions.

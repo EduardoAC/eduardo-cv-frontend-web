@@ -25,7 +25,7 @@
     "test:seo": "node --test tests/seo-ecosystem.test.mjs",
     "factory:report": "node scripts/factory-telemetry.mjs",
     "factory:report:check": "node scripts/factory-telemetry.mjs --check",
-    "test:factory": "node --test tests/factory-archive.test.mjs tests/factory-telemetry.test.mjs tests/factory-prompt-capture.test.mjs tests/factory-evolution.test.mjs tests/factory-trace.test.mjs tests/factory-skill-evidence.test.mjs tests/factory-tool-evidence.test.mjs tests/factory-execution-breakdown.test.mjs tests/factory-evolution-ledger.test.mjs",
+    "test:factory": "node --test tests/factory-archive.test.mjs tests/factory-telemetry.test.mjs tests/factory-prompt-capture.test.mjs tests/factory-evolution.test.mjs tests/factory-trace.test.mjs tests/factory-skill-evidence.test.mjs tests/factory-tool-evidence.test.mjs tests/factory-execution-breakdown.test.mjs tests/factory-evolution-ledger.test.mjs tests/factory-ledger-api.test.mjs",
     "blog:report": "node scripts/report-blog-benchmarks.js",
     "images:validate": "node scripts/generate-site-image-manifest.js && node scripts/validate-image-delivery.js",
     "images:audit": "node scripts/generate-site-image-manifest.js && node scripts/generate-image-audit-report.js",

@@ -4,7 +4,9 @@ import { createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { atomicWrite, privateDirectory } from './execution-store.mjs';
 
-export const ledgerVersion = 1;
+import { applyMigrations, initializeLedgerV1, ledgerVersion, migrationAudit } from './ledger-migrations.mjs';
+
+export { ledgerVersion };
 export const digest = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const idPattern = /^[a-f0-9]{64}$/;
 const keyPattern = /^[a-z][a-z0-9-]{0,95}$/;
@@ -29,29 +31,17 @@ export function openLedger(directory, readOnly = false) {
   const db = new DatabaseSync(file, { readOnly, timeout: 5000 });
   try {
     const { user_version: version } = db.prepare('PRAGMA user_version').get();
-    if (version > ledgerVersion || (readOnly && version !== ledgerVersion)) throw Error('Unsupported ledger version.');
-    if (!version) transaction(db, () => db.exec(`
-      CREATE TABLE IF NOT EXISTS manifests (id TEXT PRIMARY KEY, document TEXT NOT NULL) STRICT;
-      CREATE TABLE IF NOT EXISTS prompts (
-        id TEXT PRIMARY KEY, workflow TEXT NOT NULL, started TEXT NOT NULL, outcome TEXT NOT NULL,
-        manifest TEXT REFERENCES manifests(id), history TEXT CHECK (history IS NULL OR json_valid(history)),
-        live TEXT CHECK (live IS NULL OR json_valid(live))
-      ) STRICT;
-      CREATE INDEX IF NOT EXISTS prompt_started ON prompts(started, id);
-      CREATE INDEX IF NOT EXISTS prompt_workflow ON prompts(workflow);
-      CREATE INDEX IF NOT EXISTS prompt_manifest ON prompts(manifest);
-      CREATE TABLE IF NOT EXISTS imports (id TEXT PRIMARY KEY, document TEXT NOT NULL) STRICT;
-      CREATE TABLE IF NOT EXISTS improvements (
-        id TEXT NOT NULL, version INTEGER NOT NULL, experiment TEXT NOT NULL, document TEXT NOT NULL,
-        PRIMARY KEY(id, version)
-      ) STRICT;
-      CREATE TABLE IF NOT EXISTS improvement_prompts (
-        id TEXT NOT NULL, version INTEGER NOT NULL, prompt TEXT NOT NULL REFERENCES prompts(id),
-        purpose TEXT NOT NULL, PRIMARY KEY(id, version, prompt, purpose),
-        FOREIGN KEY (id, version) REFERENCES improvements(id, version)
-      ) STRICT;
-      PRAGMA user_version = ${ledgerVersion};
-    `));
+    if (version > ledgerVersion || (readOnly && !version)) throw Error('Unsupported ledger version.');
+    if (readOnly || version === ledgerVersion) {
+      migrationAudit(db);
+      return db;
+    }
+    transaction(db, () => {
+      const current = db.prepare('PRAGMA user_version').get().user_version;
+      if (!current) initializeLedgerV1(db);
+      applyMigrations(db);
+    });
+    db.exec('PRAGMA journal_mode = WAL');
     return db;
   } catch (error) {
     db.close();
@@ -93,7 +83,9 @@ export function promptDocument(record) {
   return {
     id: record.id, workflow: record.workflow, started: instant(record.started), finished: instant(record.finished),
     outcome: record.outcome, cutoff: instant(record.cutoff),
-    category: label(record.category), provider: label(record.provider), servedModel: label(record.servedModel),
+    category: label(record.category), intent: label(record.intent), domain: label(record.domain),
+    contentType: label(record.contentType), complexity: label(record.complexity),
+    taxonomyVersion: 'factory-prompt-v1', provider: label(record.provider), servedModel: label(record.servedModel),
     reportedModel: label(record.reportedModel), configuredModel: label(record.configuredModel), reasoning: label(record.reasoning),
     repositoryCommit: typeof record.repositoryCommit === 'string' && /^[a-f0-9]{40}$/.test(record.repositoryCommit)
       ? record.repositoryCommit : null,
@@ -116,8 +108,8 @@ export function recordHistory(db, record) {
   const prompt = promptDocument(record);
   db.prepare(`INSERT INTO prompts (id, workflow, started, outcome, history) VALUES (?, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET history = excluded.history,
-      started = CASE WHEN prompts.live IS NULL THEN excluded.started ELSE prompts.started END,
-      outcome = CASE WHEN prompts.live IS NULL THEN excluded.outcome ELSE prompts.outcome END
+      started = CASE WHEN json_extract(prompts.live, '$.finished') IS NULL THEN excluded.started ELSE prompts.started END,
+      outcome = CASE WHEN json_extract(prompts.live, '$.finished') IS NULL THEN excluded.outcome ELSE prompts.outcome END
     WHERE prompts.workflow = excluded.workflow AND (
       prompts.history IS NULL OR
       (json_extract(excluded.history, '$.cutoff') >= json_extract(prompts.history, '$.cutoff'))
@@ -126,17 +118,62 @@ export function recordHistory(db, record) {
 
 export function recordLive(db, record, manifest = null) {
   const prompt = promptDocument(record);
-  db.prepare(`INSERT INTO prompts (id, workflow, started, outcome, manifest, live) VALUES (?, ?, ?, ?, ?, ?)
-    ON CONFLICT(id) DO UPDATE SET live = excluded.live, started = excluded.started, outcome = excluded.outcome,
+  return db.prepare(`INSERT INTO prompts (id, workflow, started, outcome, manifest, live) VALUES (?, ?, ?, ?, ?, ?)
+    ON CONFLICT(id) DO UPDATE SET live = excluded.live,
+      started = CASE WHEN prompts.history IS NOT NULL AND json_extract(excluded.live, '$.finished') IS NULL
+        THEN json_extract(prompts.history, '$.started') ELSE excluded.started END,
+      outcome = CASE WHEN prompts.history IS NOT NULL AND json_extract(excluded.live, '$.finished') IS NULL
+        THEN json_extract(prompts.history, '$.outcome') ELSE excluded.outcome END,
       manifest = coalesce(prompts.manifest, excluded.manifest)
     WHERE prompts.workflow = excluded.workflow AND (
       prompts.live IS NULL OR
-      ((prompts.outcome IN ('open', 'stop_observed') OR prompts.outcome = excluded.outcome) AND
+      ((json_extract(prompts.live, '$.outcome') IN ('open', 'stop_observed')
+          OR json_extract(prompts.live, '$.outcome') = excluded.outcome) AND
         coalesce(json_extract(excluded.live, '$.cutoff'), '') >= coalesce(json_extract(prompts.live, '$.cutoff'), ''))
     )`).run(prompt.id, prompt.workflow, prompt.started, prompt.outcome, manifest, JSON.stringify(prompt));
 }
 
-function rowDocument(row) {
+export function recordInvocations(db, prompt, invocations) {
+  const select = db.prepare('SELECT document FROM prompt_invocations WHERE prompt = ? AND id = ?');
+  const insert = db.prepare(`INSERT INTO prompt_invocations VALUES (?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(prompt, id) DO UPDATE SET capability = excluded.capability, version = excluded.version,
+      document = excluded.document`);
+  for (const row of invocations) {
+    if (!idPattern.test(row.id) || !idPattern.test(row.parent) || !['agent', 'skill', 'tool'].includes(row.kind)
+      || !/^(agents|skills|tools)\/[a-z0-9][a-z0-9-]*$/.test(row.capability)) continue;
+    const previous = JSON.parse(select.get(prompt, row.id)?.document ?? 'null');
+    const capability = previous && !previous.capability.endsWith('/unknown') ? previous.capability : row.capability;
+    if (previous && (previous.parent !== row.parent || previous.kind !== row.kind
+      || (capability !== row.capability && !row.capability.endsWith('/unknown'))
+      || (previous.version != null && row.version != null && previous.version !== row.version))) {
+      throw Error('Conflicting observed invocation identity.');
+    }
+    const evidence = Object.fromEntries(Object.entries(row).filter(([, value]) => value != null));
+    const version = previous?.version ?? row.version ?? null;
+    const state = { ...row, ...previous, ...evidence, capability, version };
+    insert.run(prompt, row.id, state.parent, state.kind, capability, version, JSON.stringify(state));
+  }
+}
+
+export function recordOriginalDigest(db, prompt, sha256) {
+  if (!idPattern.test(sha256)) throw Error('Invalid first-submission digest.');
+  db.prepare("INSERT OR IGNORE INTO prompt_originals VALUES (?, ?, 'native_submit_envelope')").run(prompt, sha256);
+}
+
+export function pageInvocations(db, prompt, offset) {
+  if (!idPattern.test(prompt)) return null;
+  if (db.prepare('PRAGMA user_version').get().user_version < 2) {
+    return { count: 0, nextOffset: null, invocations: [], coverage: 'legacy_details_unavailable' };
+  }
+  const count = db.prepare('SELECT count(*) AS count FROM prompt_invocations WHERE prompt = ?').get(prompt).count;
+  const invocations = db.prepare(`SELECT document FROM prompt_invocations WHERE prompt = ?
+      ORDER BY json_extract(document, '$.started'), id LIMIT 100 OFFSET ?`)
+    .all(prompt, offset).map(({ document }) => JSON.parse(document));
+  return { count, nextOffset: offset + 100 < count ? offset + 100 : null, invocations,
+    coverage: count ? 'observed_invocations_only' : 'details_unavailable' };
+}
+
+export function rowDocument(row) {
   const live = JSON.parse(row.live);
   const history = JSON.parse(row.history);
   const current = live?.finished || !history ? live : history;

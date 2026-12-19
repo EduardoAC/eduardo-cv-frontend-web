@@ -5,9 +5,20 @@ import { createServer } from 'node:http';
 import { externalPath } from '../factory-telemetry.mjs';
 import { nativeSources, projectArchive } from './archive-projection.mjs';
 import { canonicalFiles, privateFile } from './execution-store.mjs';
-import { compareBenchmarks, compareCohorts, selectCohort, summarize } from './evolution-analytics.mjs';
-import { digest, exportPrompts, getPrompt, openLedger, recordHistory, recordManifest, registerImprovement, transaction } from './evolution-ledger.mjs';
+import { compareBenchmarks, compareCohorts, pageCohort, selectCohort, summarize } from './evolution-analytics.mjs';
+import { digest, exportPrompts, getPrompt, openLedger, pageInvocations, recordHistory, recordManifest, registerImprovement, transaction } from './evolution-ledger.mjs';
 import { captureManifest } from './factory-manifest.mjs';
+import { backupLedger, restoreLedger } from './ledger-portability.mjs';
+import { migrationAudit } from './ledger-migrations.mjs';
+
+function strictFilters(params) {
+  const filters = Object.create(null);
+  for (const [key, value] of params) {
+    if (Object.hasOwn(filters, key)) throw Error('Ambiguous filter.');
+    filters[key] = value;
+  }
+  return filters;
+}
 
 async function migrate(db, cutoff, nativeRoot, captureStore) {
   const canonical = new Map();
@@ -63,18 +74,16 @@ function serve(db, port, tokenFile) {
     };
     if (request.method !== 'GET' || request.headers.host !== '127.0.0.1:' + server.address().port
       || request.headers.authorization !== 'Bearer ' + token) return reply(403, { error: 'Forbidden' });
-    const url = new URL(request.url, 'http://127.0.0.1');
     try {
+      const url = new URL(request.url, 'http://127.0.0.1');
+      const filters = strictFilters(url.searchParams);
       if (url.pathname === '/v1/prompts') {
-        const filters = Object.fromEntries(url.searchParams);
         const { offset = '0', ...cohort } = filters;
         const start = Number(offset);
         if (!/^\d+$/.test(offset) || !Number.isSafeInteger(start) || start < 0) throw Error('Invalid offset.');
-        const rows = selectCohort(db, cohort);
-        return reply(200, { count: rows.length, nextOffset: start + 100 < rows.length ? start + 100 : null,
-          prompts: rows.slice(start, start + 100).map(({ id, started, outcome, manifest }) => ({ id, started, outcome, manifest })) });
+        return reply(200, pageCohort(db, cohort, start));
       }
-      if (url.pathname === '/v1/analytics') return reply(200, summarize(selectCohort(db, Object.fromEntries(url.searchParams))));
+      if (url.pathname === '/v1/analytics') return reply(200, summarize(selectCohort(db, filters)));
       if (url.pathname === '/v1/compare') {
         const cohorts = { baseline: {}, candidate: {} };
         for (const [key, value] of url.searchParams) {
@@ -83,6 +92,14 @@ function serve(db, port, tokenFile) {
           Object.defineProperty(cohorts[group], dimension, { value, enumerable: true });
         }
         return reply(200, compareCohorts(db, cohorts.baseline, cohorts.candidate));
+      }
+      const invocationPath = /^\/v1\/prompts\/([a-f0-9]{64})\/invocations$/.exec(url.pathname);
+      if (invocationPath) {
+        const { offset = '0', ...unknown } = filters;
+        const start = Number(offset);
+        if (Object.keys(unknown).length || !/^\d+$/.test(offset) || !Number.isSafeInteger(start)) throw Error('Invalid invocation page.');
+        if (!getPrompt(db, invocationPath[1])) return reply(404, { error: 'Record unavailable' });
+        return reply(200, pageInvocations(db, invocationPath[1], start));
       }
       const match = /^\/v1\/(prompts|manifests|imports)\/([a-f0-9]{64})$/.exec(url.pathname);
       if (match) {
@@ -107,8 +124,8 @@ function recordFor(db, table, id) {
 const [command, ...args] = process.argv.slice(2);
 const store = externalPath(process.env.FACTORY_TELEMETRY_ROOT ?? path.join(os.homedir(), '.software-factory', 'telemetry'));
 const directory = externalPath(process.env.FACTORY_EVOLUTION_ROOT ?? path.join(store, 'evolution'));
-const readOnly = ['prompt', 'export', 'analytics', 'compare', 'benchmark', 'serve'].includes(command);
-const db = openLedger(directory, readOnly);
+const readOnly = ['prompt', 'export', 'analytics', 'compare', 'benchmark', 'serve', 'backup', 'restore'].includes(command);
+const db = command === 'restore' ? null : openLedger(directory, readOnly);
 const json = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 try {
   let result;
@@ -116,6 +133,9 @@ try {
     case 'manifest': result = { id: recordManifest(db, captureManifest(process.cwd())) }; break;
     case 'migrate': result = await migrate(db, args[0], process.env.FACTORY_CODEX_ROOT ?? path.join(os.homedir(), '.codex'), store); break;
     case 'prompt': result = getPrompt(db, args[0]); break;
+    case 'upgrade': result = migrationAudit(db); break;
+    case 'backup': result = await backupLedger(db, externalPath(args[0])); break;
+    case 'restore': result = restoreLedger(externalPath(args[0]), externalPath(args[1])); break;
     case 'export': result = exportPrompts(db, externalPath(args[0])); break;
     case 'analytics': result = summarize(selectCohort(db, args[0] ? json(args[0]) : {})); break;
     case 'compare': result = compareCohorts(db, json(args[0]), json(args[1])); break;
@@ -126,9 +146,9 @@ try {
     }
     case 'register': registerImprovement(db, json(args[0])); result = { registered: true }; break;
     case 'serve': serve(db, Number(args[0]), externalPath(args[1])); break;
-    default: throw Error('Use manifest, migrate, prompt, export, analytics, compare, benchmark, register or serve.');
+    default: throw Error('Use manifest, migrate, upgrade, backup, restore, prompt, export, analytics, compare, benchmark, register or serve.');
   }
   if (command !== 'serve') console.log(JSON.stringify(result, null, 2));
 } finally {
-  if (command !== 'serve') db.close();
+  if (command !== 'serve') db?.close();
 }

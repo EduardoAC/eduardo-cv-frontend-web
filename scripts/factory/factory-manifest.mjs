@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { privateFile } from './execution-store.mjs';
 import { reconcileCanonical } from './canonical-accounting.mjs';
-import { openLedger, recordLive, recordManifest, transaction } from './evolution-ledger.mjs';
+import { getPrompt, openLedger, recordInvocations, recordLive, recordManifest, recordOriginalDigest, transaction } from './evolution-ledger.mjs';
 
 const hash = (value) => createHash('sha256').update(value).digest('hex');
 const paths = ['AGENTS.md', '.codex/config.toml', '.codex/hooks.json', '.codex/agents', '.codex/factory',
@@ -32,7 +32,42 @@ export function captureManifest(root) {
   };
 }
 
-export function canonicalDocument(execution, workflow, evidence) {
+const slug = (value) => typeof value === 'string' ? value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : '';
+const instant = (value) => typeof value === 'string' && Number.isFinite(Date.parse(value)) ? value : null;
+const timeline = (started, finished) => ({
+  started: instant(started), finished: instant(finished),
+  duration: instant(started) && instant(finished) && Date.parse(finished) >= Date.parse(started)
+    ? Date.parse(finished) - Date.parse(started) : null,
+});
+
+export function observedInvocations(execution, evidence, manifest) {
+  const byId = new Map((evidence?.trace?.spans ?? []).map(span => [span.id, span]));
+  const selected = reconcileCanonical(execution);
+  const nodes = execution.delegates.map(stream => {
+    const observed = byId.get(stream.id);
+    const role = slug(observed?.capability?.id);
+    const definition = role ? manifest?.files?.['.codex/agents/' + role + '.toml'] : null;
+    const usage = selected.get(stream.id);
+    return { id: stream.id, parent: stream.parent_id, kind: 'agent', capability: 'agents/' + (role || 'unknown'),
+      version: observed?.capability?.version ?? definition ?? null, outcome: stream.outcome,
+      ...timeline(stream.started_at, stream.finished_at), model: observed?.runtime?.reported_model ?? null,
+      exclusiveUsage: usage?.exclusive ?? null, inclusiveUsage: usage?.inclusive ?? null };
+  });
+  const tools = [execution, ...execution.delegates].flatMap(stream => stream.tools.map(tool => ({
+    id: tool.id, parent: stream.id, kind: 'tool', capability: 'tools/' + (slug(tool.category) || 'unknown'),
+    version: null, outcome: tool.outcome, ...timeline(tool.started_at, tool.finished_at), retryOf: tool.retry_of ?? null,
+    estimatedCost: null,
+  })));
+  const skills = (evidence?.skill_evidence?.invocations ?? []).map(skill => ({
+    id: skill.id, parent: skill.parent_invocation_id ?? skill.owner_span_id, kind: 'skill',
+    owner: skill.owner_span_id, capability: 'skills/' + (slug(skill.skill) || 'unknown'),
+    version: skill.version ?? null, started: instant(skill.observed_at), outcome: skill.event,
+    duration: null, exclusiveUsage: null, contextFootprint: null, estimatedCost: null,
+  }));
+  return [...nodes, ...tools, ...skills];
+}
+
+export function canonicalDocument(execution, workflow, evidence, invocations = observedInvocations(execution, evidence)) {
   const root = reconcileCanonical(execution).get(execution.id);
   const usage = root?.exclusive;
   const inputs = execution.requests.map(({ usage }) => usage.input_tokens);
@@ -43,10 +78,7 @@ export function canonicalDocument(execution, workflow, evidence) {
   const reported = new Set(execution.requests.map(({ id }) => models.get(id) ?? null));
   const served = new Set(execution.requests.map(({ served_model }) => served_model));
   const rootSkills = (evidence?.skill_evidence?.invocations ?? []).filter(({ owner_span_id }) => owner_span_id === execution.id);
-  const capabilities = rootSkills.flatMap(({ skill }) => skill ? ['skills/' + skill] : []);
-  for (const { kind, capability } of spans) {
-    if (kind === 'agent' && capability?.id) capabilities.push('agents/' + capability.id.replaceAll('_', '-'));
-  }
+  const capabilities = invocations.map(({ capability }) => capability).filter(value => !value.endsWith('/unknown'));
   return {
     id: execution.id, workflow, started: execution.started_at, finished: execution.finished_at,
     cutoff: execution.coverage.cutoff, outcome: rootSpan?.status === 'failed' ? 'failed' : execution.outcome, provider: 'codex',
@@ -62,13 +94,22 @@ export function canonicalDocument(execution, workflow, evidence) {
   };
 }
 
-export function indexCapture(store, file, session, manifest, evidence) {
+export function indexCapture(store, file, session, manifest, evidence, firstPrompt) {
   const db = openLedger(path.join(store, 'evolution'));
   try {
     const execution = privateFile(file);
     transaction(db, () => {
       const id = manifest ? recordManifest(db, manifest) : null;
-      recordLive(db, canonicalDocument(execution, hash(JSON.stringify(['workflow', session])), evidence), id);
+      const previous = getPrompt(db, execution.id)?.manifest;
+      const storedDefinition = !manifest && previous
+        ? db.prepare('SELECT document FROM manifests WHERE id = ?').get(previous) : null;
+      const invocations = observedInvocations(execution, evidence,
+        manifest ?? (storedDefinition ? JSON.parse(storedDefinition.document) : null));
+      const document = canonicalDocument(execution, hash(JSON.stringify(['workflow', session])), evidence, invocations);
+      if (recordLive(db, document, id).changes) {
+        recordInvocations(db, document.id, invocations);
+        if (typeof firstPrompt === 'string' && firstPrompt.length) recordOriginalDigest(db, document.id, hash(firstPrompt));
+      }
     });
   } finally {
     db.close();

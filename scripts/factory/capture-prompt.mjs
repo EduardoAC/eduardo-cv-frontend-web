@@ -318,7 +318,8 @@ async function main(event) {
   const submit = event.hook_event_name === 'UserPromptSubmit';
   const { captureManifest, indexCapture } = await import('./factory-manifest.mjs');
   const index = (file, signal, evidence) => indexCapture(store, file, event.session_id,
-    signal === 'UserPromptSubmit' ? captureManifest(project) : null, evidence);
+    signal === 'UserPromptSubmit' ? captureManifest(project) : null, evidence,
+    signal === 'UserPromptSubmit' ? event.prompt : undefined);
   const recordReceipt = () => {
     if (submit) collect(event, [], store, undefined, receivedAt, undefined, undefined, index);
   };
