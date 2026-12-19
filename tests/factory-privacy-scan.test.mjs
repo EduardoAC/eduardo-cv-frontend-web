@@ -48,7 +48,7 @@ function fixture({ distDir = 'dist', buildDir = 'dist', routes = true } = {}) {
 }
 
 const scan = (context, overrides = {}) => scanPublicPrivacy({ root: context.root, ledger: context.ledger,
-  snapshots: [context.snapshot], ...overrides });
+  snapshots: [context.snapshot], nativeRoots: [], ...overrides });
 const codes = (report) => report.failures.map(({ code }) => code);
 
 test('a clean snapshot and export pass with file counts per target', () => {
@@ -173,4 +173,50 @@ test('the CLI exits non-zero with named reasons and never prints matched values'
 test('the secret pattern matches the publication check', () => {
   const publication = fs.readFileSync(new URL('../scripts/factory/analytics-publication.mjs', import.meta.url), 'utf8');
   assert.ok(publication.includes('const secret = ' + secretPattern.toString() + ';'));
+});
+
+test('other forms of a private ID fail: dash-free, short prefix, glued, base64, nested and native session IDs', () => {
+  const context = fixture();
+  const session = '0198a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b';
+  const nested = '1a2b3c4d-5e6f-4a1b-9c2d-3e4f5a6b7c8d';
+  const db = new DatabaseSync(context.ledger);
+  db.exec('ALTER TABLE prompts ADD COLUMN history TEXT');
+  db.prepare('UPDATE prompts SET history = ?').run(JSON.stringify({ native: { turn: nested } }));
+  db.close();
+  const natives = path.join(context.root, 'native');
+  fs.mkdirSync(natives);
+  fs.writeFileSync(path.join(natives, 'rollout-2026-12-19T10-00-00-' + session + '.jsonl'), '');
+  const leaks = {
+    'dashless.js': nested.replaceAll('-', ''),
+    'short.js': 'x ' + promptId.slice(0, 8) + ' y',
+    'glued.js': 'ref0' + manifestId,
+    'base64.js': Buffer.from(nested).toString('base64'),
+    'session.js': session.toUpperCase(),
+  };
+  for (const [file, text] of Object.entries(leaks)) {
+    fs.writeFileSync(path.join(context.build, '_next', 'static', 'chunks', file), 'const v = "' + text + '";');
+  }
+  const report = scan(context, { nativeRoots: [natives] });
+  assert.equal(report.passed, false);
+  const files = new Set(report.targets.flatMap(({ findings }) => findings.map(({ file }) => path.basename(file))));
+  assert.deepEqual([...files].sort(), Object.keys(leaks).sort());
+  assert.ok(!JSON.stringify(report).includes(nested) && !JSON.stringify(report).includes(session));
+});
+
+test('home and Windows user paths fail', () => {
+  const context = fixture();
+  fs.writeFileSync(path.join(context.snapshot, 'datasets', 'paths.json'),
+    JSON.stringify({ a: '/home/someone/work', b: 'C:\\Users\\someone\\work' }));
+  const report = scan(context);
+  assert.equal(report.passed, false);
+  assert.deepEqual(report.targets[0].findings.map(({ kind }) => kind), ['user-path', 'user-path']);
+});
+
+test('base64 of an upper-case ID and URL-encoded user paths fail', () => {
+  const context = fixture();
+  fs.writeFileSync(path.join(context.snapshot, 'datasets', 'encoded.json'),
+    JSON.stringify({ a: Buffer.from(workflowId.toUpperCase()).toString('base64'), b: '%2FUsers%2Fsomeone%2Fwork' }));
+  const report = scan(context);
+  assert.equal(report.passed, false);
+  assert.deepEqual(report.targets[0].findings.map(({ kind }) => kind).sort(), ['private-identifier-encoded', 'user-path']);
 });

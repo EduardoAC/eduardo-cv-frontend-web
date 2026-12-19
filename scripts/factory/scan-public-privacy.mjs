@@ -14,12 +14,18 @@ import { fileURLToPath } from 'node:url';
 
 // Keep in step with `secret` in scripts/factory/analytics-publication.mjs (a test checks the two stay equal).
 export const secretPattern = /-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:sk-[a-zA-Z0-9_-]{24,}|gh[pousr]_[a-zA-Z0-9]{30,}|AKIA[A-Z0-9]{16})\b/;
-export const userPathPatterns = [/\/Users\/[^/\s"'`<>]*/g, /\.software-factory\b/g];
+export const userPathPatterns = [/\/Users\/[^/\s"'`<>]*/g, /\/home\/[^/\s"'`<>]+/g,
+  /\b[A-Za-z]:(?:\\{1,2})Users(?:\\{1,2})[^\\\s"'`<>]+/g, /\.software-factory\b/g];
 export const scannableExtensions = new Set(['.html', '.htm', '.js', '.mjs', '.cjs', '.json', '.css', '.txt', '.map',
   '.xml', '.svg', '.webmanifest']);
 export const requiredExportFiles = ['index.html', 'projects/software-factory.html',
   'projects/software-factory/analytics.html'];
 export const defaultLedger = path.join(os.homedir(), '.software-factory', 'telemetry', 'evolution', 'evolution.sqlite');
+// Native session archives: their file names are the provider session IDs. Absent folders are skipped.
+export const defaultNativeRoots = [path.join(os.homedir(), '.codex', 'sessions'), path.join(os.homedir(), '.claude', 'projects')];
+// JSON document columns whose nested IDs (native UUIDs and hex64 ledger IDs) are private too.
+const documentColumns = [['prompts', 'history'], ['prompts', 'live'], ['prompt_invocations', 'document'], ['imports', 'document']];
+const uuidPattern = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 
 // Columns that hold private identifiers. Absent tables or columns are skipped; the ledger must still yield some.
 const privateColumns = [
@@ -30,6 +36,9 @@ const privateColumns = [
 ];
 const minimumIdentifierLength = 12;
 const prefixLength = 12;
+// A hex run that starts with this many characters of a private hex ID counts as a shortened form of it.
+const hexPrefixLength = 8;
+const base64PrefixLength = 16;
 const configNames = ['next.config.js', 'next.config.mjs', 'next.config.cjs', 'next.config.ts', 'next.config.mts'];
 
 class ScanFailure extends Error {
@@ -39,7 +48,7 @@ class ScanFailure extends Error {
 const digest = (value) => createHash('sha256').update(String(value)).digest('hex').slice(0, 12);
 const quoteName = (name) => '"' + name.replaceAll('"', '""') + '"';
 
-export function loadPrivateIdentifiers(ledgerFile) {
+export function loadPrivateIdentifiers(ledgerFile, nativeRoots = []) {
   if (!fs.existsSync(ledgerFile)) throw new ScanFailure('ledger-missing', ledgerFile);
   if (!fs.statSync(ledgerFile).isFile()) throw new ScanFailure('ledger-not-file', ledgerFile);
   const db = new DatabaseSync(ledgerFile, { readOnly: true, timeout: 5000 });
@@ -62,34 +71,92 @@ export function loadPrivateIdentifiers(ledgerFile) {
       }
       sources[table + '.' + column] = count;
     }
+    for (const [table, column] of documentColumns) {
+      if (!tables.has(table)) continue;
+      const columns = new Set(db.prepare('PRAGMA table_info(' + quoteName(table) + ')').all().map(({ name }) => name));
+      if (!columns.has(column)) continue;
+      const before = values.size;
+      for (const row of db.prepare('SELECT ' + quoteName(column) + ' AS value FROM ' + quoteName(table)
+        + ' WHERE ' + quoteName(column) + ' IS NOT NULL').iterate()) {
+        for (const [uuid] of String(row.value).matchAll(uuidPattern)) values.add(uuid.toLowerCase());
+        for (const [id] of String(row.value).matchAll(/\b[0-9a-f]{64}\b/g)) values.add(id);
+      }
+      sources[table + '.' + column + ' (nested IDs)'] = values.size - before;
+    }
   } finally {
     db.close();
+  }
+  for (const root of nativeRoots) {
+    if (!fs.existsSync(root)) continue;
+    const before = values.size;
+    const visit = (directory, depth) => {
+      for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+        for (const [uuid] of entry.name.matchAll(uuidPattern)) values.add(uuid.toLowerCase());
+        if (entry.isDirectory() && depth < 6) visit(path.join(directory, entry.name), depth + 1);
+      }
+    };
+    visit(root, 0);
+    sources['native session names'] = (sources['native session names'] ?? 0) + values.size - before;
   }
   if (!values.size) throw new ScanFailure('ledger-no-identifiers', ledgerFile);
   return { values, sources, ignoredShort };
 }
 
-// Alphanumeric identifiers are matched as whole tokens, case-insensitively, and by their leading 12 characters so a
-// shortened identifier is caught too. Other identifiers are matched as plain substrings.
+const base64 = (buffer) => buffer.toString('base64').replace(/=+$/, '');
+const base64url = (buffer) => buffer.toString('base64url');
+
+// Identifiers are compared after lower-casing and removing dashes, so upper-case and dash-free UUIDs match.
+// Whole tokens match exactly or by their leading 12 characters. Hex IDs also match inside a longer hex run (an ID
+// glued to other characters) and by a leading 8-character prefix at the start of a hex run. Base64 and base64url
+// encodings of each ID, as text and as bytes for hex IDs, match as whole tokens or by a 16-character prefix.
 function buildMatcher(values) {
   const tokens = new Map();
   const prefixes = new Map();
+  const hexPrefixes = new Map();
+  const encoded = new Map();
+  const encodedPrefixes = new Map();
   const substrings = [];
   for (const value of values) {
-    if (/^[A-Za-z0-9]+$/.test(value)) {
-      const lower = value.toLowerCase();
-      tokens.set(lower, value);
-      if (lower.length >= 2 * prefixLength) prefixes.set(lower.slice(0, prefixLength), value);
-    } else {
-      substrings.push(value);
+    const normal = value.toLowerCase().replaceAll('-', '');
+    if (!/^[a-z0-9]+$/.test(normal)) { substrings.push(value); continue; }
+    tokens.set(normal, value);
+    if (normal.length >= 2 * prefixLength) prefixes.set(normal.slice(0, prefixLength), value);
+    if (/^[0-9a-f]+$/.test(normal) && normal.length >= 2 * hexPrefixLength) {
+      const list = hexPrefixes.get(normal.slice(0, hexPrefixLength)) ?? [];
+      list.push([normal, value]);
+      hexPrefixes.set(normal.slice(0, hexPrefixLength), list);
+    }
+    const forms = [Buffer.from(value), Buffer.from(normal), Buffer.from(value.toUpperCase())];
+    if (/^[0-9a-f]+$/.test(normal) && normal.length % 2 === 0) forms.push(Buffer.from(normal, 'hex'));
+    for (const buffer of forms) {
+      for (const form of [base64(buffer), base64url(buffer)]) {
+        if (form.length < base64PrefixLength) continue;
+        encoded.set(form, value);
+        if (form.length >= 2 * base64PrefixLength) encodedPrefixes.set(form.slice(0, base64PrefixLength), value);
+      }
     }
   }
   return (text) => {
     const found = new Map();
-    for (const [token] of text.matchAll(/[A-Za-z0-9]{12,}/g)) {
-      const lower = token.toLowerCase();
-      const value = tokens.get(lower) ?? (lower.length >= prefixLength ? prefixes.get(lower.slice(0, prefixLength)) : undefined);
-      if (value !== undefined) found.set(value, tokens.has(lower) ? 'private-identifier' : 'private-identifier-prefix');
+    for (const [token] of text.matchAll(/[A-Za-z0-9-]{8,}/g)) {
+      const normal = token.toLowerCase().replaceAll('-', '');
+      if (normal.length >= minimumIdentifierLength) {
+        const value = tokens.get(normal) ?? prefixes.get(normal.slice(0, prefixLength));
+        if (value !== undefined) found.set(value, tokens.has(normal) ? 'private-identifier' : 'private-identifier-prefix');
+      }
+      for (const run of normal.match(/[0-9a-f]{8,}/g) ?? []) {
+        for (let index = 0; index + hexPrefixLength <= run.length; index += 1) {
+          for (const [id, value] of hexPrefixes.get(run.slice(index, index + hexPrefixLength)) ?? []) {
+            if (run.startsWith(id, index)) found.set(value, index === 0 && run.length === id.length
+              ? 'private-identifier' : 'private-identifier-embedded');
+            else if (index === 0 && !found.has(value)) found.set(value, 'private-identifier-prefix');
+          }
+        }
+      }
+    }
+    for (const [token] of text.matchAll(/[A-Za-z0-9+/_-]{16,}/g)) {
+      const value = encoded.get(token) ?? encodedPrefixes.get(token.slice(0, base64PrefixLength));
+      if (value !== undefined && !found.has(value)) found.set(value, 'private-identifier-encoded');
     }
     for (const value of substrings) if (text.includes(value)) found.set(value, 'private-identifier');
     return found;
@@ -149,8 +216,10 @@ function scanTarget(target, matcher) {
     const relative = path.relative(target.directory, file);
     const record = (kind, value) => result.findings.push({ kind, file: relative, hash: digest(value) });
     for (const [value, kind] of matcher(text)) record(kind, value);
+    // URL-encoded paths ("%2FUsers%2F") are decoded before the path patterns run.
+    const decoded = text.includes('%') ? text.replace(/%(2F|5C|3A)/gi, (escape) => decodeURIComponent(escape)) : text;
     for (const pattern of userPathPatterns) {
-      for (const value of new Set(Array.from(text.matchAll(pattern), ([match]) => match))) record('user-path', value);
+      for (const value of new Set(Array.from(decoded.matchAll(pattern), ([match]) => match))) record('user-path', value);
     }
     const secret = text.match(secretPattern);
     if (secret) record('secret-pattern', secret[0]);
@@ -160,7 +229,8 @@ function scanTarget(target, matcher) {
   return result;
 }
 
-export function scanPublicPrivacy({ root = process.cwd(), snapshots = [], ledger = defaultLedger } = {}) {
+export function scanPublicPrivacy({ root = process.cwd(), snapshots = [], ledger = defaultLedger,
+  nativeRoots = defaultNativeRoots } = {}) {
   const report = { version: 1, scannedAt: new Date().toISOString(), passed: false, ledger: null, export: null,
     targets: [], failures: [] };
   const fail = (error) => {
@@ -169,7 +239,7 @@ export function scanPublicPrivacy({ root = process.cwd(), snapshots = [], ledger
   };
   let identifiers;
   try {
-    identifiers = loadPrivateIdentifiers(ledger);
+    identifiers = loadPrivateIdentifiers(ledger, nativeRoots);
     report.ledger = { path: ledger, identifiers: identifiers.values.size, sources: identifiers.sources,
       ignoredShort: identifiers.ignoredShort };
   } catch (error) { fail(error); }
