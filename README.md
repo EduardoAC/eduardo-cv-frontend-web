@@ -161,7 +161,7 @@ The legacy hostname now redirects to `https://eduardoac.dev` and is no longer de
 | `npm run speaker:verify` | Rechecks the current speaking export without rebuilding. Use `-- --json` for findings or `-- --plan <file>` for a dry-run route move |
 | `npm run serve` | Serves the static `dist/` export locally |
 | `npm run lint` | Runs ESLint across the app, shared components, libraries, and instrumentation files |
-| `npm run typecheck` | Generates Next.js route types and runs `tsc --noEmit` |
+| `npm run typecheck` | Generates Next.js route types and checks them with native TypeScript |
 | `npm run blog:validate` | Regenerates blog artefacts and validates markdown, images, and manifest integrity |
 | `npm run blog:verify` | Verifies the built blog output in `dist/` |
 | `npm run blog:report` | Prints benchmark and size information for the blog export |

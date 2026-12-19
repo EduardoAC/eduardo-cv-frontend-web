@@ -1,6 +1,8 @@
 {
   "compilerOptions": {
-    "target": "es5",
+    "target": "ES2015",
+    "allowArbitraryExtensions": true,
+    "noUncheckedSideEffectImports": true,
     "lib": [
       "dom",
       "dom.iterable",

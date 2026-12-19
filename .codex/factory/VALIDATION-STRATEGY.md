@@ -16,5 +16,7 @@ Parent Luna Medium remains the measured default for focused work; existing confi
 
 Run `npm run format:check` for managed factory configuration. Keep the checked paths explicit so formatter adoption can expand with reviewed mechanical changes. Compare tools on the same paths and a passing configuration. Require managed inputs explicitly because Oxfmt can succeed when only some supplied paths exist. Preserve package key order and leave transitive dependencies with their callers.
 
+Native TypeScript checks app and Worker sources. Keep the JavaScript compiler API while the pinned Next.js build and ESLint require it. Measure cold asset generation separately from warm type checks. Replay a type error before accepting a compiler or compatibility change.
+
 ## Evidence minimum
 For each selected category map actual native command(s), scope, mandatory gate IDs, PASS/FAIL/BLOCKED/N/A with reason, artifact identity/evidence path and applicable dependencies. Mark unchanged evidence as reused with proof. For post-publication checks use DEFERRED — POST-PUBLICATION, not PASS. Existing native CI and commit hooks remain binding. Tool output is a planning aid, not proof of acceptance.
