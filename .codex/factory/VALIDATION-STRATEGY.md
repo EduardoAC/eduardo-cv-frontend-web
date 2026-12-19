@@ -12,5 +12,9 @@ This is an execution policy, not a replacement for native scripts or existing ga
 ## Fast inference controls
 Parent Luna Medium remains the measured default for focused work; existing configured reviewer models/efforts unchanged. No routine model escalation or optional scout/learning agent just to satisfy a ritual. Use exact grep paths and bounded output; read sources once, compact handoffs, avoid repeated planning and status narration. Prefer native deterministic scripts to LLM scanning. Do not make multiple builds, screenshots, full audit passes or complete histories a default. Run independent cheap native checks together when safe; no concurrent agents beyond configured bound. No hard token or time budget that suppresses mandatory checks. If repeated steps add no evidence, stop and identify root cause. Compare same-scope outcomes, actual wall time, builds, cache/uncached/output tokens and per-agent usage; record unavailable values honestly. Improve existing tracked learning only when validated. Do not force learning commits for routine work.
 
+## Formatting scope
+
+Run `npm run format:check` for managed factory configuration. Keep the checked paths explicit so formatter adoption can expand with reviewed mechanical changes. Compare tools on the same paths and a passing configuration. Require managed inputs explicitly because Oxfmt can succeed when only some supplied paths exist. Preserve package key order and leave transitive dependencies with their callers.
+
 ## Evidence minimum
 For each selected category map actual native command(s), scope, mandatory gate IDs, PASS/FAIL/BLOCKED/N/A with reason, artifact identity/evidence path and applicable dependencies. Mark unchanged evidence as reused with proof. For post-publication checks use DEFERRED — POST-PUBLICATION, not PASS. Existing native CI and commit hooks remain binding. Tool output is a planning aid, not proof of acceptance.
