@@ -226,7 +226,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   const reconcile = args.includes('--reconcile') ? turn => turn.provider === 'claude'
     ? indexClaudeSession(store, { transcriptPath: turn.file, capture: 'reconciled' }) : spawnSync(process.execPath, [collector], {
     input: JSON.stringify({ hook_event_name: 'Stop', cwd: project, session_id: turn.session, turn_id: turn.turn,
-      transcript_path: turn.file }), encoding: 'utf8' }) : null;
+      transcript_path: turn.file }), encoding: 'utf8', env: { ...process.env, FACTORY_CAPTURE_SOURCE: 'reconciled' } }) : null;
   const claudeHome = process.env.CLAUDE_CONFIG_DIR ?? path.join(os.homedir(), '.claude');
   const result = captureHealth({ store, codexHome, claudeHome, project, since: Date.parse(sinceText),
     acceptedErrors: watermark?.errorLines ?? 0, reconcile });

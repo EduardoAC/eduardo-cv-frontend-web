@@ -122,8 +122,10 @@ export function indexCapture(store, file, session, manifest, evidence, firstProm
       const invocations = observedInvocations(execution, evidence,
         manifest ?? (storedDefinition ? JSON.parse(storedDefinition.document) : null));
       const document = canonicalDocument(execution, hash(JSON.stringify(['workflow', session])), evidence, invocations);
-      // Hook captures are automatic. The first capture's provenance is kept, as for Claude Code.
-      document.capture = getPrompt(db, execution.id)?.capture ?? 'automatic';
+      // Hook captures are automatic; a replay by capture-health or verify-capture --reconcile is reconciled.
+      // The first capture's provenance is kept, as for Claude Code.
+      document.capture = getPrompt(db, execution.id)?.capture
+        ?? (process.env.FACTORY_CAPTURE_SOURCE === 'reconciled' ? 'reconciled' : 'automatic');
       if (recordLive(db, document, id).changes) {
         recordInvocations(db, document.id, invocations);
         if (typeof firstPrompt === 'string' && firstPrompt.length) recordOriginalDigest(db, document.id, hash(firstPrompt));

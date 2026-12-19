@@ -46,7 +46,7 @@ function verify(manifestFile, mode) {
       const result = spawnSync(process.execPath, [fileURLToPath(new URL('./capture-prompt.mjs', import.meta.url))], {
         input: JSON.stringify({ hook_event_name: 'Stop', cwd: project, session_id: session,
           turn_id: turn, transcript_path: rollout }),
-        encoding: 'utf8',
+        encoding: 'utf8', env: { ...process.env, FACTORY_CAPTURE_SOURCE: 'reconciled' },
       });
       assert.ok(result.status === 0, 'The existing collector could not reconcile the observed Stop snapshot.');
       canonical = findCapture(store, value.id);
