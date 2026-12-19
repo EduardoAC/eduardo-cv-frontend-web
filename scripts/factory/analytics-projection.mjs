@@ -101,7 +101,10 @@ const cohortOf = (row, model, permittedModels) => permitted(row, model, permitte
 
 function modelId(row, permittedModels) {
   const dominant = dominantModel(row.modelUsage);
-  if (dominant) return cohortOf(row, dominant, permittedModels);
+  if (dominant && (permitted(row, dominant, permittedModels) || Object.keys(row.modelUsage).length > 1)) {
+    return cohortOf(row, dominant, permittedModels);
+  }
+  // A single-model record keeps the earlier choice: the served model, else the reported model.
   const choice = ['servedModel', 'reportedModel'].map(key => row[key]).find(value => permitted(row, value, permittedModels));
   return cohortOf(row, choice, permittedModels);
 }

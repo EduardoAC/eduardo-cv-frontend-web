@@ -287,3 +287,30 @@ test('O14/O20: retained releases stay valid when the current contract grows, but
   rebind({ ...retained.datasets, 'analytics/unregistered.json': retained.datasets[key] }, foreign);
   assert.throws(() => verifyAnalyticsDelivery(foreign), /envelope|Unexpected public dataset path/);
 });
+
+test('C15: a helper model share without its own prompt publishes and reconciles', (t) => {
+  const sample = fixture(t);
+  const db = openLedger(sample.ledger);
+  const usage = (total) => ({ total_tokens: total, input_tokens: total, cached_input_tokens: 0, cache_write_input_tokens: 0,
+    uncached_input_tokens: total, output_tokens: 0, reasoning_output_tokens: null });
+  try {
+    recordLive(db, { id: digest(['mixed-model-prompt']), workflow: digest('fixture-workflow'), started: '2026-06-01T10:00:00.000Z',
+      finished: '2026-06-01T10:00:05.000Z', cutoff: '2026-06-01T10:00:05.000Z', outcome: 'completed', provider: 'anthropic',
+      requests: 3, usage: usage(1_000), modelUsage: {
+        'claude-haiku-5-5': { requests: 1, usage: usage(200) }, 'claude-opus-5-5': { requests: 2, usage: usage(800) } } });
+  } finally { db.close(); }
+  const target = path.join(sample.directory, 'mixed');
+  const policy = path.join(sample.directory, 'mixed-policy.json');
+  fs.writeFileSync(policy, JSON.stringify({ version: 1, approvals: [],
+    approvedModels: ['example-a', 'example-b', 'claude-opus-5-5', 'claude-haiku-5-5'] }), { mode: 0o600 });
+  sample.command('publish', target, version, policy);
+  const manifest = JSON.parse(fs.readFileSync(path.join(target, 'manifest.json'), 'utf8'));
+  const historical = JSON.parse(fs.readFileSync(path.join(target, manifest.datasets['analytics/historical-consumption.json'].file), 'utf8')).payload;
+  const id = (model) => historical.modelOptions.find(({ label }) => label.startsWith(model)).id;
+  const month = (model) => historical.periods.month.filter(point => point.modelId === id(model));
+  assert.deepEqual(month('claude-haiku-5-5').map(p => [p.trackedPromptCount, p.measuredPromptCount, p.tokenSum, p.meanTokens]), [[0, 0, 200, null]]);
+  assert.deepEqual(month('claude-opus-5-5').map(p => [p.trackedPromptCount, p.tokenSum, p.meanTokens]), [[1, 800, 800]]);
+  const all = historical.periods.month.filter(point => point.modelId === 'all').reduce((sum, p) => sum + p.tokenSum, 0);
+  const models = historical.periods.month.filter(point => point.modelId !== 'all').reduce((sum, p) => sum + (p.tokenSum ?? 0), 0);
+  assert.equal(models, all, 'model shares add up to the all-models total');
+});
