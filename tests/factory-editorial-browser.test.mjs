@@ -758,26 +758,57 @@ test('O17: exact analytics values keep headers and UTC dates intact in a local s
   }
 });
 
-test('the approved static snapshot renders Overview and Analytics without overflow, errors or axe violations',
+// Every page that reads the static analytics snapshot, checked against the committed real snapshot.
+const snapshotRoutes = [root, root + '/analytics', root + '/executions/factory-evolution-hook-verification',
+  root + '/agents', root + '/agents/evidence-scout', root + '/skills', root + '/skills/software-factory',
+  root + '/tools', root + '/tools/shell'];
+
+test('the approved static snapshot renders every analytics page without overflow, errors or axe violations',
   { skip: !approvedSnapshot && 'No approved snapshot in the export' }, async (t) => {
     const newPage = await exportBrowser(t);
+    const fetched = new Map();
     for (const width of [375, 768, 1440]) for (const theme of ['light', 'dark']) {
       const page = await newPage(width, theme);
       const errors = [];
+      const failed = [];
       page.on('pageerror', (error) => errors.push(error.message));
-      for (const route of [root, root + '/analytics']) {
-        const manifest = page.waitForResponse((response) => response.url().endsWith('/factory-analytics/manifest.json'));
+      for (const route of snapshotRoutes) {
+        const responses = [];
+        const listener = (response) => {
+          if (!new URL(response.url()).pathname.startsWith('/factory-analytics/')) return;
+          responses.push(response.url());
+          if (response.status() !== 200) failed.push(route + ' ' + new URL(response.url()).pathname + ' ' + response.status());
+        };
+        page.on('response', listener);
         await visit(page, route);
-        assert.equal((await manifest).status(), 200, route);
         await page.waitForLoadState('networkidle');
-        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, route + ' ' + width);
+        page.off('response', listener);
+        fetched.set(route, Math.max(fetched.get(route) ?? 0, responses.length));
+        const label = route + ' ' + width + ' ' + theme;
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, label);
+        if (route === root + '/analytics') {
+          // The model filter changes the cohort without resizing the plot.
+          const model = page.getByRole('region', { name: 'Historical consumption' }).locator('select').first();
+          const plot = model.locator('xpath=ancestor::*[.//*[@role="status"] and .//*[local-name()="svg"]][1]').locator('svg').first();
+          const sizes = new Set();
+          const cohorts = new Set();
+          for (const value of await model.locator('option').evaluateAll((options) => options.map((option) => option.value))) {
+            await model.selectOption(value);
+            const box = await plot.boundingBox();
+            sizes.add(Math.round(box.width) + 'x' + Math.round(box.height));
+            cohorts.add(await model.locator('xpath=ancestor::*[.//*[@role="status"]][1]').getByRole('status').first().innerText());
+          }
+          assert.equal(sizes.size, 1, label + ' plot size across models');
+          assert.ok(cohorts.size > 1, label + ' model filter changes the cohort');
+        }
         await page.addScriptTag({ content: axe.source });
         // Acceptance requires zero violations at every impact level, not only serious ones.
         const violations = await page.evaluate(async () => (await window.axe.run('main')).violations);
-        assert.deepEqual(violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map(({ target }) => target) })), [],
-          route + ' ' + width + ' ' + theme);
+        assert.deepEqual(violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map(({ target }) => target) })), [], label);
       }
       assert.deepEqual(errors, []);
+      assert.deepEqual(failed, []);
       await page.close();
     }
+    for (const route of snapshotRoutes) assert.ok(fetched.get(route) > 0, route + ' reads the snapshot');
   });
