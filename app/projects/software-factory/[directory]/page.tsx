@@ -1,3 +1,4 @@
+import { CapabilityDatasetStats } from '../AnalyticsDatasetViews';
 import { archiveCapabilities, archiveTotals } from '@/lib/factory/archive';
 import { notFound } from 'next/navigation';
 import { entities, entityId, entityKinds, entityPath } from '@/lib/factory/evolution';
@@ -38,9 +39,9 @@ export default async function DirectoryPage(props: Props) {
         const unit = kind === 'agents' ? 'execution' : kind === 'skills' ? 'verified invocation' : 'tool item';
         return <EditorialCard reference="topic" key={entity.slug} title={entity.label} href={entityPath(kind, entity.slug)}
           summary={capabilitySummary(entity)} action={actions[kind]}>
-          <small className={styles.cardMeta}>{observed > 0
+          <small className={styles.cardMeta}><CapabilityDatasetStats kind={kind} slug={entity.slug}>{observed > 0
             ? `${observed.toLocaleString('en-GB')} recorded ${unit}${observed === 1 ? '' : 's'}`
-            : 'Archive usage unavailable'}</small>
+            : 'Archive usage unavailable'}</CapabilityDatasetStats></small>
         </EditorialCard>;
       })}
     </EditorialCards>

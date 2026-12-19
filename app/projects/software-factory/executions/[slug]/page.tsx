@@ -1,3 +1,4 @@
+import { ApprovedPromptDataset } from '../../AnalyticsDatasetViews';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { analyticsPath, caseStudyPath, entities, entityPath, executionJsonPath, executionPath, executionTitle, formatAmount,
@@ -79,6 +80,7 @@ export default async function ExecutionPage(props: Props) {
       {execution && <div><dt>Unique observed model requests</dt><dd>{execution.charges.length}</dd></div>}
       {rootShellCount > 0 && <div><dt>Observed shell invocations in the root record</dt><dd>{rootShellCount}</dd></div>}
     </dl>
+    {execution && <ApprovedPromptDataset slug={slug} />}
     <EvidenceSection id="boundary" title="Scope and coverage">
       <EditorialProse>
         {execution && <p><time dateTime={execution.finished}>{execution.finished.slice(0, 10)}</time>

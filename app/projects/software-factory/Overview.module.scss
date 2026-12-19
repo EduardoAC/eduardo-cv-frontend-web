@@ -191,7 +191,7 @@ a.textAction {
   :is(th, td):last-child { text-align: end; font-variant-numeric: tabular-nums; }
 }
 
-.composition, .legend {
+.composition, .datasetComposition, .legend {
   --cached: var(--color-link);
   --uncached: var(--color-warning);
   --output: var(--color-success);
@@ -209,6 +209,13 @@ a.textAction {
   span:nth-child(3) { background: var(--output); }
 }
 
+.datasetComposition {
+  block-size: clamp(7rem, 22vw, 10rem);
+  aspect-ratio: 1;
+  margin: 1rem auto;
+  border-radius: 50%;
+}
+
 .legend {
   display: grid;
   gap: 0.45rem;
@@ -220,6 +227,7 @@ a.textAction {
   > div:nth-child(1) { --segment: var(--cached); }
   > div:nth-child(2) { --segment: var(--uncached); }
   > div:nth-child(3) { --segment: var(--output); }
+  > div:nth-child(4) { --segment: var(--color-text-secondary); }
   dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 }
 

@@ -8,6 +8,7 @@ import { EditorialCard, EditorialCards, EditorialNav, EditorialProse } from './F
 import FeaturedCostChart, { type ChartRow } from './FeaturedCostChart';
 import { promptExecutions, promptSummaries } from '@/lib/factory/prompt-records';
 import FeaturedConsumption from './FeaturedConsumption';
+import { OverviewAverage, OverviewEvolution } from './AnalyticsDatasetViews';
 import LearningLoop from './LearningLoop';
 import styles from './Overview.module.scss';
 import FactoryImage from './FactoryImage';
@@ -141,7 +142,10 @@ export default function SoftwareFactoryPage() {
           <h2 id="evidence-title">What does engineering delivery cost?</h2>
           <p>Token consumption reveals how much model work was observed. It does not, by itself, establish billed cost or efficiency. Explore the recorded executions and the limits of their measurements.</p>
         </EditorialProse>
-        <div className={styles.analytics}><FeaturedCostChart archiveDays={primaryArchiveDays} archiveThrough={archive.through} history={historicalRows} featured={originalRows} /><FeaturedConsumption /></div>
+        <div className={styles.analytics}>
+          <OverviewAverage><FeaturedCostChart archiveDays={primaryArchiveDays} archiveThrough={archive.through} history={historicalRows} featured={originalRows} /></OverviewAverage>
+          <OverviewEvolution><FeaturedConsumption /></OverviewEvolution>
+        </div>
         <Link className={styles.textAction} href={analyticsPath}>Explore all analytics</Link>
       </section>
 

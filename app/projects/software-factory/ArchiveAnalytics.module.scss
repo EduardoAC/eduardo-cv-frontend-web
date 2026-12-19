@@ -127,3 +127,39 @@
 
 .tableRegion { overflow-x: auto; }
 .tableRegion:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 3px; }
+
+.literalPrompt {
+  @include design.panel;
+  margin: 0;
+  color: var(--color-text-primary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.datasetTrend .datasetStatus {
+  min-block-size: 4rem;
+  margin-block: 0.8rem;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.45;
+
+  p {
+    margin: 0;
+    color: inherit;
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+}
+
+.datasetTrend .chartDates { min-block-size: 1.2rem; }
+
+@media (max-width: 800px) {
+  .datasetTrend .datasetStatus { min-block-size: 5.5rem; }
+}
+
+.datasetTrend .table {
+  min-inline-size: 30rem;
+
+  thead th, tbody th time { white-space: nowrap; }
+  tbody th small { display: block; white-space: nowrap; }
+}
