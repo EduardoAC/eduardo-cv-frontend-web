@@ -151,7 +151,7 @@ watermark only when the check passes.
 Claude Code uses the same ledger, API, exports and projections through a provider adapter.
 `.claude/settings.json` runs `scripts/factory/capture-claude.mjs` through the launcher for
 `UserPromptSubmit`, `PreCompact`, `Stop`, `SubagentStop` and `SessionEnd`. Every hook is
-asynchronous and discards stdout, so capture adds no model call, no context and no wait.
+asynchronous and discards stdout, so capture adds no model call, conversation context or prompt delay.
 
 A submit stores the prompt digest and the checkout manifest, never the prompt text. Stop and
 the other closing events read the native session transcript and any `subagents/` transcripts.
