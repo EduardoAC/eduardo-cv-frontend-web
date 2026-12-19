@@ -20,5 +20,9 @@ Use `lint:native` for fast feedback and `lint` for both passes. Compare effectiv
 
 Native TypeScript checks app and Worker sources. Keep the JavaScript compiler API while the pinned Next.js build and ESLint require it. Measure cold asset generation separately from warm type checks. Replay a type error before accepting a compiler or compatibility change.
 
+## Test runner selection
+
+Keep existing Node test suites for CLI, deterministic logic and Worker boundaries. Use Vitest for TypeScript or integration workloads when equivalent assertions, isolation and measured feedback justify the change. Use React Testing Library and user-event for observable React behaviour, MSW at HTTP boundaries, and Playwright for browser and export risks.
+
 ## Evidence minimum
 For each selected category map actual native command(s), scope, mandatory gate IDs, PASS/FAIL/BLOCKED/N/A with reason, artifact identity/evidence path and applicable dependencies. Mark unchanged evidence as reused with proof. For post-publication checks use DEFERRED — POST-PUBLICATION, not PASS. Existing native CI and commit hooks remain binding. Tool output is a planning aid, not proof of acceptance.
