@@ -1,15 +1,17 @@
 // Factory-local composition of the site's existing editorial design primitives.
 @use '../../../styles/utilities/editorial';
 
-$page-title: clamp(2.125rem, 1.65rem + 2vw, 3.25rem);
+// Detail titles never exceed the 3rem Blog archive heading used by the hub pages.
+$page-title: clamp(2.125rem, 1.65rem + 2vw, 3rem);
 $section-title: clamp(1.5rem, 1.25rem + 1vw, 2.125rem);
 $card-title: clamp(1.2rem, 1.1rem + 0.4vw, 1.4rem);
 $body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
 $body-line: 1.65;
 $card-gap: clamp(1rem, 1.8vw, 1.5rem);
-$card-padding: clamp(1rem, 1.6vw, 1.25rem);
-$section-space: clamp(1.5rem, 3vw, 2.5rem);
-$card-radius: 0.875rem;
+// Card and section tokens match the Mentoring page's cards and section rhythm.
+$card-padding: clamp(1rem, 2.3vw, 1.55rem);
+$section-space: clamp(1.7rem, 4vw, 3.25rem);
+$card-radius: 1rem;
 $control-radius: 0.5rem;
 
 @mixin panel {
@@ -41,6 +43,7 @@ $control-radius: 0.5rem;
 
 @mixin container {
   --factory-gutter: clamp(1.125rem, 5vw, 2rem);
+  @include body-reset;
   box-sizing: border-box;
   inline-size: min(calc(100% - 2 * var(--factory-gutter)), 73rem);
   max-inline-size: none;
@@ -48,4 +51,29 @@ $control-radius: 0.5rem;
   margin-inline: auto;
   padding: 1rem 0 clamp(3rem, 6vw, 5rem);
   text-align: start;
+}
+
+// Paragraphs keep the Blog content face. Inline elements inherit their container's face and size instead of the
+// global element rules, so a paragraph, control or axis never mixes faces. Sections without images use the full
+// content width (owner preference, 2026-12-19).
+@mixin body-reset {
+  :where(a, time, span) { font: inherit; }
+}
+
+// One form-field style for every Factory filter: 14px semibold text with a 3:1 contrast border.
+@mixin field {
+  box-sizing: border-box;
+  min-block-size: 2.75rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--color-text-secondary);
+  border-radius: $control-radius;
+  background-color: var(--color-surface-elevated);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+
+  &:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
 }

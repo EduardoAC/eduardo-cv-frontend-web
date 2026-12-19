@@ -34,3 +34,12 @@
 
 /mentoring
   Cache-Control: public, max-age=0, must-revalidate
+
+/factory-analytics/manifest.json
+  Cache-Control: public, max-age=0, must-revalidate
+
+/factory-analytics/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/factory-analytics/releases/*
+  Cache-Control: public, max-age=31536000, immutable

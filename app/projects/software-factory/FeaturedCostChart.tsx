@@ -219,7 +219,7 @@ export default function FeaturedCostChart({ archiveDays, archiveThrough, history
         </table>
       </div>
       {scope === 'archive'
-        ? <p>This view uses the same primary execution data as <Link href="/projects/software-factory/analytics#archive-trends">Historical consumption</Link>. The average divides observed tokens by executions with reconciled request counters. The archive is published as daily aggregates.</p>
+        ? <p>This view uses the published reference archive, the same daily aggregates as the archive trend under <Link href="/projects/software-factory/analytics#archive-trends">Historical consumption</Link>. The average divides observed tokens by executions with reconciled request counters. The archive is published as daily aggregates.</p>
         : <p>Published prompt records include reviewed root records and original prompt summaries deduplicated by cutoff. Original Evolution shows the four roots from that delivery. These scopes overlap. A reconciled root does not imply complete participant coverage.</p>}
     </details>
   </article>;

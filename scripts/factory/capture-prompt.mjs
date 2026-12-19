@@ -318,7 +318,8 @@ async function main(event) {
   const submit = event.hook_event_name === 'UserPromptSubmit';
   const { captureManifest, indexCapture } = await import('./factory-manifest.mjs');
   const index = (file, signal, evidence) => indexCapture(store, file, event.session_id,
-    signal === 'UserPromptSubmit' ? captureManifest(project) : null, evidence);
+    signal === 'UserPromptSubmit' ? captureManifest(project) : null, evidence,
+    signal === 'UserPromptSubmit' ? event.prompt : undefined);
   const recordReceipt = () => {
     if (submit) collect(event, [], store, undefined, receivedAt, undefined, undefined, index);
   };
@@ -353,5 +354,18 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
     await main(event);
     if (['Stop', 'SubagentStop'].includes(event.hook_event_name)) process.stdout.write('{}\n');
   }
-  catch { process.stderr.write('Factory capture unavailable. Check the hook, rollout and private store.\n'); process.exitCode = 1; }
+  catch {
+    // Never block the agent. The private failure counter lets the health check refuse a silent loss.
+    process.stderr.write('Factory capture unavailable. Check the hook, rollout and private store.\n');
+    countCaptureFailure('capture-failed');
+  }
+}
+
+export function countCaptureFailure(reason, store = process.env.FACTORY_TELEMETRY_ROOT
+  ?? path.join(os.homedir(), '.software-factory', 'telemetry'), client = 'codex') {
+  try {
+    fs.mkdirSync(store, { recursive: true, mode: 0o700 });
+    fs.appendFileSync(path.join(store, 'capture-errors.log'), new Date().toISOString().slice(0, 19) + 'Z '
+      + reason + ' ' + client + '\n', { mode: 0o600 });
+  } catch { /* The health check also compares native turns with captured records. */ }
 }

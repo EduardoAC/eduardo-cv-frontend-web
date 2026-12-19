@@ -220,6 +220,7 @@ a.textAction {
   > div:nth-child(1) { --segment: var(--cached); }
   > div:nth-child(2) { --segment: var(--uncached); }
   > div:nth-child(3) { --segment: var(--output); }
+  > div:nth-child(4) { --segment: var(--color-text-secondary); }
   dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 }
 
@@ -360,17 +361,8 @@ a.textAction {
   line-height: 1.4;
 
   select {
-    box-sizing: border-box;
+    @include design.field;
     inline-size: 100%;
-    min-inline-size: 0;
-    min-block-size: 2.75rem;
-    padding: 0.35rem 0.5rem;
-    border: 1px solid var(--color-border-subtle);
-    border-radius: design.$control-radius;
-    background: var(--color-surface-subtle);
-    color: var(--color-text-primary);
-    font: inherit;
-    font-size: 1rem;
     text-align: start;
     color-scheme: inherit;
 
@@ -433,3 +425,6 @@ a.textAction {
   .chart .partialBar { fill-opacity: 1; }
   .chartFilter select { border-color: ButtonText; }
 }
+
+// A list of parts without a chart has no colour key.
+.plainLegend { margin-block: 1rem; dt::before { content: none; } }

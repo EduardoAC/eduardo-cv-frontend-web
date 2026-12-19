@@ -6,6 +6,7 @@ import { promptExecutions, promptSummaries } from '@/lib/factory/prompt-records'
 import CostHistory from '../CostHistory';
 import DeliveryMeasurement from '../DeliveryMeasurement';
 import EvolutionEvidence from './EvolutionEvidence';
+import { AnalyticsEvidenceDatasets, ArchiveDatasetMetrics, HistoricalDataset } from '../AnalyticsDatasetViews';
 import FactoryMethodology from './FactoryMethodology';
 import PromptCatalogue from './PromptCatalogue';
 import { EditorialArchive, EditorialProse } from '../FactoryEditorial';
@@ -44,15 +45,15 @@ export default function AnalyticsPage() {
     <div className={layout.analytics}>
       <section className={layout.section} aria-labelledby="archive-at-a-glance">
         <EditorialProse><h2 id="archive-at-a-glance">The measured archive</h2></EditorialProse>
-        <ArchiveOverview />
+        <ArchiveDatasetMetrics><ArchiveOverview /></ArchiveDatasetMetrics>
       </section>
       <section className={layout.section} aria-labelledby="archive-trends">
         <EditorialProse>
           <h2 id="archive-trends">Historical consumption</h2>
-          <p>Explore terminal executions by period. Confirmed request totals are shown separately for primary and delegate streams.
-            Dates use the execution’s terminal day in UTC, with a recorded message date for older entries without a terminal timestamp.</p>
+          <p>Compare measured consumption per execution by period and model. Dates are in UTC.
+            The reference archive retains the separate primary and delegate streams and the recorded date for older executions.</p>
         </EditorialProse>
-        <ArchiveConsumption />
+        <HistoricalDataset><ArchiveConsumption /></HistoricalDataset>
       </section>
       <section className={layout.section} aria-labelledby="archive-models">
         <EditorialProse><h2 id="archive-models">Consumption by model</h2></EditorialProse>
@@ -75,9 +76,10 @@ export default function AnalyticsPage() {
         <ArchiveTools />
       </section>
       <EvolutionEvidence />
+      <AnalyticsEvidenceDatasets />
       <section className={layout.section} aria-labelledby="cost">
         <EditorialProse>
-          <h2 id="cost">Cost per execution</h2>
+          <h2 id="cost">Consumption per execution</h2>
           <p>Compare measured consumption within the selected scope. A lower total may reflect less work rather than greater efficiency.</p>
           <p>The default view covers the recorded Factory execution series. Choose a specific stream to inspect its own window. The <Link href="#delivery-evidence">original Evolution delivery</Link> has a separate measurement boundary.</p>
         </EditorialProse>

@@ -10,6 +10,7 @@
   color: var(--color-text-primary);
   line-height: 1.6;
   text-align: start;
+  @include design.body-reset;
 
   :where(h1, h2, h3, p, figure, dl) { margin: 0; }
 
@@ -470,7 +471,7 @@
   > li {
     padding: clamp(1rem, 3vw, 1.5rem);
     border: 1px solid var(--color-border-subtle);
-    border-radius: 0.8rem;
+    border-radius: design.$card-radius;
     background: var(--color-surface);
   }
 
@@ -506,23 +507,12 @@ a.sourceAction { @include design.control; }
   align-items: flex-end;
   gap: 0.8rem 1.2rem;
   border: 1px solid var(--color-border-subtle);
-  border-radius: 0.75rem;
+  border-radius: design.$card-radius;
   padding: 0.75rem 1rem 1rem;
 
   legend { padding-inline: 0.5rem; color: var(--color-text-heading); font-weight: 700; }
   label { display: grid; flex: 1 1 9rem; min-inline-size: 0; gap: 0.25rem; }
-  input, select {
-    font: inherit;
-    color: var(--color-text-primary);
-    background: var(--site-page-background);
-    border: 1px solid var(--color-border-subtle);
-    border-radius: design.$control-radius;
-    min-block-size: 2.75rem;
-    min-inline-size: 0;
-    max-inline-size: 100%;
-    padding: 0.3rem 0.5rem;
-  }
-  input:focus-visible, select:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+  input, select { @include design.field; }
 }
 
 .costHistory { display: grid; gap: 1rem; margin-block: 1rem; min-inline-size: 0; }
@@ -550,7 +540,7 @@ a.sourceAction { @include design.control; }
 
 .overviewHeroPanel {
   min-inline-size: 0;
-  border-radius: 0.8rem;
+  border-radius: design.$card-radius;
   border: 1px solid var(--color-border-subtle);
   padding: clamp(1rem, 3vw, 1.6rem);
   background: var(--color-surface);

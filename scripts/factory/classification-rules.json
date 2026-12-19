@@ -1,0 +1,92 @@
+{
+  "version": "factory-classification-rules-v1",
+  "taxonomyVersion": "factory-prompt-v1",
+  "description": "Deterministic classification of ledger prompt documents from recorded metadata only. Prompt text is never an input. A dimension with no matching rule stays unknown; matching rules that disagree also leave it unknown.",
+  "dimensions": ["intent", "domain", "contentType", "complexity", "outcome"],
+  "rules": [
+    {
+      "id": "outcome-terminal",
+      "dimension": "outcome",
+      "when": { "field": "outcome", "in": ["completed", "failed", "interrupted"] },
+      "value": { "from": "outcome" },
+      "basis": "Recorded terminal lifecycle state."
+    },
+    {
+      "id": "intent-recorded-phase",
+      "dimension": "intent",
+      "when": { "field": "category", "in": ["Discovery", "Implementation", "Testing", "Review", "Corrective work", "Telemetry development", "Planning"] },
+      "value": { "from": "category" },
+      "basis": "Factory phase recorded by the archive projection. 'Unattributed' is not a phase."
+    },
+    {
+      "id": "intent-delegate-reviewer",
+      "dimension": "intent",
+      "when": { "field": "capabilities", "anyMatch": "^agents/[a-z0-9-]+-reviewer$" },
+      "value": "Review",
+      "basis": "A named reviewer delegate was invoked."
+    },
+    {
+      "id": "intent-delegate-evidence-scout",
+      "dimension": "intent",
+      "when": { "field": "capabilities", "anyMatch": "^agents/evidence-scout$" },
+      "value": "Discovery",
+      "basis": "The evidence-scout delegate was invoked."
+    },
+    {
+      "id": "domain-factory-thread",
+      "dimension": "domain",
+      "when": { "field": "category", "present": true },
+      "value": "factory",
+      "basis": "The archive projection records a category only for threads on a factory branch or carrying the factory flag."
+    },
+    {
+      "id": "domain-path-factory",
+      "dimension": "domain",
+      "when": { "field": "paths", "anyMatch": "^(scripts/factory|\\.agents|\\.codex)/" },
+      "value": "factory",
+      "basis": "Recorded file paths under the Software Factory."
+    },
+    {
+      "id": "domain-path-website",
+      "dimension": "domain",
+      "when": { "field": "paths", "anyMatch": "^(app|components)/" },
+      "value": "website",
+      "basis": "Recorded file paths under the website application."
+    },
+    {
+      "id": "domain-path-editorial",
+      "dimension": "domain",
+      "when": { "field": "paths", "anyMatch": "^(content/)?blog/" },
+      "value": "editorial",
+      "basis": "Recorded file paths under the blog."
+    },
+    {
+      "id": "content-skill-speaker",
+      "dimension": "contentType",
+      "when": { "field": "capabilities", "anyMatch": "^skills/speaker-content$" },
+      "value": "documentation",
+      "basis": "The speaker-content skill was loaded."
+    },
+    {
+      "id": "complexity-tokens-small",
+      "dimension": "complexity",
+      "when": { "field": "usage.total_tokens", "gte": 0, "lt": 1000000 },
+      "value": "small",
+      "basis": "Size proxy: measured total tokens below 1,000,000."
+    },
+    {
+      "id": "complexity-tokens-medium",
+      "dimension": "complexity",
+      "when": { "field": "usage.total_tokens", "gte": 1000000, "lt": 10000000 },
+      "value": "medium",
+      "basis": "Size proxy: measured total tokens from 1,000,000 to below 10,000,000."
+    },
+    {
+      "id": "complexity-tokens-large",
+      "dimension": "complexity",
+      "when": { "field": "usage.total_tokens", "gte": 10000000 },
+      "value": "large",
+      "basis": "Size proxy: measured total tokens of 10,000,000 or more."
+    }
+  ]
+}

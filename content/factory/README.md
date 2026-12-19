@@ -119,6 +119,65 @@ approval. Use the command-hook definition in the delivery handoff and
 review it with `/hooks`. See the
 [Codex hook reference](https://learn.chatgpt.com/docs/hooks).
 
+A checkout attached to a chat does not establish the native recording workspace.
+Confirm the checkout recorded by the native turn before verifying its receipt.
+
+`node scripts/factory/register-hooks.mjs` rewrites `.codex/hooks.json` with only those four events. Tool, agent and request attribution
+comes from the native rollouts at `Stop`, so other lifecycle events add process starts
+without evidence. Each hook runs `scripts/factory/run-node.sh`. The launcher selects
+`FACTORY_NODE`, then the `.nvmrc` version under `~/.nvm`, then `node` on `PATH`. It accepts
+Node 24 or later with `node:sqlite` and caches the choice in the private store, keyed by the
+`.nvmrc` version, `FACTORY_NODE` and the binary modification time. Hooks never block the
+agent. A missing runtime or a failed capture exits 0 and adds a line to the owner-only
+`capture-errors.log`.
+
+Because a hook cannot report failure, run the health check after capture changes and
+before accepting telemetry evidence:
+
+```sh
+npm run factory:capture:health -- --since "$FACTORY_FROM_UTC"
+npm run factory:capture:health -- --reconcile --accept
+```
+
+It fails if the failure log grew since the accepted watermark, if a native root turn in
+this checkout has no captured prompt, or if a completed turn still awaits late
+reconciliation. Codex emits `Stop` before the terminal record. The final turn of a
+session therefore stays `stop_observed` until a later submit in that session, or
+until `--reconcile` replays `Stop` through the collector. `--accept` records a new
+watermark only when the check passes.
+
+### Claude Code capture
+
+Claude Code uses the same ledger, API, exports and projections through a provider adapter.
+`.claude/settings.json` runs `scripts/factory/capture-claude.mjs` through the launcher for
+`UserPromptSubmit`, `PreCompact`, `Stop`, `SubagentStop` and `SessionEnd`. Every hook is
+asynchronous and discards stdout, so capture adds no model call, conversation context or prompt delay.
+
+A submit stores the prompt digest and the checkout manifest, never the prompt text. Stop and
+the other closing events read the native session transcript and any `subagents/` transcripts.
+They index one ledger prompt per native prompt ID with `provider: "anthropic"`,
+`client: "claude-code"` and `capture: "automatic"`. Responses repeat across streamed lines and
+are counted once per message ID. Subagent usage is recorded on the agent invocation and never
+added to the parent prompt. Tools, skills and subagents come from the transcript, with
+`mcp__*` tools categorised as MCP. Per-skill and per-tool tokens stay unknown.
+
+Canonical usage follows `scripts/factory/provider-usage.mjs`. For OpenAI and Codex, cached input
+is part of input and reasoning is part of output. For Anthropic, input is
+`input_tokens + cache_read_input_tokens + cache_creation_input_tokens`. Cache reads are
+`cached_input_tokens`, and cache writes are the separate `cache_write_input_tokens`. Reasoning is
+taken from `output_tokens_details.thinking_tokens` when a response reports it, and stays unknown
+otherwise. Totals are input plus output for both providers. Each response records its served model.
+
+To backfill a past session, run
+`npm run factory:claude:backfill -- <transcript.jsonl>`. It records `capture: "backfill"` and never
+downgrades an automatic record.
+
+For an occasional cross-check, enable Claude Code's built-in OpenTelemetry in your shell or user
+settings (project settings do not apply telemetry variables): `CLAUDE_CODE_ENABLE_TELEMETRY=1`,
+`OTEL_METRICS_EXPORTER=console` and `OTEL_METRIC_EXPORT_INTERVAL=60000`. Compare
+`claude_code.token.usage` by `type` (`input`, `output`, `cacheRead`, `cacheCreation`) with the ledger
+totals. Leave prompt and tool-content logging disabled and add no collector service.
+
 Review the exact definitions again when moving capture to a different
 checkout. Project trust alone does not approve individual hooks. Verify
 one completed ordinary turn against the new checkout's native rollout
@@ -439,6 +498,65 @@ Endpoints include `/v1/prompts`, `/v1/prompts/<id>`, `/v1/manifests/<id>`, `/v1/
 `baseline.<filter>` and `candidate.<filter>` query keys. Filters cover dates, execution, workflow, manifest,
 category, model, reasoning, reviewed improvement links, observed capability and definition path/hash. A
 definition filter selects which configuration was recorded. It supplies no evidence of invocation or token ownership.
+
+### Back up and restore the owner ledger
+
+The owner ledger opens older versions read-only. Its writer upgrades using an ordered, checksummed SQLite
+migration. The upgrade records its checksum in the database audit and rolls back the transaction if schema
+validation fails. Before upgrading the working database, take a consistent SQLite backup and validate the
+upgrade on a separate restored copy. Use fresh absolute directories inside an owner-only parent.
+The writer, including the prompt hooks, also keeps a consistent owner-only copy in the ledger's
+`pre-migration` directory before it applies any schema upgrade, and stops if that copy fails. Delete these copies
+only after the upgraded ledger has been verified.
+
+```sh
+npm run factory:evolution -- backup "$FACTORY_BACKUP_DIR"
+npm run factory:evolution -- restore "$FACTORY_BACKUP_DIR" "$FACTORY_RESTORE_DIR"
+FACTORY_EVOLUTION_ROOT="$FACTORY_RESTORE_DIR" npm run factory:evolution -- upgrade
+FACTORY_EVOLUTION_ROOT="$FACTORY_RESTORE_DIR" npm run factory:evolution -- analytics
+```
+
+A portable backup contains the database and a receipt with the format, database checksum, schema and migration
+checksums, and reconciled row counts. It includes the manifests and import records stored in SQLite.
+Keep the separately checksummed individual exports and referenced native sources in the owner backup location.
+They contain finer evidence than the ledger and have their own retention policies.
+Store the package outside every website worktree. Keep directories at mode 0700 and files at mode 0600.
+Use the operating system's encrypted private storage when available. Keep API credentials separate from backups.
+Issue a token locally when starting the API on a restored machine. Confirm integrity and counts before switching
+the environment variable to a restored ledger. A failed restore leaves the working database usable.
+Delete retired packages and their separately exported copies together when applying the owner's retention policy.
+
+The authenticated `/v1/prompts/<id>/invocations` endpoint returns a bounded page of observed agents, skills and
+tools, with parent relationships and explicit unknowns. Filter by `capability` and `capabilityVersion` for an
+observed invocation. The existing `definition` filter continues to select a checkout configuration.
+The current taxonomy retains explicit intent, domain, content type, complexity and outcome where the source
+establishes them. Earlier observations keep their original category and missing evidence.
+
+### Verify a static analytics snapshot
+
+Generate a snapshot from a closed UTC evidence boundary in the private ledger. Use an owner-only path outside the
+worktrees, and keep the sibling publication state private. A new manifest is installed after validation.
+Unchanged payloads retain their asset paths. The versioned release manifests retain the exact asset references.
+
+```sh
+npm run factory:evolution -- publish "$FACTORY_SNAPSHOT_DIR" "$FACTORY_CUTOFF_UTC"
+node scripts/factory/check-analytics-release.mjs "$FACTORY_SNAPSHOT_DIR"
+```
+
+Review the output and carry only its `manifest.json`, validated asset files and release manifests into the
+website's `public/factory-analytics` directory. Any other file there, including `.DS_Store` or an interrupted
+`.asset-*` staging file, fails the build. Retained releases are checked for identity, checksums, privacy and
+current disclosure consent, but not against datasets added later. The static build validates the directory when it is present and can build
+from an approved snapshot without access to the private database or token. The public routes use the reference
+archive if the approved dataset is unavailable. Keep the manifest revalidatable and serve its content-addressed
+assets directly with immutable caching. Keep the existing Pages static hosting approach for these paths.
+
+Only exact first-run content with an approved digest and a matching native submission and published receipt
+can enter a detail projection. A reviewed public approval in `analytics-disclosure-approvals.json` binds each
+approved slug to that exact content digest before a website build accepts it. Keep source files and private
+approval records outside Git. If an interrupted run leaves `<snapshot>.publish-lock`, remove it once no publish is running. When withdrawing consent, omit the affected historical assets and manifests
+from subsequent website exports. Use the approved hosting process for cache removal if an earlier release
+may have included the content.
 
 ### Register and measure a change
 

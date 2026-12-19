@@ -26,5 +26,54 @@
         "max": 3608
       }
     }
-  }
+  },
+  "matchedExecution": {
+    "reviewedThroughUtc": "2026-12-19T12:00:00.000Z",
+    "provider": "Codex",
+    "model": "gpt-6-luna (reported; served identity unavailable)",
+    "effort": "medium",
+    "pairs": [
+      {
+        "id": "documentation-pilot",
+        "title": "Documentation pilot",
+        "baseline": 16984,
+        "candidate": 16191,
+        "cachedInputTokens": 0,
+        "rubric": "Four documentation criteria",
+        "quality": "Both arms met all four criteria"
+      },
+      {
+        "id": "duplicate-receipt-regression",
+        "title": "Duplicate-receipt regression",
+        "baseline": 16363,
+        "candidate": 15585,
+        "cachedInputTokens": 13440,
+        "rubric": "Bounded duplicate-receipt regression criteria",
+        "quality": "Both arms met the engineering criteria"
+      },
+      {
+        "id": "accounting-review",
+        "title": "Accounting review",
+        "baseline": 16308,
+        "candidate": 15457,
+        "cachedInputTokens": 0,
+        "rubric": "Bounded accounting review criteria",
+        "quality": "Both arms met the engineering criteria"
+      }
+    ]
+  },
+  "recordedChanges": [
+    {
+      "slug": "prove-capture-in-the-actual-checkout",
+      "title": "Verify capture in the active checkout",
+      "changedOn": "2026-12-05",
+      "outcome": "Verified automatic persistence in the checkout used for that execution"
+    },
+    {
+      "slug": "separate-observed-usage-from-execution-cost",
+      "title": "Give historical windows their own scope",
+      "changedOn": "2026-12-05",
+      "outcome": "Defined the accounting scope of historic observations"
+    }
+  ]
 }

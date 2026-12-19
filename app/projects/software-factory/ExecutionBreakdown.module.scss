@@ -4,6 +4,7 @@
   @include design.panel;
   min-inline-size: 0;
   color: var(--color-text-primary);
+  font-size: 1rem;
   text-align: start;
   padding-inline: clamp(0.65rem, 2vw, 1.25rem);
 
@@ -19,6 +20,8 @@
 }
 
 .list {
+  // List items otherwise take the global 24px list size; rows keep the panel's body size.
+  li { font-size: 1rem; }
   list-style: none;
   margin: 0;
   padding: 0;
@@ -32,7 +35,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
   align-items: start;
   gap: 0.35rem 0.75rem;
-  padding: 0.7rem 0.2rem 0.7rem calc(var(--breakdown-depth) * 0.65rem + 0.2rem);
+  padding: 0.7rem 0.2rem;
   border-block-start: 1px solid var(--color-border-subtle);
   line-height: 1.45;
 }
@@ -74,7 +77,12 @@ summary.row {
 
 .more { text-align: start; }
 
+// Each of the first three nested levels is indented with a subtle guide, so a row's metadata reads with its own row.
+.nested { margin-inline-start: 1.25rem; border-inline-start: 2px solid var(--color-border-subtle); }
+.nested > .row, .nested > details > .row, .nested > .metadata, .nested > details > .metadata { padding-inline-start: 0.75rem; }
+
 @media (max-width: 375px) {
-  .row { grid-template-columns: 1fr; padding-inline-start: calc(var(--breakdown-depth) * 0.4rem + 0.2rem); }
+  .row { grid-template-columns: 1fr; }
+  .nested { margin-inline-start: 0.6rem; }
   .counters { justify-content: start; text-align: start; }
 }

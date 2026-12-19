@@ -1,0 +1,739 @@
+{
+  "registryVersion": 1,
+  "sharedEnvelope": {
+    "required": [
+      "schemaVersion",
+      "snapshotId",
+      "cutoffUtc",
+      "generatedAtUtc",
+      "scope",
+      "units",
+      "method",
+      "coverage",
+      "payload"
+    ],
+    "coverageFields": [
+      "eligibleCount",
+      "measuredCount",
+      "provisionalCount",
+      "unknownCount"
+    ],
+    "amountStatus": [
+      "observed",
+      "derived",
+      "estimated",
+      "unknown",
+      "provisional"
+    ],
+    "unknownAmounts": "null, never 0 unless measured zero",
+    "publicPrivacy": "Explicit allowlists, private IDs/content not present; verbatim original only if approved exact first-run content"
+  },
+  "datasets": [
+    {
+      "id": "manifest",
+      "file": "manifest.json",
+      "pageFamily": "all",
+      "section": "snapshot index",
+      "requiredPayloadFields": [
+        "schemaVersion",
+        "snapshotId",
+        "cutoffUtc",
+        "generatedAtUtc",
+        "datasets"
+      ],
+      "acceptanceTests": [
+        "O14",
+        "O15",
+        "O20"
+      ]
+    },
+    {
+      "id": "overview-average",
+      "file": "overview/average-tokens.json",
+      "pageFamily": "overview",
+      "section": "average tokens",
+      "requiredPayloadFields": [
+        "totalTrackedPromptCount",
+        "totalMeasuredPromptCount",
+        "coverage",
+        "periods"
+      ],
+      "acceptanceTests": [
+        "O03"
+      ],
+      "periods": [
+        "day",
+        "week",
+        "month"
+      ],
+      "pointFields": [
+        "bucketStartUtc",
+        "bucketEndUtc",
+        "trackedPromptCount",
+        "measuredPromptCount",
+        "tokenSum",
+        "meanTokens",
+        "coverage"
+      ]
+    },
+    {
+      "id": "overview-original-consumption",
+      "file": "overview/original-evolution-consumption.json",
+      "pageFamily": "overview",
+      "section": "original evolution pie",
+      "requiredPayloadFields": [
+        "scope",
+        "unit",
+        "total",
+        "slices",
+        "unallocated",
+        "coverage"
+      ],
+      "acceptanceTests": [
+        "O04"
+      ],
+      "sliceFields": [
+        "label",
+        "value",
+        "attributionBasis"
+      ]
+    },
+    {
+      "id": "overview-original-agents",
+      "file": "overview/original-evolution-agents.json",
+      "pageFamily": "overview",
+      "section": "original evolution agents",
+      "requiredPayloadFields": [
+        "scope",
+        "agents",
+        "orchestration",
+        "unallocated",
+        "coverage"
+      ],
+      "acceptanceTests": [
+        "O04"
+      ],
+      "rowFields": [
+        "slug",
+        "name",
+        "distinctPromptCount",
+        "invocationCount",
+        "measuredUsage",
+        "estimatedCost",
+        "attributionBasis",
+        "coverage"
+      ]
+    },
+    {
+      "id": "overview-original-prompts",
+      "file": "overview/original-evolution-prompts.json",
+      "pageFamily": "overview",
+      "section": "original evolution prompt evidence",
+      "requiredPayloadFields": [
+        "scope",
+        "trackedPromptCount",
+        "measuredPromptCount",
+        "approvedPromptRefs",
+        "reconciliation"
+      ],
+      "acceptanceTests": [
+        "O04",
+        "O15"
+      ]
+    },
+    {
+      "id": "archive",
+      "file": "analytics/measured-archive.json",
+      "pageFamily": "analytics",
+      "section": "archive",
+      "requiredPayloadFields": [
+        "trackedPromptCount",
+        "reconciledPromptCount",
+        "workflowCount",
+        "approvedPublicPromptCount",
+        "openPendingCount",
+        "dateRange",
+        "usage",
+        "coverage"
+      ],
+      "acceptanceTests": [
+        "O05"
+      ]
+    },
+    {
+      "id": "historical",
+      "file": "analytics/historical-consumption.json",
+      "pageFamily": "analytics",
+      "section": "historical consumption",
+      "requiredPayloadFields": [
+        "modelOptions",
+        "periods",
+        "method",
+        "coverage"
+      ],
+      "acceptanceTests": [
+        "O06"
+      ],
+      "periods": [
+        "day",
+        "week",
+        "month"
+      ],
+      "pointFields": [
+        "bucketStartUtc",
+        "bucketEndUtc",
+        "modelId",
+        "trackedPromptCount",
+        "measuredPromptCount",
+        "tokenSum",
+        "meanTokens",
+        "estimatedCostSum",
+        "meanEstimatedCost",
+        "costCoverage"
+      ]
+    },
+    {
+      "id": "approved-prompts",
+      "file": "analytics/published-prompts.json",
+      "pageFamily": "analytics",
+      "section": "published prompt catalogue",
+      "requiredPayloadFields": [
+        "approvedPromptCount",
+        "prompts"
+      ],
+      "acceptanceTests": [
+        "O07",
+        "O15"
+      ],
+      "rowFields": [
+        "slug",
+        "title",
+        "approvedDate",
+        "category",
+        "workflow",
+        "modelId",
+        "usage",
+        "estimatedCost",
+        "coverage"
+      ]
+    },
+    {
+      "id": "efficiency",
+      "file": "analytics/efficiency-evidence.json",
+      "pageFamily": "analytics",
+      "section": "matched execution efficiency",
+      "requiredPayloadFields": [
+        "comparisons",
+        "methodology",
+        "coverage"
+      ],
+      "acceptanceTests": [
+        "O12",
+        "O19"
+      ]
+    },
+    {
+      "id": "capability-breakdown",
+      "file": "analytics/capability-breakdown.json",
+      "pageFamily": "analytics",
+      "section": "capability granularity",
+      "requiredPayloadFields": [
+        "agents",
+        "skills",
+        "tools",
+        "unallocated",
+        "coverage"
+      ],
+      "acceptanceTests": [
+        "O08",
+        "O09",
+        "O10",
+        "O11"
+      ]
+    },
+    {
+      "id": "categories",
+      "file": "analytics/categories.json",
+      "pageFamily": "analytics",
+      "section": "granular classification",
+      "requiredPayloadFields": [
+        "taxonomyVersion",
+        "categories",
+        "periods",
+        "coverage"
+      ],
+      "acceptanceTests": [
+        "O06",
+        "O12"
+      ]
+    },
+    {
+      "id": "evolution",
+      "file": "analytics/evolution.json",
+      "pageFamily": "analytics",
+      "section": "improvements and version comparisons",
+      "requiredPayloadFields": [
+        "versions",
+        "improvements",
+        "comparisons",
+        "coverage"
+      ],
+      "acceptanceTests": [
+        "O12",
+        "O19"
+      ]
+    },
+    {
+      "id": "prompt-detail",
+      "file": "prompts/<public-slug>/detail.json",
+      "pageFamily": "prompt-detail",
+      "section": "approved first-run prompt and breakdown",
+      "requiredPayloadFields": [
+        "publicSlug",
+        "workflow",
+        "orchestrator",
+        "usage",
+        "duration",
+        "outcome",
+        "originalPromptDisclosure",
+        "directInvocations",
+        "agentExecutions",
+        "skillsSummary",
+        "toolsSummary",
+        "reconciliation",
+        "coverage"
+      ],
+      "acceptanceTests": [
+        "O07",
+        "O08",
+        "O15"
+      ],
+      "publishedOnly": true,
+      "disclosureFields": [
+        "status",
+        "originalFirstRunTextIfApproved",
+        "approvedContentDigestIfApproved"
+      ]
+    },
+    {
+      "id": "agents-index",
+      "file": "agents/index.json",
+      "pageFamily": "agents-catalogue",
+      "section": "catalogue",
+      "requiredPayloadFields": [
+        "capabilities",
+        "coverage"
+      ],
+      "acceptanceTests": [
+        "O09",
+        "O15"
+      ],
+      "rowFields": [
+        "slug",
+        "name",
+        "version",
+        "distinctPromptCount",
+        "invocationCount",
+        "observedUsage",
+        "estimatedCost",
+        "coverage"
+      ]
+    },
+    {
+      "id": "agents-overview",
+      "file": "agents/<slug>/overview.json",
+      "pageFamily": "agents-detail",
+      "section": "overview",
+      "requiredPayloadFields": [
+        "slug",
+        "distinctPromptCount",
+        "invocationCount",
+        "usage",
+        "duration",
+        "versions",
+        "coverage",
+        "approvedPromptRefs"
+      ],
+      "acceptanceTests": [
+        "O09"
+      ]
+    },
+    {
+      "id": "agents-activity",
+      "file": "agents/<slug>/activity.json",
+      "pageFamily": "agents-detail",
+      "section": "activity chart",
+      "requiredPayloadFields": [
+        "periods",
+        "coverage"
+      ],
+      "acceptanceTests": [
+        "O09"
+      ],
+      "pointFields": [
+        "bucketStartUtc",
+        "bucketEndUtc",
+        "invocationCount",
+        "distinctPromptCount",
+        "measuredCount",
+        "coverage"
+      ]
+    },
+    {
+      "id": "agents-cost",
+      "file": "agents/<slug>/cost.json",
+      "pageFamily": "agents-detail",
+      "section": "cost chart",
+      "requiredPayloadFields": [
+        "periods",
+        "costMethod",
+        "coverage"
+      ],
+      "acceptanceTests": [
+        "O09"
+      ],
+      "pointFields": [
+        "bucketStartUtc",
+        "bucketEndUtc",
+        "measuredCount",
+        "observedTokens",
+        "estimatedCost",
+        "perMeasuredExecutionCost",
+        "attributionBasis",
+        "coverage"
+      ]
+    },
+    {
+      "id": "agents-skills",
+      "file": "agents/<slug>/skills.json",
+      "pageFamily": "agents-detail",
+      "section": "skills relationships",
+      "requiredPayloadFields": [
+        "relationships",
+        "coverage"
+      ],
+      "acceptanceTests": [
+        "O09"
+      ],
+      "rowFields": [
+        "slug",
+        "name",
+        "relationshipBasis",
+        "invocationCount",
+        "distinctPromptCount",
+        "firstUseBucket",
+        "lastUseBucket",
+        "duration",
+        "attributionBasis",
+        "estimatedCost",
+        "coverage"
+      ]
+    },
+    {
+      "id": "agents-tools",
+      "file": "agents/<slug>/tools.json",
+      "pageFamily": "agents-detail",
+      "section": "tools relationships",
+      "requiredPayloadFields": [
+        "relationships",
+        "coverage"
+      ],
+      "acceptanceTests": [
+        "O09"
+      ],
+      "rowFields": [
+        "slug",
+        "name",
+        "relationshipBasis",
+        "invocationCount",
+        "distinctPromptCount",
+        "firstUseBucket",
+        "lastUseBucket",
+        "duration",
+        "attributionBasis",
+        "estimatedCost",
+        "coverage"
+      ]
+    },
+    {
+      "id": "skills-index",
+      "file": "skills/index.json",
+      "pageFamily": "skills-catalogue",
+      "section": "catalogue",
+      "requiredPayloadFields": [
+        "capabilities",
+        "coverage"
+      ],
+      "acceptanceTests": [
+        "O10",
+        "O15"
+      ],
+      "rowFields": [
+        "slug",
+        "name",
+        "version",
+        "distinctPromptCount",
+        "invocationCount",
+        "observedUsage",
+        "estimatedCost",
+        "coverage"
+      ]
+    },
+    {
+      "id": "skills-overview",
+      "file": "skills/<slug>/overview.json",
+      "pageFamily": "skills-detail",
+      "section": "overview",
+      "requiredPayloadFields": [
+        "slug",
+        "distinctPromptCount",
+        "invocationCount",
+        "usage",
+        "duration",
+        "versions",
+        "coverage",
+        "approvedPromptRefs"
+      ],
+      "acceptanceTests": [
+        "O10"
+      ]
+    },
+    {
+      "id": "skills-activity",
+      "file": "skills/<slug>/activity.json",
+      "pageFamily": "skills-detail",
+      "section": "activity chart",
+      "requiredPayloadFields": [
+        "periods",
+        "coverage"
+      ],
+      "acceptanceTests": [
+        "O10"
+      ],
+      "pointFields": [
+        "bucketStartUtc",
+        "bucketEndUtc",
+        "invocationCount",
+        "distinctPromptCount",
+        "measuredCount",
+        "coverage"
+      ]
+    },
+    {
+      "id": "skills-cost",
+      "file": "skills/<slug>/cost.json",
+      "pageFamily": "skills-detail",
+      "section": "cost chart",
+      "requiredPayloadFields": [
+        "periods",
+        "costMethod",
+        "coverage"
+      ],
+      "acceptanceTests": [
+        "O10"
+      ],
+      "pointFields": [
+        "bucketStartUtc",
+        "bucketEndUtc",
+        "measuredCount",
+        "observedTokens",
+        "estimatedCost",
+        "perMeasuredExecutionCost",
+        "attributionBasis",
+        "coverage"
+      ]
+    },
+    {
+      "id": "skills-agents",
+      "file": "skills/<slug>/agents.json",
+      "pageFamily": "skills-detail",
+      "section": "agents relationships",
+      "requiredPayloadFields": [
+        "relationships",
+        "coverage"
+      ],
+      "acceptanceTests": [
+        "O10"
+      ],
+      "rowFields": [
+        "slug",
+        "name",
+        "relationshipBasis",
+        "invocationCount",
+        "distinctPromptCount",
+        "firstUseBucket",
+        "lastUseBucket",
+        "duration",
+        "attributionBasis",
+        "estimatedCost",
+        "coverage"
+      ]
+    },
+    {
+      "id": "skills-tools",
+      "file": "skills/<slug>/tools.json",
+      "pageFamily": "skills-detail",
+      "section": "tools relationships",
+      "requiredPayloadFields": [
+        "relationships",
+        "coverage"
+      ],
+      "acceptanceTests": [
+        "O10"
+      ],
+      "rowFields": [
+        "slug",
+        "name",
+        "relationshipBasis",
+        "invocationCount",
+        "distinctPromptCount",
+        "firstUseBucket",
+        "lastUseBucket",
+        "duration",
+        "attributionBasis",
+        "estimatedCost",
+        "coverage"
+      ]
+    },
+    {
+      "id": "tools-index",
+      "file": "tools/index.json",
+      "pageFamily": "tools-catalogue",
+      "section": "catalogue",
+      "requiredPayloadFields": [
+        "capabilities",
+        "coverage"
+      ],
+      "acceptanceTests": [
+        "O11",
+        "O15"
+      ],
+      "rowFields": [
+        "slug",
+        "name",
+        "version",
+        "distinctPromptCount",
+        "invocationCount",
+        "observedUsage",
+        "estimatedCost",
+        "coverage"
+      ]
+    },
+    {
+      "id": "tools-overview",
+      "file": "tools/<slug>/overview.json",
+      "pageFamily": "tools-detail",
+      "section": "overview",
+      "requiredPayloadFields": [
+        "slug",
+        "distinctPromptCount",
+        "invocationCount",
+        "usage",
+        "duration",
+        "versions",
+        "coverage",
+        "approvedPromptRefs"
+      ],
+      "acceptanceTests": [
+        "O11"
+      ]
+    },
+    {
+      "id": "tools-activity",
+      "file": "tools/<slug>/activity.json",
+      "pageFamily": "tools-detail",
+      "section": "activity chart",
+      "requiredPayloadFields": [
+        "periods",
+        "coverage"
+      ],
+      "acceptanceTests": [
+        "O11"
+      ],
+      "pointFields": [
+        "bucketStartUtc",
+        "bucketEndUtc",
+        "invocationCount",
+        "distinctPromptCount",
+        "measuredCount",
+        "coverage"
+      ]
+    },
+    {
+      "id": "tools-cost",
+      "file": "tools/<slug>/cost.json",
+      "pageFamily": "tools-detail",
+      "section": "cost chart",
+      "requiredPayloadFields": [
+        "periods",
+        "costMethod",
+        "coverage"
+      ],
+      "acceptanceTests": [
+        "O11"
+      ],
+      "pointFields": [
+        "bucketStartUtc",
+        "bucketEndUtc",
+        "measuredCount",
+        "observedTokens",
+        "estimatedCost",
+        "perMeasuredExecutionCost",
+        "attributionBasis",
+        "coverage"
+      ]
+    },
+    {
+      "id": "tools-agents",
+      "file": "tools/<slug>/agents.json",
+      "pageFamily": "tools-detail",
+      "section": "agents relationships",
+      "requiredPayloadFields": [
+        "relationships",
+        "coverage"
+      ],
+      "acceptanceTests": [
+        "O11"
+      ],
+      "rowFields": [
+        "slug",
+        "name",
+        "relationshipBasis",
+        "invocationCount",
+        "distinctPromptCount",
+        "firstUseBucket",
+        "lastUseBucket",
+        "duration",
+        "attributionBasis",
+        "estimatedCost",
+        "coverage"
+      ]
+    },
+    {
+      "id": "tools-skills",
+      "file": "tools/<slug>/skills.json",
+      "pageFamily": "tools-detail",
+      "section": "skills relationships",
+      "requiredPayloadFields": [
+        "relationships",
+        "coverage"
+      ],
+      "acceptanceTests": [
+        "O11"
+      ],
+      "rowFields": [
+        "slug",
+        "name",
+        "relationshipBasis",
+        "invocationCount",
+        "distinctPromptCount",
+        "firstUseBucket",
+        "lastUseBucket",
+        "duration",
+        "attributionBasis",
+        "estimatedCost",
+        "coverage"
+      ]
+    }
+  ]
+}

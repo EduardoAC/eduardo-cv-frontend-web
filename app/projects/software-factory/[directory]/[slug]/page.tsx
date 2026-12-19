@@ -1,3 +1,4 @@
+import { CapabilityDatasetEvidence } from '../../AnalyticsDatasetViews';
 import { ArchiveCapability } from '../../ArchiveAnalytics';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -71,6 +72,8 @@ export default async function EntityPage(props: Props) {
         {kind === 'tools' && <p>Tool observations record identity and timing where available. Shared model consumption has no independent tool charge here.</p>}
       </EditorialProse>
     </EvidenceSection>
+
+    <CapabilityDatasetEvidence kind={kind} slug={entity.slug} />
 
     <EvidenceSection id="archive-activity" title="Activity in the recovered archive">
       <ArchiveCapability id={id} />

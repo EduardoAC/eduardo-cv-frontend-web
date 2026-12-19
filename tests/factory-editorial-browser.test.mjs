@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { chromium, expect } from '@playwright/test';
 import axe from 'axe-core';
+import { relationshipFixture } from './fixtures/factory-analytics-ledger.mjs';
+import { originalPrompt, publicAnalyticsFixture } from './fixtures/factory-public-analytics-fixture.mjs';
 
 const dist = fileURLToPath(new URL('../dist', import.meta.url));
 const root = '/projects/software-factory';
@@ -39,7 +41,11 @@ async function visit(page, route) {
   await page.evaluate(() => document.fonts.ready);
 }
 
-async function exportBrowser(t) {
+// The reference archive is what the routes show when no approved snapshot manifest is served.
+const referenceArchive = () => new Map([['/factory-analytics/manifest.json', null]]);
+const approvedSnapshot = fs.existsSync(path.join(dist, 'factory-analytics', 'manifest.json'));
+
+async function exportBrowser(t, assets = new Map()) {
   const browser = await chromium.launch();
   t.after(() => browser.close());
   return async (width, colorScheme, javaScriptEnabled = true) => {
@@ -48,6 +54,9 @@ async function exportBrowser(t) {
     await page.route('**/*', async (route) => {
       const url = new URL(route.request().url());
       if (url.hostname !== 'factory-preview.test') return route.abort();
+      const asset = assets.get(url.pathname);
+      if (asset === null) return route.fulfill({ status: 404, body: 'Missing' });
+      if (asset !== undefined) return route.fulfill({ contentType: 'application/json', body: asset });
       const stem = path.join(dist, decodeURIComponent(url.pathname));
       if (!stem.startsWith(dist + path.sep)) return route.abort();
       const file = [stem, stem + '.html', path.join(stem, 'index.html')]
@@ -59,7 +68,7 @@ async function exportBrowser(t) {
 }
 
 test('overview exposes the verified four-root chart, exact period means and no page overflow', async (t) => {
-  const newPage = await exportBrowser(t);
+  const newPage = await exportBrowser(t, referenceArchive());
   for (const [width, theme] of [[1440, 'light'], [1440, 'dark'], [768, 'light'], [390, 'dark'], [320, 'light']]) {
     const page = await newPage(width, theme);
     const errors = [];
@@ -111,9 +120,9 @@ test('overview exposes the verified four-root chart, exact period means and no p
     const reviewers = page.getByRole('article').filter({ hasText: 'Separately measured reviewer streams' });
     await expect(reviewers.getByRole('link')).toHaveCount(5);
     await page.addScriptTag({ content: axe.source });
-    const serious = await page.evaluate(async () =>
-      (await window.axe.run('main')).violations.filter(({ impact }) => ['critical', 'serious'].includes(impact)));
-    assert.deepEqual(serious.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) })), []);
+    const violations = await page.evaluate(async () =>
+      (await window.axe.run('main')).violations);
+    assert.deepEqual(violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) })), []);
     assert.deepEqual(errors, [], 'Overview should hydrate without errors');
     await page.close();
   }
@@ -550,7 +559,7 @@ test('efficiency evidence keeps shared investment, quality and missing compariso
 });
 
 test('recovered history preserves stable panel width, keyboard controls and a readable exact-value alternative', async (t) => {
-  const newPage = await exportBrowser(t);
+  const newPage = await exportBrowser(t, referenceArchive());
   for (const width of [375, 390, 768, 1024, 1440]) {
     const page = await newPage(width, width === 390 || width === 1024 ? 'dark' : 'light');
     const errors = [];
@@ -604,3 +613,365 @@ test('recovered history preserves stable panel width, keyboard controls and a re
     await page.close();
   }
 });
+
+test('O03–O12/O17: public analytics renders independent datasets through the existing routes', async (t) => {
+  const assets = publicAnalyticsFixture();
+  const newPage = await exportBrowser(t, assets);
+  for (const width of [375, 768, 1440]) {
+    for (const theme of ['light', 'dark']) {
+      const page = await newPage(width, theme);
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      const visitUnclipped = async (route) => {
+        await visit(page, route);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, route);
+      };
+      const screenshotFolder = process.env.FACTORY_ANALYTICS_SCREENSHOTS;
+      const capture = async (section) => {
+        for (const disclosure of await page.locator('main details').all()) {
+          if (await disclosure.locator(':scope > summary').textContent() === 'Exact values and coverage') {
+            await disclosure.evaluate(node => { node.open = true; });
+          }
+        }
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, section);
+        await page.addScriptTag({ content: axe.source });
+        const violations = await page.evaluate(async () =>
+          (await window.axe.run('main')).violations);
+        assert.deepEqual(violations.map(({ id }) => id), [], section + ' at ' + width + ' ' + theme);
+        if (screenshotFolder) await page.screenshot({ path: path.join(screenshotFolder, section + '-' + width + '-' + theme + '.png'), fullPage: true });
+      };
+      await visitUnclipped(root);
+      const average = page.getByRole('region', { name: 'Average tokens per measured prompt', exact: true });
+      await expect(average.getByText('3 of 4 tracked prompts', { exact: false }).first()).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Engineering quality reviewer', exact: true }).first()).toBeVisible();
+      await expect(page.getByText('80 unallocated tokens', { exact: false }).first()).toBeVisible();
+      await capture('overview');
+      await visitUnclipped(root + '/analytics');
+      const history = page.getByRole('region', { name: 'Historical consumption', exact: true });
+      const model = history.getByLabel('Model');
+      await expect(model).toBeVisible();
+      const chart = history.getByRole('figure').filter({ visible: true });
+      await expect(chart.getByText('Mean tokens by week', { exact: true })).toBeVisible();
+      const plotBefore = await chart.evaluate(node => node.getBoundingClientRect().top - node.parentElement.getBoundingClientRect().top);
+      await model.selectOption('codex:example-b');
+      await expect(history.getByText('1 of 1 measured', { exact: false }).first()).toBeVisible();
+      const cost = history.getByRole('combobox', { name: 'Measure', exact: true });
+      await cost.selectOption('estimatedCost');
+      await expect(history.getByText('No measured values', { exact: false }).first()).toBeVisible();
+      const plotAfter = await chart.evaluate(node => node.getBoundingClientRect().top - node.parentElement.getBoundingClientRect().top);
+      assert.ok(Math.abs(plotBefore - plotAfter) <= 2, 'Stable plot position at ' + width + ' ' + theme + ': ' + plotBefore + ' / ' + plotAfter);
+      await model.selectOption('codex:example-a');
+      await expect(history.getByText('0.3 USD in the latest measured period', { exact: false }).first()).toBeVisible();
+      await expect(page.getByText('There is insufficient reviewed execution evidence', { exact: false })).toBeVisible();
+      await capture('analytics');
+      await page.getByRole('link', { name: 'Fixture launch prompt', exact: true }).click();
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+      await expect(page.getByText('Original first-run prompt', { exact: true })).toBeVisible();
+      assert.equal(await page.locator('pre').filter({ hasText: '<literal>' }).first().textContent(), originalPrompt);
+      await expect(page.getByRole('heading', { name: 'Direct orchestration' })).toBeVisible();
+      await expect(page.getByText('Published workflow snapshot through', { exact: false })).toBeVisible();
+      await expect(page.getByText('Historical rate card', { exact: false }).first()).toBeVisible();
+      const direct = page.getByRole('region', { name: 'Direct orchestration' });
+      await expect(direct.getByText('Software Factory')).toBeVisible();
+      const delegates = page.getByRole('region', { name: 'Delegated agents' });
+      await expect(delegates.getByText('80 exclusive tokens', { exact: false })).toBeVisible();
+      await expect(delegates.getByText('40 exclusive tokens', { exact: false })).toBeVisible();
+      const skillSummary = page.getByRole('region', { name: 'Skill summary' });
+      await expect(skillSummary.getByText('3 invocations', { exact: false })).toBeVisible();
+      const toolSummary = page.getByRole('region', { name: 'Tool summary' });
+      await expect(toolSummary.getByText('2 invocations', { exact: false })).toBeVisible();
+      const reconciliation = page.getByRole('region', { name: 'Token and cost reconciliation' });
+      await expect(reconciliation.getByText('300 observed tokens', { exact: false })).toBeVisible();
+      await expect(reconciliation.getByText('220 exclusively attributed tokens', { exact: false })).toBeVisible();
+      await expect(reconciliation.getByText('80 unallocated tokens', { exact: false })).toBeVisible();
+      await expect(reconciliation.getByText('0.22 USD', { exact: true })).toBeVisible();
+      await expect(reconciliation.getByText('0.08 USD', { exact: true })).toBeVisible();
+      await capture('prompt');
+      for (const [kind, slug] of [['agents', 'engineering-quality-reviewer'], ['skills', 'software-factory'], ['tools', 'shell']]) {
+        await visitUnclipped(root + '/' + kind);
+        // Directory cards stay lean: invocations and measured tokens only. The detail page holds the rest.
+        await expect(page.getByText((kind === 'skills' ? '3' : '2') + ' invocations', { exact: false }).first()).toBeVisible();
+        await expect(page.getByText('Configured, with no recorded invocations in this period.', { exact: false }).first()).toBeVisible();
+        for (const detail of [/distinct prompt/, /UTC coverage/, /Estimated cost/, /unavailable/i, /Version \d/])
+          await expect(page.locator('main').getByText(detail)).toHaveCount(0);
+        await capture(kind + '-catalogue');
+        await visitUnclipped(root + '/' + kind + '/' + slug);
+        const recorded = page.getByRole('region', { name: 'Recorded activity' });
+        await expect(recorded.locator('div').filter({ has: page.getByText('Distinct prompts', { exact: true }) }).locator('dd')).toHaveText('1');
+        if (kind === 'agents') await expect(recorded.locator('div').filter({ has: page.getByText('Estimated cost', { exact: true }) }).locator('dd')).toHaveText('0.12 USD');
+        await expect(page.getByRole('heading', { name: 'Activity over time' })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Consumption over time' })).toBeVisible();
+        await expect(page.getByText('Cost unavailable', { exact: false }).first()).toBeVisible();
+        const links = kind === 'agents' ? ['skills/software-factory', 'tools/shell']
+          : kind === 'skills' ? ['agents/engineering-quality-reviewer', 'tools/shell']
+          : ['agents/engineering-quality-reviewer', 'skills/software-factory'];
+        for (const link of links) await expect(page.locator('main a[href="' + root + '/' + link + '"]').first()).toBeVisible();
+        await capture(kind + '-detail');
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+      }
+      assert.deepEqual(errors, []);
+    }
+  }
+});
+
+test('O20: an unavailable content-addressed asset retains a readable public route', async (t) => {
+  const assets = publicAnalyticsFixture();
+  const manifest = JSON.parse(assets.get('/factory-analytics/manifest.json'));
+  assets.delete('/factory-analytics/' + manifest.datasets['analytics/historical-consumption.json'].file);
+  const newPage = await exportBrowser(t, assets);
+  const page = await newPage(375, 'light');
+  await visit(page, root + '/analytics');
+  const history = page.getByRole('region', { name: 'Historical consumption', exact: true });
+  await expect(history.getByText(/historical consumption data unavailable/i)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Published prompt telemetry' })).toBeVisible();
+});
+
+test('O09/O20: a missing capability cost asset does not remove the independent activity dataset', async (t) => {
+  const assets = publicAnalyticsFixture();
+  const manifest = JSON.parse(assets.get('/factory-analytics/manifest.json'));
+  const logical = 'agents/engineering-quality-reviewer/cost.json';
+  assets.delete('/factory-analytics/' + manifest.datasets[logical].file);
+  const newPage = await exportBrowser(t, assets);
+  const page = await newPage(768, 'dark');
+  await visit(page, root + '/agents/engineering-quality-reviewer');
+  const cost = page.getByRole('region', { name: 'Consumption over time' });
+  await expect(cost.getByText(/consumption over time data unavailable/i)).toBeVisible();
+  const activity = page.getByRole('region', { name: 'Activity over time' });
+  await expect(activity.getByText('2 invocations', { exact: false }).first()).toBeVisible();
+});
+
+test('O17: exact analytics values keep headers and UTC dates intact in a local scroll region', async (t) => {
+  const newPage = await exportBrowser(t, publicAnalyticsFixture());
+  for (const width of [320, 375]) for (const theme of ['light', 'dark']) {
+    const page = await newPage(width, theme);
+    await visit(page, root);
+    const average = page.getByRole('region', { name: 'Average tokens per measured prompt' });
+    await average.getByText('Exact values and coverage', { exact: true }).click();
+    const table = average.getByRole('region', { name: 'Mean tokens exact values' });
+    const metrics = await table.evaluate(node => ({
+      scroll: node.scrollWidth - node.clientWidth,
+      pageOverflow: document.documentElement.scrollWidth - innerWidth,
+      headerWrap: getComputedStyle(node.querySelector('thead th')).whiteSpace,
+      dateWrap: getComputedStyle(node.querySelector('tbody time')).whiteSpace,
+    }));
+    assert.ok(metrics.scroll > 0);
+    assert.equal(metrics.pageOverflow, 0);
+    assert.equal(metrics.headerWrap, 'nowrap');
+    assert.equal(metrics.dateWrap, 'nowrap');
+    await table.focus();
+    await expect(table).toBeFocused();
+  }
+});
+
+// Every page that reads the static analytics snapshot, checked against the committed real snapshot.
+const snapshotRoutes = [root, root + '/analytics', root + '/executions/factory-evolution-hook-verification',
+  root + '/agents', root + '/agents/evidence-scout', root + '/skills', root + '/skills/software-factory',
+  root + '/tools', root + '/tools/shell'];
+
+test('O03: the approved Overview reconciles mean, observed total and coverage', async (t) => {
+  const directory = path.join(dist, 'factory-analytics');
+  const manifest = JSON.parse(fs.readFileSync(path.join(directory, 'manifest.json'), 'utf8'));
+  const file = manifest.datasets['overview/average-tokens.json'].file;
+  const { payload } = JSON.parse(fs.readFileSync(path.join(directory, file), 'utf8'));
+  const format = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 });
+  const newPage = await exportBrowser(t);
+  const page = await newPage(768, 'light');
+  await visit(page, root);
+  const average = page.getByRole('region', { name: 'Average tokens per measured prompt', exact: true });
+  const measured = format.format(payload.totalMeasuredPromptCount);
+  const tracked = format.format(payload.totalTrackedPromptCount);
+  await expect(average.getByText(`${measured} of ${tracked} tracked prompts have measured tokens.`)).toBeVisible();
+  const group = average.getByRole('group', { name: 'Filter the chart' }).getByRole('combobox', { name: 'Group by' });
+  await expect(group).toHaveValue('week');
+  await average.getByText('Exact values and coverage', { exact: true }).click();
+  for (const period of ['day', 'week', 'month']) {
+    await group.selectOption(period);
+    const bucket = payload.periods[period].find(row =>
+      row.tokenSum > 0 && row.measuredPromptCount > 0 && row.measuredPromptCount < row.trackedPromptCount);
+    assert.ok(bucket, period + ' has a partially measured cohort');
+    const row = average.getByRole('row', { name: new RegExp('^' + bucket.bucketStartUtc.slice(0, 10)) });
+    await expect(row).toBeVisible();
+    assert.deepEqual(await row.getByRole('cell').allTextContents(), [
+      format.format(bucket.tokenSum / bucket.measuredPromptCount) + ' tokens',
+      format.format(bucket.tokenSum) + ' tokens',
+      format.format(bucket.measuredPromptCount),
+      format.format(bucket.trackedPromptCount),
+    ]);
+  }
+});
+
+test('R03: generated relationship links remain reciprocal on the static routes', async (t) => {
+  const target = relationshipFixture(t);
+  const manifest = fs.readFileSync(path.join(target, 'manifest.json'), 'utf8');
+  const assets = new Map([['/factory-analytics/manifest.json', manifest]]);
+  for (const { file } of Object.values(JSON.parse(manifest).datasets)) {
+    assets.set('/factory-analytics/' + file, fs.readFileSync(path.join(target, file), 'utf8'));
+  }
+  const newPage = await exportBrowser(t, assets);
+  const page = await newPage(375, 'dark');
+  await visit(page, root + '/agents/engineering-quality-reviewer');
+  const skills = page.getByRole('region', { name: 'Observed skills' });
+  await expect(skills.getByText(/Direct invocation from this capability/)).toBeVisible();
+  await skills.getByRole('link', { name: 'Software Factory' }).click();
+  const agents = page.getByRole('region', { name: 'Observed agents' });
+  await expect(agents.getByText(/Direct invocation to this capability/)).toBeVisible();
+  await expect(agents.getByRole('link', { name: 'Engineering quality reviewer' })).toHaveAttribute('href', root + '/agents/engineering-quality-reviewer');
+  const tools = page.getByRole('region', { name: 'Observed tools' });
+  await expect(tools.getByText(/4 invocations.*2 distinct prompts.*Co-occurrence/)).toBeVisible();
+  await tools.getByRole('link', { name: 'Shell' }).click();
+  await expect(page.getByRole('region', { name: 'Observed agents' }).getByText(/Delegated invocation to this capability/)).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Observed skills' }).getByRole('link', { name: 'Software Factory' })).toBeVisible();
+});
+
+test('R02: actual Analytics filters classified cohorts and separates observed differences from recurring savings', async (t) => {
+  const newPage = await exportBrowser(t);
+  const page = await newPage(768, 'light');
+  await visit(page, root + '/analytics');
+  const classification = page.getByRole('region', { name: 'Prompt classification', exact: true });
+  await classification.getByRole('combobox', { name: 'Dimension' }).selectOption('domain');
+  await classification.getByRole('combobox', { name: 'Cohort' }).selectOption({ label: 'Factory' });
+  await expect(classification.getByText(/Domain: Factory · .* tracked prompts · .* measured/)).toBeVisible();
+  await expect(classification.getByRole('figure', { name: 'Mean tokens by week' })).toBeVisible();
+  await classification.getByRole('combobox', { name: 'Dimension' }).selectOption('model');
+  await classification.getByRole('combobox', { name: 'Cohort' }).selectOption({ label: 'Gpt-6-luna (Codex)' });
+  await expect(classification.getByText(/Model: Gpt-6-luna \(Codex\)/)).toBeVisible();
+  await classification.getByRole('combobox', { name: 'Cohort' }).selectOption({ label: 'Unknown' });
+  await classification.getByRole('combobox', { name: 'Group by' }).selectOption('month');
+  await classification.getByText('Exact values and coverage', { exact: true }).click();
+  await expect(classification.getByRole('row', { name: /^2026-12-01 to 2027-01-01 \(partial period\)/ })).toBeVisible();
+  await expect(classification.getByText('2026-12-19 12:00:00 UTC', { exact: true })).toBeVisible();
+  const matched = page.getByRole('region', { name: 'Matched execution evidence', exact: true });
+  await expect(matched.getByText('793 tokens per accepted execution', { exact: true })).toBeVisible();
+  await expect(matched.getByText(/Recurring savings, individual effects and expenditure remain unavailable/)).toBeVisible();
+  const versions = page.getByRole('region', { name: 'Version and improvement comparisons', exact: true });
+  await expect(versions.getByRole('link', { name: 'Verify capture in the active checkout' })).toBeVisible();
+  await expect(versions.getByText('Not established', { exact: true }).first()).toBeVisible();
+});
+
+test('R05: actual empty plots, learning cards and overflowing tables retain their visual cues', async (t) => {
+  const newPage = await exportBrowser(t);
+  const screenshots = process.env.FACTORY_REMEDIATION_SCREENSHOTS;
+  for (const width of [375, 768, 1440]) for (const theme of ['light', 'dark']) {
+    const page = await newPage(width, theme);
+    const capture = async (name, target) => {
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+      if (screenshots) await target.screenshot({ path: path.join(screenshots, name + '-' + width + '-' + theme + '.png') });
+    };
+    const checkTable = async (section, name) => {
+      const table = section.getByRole('region', { name, exact: true });
+      const overflows = await table.evaluate(node => node.scrollWidth > node.clientWidth);
+      const hint = section.getByText('Scroll horizontally to see more columns.', { exact: true });
+      if (overflows) {
+        await expect(hint.first()).toBeVisible({ timeout: 1500 });
+        await expect(table).toHaveAccessibleDescription('Scroll horizontally to see more columns.');
+        await table.focus();
+        await table.evaluate(node => {
+          node.addEventListener('scrollend', () => { node.dataset.testScrollSettled = 'yes'; }, { once: true });
+        });
+        await page.keyboard.press('ArrowRight');
+        await expect(table).toHaveAttribute('data-test-scroll-settled', 'yes');
+        await expect.poll(() => table.evaluate(node => node.scrollLeft)).toBeGreaterThan(0);
+        await table.evaluate(node => { node.scrollTo({ left: 0, behavior: 'instant' }); node.blur(); });
+        await expect.poll(() => table.evaluate(node => node.scrollLeft)).toBe(0);
+      } else {
+        await expect(table).not.toHaveAccessibleDescription('Scroll horizontally to see more columns.');
+      }
+    };
+
+    await visit(page, root + '/analytics');
+    const history = page.getByRole('region', { name: 'Historical consumption', exact: true });
+    const plot = history.getByRole('figure');
+    await expect(plot.getByText('Mean tokens by week')).toBeVisible();
+    const original = await plot.boundingBox();
+    await history.getByRole('combobox', { name: 'Measure' }).selectOption('estimatedCost');
+    await expect(plot.getByText('No measured values for these filters.')).toBeVisible({ timeout: 1500 });
+    const filtered = await plot.boundingBox();
+    assert.ok(Math.abs(filtered.height - original.height) <= 2);
+    await capture('empty-plot', history);
+    const activity = page.getByRole('region', { name: 'Capability activity', exact: true });
+    await checkTable(activity, 'Recorded tool items by category');
+    await capture('capability-table', activity);
+
+    await visit(page, root + '/executions/factory-evolution-hook-verification');
+    const streams = page.getByRole('region', { name: 'Execution streams', exact: true });
+    await checkTable(streams, 'Owner prompt attribution');
+    await checkTable(streams, 'Scrollable request charges');
+    const attribution = streams.getByRole('region', { name: 'Owner prompt attribution' });
+    await capture('execution-table', attribution.locator('..'));
+    if (width === 375 && theme === 'dark') {
+      await streams.getByRole('link', { name: 'Shell invocations' }).focus();
+      await page.keyboard.press('Tab');
+      await expect(attribution).toBeFocused();
+      assert.equal(await attribution.evaluate(node => getComputedStyle(node.parentElement).overflow), 'visible');
+      await expect(attribution).toHaveCSS('outline-width', '2px');
+      await capture('execution-keyboard-focus', streams);
+    }
+
+    await visit(page, root + '/learning');
+    const cards = page.locator('main ul').filter({ has: page.getByRole('link', { name: /^Read article:/ }) });
+    const headings = cards.getByRole('heading', { level: 2 });
+    assert.ok(await headings.count() >= 2);
+    if (width > 768) {
+      const boxes = await Promise.all((await headings.all()).slice(0, 2).map(heading => heading.boundingBox()));
+      assert.ok(Math.abs(boxes[0].y - boxes[1].y) <= 1, 'Learning headings share the same first row');
+    }
+    await cards.locator('img').evaluateAll(async images => {
+      images.forEach(image => { image.loading = 'eager'; });
+      await Promise.all(images.map(image => image.decode()));
+    });
+    await capture('learning', cards);
+    await page.addScriptTag({ content: axe.source });
+    assert.deepEqual(await page.evaluate(async () => (await window.axe.run('main')).violations.map(({ id }) => id)), []);
+    await page.close();
+  }
+});
+
+test('the approved static snapshot renders every analytics page without overflow, errors or axe violations',
+  { skip: !approvedSnapshot && 'No approved snapshot in the export' }, async (t) => {
+    const newPage = await exportBrowser(t);
+    const fetched = new Map();
+    for (const width of [375, 768, 1440]) for (const theme of ['light', 'dark']) {
+      const page = await newPage(width, theme);
+      const errors = [];
+      const failed = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      for (const route of snapshotRoutes) {
+        const responses = [];
+        const listener = (response) => {
+          if (!new URL(response.url()).pathname.startsWith('/factory-analytics/')) return;
+          responses.push(response.url());
+          if (response.status() !== 200) failed.push(route + ' ' + new URL(response.url()).pathname + ' ' + response.status());
+        };
+        page.on('response', listener);
+        await visit(page, route);
+        await page.waitForLoadState('networkidle');
+        page.off('response', listener);
+        fetched.set(route, Math.max(fetched.get(route) ?? 0, responses.length));
+        const label = route + ' ' + width + ' ' + theme;
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, label);
+        if (route === root + '/analytics') {
+          // The model filter changes the cohort without resizing the plot.
+          const model = page.getByRole('region', { name: 'Historical consumption' }).locator('select').first();
+          const plot = model.locator('xpath=ancestor::*[.//*[@role="status"] and .//*[local-name()="svg"]][1]').locator('svg').first();
+          const sizes = new Set();
+          const cohorts = new Set();
+          for (const value of await model.locator('option').evaluateAll((options) => options.map((option) => option.value))) {
+            await model.selectOption(value);
+            const box = await plot.boundingBox();
+            sizes.add(Math.round(box.width) + 'x' + Math.round(box.height));
+            cohorts.add(await model.locator('xpath=ancestor::*[.//*[@role="status"]][1]').getByRole('status').first().innerText());
+          }
+          assert.equal(sizes.size, 1, label + ' plot size across models');
+          assert.ok(cohorts.size > 1, label + ' model filter changes the cohort');
+        }
+        await page.addScriptTag({ content: axe.source });
+        // Acceptance requires zero violations at every impact level, not only serious ones.
+        const violations = await page.evaluate(async () => (await window.axe.run('main')).violations);
+        assert.deepEqual(violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map(({ target }) => target) })), [], label);
+      }
+      assert.deepEqual(errors, []);
+      assert.deepEqual(failed, []);
+      await page.close();
+    }
+    for (const route of snapshotRoutes) assert.ok(fetched.get(route) > 0, route + ' reads the snapshot');
+  });

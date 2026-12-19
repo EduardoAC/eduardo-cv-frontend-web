@@ -20,7 +20,7 @@
     font-size: clamp(1.2rem, 2vw, 1.6rem);
     font-variant-numeric: tabular-nums;
     font-weight: 650;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -32,6 +32,10 @@
   padding: clamp(0.8rem, 2.4vw, 1.5rem);
   text-align: start;
 }
+
+// Dataset text uses the section text size, not the global body size.
+.trend :is(p, li), .note { font-size: 1rem; line-height: 1.55; }
+.trend li a { font-size: inherit; }
 
 .trend .controls {
   display: flex;
@@ -48,7 +52,7 @@
   legend { margin-block-end: 0.5rem; font-weight: 650; }
   label { display: grid; gap: 0.23rem; min-inline-size: 0; max-inline-size: 100%; }
   :is(input[type='date'], select) {
-    @include design.control;
+    @include design.field;
     box-sizing: border-box;
     min-block-size: 2.75rem;
     min-inline-size: 0;
@@ -81,7 +85,19 @@
 
 .trend .status { margin: 0.85rem 0; }
 .figure { margin: 0; }
-.figure figcaption { font-weight: 650; }
+.figure figcaption { margin-block-start: 1rem; font-weight: 650; }
+// Axis ticks keep the axis size even where a global span rule applies.
+.axis span { font: inherit; }
+// A chart inside another panel drops its own panel chrome.
+.trend.embedded { padding: 0; border: 0; background: none; box-shadow: none; }
+// With no measured value the plot area keeps its height and shows the status instead of an empty frame.
+// Same height as the plot plus its date row, so switching to an empty cohort does not move the content below.
+.plotEmpty { display: grid; place-items: center; block-size: calc(clamp(7.5rem, 20vw, 11rem) + 0.5rem + 1.2rem); margin: 0; color: var(--color-text-secondary); font-size: 0.875rem; }
+.statusSlot { min-block-size: calc(0.95rem * 1.5 * 2); }
+@media (max-width: 800px) { .statusSlot { min-block-size: calc(0.95rem * 1.5 * 3); } }
+.visuallyHidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+// Status text starts clear of the filters above it.
+.trend .controls + p { margin-block-start: 1rem; }
 
 .plot {
   display: flex;
@@ -95,16 +111,19 @@
   line { stroke: var(--color-border-subtle); }
 }
 
+// The axis column has a fixed width that fits compact tick labels such as "999.9M", so changing a filter never
+// resizes the plot. Tabular figures keep every label the same width per digit.
 .axis {
   display: flex;
+  flex: none;
   flex-direction: column;
   justify-content: space-between;
-  min-inline-size: 2.25rem;
+  inline-size: 7ch;
   text-align: end;
 }
 
-.axis, .chartDates { color: var(--color-text-secondary); font-size: 0.75rem; }
-.chartDates { display: flex; justify-content: space-between; padding-inline-start: 2.75rem; }
+.axis, .chartDates { color: var(--color-text-secondary); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+.chartDates { display: flex; justify-content: space-between; padding-inline-start: calc(7ch + 0.5rem); }
 .chartDates time { font-size: inherit; }
 .disclosure { margin-block-start: 0.9rem; }
 .disclosure summary { cursor: pointer; font-weight: 600; margin-block-end: 0.45rem; }
@@ -125,5 +144,71 @@
   a { font-size: inherit; }
 }
 
-.tableRegion { overflow-x: auto; }
+// contain keeps a wide table from widening its ancestors: the region scrolls instead of the page.
+.tableRegion { overflow-x: auto; container-type: inline-size; }
+// Six-column measure tables scroll inside their region instead of breaking row labels one character per line.
+.measureTable { min-inline-size: 32rem; }
+.measureTable th { overflow-wrap: normal; }
 .tableRegion:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 3px; }
+
+.literalPrompt {
+  @include design.panel;
+  margin: 0;
+  color: var(--color-text-primary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.datasetTrend .datasetStatus {
+  margin-block: 0.8rem;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.45;
+
+  p {
+    margin: 0;
+    color: inherit;
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+}
+
+.datasetTrend .chartDates { min-block-size: 1.2rem; }
+
+// An empty dataset chart moves its first status line into the plot; the empty block absorbs that line so the
+// panel keeps its height without padding the data state.
+.datasetTrend .plotEmpty { block-size: calc(clamp(7.5rem, 20vw, 11rem) + 0.5rem + 1.2rem + 0.875rem * 1.45); }
+// Prompt measure charts reserve their status height instead, so their empty block matches the plot alone.
+.datasetTrend.statusReserved {
+  .plotEmpty { block-size: calc(clamp(7.5rem, 20vw, 11rem) + 0.5rem + 1.2rem); }
+  .datasetStatus { min-block-size: 4rem; }
+
+  @media (max-width: 800px) { .datasetStatus { min-block-size: 6.5rem; } }
+}
+
+.datasetTrend .table {
+  min-inline-size: 30rem;
+
+  thead th, tbody th time { white-space: nowrap; }
+  tbody th small { display: block; white-space: nowrap; }
+}
+
+// Comparison tables keep long case titles readable and scroll inside their region on small screens.
+.comparisonTable {
+  min-inline-size: 36rem;
+
+  thead th { vertical-align: bottom; }
+  :is(td, th) { vertical-align: top; overflow-wrap: normal; }
+  // The caption wraps to the visible region width instead of running under the scroll edge.
+  caption { max-inline-size: calc(100cqi - 0.5rem); }
+  time { white-space: nowrap; }
+}
+
+.tableScrollHint {
+  margin-block: 0.6rem 0.25rem;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.tableScrollHint + .tableRegion { margin-block-start: 0; }

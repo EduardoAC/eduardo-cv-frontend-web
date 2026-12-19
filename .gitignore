@@ -113,3 +113,6 @@ content/posts/.medium-migration-process.md
 workers/subscription-handler/.wrangler
 # Sentry Config File
 .env.sentry-build-plugin
+
+# Claude Code machine-specific settings
+.claude/settings.local.json

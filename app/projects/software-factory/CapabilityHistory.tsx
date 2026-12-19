@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import type { EntityKind } from '@/lib/factory/evolution';
+import { formatDuration } from '@/lib/factory/format';
 import type { CapabilityRow } from '@/scripts/factory/capability-history.mjs';
 import layout from './CapabilityHistory.module.scss';
 import styles from './SoftwareFactoryPage.module.scss';
@@ -55,7 +56,7 @@ export default function CapabilityHistory({ kind, rows }: { kind: EntityKind; ro
           <div><dt>Direct request coverage</dt><dd>{row.coverage === 'empty' ? 'Verified empty'
             : row.coverage ?? 'Unavailable'}</dd></div>
           {kind === 'tools' && <div><dt>{row.mode === 'legacy' ? 'Summed invocation time' : 'Elapsed time'}</dt>
-            <dd>{amount(row.duration, ' ms')}</dd></div>}
+            <dd>{row.duration === null ? 'Unavailable' : formatDuration(row.duration)}</dd></div>}
           {row.legacyTool && <>
             <div><dt>Recorded invocations</dt><dd>{number.format(row.legacyTool.invocations)}</dd></div>
             <div><dt>Failures</dt><dd>{row.legacyTool.outcomes > 0
