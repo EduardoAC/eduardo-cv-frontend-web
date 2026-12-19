@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"$(git rev-parse --show-toplevel)/scripts/factory/run-node.sh\" scripts/factory/capture-prompt.mjs",
+            "command": "sh \"$(git rev-parse --show-toplevel)/scripts/factory/run-node.sh\" scripts/factory/capture-prompt.mjs || true",
             "timeout": 10
           }
         ]
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"$(git rev-parse --show-toplevel)/scripts/factory/run-node.sh\" scripts/factory/capture-prompt.mjs",
+            "command": "sh \"$(git rev-parse --show-toplevel)/scripts/factory/run-node.sh\" scripts/factory/capture-prompt.mjs || true",
             "timeout": 10
           }
         ]
@@ -27,7 +27,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"$(git rev-parse --show-toplevel)/scripts/factory/run-node.sh\" scripts/factory/capture-prompt.mjs",
+            "command": "sh \"$(git rev-parse --show-toplevel)/scripts/factory/run-node.sh\" scripts/factory/capture-prompt.mjs || true",
             "timeout": 3
           }
         ]
@@ -38,7 +38,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"$(git rev-parse --show-toplevel)/scripts/factory/run-node.sh\" scripts/factory/capture-prompt.mjs",
+            "command": "sh \"$(git rev-parse --show-toplevel)/scripts/factory/run-node.sh\" scripts/factory/capture-prompt.mjs || true",
             "timeout": 10
           }
         ]

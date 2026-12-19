@@ -15,21 +15,29 @@ errors="$state/capture-errors.log"
 script=$1
 [ -n "$script" ] && shift
 
+# GNU stat first: on GNU, -f means file-system status, so the BSD form must come second.
+mtime() {
+  stat -c %Y "$1" 2>/dev/null || stat -f %m "$1" 2>/dev/null
+}
+
+# The cache and the failure log are used only inside a private state folder owned by this user.
+private_state() {
+  [ -d "$state" ] && [ -O "$state" ] && [ -n "$(find "$state" -maxdepth 0 -perm 700 2>/dev/null)" ]
+}
+
 count_failure() {
-  mkdir -p "$state" 2>/dev/null && printf '%s %s launcher\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" >> "$errors"
+  if mkdir -p "$state" 2>/dev/null && private_state && { [ ! -e "$errors" ] || { [ -f "$errors" ] && [ ! -L "$errors" ] && [ -O "$errors" ]; }; }; then
+    printf '%s %s launcher\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" >> "$errors"
+  fi
   exit 0
 }
 
 [ -n "$script" ] && [ -f "$root/$script" ] || count_failure script-missing
 
-mtime() {
-  stat -f %m "$1" 2>/dev/null || stat -c %Y "$1" 2>/dev/null
-}
-
 wanted=$(sed -e 's/^v//' -e 's/[[:space:]]//g' "$root/.nvmrc" 2>/dev/null)
 key="$wanted|${FACTORY_NODE:-}"
 
-if [ -r "$cache" ]; then
+if private_state && [ -r "$cache" ] && [ -O "$cache" ]; then
   IFS='	' read -r cached_key cached_node cached_mtime < "$cache"
   if [ "$cached_key" = "$key" ] && [ -x "$cached_node" ] && [ "$(mtime "$cached_node")" = "$cached_mtime" ]; then
     exec "$cached_node" "$root/$script" "$@"
@@ -48,8 +56,7 @@ for candidate in "${FACTORY_NODE:-}" "${wanted:+$HOME/.nvm/versions/node/v$wante
 done
 [ -n "$node_bin" ] || count_failure node-unavailable
 
-if mkdir -p "$state" 2>/dev/null; then
-  staged="$cache.$$"
-  printf '%s\t%s\t%s\n' "$key" "$node_bin" "$(mtime "$node_bin")" > "$staged" && mv -f "$staged" "$cache"
+if mkdir -p "$state" 2>/dev/null && private_state && staged=$(mktemp "$state/node-resolution.XXXXXX" 2>/dev/null); then
+  printf '%s\t%s\t%s\n' "$key" "$node_bin" "$(mtime "$node_bin")" > "$staged" && mv -f "$staged" "$cache" || rm -f "$staged"
 fi
 exec "$node_bin" "$root/$script" "$@"

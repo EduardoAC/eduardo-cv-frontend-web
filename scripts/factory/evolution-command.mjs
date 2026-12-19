@@ -2,12 +2,20 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createServer } from 'node:http';
+import { timingSafeEqual } from 'node:crypto';
 import { externalPath } from '../factory-telemetry.mjs';
 import { nativeSources, projectArchive } from './archive-projection.mjs';
 import { canonicalFiles, privateFile } from './execution-store.mjs';
 import { compareBenchmarks, compareCohorts, pageCohort, selectCohort, summarize } from './evolution-analytics.mjs';
 import { digest, exportPrompts, getPrompt, openLedger, pageInvocations, recordHistory, recordManifest, registerImprovement, transaction } from './evolution-ledger.mjs';
 import { captureManifest } from './factory-manifest.mjs';
+
+// Constant-time bearer comparison, so response timing does not reveal how much of a guess matched.
+function sameSecret(received, expected) {
+  const a = Buffer.from(String(received ?? ''));
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
 import { backupLedger, restoreLedger } from './ledger-portability.mjs';
 import { migrationAudit } from './ledger-migrations.mjs';
 
@@ -73,7 +81,7 @@ function serve(db, port, tokenFile) {
       response.end(JSON.stringify(body));
     };
     if (request.method !== 'GET' || request.headers.host !== '127.0.0.1:' + server.address().port
-      || request.headers.authorization !== 'Bearer ' + token) return reply(403, { error: 'Forbidden' });
+      || !sameSecret(request.headers.authorization, 'Bearer ' + token)) return reply(403, { error: 'Forbidden' });
     try {
       const url = new URL(request.url, 'http://127.0.0.1');
       const filters = strictFilters(url.searchParams);

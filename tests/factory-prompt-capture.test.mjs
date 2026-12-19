@@ -453,7 +453,7 @@ test('only captured lifecycle events are registered, through the portable launch
   assert.deepEqual(Object.keys(options.hooks).sort(), [...captured].sort());
   for (const groups of Object.values(options.hooks)) {
     for (const { command } of groups.flatMap(group => group.hooks)) {
-      assert.match(command, /scripts\/factory\/run-node\.sh" scripts\/factory\/capture-prompt\.mjs$/);
+      assert.match(command, /scripts\/factory\/run-node\.sh" scripts\/factory\/capture-prompt\.mjs \|\| true$/);
       assert.doesNotMatch(command, /\/Users\/|\.nvm\//);
     }
   }

@@ -14,6 +14,10 @@ const directory = process.env.FACTORY_EVOLUTION_ROOT ?? path.join(store, 'evolut
 const receipts = path.join(store, 'prompts');
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-parity-'));
 fs.chmodSync(work, 0o700);
+// Remove the private export and token on every exit path, including failures before the checks start.
+let server = null;
+process.on('exit', () => { server?.kill(); fs.rmSync(work, { recursive: true, force: true }); });
+for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => process.exit(130));
 const tokenFile = path.join(work, 'token.json');
 const token = randomBytes(32).toString('hex');
 fs.writeFileSync(tokenFile, JSON.stringify({ token }), { mode: 0o600 });
@@ -32,7 +36,7 @@ for (const entry of manifest.entries) {
   if (digest(JSON.parse(fs.readFileSync(path.join(exported.directory, entry.file), 'utf8'))) !== entry.digest) exportFileMismatch++;
 }
 
-const server = spawn(process.execPath, [cli, 'serve', '0', tokenFile], { env, stdio: ['ignore', 'pipe', 'pipe'] });
+server = spawn(process.execPath, [cli, 'serve', '0', tokenFile], { env, stdio: ['ignore', 'pipe', 'pipe'] });
 const port = await new Promise((resolve, reject) => {
   server.stdout.on('data', chunk => { const m = /127\.0\.0\.1:(\d+)/.exec(String(chunk)); if (m) resolve(Number(m[1])); });
   server.once('exit', code => reject(Error('API exited ' + code)));
