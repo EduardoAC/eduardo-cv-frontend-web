@@ -158,7 +158,7 @@ test('O24: a failing Claude hook exits 0 silently and is counted', (t) => {
       encoding: 'utf8', env: { ...process.env, FACTORY_TELEMETRY_ROOT: store } });
   assert.equal(result.status, 0);
   assert.equal(result.stdout, '');
-  assert.match(fs.readFileSync(path.join(store, 'capture-errors.log'), 'utf8'), /capture-failed claude-code\n$/);
+  assert.match(fs.readFileSync(path.join(store, 'capture-errors.log'), 'utf8'), /capture-failed:transcript-missing claude-code\n$/);
 });
 
 test('O24: registered Claude hooks are asynchronous, use the launcher and discard stdout', () => {

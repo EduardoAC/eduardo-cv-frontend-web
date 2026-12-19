@@ -4,7 +4,10 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { privateFile } from './execution-store.mjs';
 import { reconcileCanonical } from './canonical-accounting.mjs';
-import { getPrompt, openLedger, recordInvocations, recordLive, recordManifest, recordOriginalDigest, transaction } from './evolution-ledger.mjs';
+import { finalizeHistory, getPrompt, openLedger, recordInvocations, recordLive, recordManifest, recordOriginalDigest,
+  sweepStopObserved, transaction } from './evolution-ledger.mjs';
+import { modelUsageFromTrace, withRemainder } from './model-usage.mjs';
+import { openaiUsage } from './provider-usage.mjs';
 
 const hash = (value) => createHash('sha256').update(value).digest('hex');
 const paths = ['AGENTS.md', 'CLAUDE.md', '.codex/config.toml', '.codex/hooks.json', '.codex/agents', '.codex/factory',
@@ -33,6 +36,16 @@ export function captureManifest(root) {
   };
 }
 
+// Per-model usage of one Codex stream from its agent trace: each request is keyed by its served (or
+// reported) model, and any difference from the reconciled stream total is the "unattributed" remainder.
+// Without trace evidence the ledger falls back to the single-model form.
+export function codexModelUsage(evidence, streamId, total, requestCount) {
+  if (!evidence?.trace) return undefined;
+  const measured = modelUsageFromTrace(evidence.trace, streamId, (event) => openaiUsage(event.usage));
+  if (!measured && !Number.isSafeInteger(total?.total_tokens)) return null;
+  return withRemainder(total, measured ?? {}, requestCount);
+}
+
 const slug = (value) => typeof value === 'string' ? value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : '';
 const instant = (value) => typeof value === 'string' && Number.isFinite(Date.parse(value)) ? value : null;
 const timeline = (started, finished) => ({
@@ -52,7 +65,8 @@ export function observedInvocations(execution, evidence, manifest) {
     return { id: stream.id, parent: stream.parent_id, kind: 'agent', capability: 'agents/' + (role || 'unknown'),
       version: observed?.capability?.version ?? definition ?? null, outcome: stream.outcome,
       ...timeline(stream.started_at, stream.finished_at), model: observed?.runtime?.reported_model ?? null,
-      exclusiveUsage: usage?.exclusive ?? null, inclusiveUsage: usage?.inclusive ?? null };
+      exclusiveUsage: usage?.exclusive ?? null, inclusiveUsage: usage?.inclusive ?? null,
+      modelUsage: codexModelUsage(evidence, stream.id, usage?.exclusive ?? null, stream.requests.length) };
   });
   const tools = [execution, ...execution.delegates].flatMap(stream => stream.tools.map(tool => ({
     id: tool.id, parent: stream.id, kind: 'tool', capability: 'tools/' + (slug(tool.category) || 'unknown'),
@@ -92,6 +106,7 @@ export function canonicalDocument(execution, workflow, evidence, invocations = o
     delegates: execution.coverage.delegates === 'observed_links_only' ? execution.delegates.length : null,
     tools: execution.tools.length || null, skills: rootSkills.length || null, capabilities,
     hierarchy: execution.delegates.map(({ id, parent_id: parent }) => ({ id, parent })),
+    modelUsage: codexModelUsage(evidence, execution.id, usage, inputs.length),
   };
 }
 
@@ -107,10 +122,14 @@ export function indexCapture(store, file, session, manifest, evidence, firstProm
       const invocations = observedInvocations(execution, evidence,
         manifest ?? (storedDefinition ? JSON.parse(storedDefinition.document) : null));
       const document = canonicalDocument(execution, hash(JSON.stringify(['workflow', session])), evidence, invocations);
+      // Hook captures are automatic. The first capture's provenance is kept, as for Claude Code.
+      document.capture = getPrompt(db, execution.id)?.capture ?? 'automatic';
       if (recordLive(db, document, id).changes) {
         recordInvocations(db, document.id, invocations);
         if (typeof firstPrompt === 'string' && firstPrompt.length) recordOriginalDigest(db, document.id, hash(firstPrompt));
+        finalizeHistory(db, getPrompt(db, document.id));
       }
+      sweepStopObserved(db);
     });
   } finally {
     db.close();

@@ -6,11 +6,18 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { anthropicUsage, sumUsage } from './provider-usage.mjs';
-import { getPrompt, openLedger, recordInvocations, recordLive, recordManifest, recordOriginalDigest, transaction } from './evolution-ledger.mjs';
+import { finalizeHistory, getPrompt, openLedger, promptDocument, recordInvocations, recordLive, recordManifest, recordOriginalDigest,
+  sweepStopObserved, transaction } from './evolution-ledger.mjs';
+import { modelUsageFromRequests } from './model-usage.mjs';
+import { estimateRequest, loadRateCards } from './pricing.mjs';
+import { traceFromClaudePrompt } from './claude-trace-adapter.mjs';
+import { reconcileTrace } from './trace-accounting.mjs';
+import { appendAgentTrace } from './codex-agent-trace.mjs';
 
 const sha = (value) => createHash('sha256').update(value).digest('hex');
 export const claudePromptId = (session, prompt) => sha(JSON.stringify(['claude-code', session, prompt]));
 const opaque = (...parts) => sha(JSON.stringify(['claude-code', ...parts]));
+const modelLabel = (value) => typeof value === 'string' && /^[\w.:-]{1,96}$/.test(value) ? value : null;
 const slug = (value) => typeof value === 'string' ? value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : '';
 const instant = (value) => typeof value === 'string' && Number.isFinite(Date.parse(value)) ? new Date(value).toISOString() : null;
 const span = (started, finished) => ({ started, finished,
@@ -26,8 +33,9 @@ export function toolCategory(name) {
   return 'dynamic';
 }
 
-// Parse one JSONL transcript. Responses are deduplicated by message ID: streamed responses repeat
-// identical usage on several lines. Each response belongs to the prompt reached through its parent chain.
+// Parse one JSONL transcript. Responses are deduplicated by message ID: a streamed response repeats on
+// several lines, and the line with the largest counters is kept, so a partial line never undercounts.
+// Each response belongs to the prompt reached through its parent chain.
 export function parseTranscript(text) {
   const rows = [];
   for (const line of text.split('\n')) {
@@ -80,13 +88,23 @@ export function parseTranscript(text) {
     if (!id) continue;
     const prompt = promptFor(id);
     if (at && (!prompt.last || at > prompt.last)) prompt.last = at;
-    prompt.configuredModel ??= typeof row.requestedModel === 'string' ? row.requestedModel : null;
+    prompt.configuredModel ??= modelLabel(row.requestedModel);
     prompt.effort ??= typeof row.effort === 'string' ? row.effort : null;
-    if (!prompt.responses.has(row.message.id)) {
-      prompt.responses.set(row.message.id, { id: row.message.id, model: row.message.model ?? null, at,
-        usage: anthropicUsage(row.message.usage), stop: row.message.stop_reason ?? null });
-      if (row.message.model) prompt.models.add(row.message.model);
-    } else if (row.message.stop_reason) prompt.responses.get(row.message.id).stop = row.message.stop_reason;
+    const usage = anthropicUsage(row.message.usage);
+    const known = prompt.responses.get(row.message.id);
+    if (!known) {
+      prompt.responses.set(row.message.id, { id: row.message.id, model: modelLabel(row.message.model), at,
+        requestedModel: modelLabel(row.requestedModel), effort: typeof row.effort === 'string' ? row.effort : null,
+        tier: typeof row.message.usage?.service_tier === 'string' ? row.message.usage.service_tier : null,
+        usage, raw: row.message.usage ?? null, stop: row.message.stop_reason ?? null });
+      if (modelLabel(row.message.model)) prompt.models.add(row.message.model);
+    } else {
+      if (row.message.stop_reason) known.stop = row.message.stop_reason;
+      if (usage && (!known.usage || usage.total_tokens > known.usage.total_tokens)) {
+        known.usage = usage;
+        known.raw = row.message.usage;
+      }
+    }
     for (const block of Array.isArray(row.message.content) ? row.message.content : []) {
       if (block?.type !== 'tool_use' || prompt.tools.has(block.id)) continue;
       prompt.tools.set(block.id, { id: block.id, name: block.name, started: at, finished: null, outcome: 'open',
@@ -118,8 +136,34 @@ function responseUsage(responses) {
   return list.length ? sumUsage(list.map(({ usage }) => usage)) : null;
 }
 
+// Cost is estimated per request, and only from an approved rate card for the exact provider, served model
+// and service tier. Without one the estimate stays null with the reason "No approved rate evidence".
+function priced(responses, cards) {
+  return [...responses.values()].map((response) => ({ model: response.model, usage: response.usage,
+    estimate: response.usage ? estimateRequest({ provider: 'anthropic', served_model: response.model, tier: response.tier,
+      observed_at: response.at, usage: response.usage,
+      cache_write_1h_input_tokens: response.raw?.cache_creation?.ephemeral_1h_input_tokens ?? 0 }, cards) : null }));
+}
+
+function scopeCost(modelUsage) {
+  const entries = Object.values(modelUsage ?? {});
+  const currency = new Set(entries.map((entry) => entry.currency));
+  return entries.length && entries.every((entry) => entry.estimatedCost !== null) && currency.size === 1
+    ? { estimatedCost: entries.reduce((total, entry) => total + entry.estimatedCost, 0), currency: [...currency][0] }
+    : { estimatedCost: null, currency: null };
+}
+
+const toolRecord = (session, parent, tool) => {
+  const kind = tool.name === 'Skill' ? 'skill' : 'tool';
+  return { id: opaque(session, 'tool', tool.id), parent, kind,
+    capability: kind === 'skill' ? 'skills/' + (slug(tool.skill) || 'unknown') : 'tools/' + toolCategory(tool.name),
+    version: null, outcome: tool.outcome, ...span(tool.started, tool.finished), estimatedCost: null };
+};
+const traceTool = (row) => ({ id: row.id, kind: row.kind, capability: row.capability.split('/')[1],
+  started: row.started, finished: row.finished, outcome: row.outcome });
+
 // Build ledger documents and invocations for every prompt in the session.
-export function claudeRecords({ transcriptPath, terminalPrompt = null, capture = 'automatic', receipts = [] }) {
+export function claudeRecords({ transcriptPath, terminalPrompt = null, capture = 'automatic', receipts = [], cards = [] }) {
   const { session, prompts } = parseTranscript(fs.readFileSync(transcriptPath, 'utf8'));
   if (!session) return [];
   const subagents = readSubagents(transcriptPath);
@@ -139,13 +183,15 @@ export function claudeRecords({ transcriptPath, terminalPrompt = null, capture =
     const finished = later || prompt.id === terminalPrompt || lastStop === 'end_turn';
     const outcome = prompt.interrupted ? 'interrupted' : finished ? 'completed' : 'stop_observed';
     const usage = responseUsage(prompt.responses);
+    const modelUsage = modelUsageFromRequests(priced(prompt.responses, cards));
     const invocations = [];
+    const traceAgents = [];
+    const promptTools = [];
     for (const tool of prompt.tools.values()) {
       if (tool.agentType !== null || ['Agent', 'Task'].includes(tool.name)) continue;
-      const kind = tool.name === 'Skill' ? 'skill' : 'tool';
-      invocations.push({ id: opaque(session, 'tool', tool.id), parent: id, kind,
-        capability: kind === 'skill' ? 'skills/' + (slug(tool.skill) || 'unknown') : 'tools/' + toolCategory(tool.name),
-        version: null, outcome: tool.outcome, ...span(tool.started, tool.finished), estimatedCost: null });
+      const row = toolRecord(session, id, tool);
+      invocations.push(row);
+      promptTools.push(traceTool(row));
     }
     for (const sub of subagents) {
       if (spawnedBy.get(sub.agent) !== prompt.id) continue;
@@ -156,16 +202,21 @@ export function claudeRecords({ transcriptPath, terminalPrompt = null, capture =
       const finishedAt = own.map(row => row.last).filter(Boolean).sort().at(-1) ?? null;
       const models = [...new Set([...responses.values()].map(({ model }) => model).filter(Boolean))];
       const agentId = opaque(session, 'agent', sub.agent);
-      invocations.push({ id: agentId, parent: id, kind: 'agent', capability: 'agents/' + (slug(sub.type) || 'unknown'),
+      const agentModelUsage = modelUsageFromRequests(priced(responses, cards));
+      const agent = { id: agentId, parent: id, kind: 'agent', capability: 'agents/' + (slug(sub.type) || 'unknown'),
         version: null, outcome: sub.finished ? 'completed' : 'open', ...span(started, finishedAt), model: models.length === 1 ? models[0] : null,
-        exclusiveUsage: responseUsage(responses), inclusiveUsage: null });
+        models, exclusiveUsage: responseUsage(responses), inclusiveUsage: null, modelUsage: agentModelUsage,
+        ...scopeCost(agentModelUsage) };
+      invocations.push(agent);
+      const agentTools = [];
       for (const row of own) for (const tool of row.tools.values()) {
         if (['Agent', 'Task'].includes(tool.name)) continue;
-        const kind = tool.name === 'Skill' ? 'skill' : 'tool';
-        invocations.push({ id: opaque(session, 'tool', tool.id), parent: agentId, kind,
-          capability: kind === 'skill' ? 'skills/' + (slug(tool.skill) || 'unknown') : 'tools/' + toolCategory(tool.name),
-          version: null, outcome: tool.outcome, ...span(tool.started, tool.finished), estimatedCost: null });
+        const record = toolRecord(session, agentId, tool);
+        invocations.push(record);
+        agentTools.push(traceTool(record));
       }
+      traceAgents.push({ id: agentId, capability: slug(sub.type) || null, started, finished: sub.finished ? finishedAt : null,
+        outcome: agent.outcome, responses: [...responses.values()], tools: agentTools });
     }
     const models = [...prompt.models];
     const agents = invocations.filter(row => row.kind === 'agent');
@@ -173,8 +224,9 @@ export function claudeRecords({ transcriptPath, terminalPrompt = null, capture =
     const document = {
       id, workflow, started: prompt.started, finished: outcome === 'stop_observed' ? null : prompt.last,
       cutoff: prompt.last, outcome, provider: 'anthropic', client: 'claude-code', capture,
+      // One serving model sets the single-model fields. Several leave them null and modelUsage splits them.
       servedModel: models.length === 1 ? models[0] : null, reportedModel: models.length === 1 ? models[0] : null,
-      configuredModel: prompt.configuredModel, reasoning: prompt.effort,
+      configuredModel: prompt.configuredModel, reasoning: prompt.effort, ...scopeCost(modelUsage),
       duration: prompt.started && prompt.last ? Date.parse(prompt.last) - Date.parse(prompt.started) : null,
       usage: usage ?? {}, requests: prompt.responses.size || null,
       contextFootprint: Math.max(0, ...[...prompt.responses.values()].map(({ usage: u }) => u?.input_tokens ?? 0)) || null,
@@ -182,8 +234,12 @@ export function claudeRecords({ transcriptPath, terminalPrompt = null, capture =
       skills: invocations.filter(row => row.kind === 'skill').length || null,
       capabilities: [...new Set(invocations.map(row => row.capability).filter(value => !value.endsWith('/unknown')))],
       hierarchy: agents.map(row => ({ id: row.id, parent: id })),
+      modelUsage,
     };
-    return { document, invocations, digest, nativePrompt: prompt.id };
+    const trace = traceFromClaudePrompt({ id, session, started: prompt.started, finished: document.finished,
+      cutoff: prompt.last, outcome, configuredModel: prompt.configuredModel, effort: prompt.effort,
+      responses: [...prompt.responses.values()], tools: promptTools, agents: traceAgents });
+    return { document, invocations, digest, nativePrompt: prompt.id, trace };
   });
 }
 
@@ -191,26 +247,60 @@ export function claudeRecords({ transcriptPath, terminalPrompt = null, capture =
 // and a terminal record is never replaced by an older, less complete one.
 // Manifests are keyed by native prompt ID and attach only to the prompt whose submit recorded them.
 export function indexClaudeSession(store, options, manifests = new Map()) {
-  const records = claudeRecords(options);
+  const records = claudeRecords({ cards: loadRateCards(store).filter((card) => card.provider === 'anthropic'), ...options });
+  options.onRecords?.(records);
   const db = openLedger(path.join(store, 'evolution'));
   let written = 0;
+  let finalized = 0;
+  let swept = 0;
+  const changed = [];
   try {
+    const invocationState = db.prepare('SELECT document FROM prompt_invocations WHERE prompt = ? ORDER BY id');
     transaction(db, () => {
-      for (const { document, invocations, digest, nativePrompt } of records) {
+      for (const record of records) {
+        const { document, invocations, digest, nativePrompt } = record;
         const previous = getPrompt(db, document.id);
         // The first capture's provenance is kept; a later replay never relabels it.
         if (previous?.capture) document.capture = previous.capture;
         const manifest = manifests.get(nativePrompt);
         const manifestId = manifest ? recordManifest(db, manifest) : null;
+        const stored = db.prepare('SELECT live, manifest FROM prompts WHERE id = ?').get(document.id);
+        // An identical replay is a no-op: no write, no history update and no new trace version. Agents and
+        // tools can still finish after their prompt, so their invocations are compared on their own.
+        if (stored?.live === JSON.stringify(promptDocument(document)) && (stored.manifest || !manifestId)) {
+          const before = invocationState.all(document.id).map(row => row.document).join('\n');
+          recordInvocations(db, document.id, invocations);
+          if (invocationState.all(document.id).map(row => row.document).join('\n') !== before) changed.push(record);
+          continue;
+        }
         if (recordLive(db, document, manifestId).changes) {
           written++;
+          changed.push(record);
           recordInvocations(db, document.id, invocations);
           if (digest) recordOriginalDigest(db, document.id, digest);
+          if (finalizeHistory(db, getPrompt(db, document.id))) finalized++;
         }
       }
+      if (options.sweep !== false) swept = sweepStopObserved(db, { now: options.now });
     });
   } finally { db.close(); }
-  return { prompts: records.length, written };
+  // Traces are content addressed, so a replay rewrites nothing. A prompt gets one the first time it is
+  // captured and a new version only when its evidence changes.
+  let traces = 0;
+  let traceFailures = 0;
+  if (options.traces !== false) {
+    for (const { document, trace } of records) {
+      if (!changed.some((row) => row.document.id === document.id) && fs.existsSync(path.join(store, 'agent-traces', document.id))) continue;
+      try {
+        appendAgentTrace(store, { schema_version: '1.0.0', trace, usage: reconcileTrace(trace) });
+        traces++;
+      } catch { traceFailures++; }
+    }
+  }
+  const result = { prompts: records.length, written, finalized, swept, traces };
+  // The ledger is already consistent. A trace that fails validation is still a capture loss to count.
+  if (traceFailures) throw Object.assign(Error('Agent trace failed validation.'), { reason: 'trace-invalid', result });
+  return result;
 }
 
 // Backfill: index a past Claude Code session from its transcript with provenance "backfill".
@@ -219,5 +309,5 @@ if (process.argv[1] && import.meta.url === new URL('file://' + path.resolve(proc
   const os = await import('node:os');
   const store = process.env.FACTORY_TELEMETRY_ROOT ?? path.join(os.homedir(), '.software-factory', 'telemetry');
   const transcriptPath = fs.realpathSync(process.argv[2]);
-  console.log(JSON.stringify(indexClaudeSession(store, { transcriptPath, capture: 'backfill' })));
+  console.log(JSON.stringify(indexClaudeSession(store, { transcriptPath, capture: 'backfill', sweep: false })));
 }

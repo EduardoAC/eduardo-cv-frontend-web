@@ -121,6 +121,10 @@ function validateEvent(event, nodes, scopes) {
   requireValid(event.raw_counters && Object.keys(event.raw_counters).length > 0 && !Array.isArray(event.raw_counters)
     && Object.entries(event.raw_counters).every(([name, value]) => id(name) && (value === null || count(value))),
   'Invalid native raw counters.');
+  // A provider may declare a canonical counter it does not report (Anthropic thinking). It must be null.
+  requireValid(event.unreported_counters === undefined || (Array.isArray(event.unreported_counters)
+    && event.unreported_counters.every((name) => name === 'reasoning_output_tokens' && event.usage?.[name] === null)),
+  'Invalid unreported counter declaration.');
   return owner;
 }
 
@@ -141,8 +145,9 @@ function scopeObservations(trace, nodes, scopes) {
     const usage = normalise(event.usage);
     owner.requestCount += 1;
     const scope = scopes.get(event.scope_id);
+    const unreported = new Set(event.unreported_counters ?? []);
     owner.missing ||= event.observed_at === null || scope.window.started_at === null || scope.window.cutoff === null
-      || Object.values(usage).includes(null);
+      || Object.entries(usage).some(([name, value]) => value === null && !unreported.has(name));
     owner.observed.set(event.scope_id, plus(owner.observed.get(event.scope_id) ?? counters(null), usage, true));
     scope.observed = plus(scope.observed, usage, true);
   }

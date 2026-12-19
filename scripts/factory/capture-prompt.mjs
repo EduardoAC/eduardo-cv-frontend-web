@@ -128,13 +128,19 @@ function linksDirectory(store, session, turn) {
   return path.join(store, 'links', id(session, turn));
 }
 
-export function recordChildLink(store, session, turn, child) {
+// The link records the parent prompt, the child agent (both opaque digests) and the model the hook
+// reports, so a link is never an empty marker. Existing links are immutable and stay readable.
+export function recordChildLink(store, session, turn, child, model = null) {
   if (!uuid(session) || !label(turn) || !uuid(child) || child === session) throw Error('Invalid child receipt.');
   const links = path.join(store, 'links');
   const directory = linksDirectory(store, session, turn);
   for (const part of [store, links, directory]) privateDirectory(part);
-  const record = path.join(directory, id('child-thread', child) + '.json');
-  try { atomicWrite(record, { source: 'SubagentStop' }, false); }
+  const agent = id('child-thread', child);
+  const record = path.join(directory, agent + '.json');
+  try {
+    atomicWrite(record, { source: 'SubagentStop', provider: 'codex', parentPrompt: id(session, turn), agent,
+      model: label(model) }, false);
+  }
   catch (error) {
     if (error.code !== 'EEXIST' || privateFile(record).source !== 'SubagentStop') throw error;
   }
@@ -221,7 +227,7 @@ export function collect(event, rows, store, readChild, receivedAt = null, linked
   }
   if (name === 'SubagentStop') {
     // A nested parent is itself a delegate. Only its link belongs here, never another owner prompt.
-    recordChildLink(store, session, turn, event.agent_id);
+    recordChildLink(store, session, turn, event.agent_id, event.model ?? null);
     return null;
   }
   if (name === 'Interrupt') return markInterruption(store, id(session, turn));
