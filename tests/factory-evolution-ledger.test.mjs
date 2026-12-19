@@ -4,6 +4,9 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { compareBenchmarks, compareCohorts, selectCohort } from '../scripts/factory/evolution-analytics.mjs';
+import { captureTree } from '../scripts/factory/capture-prompt.mjs';
+import { agentTraceEvidence, codexAttempt } from '../scripts/factory/codex-agent-trace.mjs';
+import { canonicalDocument } from '../scripts/factory/factory-manifest.mjs';
 import { digest, exportPrompts, getPrompt, openLedger, recordHistory, recordLive, recordManifest, registerImprovement } from '../scripts/factory/evolution-ledger.mjs';
 
 function fixture(t) {
@@ -72,8 +75,13 @@ test('economics require accepted matched nonoverlapping prompts with observed co
     benchmark: 'fixture', startingState: 'same-tree', provider: 'codex', servedModel: 'a-model',
     reasoning: 'medium', cache: 'cold', rubric: 'quality-v1', accepted: true,
   };
-  const pair = { baseline: { ...conditions, prompt: a.id }, candidate: { ...conditions, prompt: b.id } };
+  const baseline = { ...conditions, prompt: a.id };
+  const candidate = { ...conditions, prompt: b.id };
+  const pair = { baseline, candidate, review: { evidenceDigest: digest('independently-reviewed-fixture'),
+    scope: 'reviewed_complete_root_only',
+    pairDigest: digest({ baseline, candidate, prompts: [getPrompt(db, a.id), getPrompt(db, b.id)] }) } };
   const verified = compareBenchmarks(db, [pair, pair], { investmentTokens: 31, executionsPerWeek: 2 });
+  assert.equal(compareBenchmarks(db, [{ baseline, candidate }]).sampleSize, 0);
   assert.equal(verified.sampleSize, 1);
   assert.equal(verified.excluded, 1);
   assert.equal(verified.tokensSavedPerAcceptedExecution, 20);
@@ -96,4 +104,31 @@ test('published improvement evidence contains only aggregate numeric observation
     const { min, median, max } = distribution;
     assert.ok([min, median, max].every(Number.isFinite) && min >= 0 && min <= median && median <= max);
   }
+});
+
+
+test('native capture indexes the reported model without asserting a verified served model', (testContext) => {
+  const { db } = fixture(testContext);
+  const usage = { input_tokens: 8, output_tokens: 2, cached_input_tokens: 0, cache_write_input_tokens: 0,
+    total_tokens: 10, reasoning_output_tokens: 0 };
+  const at = '2026-12-15T00:00:00.000Z';
+  const session = 'test-session';
+  const turn = 'test-turn';
+  const rows = [
+    { timestamp: at, type: 'event_msg', payload: { type: 'task_started', turn_id: turn } },
+    { timestamp: at, type: 'turn_context', payload: { turn_id: turn, model: 'requested-model', effort: 'medium' } },
+    { timestamp: at, type: 'token_usage_record', payload: { thread_id: session, session_id: session, turn_id: turn,
+      response_id: 'response', model: 'native-reported-model', usage, turn_token_usage: usage } },
+    { timestamp: at, type: 'event_msg', payload: { type: 'task_complete', turn_id: turn } },
+  ];
+  const attempts = new Map();
+  const execution = captureTree(rows, session, turn, 'Stop', null, null, undefined,
+    (id, records, stream, attempt) => attempts.set(id, codexAttempt(records, stream, attempt)));
+  const record = canonicalDocument(execution, digest('workflow'), agentTraceEvidence(execution, attempts));
+  recordLive(db, record, recordManifest(db, { version: 1 }));
+  const captured = getPrompt(db, record.id);
+  assert.equal(captured.reportedModel, 'native-reported-model');
+  assert.equal(captured.configuredModel, 'requested-model');
+  assert.equal(captured.servedModel, null);
+  assert.equal(captured.usage.total_tokens, 10);
 });

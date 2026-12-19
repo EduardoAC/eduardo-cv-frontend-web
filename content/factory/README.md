@@ -445,7 +445,13 @@ definition filter selects which configuration was recorded. It supplies no evide
 1. Record the clean starting tree, matching benchmark IDs, provider/model/effort and cache conditions.
 2. Create revision 1 with the experiment and improvement IDs, problem, hypothesis, description, capability list,
    expected benefits, baseline and rollback references. Link prompt IDs by `baseline`, `candidate`, `implementation`
-   and `verification` in the `prompts` object when the evidence exists.
+   and `verification` in the `prompts` object when the evidence exists. Each benchmark pair needs an independent
+   review receipt with the source `evidenceDigest`, a `reviewed_complete_root_only` accounting scope, and a
+   `pairDigest` over `{ baseline, candidate, prompts: [baselinePrompt, candidatePrompt] }` in the ledger's JSON
+   representation. The independent reviewer checks served model, effective effort, cache and quality evidence,
+   including absence of unaccounted delegates and retries. The digest binds the review to the records. It
+   does not identify or authenticate the reviewer. Retain the underlying review in the private evidence store.
+   A native reported model and configured effort remain distinct from an attested served model and effective effort.
 3. Run targeted regression checks for minor changes and selected cases from the
    [benchmark catalogue](../../docs/software-factory/benchmarks/evolution-catalogue.json) for material work.
    Use isolated starting trees and record actual conditions. Use independent review for architecture changes.
@@ -461,7 +467,9 @@ The context benchmark runner accepts a baseline checkout or Git archive extracte
 python3 .codex/factory/tools/benchmark_context.py /absolute/path/to/baseline-checkout
 ```
 
-It reports per-case UTF-8 packet sizes for the baseline, both independent changes and the combination.
+It reports serialized UTF-8 JSON packet sizes for the baseline, both independent changes and the combination.
+The baseline appends the original complete learning text to the original plan using its existing JSON formatting.
+The candidate measures the selected learning context and compact formatting through the planner's normal CLI.
 It verifies normalized review roles and gate fields plus specified learning coverage. Provider usage and
 accepted engineering outcomes require equivalent prompt executions. The benchmark catalogue describes engineering
 cases for that next layer. Its planning replay does not execute their implementation tasks.

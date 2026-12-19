@@ -11,19 +11,19 @@
     "repetitionsPerCase": 1,
     "summary": {
       "selectiveLearning": {
-        "min": 1107,
-        "median": 2683.0,
-        "max": 3265
+        "min": 1112,
+        "median": 2691.0,
+        "max": 3275
       },
       "compactPlan": {
-        "min": 194,
-        "median": 351.0,
-        "max": 575
+        "min": 198,
+        "median": 355.0,
+        "max": 579
       },
       "combined": {
-        "min": 1682,
-        "median": 3034.5,
-        "max": 3594
+        "min": 1691,
+        "median": 3046.5,
+        "max": 3608
       }
     }
   }

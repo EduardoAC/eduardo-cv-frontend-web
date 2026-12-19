@@ -94,7 +94,7 @@ export function promptDocument(record) {
     id: record.id, workflow: record.workflow, started: instant(record.started), finished: instant(record.finished),
     outcome: record.outcome, cutoff: instant(record.cutoff),
     category: label(record.category), provider: label(record.provider), servedModel: label(record.servedModel),
-    configuredModel: label(record.configuredModel), reasoning: label(record.reasoning),
+    reportedModel: label(record.reportedModel), configuredModel: label(record.configuredModel), reasoning: label(record.reasoning),
     repositoryCommit: typeof record.repositoryCommit === 'string' && /^[a-f0-9]{40}$/.test(record.repositoryCommit)
       ? record.repositoryCommit : null,
     usage: metrics(record.usage), contextFootprint: number(record.contextFootprint), duration: number(record.duration),

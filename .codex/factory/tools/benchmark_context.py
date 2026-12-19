@@ -26,23 +26,30 @@ def benchmark(baseline):
         before = run_plan(baseline, impacts)
         pretty = run_plan(ROOT, impacts)
         compact = run_plan(ROOT, impacts, '--compact')
-        selected = json.loads(run_plan(ROOT, impacts, '--learning-context'))['learning_context'].encode()
+        selective = run_plan(ROOT, impacts, '--learning-context')
+        combined = run_plan(ROOT, impacts, '--learning-context', '--compact')
+        selected = json.loads(selective)['learning_context']
+        original = {**json.loads(before), 'learning_context': full.decode()}
+        baseline_packet = (json.dumps(original, indent=2) + '\n').encode()
+        compact_only = (json.dumps(original, separators=(',', ':')) + '\n').encode()
+        if json.loads(selective) != json.loads(combined):
+            raise ValueError('Combined packet changed fields in ' + case['id'])
         if json.loads(before) != json.loads(pretty) or json.loads(before) != json.loads(compact):
             raise ValueError('Routing changes in ' + case['id'])
         baseline_lines = full.decode().splitlines()
-        selected_lines = set(selected.decode().splitlines())
+        selected_lines = set(selected.splitlines())
         for line in baseline_lines:
             if not line.startswith('| ') and line not in selected_lines:
                 raise ValueError('Missing general learning instruction in ' + case['id'])
-        if 'visual' in impacts and 'Theme contrast' not in selected.decode():
+        if 'visual' in impacts and 'Theme contrast' not in selected:
             raise ValueError('Missing theme guidance')
-        if case['id'] == 'historical-retrieval' and 'CDN stale semantic content' not in selected.decode():
+        if case['id'] == 'historical-retrieval' and 'CDN stale semantic content' not in selected:
             raise ValueError('Missing cache guidance')
         results.append({
-            'case': case['id'], 'baseline': len(before) + len(full),
-            'selectiveLearning': len(before) + len(selected),
-            'compactPlan': len(compact) + len(full),
-            'combined': len(compact) + len(selected),
+            'case': case['id'], 'baseline': len(baseline_packet),
+            'selectiveLearning': len(selective),
+            'compactPlan': len(compact_only),
+            'combined': len(combined),
         })
     summary = {}
     for key in ['selectiveLearning', 'compactPlan', 'combined']:

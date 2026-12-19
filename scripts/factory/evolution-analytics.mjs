@@ -1,8 +1,8 @@
-import { getPrompt, promptRows, usageMetrics } from './evolution-ledger.mjs';
+import { digest, getPrompt, promptRows, usageMetrics } from './evolution-ledger.mjs';
 
 const metrics = [...usageMetrics, 'contextFootprint', 'duration', 'delegates', 'skills', 'tools', 'retries',
   'failures', 'quality', 'acceptanceCoverage', 'estimatedCost', 'actualCost'];
-const dimensions = ['id', 'manifest', 'workflow', 'category', 'provider', 'servedModel', 'configuredModel',
+const dimensions = ['id', 'manifest', 'workflow', 'category', 'provider', 'servedModel', 'reportedModel', 'configuredModel',
   'reasoning', 'repositoryCommit', 'capability', 'definition', 'definitionVersion',
   'improvement', 'improvementVersion', 'purpose', 'from', 'through'];
 const percentile = (values, fraction) => values.length ? values[Math.max(0, Math.ceil(values.length * fraction) - 1)] : null;
@@ -88,14 +88,19 @@ export function compareBenchmarks(db, pairs, { investmentTokens = null, executio
   const seen = new Set();
   const included = [];
   let excluded = 0;
-  for (const { baseline, candidate } of pairs) {
+  for (const { baseline, candidate, review } of pairs) {
     const a = getPrompt(db, baseline.prompt);
     const b = getPrompt(db, candidate.prompt);
     const overlap = seen.has(baseline.prompt) || seen.has(candidate.prompt) || baseline.prompt === candidate.prompt;
     [baseline.prompt, candidate.prompt].forEach((id) => seen.add(id));
-    if (overlap || !a?.manifest || !b?.manifest || a.outcome !== 'completed' || b.outcome !== 'completed'
+    const reviewMatches = /^[a-f0-9]{64}$/.test(review?.evidenceDigest ?? '')
+      && review?.scope === 'reviewed_complete_root_only'
+      && review?.pairDigest === digest({ baseline, candidate, prompts: [a, b] });
+    if (overlap || !reviewMatches || !a?.manifest || !b?.manifest || a.manifest === b.manifest
+      || a.outcome !== 'completed' || b.outcome !== 'completed' || a.hierarchy.length || b.hierarchy.length
       || a.provider !== baseline.provider || b.provider !== candidate.provider
-      || a.servedModel !== baseline.servedModel || b.servedModel !== candidate.servedModel
+      || (a.servedModel ?? a.reportedModel) !== baseline.servedModel
+      || (b.servedModel ?? b.reportedModel) !== candidate.servedModel
       || a.reasoning !== baseline.reasoning || b.reasoning !== candidate.reasoning
       || baseline.accepted !== true || candidate.accepted !== true
       || !matchedFields.every((key) => baseline[key] && baseline[key] === candidate[key])
@@ -111,7 +116,7 @@ export function compareBenchmarks(db, pairs, { investmentTokens = null, executio
   const frequency = Number.isFinite(executionsPerWeek) && executionsPerWeek > 0 ? executionsPerWeek : null;
   const recovery = investment !== null && saving > 0 ? Math.ceil(investment / saving) : null;
   return {
-    sampleSize: included.length, excluded, confidence: included.length ? 'matched-descriptive' : 'insufficient',
+    sampleSize: included.length, excluded, confidence: included.length ? 'review-attested-descriptive' : 'insufficient',
     tokensSavedPerAcceptedExecution: saving, median: median(included),
     range: included.length ? [included[0], included.at(-1)] : null,
     projectedWeeklyTokens: saving !== null && frequency ? saving * frequency : null,

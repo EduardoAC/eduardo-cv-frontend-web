@@ -239,8 +239,9 @@ export function collect(event, rows, store, readChild, receivedAt = null, linked
     }
     const file = storeSnapshot(store, value, { existingOnly });
     if (file) {
-      appendAgentTrace(store, agentTraceEvidence(value, observed));
-      onSaved(file, signal);
+      const evidence = agentTraceEvidence(value, observed);
+      appendAgentTrace(store, evidence);
+      onSaved(file, signal, evidence);
     }
     return file;
   }
@@ -316,8 +317,8 @@ async function main(event) {
   if (event.hook_event_name === 'Interrupt') return collect(event, [], store);
   const submit = event.hook_event_name === 'UserPromptSubmit';
   const { captureManifest, indexCapture } = await import('./factory-manifest.mjs');
-  const index = (file, signal) => indexCapture(store, file, event.session_id,
-    signal === 'UserPromptSubmit' ? captureManifest(project) : null);
+  const index = (file, signal, evidence) => indexCapture(store, file, event.session_id,
+    signal === 'UserPromptSubmit' ? captureManifest(project) : null, evidence);
   const recordReceipt = () => {
     if (submit) collect(event, [], store, undefined, receivedAt, undefined, undefined, index);
   };

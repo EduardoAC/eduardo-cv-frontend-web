@@ -350,7 +350,7 @@ export function projectArchive({ threads, readRows, readTurns, readTools, throug
       let usage = null;
       let contextFootprint = null;
       let measuredRequests = null;
-      let servedModel = null;
+      let reportedModel = null;
       const nativeTurn = rollout?.nativeTurns.get(id);
       if (safeMillis(turn.finish) && records.length && !conflicted && records.every(({ usage, timestamp, session_id, root_turn_id }) =>
         Date.parse(timestamp) >= turn.start - 999 && Date.parse(timestamp) <= turn.finish + 999
@@ -366,7 +366,7 @@ export function projectArchive({ threads, readRows, readTurns, readTools, throug
           contextFootprint = stream.input_per_response.maximum;
           measuredRequests = stream.response_count;
           const served = new Set(records.map(({ model }) => model));
-          if (served.size === 1) servedModel = [...served][0];
+          if (served.size === 1) reportedModel = [...served][0];
           for (const request of new Map(records.map((record) => [record.response_id, record])).values()) {
             const model = models.has(request.model) ? request.model : 'Unattributed';
             add(scopes.models, day + '|' + lane + '|' + model, { tokens: request.usage.total_tokens });
@@ -410,7 +410,7 @@ export function projectArchive({ threads, readRows, readTurns, readTools, throug
         started: new Date(turn.start).toISOString(),
         finished: safeMillis(turn.finish) ? new Date(turn.finish).toISOString() : null,
         cutoff: new Date(cutoff).toISOString(), outcome: turn.status,
-        category: attributedPhase ?? phase, servedModel, repositoryCommit: thread.repositoryCommit,
+        category: attributedPhase ?? phase, reportedModel, repositoryCommit: thread.repositoryCommit,
         usage: usage ?? (tokens === null ? null : { total_tokens: tokens }), requests: measuredRequests,
         contextFootprint, duration: stats.elapsed, capabilities, skills: skills || null,
       });
