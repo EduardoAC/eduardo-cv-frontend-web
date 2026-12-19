@@ -15,6 +15,7 @@ const blobName = /^assets\/([a-f0-9]{64})\.json$/;
 const secret = /-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:sk-[a-zA-Z0-9_-]{24,}|gh[pousr]_[a-zA-Z0-9]{30,}|AKIA[A-Z0-9]{16})\b/;
 const encode = value => JSON.stringify(value) + '\n';
 const structuralSources = ['scripts/factory/analytics-projection.mjs', 'scripts/factory/analytics-publication.mjs',
+  'scripts/factory/classify-history.mjs', 'scripts/factory/classification-rules.json',
   'schemas/factory-analytics-registry.json', 'content/factory/archive-v1.json', 'content/factory/evolution-v1.1.0.json',
   'content/factory/evolution-evidence-v1.json', 'content/factory/inventory-v1.1.0.json',
   'content/factory/execution-breakdown-approvals.json'];
@@ -42,7 +43,8 @@ for (const key of [
   'unallocatedTokens', 'exclusiveEstimatedCost', 'inclusiveEstimatedCost', 'unallocatedEstimatedCost', 'currency',
   'basis', 'parent', 'id', 'provider', 'outcome', 'version', 'versions', 'duration', 'contextBytes', 'workflowVersion',
   'observedUsage', 'failureCount', 'retryCount', 'directInvocationCount', 'changedOn', 'investmentTokens',
-  'tokensSavedPerAcceptedExecution', 'executionsToRecover', 'count', 'costMethod', 'reason', 'dimension', 'attributionBasis',
+  'tokensSavedPerAcceptedExecution', 'executionsToRecover', 'sampleSize', 'effort', 'cache',
+  'rubric', 'quality', 'status', 'baseline', 'candidate', 'estimatedSavings', 'count', 'costMethod', 'reason', 'dimension', 'attributionBasis',
 ]) allowedValues.add(key);
 for (const kind of ['agents', 'skills', 'tools']) {
   topLevelFields[kind + '-overview'] = ['name', 'version', 'dateRange', 'observedUsage', 'estimatedCost', 'failureCount', 'retryCount', 'directInvocationCount'];

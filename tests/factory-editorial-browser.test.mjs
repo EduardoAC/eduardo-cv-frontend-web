@@ -795,6 +795,31 @@ test('O03: the approved Overview reconciles mean, observed total and coverage', 
   }
 });
 
+test('R02: actual Analytics filters classified cohorts and separates observed differences from recurring savings', async (t) => {
+  const newPage = await exportBrowser(t);
+  const page = await newPage(768, 'light');
+  await visit(page, root + '/analytics');
+  const classification = page.getByRole('region', { name: 'Prompt classification', exact: true });
+  await classification.getByRole('combobox', { name: 'Dimension' }).selectOption('domain');
+  await classification.getByRole('combobox', { name: 'Cohort' }).selectOption({ label: 'Factory' });
+  await expect(classification.getByText(/Domain: Factory · .* tracked prompts · .* measured/)).toBeVisible();
+  await expect(classification.getByRole('figure', { name: 'Mean tokens by week' })).toBeVisible();
+  await classification.getByRole('combobox', { name: 'Dimension' }).selectOption('model');
+  await classification.getByRole('combobox', { name: 'Cohort' }).selectOption({ label: 'Gpt-6-luna (Codex)' });
+  await expect(classification.getByText(/Model: Gpt-6-luna \(Codex\)/)).toBeVisible();
+  await classification.getByRole('combobox', { name: 'Cohort' }).selectOption({ label: 'Unknown' });
+  await classification.getByRole('combobox', { name: 'Group by' }).selectOption('month');
+  await classification.getByText('Exact values and coverage', { exact: true }).click();
+  await expect(classification.getByRole('row', { name: /^2026-12-01 to 2027-01-01 \(partial period\)/ })).toBeVisible();
+  await expect(classification.getByText('2026-12-19 12:00:00 UTC', { exact: true })).toBeVisible();
+  const matched = page.getByRole('region', { name: 'Matched execution evidence', exact: true });
+  await expect(matched.getByText('793 tokens per accepted execution', { exact: true })).toBeVisible();
+  await expect(matched.getByText(/Recurring savings, individual effects and expenditure remain unavailable/)).toBeVisible();
+  const versions = page.getByRole('region', { name: 'Version and improvement comparisons', exact: true });
+  await expect(versions.getByRole('link', { name: 'Verify capture in the active checkout' })).toBeVisible();
+  await expect(versions.getByText('Not established', { exact: true }).first()).toBeVisible();
+});
+
 test('the approved static snapshot renders every analytics page without overflow, errors or axe violations',
   { skip: !approvedSnapshot && 'No approved snapshot in the export' }, async (t) => {
     const newPage = await exportBrowser(t);

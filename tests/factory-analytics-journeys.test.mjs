@@ -64,6 +64,32 @@ test('O03/O05/O06/O14/O15/O20: static publication counts, model periods, stable 
   assert.deepEqual(manifest(), latest);
 });
 
+test('R02: public generation preserves classified cohorts and bounded comparisons', (t) => {
+  const sample = fixture(t);
+  const target = path.join(sample.directory, 'classified');
+  const policy = path.join(sample.directory, 'classification-policy.json');
+  fs.writeFileSync(policy, JSON.stringify({ version: 1, approvals: [], approvedModels: ['example-a', 'example-b'] }), { mode: 0o600 });
+  sample.command('publish', target, '2026-12-19T12:00:00.000Z', policy);
+  const manifest = JSON.parse(fs.readFileSync(path.join(target, 'manifest.json'), 'utf8'));
+  const data = logical => JSON.parse(fs.readFileSync(path.join(target, manifest.datasets[logical].file), 'utf8')).payload;
+  const { taxonomyVersion, categories } = data('analytics/categories.json');
+  const category = (dimension, label) => categories.find(row => row.dimension === dimension && row.label === label);
+  assert.equal(taxonomyVersion, 'factory-prompt-v1');
+  assert.equal(category('domain', 'factory').trackedPromptCount, 4);
+  assert.equal(category('complexity', 'small').measuredPromptCount, 3);
+  assert.equal(category('complexity', 'Unknown').meanTokens, null);
+  assert.equal(category('intent', 'Unknown').trackedPromptCount, 4);
+  assert.equal(category('model', 'example-b (Codex)').periods.week[0].meanTokens, 0);
+  assert.equal(category('workflow', 'Unknown').trackedPromptCount, 4);
+  assert.equal(category('version', 'Unknown').trackedPromptCount, 4);
+  const efficiency = data('analytics/efficiency-evidence.json');
+  assert.deepEqual(efficiency.comparisons.map(row => row.tokensSavedPerAcceptedExecution), [793, 778, 851]);
+  assert.ok(efficiency.comparisons.every(row => row.estimatedSavings === null));
+  const evolution = data('analytics/evolution.json');
+  assert.ok(evolution.versions.length > 0 && evolution.improvements.length > 0);
+  assert.ok(evolution.improvements.every(row => row.tokensSavedPerAcceptedExecution === null && row.executionsToRecover === null));
+});
+
 test('O15: invalid exact-disclosure approvals fail before the current snapshot moves', (t) => {
   const sample = fixture(t);
   const target = path.join(sample.directory, 'published');

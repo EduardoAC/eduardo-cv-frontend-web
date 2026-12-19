@@ -29,8 +29,8 @@ export function count(value: unknown, singular: string, plural = singular + 's')
   return number === null ? missing(plural) : format.format(number) + ' ' + (number === 1 ? singular : plural);
 }
 
-export default function AnalyticsDatasetChart({ payload, historical = false, capability }: {
-  payload: JsonRow; historical?: boolean; capability?: 'activity' | 'cost';
+export default function AnalyticsDatasetChart({ payload, historical = false, capability, cutoffUtc = '' }: {
+  payload: JsonRow; historical?: boolean; capability?: 'activity' | 'cost'; cutoffUtc?: string;
 }) {
   const title = useId();
   const [period, setPeriod] = useState<Period>('week');
@@ -114,11 +114,13 @@ export default function AnalyticsDatasetChart({ payload, historical = false, cap
       {points.length === 0 ? <p>No recorded periods match the filters.</p> :
       <div className={styles.tableRegion} role="region" tabIndex={0} aria-label={titleText + ' exact values'}>
         <table className={styles.table}>
-          <caption>{titleText} and measurement coverage. Weeks start on Monday in UTC.</caption>
+          <caption>{titleText} and measurement coverage. Weeks start on Monday in UTC.
+            {cutoffUtc && <> Snapshot cutoff <time dateTime={cutoffUtc}>{cutoffUtc.replace('T', ' ').replace(/(?:\.000)?Z$/, ' UTC')}</time>.</>}
+          </caption>
           <thead><tr><th scope="col">Period starts</th><th scope="col">{titleText}</th>
             {!capability && <th scope="col">Period total</th>}<th scope="col">Measured</th><th scope="col">{capability ? 'Eligible' : 'Prompts'}</th></tr></thead>
           <tbody>{points.map(point => <tr key={point.start}>
-            <th scope="row"><time dateTime={point.start}>{point.start}</time>{point.end && <small> to {point.end}</small>}</th>
+            <th scope="row"><time dateTime={point.start}>{point.start}</time>{point.end && <small> to {point.end}{cutoffUtc && point.end > cutoffUtc.slice(0, 10) ? ' (partial period)' : ''}</small>}</th>
             <td>{amount(point.value, point.unit)}</td>{!capability && <td>{amount(point.sum, point.unit)}</td>}
             <td>{amount(point.measured)}</td><td>{amount(point.tracked)}</td></tr>)}</tbody>
         </table>

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import { fromPublishedExecution } from './execution-breakdown.mjs';
 import { readApprovedBreakdowns } from './execution-breakdown-schema.mjs';
 import { promptRows } from './evolution-ledger.mjs';
+import { classify, loadRules } from './classify-history.mjs';
 
 export const publicVersion = /^(?:[a-f0-9]{64}|\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)$/;
 
@@ -19,12 +20,13 @@ const number = value => Number.isSafeInteger(value) && value >= 0 ? value : null
 const total = usage => number(usage?.total_tokens);
 const historicalModels = new Set(archive.models.map(row => row.model).filter(model => model !== 'Unattributed'));
 const terminal = new Set(['completed', 'failed', 'interrupted']);
+const classificationRules = loadRules();
 const kinds = ['agents', 'skills', 'tools'];
 const bucketTypes = ['day', 'week', 'month'];
 const entityById = new Map(inventory.entities.map(entity => [entity.kind + '/' + entity.slug, entity]));
 const taxonomyLabels = new Set(['Discovery', 'Implementation', 'Testing', 'Review', 'Corrective work',
   'Telemetry development', 'Planning', 'engineering', 'documentation', 'architecture', 'frontend',
-  'research', 'small', 'medium', 'large']);
+  'research', 'small', 'medium', 'large', 'factory', 'website', 'editorial']);
 const coverage = (eligibleCount, measuredCount, provisionalCount = 0) => ({
   eligibleCount, measuredCount, provisionalCount, unknownCount: eligibleCount - measuredCount - provisionalCount,
 });
@@ -182,14 +184,53 @@ function addOriginalEvidence(put, published) {
     approvedPromptRefs, reconciliation: { totalTokens: total, basis: 'approved root-only receipt counters' } }, { scope, coverage });
 }
 
-function categoryData(promptCohort) {
-  const dimensions = ['intent', 'domain', 'contentType', 'complexity', 'outcome', 'category'];
-  const categories = dimensions.flatMap(dimension => Array.from(by(promptCohort, row => {
-    const label = row[dimension];
-    return taxonomyLabels.has(label) || (dimension === 'outcome' && terminal.has(label)) ? label : 'Unknown';
-  }), ([label, records]) => ({ id: dimension + ':' + label, dimension, label, ...tokenPoint(records),
-    periods: periods(records, tokenPoint) })));
-  return { taxonomyVersion: 1, categories, periods: periods(promptCohort, tokenPoint), coverage: tokenPoint(promptCohort).coverage };
+function categoryData(promptCohort, allowedModels) {
+  const dimensions = [...classificationRules.dimensions, 'category', 'model', 'workflow', 'version'];
+  const enriched = promptCohort.map(row => ({ row, derived: classify(row, classificationRules).dimensions }));
+  const safeLabel = (dimension, { row, derived }) => {
+    if (dimension === 'model') {
+      const model = modelId(row, allowedModels);
+      return model === 'unknown' ? 'Unknown' : modelLabel(model);
+    }
+    // Opaque workflow and execution-manifest keys do not identify a public workflow or release.
+    if (dimension === 'workflow' || dimension === 'version') return 'Unknown';
+    if (dimension === 'outcome') return row.outcome;
+    return [row[dimension], derived[dimension]?.value].find(value => taxonomyLabels.has(value)) ?? 'Unknown';
+  };
+  const categories = dimensions.flatMap(dimension => Array.from(by(enriched, entry => safeLabel(dimension, entry)),
+    ([label, entries]) => {
+      const records = entries.map(({ row }) => row);
+      return { id: dimension + ':' + label, dimension, label, ...tokenPoint(records), periods: periods(records, tokenPoint) };
+    }));
+  return { taxonomyVersion: classificationRules.taxonomyVersion, categories,
+    periods: periods(promptCohort, tokenPoint), coverage: tokenPoint(promptCohort).coverage };
+}
+
+function addComparisonEvidence(put, cutoff) {
+  const { reviewedThroughUtc, provider, model, effort, pairs } = evidence.matchedExecution;
+  const comparisons = cutoff >= reviewedThroughUtc ? pairs.map(pair => ({
+    id: pair.id, title: pair.title, sampleSize: 1, provider, model, effort,
+    cache: pair.cachedInputTokens + ' cached input tokens in each arm',
+    rubric: pair.rubric, quality: pair.quality, status: 'Independently accepted',
+    basis: 'Baseline planning versus combined guidance on the same engineering case and starting state',
+    baseline: { meanTokens: pair.baseline, cachedInputTokens: pair.cachedInputTokens },
+    candidate: { meanTokens: pair.candidate, cachedInputTokens: pair.cachedInputTokens },
+    tokensSavedPerAcceptedExecution: pair.baseline - pair.candidate, estimatedSavings: null, currency: null,
+  })) : [];
+  put('analytics/efficiency-evidence.json', { comparisons, coverage: coverage(comparisons.length, comparisons.length),
+    methodology: comparisons.length
+      ? 'Three bounded matched cases compare baseline planning with combined guidance. Token differences include input and output. Recurring savings, individual effects and expenditure remain unavailable.'
+      : 'No matched execution comparison has been approved for this snapshot.' });
+  const improvements = evidence.recordedChanges.filter(row => row.changedOn <= date(cutoff)).map(row => ({
+    ...row, investmentTokens: null, tokensSavedPerAcceptedExecution: null, executionsToRecover: null,
+  }));
+  const releaseDate = date(evolution.feature.setupThrough);
+  const versions = releaseDate <= date(cutoff) ? [{
+    version: evolution.version, changedOn: releaseDate, label: 'Published evolution evidence',
+    basis: 'Recorded evidence checkpoint. Execution-time versions cannot be inferred from this release.',
+  }] : [];
+  put('analytics/evolution.json', { versions, improvements, comparisons: [],
+    coverage: coverage(improvements.length, 0) });
 }
 
 function addCapabilities(db, put, cohort, published, cutoff) {
@@ -327,13 +368,8 @@ export function publicationRows(db, cutoff, disclosures, approvedModels = []) {
     method: 'Sum of reconciled root tokens divided by measured prompts in each UTC period. Historical estimates unavailable.' });
   put('analytics/published-prompts.json', { approvedPromptCount: published.length, prompts: published });
   for (const { record, detail } of publicRecords) put('prompts/' + record.slug + '/detail.json', detail, { coverage: detail.coverage });
-  put('analytics/efficiency-evidence.json', { comparisons: [], methodology: 'No matched execution comparison has been approved for this snapshot.',
-    coverage: emptyCoverage });
-  put('analytics/categories.json', categoryData(cohort));
-  put('analytics/evolution.json', { versions: [],
-    improvements: (evidence.context.improvements ?? []).map(row => ({ slug: row.slug, title: row.title,
-      outcome: 'Measured planning packet bytes', investmentTokens: null, tokensSavedPerAcceptedExecution: null, executionsToRecover: null })),
-    comparisons: [], coverage: emptyCoverage });
+  put('analytics/categories.json', categoryData(cohort, allowed));
+  addComparisonEvidence(put, cutoff);
   addCapabilities(db, put, cohort, publicRecords, cutoff);
   return { output, sourceRows: cohort.length, coverage: aggregate.coverage };
 }

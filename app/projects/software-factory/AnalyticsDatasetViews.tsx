@@ -157,12 +157,13 @@ function CapabilityCohorts({ payload }: { payload: JsonRow }) {
 }
 
 const dimensionLabels: Record<string, string> = { category: 'Category', complexity: 'Complexity', contentType: 'Content type',
-  domain: 'Domain', intent: 'Intent', outcome: 'Outcome' };
+  domain: 'Domain', intent: 'Intent', model: 'Model', outcome: 'Outcome', version: 'Execution version', workflow: 'Workflow' };
 const dimensionLabel = (key: string) => dimensionLabels[key] ?? key;
 const sentence = (value: string) => value ? value[0].toUpperCase() + value.slice(1) : value;
 
-function CategoryCohorts({ payload }: { payload: JsonRow }) {
+function CategoryCohorts({ payload, cutoffUtc }: { payload: JsonRow; cutoffUtc: string }) {
   const [dimension, setDimension] = useState('');
+  const [category, setCategory] = useState('');
   const entries = rows(payload.categories);
   const dimensions = Array.from(new Set(entries.map(row => text(row.dimension, 'category')))).sort();
   // A dimension whose only value is Unknown is reported once, not as a repeated row.
@@ -170,22 +171,27 @@ function CategoryCohorts({ payload }: { payload: JsonRow }) {
     .every(row => /^unknown$/i.test(text(row.label))));
   const cohort = entries.filter(row => (!dimension || text(row.dimension, 'category') === dimension)
     && !unclassified.includes(text(row.dimension, 'category')));
-  const tracked = finite(rows(payload.categories)[0]?.trackedPromptCount);
+  const tracked = finite(asRow(payload.coverage).eligibleCount);
+  const selected = cohort.find(row => row.id === category);
   const shownUnclassified = unclassified.filter(key => !dimension || key === dimension);
   return <EditorialProse>
     <p>Taxonomy version {String(payload.taxonomyVersion)}.</p>
     {dimensions.length > 0 && <div className={styles.trend}>
       <fieldset className={styles.controls}><legend>Filter categories</legend>
-        <label>Dimension<select value={dimension} onChange={event => setDimension(event.target.value)}>
+        <label>Dimension<select value={dimension} onChange={event => { setDimension(event.target.value); setCategory(''); }}>
           <option value="">All dimensions</option>{dimensions.map(key => <option key={key} value={key}>{dimensionLabel(key)}</option>)}
         </select></label>
+        {dimension && cohort.length > 0 && <label>Cohort<select value={category} onChange={event => setCategory(event.target.value)}>
+          <option value="">All cohorts</option>{cohort.map(row => <option key={text(row.id)} value={text(row.id)}>{sentence(text(row.label))}</option>)}
+        </select></label>}
       </fieldset>
       {shownUnclassified.length > 0 && <p>Not classified: {shownUnclassified.map(dimensionLabel).join(', ')}
         {tracked !== null && <> ({count(tracked, 'tracked prompt')} each recorded as unknown)</>}.</p>}
-      {cohort.length > 0 && <ul>{cohort.map((row, index) => <li key={text(row.id, String(index))}>
-        {dimensionLabel(text(row.dimension, 'category'))}: {sentence(text(row.label))} · {count(row.trackedPromptCount, 'tracked prompt')}
+      {cohort.length > 0 && <ul>{(selected ? [selected] : cohort).map((row, index) => <li key={text(row.id, String(index))}>
+        {dimensionLabel(text(row.dimension, 'category'))}: {sentence(text(row.label))} · {count(row.trackedPromptCount, 'tracked prompt')} · {amount(row.measuredPromptCount)} measured
         {' · '}{amount(row.meanTokens, 'tokens per measured execution')}
       </li>)}</ul>}
+      {selected && <AnalyticsDatasetChart key={category} payload={selected} cutoffUtc={cutoffUtc} />}
     </div>}
     {dimensions.length === 0 && <p>Classification measurements are unavailable for this cohort.</p>}
   </EditorialProse>;
@@ -197,6 +203,7 @@ function Comparisons({ payload }: { payload: JsonRow }) {
     {comparisons.length > 0 && <ul>{comparisons.map((row, index) =>
       <li key={text(row.id, String(index))}>
         <strong>{text(row.title)}</strong> · {count(row.sampleSize, 'accepted pair')}
+        {typeof row.basis === 'string' && <p>{row.basis}.</p>}
         <dl><dt>Baseline</dt><dd>{amount(asRow(row.baseline).meanTokens, 'tokens per execution')}</dd>
           <dt>Candidate</dt><dd>{amount(asRow(row.candidate).meanTokens, 'tokens per execution')}</dd>
           <dt>Model and effort</dt><dd>{text(row.provider)} · {text(row.model)} · {text(row.effort)}</dd>
@@ -219,12 +226,16 @@ export function AnalyticsEvidenceDatasets() {
         <p>{text(payload.methodology)}</p><Comparisons payload={payload} />
       </EditorialProse></EvidenceSection>}
     </Dataset>
-    <Dataset file="analytics/categories.json">{payload =>
-      <EvidenceSection id="prompt-classification" title="Prompt classification"><CategoryCohorts payload={payload} /></EvidenceSection>}
+    <Dataset file="analytics/categories.json">{(payload, _coverage, metadata) =>
+      <EvidenceSection id="prompt-classification" title="Prompt classification">
+        <CategoryCohorts payload={payload} cutoffUtc={text(metadata.cutoffUtc, '')} />
+      </EvidenceSection>}
     </Dataset>
     <Dataset file="analytics/evolution.json">{payload =>
       <EvidenceSection id="version-comparisons" title="Version and improvement comparisons">
-        <EditorialProse>{rows(payload.improvements).length > 0 ? <ul>{rows(payload.improvements).map(row =>
+        <EditorialProse>
+          {rows(payload.versions).map(row => <p key={text(row.version)}>{text(row.label)} {text(row.version)} · {text(row.changedOn)}. {text(row.basis)}</p>)}
+          {rows(payload.improvements).length > 0 ? <ul>{rows(payload.improvements).map(row =>
           <li key={text(row.slug)}><RecordLink kind="improvements" slug={row.slug}>{text(row.title)}</RecordLink>
             {' · '}{text(row.outcome, 'Result unavailable')} · {text(row.changedOn, 'Date unavailable')}
             <dl><dt>Investment</dt><dd>{amount(row.investmentTokens, 'tokens')}</dd>

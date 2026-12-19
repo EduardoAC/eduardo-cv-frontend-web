@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "snapshotId": "74a72d3fbf297d6204a39a932fe902f5f3dd2b487132522fa01a65ffc1c1670b",
+  "snapshotId": "fe522047b8efd3510cc8bb15c52839f4eb01ef2f45a751c0549c3d115e8ab4cf",
   "cutoffUtc": "2026-12-19T12:00:00.000Z",
   "generatedAtUtc": "2026-12-19T12:00:00.000Z",
   "datasets": {
@@ -215,18 +215,18 @@
       "schemaVersion": 1
     },
     "analytics/categories.json": {
-      "file": "assets/41d826a02feeb15ac25f9861160d7c63a840f007f2c891853569cd791376d743.json",
-      "sha256": "41d826a02feeb15ac25f9861160d7c63a840f007f2c891853569cd791376d743",
+      "file": "assets/00d22d2ecb8664d97484322d00db7c4f60cdc788ad1e9e7176c3252c38123b65.json",
+      "sha256": "00d22d2ecb8664d97484322d00db7c4f60cdc788ad1e9e7176c3252c38123b65",
       "schemaVersion": 1
     },
     "analytics/efficiency-evidence.json": {
-      "file": "assets/30b50c1d09f2871b00fd98f74709cb0b997258027314fbfbbcbd71159597ffbe.json",
-      "sha256": "30b50c1d09f2871b00fd98f74709cb0b997258027314fbfbbcbd71159597ffbe",
+      "file": "assets/3f2de2ce68e5fee64c341a272f1afd3d90b54226f4532d968ec1e78effac516a.json",
+      "sha256": "3f2de2ce68e5fee64c341a272f1afd3d90b54226f4532d968ec1e78effac516a",
       "schemaVersion": 1
     },
     "analytics/evolution.json": {
-      "file": "assets/10b6a2810b48537ee6a39cd9fa2c1d9214936eddb4d6286ef074e6b1bd4c797d.json",
-      "sha256": "10b6a2810b48537ee6a39cd9fa2c1d9214936eddb4d6286ef074e6b1bd4c797d",
+      "file": "assets/3c8906dec172219e75c661674f8c4e62495fd161dca4f553739e301eaa309144.json",
+      "sha256": "3c8906dec172219e75c661674f8c4e62495fd161dca4f553739e301eaa309144",
       "schemaVersion": 1
     },
     "analytics/historical-consumption.json": {
