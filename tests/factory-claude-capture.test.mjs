@@ -71,6 +71,11 @@ function session(t) {
     { ...base, type: 'assistant', uuid: 's1', parentUuid: 's0', isSidechain: true, agentId: 'sub1', requestId: 'req-s',
       timestamp: '2026-12-19T10:00:06.000Z', message: { id: 'msg-s', model: 'claude-haiku-5-5', stop_reason: 'end_turn',
         usage: { input_tokens: 7, cache_creation_input_tokens: 0, cache_read_input_tokens: 0, output_tokens: 3 }, content: [] } },
+    { ...base, type: 'user', uuid: 's1b', parentUuid: 's1', promptId: 'p2', isSidechain: true, agentId: 'sub1',
+      timestamp: '2026-12-19T10:01:01.000Z', message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'x' }] } },
+    { ...base, type: 'assistant', uuid: 's2', parentUuid: 's1b', isSidechain: true, agentId: 'sub1', requestId: 'req-s2',
+      timestamp: '2026-12-19T10:01:02.000Z', message: { id: 'msg-s2', model: 'claude-haiku-5-5', stop_reason: 'end_turn',
+        usage: { input_tokens: 4, cache_creation_input_tokens: 0, cache_read_input_tokens: 0, output_tokens: 1 }, content: [] } },
   ].map(line => JSON.stringify(line)).join('\n') + '\n');
   fs.writeFileSync(path.join(directory, id, 'subagents', 'agent-sub1.meta.json'), JSON.stringify({ agentType: 'Explore', toolUseId: 'tool-agent' }));
   return { root, claudeHome, store, id, transcriptPath };
@@ -96,7 +101,9 @@ test('O21/O22: one native prompt is indexed once, with deduplicated usage and an
     const { invocations } = pageInvocations(db, first.id, 0);
     const agent = invocations.find(row => row.kind === 'agent');
     assert.equal(agent.model, 'claude-haiku-5-5');
-    assert.equal(agent.exclusiveUsage.total_tokens, 10, 'subagent usage is exclusive and not added to the parent');
+    assert.equal(agent.exclusiveUsage.total_tokens, 15, 'subagent usage is exclusive and not added to the parent');
+    assert.equal(pageInvocations(db, claudePromptId(s.id, 'p2'), 0).invocations.length, 0,
+      'a background subagent stays with the prompt that spawned it');
     assert.equal(invocations.find(row => row.capability === 'tools/shell').duration, 2_000);
     const second = getPrompt(db, claudePromptId(s.id, 'p2'));
     assert.equal(second.outcome, 'stop_observed');

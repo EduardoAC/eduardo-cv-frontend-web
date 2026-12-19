@@ -122,6 +122,13 @@ export function claudeRecords({ transcriptPath, terminalPrompt = null, capture =
   const subagents = readSubagents(transcriptPath);
   const ordered = [...prompts.values()].filter(prompt => prompt.started).sort((a, b) => a.started.localeCompare(b.started));
   const workflow = sha(JSON.stringify(['workflow', 'claude-code', session]));
+  // A subagent belongs to the prompt whose Agent tool call spawned it, even when a background
+  // subagent keeps running after the owner submits the next prompt.
+  const spawnedBy = new Map(subagents.map(sub => {
+    const parent = ordered.find(prompt => sub.toolUseId && prompt.tools.has(sub.toolUseId));
+    const earliest = [...sub.parsed.prompts.values()].filter(row => row.started).sort((a, b) => a.started.localeCompare(b.started))[0];
+    return [sub.agent, parent?.id ?? earliest?.id ?? null];
+  }));
   return ordered.map((prompt, index) => {
     const id = claudePromptId(session, prompt.id);
     const later = index < ordered.length - 1;
@@ -138,7 +145,8 @@ export function claudeRecords({ transcriptPath, terminalPrompt = null, capture =
         version: null, outcome: tool.outcome, ...span(tool.started, tool.finished), estimatedCost: null });
     }
     for (const sub of subagents) {
-      const own = [...sub.parsed.prompts.values()].filter(row => row.id === prompt.id);
+      if (spawnedBy.get(sub.agent) !== prompt.id) continue;
+      const own = [...sub.parsed.prompts.values()];
       if (!own.length) continue;
       const responses = new Map(own.flatMap(row => [...row.responses]));
       const started = own.map(row => row.started).filter(Boolean).sort()[0] ?? null;
