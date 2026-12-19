@@ -80,6 +80,7 @@ docs/software-factory/evolution/*
 !docs/software-factory/evolution/CONTENT-AND-DESIGN.md
 !docs/software-factory/evolution/FIRST-PROMPT.md
 !docs/software-factory/evolution/STATE.md
+!docs/software-factory/evolution/CONTINUOUS-EVOLUTION.md
 !docs/software-factory/benchmarks/
 docs/software-factory/benchmarks/*
 !docs/software-factory/benchmarks/evolution-catalogue.json
