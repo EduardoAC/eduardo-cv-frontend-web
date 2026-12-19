@@ -6,7 +6,7 @@ import test from 'node:test';
 import { digest, openLedger, recordLive, recordOriginalDigest } from '../scripts/factory/evolution-ledger.mjs';
 import { publicationRows } from '../scripts/factory/analytics-projection.mjs';
 import { publishAnalyticsBundle, verifyAnalyticsDelivery, verifyAnalyticsSnapshot } from '../scripts/factory/analytics-publication.mjs';
-import { fixture, version } from './fixtures/factory-analytics-ledger.mjs';
+import { fixture, relationshipFixture, version } from './fixtures/factory-analytics-ledger.mjs';
 
 test('O03/O05/O06/O14/O15/O20: static publication counts, model periods, stable files and recovery', (t) => {
   const sample = fixture(t);
@@ -88,6 +88,40 @@ test('R02: public generation preserves classified cohorts and bounded comparison
   const evolution = data('analytics/evolution.json');
   assert.ok(evolution.versions.length > 0 && evolution.improvements.length > 0);
   assert.ok(evolution.improvements.every(row => row.tokensSavedPerAcceptedExecution === null && row.executionsToRecover === null));
+});
+
+test('R03: generator emits reciprocal relationships from observed invocation evidence', (t) => {
+  const target = relationshipFixture(t);
+  const manifest = JSON.parse(fs.readFileSync(path.join(target, 'manifest.json'), 'utf8'));
+  const data = logical => JSON.parse(fs.readFileSync(path.join(target, manifest.datasets[logical].file), 'utf8')).payload;
+  const reviewer = 'agents/engineering-quality-reviewer';
+  const skill = 'skills/software-factory';
+  const tool = 'tools/shell';
+  for (const [left, right, basis, calls, prompts, duration] of [
+    [reviewer, skill, 'Direct invocation', 1, 1, 110],
+    [reviewer, tool, 'Delegated invocation', 1, 1, 200],
+    [skill, tool, 'Co-occurrence in the same prompt', 4, 2, null],
+  ]) {
+    const [rightKind, rightSlug] = right.split('/');
+    const [leftKind, leftSlug] = left.split('/');
+    const { slug: forwardSlug, name: forwardName, direction: forwardDirection, ...forward } = data(left + '/' + rightKind + '.json').relationships[0];
+    const { slug: reverseSlug, name: reverseName, direction: reverseDirection, ...reverse } = data(right + '/' + leftKind + '.json').relationships[0];
+    assert.equal(forwardSlug, rightSlug);
+    assert.equal(reverseSlug, leftSlug);
+    assert.ok(forwardName && reverseName);
+    assert.deepEqual(forward, reverse);
+    assert.equal(forwardDirection, calls === 4 ? 'shared' : 'outbound');
+    assert.equal(reverseDirection, calls === 4 ? 'shared' : 'inbound');
+    assert.equal(forward.relationshipBasis, basis);
+    assert.equal(forward.invocationCount, calls);
+    assert.equal(forward.distinctPromptCount, prompts);
+    assert.equal(forward.duration, duration);
+    assert.equal(forward.firstUseBucket, '2026-05-31');
+    assert.equal(forward.lastUseBucket, prompts === 2 ? '2026-06-01' : '2026-05-31');
+    assert.equal(forward.estimatedCost, null);
+    assert.deepEqual(forward.coverage, { eligibleCount: calls, measuredCount: 0, provisionalCount: 0, unknownCount: calls });
+  }
+  assert.deepEqual(data('agents/design-style-reviewer/skills.json').relationships, []);
 });
 
 test('O15: invalid exact-disclosure approvals fail before the current snapshot moves', (t) => {

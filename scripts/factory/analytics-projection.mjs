@@ -233,31 +233,66 @@ function addComparisonEvidence(put, cutoff) {
     coverage: coverage(improvements.length, 0) });
 }
 
+function capabilityRelationships(invocations) {
+  const relationships = new Map();
+  const crossKind = (left, right) => entityById.get(left).kind !== entityById.get(right).kind;
+  const pairKey = (left, right) => left < right ? left + '|' + right : right + '|' + left;
+  const addLink = (source, target, relationshipBasis, direction, evidence) => {
+    const key = source + '|' + target;
+    const group = relationships.get(key) ?? new Map();
+    const type = relationshipBasis + '|' + direction;
+    const link = group.get(type) ?? { relationshipBasis, direction, evidence: [] };
+    link.evidence.push(...evidence);
+    group.set(type, link);
+    relationships.set(key, group);
+  };
+  for (const promptInvocations of by(invocations, row => row.prompt).values()) {
+    const indexed = new Map(promptInvocations.map(row => [row.id, row]));
+    const known = promptInvocations.filter(row => entityById.has(row.capability));
+    const linkedPairs = new Set();
+    for (const child of known) {
+      const visited = new Set([child.id]);
+      const related = new Set();
+      let ancestor = indexed.get(child.parent);
+      while (ancestor && !visited.has(ancestor.id)) {
+        visited.add(ancestor.id);
+        const capability = ancestor.capability;
+        if (entityById.has(capability) && crossKind(capability, child.capability) && !related.has(capability)) {
+          related.add(capability);
+          linkedPairs.add(pairKey(capability, child.capability));
+          const basis = ancestor.id === child.parent ? 'Direct invocation' : 'Delegated invocation';
+          addLink(capability, child.capability, basis, 'outbound', [child]);
+          addLink(child.capability, capability, basis, 'inbound', [child]);
+        }
+        ancestor = indexed.get(ancestor.parent);
+      }
+    }
+    const capabilities = [...by(known, row => row.capability)].sort(([left], [right]) => left.localeCompare(right));
+    for (const [index, [left, leftInvocations]] of capabilities.entries()) {
+      for (const [right, rightInvocations] of capabilities.slice(index + 1)) {
+        if (!crossKind(left, right) || linkedPairs.has(pairKey(left, right))) continue;
+        const evidence = [...leftInvocations, ...rightInvocations];
+        const basis = 'Co-occurrence in the same prompt';
+        addLink(left, right, basis, 'shared', evidence);
+        addLink(right, left, basis, 'shared', evidence);
+      }
+    }
+  }
+  return relationships;
+}
+
 function addCapabilities(db, put, cohort, published, cutoff) {
   const ids = new Map(cohort.map(row => [row.id, row]));
   const indexed = db.prepare('PRAGMA user_version').get().user_version >= 2;
-  const invocationRows = indexed ? db.prepare('SELECT prompt, document FROM prompt_invocations').all()
+  const indexedInvocations = indexed ? db.prepare('SELECT prompt, document FROM prompt_invocations ORDER BY prompt, id').all()
     .flatMap(({ prompt, document }) => {
       const parent = ids.get(prompt);
       const row = JSON.parse(document);
-      return parent && entityById.has(row.capability) && (row.started ?? parent.started) <= cutoff
+      return parent && (row.started ?? parent.started) <= cutoff
         ? [{ ...row, prompt, day: date(row.started) ?? parent.day }] : [];
     }) : [];
-  const invocationIndex = new Map(invocationRows.map(row => [row.id, row]));
-  const relationships = new Map();
-  function addLink(source, target, row) {
-    const key = source + '|' + target;
-    const group = relationships.get(key) ?? [];
-    if (!relationships.has(key)) relationships.set(key, group);
-    group.push(row);
-  }
-  for (const row of invocationRows) {
-    const parent = invocationIndex.get(row.parent);
-    if (parent?.prompt === row.prompt && parent.capability !== row.capability) {
-      addLink(parent.capability, row.capability, row);
-      addLink(row.capability, parent.capability, row);
-    }
-  }
+  const invocationRows = indexedInvocations.filter(row => entityById.has(row.capability));
+  const relationships = capabilityRelationships(indexedInvocations);
   const archiveByEntity = by(archive.capabilities, row => row.capability);
   const calls = by(invocationRows, row => row.capability);
   const recordedPrompts = new Map();
@@ -308,15 +343,22 @@ function addCapabilities(db, put, cohort, published, cutoff) {
     })), costMethod: 'Unavailable', coverage: seen }, { coverage: seen });
     for (const kind of kinds.filter(group => group !== entity.kind)) {
       const related = inventory.entities.filter(entry => entry.kind === kind).flatMap(entry => {
-        const evidence = relationships.get(id + '|' + entry.kind + '/' + entry.slug);
-        if (!evidence?.length) return [];
-        const dates = range(evidence.map(row => row.day));
-        return [{ slug: entry.slug, name: entry.label, relationshipBasis: 'observed parent relationship',
-          invocationCount: evidence.length, distinctPromptCount: new Set(evidence.map(row => row.prompt)).size,
-          firstUseBucket: dates.from, lastUseBucket: dates.through, duration: sum(evidence.map(row => number(row.duration))),
-          attributionBasis: 'No separate cost observation', estimatedCost: null, coverage: coverage(evidence.length, 0) }];
+        const links = relationships.get(id + '|' + entry.kind + '/' + entry.slug);
+        return [...(links?.values() ?? [])].map(({ relationshipBasis, direction, evidence }) => {
+          const dates = range(evidence.map(row => row.day));
+          const attributed = direction === 'shared' ? [] : evidence;
+          const tokens = attributed.map(row => total(row.exclusiveUsage));
+          return { slug: entry.slug, name: entry.label, relationshipBasis, direction,
+            invocationCount: evidence.length, distinctPromptCount: new Set(evidence.map(row => row.prompt)).size,
+            firstUseBucket: dates.from, lastUseBucket: dates.through, duration: sum(attributed.map(row => number(row.duration))),
+            observedUsage: { totalTokens: sum(tokens) },
+            attributionBasis: direction === 'shared' ? 'No costs attributed to co-occurrence' : 'Exclusive child observations. Relationships can overlap.',
+            estimatedCost: null, coverage: coverage(evidence.length, tokens.filter(value => value !== null).length) };
+        });
       });
-      put(base + kind + '.json', { relationships: related, coverage: coverage(related.length, 0) });
+      put(base + kind + '.json', { relationships: related, coverage: coverage(related.length,
+        related.filter(row => row.coverage.measuredCount > 0).length) });
+
     }
   }
   for (const kind of kinds) put(kind + '/index.json', { capabilities: catalogue[kind], coverage: coverage(catalogue[kind].length, 0) });

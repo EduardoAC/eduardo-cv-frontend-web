@@ -44,7 +44,7 @@ for (const key of [
   'basis', 'parent', 'id', 'provider', 'outcome', 'version', 'versions', 'duration', 'contextBytes', 'workflowVersion',
   'observedUsage', 'failureCount', 'retryCount', 'directInvocationCount', 'changedOn', 'investmentTokens',
   'tokensSavedPerAcceptedExecution', 'executionsToRecover', 'sampleSize', 'effort', 'cache',
-  'rubric', 'quality', 'status', 'baseline', 'candidate', 'estimatedSavings', 'count', 'costMethod', 'reason', 'dimension', 'attributionBasis',
+  'rubric', 'quality', 'status', 'baseline', 'candidate', 'estimatedSavings', 'count', 'costMethod', 'reason', 'dimension', 'attributionBasis', 'direction',
 ]) allowedValues.add(key);
 for (const kind of ['agents', 'skills', 'tools']) {
   topLevelFields[kind + '-overview'] = ['name', 'version', 'dateRange', 'observedUsage', 'estimatedCost', 'failureCount', 'retryCount', 'directInvocationCount'];

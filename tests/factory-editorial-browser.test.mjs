@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { chromium, expect } from '@playwright/test';
 import axe from 'axe-core';
+import { relationshipFixture } from './fixtures/factory-analytics-ledger.mjs';
 import { originalPrompt, publicAnalyticsFixture } from './fixtures/factory-public-analytics-fixture.mjs';
 
 const dist = fileURLToPath(new URL('../dist', import.meta.url));
@@ -793,6 +794,29 @@ test('O03: the approved Overview reconciles mean, observed total and coverage', 
       format.format(bucket.trackedPromptCount),
     ]);
   }
+});
+
+test('R03: generated relationship links remain reciprocal on the static routes', async (t) => {
+  const target = relationshipFixture(t);
+  const manifest = fs.readFileSync(path.join(target, 'manifest.json'), 'utf8');
+  const assets = new Map([['/factory-analytics/manifest.json', manifest]]);
+  for (const { file } of Object.values(JSON.parse(manifest).datasets)) {
+    assets.set('/factory-analytics/' + file, fs.readFileSync(path.join(target, file), 'utf8'));
+  }
+  const newPage = await exportBrowser(t, assets);
+  const page = await newPage(375, 'dark');
+  await visit(page, root + '/agents/engineering-quality-reviewer');
+  const skills = page.getByRole('region', { name: 'Observed skills' });
+  await expect(skills.getByText(/Direct invocation from this capability/)).toBeVisible();
+  await skills.getByRole('link', { name: 'Software Factory' }).click();
+  const agents = page.getByRole('region', { name: 'Observed agents' });
+  await expect(agents.getByText(/Direct invocation to this capability/)).toBeVisible();
+  await expect(agents.getByRole('link', { name: 'Engineering quality reviewer' })).toHaveAttribute('href', root + '/agents/engineering-quality-reviewer');
+  const tools = page.getByRole('region', { name: 'Observed tools' });
+  await expect(tools.getByText(/4 invocations.*2 distinct prompts.*Co-occurrence/)).toBeVisible();
+  await tools.getByRole('link', { name: 'Shell' }).click();
+  await expect(page.getByRole('region', { name: 'Observed agents' }).getByText(/Delegated invocation to this capability/)).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Observed skills' }).getByRole('link', { name: 'Software Factory' })).toBeVisible();
 });
 
 test('R02: actual Analytics filters classified cohorts and separates observed differences from recurring savings', async (t) => {

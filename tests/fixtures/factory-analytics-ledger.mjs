@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { digest, openLedger, recordHistory, recordLive } from '../../scripts/factory/evolution-ledger.mjs';
+import { digest, openLedger, recordHistory, recordInvocations, recordLive } from '../../scripts/factory/evolution-ledger.mjs';
 
 export const cli = fileURLToPath(new URL('../../scripts/factory/evolution-command.mjs', import.meta.url));
 export const version = '2026-06-02T12:00:00.000Z';
@@ -47,4 +47,32 @@ export function fixture(t) {
     ...options, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
   }));
   return { directory, ledger, rows, command, options };
+}
+
+export function relationshipFixture(t) {
+  const sample = fixture(t);
+  const db = openLedger(sample.ledger);
+  try {
+    const [first, second] = sample.rows;
+    const invocation = (prompt, key, kind, capability, parent, duration = null) => ({
+      id: digest(key), parent: parent ?? prompt.id, kind, capability,
+      started: prompt.started, duration,
+    });
+    const agent = invocation(first, 'reviewer', 'agent', 'agents/engineering-quality-reviewer');
+    const intermediate = invocation(first, 'intermediate-agent', 'agent', 'agents/unknown', agent.id);
+    recordInvocations(db, first.id, [
+      agent, intermediate,
+      invocation(first, 'skill', 'skill', 'skills/software-factory', agent.id, 110),
+      invocation(first, 'shell', 'tool', 'tools/shell', intermediate.id, 200),
+    ]);
+    recordInvocations(db, second.id, [
+      invocation(second, 'skill', 'skill', 'skills/software-factory'),
+      invocation(second, 'shell', 'tool', 'tools/shell'),
+    ]);
+  } finally {
+    db.close();
+  }
+  const target = path.join(sample.directory, 'relationships');
+  sample.command('publish', target, version);
+  return target;
 }

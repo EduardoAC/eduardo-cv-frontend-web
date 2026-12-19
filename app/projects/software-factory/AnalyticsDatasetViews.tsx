@@ -304,12 +304,16 @@ export function CapabilityDatasetEvidence({ kind, slug }: { kind: CapabilityKind
         <EvidenceSection id={'dataset-related-' + related} title={'Observed ' + related}>
           <EditorialProse>{rows(payload.relationships).length > 0
             ? <ul>{rows(payload.relationships).map(row =>
-              <li key={text(row.slug)}><RecordLink kind={related} slug={row.slug}>{text(row.name)}</RecordLink>
+              <li key={[row.slug, row.relationshipBasis, row.direction].join(':')}><RecordLink kind={related} slug={row.slug}>{text(row.name)}</RecordLink>
                 {' · '}{count(row.invocationCount, 'invocation')} · {count(row.distinctPromptCount, 'distinct prompt')}
-                {' · '}{text(row.relationshipBasis)} · {amount(row.duration, 'ms')}
+                {' · '}{text(row.relationshipBasis)}
+                {row.direction === 'outbound' ? ' from this capability' : row.direction === 'inbound' ? ' to this capability' : ''}
+                {' · '}{amount(row.duration, 'ms')}
                 {' · '}{text(row.firstUseBucket)} to {text(row.lastUseBucket)} UTC · {text(row.attributionBasis)}
-                {' · '}{estimatedCost(row.estimatedCost, row.currency)}</li>)}</ul>
-            : <p>No verified relationships in this cohort.</p>}</EditorialProse>
+                {' · '}{estimatedCost(row.estimatedCost, row.currency)}
+                {row.observedUsage !== undefined && <>{' · '}{amount(asRow(row.observedUsage).totalTokens, 'tokens')}
+                  {' · '}{amount(asRow(row.coverage).measuredCount)} measured invocations</>}</li>)}</ul>
+            : <p>No cross-capability invocation evidence in this snapshot.</p>}</EditorialProse>
         </EvidenceSection>}
       </Dataset>)}
   </>;
