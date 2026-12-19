@@ -9,6 +9,7 @@ import ExecutionBreakdown from '../../ExecutionBreakdown';
 import { publicPromptReport } from '@/scripts/factory/prompt-breakdown.mjs';
 import { EditorialProse, EditorialRecord, EvidenceSection } from '../../FactoryEditorial';
 import { factoryMetadata } from '../../FactorySections';
+import ScrollableTable from '../../ScrollableTable';
 import styles from '../../SoftwareFactoryPage.module.scss';
 import editorialStyles from '../../FactoryEditorial.module.scss';
 
@@ -123,8 +124,8 @@ export default async function ExecutionPage(props: Props) {
         <p>These records expose agent and tool activity. Prompt-only, skill and tool tokens require verified request-level attribution.</p>
         {!report.executionComplete && <p>Participant inclusion remains unverified for this prompt.</p>}
       </EditorialProse>
-      {report.streams.map((stream) => <div key={stream.id} className={styles.comparisonTable} tabIndex={0} role="region"
-        aria-label={stream.parent ? 'Delegate attribution' : 'Owner prompt attribution'}>
+      {report.streams.map((stream) => <ScrollableTable key={stream.id} className={styles.comparisonTable}
+        label={stream.parent ? 'Delegate attribution' : 'Owner prompt attribution'}>
         <table>
           <caption>{stream.parent ? 'Delegate · ' + stream.id : 'Owner prompt'} allocation and activity</caption>
           <thead><tr><th scope="col">Activity</th><th scope="col">Invocations</th><th scope="col">Duration (ms)</th><th scope="col">Allocated tokens</th></tr></thead>
@@ -139,8 +140,8 @@ export default async function ExecutionPage(props: Props) {
             <tr><th scope="row">Unallocated model requests</th><td>Unavailable</td><td>Unavailable</td><td>{formatAmount(stream.unallocatedTokens)}</td></tr>
           </tbody>
         </table>
-      </div>)}
-      <div className={styles.comparisonTable} tabIndex={0} role="region" aria-label="Scrollable request charges">
+      </ScrollableTable>)}
+      <ScrollableTable className={styles.comparisonTable} label="Scrollable request charges">
         <table>
           <caption>Unique observed model requests</caption>
           <thead><tr><th scope="col">Request</th><th scope="col">Stream</th><th scope="col">Input</th>
@@ -151,7 +152,7 @@ export default async function ExecutionPage(props: Props) {
             <td>{formatAmount(charge.usage?.total_tokens ?? null)}</td>
           </tr>)}</tbody>
         </table>
-      </div>
+      </ScrollableTable>
       {execution.label === undefined && <EditorialProse>
         <p><Link href={caseStudyPath}>See how this execution established the feature’s measurement baseline</Link></p>
       </EditorialProse>}

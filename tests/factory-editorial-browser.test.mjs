@@ -848,6 +848,84 @@ test('R02: actual Analytics filters classified cohorts and separates observed di
   await expect(versions.getByText('Not established', { exact: true }).first()).toBeVisible();
 });
 
+test('R05: actual empty plots, learning cards and overflowing tables retain their visual cues', async (t) => {
+  const newPage = await exportBrowser(t);
+  const screenshots = process.env.FACTORY_REMEDIATION_SCREENSHOTS;
+  for (const width of [375, 768, 1440]) for (const theme of ['light', 'dark']) {
+    const page = await newPage(width, theme);
+    const capture = async (name, target) => {
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+      if (screenshots) await target.screenshot({ path: path.join(screenshots, name + '-' + width + '-' + theme + '.png') });
+    };
+    const checkTable = async (section, name) => {
+      const table = section.getByRole('region', { name, exact: true });
+      const overflows = await table.evaluate(node => node.scrollWidth > node.clientWidth);
+      const hint = section.getByText('Scroll horizontally to see more columns.', { exact: true });
+      if (overflows) {
+        await expect(hint.first()).toBeVisible({ timeout: 1500 });
+        await expect(table).toHaveAccessibleDescription('Scroll horizontally to see more columns.');
+        await table.focus();
+        await table.evaluate(node => {
+          node.addEventListener('scrollend', () => { node.dataset.testScrollSettled = 'yes'; }, { once: true });
+        });
+        await page.keyboard.press('ArrowRight');
+        await expect(table).toHaveAttribute('data-test-scroll-settled', 'yes');
+        await expect.poll(() => table.evaluate(node => node.scrollLeft)).toBeGreaterThan(0);
+        await table.evaluate(node => { node.scrollTo({ left: 0, behavior: 'instant' }); node.blur(); });
+        await expect.poll(() => table.evaluate(node => node.scrollLeft)).toBe(0);
+      } else {
+        await expect(table).not.toHaveAccessibleDescription('Scroll horizontally to see more columns.');
+      }
+    };
+
+    await visit(page, root + '/analytics');
+    const history = page.getByRole('region', { name: 'Historical consumption', exact: true });
+    const plot = history.getByRole('figure');
+    await expect(plot.getByText('Mean tokens by week')).toBeVisible();
+    const original = await plot.boundingBox();
+    await history.getByRole('combobox', { name: 'Measure' }).selectOption('estimatedCost');
+    await expect(plot.getByText('No measured values for these filters.')).toBeVisible({ timeout: 1500 });
+    const filtered = await plot.boundingBox();
+    assert.ok(Math.abs(filtered.height - original.height) <= 2);
+    await capture('empty-plot', history);
+    const activity = page.getByRole('region', { name: 'Capability activity', exact: true });
+    await checkTable(activity, 'Recorded tool items by category');
+    await capture('capability-table', activity);
+
+    await visit(page, root + '/executions/factory-evolution-hook-verification');
+    const streams = page.getByRole('region', { name: 'Execution streams', exact: true });
+    await checkTable(streams, 'Owner prompt attribution');
+    await checkTable(streams, 'Scrollable request charges');
+    const attribution = streams.getByRole('region', { name: 'Owner prompt attribution' });
+    await capture('execution-table', attribution.locator('..'));
+    if (width === 375 && theme === 'dark') {
+      await streams.getByRole('link', { name: 'Shell invocations' }).focus();
+      await page.keyboard.press('Tab');
+      await expect(attribution).toBeFocused();
+      assert.equal(await attribution.evaluate(node => getComputedStyle(node.parentElement).overflow), 'visible');
+      await expect(attribution).toHaveCSS('outline-width', '2px');
+      await capture('execution-keyboard-focus', streams);
+    }
+
+    await visit(page, root + '/learning');
+    const cards = page.locator('main ul').filter({ has: page.getByRole('link', { name: /^Read article:/ }) });
+    const headings = cards.getByRole('heading', { level: 2 });
+    assert.ok(await headings.count() >= 2);
+    if (width > 768) {
+      const boxes = await Promise.all((await headings.all()).slice(0, 2).map(heading => heading.boundingBox()));
+      assert.ok(Math.abs(boxes[0].y - boxes[1].y) <= 1, 'Learning headings share the same first row');
+    }
+    await cards.locator('img').evaluateAll(async images => {
+      images.forEach(image => { image.loading = 'eager'; });
+      await Promise.all(images.map(image => image.decode()));
+    });
+    await capture('learning', cards);
+    await page.addScriptTag({ content: axe.source });
+    assert.deepEqual(await page.evaluate(async () => (await window.axe.run('main')).violations.map(({ id }) => id)), []);
+    await page.close();
+  }
+});
+
 test('the approved static snapshot renders every analytics page without overflow, errors or axe violations',
   { skip: !approvedSnapshot && 'No approved snapshot in the export' }, async (t) => {
     const newPage = await exportBrowser(t);

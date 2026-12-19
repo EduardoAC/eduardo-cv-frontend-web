@@ -203,3 +203,12 @@
   caption { max-inline-size: calc(100cqi - 0.5rem); }
   time { white-space: nowrap; }
 }
+
+.tableScrollHint {
+  margin-block: 0.6rem 0.25rem;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.tableScrollHint + .tableRegion { margin-block-start: 0; }

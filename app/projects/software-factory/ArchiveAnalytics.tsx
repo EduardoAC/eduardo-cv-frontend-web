@@ -4,6 +4,7 @@ import { archive, archiveCapabilities, archiveDelegates, archiveRoot, archiveTot
 import { analyticsPath, entities, entityId, entityPath } from '@/lib/factory/evolution';
 import ArchiveTrend from './ArchiveTrend';
 import { EditorialProse } from './FactoryEditorial';
+import ScrollableTable from './ScrollableTable';
 import styles from './ArchiveAnalytics.module.scss';
 
 // One unit per column: hours. A measured total below 0.01 h is shown as "< 0.01 h", never as 0 h.
@@ -59,7 +60,7 @@ export function ArchiveConsumption() {
 function MeasureTable({ caption, label, rows, activity = 'Executions' }: {
   caption: string; label: string; rows: { id: string; label: ReactNode; measures: ArchiveMeasures }[]; activity?: string;
 }) {
-  return <div className={styles.tableRegion} tabIndex={0} role="region" aria-label={caption}>
+  return <ScrollableTable label={caption}>
     <table className={styles.table + ' ' + styles.measureTable}>
       <caption>{caption}</caption>
       <thead><tr><th scope="col">{label}</th><th scope="col">{activity}</th><th scope="col">Observed tokens</th>
@@ -70,7 +71,7 @@ function MeasureTable({ caption, label, rows, activity = 'Executions' }: {
         <td>{measures.completed + measures.failed + measures.interrupted ? number(measures.failed) : 'Unavailable'}</td>
         <td>{measures.completed + measures.failed + measures.interrupted ? number(measures.interrupted) : 'Unavailable'}</td></tr>)}</tbody>
     </table>
-  </div>;
+  </ScrollableTable>;
 }
 
 export function ArchiveModels() {

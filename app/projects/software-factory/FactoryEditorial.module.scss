@@ -53,6 +53,12 @@ header.heading {
 .referenceBody {
   min-inline-size: 0;
 }
+
+.learningCards {
+  .referenceCard:has(> .cardImage, > .imageFallback) { grid-template-rows: auto 1fr; }
+  .referenceBody { display: flex; flex-direction: column; }
+  .referenceBody > a:last-child { align-self: start; margin-block-start: auto; }
+}
 .recordMeta { color: var(--color-text-secondary); font-size: 0.875rem; line-height: 1.5; }
 .recordMeta time { font: inherit; color: inherit; }
 
