@@ -9,6 +9,7 @@ import { rolloutRows } from './capture-prompt.mjs';
 import { externalPath } from '../factory-telemetry.mjs';
 import { reconcileCanonical } from './canonical-accounting.mjs';
 import { atomicWrite, canonicalFiles, privateFile } from './execution-store.mjs';
+import { providerModels } from './model-registry.mjs';
 
 const hash = (value) => createHash('sha256').update(value).digest('hex');
 const digest = (...parts) => hash(JSON.stringify(parts));
@@ -24,9 +25,8 @@ const knownReceiptPhases = new Map([
 const content = new URL('../../content/factory/', import.meta.url);
 const inventory = JSON.parse(fs.readFileSync(new URL('inventory-v1.1.0.json', content)));
 const registered = new Set(inventory.entities.map(({ kind, slug }) => kind + '/' + slug));
-const models = new Set(['gpt-6-luna', 'gpt-6.2-sol', 'gpt-5.5', 'gpt-5.4', 'gpt-5.4-mini',
-  'gpt-5.3-codex', 'gpt-5.2-codex', 'gpt-5.2', 'gpt-5.1-codex-max', 'gpt-5.1-codex-mini',
-  'gpt-5.1-codex', 'gpt-5.1', 'gpt-5-codex', 'codex-auto-review', 'Unattributed']);
+// The archive covers Codex history only, so its models come from the Codex part of the provider-scoped registry.
+const models = new Set([...providerModels('codex'), 'Unattributed']);
 const phases = ['Discovery', 'Implementation', 'Testing', 'Review', 'Corrective work',
   'Telemetry development', 'Unattributed'];
 const toolKinds = ['Shell', 'Browser', 'File edit', 'Web search', 'Delegation', 'Other MCP', 'Other'];
