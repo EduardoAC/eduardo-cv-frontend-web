@@ -70,7 +70,7 @@ test('export v1.2 is v1.1 (and v1) plus additive fields, and its fixtures valida
   const v11 = loadSchema('export', 'v1.1');
   const fixture = (name) => JSON.parse(fs.readFileSync(path.join(contractDir, 'fixtures', 'export', name), 'utf8'));
   assert.deepEqual(validate(v11, fixture('manifest.v1.1.json')), []);
-  for (const name of ['manifest.v1.2.json', 'rollup-prompt.v1.2.json', 'rollup-skill.v1.2.json']) {
+  for (const name of ['manifest.v1.2.json', 'rollup-prompt.v1.2.json', 'rollup-skill.v1.2.json', 'rollup-tool.v1.2.json']) {
     assert.deepEqual(validate(exportSchema, fixture(name)), [], name);
     assert.notDeepEqual(validate(v11, fixture(name)), [], `v1.1 refuses ${name}`);
   }
@@ -106,9 +106,9 @@ test('the public profile collapses MCP tool names to mcp unless the project conf
     node.run(`claude-code:s/t:${i}`, 'claude-code:s:p', 'tool', null, null, JSON.stringify({ tool }));
     put.run(`claude-code:s/t:${i}`, 10 * (i + 1));
   });
-  const read = (profile) => {
-    const out = path.join(dir, profile);
-    exportViews(db, { profile, out, publicTools: ['mcp__browser__navigate'] });
+  const read = (profile, publicTools = ['mcp__browser__navigate']) => {
+    const out = path.join(dir, profile + publicTools.length);
+    exportViews(db, { profile, out, publicTools });
     return JSON.parse(fs.readFileSync(path.join(out, 'rollup-tool.json'), 'utf8')).rows;
   };
   try {
@@ -116,6 +116,10 @@ test('the public profile collapses MCP tool names to mcp unless the project conf
     assert.deepEqual(shown.map((r) => [r.key.tool, r.measures['tokens.output'].value]).sort(), [['Bash', 40], ['mcp', 30], ['mcp__browser__navigate', 30]]);
     assert.ok(!JSON.stringify(shown).includes('private-server'), 'no private server name in public');
     assert.ok(read('private').some((r) => r.key.tool === 'mcp__private-server__lookup'), 'the private profile keeps names');
+    // Expected output (export v1.2 fixture): with no allowlist, every MCP tool is one mcp row.
+    const { contractDir } = await import('../src/contract/validate.mjs');
+    const expected = JSON.parse(fs.readFileSync(path.join(contractDir, 'fixtures', 'export', 'rollup-tool.v1.2.json'), 'utf8'));
+    assert.deepEqual(read('public', []), expected.rows);
   } finally { db.close(); }
   assert.deepEqual(['mcp__a__b', 'mcp/a', 'Bash', 'exec'].map((n) => publicToolName(n)), ['mcp', 'mcp', 'Bash', 'exec']);
 });

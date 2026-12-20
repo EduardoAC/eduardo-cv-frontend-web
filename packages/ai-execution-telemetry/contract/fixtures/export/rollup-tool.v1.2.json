@@ -1,0 +1,43 @@
+{
+  "schema": "export/v1.2",
+  "kind": "rollup",
+  "profile": "public",
+  "by": [
+    "client",
+    "tool"
+  ],
+  "rows": [
+    {
+      "key": {
+        "client": "claude-code",
+        "tool": "Bash"
+      },
+      "count": 1,
+      "measures": {
+        "tokens.output": {
+          "value": 40,
+          "unit": "token",
+          "method": "apportioned",
+          "coverage": "full",
+          "estimatedShare": 1
+        }
+      }
+    },
+    {
+      "key": {
+        "client": "claude-code",
+        "tool": "mcp"
+      },
+      "count": 1,
+      "measures": {
+        "tokens.output": {
+          "value": 60,
+          "unit": "token",
+          "method": "apportioned",
+          "coverage": "full",
+          "estimatedShare": 1
+        }
+      }
+    }
+  ]
+}

@@ -47,4 +47,5 @@ The measure names, roles, units and rules are in [facts.v1.1](facts.v1.1.schema.
 Behaviour changes within v1 (no schema or expected-output change):
 
 - **Codex arguments matched in memory** (Session D): readable tool arguments are matched against the telemetry rules in memory and dropped; only boolean tags are stored. Before, every Codex call was `arguments_encrypted`.
+- **Public MCP tool names** (Session E, export v1.2): the public profile shows every MCP tool as `mcp` unless `publicTools` lists it; before, it showed the full name (server and tool). Fixture: `fixtures/export/rollup-tool.v1.2.json`.
 - **`calibrate` exit codes** (Session E): report only again, exit 0. Session D made a prompt over an enforced shared-share ceiling exit 1; that now needs `--strict`.
