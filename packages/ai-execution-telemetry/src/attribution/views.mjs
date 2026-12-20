@@ -109,12 +109,16 @@ export function rollup(db, { by = null, since = null, tag = null, prompt = null,
     if (view === 'scope' && by === 'prompt' && r.kind !== 'prompt') continue;
     const key = by === 'prompt' ? r.prompt_id : by === 'workflow' ? r.prompt_id.split(':').slice(0, 2).join(':')
       : by === 'kind' ? bucket ?? r.kind ?? 'unknown' : bucket ?? tags[by === 'agent' ? 'agentType' : by] ?? `(${r.kind ?? 'none'})`;
-    if (!groups.has(key)) groups.set(key, { key, ...zero(), facts: 0 });
-    addTo(groups.get(key), r.measure, r.value);
-    groups.get(key).facts++;
+    if (!groups.has(key)) groups.set(key, { key, ...zero(), facts: 0, nodes: new Map() });
+    const g = groups.get(key);
+    addTo(g, r.measure, r.value);
+    g.facts++;
+    if (!bucket) { const kind = r.kind ?? 'unknown'; (g.nodes.get(kind) ?? g.nodes.set(kind, new Set()).get(kind)).add(r.node_id); }
     prompts.add(r.prompt_id);
   }
-  const list = [...groups.values()].sort((a, b) => b.total - a.total);
+  // nodes: distinct origin nodes per kind in each group (a skill's skill nodes and the calls in its window).
+  const list = [...groups.values()].map((g) => ({ ...g, nodes: Object.fromEntries([...g.nodes].sort().map(([kind, ids]) => [kind, ids.size])) }))
+    .sort((a, b) => b.total - a.total);
   const total = list.reduce((t, g) => { for (const k of Object.keys(zero())) t[k] += g[k]; return t; }, zero());
   return { by, view, since, tag, prompts: prompts.size, total, groups: list };
 }
@@ -149,7 +153,9 @@ export function formatRollup(result, { limit = 50 } = {}) {
   const lines = [`Rollup by ${result.by} (${result.view}${result.tag ? `, tag ${result.tag}` : ''}) · ${result.prompts} prompts · total `
     + `${result.total.total.toLocaleString('en-GB')} (read ${result.total.cache_read} · write ${result.total.cache_write} · uncached ${result.total.uncached} · output ${result.total.output})`];
   for (const g of result.groups.slice(0, limit - 1)) {
-    lines.push(`${g.key} · ${g.total.toLocaleString('en-GB')} (read ${g.cache_read} · write ${g.cache_write} · uncached ${g.uncached} · output ${g.output})`);
+    const nodes = ['skill', 'phase'].includes(result.by) && g.nodes && Object.keys(g.nodes).length
+      ? ` · nodes ${Object.entries(g.nodes).map(([kind, n]) => `${kind} ${n}`).join(', ')}` : '';
+    lines.push(`${g.key} · ${g.total.toLocaleString('en-GB')} (read ${g.cache_read} · write ${g.cache_write} · uncached ${g.uncached} · output ${g.output})${nodes}`);
   }
   return lines.join('\n');
 }

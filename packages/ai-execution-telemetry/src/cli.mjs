@@ -182,6 +182,8 @@ const commands = {
       const by = flags.by ?? (view === 'native' ? 'agent' : 'tool');
       if (view === 'native' && !views.nativeBy.includes(by)) throw usageError(`--view native supports --by ${views.nativeBy.join(', ')} only`);
       if (!['workflow', 'prompt', 'phase', 'agent', 'skill', 'tool', 'kind'].includes(by)) throw usageError('--by must be workflow, prompt, phase, agent, skill, tool or kind');
+      // Phases come only from the project's markers: without them there is nothing to group by (no fallback).
+      if (by === 'phase' && !settings.rules.phases.length) throw Object.assign(Error('No phase markers: set phases in the project config'), { code: 'config', exit: 'usage' });
       const result = views.rollup(db, { by, since: flags.since ?? null, tag: flags.tag ?? null,
         prompt: flags.prompt ? views.findPrompt(db, flags.prompt) : null, view });
       return { result, text: views.formatRollup(result) };

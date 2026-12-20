@@ -1,7 +1,7 @@
 // Claude Code transcripts (JSONL): rows, prompt ownership and per-response native usage.
 // A response belongs to the prompt of the nearest user row with a promptId up its parentUuid chain.
 // Streamed rows repeat a message id; the usage with the largest total wins.
-import { markerShown, skillNodeTags, skillSignal, skillWindowTags } from './signals.mjs';
+import { markerShown, phaseSignal, skillNodeTags, skillSignal, skillWindowTags } from './signals.mjs';
 
 export function parseRows(text) {
   const rows = [];
@@ -148,6 +148,17 @@ export function claudeStream({ ids, spawn = null, rules, isTelemetryTool, isTele
     if (isTelemetryTool(rules, name, block.input)) tags.telemetry = true;
     if (isTelemetryWork?.(rules, name, block.input)) tags.telemetryWork = true;
     if (['Agent', 'Task'].includes(name) && typeof block.input?.subagent_type === 'string') tags.agentType = block.input.subagent_type;
+    // A phase marker makes the call a phase node (its next attempt when the phase was open before in this prompt);
+    // later calls of the agent's prompt carry the phase as an approximate window.
+    const phase = phaseSignal(rules, name, block.input);
+    if (phase) {
+      const attempts = ((s.attempts ??= {})[agent] ??= {});
+      attempts[phase] = (attempts[phase] ?? 0) + 1;
+      (s.phase ??= {})[agent] = { phase, attempt: attempts[phase] };
+      node({ id, parent: agent, kind: 'phase', tags: { ...tags, phase, attempt: attempts[phase] } });
+      return id;
+    }
+    if (s.phase?.[agent]) Object.assign(tags, { ...s.phase[agent], phaseWindow: 'approximate' });
     // A skill-load signal makes the call a skill node: at once, or when its result shows the loader's marker.
     const signal = skillSignal(rules, name, block.input);
     if (signal && !signal.marker) {
@@ -188,7 +199,11 @@ export function claudeStream({ ids, spawn = null, rules, isTelemetryTool, isTele
           node({ id: workflow, parent: null, kind: 'workflow', client: 'claude-code', provider: 'anthropic', started: at });
           node({ id: prompt, parent: workflow, kind: 'prompt', client: 'claude-code', provider: 'anthropic', started: at });
           node({ id: ids.agent(prompt), parent: prompt, kind: 'agent', tags: { agentType: 'main' }, started: at });
-          if (typeof content === 'string' && !row.isMeta) s.skill[ids.agent(prompt)] = null;
+          if (typeof content === 'string' && !row.isMeta) {
+            s.skill[ids.agent(prompt)] = null;
+            if (s.phase) s.phase[ids.agent(prompt)] = null;
+            if (s.attempts) s.attempts[ids.agent(prompt)] = null;
+          }
         }
         const agent = prompt ? agentOf(prompt) : null;
         const userOrigin = row.isMeta ? null : spawn ? spawn.origin : prompt;

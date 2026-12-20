@@ -8,9 +8,9 @@
 import { snapshotFromText } from '../attribution/instructions.mjs';
 import { isTelemetryTool, isTelemetryWork } from '../self-cost.mjs';
 import { estimateTokens } from './claude-code.mjs';
-import { markerShown, skillNodeTags, skillSignal, skillWindowTags } from './signals.mjs';
+import { markerShown, phaseSignal, skillNodeTags, skillSignal, skillWindowTags } from './signals.mjs';
 
-export const codexAdapterVersion = 'codex/3';
+export const codexAdapterVersion = 'codex/4';
 export const codexIds = (thread) => {
   const workflow = `codex:${thread}`;
   return { workflow, prompt: (turn) => `${workflow}:${turn}`, agent: (prompt) => `${prompt}/main`,
@@ -37,6 +37,14 @@ function readableInput(p) {
   if (typeof raw === 'string') { try { input = JSON.parse(raw); } catch { input = { input: raw }; } }
   if (Array.isArray(input?.command)) input = { ...input, command: input.command.join(' ') };
   return input;
+}
+
+// The phase a call opens (by its role, then its own name), or null.
+export function callPhase(rules, name, p) {
+  const input = readableInput(p);
+  if (input === null) return null;
+  const role = roles[name] ?? name;
+  return phaseSignal(rules, role, input) ?? (role !== name ? phaseSignal(rules, name, input) : null);
 }
 
 // The skill-load signal of a call (by its role, then its own name), or null.
@@ -123,6 +131,9 @@ export function codexRollout(rows, { rules }) {
   // Later calls of the same turn carry the skill as an approximate window.
   const pendingSkills = new Map();
   const activeSkill = new Map();
+  // Phases: a marker call is a phase node, its attempt counted per prompt; later calls of the turn carry the phase.
+  const activePhase = new Map();
+  const attempts = new Map();
   const confirmSkill = (callId) => {
     const pending = pendingSkills.get(callId);
     const tool = byId.get(ids.tool(callId));
@@ -188,11 +199,19 @@ export function codexRollout(rows, { rules }) {
         if (tool) {
           const name = toolName(p);
           const tags = { tool: name, ...argumentTags(rules, name, p) };
-          const signal = callSkill(rules, name, p);
-          if (signal && !signal.marker) {
+          const phase = callPhase(rules, name, p);
+          const signal = phase ? null : callSkill(rules, name, p);
+          if (phase) {
+            const counts = attempts.get(prompt) ?? attempts.set(prompt, {}).get(prompt);
+            counts[phase] = (counts[phase] ?? 0) + 1;
+            activePhase.set(prompt, { phase, attempt: counts[phase] });
+            node({ id: tool, parent: agent, kind: 'phase', started: at, tags: { ...tags, phase, attempt: counts[phase] } });
+          } else if (signal && !signal.marker) {
+            if (activePhase.get(prompt)) Object.assign(tags, { ...activePhase.get(prompt), phaseWindow: 'approximate' });
             node({ id: tool, parent: agent, kind: 'skill', started: at, tags: { ...tags, ...skillNodeTags(signal.skill) } });
             activeSkill.set(prompt, signal.skill);
           } else {
+            if (activePhase.get(prompt)) Object.assign(tags, { ...activePhase.get(prompt), phaseWindow: 'approximate' });
             if (signal) pendingSkills.set(p.call_id, { ...signal, prompt, tags: { ...tags } });
             if (activeSkill.get(prompt)) Object.assign(tags, skillWindowTags(activeSkill.get(prompt)));
             node({ id: tool, parent: agent, kind: 'tool', started: at, tags });
