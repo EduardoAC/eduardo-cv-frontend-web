@@ -5,7 +5,8 @@
 //   - no telemetry tool calls (unverifiable where tool arguments are encrypted);
 //   - the instruction lines within cacheReadPerRequest tokens per request, their cache write within cache_write;
 //   - telemetry output and uncached input within their limits.
-// Prompts that edit telemetry code (telemetryWork) and --exclude id prefixes are skipped. Cache reads that
+// Prompts that edit telemetry code (telemetryWork), prompts whose owner text matches telemetryWorkPrompts
+// (telemetryWork 'requested', skipped.requested) and --exclude id prefixes are skipped. Cache reads that
 // telemetry tool results carry are reported, not gated.
 import { baseClasses, classNames } from './contract/measures.mjs';
 import { loadSnapshot, rulesFor, snapshotTokens } from './attribution/instructions.mjs';
@@ -30,7 +31,7 @@ const add = (into, measure, value) => { if (value !== null) into[measure] = (int
 
 // One prompt's telemetry self-cost, parts instructions and tools, per class with input-equivalent weights.
 export function promptSelfCost(db, prompt, rules, { root = null, weightsFor = (provider) => rules.weights?.[provider] ?? null } = {}) {
-  const head = db.prepare('SELECT id, client, provider, started_at FROM nodes WHERE id = ?').get(prompt);
+  const head = db.prepare('SELECT id, client, provider, started_at, tags FROM nodes WHERE id = ?').get(prompt);
   const rows = db.prepare(`SELECT a.node_id, a.measure, a.value, a.coverage, n.tags FROM prompt_node_aggregates a
     LEFT JOIN nodes n ON n.id = a.node_id WHERE a.prompt_id = ? AND a.view = 'origin'`).all(prompt);
   const parts = { instructions: {}, tools: {} };
@@ -67,6 +68,7 @@ export function promptSelfCost(db, prompt, rules, { root = null, weightsFor = (p
     reason, requests,
     telemetryCalls: encrypted ? null : tools.filter((t) => t.telemetry === true).length,
     telemetryWork: tools.some((t) => t.telemetryWork === true),
+    requested: tagsOf(head).telemetryWork === 'requested',
     instructionTokens: resolved ?? (root ? instructionShare(rules, client, root).tokens : null),
     instructionSource: snapshot.length ? [...new Set(snapshot.map((e) => e.source))].join('+') : 'current',
     parts: { instructions: classesOf(parts.instructions), tools: classesOf(parts.tools) },
@@ -85,11 +87,12 @@ const matches = (id, prefix) => id.startsWith(prefix) || id.split(':').slice(2).
 
 export function gate(db, rules, { prompts = rules.gate.prompts, since = null, exclude = [], root = null } = {}) {
   const limits = rules.gate;
-  const skipped = { telemetryWork: 0, excluded: 0 };
+  const skipped = { telemetryWork: 0, requested: 0, excluded: 0 };
   const eligible = [];
   for (const row of db ? selfCosts(db, rules, { since, root }) : []) {
     if (exclude.some((prefix) => prefix && matches(row.id, prefix))) skipped.excluded++;
     else if (row.telemetryWork) skipped.telemetryWork++;
+    else if (row.requested) skipped.requested++;
     else eligible.push(row);
   }
   const rows = eligible.slice(-prompts);
@@ -122,7 +125,7 @@ export function gate(db, rules, { prompts = rules.gate.prompts, since = null, ex
 export function formatGate(result, limits) {
   const lines = [
     `Self-cost gate: ${result.pass ? 'PASS' : 'FAIL'} · ${result.prompts}/${result.required} prompts · skipped `
-      + `${result.skipped.telemetryWork} telemetry-work, ${result.skipped.excluded} excluded`,
+      + `${result.skipped.telemetryWork} telemetry-work, ${result.skipped.requested ?? 0} requested, ${result.skipped.excluded} excluded`,
     `Average telemetry self-cost per prompt (engine ${result.estimator}): `
       + ['uncached', 'cache_write', 'cache_read', 'output'].map((name) => `${name} ${result.average[name]}`).join(' · ')
       + ` · input-equivalent ${result.average.weighted} · instruction read per request ${result.perRequest.instructions}`

@@ -102,6 +102,8 @@ export function codexUsage(usage) {
 
 // The AGENTS.md text Codex injects, under its own marker; the telemetry rules apply to it alone, never to prompts,
 // skill lists or other messages that mention the same words.
+// Messages the client injects as user-role context (environment, instructions, skills): XML-like tags, never the owner's words.
+const injected = /^\s*<[a-z_]+[\s>]/i;
 const agentsSection = (text) => {
   const start = text.indexOf('# AGENTS.md instructions for');
   if (start < 0) return '';
@@ -155,6 +157,7 @@ export function codexRollout(rows, { rules }) {
   };
   const requests = [];
   const seen = new Set();
+  const requested = new Set();
   let turn = null;
   let window = { added: [], output: [], compaction: false };
   let n = 0;
@@ -181,6 +184,8 @@ export function codexRollout(rows, { rules }) {
         const user = p.role === 'user';
         const text = textOf(p.content);
         const section = agentsSection(text);
+        // The owner's own prompt (not the injected AGENTS.md or a tagged context message) is matched in memory only.
+        if (user && prompt && !section && !injected.test(text) && rules.telemetryWorkPrompts?.some((regex) => regex.test(text))) requested.add(prompt);
         const lines = section ? rules.instructions.filter((rule) => rule.clients.includes('codex')).flatMap((rule) => section.split('\n').filter((line) => rule.regex.test(line))) : [];
         const carved = lines.length ? Math.min(estimateTokens(text), estimateTokens(lines.join('\n'))) : 0;
         const kind = user ? 'user' : 'instructions';
@@ -252,5 +257,6 @@ export function codexRollout(rows, { rules }) {
     });
     window = { added: [], output: [], compaction: false };
   }
+  for (const prompt of requested) { const n = byId.get(prompt); if (n) n.tags = { ...n.tags, telemetryWork: 'requested' }; }
   return { thread, parent, ids, nodes, requests, instructions };
 }

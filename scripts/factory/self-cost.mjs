@@ -108,7 +108,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
       since: flag('--since') ?? null, exclude: (flag('--exclude') ?? '').split(',').filter(Boolean) });
     const average = result.average;
     console.log(`Self-cost gate: ${result.pass ? 'PASS' : 'FAIL'} · ${result.prompts}/${result.required} prompts · skipped `
-      + `${result.skipped.telemetryWork} telemetry-work, ${result.skipped.excluded} excluded`);
+      + `${result.skipped.telemetryWork} telemetry-work, ${result.skipped.requested ?? 0} requested, ${result.skipped.excluded} excluded`);
     console.log(`Average telemetry self-cost per prompt (engine ${result.estimator}): `
       + ['uncached', 'cache_write', 'cache_read', 'output'].map((name) => `${name} ${average[name]}`).join(' · ')
       + ` · input-equivalent ${average.weighted} · instruction read per request ${result.perRequest.instructions}`);

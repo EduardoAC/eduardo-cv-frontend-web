@@ -10,6 +10,11 @@ Hooks capture token usage. The model never tallies it.
   - `npm run factory:self-cost -- instructions` shows the instruction share.
   - `npm run factory:self-cost -- gate [--exclude id,id]` reads the engine's attribution in `telemetry.sqlite` and checks each gated summary against the ledger. `--exclude` takes prompt id prefixes (native or engine). It requires zero telemetry calls and at most 50 instruction tokens per request, and skips prompts that edit telemetry code.
   - `npm run factory:capture:health` checks the hooks.
+- **How the gate classifies prompts:** each prompt is one of three kinds.
+  - *Telemetry work by edit:* it edits a `workPaths` file (`telemetryWork`).
+  - *Telemetry work by request:* the owner's prompt text matches a `telemetryWorkPrompts` pattern (`ai-execution-telemetry`, `aiet`, `self-cost`, `telemetry`, `factory:cost`; case-insensitive). The adapters match the text in memory and keep only the tag `telemetryWork: "requested"`; the text is never stored or exported. The gate reports these as `skipped.requested`.
+  - *Ordinary:* everything else. Only ordinary prompts are gated, and a telemetry call in one still fails it.
+  - Run the gate after 5 ordinary prompts, with `--since` set to the time the change under test landed: `aiet gate --since <ISO>`. With fewer eligible prompts it reports `n/5` and fails as "not enough prompts", not as a pass. A match is deliberately broad, so a prompt that names telemetry only in passing is skipped; the miss is on the safe side, because a prompt that does not match is still gated.
 - **Status line (optional, user setting):** `cat ~/.software-factory/telemetry/last-prompt.txt`.
 
 ## Codex hook modules kept in the host

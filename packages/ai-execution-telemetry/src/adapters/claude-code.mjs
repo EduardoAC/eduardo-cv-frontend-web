@@ -128,6 +128,23 @@ export function claudeStream({ ids, spawn = null, rules, isTelemetryTool, isTele
   const created = new Set();
   const node = (n) => { if (!created.has(n.id)) { created.add(n.id); nodes.push(n); } };
   const byUuid = new Map();
+  // The owner's prompt text is matched against the project's patterns in memory and dropped: only the boolean
+  // outcome is kept (in the stream state, and as the prompt node's telemetryWork tag). A node upsert replaces
+  // its tags, so every emission of a requested prompt carries the tag again.
+  const requestedOf = (prompt) => s.requested?.[prompt] === true;
+  const promptNode = (prompt, workflow, at) => {
+    const tags = requestedOf(prompt) ? { telemetryWork: 'requested' } : undefined;
+    if (!created.has(prompt)) { node({ id: prompt, parent: workflow, kind: 'prompt', client: 'claude-code', provider: 'anthropic', started: at, ...(tags && { tags }) }); return; }
+    const existing = nodes.find((n) => n.id === prompt);
+    if (existing && tags) existing.tags = tags;
+  };
+  const ownerText = (row) => {
+    const content = row.message?.content;
+    if (row.isMeta || row.isCompactSummary) return null;
+    if (typeof content === 'string') return content;
+    if (!Array.isArray(content) || content.some((block) => block?.type === 'tool_result')) return null;
+    return content.filter((block) => block?.type === 'text' && typeof block.text === 'string').map((block) => block.text).join('\n');
+  };
   const promptOf = (row) => {
     if (spawn) return spawn.prompt;
     for (let at = row, hops = 0; at && hops < 10_000; hops++) {
@@ -198,7 +215,9 @@ export function claudeStream({ ids, spawn = null, rules, isTelemetryTool, isTele
         if (!spawn && typeof row.promptId === 'string' && prompt) {
           const workflow = ids.workflow;
           node({ id: workflow, parent: null, kind: 'workflow', client: 'claude-code', provider: 'anthropic', started: at });
-          node({ id: prompt, parent: workflow, kind: 'prompt', client: 'claude-code', provider: 'anthropic', started: at });
+          const text = rules.telemetryWorkPrompts?.length ? ownerText(row) : null;
+          if (text && !requestedOf(prompt) && rules.telemetryWorkPrompts.some((regex) => regex.test(text))) (s.requested ??= {})[prompt] = true;
+          promptNode(prompt, workflow, at);
           node({ id: ids.agent(prompt), parent: prompt, kind: 'agent', tags: { agentType: 'main' }, started: at });
           if (typeof content === 'string' && !row.isMeta) {
             s.skill[ids.agent(prompt)] = null;
