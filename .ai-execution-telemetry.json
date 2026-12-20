@@ -20,7 +20,8 @@
   ],
   "skills": [
     { "tools": ["Bash"], "pattern": "scripts/factory/load-skill\\.mjs\\s+(?:load|activate)\\s+([a-z][a-z0-9-]{0,79})", "marker": "@factory-skill/v1 " },
-    { "tools": ["Read"], "pattern": "\\.agents/skills/([a-z][a-z0-9-]{0,79})/SKILL\\.md" }
+    { "tools": ["Read"], "pattern": "\\.agents/skills/([a-z][a-z0-9-]{0,79})/SKILL\\.md" },
+    { "tools": ["Bash"], "pattern": "(?:\\bcat|\\bsed -n|\\bhead|\\btail|\\bnl|\\bless|Get-Content)\\b[^|;&]*?\\.agents/skills/([a-z][a-z0-9-]{0,79})/SKILL\\.md" }
   ],
   "phases": [
     { "phase": "closeout", "tools": ["Bash"], "pattern": "npm run (?:-s )?factory:closeout|scripts/factory/closeout\\.mjs" }

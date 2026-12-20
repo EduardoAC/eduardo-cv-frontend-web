@@ -144,3 +144,23 @@ test('A9: token attribution reads only the public telemetry export and maps it o
   assert.throws(() => readTelemetryExport(path.join(root, 'export')), /differs from its manifest/);
   assert.throws(() => readTelemetryExport(writeExport(path.join(root, 'private'), { profile: 'private' })), /Only the public/);
 });
+
+test('project skill-load signals: the loader, a Read and a shell read of a project SKILL.md, never a search or an edit', async () => {
+  const { loadConfig } = await import('../packages/ai-execution-telemetry/src/config.mjs');
+  const { skillSignal } = await import('../packages/ai-execution-telemetry/src/adapters/signals.mjs');
+  const { rules } = loadConfig({ project });
+  const bash = (command) => skillSignal(rules, 'Bash', { command });
+  assert.deepEqual(bash('node scripts/factory/load-skill.mjs load web-quality'), { skill: 'web-quality', marker: '@factory-skill/v1 ' });
+  assert.deepEqual(skillSignal(rules, 'Read', { file_path: '/repo/.agents/skills/web-quality/SKILL.md' }), { skill: 'web-quality', marker: null });
+  // Shell reads (Claude Code Bash, Codex shell calls by their Bash role) load the skill at once.
+  for (const command of ["sed -n '1,220p' .agents/skills/software-factory/SKILL.md", 'cat /repo/.agents/skills/software-factory/SKILL.md',
+    'bash -lc nl -ba .agents/skills/software-factory/SKILL.md', 'head -80 .agents/skills/software-factory/SKILL.md']) {
+    assert.deepEqual(bash(command), { skill: 'software-factory', marker: null }, command);
+  }
+  // A search, a listing, a diff or an edit of a SKILL.md is not a load; nor is a read of another file in the skill.
+  for (const command of ['rg -n "Stop hook" .agents/skills/software-factory/SKILL.md', 'ls .agents/skills/*/SKILL.md',
+    'git diff -- .agents/skills/web-quality/SKILL.md', 'cat .agents/skills/web-quality/references/discovery.md',
+    "rg -l x | sed -n '1p' .agents/skills/web-quality/references/SKILL.txt"]) {
+    assert.equal(bash(command), null, command);
+  }
+});
