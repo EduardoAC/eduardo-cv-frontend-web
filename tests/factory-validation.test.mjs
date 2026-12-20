@@ -236,8 +236,25 @@ test('compact runs keep the five newest validation logs', (t) => {
   const runs = readdirSync(join(fixture.root, 'generated/validation'), {
     withFileTypes: true,
   }).filter((entry) => entry.isDirectory())
-  assert.ok(runs.length <= 6, `${runs.length} runs kept`)
+  assert.equal(runs.length, 5)
   assert.equal(latest(fixture).status, 'complete')
+  // A run whose process is still alive keeps its log, however old.
+  const live = join(fixture.root, `generated/validation/0000-${process.pid}`)
+  mkdirSync(live)
+  assert.equal(fixture.run('validate:fast', [], compact).status, 0)
+  assert.ok(existsSync(live), 'live run log removed')
+})
+
+test('an early failure replaces the previous summary', (t) => {
+  const fixture = checkout(t)
+  assert.equal(fixture.run('validate:fast', [], compact).status, 0)
+  mkdirSync(join(fixture.root, 'generated/.factory-validation-lock'))
+  const result = fixture.run('validate:full', [], compact)
+  assertIncomplete(result, 1)
+  const summary = latest(fixture)
+  assert.equal(summary.mode, 'full')
+  assert.equal(summary.status, 'incomplete')
+  assert.deepEqual(summary.gates, [])
 })
 
 test('compact test output reports counts on success and only failures otherwise', (t) => {

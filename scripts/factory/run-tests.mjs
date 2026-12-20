@@ -65,6 +65,14 @@ try {
   } else {
     // Agents pay for every line they read. Keep the spec report, print only failures.
     let report = ''
+    // An interrupted or hung run still shows where it stopped.
+    for (const signal of ['SIGINT', 'SIGTERM'])
+      process.once(signal, () => {
+        process.stdout.write(
+          report.split('\n').slice(-40).join('\n').trimEnd() + '\n',
+        )
+        process.exit(signal === 'SIGINT' ? 130 : 143)
+      })
     for await (const chunk of events.compose(spec)) report += chunk
     if (process.exitCode) process.stdout.write(failures(report))
     else if (totals) {

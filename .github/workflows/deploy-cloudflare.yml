@@ -5,6 +5,10 @@ on:
     branches:
       - main  # or your default branch
 
+# CI logs are read by people, so stream full validation and test output.
+env:
+  FACTORY_VALIDATION_VERBOSE: '1'
+
 jobs:
   deploy:
     # Keep the runner on a release supported by the pinned Playwright version.

@@ -40,18 +40,53 @@ const excerptLines = 60
 const excerptBytes = 8000
 let logsReady = false
 
-function logFile(name) {
-  if (!logsReady) {
-    mkdirSync(runDir, { recursive: true })
-    const runs = readdirSync(logRoot, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
-      .map(({ name }) => name)
-      .sort()
-    for (const old of runs.slice(0, -5))
-      rmSync(`${logRoot}${old}`, { recursive: true, force: true })
-    logsReady = true
+function alive(run) {
+  const pid = Number(run.slice(run.lastIndexOf('-') + 1))
+  if (!Number.isInteger(pid) || pid === process.pid) return false
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch (error) {
+    return error.code === 'EPERM'
   }
+}
+
+// Keep the newest five runs. Never remove the log of a run that is still going.
+function prepareLogs() {
+  if (logsReady) return
+  mkdirSync(runDir, { recursive: true })
+  const runs = readdirSync(logRoot, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map(({ name }) => name)
+    .sort()
+  for (const old of runs.slice(0, -5))
+    if (!alive(old))
+      rmSync(`${logRoot}${old}`, { recursive: true, force: true })
+  logsReady = true
+}
+
+function logFile(name) {
+  prepareLogs()
   return `${runDir}${gates.length + 1}-${name.replace(/[^\w.-]+/g, '_')}.log`
+}
+
+// latest.json always describes this run, including gates still running.
+function writeSummary(status) {
+  try {
+    prepareLogs()
+    const summary = {
+      mode: process.argv[2],
+      status,
+      seconds: Number(((performance.now() - runStarted) / 1000).toFixed(2)),
+      logs: relative(root, runDir),
+      gates,
+    }
+    const text = `${JSON.stringify(summary, null, 2)}\n`
+    writeFileSync(`${runDir}summary.json`, text)
+    writeFileSync(`${logRoot}latest.json`, text)
+  } catch (error) {
+    console.error(`[validation] Could not write the summary: ${error.message}`)
+  }
 }
 
 function excerpt(text) {
@@ -92,7 +127,11 @@ function launch(name, args, overrides, observeOutput) {
   const log = logFile(name)
   const gate = { name, status: 'RUNNING', log: relative(root, log) }
   gates.push(gate)
+  writeSummary('running')
   const sink = createWriteStream(log)
+  sink.on('error', (error) =>
+    console.error(`[validation] ${name} log: ${error.message}`),
+  )
   let recent = ''
   const record = (chunk, stream) => {
     sink.write(chunk)
@@ -131,6 +170,7 @@ function launch(name, args, overrides, observeOutput) {
         exit: signal ?? code ?? 'spawn error',
       })
       console.log(`[validation] ${outcome} ${name} (${elapsed}s; ${gate.exit})`)
+      writeSummary('running')
       if (outcome === 'FAIL' && !verbose) {
         console.log(`[validation] ${name} log: ${gate.log}`)
         process.stdout.write(`${excerpt(recent).trimEnd()}\n`)
@@ -391,18 +431,8 @@ async function main() {
   if (!interruption) console.log('[validation] Complete')
 }
 
-function summarise(mode, status) {
-  if (!logsReady) return
-  const summary = {
-    mode,
-    status,
-    seconds: Number(((performance.now() - runStarted) / 1000).toFixed(2)),
-    logs: relative(root, runDir),
-    gates,
-  }
-  const text = `${JSON.stringify(summary, null, 2)}\n`
-  writeFileSync(`${runDir}summary.json`, text)
-  writeFileSync(`${logRoot}latest.json`, text)
+function summarise(status) {
+  writeSummary(status)
   console.log(`[validation] Summary: ${relative(root, logRoot)}/latest.json`)
 }
 
@@ -419,4 +449,4 @@ if (interruption) {
   console.error(`[validation] Interrupted by ${interruption}`)
   process.exitCode = signals[interruption]
 }
-summarise(process.argv[2], status)
+summarise(status)
