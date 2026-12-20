@@ -1,0 +1,24 @@
+{
+  "$schema": "packages/ai-execution-telemetry/contract/project-config.v0.schema.json",
+  "version": 0,
+  "home": "~/.software-factory/telemetry",
+  "telemetryTools": [
+    {
+      "tools": ["Bash"],
+      "pattern": "npm run (?:-s )?factory:(?:usage|closeout|report|capture|classify|evolution|propose-evidence|claude:backfill|self-cost)"
+    },
+    {
+      "tools": ["Bash"],
+      "pattern": "(?:node|run-node\\.sh)[^|;&\\n]*scripts/factory/(?:usage|capture-usage|closeout|self-cost|prompt-summary|capture-health|claude-capture|classify-history|verify-capture)\\.mjs"
+    },
+    { "tools": ["Bash"], "pattern": "evolution\\.sqlite|last-index\\.json|prompt-summaries\\.jsonl|last-prompt\\.txt" },
+    { "tools": ["Bash", "Read", "Grep", "Glob"], "pattern": "\\.software-factory/" }
+  ],
+  "instructions": [
+    { "file": "AGENTS.md", "clients": ["claude-code", "codex"], "pattern": "Stop hook|token usage" },
+    { "file": "CLAUDE.md", "clients": ["claude-code"], "pattern": "token usage|~/\\.software-factory|factory:capture:health" }
+  ],
+  "workPaths": ["(?:^|/)scripts/factory/", "(?:^|/)packages/ai-execution-telemetry/", "(?:^|/)tests/factory-", "(?:^|/)\\.ai-execution-telemetry\\.json$"],
+  "gate": { "prompts": 5, "telemetryCalls": 0, "cacheReadPerRequest": 50, "cache_write": 200, "output": 0, "uncached": 0 },
+  "ledger": { "path": "~/.software-factory/telemetry/evolution" }
+}

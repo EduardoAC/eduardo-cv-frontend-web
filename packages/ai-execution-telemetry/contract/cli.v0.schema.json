@@ -48,9 +48,15 @@
     },
     "selfCost": {
       "type": "object",
-      "required": ["prompts"],
       "additionalProperties": false,
       "properties": {
+        "shares": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["client", "bytes", "tokens", "files"],
+            "properties": { "client": { "type": "string" }, "bytes": { "type": "integer" }, "tokens": { "type": "integer" }, "files": { "type": "array" } }
+          }
+        },
         "prompts": {
           "type": "array",
           "items": {

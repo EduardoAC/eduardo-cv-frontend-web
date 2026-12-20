@@ -55,15 +55,75 @@ const commands = {
         ...(db ? [`Rows: ${Object.entries(result.rows).map(([name, n]) => `${name} ${n}`).join(' · ')}`] : [])].join('\n') };
     } finally { db?.close(); }
   },
+  async 'self-cost'({ settings, flags, positional }) {
+    const selfCost = await import('./self-cost.mjs');
+    const { openStore } = await import('./store/store.mjs');
+    const [sub = 'show'] = positional;
+    const { rules, root } = settings;
+    const need = (name) => { if (!flags[name]) throw usageError(`self-cost ${sub} needs --${name}`); return flags[name]; };
+    if (sub === 'record' || sub === 'record-instructions') {
+      const client = flags.client ?? 'claude-code';
+      const instructionTokens = selfCost.instructionShare(rules, client, root).tokens;
+      let cost;
+      if (sub === 'record') {
+        const text = fs.readFileSync(need('transcript'), 'utf8');
+        cost = selfCost.claudeSelfCost({ text, nativePrompt: need('prompt'), rules, instructionTokens });
+      } else {
+        const requests = Number(need('requests'));
+        if (!Number.isSafeInteger(requests) || requests < 0) throw usageError('--requests must be a whole number');
+        cost = selfCost.instructionSelfCost({ requests, instructionTokens });
+      }
+      const provider = flags.provider ?? (client === 'claude-code' ? 'anthropic' : null);
+      const db = openStore(settings.home);
+      try { selfCost.recordSelfCost(db, { id: need('id'), client, provider, cost, weights: provider ? rules.weights[provider] ?? null : null }); }
+      finally { db.close(); }
+      return { silent: true };
+    }
+    if (sub === 'instructions') {
+      const clients = [...new Set(rules.instructions.flatMap((rule) => rule.clients))];
+      const shares = clients.map((client) => selfCost.instructionShare(rules, client, root));
+      return { result: { shares }, text: shares.length ? shares.map((share) => `${share.client}: ${share.bytes} B ≈ ${share.tokens} `
+        + `tokens per request (estimate) · ${share.files.map((f) => `${f.file} ${f.lines} lines ${f.bytes} B`).join(' · ')}`).join('\n')
+        : 'No telemetry instruction rules' };
+    }
+    if (sub !== 'show') throw usageError('Usage: aiet self-cost <record|record-instructions|show|instructions>');
+    const db = openStore(settings.home, { readOnly: true });
+    try {
+      const last = Number(flags.last ?? 5);
+      const prompts = (db ? selfCost.readSelfCost(db, { idPrefix: flags.id ?? null }) : []).slice(-last);
+      return { result: { prompts }, text: prompts.length ? prompts.map((p) => `${p.id.slice(0, 12)} ${p.client} ${p.estimator} · `
+        + `telemetry ${p.measures.total?.['tokens.input_equivalent'] ?? 'n/a'} of ${p.measures.prompt?.['tokens.input_equivalent'] ?? 'n/a'} `
+        + `input-equivalent · calls ${p.telemetryCalls ?? 'n/a'} · requests ${p.requests ?? 'n/a'}`).join('\n') : 'No self-cost recorded' };
+    } finally { db?.close(); }
+  },
+  async gate({ settings, flags }) {
+    const { gate, formatGate } = await import('./gate.mjs');
+    const { openStore } = await import('./store/store.mjs');
+    const db = openStore(settings.home, { readOnly: true });
+    try {
+      const prompts = flags.prompts === undefined ? undefined : Number(flags.prompts);
+      if (prompts !== undefined && (!Number.isSafeInteger(prompts) || prompts < 1)) throw usageError('--prompts must be a positive whole number');
+      const result = gate(db, settings.rules, { prompts, since: flags.since ?? null,
+        exclude: String(flags.exclude ?? '').split(',').filter(Boolean) });
+      return { ok: result.pass, result, text: formatGate(result, settings.rules.gate) };
+    } finally { db?.close(); }
+  },
 };
+
+const isHook = (command, positional) => command === 'self-cost' && /^record/.test(positional[1] ?? '');
 
 export async function run(argv, { cwd = process.cwd(), env = process.env, stdout = process.stdout } = {}) {
   let json = false;
   let command = null;
+  let hook = false;
+  let flags = {};
   try {
-    const { positional, flags } = parseArgs(argv);
+    const parsed = parseArgs(argv);
+    const { positional } = parsed;
+    flags = parsed.flags;
     json = !!flags.json;
     [command] = positional;
+    hook = isHook(command, positional);
     if (!command || !commands[command]) throw usageError(`Usage: aiet <${Object.keys(commands).join('|')}> [--home dir] [--project file] [--json]`);
     const { loadConfig } = await import('./config.mjs');
     const settings = loadConfig({ project: flags.project ?? null, cwd, env, home: flags.home ?? null });
@@ -74,6 +134,11 @@ export async function run(argv, { cwd = process.cwd(), env = process.env, stdout
     else if (outcome.text) stdout.write(`${outcome.text}\n`);
     return ok ? exitCodes.ok : exitCodes.gate;
   } catch (error) {
+    if (hook || isHook(argv[0], argv)) {
+      const { defaultHome } = await import('./config.mjs');
+      recordHookError(flags.home ? path.resolve(cwd, flags.home) : env.AIET_HOME ? path.resolve(cwd, env.AIET_HOME) : defaultHome(), argv.slice(0, 2).join(' '), error);
+      return exitCodes.ok;
+    }
     const code = ['usage', 'config', 'store'].includes(error.code) ? error.code : 'runtime';
     if (json) stdout.write(`${JSON.stringify({ schema: 'cli/v0', command: commands[command] ? command : 'status', ok: false, error: { code, message: error.message } })}\n`);
     else process.stderr.write(`${error.message}\n`);

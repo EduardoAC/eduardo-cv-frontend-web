@@ -8,8 +8,8 @@ import { handle } from '../scripts/factory/capture-claude.mjs';
 import { claudePromptId } from '../scripts/factory/claude-capture.mjs';
 import { getPrompt, openLedger } from '../scripts/factory/evolution-ledger.mjs';
 import { formatSummary, promptSummary } from '../scripts/factory/prompt-summary.mjs';
-import { claudeSelfCost, gate, instructionSelfCost, instructionShare, isTelemetryTool, isTelemetryWork, loadTelemetryRules }
-  from '../scripts/factory/self-cost.mjs';
+import { claudeSelfCost, gate, instructionSelfCost, instructionShare, isTelemetryTool, isTelemetryWork, loadTelemetryRules,
+  persistSelfCost } from '../scripts/factory/self-cost.mjs';
 
 const project = fs.realpathSync(fileURLToPath(new URL('../', import.meta.url)));
 const rules = loadTelemetryRules(project);
@@ -113,27 +113,31 @@ test('Stop writes a private summary equal to the ledger row, once per revision, 
   assert.equal(failing.pass, false);
   assert.deepEqual(failing.mismatches, []);
   assert.ok(failing.over.some((entry) => entry.endsWith(':telemetryCalls')));
-  const log = path.join(store, 'prompt-summaries.jsonl');
-  const revise = (selfCost, extra = {}) => fs.appendFileSync(log, JSON.stringify({ ...lines[0], ...extra, selfCost }) + '\n');
+  // The gate reads self-cost from telemetry.sqlite; Stop persisted it there.
+  assert.ok(fs.existsSync(path.join(store, 'telemetry.sqlite')));
+  assert.equal(result.selfCostStored, true);
+  const promptId = lines[0].id;
+  const record = (cost) => persistSelfCost(store, { id: promptId, client: 'claude-code', provider: 'anthropic', cost, rules });
   // The instruction share scales with requests: 30 requests at 41 tokens pass although they read 1,189.
-  const quiet = (requests, instructionTokens) => {
+  const quiet = (requests, instructionTokens, extra = {}) => {
     const instructions = { uncached: 0, cache_write: instructionTokens, cache_read: instructionTokens * (requests - 1), output: 0 };
-    return { method: 'estimate', requests, instructionTokens, telemetryCalls: 0, telemetryWork: false,
-      parts: { instructions, tools: { uncached: 0, cache_write: 0, cache_read: 0, output: 0 } },
-      telemetry: { ...instructions, weighted: 0 } };
+    return { estimator: 'self-cost/1', method: 'estimate', requests, instructionTokens, telemetryCalls: 0, telemetryWork: false,
+      writes1h: { instructions: 0, tools: 0 }, parts: { instructions, tools: { uncached: 0, cache_write: 0, cache_read: 0, output: 0 } },
+      telemetry: { ...instructions, weighted: 0 }, prompt: { weighted: 0 }, ...extra };
   };
-  revise(quiet(30, 41));
+  record(quiet(30, 41));
   assert.equal(gate(store, rules, { prompts: 1 }).pass, true);
-  revise(quiet(30, 51));
+  record(quiet(30, 51));
   assert.ok(gate(store, rules, { prompts: 1 }).over.some((entry) => entry.endsWith(':instructionShare')));
   // Telemetry work and excluded prompts are skipped, so the sample comes up short.
-  revise({ ...quiet(3, 41), telemetryWork: true });
+  record(quiet(3, 41, { telemetryWork: true }));
   const work = gate(store, rules, { prompts: 1 });
   assert.deepEqual([work.pass, work.prompts, work.skipped.telemetryWork], [false, 0, 1]);
-  revise(quiet(30, 41));
-  const excluded = gate(store, rules, { prompts: 1, exclude: [lines[0].id.slice(0, 12)] });
+  record(quiet(30, 41));
+  const excluded = gate(store, rules, { prompts: 1, exclude: [promptId.slice(0, 12)] });
   assert.deepEqual([excluded.prompts, excluded.skipped.excluded], [0, 1]);
-  revise(quiet(30, 41), { usage: { ...lines[0].usage, total_tokens: lines[0].usage.total_tokens + 1 } });
+  fs.appendFileSync(path.join(store, 'prompt-summaries.jsonl'),
+    JSON.stringify({ ...lines[0], usage: { ...lines[0].usage, total_tokens: lines[0].usage.total_tokens + 1 } }) + '\n');
   assert.equal(gate(store, rules, { prompts: 1 }).mismatches.length, 1, 'a summary that differs from the ledger fails the gate');
 });
 

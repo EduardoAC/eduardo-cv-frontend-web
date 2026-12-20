@@ -108,14 +108,27 @@ export async function handle(event, { store, project, claudeHome, now = () => ne
     try {
       const { claudePromptId } = await import('./claude-capture.mjs');
       const { writeStopSummary } = await import('./prompt-summary.mjs');
-      const { claudeSelfCost, instructionShare, loadTelemetryRules } = await import('./self-cost.mjs');
+      const { claudeSelfCost, instructionShare, loadTelemetryRules, persistSelfCost } = await import('./self-cost.mjs');
       let selfCost;
+      let rules = null;
       try {
-        const rules = loadTelemetryRules(project);
+        rules = loadTelemetryRules(project);
         selfCost = claudeSelfCost({ text: fs.readFileSync(transcript, 'utf8'), nativePrompt: event.prompt_id, rules,
           instructionTokens: instructionShare(rules, 'claude-code', project).tokens });
       } catch { selfCost = { method: 'estimate', reason: 'self-cost-failed' }; }
-      result.summary = !!writeStopSummary(store, claudePromptId(event.session_id, event.prompt_id), { selfCost, now });
+      const summary = writeStopSummary(store, claudePromptId(event.session_id, event.prompt_id), { selfCost, now });
+      result.summary = !!summary;
+      // The gate reads self-cost from telemetry.sqlite; a store failure is counted, never fatal.
+      if (summary) {
+        try {
+          persistSelfCost(store, { id: summary.id, client: 'claude-code', provider: 'anthropic', started: summary.started, cost: selfCost,
+            rules: rules ?? { weights: {} } });
+          result.selfCostStored = true;
+        } catch {
+          result.selfCostStored = false;
+          countCaptureFailure('self-cost-store-failed', store, 'claude-code');
+        }
+      }
     } catch {
       result.summary = false;
       countCaptureFailure('summary-failed', store, 'claude-code');

@@ -363,10 +363,14 @@ async function main(event) {
 async function writeCodexSummary(store, prompt, project) {
   try {
     const { writeStopSummary } = await import('./prompt-summary.mjs');
-    const { instructionSelfCost, instructionShare, loadTelemetryRules } = await import('./self-cost.mjs');
+    const { instructionSelfCost, instructionShare, loadTelemetryRules, persistSelfCost } = await import('./self-cost.mjs');
     const rules = loadTelemetryRules(project);
     const instructionTokens = instructionShare(rules, 'codex', project).tokens;
-    writeStopSummary(store, prompt, { selfCost: (document) => instructionSelfCost({ requests: document.requests, instructionTokens }) });
+    let cost = null;
+    const summary = writeStopSummary(store, prompt, {
+      selfCost: (document) => (cost = instructionSelfCost({ requests: document.requests, instructionTokens })) });
+    // The gate reads self-cost from telemetry.sqlite.
+    if (summary && cost) persistSelfCost(store, { id: summary.id, client: 'codex', provider: 'openai', started: summary.started, cost, rules });
   } catch {
     countCaptureFailure('summary-failed', store);
   }
