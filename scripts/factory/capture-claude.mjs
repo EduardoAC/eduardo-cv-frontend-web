@@ -102,6 +102,25 @@ export async function handle(event, { store, project, claudeHome, now = () => ne
       if (agent) { result.link = !!recordAgentLink(store, document.id, agent); break; }
     }
   }
+  // Zero-token closeout: the finished prompt's ledger totals and its telemetry self-cost (an estimate) go to a
+  // private summary file, never to stdout. A summary failure is counted but never loses the capture.
+  if (event.hook_event_name === 'Stop' && typeof event.prompt_id === 'string' && transcript) {
+    try {
+      const { claudePromptId } = await import('./claude-capture.mjs');
+      const { writeStopSummary } = await import('./prompt-summary.mjs');
+      const { claudeSelfCost, instructionShare, loadTelemetryRules } = await import('./self-cost.mjs');
+      let selfCost;
+      try {
+        const rules = loadTelemetryRules(project);
+        selfCost = claudeSelfCost({ text: fs.readFileSync(transcript, 'utf8'), nativePrompt: event.prompt_id, rules,
+          instructionTokens: instructionShare(rules, 'claude-code', project).tokens });
+      } catch { selfCost = { method: 'estimate', reason: 'self-cost-failed' }; }
+      result.summary = !!writeStopSummary(store, claudePromptId(event.session_id, event.prompt_id), { selfCost, now });
+    } catch {
+      result.summary = false;
+      countCaptureFailure('summary-failed', store, 'claude-code');
+    }
+  }
   // Hook overhead (O18): wall time of this indexing pass, recorded privately with counts only.
   atomicWrite(path.join(store, 'claude', 'last-index.json'), { at: now(), event: event.hook_event_name, ...result,
     durationMs: Math.round(performance.now() - clock) }, true);

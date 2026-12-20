@@ -323,9 +323,12 @@ async function main(event) {
   if (event.hook_event_name === 'Interrupt') return collect(event, [], store);
   const submit = event.hook_event_name === 'UserPromptSubmit';
   const { captureManifest, indexCapture } = await import('./factory-manifest.mjs');
-  const index = (file, signal, evidence) => indexCapture(store, file, event.session_id,
-    signal === 'UserPromptSubmit' ? captureManifest(project) : null, evidence,
-    signal === 'UserPromptSubmit' ? event.prompt : undefined);
+  let indexed = null;
+  const index = (file, signal, evidence) => {
+    indexed = indexCapture(store, file, event.session_id,
+      signal === 'UserPromptSubmit' ? captureManifest(project) : null, evidence,
+      signal === 'UserPromptSubmit' ? event.prompt : undefined);
+  };
   const recordReceipt = () => {
     if (submit) collect(event, [], store, undefined, receivedAt, undefined, undefined, index);
   };
@@ -352,6 +355,21 @@ async function main(event) {
   if (metadata.payload.parent_thread_id || metadata.payload.source?.subagent) return;
   const links = nativeAgentLinks(sessions, project, metadata.payload, store);
   collect(event, rows, store, links.read, receivedAt, links.children, links.hasNewAttempt, index);
+  if (event.hook_event_name === 'Stop' && indexed) await writeCodexSummary(store, indexed, project);
+}
+
+// Zero-token closeout for Codex: the ledger totals plus the instruction share of telemetry self-cost, written
+// to a private file. Tool arguments are encrypted, so tool-level self-cost is unavailable. Never fails the capture.
+async function writeCodexSummary(store, prompt, project) {
+  try {
+    const { writeStopSummary } = await import('./prompt-summary.mjs');
+    const { instructionSelfCost, instructionShare, loadTelemetryRules } = await import('./self-cost.mjs');
+    const rules = loadTelemetryRules(project);
+    const instructionTokens = instructionShare(rules, 'codex', project).tokens;
+    writeStopSummary(store, prompt, { selfCost: (document) => instructionSelfCost({ requests: document.requests, instructionTokens }) });
+  } catch {
+    countCaptureFailure('summary-failed', store);
+  }
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {

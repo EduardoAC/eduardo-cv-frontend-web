@@ -350,6 +350,13 @@ test('ordinary hook captures scoped native agent attempts, reports model labels 
   assert.equal(priorFiles.length, 2);
   await invoke('Stop');
   assert.deepEqual(fs.readdirSync(revisions), priorFiles);
+  // Zero-token closeout: one private summary per revision, instruction share only for Codex.
+  const summaries = fs.readFileSync(path.join(telemetry, 'prompt-summaries.jsonl'), 'utf8').trim().split('\n')
+    .map((line) => JSON.parse(line));
+  assert.equal(summaries.filter((row) => row.id === receiptId).length, 1);
+  assert.equal(summaries.at(-1).selfCost.coverage, 'instructions_only');
+  assert.ok(fs.readFileSync(path.join(telemetry, 'last-prompt.txt'), 'utf8').trim().split('\n').length <= 5);
+  assert.doesNotMatch(fs.readFileSync(path.join(telemetry, 'prompt-summaries.jsonl'), 'utf8'), /PRIVATE_|private-account/);
   write(agent, [scoped, ...first, ...subsequent, completed]);
   await invoke('UserPromptSubmit', 'turn-2');
   const after = fs.readdirSync(revisions);

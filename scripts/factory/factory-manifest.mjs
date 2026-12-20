@@ -12,7 +12,8 @@ import { openaiUsage } from './provider-usage.mjs';
 const hash = (value) => createHash('sha256').update(value).digest('hex');
 const paths = ['AGENTS.md', 'CLAUDE.md', '.codex/config.toml', '.codex/hooks.json', '.codex/agents', '.codex/factory',
   '.claude/settings.json', '.claude/agents', '.claude/skills',
-  '.agents/skills', '.agents/context', 'scripts/factory', 'schemas/factory-execution-v1.0.0.schema.json'];
+  '.agents/skills', '.agents/context', 'scripts/factory', 'packages/factory-telemetry',
+  'schemas/factory-execution-v1.0.0.schema.json'];
 
 export function captureManifest(root) {
   const git = (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' });
@@ -112,8 +113,10 @@ export function canonicalDocument(execution, workflow, evidence, invocations = o
 
 export function indexCapture(store, file, session, manifest, evidence, firstPrompt) {
   const db = openLedger(path.join(store, 'evolution'));
+  let indexed = null;
   try {
     const execution = privateFile(file);
+    indexed = execution.id;
     transaction(db, () => {
       const id = manifest ? recordManifest(db, manifest) : null;
       const previous = getPrompt(db, execution.id)?.manifest;
@@ -136,4 +139,5 @@ export function indexCapture(store, file, session, manifest, evidence, firstProm
   } finally {
     db.close();
   }
+  return indexed;
 }

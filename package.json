@@ -24,6 +24,7 @@
     "test:seo": "node scripts/factory/run-tests.mjs seo",
     "factory:report": "node scripts/factory-telemetry.mjs",
     "factory:capture:health": "sh scripts/factory/run-node.sh scripts/factory/capture-health.mjs",
+    "factory:self-cost": "sh scripts/factory/run-node.sh scripts/factory/self-cost.mjs",
     "factory:classify": "sh scripts/factory/run-node.sh scripts/factory/classify-history.mjs",
     "factory:privacy:scan": "sh scripts/factory/run-node.sh scripts/factory/scan-public-privacy.mjs",
     "factory:claude:backfill": "sh scripts/factory/run-node.sh scripts/factory/claude-capture.mjs",
