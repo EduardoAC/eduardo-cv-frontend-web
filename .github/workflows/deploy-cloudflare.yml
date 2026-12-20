@@ -43,6 +43,9 @@ jobs:
       - name: Test Software Factory
         run: npm run test:factory
 
+      - name: Test UI integration
+        run: npm run test:integration:ui
+
       - name: Build the deployment export
         run: npm --ignore-scripts=false run build
         env:
@@ -62,7 +65,7 @@ jobs:
           SPEAKER_BASE_REF: HEAD^1
 
       - name: Test export and integration contracts
-        run: npm run test:integration
+        run: npm run test:integration:node
         env:
           SPEAKER_BASE_REF: HEAD^1
 

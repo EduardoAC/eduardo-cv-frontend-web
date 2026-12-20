@@ -13,7 +13,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
 
@@ -30,7 +30,8 @@ const names = [
   'postbuild',
   'typecheck:app',
   'test:browser',
-  'test:integration',
+  'test:integration:node',
+  'test:integration:ui',
   'test:seo',
   'seo:verify',
   'generate-csp-hashes',
@@ -67,6 +68,7 @@ function checkout(t) {
     'validate:full': 'node scripts/factory/validate.mjs full',
     'validate:visual': 'node scripts/factory/validate.mjs visual',
     test: 'node scripts/factory/validate.mjs tests',
+    'test:integration': 'node gate.mjs test:integration',
     'test:factory': packageScripts['test:factory'],
     serve: 'node gate.mjs serve',
     'lost-pixel': 'node gate.mjs lost-pixel',
@@ -86,7 +88,7 @@ function checkout(t) {
     `import { appendFileSync } from 'node:fs'
 const name = process.argv[2]
 appendFileSync('events.log', name + '\\n')
-if (name === 'build' || name === 'test:browser' || name === 'test:integration') {
+if (name === 'build' || name === 'test:browser' || name === 'test:integration:node') {
   console.log(name + ' base ' + process.env.SPEAKER_BASE_REF)
 }
 if (name === 'serve') {
@@ -239,7 +241,7 @@ test('deployment profile runs mandatory checks and protects npm build lifecycles
   assert.match(result.stdout, complete)
   assert.match(result.stdout, /build base HEAD\^1/)
   assert.match(result.stdout, /test:browser base HEAD\^1/)
-  assert.match(result.stdout, /test:integration base HEAD\^1/)
+  assert.match(result.stdout, /test:integration:node base HEAD\^1/)
   for (const gate of names)
     assert.ok(fixture.calls().includes(gate), `Missing ${gate}`)
   const phases = fixture
@@ -282,6 +284,38 @@ test('test discovery includes new nested tests and rejects empty groups and focu
   assert.match(empty.stderr, /No test files discovered/)
 })
 
+test('discovery rejects a test file that no runner owns', (t) => {
+  const fixture = checkout(t)
+  for (const orphan of ['tests/widget.test.tsx', 'tests/deep/api.spec.mjs']) {
+    mkdirSync(dirname(join(fixture.root, orphan)), { recursive: true })
+    writeFileSync(join(fixture.root, orphan), 'export {}\n')
+    const result = fixture.run('test:factory')
+    assert.equal(result.status, 1, result.stdout + result.stderr)
+    assert.match(result.stderr, new RegExp(`No validation group owns ${orphan}`))
+    assert.doesNotMatch(result.stdout, /consumer contract/)
+    rmSync(join(fixture.root, orphan))
+  }
+  const fixtureSupport = join(fixture.root, 'tests/fixtures/sample.test.tsx')
+  mkdirSync(dirname(fixtureSupport), { recursive: true })
+  writeFileSync(fixtureSupport, 'export {}\n')
+  const ignored = fixture.run('test:factory')
+  assert.equal(ignored.status, 0, ignored.stdout + ignored.stderr)
+})
+
+test('focused fast validation rejects a UI test that the Node runner cannot run', (t) => {
+  const fixture = checkout(t)
+  const ui = 'tests/integration/form.test.tsx'
+  mkdirSync(dirname(join(fixture.root, ui)), { recursive: true })
+  writeFileSync(join(fixture.root, ui), 'export {}\n')
+  const result = spawnSync(
+    process.execPath,
+    ['scripts/factory/run-tests.mjs', 'files', ui],
+    { cwd: fixture.root, encoding: 'utf8' },
+  )
+  assert.equal(result.status, 1, result.stdout + result.stderr)
+  assert.match(result.stderr, /Usage: run-tests/)
+})
+
 test('canonical test runs each behavioral group once before the visual gate', (t) => {
   const fixture = checkout(t)
   const result = fixture.run('test')
@@ -294,6 +328,21 @@ test('canonical test runs each behavioral group once before the visual gate', (t
     'test:integration',
     'test:seo',
     'test:service-worker',
+  ])
+})
+
+test('impacted discovery selects only UI integration for a nested UI case', (t) => {
+  const fixture = checkout(t)
+  const dir = join(fixture.root, 'tests/integration/newsletter/nested')
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(join(dir, 'new.test.tsx'), 'export {}\n')
+  const result = fixture.run('validate:impacted', ['--base', 'HEAD'])
+  assert.equal(result.status, 0, result.stderr + result.stdout)
+  assert.match(result.stdout, /Impacted suites: test:integration:ui/)
+  assert.deepEqual(fixture.calls().sort(), [
+    'format:check',
+    'lint:native',
+    'test:integration:ui',
   ])
 })
 

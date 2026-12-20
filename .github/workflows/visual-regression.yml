@@ -42,6 +42,9 @@ jobs:
     - name: Test Software Factory
       run: npm run test:factory
 
+    - name: Test UI integration
+      run: npm run test:integration:ui
+
     - name: Install Playwright browsers
       run: npx playwright install --with-deps
 
@@ -73,7 +76,7 @@ jobs:
         SPEAKER_SCREENSHOT_DIR: ${{ runner.temp }}/speaker-screenshots
 
     - name: Test export and integration contracts
-      run: npm run test:integration
+      run: npm run test:integration:node
       env:
         SPEAKER_BASE_REF: HEAD^1
 

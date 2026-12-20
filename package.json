@@ -61,7 +61,9 @@
     "factory:usage": "node scripts/factory/capture-usage.mjs",
     "factory:closeout": "node scripts/factory/closeout.mjs",
     "factory:propose-evidence": "node scripts/factory/propose-evidence.mjs",
-    "test:integration": "node scripts/factory/run-tests.mjs integration",
+    "test:integration": "npm run test:integration:node && npm run test:integration:ui",
+    "test:integration:node": "node scripts/factory/run-tests.mjs integration",
+    "test:integration:ui": "vitest run --config vitest.integration.config.mts",
     "test:browser": "node scripts/factory/run-tests.mjs browser",
     "test:review": "node scripts/factory/run-tests.mjs review",
     "test": "node scripts/factory/validate.mjs tests",
@@ -84,6 +86,9 @@
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260708.1",
     "@playwright/test": "1.58.2",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
     "@types/node": "^25.5.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
@@ -93,7 +98,9 @@
     "eslint-config-next": "16.1.6",
     "eslint-plugin-oxlint": "1.98.0",
     "htmlparser2": "8.0.2",
+    "jsdom": "28.1.0",
     "lost-pixel": "^3.22.0",
+    "msw": "3.0.12",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
     "oxlint-tsgolint": "7.1.2000",
@@ -101,6 +108,7 @@
     "serve": "^14.2.6",
     "sharp": "^0.34.2",
     "typescript": "^5.9.2",
+    "vitest": "5.1.2",
     "wrangler": "^4.108.0"
   },
   "overrides": {

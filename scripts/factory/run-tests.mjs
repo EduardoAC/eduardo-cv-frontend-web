@@ -12,7 +12,8 @@ try {
   const focused = group === 'files'
   if (
     focused
-      ? !args.length || args.some((file) => !testGroup(file))
+      ? !args.length ||
+        args.some((file) => !file.endsWith('.test.mjs') || !testGroup(file))
       : args.length > 1 ||
         args.some((arg) => !arg.startsWith(option) || !arg.slice(option.length))
   ) {

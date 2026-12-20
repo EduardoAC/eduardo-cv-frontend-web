@@ -28,7 +28,7 @@ Run both native TypeScript projects for canonical type checking. Keep Worker sou
 
 ## Test runner selection
 
-Discover tests recursively with the ownership rules in `scripts/factory/test-groups.mjs`. Required groups must discover files and execute test cases. Keep historical review fixtures under `tests/review/`. Use Node for CLI, deterministic logic and Worker boundaries. Use Vitest for TypeScript or integration workloads when equivalent assertions, isolation and measured feedback justify the change. Use React Testing Library and user-event for observable React behaviour, MSW at HTTP boundaries, and Playwright for browser and export risks.
+Discover tests recursively with the ownership rules in `scripts/factory/test-groups.mjs`. Required groups must discover files and execute test cases. Any test-like file under `tests/` that no group owns fails discovery. Keep historical review fixtures under `tests/review/`. Use Node for CLI, deterministic logic and Worker boundaries. Use Vitest for TypeScript or integration workloads when equivalent assertions, isolation and measured feedback justify the change. Use React Testing Library and user-event for observable React behaviour, MSW at HTTP boundaries, and Playwright for browser and export risks.
 
 ## Evidence minimum
 For each selected category map actual native command(s), scope, mandatory gate IDs, PASS/FAIL/BLOCKED/N/A with reason, artifact identity/evidence path and applicable dependencies. Mark unchanged evidence as reused with proof. For post-publication checks use DEFERRED — POST-PUBLICATION, not PASS. Existing native CI and commit hooks remain binding. Tool output is a planning aid, not proof of acceptance.

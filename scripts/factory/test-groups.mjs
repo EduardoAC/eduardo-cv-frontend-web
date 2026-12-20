@@ -1,5 +1,7 @@
 import { globSync } from 'node:fs'
-import { basename } from 'node:path'
+import { basename, matchesGlob } from 'node:path'
+
+export const uiTestGlob = 'tests/integration/**/*.test.{ts,tsx}'
 
 export const groups = [
   'factory',
@@ -13,11 +15,12 @@ export const groups = [
 export function testGroup(path) {
   if (
     !path.startsWith('tests/') ||
-    !path.endsWith('.test.mjs') ||
     path.split('/').includes('..') ||
     /\/(?:fixtures|lib|node_modules)\//.test(path)
   )
     return
+  if (matchesGlob(path, uiTestGlob)) return 'integration:ui'
+  if (!path.endsWith('.test.mjs')) return
   const name = basename(path)
   if (path.startsWith('tests/review/')) return 'review'
   if (
@@ -32,19 +35,31 @@ export function testGroup(path) {
   return 'integration'
 }
 
+export const supportGlobs = [
+  'tests/**/fixtures/**',
+  'tests/**/lib/**',
+  'tests/**/node_modules/**',
+]
+const find = (pattern, cwd) =>
+  globSync(pattern, { cwd, exclude: supportGlobs }).map((path) =>
+    path.replaceAll('\\', '/'),
+  )
+
+// Any test-like file must belong to exactly one runner, or no group would run it.
+export function unownedTests(cwd) {
+  return find('tests/**/*.{test,spec}.{js,cjs,mjs,jsx,ts,cts,mts,tsx}', cwd)
+    .filter((path) => !testGroup(path))
+    .sort()
+}
+
 export function discoverTests(group, cwd) {
   if (!groups.includes(group) && group !== 'speaker') {
     throw new Error(`Unknown test group ${group}`)
   }
-  const files = globSync('tests/**/*.test.mjs', {
-    cwd,
-    exclude: [
-      'tests/**/fixtures/**',
-      'tests/**/lib/**',
-      'tests/**/node_modules/**',
-    ],
-  })
-    .map((path) => path.replaceAll('\\', '/'))
+  const orphans = unownedTests(cwd)
+  if (orphans.length)
+    throw new Error(`No validation group owns ${orphans.join(', ')}`)
+  const files = find('tests/**/*.test.mjs', cwd)
     .filter((path) => {
       const owner = testGroup(path)
       return group === 'speaker'

@@ -124,7 +124,9 @@ function selectImpact(ref) {
       const group = testGroup(path)
       if (path.startsWith('workers/legacy-site-redirect/src/'))
         selected.add('test:service-worker')
-      else if (['factory', 'service-worker', 'seo'].includes(group))
+      else if (
+        ['factory', 'service-worker', 'seo', 'integration:ui'].includes(group)
+      )
         selected.add(`test:${group}`)
       else
         return {
@@ -223,6 +225,7 @@ async function full(deploy) {
       script('worker:typecheck'),
       script('test:service-worker'),
       script('test:factory'),
+      script('test:integration:ui'),
     ])
 
     if (!deploy) {
@@ -257,7 +260,7 @@ async function full(deploy) {
                 'https://subscription-handler.eduardoac.dev/subscribe',
             },
       ),
-      script('test:integration', { SPEAKER_BASE_REF }),
+      script('test:integration:node', { SPEAKER_BASE_REF }),
       script('test:seo'),
       script('seo:verify'),
     ])

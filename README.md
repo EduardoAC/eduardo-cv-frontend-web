@@ -165,7 +165,7 @@ The legacy hostname now redirects to `https://eduardoac.dev` and is no longer de
 | `npm run typecheck` | Prepares generated inputs and checks app and Worker projects with native TypeScript |
 | `npm test` | Runs the required behavioral groups and Lost Pixel against an existing export |
 | `npm run test:factory` | Discovers Factory suites through their directory or filename prefix |
-| `npm run test:integration` | Discovers Node integration and export contracts |
+| `npm run test:integration` | Runs Node export contracts and Vitest UI integration. Use `test:integration:node` or `test:integration:ui` for a focused run |
 | `npm run test:browser` | Runs browser and release suites against the export |
 | `npm run test:review` | Runs historical review suites separately. Some Mentoring assertions describe the older archive. Set `MENTOR_DESIGN_BASE_URL` for the served design comparison |
 | `npm run test:visual` | Runs Lost Pixel against an owned preview of the export |
