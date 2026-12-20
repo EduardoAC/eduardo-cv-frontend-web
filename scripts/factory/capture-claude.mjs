@@ -124,6 +124,18 @@ export async function handle(event, { store, project, claudeHome, now = () => ne
       result.summary = false;
       countCaptureFailure('summary-failed', store, 'claude-code');
     }
+    // Cost attribution: index what is new in the session (incremental, per-file checkpoints) and refresh the
+    // prompt's cost tree view. Through the aiet CLI; a failure is counted, never fatal.
+    try {
+      const { aiet } = await import('./aiet.mjs');
+      const indexed = aiet(['capture', '--transcript', transcript], { home: store, project });
+      result.costIndexed = indexed.ok === true;
+      if (indexed.ok) aiet(['tree', '--prompt', event.prompt_id, '--out', path.join(path.dirname(store), 'cache', 'cost-trees')], { home: store, project });
+      else countCaptureFailure('cost-capture-failed', store, 'claude-code');
+    } catch {
+      result.costIndexed = false;
+      countCaptureFailure('cost-capture-failed', store, 'claude-code');
+    }
   }
   // Hook overhead (O18): wall time of this indexing pass, recorded privately with counts only.
   atomicWrite(path.join(store, 'claude', 'last-index.json'), { at: now(), event: event.hook_event_name, ...result,

@@ -10,6 +10,7 @@ import { getPrompt, openLedger } from '../scripts/factory/evolution-ledger.mjs';
 import { formatSummary, promptSummary } from '../scripts/factory/prompt-summary.mjs';
 import { aiet } from '../scripts/factory/aiet.mjs';
 import { gate } from '../scripts/factory/self-cost.mjs';
+import { reconcile } from '../scripts/factory/telemetry-reconcile.mjs';
 
 const project = fs.realpathSync(fileURLToPath(new URL('../', import.meta.url)));
 // The project's telemetry rules are data: this test reads them as the package does, without importing it.
@@ -112,6 +113,13 @@ test('Stop writes a private summary equal to the ledger row, once per revision, 
   // The gate reads self-cost from telemetry.sqlite; Stop recorded it there through the CLI.
   assert.ok(fs.existsSync(path.join(store, 'telemetry.sqlite')));
   assert.equal(result.selfCostStored, true);
+  // Stop also indexed the session's cost attribution and wrote the prompt's tree view; every prompt reconciles.
+  assert.equal(result.costIndexed, true);
+  assert.ok(fs.readdirSync(path.join(root, 'cache', 'cost-trees')).some((name) => name.endsWith('.html')));
+  const reconciled = reconcile(store);
+  assert.deepEqual([reconciled.inLedger, reconciled.matched, reconciled.mismatches.length], [2, 2, 0]);
+  const telemetry = aiet(['rollup', '--by', 'tool', '--tag', 'telemetry'], { home: store });
+  assert.deepEqual(telemetry.result.groups.map((g) => g.key).sort(), ['@instructions:telemetry', 'Bash'], 'telemetry calls and instruction lines are tagged');
   fs.appendFileSync(path.join(store, 'prompt-summaries.jsonl'),
     JSON.stringify({ ...lines[0], usage: { ...lines[0].usage, total_tokens: lines[0].usage.total_tokens + 1 } }) + '\n');
   assert.equal(gate(store, { prompts: 1 }).mismatches.length, 1, 'a summary that differs from the ledger fails the gate');

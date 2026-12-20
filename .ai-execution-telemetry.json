@@ -5,11 +5,11 @@
   "telemetryTools": [
     {
       "tools": ["Bash"],
-      "pattern": "npm run (?:-s )?factory:(?:usage|closeout|report|capture|classify|evolution|propose-evidence|claude:backfill|self-cost)"
+      "pattern": "npm run (?:-s )?factory:(?:usage|closeout|report|capture|classify|evolution|propose-evidence|claude:backfill|self-cost|cost)"
     },
     {
       "tools": ["Bash"],
-      "pattern": "(?:node|run-node\\.sh)[^|;&\\n]*scripts/factory/(?:usage|capture-usage|closeout|self-cost|prompt-summary|capture-health|claude-capture|classify-history|verify-capture)\\.mjs"
+      "pattern": "(?:node|run-node\\.sh)[^|;&\\n]*scripts/factory/(?:usage|capture-usage|closeout|self-cost|prompt-summary|capture-health|claude-capture|classify-history|verify-capture|telemetry-reconcile)\\.mjs"
     },
     { "tools": ["Bash"], "pattern": "evolution\\.sqlite|last-index\\.json|prompt-summaries\\.jsonl|last-prompt\\.txt" },
     { "tools": ["Bash", "Read", "Grep", "Glob"], "pattern": "\\.software-factory/" }

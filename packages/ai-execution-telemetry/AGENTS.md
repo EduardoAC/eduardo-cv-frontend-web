@@ -30,7 +30,7 @@ Fact = (node, measure, unit, value, method, coverage). Token classes are measure
 - Project: `--project`, else nearest `.ai-execution-telemetry.json`; extends `contract/defaults.v0.json`.
 
 ## Host project (only section that may name it)
-eduardo-cv-frontend-web: hooks via `scripts/factory/run-node.sh`; ledger `scripts/factory/evolution-ledger.mjs` (read-only); public projection (`analytics-projection.mjs`, `execution-breakdown*.mjs`) reads `export` JSON only.
+eduardo-cv-frontend-web: `scripts/factory/`: hooks via `run-node.sh`; CLI via `aiet.mjs` (Stop: `capture`, `tree`); ledger `evolution-ledger.mjs` (read-only) vs `telemetry-reconcile.mjs`; public projection reads `export` JSON only.
 
 ## Working here
 Read STATUS.md next. Never read transcripts, `*.sqlite`, `*.jsonl`. Update STATUS.md per commit.
