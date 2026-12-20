@@ -174,7 +174,7 @@ The legacy hostname now redirects to `https://eduardoac.dev` and is no longer de
 | `npm run test:browser` | Runs browser and release suites against the export |
 | `npm run test:review` | Runs historical review suites separately. Some Mentoring assertions describe the older archive. Set `MENTOR_DESIGN_BASE_URL` for the served design comparison |
 | `npm run test:visual` | Runs Lost Pixel against an owned preview of the export |
-| `npm run validate:fast` | Checks formatting and native lint. Append `-- tests/file.test.mjs` for focused Node tests |
+| `npm run validate:fast` | Checks formatting and native lint. Append `-- tests/file.test.mjs` for focused Node tests. Validation prints one line per gate and writes logs and `generated/validation/latest.json`; set `FACTORY_VALIDATION_VERBOSE=1` to stream output |
 | `npm run validate:impacted` | Adds affected suites from the working tree and the merge base with `origin/main`. Use `-- --base <ref>` to compare another base |
 | `npm run validate:full` | Runs the pull-request quality gates, including both speaking enquiry configurations. Lost Pixel is not part of it |
 | `npm run validate:visual` | Opt-in. Starts an owned preview of the existing export, runs Lost Pixel and closes the preview |

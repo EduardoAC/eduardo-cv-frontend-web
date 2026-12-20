@@ -8,6 +8,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -140,6 +141,8 @@ test('consumer contract', () => assert.equal(308, 308))
   const env = {
     ...process.env,
     SPEAKER_BASE_REF: 'HEAD',
+    // Most cases assert child output. Compact output has its own cases.
+    FACTORY_VALIDATION_VERBOSE: '1',
     FAIL_GATE: '',
     HOLD_GATE: '',
   }
@@ -171,6 +174,89 @@ function assertIncomplete(result, status) {
   assert.doesNotMatch(result.stdout, complete)
   assert.match(result.stderr, /\[validation\] Incomplete:/)
 }
+
+const compact = { FACTORY_VALIDATION_VERBOSE: '' }
+const latest = (fixture) =>
+  JSON.parse(
+    readFileSync(
+      join(fixture.root, 'generated/validation/latest.json'),
+      'utf8',
+    ),
+  )
+
+test('compact full validation prints one line per gate and keeps child output in logs', (t) => {
+  const fixture = checkout(t)
+  const result = fixture.run('validate:full', [], compact)
+  assert.equal(result.status, 0, result.stdout + result.stderr)
+  assert.match(result.stdout, complete)
+  assert.doesNotMatch(result.stdout, /build base|START /)
+  const summary = latest(fixture)
+  assert.equal(summary.status, 'complete')
+  assert.ok(summary.gates.length > 10, `${summary.gates.length} gates`)
+  for (const gate of summary.gates) {
+    assert.equal(gate.status, 'PASS')
+    // test:factory runs the real runner in the fixture, so it records no event.
+    if (gate.name !== 'test:factory')
+      assert.ok(fixture.calls().includes(gate.name), gate.name)
+    assert.match(result.stdout, new RegExp(`PASS ${gate.name} \\(`))
+    assert.ok(existsSync(join(fixture.root, gate.log)), gate.log)
+  }
+  const build = summary.gates.find(({ name }) => name === 'build')
+  assert.match(
+    readFileSync(join(fixture.root, build.log), 'utf8'),
+    /build base HEAD$/m,
+  )
+})
+
+test('compact validation shows the failing gate excerpt, log and exit code', (t) => {
+  const fixture = checkout(t)
+  const result = fixture.run('validate:fast', [], {
+    ...compact,
+    FAIL_GATE: 'lint:native',
+  })
+  assertIncomplete(result, 9)
+  assert.match(result.stdout, /FAIL lint:native \(.*; 9\)/)
+  assert.match(result.stdout, /intentional gate failure: lint:native/)
+  assert.match(result.stdout, /lint:native log: generated\/validation\//)
+  const summary = latest(fixture)
+  assert.equal(summary.status, 'incomplete')
+  assert.deepEqual(
+    summary.gates.map(({ name, status }) => [name, status]).sort(),
+    [
+      ['format:check', 'PASS'],
+      ['lint:native', 'FAIL'],
+    ],
+  )
+})
+
+test('compact runs keep the five newest validation logs', (t) => {
+  const fixture = checkout(t)
+  for (let run = 0; run < 7; run += 1)
+    assert.equal(fixture.run('validate:fast', [], compact).status, 0)
+  const runs = readdirSync(join(fixture.root, 'generated/validation'), {
+    withFileTypes: true,
+  }).filter((entry) => entry.isDirectory())
+  assert.ok(runs.length <= 6, `${runs.length} runs kept`)
+  assert.equal(latest(fixture).status, 'complete')
+})
+
+test('compact test output reports counts on success and only failures otherwise', (t) => {
+  const fixture = checkout(t)
+  const passed = fixture.run('test:factory', [], compact)
+  assert.equal(passed.status, 0, passed.stdout + passed.stderr)
+  assert.match(passed.stdout, /\[tests\] factory: 1 passed in 1 files/)
+  assert.doesNotMatch(passed.stdout, /consumer contract/)
+  writeFileSync(
+    fixture.factoryTest,
+    fixture.goodTest.replace('308, 308', '307, 308') +
+      "test('second contract', () => assert.ok(true))\n",
+  )
+  const failed = fixture.run('test:factory', [], compact)
+  assert.equal(failed.status, 1, failed.stdout + failed.stderr)
+  assert.match(failed.stdout, /failing tests:[\s\S]*consumer contract/)
+  assert.match(failed.stdout, /307 !== 308/)
+  assert.doesNotMatch(failed.stdout, /second contract|node:internal/)
+})
 
 test('fast CLI propagates a gate error and reruns the same checkout', (t) => {
   const fixture = checkout(t)
@@ -291,7 +377,10 @@ test('discovery rejects a test file that no runner owns', (t) => {
     writeFileSync(join(fixture.root, orphan), 'export {}\n')
     const result = fixture.run('test:factory')
     assert.equal(result.status, 1, result.stdout + result.stderr)
-    assert.match(result.stderr, new RegExp(`No validation group owns ${orphan}`))
+    assert.match(
+      result.stderr,
+      new RegExp(`No validation group owns ${orphan}`),
+    )
     assert.doesNotMatch(result.stdout, /consumer contract/)
     rmSync(join(fixture.root, orphan))
   }

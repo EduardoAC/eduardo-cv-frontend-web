@@ -1,5 +1,13 @@
 import { execFileSync, spawn } from 'node:child_process'
-import { mkdirSync, rmdirSync } from 'node:fs'
+import {
+  createWriteStream,
+  mkdirSync,
+  readdirSync,
+  rmSync,
+  rmdirSync,
+  writeFileSync,
+} from 'node:fs'
+import { relative } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { testGroup } from './test-groups.mjs'
@@ -16,6 +24,40 @@ const git = (...args) =>
     stdio: ['ignore', 'pipe', 'pipe'],
   })
 let interruption
+
+// Compact by default: each gate's output goes to a log, the terminal gets one
+// line per gate and a bounded excerpt on failure. Set FACTORY_VALIDATION_VERBOSE
+// to stream everything.
+const verbose = Boolean(process.env.FACTORY_VALIDATION_VERBOSE)
+const logRoot = fileURLToPath(
+  new URL('../../generated/validation/', import.meta.url),
+)
+const runName = `${new Date().toISOString().replace(/[:.]/g, '-')}-${process.pid}`
+const runDir = `${logRoot}${runName}/`
+const gates = []
+const runStarted = performance.now()
+const excerptLines = 60
+const excerptBytes = 8000
+let logsReady = false
+
+function logFile(name) {
+  if (!logsReady) {
+    mkdirSync(runDir, { recursive: true })
+    const runs = readdirSync(logRoot, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map(({ name }) => name)
+      .sort()
+    for (const old of runs.slice(0, -5))
+      rmSync(`${logRoot}${old}`, { recursive: true, force: true })
+    logsReady = true
+  }
+  return `${runDir}${gates.length + 1}-${name.replace(/[^\w.-]+/g, '_')}.log`
+}
+
+function excerpt(text) {
+  const tail = text.split('\n').slice(-excerptLines).join('\n')
+  return tail.length > excerptBytes ? tail.slice(-excerptBytes) : tail
+}
 
 function speakerBase() {
   const ref = process.env.SPEAKER_BASE_REF || 'HEAD^1'
@@ -44,21 +86,34 @@ for (const signal of Object.keys(signals)) {
 
 function launch(name, args, overrides, observeOutput) {
   if (interruption) throw new Error(`Interrupted by ${interruption}`)
-  console.log(`[validation] START ${name}`)
+  if (verbose) console.log(`[validation] START ${name}`)
   const started = performance.now()
   let stopping = false
+  const log = logFile(name)
+  const gate = { name, status: 'RUNNING', log: relative(root, log) }
+  gates.push(gate)
+  const sink = createWriteStream(log)
+  let recent = ''
+  const record = (chunk, stream) => {
+    sink.write(chunk)
+    recent = (recent + chunk).slice(-4 * excerptBytes)
+    if (verbose) stream.write(chunk)
+  }
   const env = { ...process.env, ...overrides }
   // Nested Node runners inherit this marker and otherwise skip every test file.
   delete env.NODE_TEST_CONTEXT
   const child = spawn(process.execPath, args, {
     cwd: root,
     env,
-    stdio: observeOutput ? ['inherit', 'pipe', 'inherit'] : 'inherit',
+    stdio: ['inherit', 'pipe', 'pipe'],
     detached: process.platform !== 'win32',
   })
   child.stdout?.setEncoding('utf8').on('data', (chunk) => {
-    process.stdout.write(chunk)
-    observeOutput(chunk)
+    record(chunk, process.stdout)
+    observeOutput?.(chunk)
+  })
+  child.stderr?.setEncoding('utf8').on('data', (chunk) => {
+    record(chunk, process.stderr)
   })
   if (child.pid) children.add(child)
   child.once('error', (error) =>
@@ -69,9 +124,17 @@ function launch(name, args, overrides, observeOutput) {
       children.delete(child)
       const elapsed = ((performance.now() - started) / 1000).toFixed(2)
       const outcome = stopping ? 'STOP' : code === 0 ? 'PASS' : 'FAIL'
-      console.log(
-        `[validation] ${outcome} ${name} (${elapsed}s; ${signal ?? code ?? 'spawn error'})`,
-      )
+      sink.end()
+      Object.assign(gate, {
+        status: outcome,
+        seconds: Number(elapsed),
+        exit: signal ?? code ?? 'spawn error',
+      })
+      console.log(`[validation] ${outcome} ${name} (${elapsed}s; ${gate.exit})`)
+      if (outcome === 'FAIL' && !verbose) {
+        console.log(`[validation] ${name} log: ${gate.log}`)
+        process.stdout.write(`${excerpt(recent).trimEnd()}\n`)
+      }
       resolve(code ?? signals[signal] ?? 1)
     })
   })
@@ -328,13 +391,32 @@ async function main() {
   if (!interruption) console.log('[validation] Complete')
 }
 
+function summarise(mode, status) {
+  if (!logsReady) return
+  const summary = {
+    mode,
+    status,
+    seconds: Number(((performance.now() - runStarted) / 1000).toFixed(2)),
+    logs: relative(root, runDir),
+    gates,
+  }
+  const text = `${JSON.stringify(summary, null, 2)}\n`
+  writeFileSync(`${runDir}summary.json`, text)
+  writeFileSync(`${logRoot}latest.json`, text)
+  console.log(`[validation] Summary: ${relative(root, logRoot)}/latest.json`)
+}
+
+let status = 'complete'
 try {
   await main()
 } catch (error) {
+  status = 'incomplete'
   console.error(`[validation] Incomplete: ${error.message}`)
   process.exitCode = Number.isInteger(error.code) ? error.code : 1
 }
 if (interruption) {
+  status = 'interrupted'
   console.error(`[validation] Interrupted by ${interruption}`)
   process.exitCode = signals[interruption]
 }
+summarise(process.argv[2], status)
