@@ -31,7 +31,7 @@ Bins `ai-execution-telemetry` and `aiet` run `src/cli.mjs`. They work from any d
 | `tree --prompt <id> [--depth N] [--leaves] [--out dir]` | One prompt: scope (native, inclusive) and origin (content each node originated, carry included) per node, @buckets, cache hit, rebuilds by cause, compactions, shared share. `--out` writes JSON and HTML views and prunes old views (newest 50 or last 14 days, whichever keeps more). | yes |
 | `rollup [--by workflow\|prompt\|agent\|skill\|tool\|kind] [--tag t] [--since ISO] [--prompt id] [--view origin\|scope\|native]` | Cross-prompt totals per class, at most 50 lines. `--tag telemetry` keeps tagged origins and the `@instructions:telemetry` bucket. `--view native --by agent`: each agent's own requests, for ledger reconciliation. | yes |
 | `calibrate [--since ISO]` | Offline: estimate error p50/p90 per segment kind on single-kind steps (online calibration, never fitted to the step itself) and shared share per prompt. Report only: p90 > 20% (the target) warns and exits 0. No provider token-count calls. | yes |
-| `export --out <dir> --profile public\|private` | Write versioned JSON and `manifest.json` ([export.v0](export.v0.schema.json)). | later |
+| `export --out <dir> --profile public\|private` | Write versioned JSON and `manifest.json` ([export.v0](export.v0.schema.json)) under `--out`: rollups by client, tool, skill, agent type and origin kind; private adds per-prompt rollups and the node tree. The manifest has schema, store and estimator versions, the source-ledger checksum (project `ledger`), row counts per file and calibration p50/p90 per segment kind. Public output holds no ids, paths, text, tool arguments or request rows. | yes |
 
 ## Storage
 

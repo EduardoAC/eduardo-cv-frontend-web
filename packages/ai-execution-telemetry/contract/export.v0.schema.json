@@ -21,7 +21,7 @@
     },
     "manifest": {
       "type": "object",
-      "required": ["schema", "kind", "profile", "generatedAt", "generator", "schemas", "estimators", "source", "files"],
+      "required": ["schema", "kind", "profile", "generatedAt", "generator", "schemas", "estimators", "source", "calibration", "files"],
       "additionalProperties": false,
       "properties": {
         "schema": { "const": "export/v0" },
@@ -40,6 +40,22 @@
         "source": {
           "type": "object", "required": ["ledgerSha256"], "additionalProperties": false,
           "properties": { "ledgerSha256": { "anyOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] } }
+        },
+        "calibration": {
+          "description": "Report only (aiet calibrate): estimate error against the target, overall and per segment kind.",
+          "type": "object", "required": ["target", "steps", "p50", "p90", "kinds"], "additionalProperties": false,
+          "properties": {
+            "target": { "type": "number" }, "steps": { "type": "integer", "minimum": 0 },
+            "p50": { "type": ["number", "null"] }, "p90": { "type": ["number", "null"] },
+            "kinds": {
+              "type": "array",
+              "items": {
+                "type": "object", "required": ["kind", "steps", "p50", "p90"], "additionalProperties": false,
+                "properties": { "kind": { "type": "string" }, "steps": { "type": "integer", "minimum": 0 },
+                  "p50": { "type": ["number", "null"] }, "p90": { "type": ["number", "null"] } }
+              }
+            }
+          }
         },
         "files": {
           "type": "array",

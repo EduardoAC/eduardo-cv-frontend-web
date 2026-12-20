@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { loadSchema, validate } from '../src/contract/validate.mjs';
+import { sessionId, writeSession } from './helpers/session.mjs';
+
+const cli = fileURLToPath(new URL('../src/cli.mjs', import.meta.url));
+const exportSchema = loadSchema('export');
+
+test('export writes versioned views and a manifest; the public profile holds aggregates only', (t) => {
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'aiet-export-')));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const home = path.join(dir, 'home');
+  const ledger = path.join(dir, 'ledger.db');
+  fs.writeFileSync(ledger, 'synthetic ledger bytes');
+  fs.writeFileSync(path.join(dir, '.ai-execution-telemetry.json'), JSON.stringify({ version: 0, ledger: { path: 'ledger.db' } }));
+  const run = (args) => spawnSync(process.execPath, [cli, ...args, '--home', home], { cwd: dir, encoding: 'utf8', env: { ...process.env, AIET_HOME: '' } });
+  assert.equal(run(['capture', '--transcript', writeSession(dir)]).status, 0);
+  const outputs = {};
+  for (const profile of ['public', 'private']) {
+    const out = path.join(dir, profile);
+    const result = run(['export', '--profile', profile, '--out', out, '--json']);
+    assert.equal(result.status, 0, result.stderr);
+    const manifest = JSON.parse(fs.readFileSync(path.join(out, 'manifest.json'), 'utf8'));
+    assert.deepEqual(validate(exportSchema, manifest), [], `${profile} manifest`);
+    assert.deepEqual([manifest.schemas.facts, manifest.estimators, manifest.source.ledgerSha256.length], ['facts/v0', ['context/1'], 64]);
+    assert.ok(Array.isArray(manifest.calibration.kinds) && manifest.calibration.target === 0.2);
+    for (const file of manifest.files) {
+      const text = fs.readFileSync(path.join(out, file.path), 'utf8');
+      const doc = JSON.parse(text);
+      assert.deepEqual(validate(exportSchema, doc), [], `${profile} ${file.path}`);
+      assert.equal(file.rows, doc.rows?.length ?? doc.nodes.length);
+    }
+    outputs[profile] = manifest.files.map((f) => fs.readFileSync(path.join(out, f.path), 'utf8')).join('\n')
+      + fs.readFileSync(path.join(out, 'manifest.json'), 'utf8');
+  }
+  // Public: no node ids or session ids, paths, prompt or result text, tool arguments, or request rows.
+  for (const secret of [sessionId, 'claude-code:', '/synthetic', dir, 'FIRST PROMPT', 'SECOND PROMPT', 'looks fine', 'done done',
+    'aiet rollup --by tool', '"request"', 'msg-1', 'ledger.db']) {
+    assert.ok(!outputs.public.includes(secret), `public export leaks ${secret}`);
+  }
+  assert.ok(!/"kind":"tree"/.test(outputs.public), 'no tree in public');
+  const tools = JSON.parse(fs.readFileSync(path.join(dir, 'public', 'rollup-tool.json'), 'utf8')).rows.map((r) => r.key.tool);
+  assert.ok(tools.includes('Bash'));
+  assert.ok(outputs.private.includes(sessionId), 'the private profile keeps prompt ids and the tree');
+  assert.equal(run(['export', '--profile', 'shared', '--out', path.join(dir, 'x')]).status, 2);
+});

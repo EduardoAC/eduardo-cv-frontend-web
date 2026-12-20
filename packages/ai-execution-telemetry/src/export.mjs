@@ -1,0 +1,104 @@
+// Export (contract export/v0): versioned JSON views plus manifest.json, written only under --out.
+// public: aggregates keyed by tag values (tool, skill, agent type, origin kind) and the client; no node ids,
+// paths, text, tool arguments or request rows. private: adds per-prompt rollups and the execution-node tree.
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { calibrate } from './attribution/views.mjs';
+import { measureRoles } from './contract/measures.mjs';
+import { schemaState } from './store/store.mjs';
+
+const schema = 'export/v0';
+const methods = ['native', 'derived', 'apportioned', 'estimate'];
+const coverages = ['full', 'partial', 'none'];
+const worse = (a, b, order) => (order.indexOf(a) >= order.indexOf(b) ? a : b);
+const tagsOf = (row) => { try { return JSON.parse(row?.tags ?? '{}'); } catch { return {}; } };
+const bucketOf = (id) => (id.includes('/@') ? id.slice(id.lastIndexOf('/@') + 1) : null);
+const sha256 = (data) => createHash('sha256').update(data).digest('hex');
+
+// One measure total: value, unit, the weakest method and coverage, and the share from apportioned or estimated facts.
+function addMeasure(measures, { measure, value, method, coverage }) {
+  const m = measures[measure] ??= { value: 0, unit: measureRoles[measure]?.unit ?? 'token', method: 'native', coverage: 'full', estimated: 0 };
+  m.value = m.value === null || value === null ? null : m.value + value;
+  m.method = worse(m.method, method === 'native' ? 'native' : method, methods);
+  m.coverage = worse(m.coverage, coverage, coverages);
+  if (method !== 'native' && method !== 'derived' && value !== null) m.estimated += value;
+}
+const finish = (measures) => Object.fromEntries(Object.entries(measures).sort(([a], [b]) => a.localeCompare(b)).map(([measure, m]) => [measure,
+  { value: m.value, unit: m.unit, method: m.method, coverage: m.coverage,
+    estimatedShare: m.value ? Math.round(10_000 * m.estimated / m.value) / 10_000 : m.value === null ? null : 0 }]));
+
+// Origin aggregates grouped by a key function; count = distinct prompts. keyOf returns null to skip a row.
+function rollupRows(rows, keyOf) {
+  const groups = new Map();
+  for (const r of rows) {
+    const key = keyOf(r);
+    if (!key) continue;
+    const id = JSON.stringify(key);
+    if (!groups.has(id)) groups.set(id, { key, prompts: new Set(), measures: {} });
+    const g = groups.get(id);
+    g.prompts.add(r.prompt_id);
+    addMeasure(g.measures, r);
+  }
+  return [...groups.values()].map((g) => ({ key: g.key, count: g.prompts.size, measures: finish(g.measures) }))
+    .sort((a, b) => JSON.stringify(a.key).localeCompare(JSON.stringify(b.key)));
+}
+
+// Checksum of the project's source ledger (a file, or the regular files of a directory, by name), or null.
+export function ledgerChecksum(ledger) {
+  if (!ledger || !fs.existsSync(ledger)) return null;
+  const stat = fs.statSync(ledger);
+  if (stat.isFile()) return sha256(fs.readFileSync(ledger));
+  const hash = createHash('sha256');
+  for (const name of fs.readdirSync(ledger).filter((n) => !n.endsWith('-shm') && !n.startsWith('.')).sort()) {
+    const file = path.join(ledger, name);
+    if (!fs.statSync(file).isFile()) continue;
+    hash.update(`${name}\0`).update(fs.readFileSync(file));
+  }
+  return hash.digest('hex');
+}
+
+export function exportViews(db, { profile, out, ledger = null, version = '0.0.0', now = () => new Date().toISOString() }) {
+  if (!['public', 'private'].includes(profile)) throw Object.assign(Error('--profile must be public or private'), { code: 'usage' });
+  const rows = db.prepare(`SELECT a.prompt_id, a.node_id, a.measure, a.value, a.method, a.coverage, n.kind, n.tags, p.client
+    FROM prompt_node_aggregates a LEFT JOIN nodes n ON n.id = a.node_id JOIN nodes p ON p.id = a.prompt_id WHERE a.view = 'origin'`).all();
+  const client = (r) => r.client ?? r.prompt_id.split(':')[0];
+  const views = [
+    ['client', (r) => ({ client: client(r) })],
+    ['tool', (r) => { const t = tagsOf(r).tool; return r.kind === 'tool' && t ? { client: client(r), tool: t } : null; }],
+    ['skill', (r) => { const s = tagsOf(r).skill; return s ? { client: client(r), skill: s } : null; }],
+    ['agent', (r) => { const a = tagsOf(r).agentType; return r.kind === 'agent' && a ? { client: client(r), agentType: a } : null; }],
+    ['kind', (r) => ({ client: client(r), kind: bucketOf(r.node_id) ?? r.kind ?? 'unknown', telemetry: tagsOf(r).telemetry === true || bucketOf(r.node_id) === '@instructions:telemetry' })],
+  ];
+  const by = { client: ['client'], tool: ['client', 'tool'], skill: ['client', 'skill'], agent: ['client', 'agentType'], kind: ['client', 'kind', 'telemetry'] };
+  const docs = views.map(([name, keyOf]) => [`rollup-${name}.json`, { schema, kind: 'rollup', profile, by: by[name], rows: rollupRows(rows, keyOf) }]);
+  if (profile === 'private') {
+    docs.push(['rollup-prompt.json', { schema, kind: 'rollup', profile, by: ['prompt'], rows: rollupRows(rows, (r) => ({ prompt: r.prompt_id })) }]);
+    const nodes = new Map();
+    const info = db.prepare("SELECT id, kind, parent_id, tags FROM nodes WHERE kind != 'request'").all();
+    for (const n of info) nodes.set(n.id, { id: n.id, kind: n.kind, parent: n.parent_id, tags: tagsOf(n), measures: {} });
+    for (const r of rows) {
+      if (!nodes.has(r.node_id)) nodes.set(r.node_id, { id: r.node_id, kind: 'bucket', parent: r.node_id.slice(0, r.node_id.lastIndexOf('/@')), tags: {}, measures: {} });
+      addMeasure(nodes.get(r.node_id).measures, r);
+    }
+    docs.push(['tree.json', { schema, kind: 'tree', profile, nodes: [...nodes.values()].map((n) => ({ ...n, measures: finish(n.measures) })) }]);
+  }
+  fs.mkdirSync(out, { recursive: true, mode: 0o700 });
+  const files = docs.map(([name, doc]) => {
+    const text = `${JSON.stringify(doc)}\n`;
+    fs.writeFileSync(path.join(out, name), text, { mode: 0o600 });
+    return { path: name, kind: doc.kind, rows: doc.rows?.length ?? doc.nodes.length, sha256: sha256(text) };
+  });
+  const cal = calibrate(db);
+  const manifest = {
+    schema, kind: 'manifest', profile, generatedAt: now(), generator: { name: 'ai-execution-telemetry', version },
+    schemas: { facts: 'facts/v0', store: schemaState(db).version },
+    estimators: db.prepare('SELECT DISTINCT estimator FROM facts WHERE estimator IS NOT NULL ORDER BY estimator').all().map((r) => r.estimator),
+    source: { ledgerSha256: ledgerChecksum(ledger) },
+    calibration: { target: cal.maxError, steps: cal.steps, p50: cal.p50, p90: cal.p90,
+      kinds: cal.kinds.map((k) => ({ kind: k.kind, steps: k.steps, p50: k.p50, p90: k.p90 })) },
+    files,
+  };
+  fs.writeFileSync(path.join(out, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`, { mode: 0o600 });
+  return manifest;
+}

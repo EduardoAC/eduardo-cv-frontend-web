@@ -164,6 +164,19 @@ const commands = {
       return { result, text: views.formatRollup(result) };
     } finally { db.close(); }
   },
+  // Versioned JSON views and manifest.json under --out (contract export/v0). The public profile has aggregates only.
+  async export({ settings, flags }) {
+    if (!flags.out || !flags.profile) throw usageError('export needs --out <dir> and --profile public|private');
+    const { exportViews } = await import('./export.mjs');
+    const { openStore } = await import('./store/store.mjs');
+    const db = openStore(settings.home, { readOnly: true });
+    if (!db) throw Object.assign(Error('No store (run init)'), { code: 'store' });
+    try {
+      const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+      const manifest = exportViews(db, { profile: flags.profile, out: path.resolve(flags.out), ledger: settings.ledger, version: pkg.version });
+      return { result: manifest, text: `Export (${manifest.profile}): ${manifest.files.map((f) => `${f.path} ${f.rows}`).join(' · ')} · manifest.json` };
+    } finally { db.close(); }
+  },
   async calibrate({ settings, flags }) {
     const views = await import('./attribution/views.mjs');
     const { openStore } = await import('./store/store.mjs');
