@@ -5,7 +5,7 @@ Bins `ai-execution-telemetry` and `aiet` run `src/cli.mjs`. They work from any d
 ## Resolution
 
 - **Home:** `--home`, else `AIET_HOME`, else the project file's `home`, else `~/.local/share/ai-execution-telemetry`. The store is `<home>/telemetry.sqlite` (WAL, owner-only).
-- **Project:** `--project <file|dir>`, else the nearest `.ai-execution-telemetry.json` above the working directory. It is optional and follows [project-config.v1](project-config.v1.schema.json). Its lists extend [defaults.v1.json](defaults.v1.json) and its objects override it key by key.
+- **Project:** `--project <file|dir>`, else the nearest `.ai-execution-telemetry.json` above the working directory. It is optional and follows [project-config.v1.1](project-config.v1.1.schema.json) (additive over [v1](project-config.v1.schema.json): `skills`, `phases`, `publicTools`; the file keeps `version: 1`). Its lists extend [defaults.v1.json](defaults.v1.json) and its objects override it key by key.
 - **Global flags:** `--home`, `--project`, `--out`, `--json`.
 
 ## Output

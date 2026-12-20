@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": [
+    { "tools": ["Bash"], "pattern": "tools/load-skill\\.mjs\\s+(?:load|activate)\\s+([a-z][a-z0-9-]*)", "marker": "@skill/v1 " },
+    { "tools": ["Read"], "pattern": "skills/([a-z][a-z0-9-]*)/SKILL\\.md" }
+  ],
+  "phases": [
+    { "phase": "closeout", "tools": ["Bash"], "pattern": "npm run (?:-s )?closeout" }
+  ],
+  "publicTools": ["mcp__browser__navigate"]
+}

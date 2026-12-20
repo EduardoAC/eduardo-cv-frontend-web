@@ -45,7 +45,7 @@ test('every measure has a role over declared measures, and a partition sums to i
 
 test('package defaults follow the project-config schema', () => {
   const defaults = JSON.parse(fs.readFileSync(path.join(contractDir, 'defaults.v1.json'), 'utf8'));
-  assert.deepEqual(validate(loadSchema('project-config'), defaults), []);
+  assert.deepEqual(validate(loadSchema('project-config', 'v1.1'), defaults), []);
   for (const rule of defaults.telemetryTools) assert.doesNotThrow(() => new RegExp(rule.pattern));
 });
 
@@ -178,4 +178,24 @@ test('facts v1.1 is v1 plus the instructions_unresolved reason, and its fixture 
   assert.notDeepEqual(validate(v1, doc), [], 'v1 refuses the new reason');
   // Every v1 fixture is still a valid v1.1 fixture.
   for (const { doc: fixture } of fixtures) assert.deepEqual(validateDef(v11, 'fixture', fixture), [], fixture.fixture);
+});
+
+test('project-config v1.1 adds skills, phases and publicTools to v1; a version 1 file is read against it', (t) => {
+  const v1 = loadSchema('project-config');
+  const v11 = loadSchema('project-config', 'v1.1');
+  assert.equal(v11.$id, 'urn:ai-execution-telemetry:contract:project-config:v1.1');
+  assert.deepEqual(Object.keys(v11.properties).filter((k) => !(k in v1.properties)), ['skills', 'phases', 'publicTools']);
+  const doc = JSON.parse(fs.readFileSync(path.join(fixtureDir, 'project-config', 'v1.1.json'), 'utf8'));
+  assert.deepEqual(validate(v11, doc), []);
+  assert.notDeepEqual(validate(v1, doc), [], 'v1 refuses the new keys');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aiet-config-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(dir, '.ai-execution-telemetry.json'), JSON.stringify(doc));
+  const { rules } = loadConfig({ cwd: dir, env: {} });
+  // Lists extend the defaults: the Skill tool signal comes first.
+  assert.deepEqual(rules.skills.map((r) => r.tools[0]), ['Skill', 'Bash', 'Read']);
+  assert.equal(rules.skills[1].regex.exec('node tools/load-skill.mjs load web-quality')[1], 'web-quality');
+  assert.deepEqual([rules.phases.map((r) => r.phase), rules.publicTools], [['closeout'], ['mcp__browser__navigate']]);
+  fs.writeFileSync(path.join(dir, '.ai-execution-telemetry.json'), JSON.stringify({ version: 1, skills: [{ tools: ['Read'], pattern: 'SKILL\\.md' }] }));
+  assert.throws(() => loadConfig({ cwd: dir, env: {} }), /capture group/);
 });

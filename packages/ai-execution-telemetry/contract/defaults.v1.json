@@ -8,6 +8,11 @@
   ],
   "instructions": [],
   "workPaths": [],
+  "skills": [
+    { "tools": ["Skill"], "pattern": "\"(?:skill|command)\":\"([^\"]+)\"" }
+  ],
+  "phases": [],
+  "publicTools": [],
   "bytesPerToken": { "prose": 4, "toolResult": 3, "image": 1600 },
   "weights": {
     "source": "Relative Anthropic list-price ratios to uncached input; weights, not money.",

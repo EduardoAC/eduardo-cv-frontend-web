@@ -43,13 +43,20 @@ export function mergeConfig(defaults, project = {}) {
   return merged;
 }
 
-// Compiled rules: the regexes the estimator and the gate use.
+// Compiled rules: the regexes the adapters, the gate and the export use.
 export function compileRules(config) {
   const regex = (pattern) => { try { return new RegExp(pattern); } catch { throw configError(`Invalid pattern ${pattern}`); } };
   return {
     tools: config.telemetryTools.map((rule) => ({ ...rule, regex: regex(rule.pattern) })),
     instructions: config.instructions.map((rule) => ({ ...rule, regex: regex(rule.pattern) })),
     workPaths: config.workPaths.map(regex),
+    skills: (config.skills ?? []).map((rule) => {
+      const compiled = regex(rule.pattern);
+      if (new RegExp(`${rule.pattern}|`).exec('').length < 2) throw configError(`Skill pattern ${rule.pattern} needs a capture group (the skill name)`);
+      return { ...rule, regex: compiled };
+    }),
+    phases: (config.phases ?? []).map((rule) => ({ ...rule, regex: regex(rule.pattern) })),
+    publicTools: config.publicTools ?? [],
     bytesPerToken: config.bytesPerToken, weights: config.weights, gate: config.gate ?? null,
   };
 }
@@ -69,8 +76,9 @@ export function loadConfig({ project = null, cwd = process.cwd(), env = process.
   let document = {};
   if (file) {
     try { document = readJson(file); } catch (error) { throw configError(`${file}: ${error.message}`); }
-    // A v0 project file (identical shape) is read against the frozen v0 schema.
-    const errors = validate(loadSchema('project-config', document?.version === 0 ? 'v0' : 'v1'), document);
+    // A v0 project file (identical shape) is read against the frozen v0 schema; a version 1 file against v1.1
+    // (additive over v1).
+    const errors = validate(loadSchema('project-config', document?.version === 0 ? 'v0' : 'v1.1'), document);
     if (errors.length) throw configError(`${file}: ${errors.slice(0, 3).join('; ')}`);
   }
   const root = file ? path.dirname(file) : path.resolve(cwd);
