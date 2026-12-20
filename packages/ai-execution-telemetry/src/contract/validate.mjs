@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 export const contractDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../contract');
 
-export function loadSchema(name, version = 'v0') {
+export function loadSchema(name, version = 'v1') {
   return JSON.parse(fs.readFileSync(path.join(contractDir, `${name}.${version}.schema.json`), 'utf8'));
 }
 

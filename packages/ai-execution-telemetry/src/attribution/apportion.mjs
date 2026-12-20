@@ -1,4 +1,4 @@
-// Integer apportioning and the context layout (contract facts/v0, x-rules inputOrder and apportion).
+// Integer apportioning and the context layout (contract facts/v1, x-rules inputOrder and apportion).
 // Pure functions: the indexer and the drill-down use the same code, so both give the same shares.
 import { withBases } from '../contract/measures.mjs';
 

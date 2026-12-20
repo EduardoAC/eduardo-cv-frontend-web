@@ -17,7 +17,7 @@ test('export writes versioned views and a manifest; the public profile holds agg
   const home = path.join(dir, 'home');
   const ledger = path.join(dir, 'ledger.db');
   fs.writeFileSync(ledger, 'synthetic ledger bytes');
-  fs.writeFileSync(path.join(dir, '.ai-execution-telemetry.json'), JSON.stringify({ version: 0, ledger: { path: 'ledger.db' } }));
+  fs.writeFileSync(path.join(dir, '.ai-execution-telemetry.json'), JSON.stringify({ version: 1, ledger: { path: 'ledger.db' } }));
   const run = (args) => spawnSync(process.execPath, [cli, ...args, '--home', home], { cwd: dir, encoding: 'utf8', env: { ...process.env, AIET_HOME: '' } });
   assert.equal(run(['capture', '--transcript', writeSession(dir)]).status, 0);
   const outputs = {};
@@ -27,7 +27,7 @@ test('export writes versioned views and a manifest; the public profile holds agg
     assert.equal(result.status, 0, result.stderr);
     const manifest = JSON.parse(fs.readFileSync(path.join(out, 'manifest.json'), 'utf8'));
     assert.deepEqual(validate(exportSchema, manifest), [], `${profile} manifest`);
-    assert.deepEqual([manifest.schemas.facts, manifest.estimators, manifest.source.ledgerSha256.length], ['facts/v0', ['context/1'], 64]);
+    assert.deepEqual([manifest.schemas.facts, manifest.estimators, manifest.source.ledgerSha256.length], ['facts/v1', ['context/1'], 64]);
     assert.ok(Array.isArray(manifest.calibration.kinds) && manifest.calibration.target === 0.2);
     for (const file of manifest.files) {
       const text = fs.readFileSync(path.join(out, file.path), 'utf8');

@@ -1,6 +1,6 @@
 {
   "fixture": "skill-then-tools",
-  "contract": "facts/v0",
+  "contract": "facts/v1",
   "description": "A Skill tool call activates a skill. Its body enters the context (origin: the skill) and the following requests and their tool calls run in the skill's scope, so they roll up to the skill. The skill body is uncached once, then written.",
   "input": {
     "client": "synthetic",

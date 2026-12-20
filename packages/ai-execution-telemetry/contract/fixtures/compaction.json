@@ -1,6 +1,6 @@
 {
   "fixture": "compaction",
-  "contract": "facts/v0",
+  "contract": "facts/v1",
   "description": "A compaction request reads the system prefix and history and writes a summary (origin: the agent that compacted). The next request no longer reads the history, and the compaction changed the cached prefix, so the system prefix that rc read is written again: a compaction rebuild, charged to p/main/@cache_rebuild:compaction. The summary is a first write.",
   "input": {
     "client": "synthetic",

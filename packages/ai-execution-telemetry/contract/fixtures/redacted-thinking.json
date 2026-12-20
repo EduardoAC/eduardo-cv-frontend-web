@@ -1,6 +1,6 @@
 {
   "fixture": "redacted-thinking",
-  "contract": "facts/v0",
+  "contract": "facts/v1",
   "description": "A request with a redacted thinking block, text and a tool call. The visible blocks keep their estimates; the thinking block takes the residual of the native output with coverage partial. Reasoning is not reported separately, so the request's reasoning fact is null with reason thinking_redacted.",
   "input": {
     "client": "synthetic",

@@ -1,6 +1,6 @@
 {
   "fixture": "multi-tool-request",
-  "contract": "facts/v0",
+  "contract": "facts/v1",
   "description": "One request emits text and three tool calls whose estimates (85) fall short of the native output (90): largest-remainder apportioning gives 11, 21, 26 and 32. The next request writes the four blocks to the cache and pays the three results as uncached input, each attributed to its tool.",
   "input": {
     "client": "synthetic",

@@ -1,6 +1,6 @@
 {
-  "$schema": "packages/ai-execution-telemetry/contract/project-config.v0.schema.json",
-  "version": 0,
+  "$schema": "packages/ai-execution-telemetry/contract/project-config.v1.schema.json",
+  "version": 1,
   "home": "~/.software-factory/telemetry",
   "telemetryTools": [
     {

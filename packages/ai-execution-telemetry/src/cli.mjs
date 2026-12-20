@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ai-execution-telemetry (aiet): the package's sole interface. Contract: contract/cli-v0.md.
+// ai-execution-telemetry (aiet): the package's sole interface. Contract: contract/cli-v1.md.
 // Hook commands print nothing. node:sqlite's experimental warning is filtered before any store import.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -183,7 +183,7 @@ const commands = {
       return { result, text: views.formatRollup(result) };
     } finally { db.close(); }
   },
-  // Versioned JSON views and manifest.json under --out (contract export/v0). The public profile has aggregates only.
+  // Versioned JSON views and manifest.json under --out (contract export/v1). The public profile has aggregates only.
   async export({ settings, flags }) {
     if (!flags.out || !flags.profile) throw usageError('export needs --out <dir> and --profile public|private');
     const { exportViews } = await import('./export.mjs');
@@ -233,7 +233,7 @@ export async function run(argv, { cwd = process.cwd(), env = process.env, stdout
     const outcome = await commands[command]({ settings, flags, positional: positional.slice(1), cwd });
     if (outcome?.silent) return exitCodes.ok;
     const ok = outcome.ok ?? true;
-    if (json) stdout.write(`${JSON.stringify({ schema: 'cli/v0', command, ok, result: outcome.result })}\n`);
+    if (json) stdout.write(`${JSON.stringify({ schema: 'cli/v1', command, ok, result: outcome.result })}\n`);
     else if (outcome.text) stdout.write(`${outcome.text}\n`);
     return ok ? exitCodes.ok : exitCodes.gate;
   } catch (error) {
@@ -241,11 +241,11 @@ export async function run(argv, { cwd = process.cwd(), env = process.env, stdout
       // The same lookup order as every other command, resolved before the error is written.
       const { resolveHome } = await import('./config.mjs');
       recordHookError(resolveHome({ project: flags.project ?? null, cwd, env, home: flags.home ?? null }), argv.slice(0, 2).join(' '), error);
-      if (json) stdout.write(`${JSON.stringify({ schema: 'cli/v0', command, ok: false, error: { code: 'hook', message: 'recorded in hook-errors.json' } })}\n`);
+      if (json) stdout.write(`${JSON.stringify({ schema: 'cli/v1', command, ok: false, error: { code: 'hook', message: 'recorded in hook-errors.json' } })}\n`);
       return exitCodes.ok;
     }
     const code = ['usage', 'config', 'store'].includes(error.code) ? error.code : 'runtime';
-    if (json) stdout.write(`${JSON.stringify({ schema: 'cli/v0', command: commands[command] ? command : 'status', ok: false, error: { code, message: error.message } })}\n`);
+    if (json) stdout.write(`${JSON.stringify({ schema: 'cli/v1', command: commands[command] ? command : 'status', ok: false, error: { code, message: error.message } })}\n`);
     else process.stderr.write(`${error.message}\n`);
     return code === 'usage' || error.exit === 'usage' ? exitCodes.usage : exitCodes.runtime;
   }

@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { loadConfig } from '../src/config.mjs';
 import { contractDir, loadSchema, validate, validateDef } from '../src/contract/validate.mjs';
 
 const facts = loadSchema('facts');
@@ -16,7 +18,7 @@ test('every schema declares $schema and a versioned $id', () => {
   for (const name of ['facts', 'export', 'cli', 'project-config']) {
     const schema = loadSchema(name);
     assert.ok(schema.$schema, name);
-    assert.match(schema.$id, /:v0$/, name);
+    assert.match(schema.$id, /:v1$/, name);
   }
 });
 
@@ -42,7 +44,7 @@ test('every measure has a role over declared measures, and a partition sums to i
 });
 
 test('package defaults follow the project-config schema', () => {
-  const defaults = JSON.parse(fs.readFileSync(path.join(contractDir, 'defaults.v0.json'), 'utf8'));
+  const defaults = JSON.parse(fs.readFileSync(path.join(contractDir, 'defaults.v1.json'), 'utf8'));
   assert.deepEqual(validate(loadSchema('project-config'), defaults), []);
   for (const rule of defaults.telemetryTools) assert.doesNotThrow(() => new RegExp(rule.pattern));
 });
@@ -147,3 +149,19 @@ for (const { file, doc } of fixtures) {
     for (const [node, expected] of Object.entries(doc.expected.origin)) assert.deepEqual(byOrigin.get(node) ?? {}, expected, `origin ${node}`);
   });
 }
+
+test('v1 is the v0 contract with its version identifiers bumped, and a v0 project file still loads', () => {
+  const bump = (text) => text.replaceAll(':v0"', ':v1"').replaceAll(/\b(facts|export|cli)\/v0\b/g, '$1/v1')
+    .replaceAll(/\b(defaults|facts|export|cli|project-config)\.v0\./g, '$1.v1.').replace('"version": { "const": 0 }', '"version": { "const": 1 }');
+  for (const name of ['facts', 'export', 'cli', 'project-config']) {
+    const read = (v) => fs.readFileSync(path.join(contractDir, `${name}.${v}.schema.json`), 'utf8');
+    assert.equal(read('v1'), bump(read('v0')), name);
+  }
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aiet-v0-'));
+  try {
+    fs.writeFileSync(path.join(dir, '.ai-execution-telemetry.json'), JSON.stringify({ version: 0, gate: { prompts: 3 } }));
+    assert.equal(loadConfig({ cwd: dir, env: {} }).config.gate.prompts, 3);
+    fs.writeFileSync(path.join(dir, '.ai-execution-telemetry.json'), JSON.stringify({ version: 2 }));
+    assert.throws(() => loadConfig({ cwd: dir, env: {} }), /version/);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

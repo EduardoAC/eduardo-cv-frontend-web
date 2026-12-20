@@ -1,6 +1,6 @@
 {
   "fixture": "cache-rebuild-ttl",
-  "contract": "facts/v0",
+  "contract": "facts/v1",
   "description": "A second prompt arrives 10 minutes after a 5-minute cache write, so the unchanged system prefix is written again: a ttl_expiry rebuild, charged to p2/main/@cache_rebuild:ttl_expiry. The user turn that was uncached before is a first write, not a rebuild. The third request reads the rebuilt prefix.",
   "input": {
     "client": "synthetic",

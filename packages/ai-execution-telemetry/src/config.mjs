@@ -1,4 +1,4 @@
-// Configuration: package defaults (contract/defaults.v0.json) plus an optional project file,
+// Configuration: package defaults (contract/defaults.v1.json) plus an optional project file,
 // .ai-execution-telemetry.json, found with --project or upward from the working directory.
 // Lists append to the defaults; objects override them key by key.
 import fs from 'node:fs';
@@ -9,7 +9,7 @@ import { contractDir, loadSchema, validate } from './contract/validate.mjs';
 export const projectFileName = '.ai-execution-telemetry.json';
 export const defaultHome = () => path.join(os.homedir(), '.local', 'share', 'ai-execution-telemetry');
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
-export const loadDefaults = () => readJson(path.join(contractDir, 'defaults.v0.json'));
+export const loadDefaults = () => readJson(path.join(contractDir, 'defaults.v1.json'));
 
 const configError = (message) => Object.assign(Error(message), { code: 'config' });
 
@@ -69,7 +69,8 @@ export function loadConfig({ project = null, cwd = process.cwd(), env = process.
   let document = {};
   if (file) {
     try { document = readJson(file); } catch (error) { throw configError(`${file}: ${error.message}`); }
-    const errors = validate(loadSchema('project-config'), document);
+    // A v0 project file (identical shape) is read against the frozen v0 schema.
+    const errors = validate(loadSchema('project-config', document?.version === 0 ? 'v0' : 'v1'), document);
     if (errors.length) throw configError(`${file}: ${errors.slice(0, 3).join('; ')}`);
   }
   const root = file ? path.dirname(file) : path.resolve(cwd);

@@ -25,7 +25,7 @@ function sandbox(t) {
   fs.mkdirSync(sessions, { recursive: true });
   for (const file of fs.readdirSync(fixtures)) fs.copyFileSync(path.join(fixtures, file), path.join(sessions, file));
   fs.writeFileSync(path.join(dir, 'AGENTS.md'), 'intro\nthe telemetry hook writes a summary\n');
-  fs.writeFileSync(path.join(dir, '.ai-execution-telemetry.json'), JSON.stringify({ version: 0,
+  fs.writeFileSync(path.join(dir, '.ai-execution-telemetry.json'), JSON.stringify({ version: 1,
     instructions: [{ file: 'AGENTS.md', clients: ['codex'], pattern: 'telemetry hook' }],
     gate: { prompts: 1, telemetryCalls: 0, cacheReadPerRequest: 50, cache_write: 200, output: 0, uncached: 0 } }));
   const home = path.join(dir, 'home');

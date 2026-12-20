@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "telemetryTools": [
+    { "tools": ["Bash", "Read", "Grep", "Glob"], "pattern": "\\.claude/projects/[^\"\\s]*\\.jsonl" },
+    { "tools": ["Bash", "Read", "Grep", "Glob"], "pattern": "\\.codex/sessions/" },
+    { "tools": ["Bash"], "pattern": "(?:^|[\\s\"'])(?:aiet|ai-execution-telemetry)\\s" },
+    { "tools": ["Bash", "Read", "Grep", "Glob"], "pattern": "telemetry\\.sqlite" }
+  ],
+  "instructions": [],
+  "workPaths": [],
+  "bytesPerToken": { "prose": 4, "toolResult": 3, "image": 1600 },
+  "weights": {
+    "source": "Relative Anthropic list-price ratios to uncached input; weights, not money.",
+    "anthropic": { "uncached": 1, "cache_read": 0.1, "cache_write_5m": 1.25, "cache_write_1h": 2, "output": 5 },
+    "openai": null
+  }
+}

@@ -4,4 +4,4 @@ Execution telemetry for AI coding agents (Claude Code, Codex). Hooks turn transc
 
 No model work, no network, no dependencies: Node 24 and `node:sqlite`. CLI: `ai-execution-telemetry` (alias `aiet`).
 
-Status: v0, under construction; the contract freezes at v1. Architecture and rules: [AGENTS.md](AGENTS.md).
+Status: contract v1, frozen ([CLI](contract/cli-v1.md)). Architecture and rules: [AGENTS.md](AGENTS.md).

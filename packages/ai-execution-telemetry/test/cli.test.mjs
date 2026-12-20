@@ -44,7 +44,7 @@ test('init, migrate and status follow the CLI contract from any directory', (t) 
 
 test('the project file sets the home after --home and AIET_HOME', (t) => {
   const dir = sandbox(t);
-  fs.writeFileSync(path.join(dir, '.ai-execution-telemetry.json'), JSON.stringify({ version: 0, home: 'store' }));
+  fs.writeFileSync(path.join(dir, '.ai-execution-telemetry.json'), JSON.stringify({ version: 1, home: 'store' }));
   fs.mkdirSync(path.join(dir, 'nested'));
   const status = envelope(aiet(['status', '--json'], { cwd: path.join(dir, 'nested') }), 'status');
   assert.equal(status.result.home, path.join(dir, 'store'));
@@ -58,7 +58,7 @@ test('usage and config errors exit 2 and 3 with an error envelope', (t) => {
   const usage = aiet(['nope', '--json'], { cwd: dir });
   assert.equal(usage.status, 2);
   assert.equal(envelope(usage).error.code, 'usage');
-  fs.writeFileSync(path.join(dir, '.ai-execution-telemetry.json'), JSON.stringify({ version: 0, unknown: true }));
+  fs.writeFileSync(path.join(dir, '.ai-execution-telemetry.json'), JSON.stringify({ version: 1, unknown: true }));
   const config = aiet(['status', '--json'], { cwd: dir });
   assert.equal(config.status, 3);
   assert.equal(envelope(config).error.code, 'config');
@@ -83,7 +83,7 @@ test('hook commands print nothing, on success and on failure; self-cost and the 
   const unconfigured = aiet(['gate', '--home', home, '--json'], { cwd: dir });
   assert.equal(envelope(unconfigured).error.code, 'config', 'gate limits are project-only');
   assert.equal(unconfigured.status, 2, 'no gate limits is a usage error');
-  fs.writeFileSync(path.join(dir, '.ai-execution-telemetry.json'), JSON.stringify({ version: 0,
+  fs.writeFileSync(path.join(dir, '.ai-execution-telemetry.json'), JSON.stringify({ version: 1,
     gate: { prompts: 5, telemetryCalls: 0, cacheReadPerRequest: 50, cache_write: 200, output: 0, uncached: 0 } }));
   const gate = aiet(['gate', '--home', home, '--prompts', '1', '--exclude', 'p2', '--json'], { cwd: dir });
   assert.equal(gate.status, 1, 'a failed gate exits 1');
@@ -99,7 +99,7 @@ test('a host script gets the capture stats with --json; hook errors land in the 
   assert.equal(captured.status, 0);
   assert.ok(JSON.parse(captured.stdout).result.requests > 0);
   // The project file's home is used when neither --home nor AIET_HOME is set, also when the hook fails.
-  fs.writeFileSync(path.join(dir, '.ai-execution-telemetry.json'), JSON.stringify({ version: 0, home: 'project-home' }));
+  fs.writeFileSync(path.join(dir, '.ai-execution-telemetry.json'), JSON.stringify({ version: 1, home: 'project-home' }));
   const env = { ...process.env };
   delete env.AIET_HOME;
   const failed = aiet(['capture', '--transcript', path.join(dir, 'missing.jsonl'), '--json'], { cwd: dir, env });

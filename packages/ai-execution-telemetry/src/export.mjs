@@ -1,4 +1,4 @@
-// Export (contract export/v0): versioned JSON views plus manifest.json, written only under --out.
+// Export (contract export/v1): versioned JSON views plus manifest.json, written only under --out.
 // public: aggregates keyed by tag values (tool, skill, agent type, origin kind) and the client; no node ids,
 // paths, text, tool arguments or request rows. private: adds per-prompt rollups and the execution-node tree.
 import { createHash } from 'node:crypto';
@@ -8,7 +8,7 @@ import { calibrate } from './attribution/views.mjs';
 import { measureRoles } from './contract/measures.mjs';
 import { schemaState } from './store/store.mjs';
 
-const schema = 'export/v0';
+const schema = 'export/v1';
 const methods = ['native', 'derived', 'apportioned', 'estimate'];
 const coverages = ['full', 'partial', 'none'];
 const worse = (a, b, order) => (order.indexOf(a) >= order.indexOf(b) ? a : b);
@@ -92,7 +92,7 @@ export function exportViews(db, { profile, out, ledger = null, version = '0.0.0'
   const cal = calibrate(db);
   const manifest = {
     schema, kind: 'manifest', profile, generatedAt: now(), generator: { name: 'ai-execution-telemetry', version },
-    schemas: { facts: 'facts/v0', store: schemaState(db).version },
+    schemas: { facts: 'facts/v1', store: schemaState(db).version },
     estimators: db.prepare('SELECT DISTINCT estimator FROM facts WHERE estimator IS NOT NULL ORDER BY estimator').all().map((r) => r.estimator),
     source: { ledgerSha256: ledgerChecksum(ledger) },
     calibration: { target: cal.maxError, steps: cal.steps, p50: cal.p50, p90: cal.p90,

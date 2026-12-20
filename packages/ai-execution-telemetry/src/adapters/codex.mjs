@@ -2,7 +2,7 @@
 // native per-request usage records (deduplicated by response id). Tool calls are attributed by name, call id and
 // output size. Tool arguments are never read: they are treated as encrypted, so the telemetry tag of a command
 // is unknown (tags.arguments = 'encrypted'; self-cost coverage partial, reason arguments_encrypted).
-// Pure: rows in, nodes and normalised requests out (contract facts/v0 via the context engine).
+// Pure: rows in, nodes and normalised requests out (contract facts/v1 via the context engine).
 import { estimateTokens } from './claude-code.mjs';
 
 export const codexAdapterVersion = 'codex/1';

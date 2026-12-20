@@ -1,6 +1,6 @@
 {
   "fixture": "task-subagent",
-  "contract": "facts/v0",
+  "contract": "facts/v1",
   "description": "The main agent spawns a subagent through a Task tool call. The subagent runs in its own context chain under the tool node, so its request rolls up to the tool's scope. The brief, the tool_use block and the returned result originate at the tool. The main chain writes with a 1-hour TTL.",
   "input": {
     "client": "synthetic",

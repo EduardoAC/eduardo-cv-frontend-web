@@ -1,6 +1,6 @@
 {
   "fixture": "cache-rebuild-prefix-change",
-  "contract": "facts/v0",
+  "contract": "facts/v1",
   "description": "An Edit changes the instructions between two requests 30 seconds apart. The system prefix before the change is still read; the new instructions are a first write; the user turn after them was cached before and is written again: a prefix_change rebuild, charged to p/main/@cache_rebuild:prefix_change rather than to the prompt.",
   "input": {
     "client": "synthetic",
