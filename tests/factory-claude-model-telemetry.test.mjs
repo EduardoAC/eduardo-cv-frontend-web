@@ -477,3 +477,26 @@ test('C19: a context-window suffix keeps the configured model, and a single-mode
     modelUsage: { 'unlisted-model': { requests: 1, usage: { total_tokens: 10 } } } };
   assert.ok(modelCohorts([row], new Set(['gpt-6-luna'])).has('codex:gpt-6-luna'));
 });
+
+test('C20: a fork that sorts first by ID does not claim its parent agent messages or timing', (t) => {
+  const s = session(t);
+  const parentFile = path.join(s.directory, s.id, 'subagents', 'agent-bg1.jsonl');
+  // bg1 spawns the fork with its own Agent tool call.
+  const parent = fs.readFileSync(parentFile, 'utf8').trim().split('\n').map((line, index) => index !== 3 ? line
+    : line.replace('"content":[]', '"content":[{"type":"tool_use","id":"t-fork","name":"Agent","input":{}}]'));
+  fs.writeFileSync(parentFile, parent.join('\n') + '\n');
+  // The fork starts later from a copy of bg1's history, then makes one request of its own.
+  const fork = parent.slice(0, 4).map(line => line.replaceAll('"agentId":"bg1"', '"agentId":"a0fork"'));
+  fork.push(JSON.stringify({ ...JSON.parse(parent[1]), agentId: 'a0fork', uuid: 'f9', parentUuid: 's3', timestamp: '2026-12-19T10:02:00.000Z',
+    message: { id: 'mf1', model: SONNET, usage: { input_tokens: 7, output_tokens: 2 }, stop_reason: 'end_turn', content: [] } }));
+  fs.writeFileSync(path.join(s.directory, s.id, 'subagents', 'agent-a0fork.jsonl'), fork.join('\n') + '\n');
+  fs.writeFileSync(path.join(s.directory, s.id, 'subagents', 'agent-a0fork.meta.json'),
+    JSON.stringify({ agentType: 'fork', toolUseId: 't-fork', finished: true }));
+  const [first] = claudeRecords({ transcriptPath: s.transcriptPath });
+  const agents = first.invocations.filter(row => row.kind === 'agent');
+  const forkAgent = agents.find(row => row.capability === 'agents/fork');
+  const parentAgent = agents.find(row => row.capability === 'agents/explore');
+  assert.equal(parentAgent.modelUsage[SONNET].requests, 2, 'the parent keeps its own requests');
+  assert.equal(forkAgent.modelUsage[SONNET].requests, 1, 'the fork owns only its own request');
+  assert.equal(forkAgent.started, '2026-12-19T10:02:00.000Z', 'the fork starts at its own work');
+});

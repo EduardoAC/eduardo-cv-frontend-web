@@ -199,7 +199,26 @@ export function claudeRecords({ transcriptPath, terminalPrompt = null, capture =
     prompt.models = new Set([...prompt.responses.values()].map(({ model }) => model).filter(Boolean));
   }
   const streams = new Map();
-  for (const sub of [...subagents].sort((a, b) => a.agent < b.agent ? -1 : a.agent > b.agent ? 1 : 0)) {
+  // A parent agent claims before any agent its own tool call spawned, so a nested fork that copies the
+  // parent's history never takes the parent's messages. Then the first answer and the agent ID decide.
+  const spawner = new Map(subagents.map(sub => [sub.agent, subagents.find(other => other !== sub && sub.toolUseId
+    && [...other.parsed.prompts.values()].some(row => row.tools.has(sub.toolUseId)))?.agent ?? null]));
+  const depth = (agent, seen = new Set()) => {
+    const up = spawner.get(agent);
+    return up && !seen.has(up) ? 1 + depth(up, seen.add(agent)) : 0;
+  };
+  // An agent spawned by another agent belongs to the prompt that owns its spawner.
+  for (const sub of subagents) {
+    if (ordered.some(prompt => sub.toolUseId && prompt.tools.has(sub.toolUseId))) continue;
+    let up = spawner.get(sub.agent);
+    for (const seen = new Set(); up && spawner.get(up) && !seen.has(up); seen.add(up)) up = spawner.get(up);
+    if (up && spawnedBy.get(up)) spawnedBy.set(sub.agent, spawnedBy.get(up));
+  }
+  const firstAnswer = (sub) => [...sub.parsed.prompts.values()].flatMap(row => [...row.responses.values()])
+    .map(({ at }) => at).filter(Boolean).sort()[0] ?? '\uffff';
+  const claimOrder = [...subagents].sort((a, b) => depth(a.agent) - depth(b.agent)
+    || firstAnswer(a).localeCompare(firstAnswer(b)) || (a.agent < b.agent ? -1 : a.agent > b.agent ? 1 : 0));
+  for (const sub of claimOrder) {
     const own = [...sub.parsed.prompts.values()];
     const responses = new Map();
     for (const row of own) for (const [key, response] of row.responses) {
@@ -241,8 +260,11 @@ export function claudeRecords({ transcriptPath, terminalPrompt = null, capture =
       if (spawnedBy.get(sub.agent) !== prompt.id) continue;
       const { own, responses, tools } = streams.get(sub.agent);
       if (!own.length) continue;
-      const started = own.map(row => row.started).filter(Boolean).sort()[0] ?? null;
-      const finishedAt = own.map(row => row.last).filter(Boolean).sort().at(-1) ?? null;
+      // Timing comes from what the agent itself did, not from history copied from its parent.
+      const owned = [...[...responses.values()].map(({ at }) => at), ...tools.flatMap(({ started: a, finished: b }) => [a, b])]
+        .filter(Boolean).sort();
+      const started = owned[0] ?? own.map(row => row.started).filter(Boolean).sort()[0] ?? null;
+      const finishedAt = owned.at(-1) ?? own.map(row => row.last).filter(Boolean).sort().at(-1) ?? null;
       const models = [...new Set([...responses.values()].map(({ model }) => model).filter(Boolean))];
       const agentId = opaque(session, 'agent', sub.agent);
       const agentModelUsage = modelUsageFromRequests(priced(responses, cards));

@@ -189,8 +189,9 @@ export function captureHealth({ store, codexHome, claudeHome = null, project, si
     }
   } finally { db.close(); }
   let reconciled = 0;
+  let reconcileTraceFailures = 0;
   if (reconcile && pending.length) {
-    for (const turn of pending) reconcile(turn);
+    for (const turn of pending) reconcileTraceFailures += reconcile(turn)?.traceFailures ?? 0;
     const again = openLedger(path.join(store, 'evolution'), true);
     try {
       const check = again.prepare('SELECT outcome FROM prompts WHERE id = ?');
@@ -207,6 +208,7 @@ export function captureHealth({ store, codexHome, claudeHome = null, project, si
   const values = Object.values(byProvider);
   if (values.some((entry) => entry.newReceiptsWithoutPrompt)) failures.push('prompt receipts since the watermark without an indexed prompt');
   if (values.some((entry) => entry.agedStopObserved)) failures.push('aged stop_observed roots not yet swept into history');
+  if (reconcileTraceFailures) failures.push('agent traces that failed validation during reconciliation');
   return { healthy: failures.length === 0, failures, nativeTurns: turns.length, missingCaptures: missing.length,
     awaitingReconciliation: pending.length, reconciled, newCaptureErrors: Math.max(0, errors - acceptedErrors),
     providers: byProvider };
