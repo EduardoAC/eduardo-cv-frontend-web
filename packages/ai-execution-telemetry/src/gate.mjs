@@ -8,6 +8,7 @@
 // Prompts that edit telemetry code (telemetryWork) and --exclude id prefixes are skipped. Cache reads that
 // telemetry tool results carry are reported, not gated.
 import { baseClasses, classNames } from './contract/measures.mjs';
+import { loadSnapshot, rulesFor, snapshotTokens } from './attribution/instructions.mjs';
 import { instructionShare } from './self-cost.mjs';
 
 export const engineEstimator = 'context/1';
@@ -55,12 +56,19 @@ export function promptSelfCost(db, prompt, rules, { root = null, weightsFor = (p
   const total = {};
   for (const part of Object.values(parts)) for (const [m, v] of Object.entries(part)) add(total, m, v);
   const client = head?.client ?? prompt.split(':')[0];
+  // The instruction share is the snapshot of the lines that applied when the prompt ran. Unresolved (or missing):
+  // today's files stand in, and coverage is partial.
+  const snapshot = loadSnapshot(db, prompt);
+  const resolved = snapshot.length ? snapshotTokens(snapshot, rules) : rules.instructions && !rulesFor(rules, client).length ? 0 : null;
+  const reason = encrypted ? 'arguments_encrypted' : resolved === null ? 'instructions_unresolved' : null;
+  if (reason) coverage = 'partial';
   return {
     id: prompt, client, provider, started: head?.started_at ?? null, estimator: engineEstimator, method: 'apportioned', coverage,
-    reason: encrypted ? 'arguments_encrypted' : null, requests,
+    reason, requests,
     telemetryCalls: encrypted ? null : tools.filter((t) => t.telemetry === true).length,
     telemetryWork: tools.some((t) => t.telemetryWork === true),
-    instructionTokens: root ? instructionShare(rules, client, root).tokens : null,
+    instructionTokens: resolved ?? (root ? instructionShare(rules, client, root).tokens : null),
+    instructionSource: snapshot.length ? [...new Set(snapshot.map((e) => e.source))].join('+') : 'current',
     parts: { instructions: classesOf(parts.instructions), tools: classesOf(parts.tools) },
     telemetry: { ...classesOf(total), weighted: weigh(weights, total) },
     prompt: { ...classesOf(own), weighted: weigh(weights, own) },

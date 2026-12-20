@@ -82,7 +82,7 @@ test('Codex capture skips an unchanged rollout and re-indexes a grown one to the
   const { home, sessions, run } = sandbox(t);
   const file = path.join(sessions, mainFile);
   const lines = fs.readFileSync(file, 'utf8').trim().split('\n');
-  fs.writeFileSync(file, `${lines.slice(0, 12).join('\n')}\n${lines[12].slice(0, 20)}`);
+  fs.writeFileSync(file, `${lines.slice(0, 13).join("\n")}\n${lines[13].slice(0, 20)}`);
   const capture = () => JSON.parse(run(['capture', '--client', 'codex', '--transcript', file, '--json']).stdout).result;
   assert.equal(capture().requests, 2, 'a partial last line waits');
   assert.equal(capture().skipped, 1);

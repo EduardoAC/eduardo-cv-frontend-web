@@ -5,6 +5,7 @@
 // clear are encrypted (tags.arguments = 'encrypted'; self-cost coverage partial, reason arguments_encrypted).
 // Sizes are estimates: messages by their text, tool outputs as Codex keeps them in context (see outputTokens).
 // Pure: rows in, nodes and normalised requests out (contract facts/v1 via the context engine).
+import { snapshotFromText } from '../attribution/instructions.mjs';
 import { isTelemetryTool, isTelemetryWork } from '../self-cost.mjs';
 import { estimateTokens } from './claude-code.mjs';
 
@@ -74,7 +75,10 @@ export function codexUsage(usage) {
   return { read, write, write1h: 0, write5m: 0, uncached: input - read - write, output, reasoning: count(usage?.reasoning_output_tokens) };
 }
 
-export function codexRollout(rows, { rules, instructionTokens = 0 }) {
+// Codex shows the always-loaded instructions (AGENTS.md) as a message in the rollout, so the telemetry lines are
+// carved out of that message into the @instructions:telemetry bucket, and each prompt's instruction snapshot is
+// the lines the thread last showed (matched in memory; no text leaves the adapter).
+export function codexRollout(rows, { rules }) {
   const meta = rows.find((r) => r.type === 'session_meta')?.payload ?? {};
   const thread = typeof meta.id === 'string' ? meta.id : null;
   if (!thread || !/^[\w-]{1,80}$/.test(thread)) throw Error('Rollout without a valid session id');
@@ -83,12 +87,17 @@ export function codexRollout(rows, { rules, instructionTokens = 0 }) {
   const tokens = (n, kind) => Math.ceil(n / (kind === 'tool_result' ? rules.bytesPerToken.toolResult : rules.bytesPerToken.prose));
   const nodes = [];
   const created = new Set();
+  const instructions = new Map();
+  let shown = snapshotFromText(rules, 'codex', '');
+  let current = null;
   const node = (n) => { if (!created.has(n.id)) { created.add(n.id); nodes.push(n); } };
   const first = rows.find((r) => typeof r.timestamp === 'string')?.timestamp ?? null;
   node({ id: ids.workflow, parent: null, kind: 'workflow', client: 'codex', provider: 'openai', started: first,
     tags: parent ? { parentWorkflow: codexIds(parent).workflow, agentType: typeof meta.agent_role === 'string' ? meta.agent_role : 'subagent' } : {} });
   const promptOf = (turn, at) => {
     const prompt = ids.prompt(turn);
+    current = prompt;
+    if (!instructions.has(prompt)) instructions.set(prompt, shown);
     node({ id: prompt, parent: ids.workflow, kind: 'prompt', client: 'codex', provider: 'openai', started: at });
     node({ id: ids.agent(prompt), parent: prompt, kind: 'agent', tags: { agentType: parent ? 'subagent' : 'main' }, started: at });
     return prompt;
@@ -111,7 +120,16 @@ export function codexRollout(rows, { rules, instructionTokens = 0 }) {
         window.output.push({ key, kind: 'text', origin: agent, tokens: estimateTokens(textOf(p.content)), entersContext: true });
       } else if (p.type === 'message') {
         const user = p.role === 'user';
-        window.added.push({ key, kind: user ? 'user' : 'instructions', origin: user ? prompt : null, tokens: estimateTokens(textOf(p.content)) });
+        const text = textOf(p.content);
+        const lines = rules.instructions.filter((rule) => rule.clients.includes('codex')).flatMap((rule) => text.split('\n').filter((line) => rule.regex.test(line)));
+        const carved = lines.length ? Math.min(estimateTokens(text), estimateTokens(lines.join('\n'))) : 0;
+        const kind = user ? 'user' : 'instructions';
+        window.added.push({ key, kind, origin: user ? prompt : null, tokens: estimateTokens(text) - carved });
+        if (carved) {
+          window.added.push({ key: `${key}#telemetry`, kind: 'instructions', group: kind, origin: `${ids.workflow}/@instructions:telemetry`, tokens: carved });
+          shown = snapshotFromText(rules, 'codex', text);
+          if (current) instructions.set(current, shown);
+        }
       } else if (p.type === 'reasoning') {
         const summary = textOf(p.summary);
         window.output.push({ key, kind: 'thinking', origin: agent, tokens: estimateTokens(summary), redacted: !!p.encrypted_content && !summary, entersContext: true });
@@ -143,11 +161,11 @@ export function codexRollout(rows, { rules, instructionTokens = 0 }) {
     requests.push({
       id, prompt, scope: agent, bucketScope: ids.workflow, at, native, ttlReported: false, allocatable: true, exact: false,
       reasoningReason: native.reasoning === null ? 'reasoning_not_reported' : null,
-      instructionTokens: requests.length || parent ? 0 : instructionTokens,
+      instructionTokens: 0,
       added: window.added.map((s) => ({ ...s, key: `${id}/${s.key}` })), removed: null, compaction: window.compaction,
       output: window.output.map((s) => ({ ...s, key: `${id}/${s.key}` })), order: null,
     });
     window = { added: [], output: [], compaction: false };
   }
-  return { thread, parent, ids, nodes, requests };
+  return { thread, parent, ids, nodes, requests, instructions };
 }

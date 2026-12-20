@@ -193,3 +193,38 @@ test('retention keeps whichever is larger: the newest 50 views or the last 14 da
   const written = writeView(path.join(dir, 'views'), { prompt: 'x', metrics: {}, tree: { id: 'x', kind: 'prompt', scope: { total: 0, cache_read: 0, cache_write: 0, uncached: 0, output: 0 }, origin: {}, children: [] } }, { now });
   assert.ok(fs.existsSync(written.json) && fs.existsSync(written.html));
 });
+
+test('instruction snapshots: what applied when the prompt ran, from Git history on backfill and the files on a live capture', async (t) => {
+  const { loadSnapshot } = await import('../src/attribution/instructions.mjs');
+  const { promptSelfCost } = await import('../src/gate.mjs');
+  const dir = temp(t);
+  const repo = path.join(dir, 'repo');
+  fs.mkdirSync(repo);
+  const git = (args, date) => spawnSync('git', ['-C', repo, ...args], { encoding: 'utf8',
+    env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date, GIT_AUTHOR_NAME: 'a', GIT_AUTHOR_EMAIL: 'a@example.invalid', GIT_COMMITTER_NAME: 'a', GIT_COMMITTER_EMAIL: 'a@example.invalid' } });
+  git(['init', '-q']);
+  const old = 'the telemetry hook writes a long summary of every request\n';
+  fs.writeFileSync(path.join(repo, 'AGENTS.md'), `intro\n${old}`);
+  git(['add', 'AGENTS.md']); git(['commit', '-qm', 'one'], '2025-12-31T00:00:00Z');
+  fs.writeFileSync(path.join(repo, 'AGENTS.md'), 'intro\nthe telemetry hook logs\n');
+  git(['add', 'AGENTS.md']); git(['commit', '-qm', 'two'], '2026-01-02T00:00:00Z');
+  fs.mkdirSync(path.join(dir, 'transcripts'));
+  const transcript = writeSession(path.join(dir, 'transcripts'));
+  const run = (home, root, options) => { const db = openStore(home); try { captureSession(db, { transcript, rules, root, ...options }); return loadSnapshot(db, p1); } finally { db.close(); } };
+  // Backfill: the prompt (2026-01-01) ran under the first commit's line, not today's file.
+  const [history] = run(path.join(dir, 'h1'), repo, { history: true });
+  assert.deepEqual([history.source, history.bytes, history.lines], ['git', Buffer.byteLength(old), 1]);
+  // A live capture of a recent prompt reads the file as it is; a re-index keeps the first snapshot.
+  const at = () => '2026-01-01T10:05:00.000Z';
+  const [live] = run(path.join(dir, 'h2'), repo, { now: at });
+  assert.deepEqual([live.source, live.bytes], ['capture', Buffer.byteLength('the telemetry hook logs\n')]);
+  assert.deepEqual(run(path.join(dir, 'h2'), repo, { history: true, reset: true, now: at })[0].source, 'capture');
+  // Outside Git: unresolved, and the self-cost view reports partial coverage with the reason.
+  const plain = path.join(dir, 'plain');
+  fs.mkdirSync(plain);
+  const [none] = run(path.join(dir, 'h3'), plain, { history: true });
+  assert.deepEqual([none.source, none.bytes, none.reason], ['unresolved', null, 'git_unavailable']);
+  const db = openStore(path.join(dir, 'h3'), { readOnly: true });
+  try { const cost = promptSelfCost(db, p1, rules, { root: plain }); assert.deepEqual([cost.coverage, cost.reason], ['partial', 'instructions_unresolved']); }
+  finally { db.close(); }
+});

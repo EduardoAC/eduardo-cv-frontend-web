@@ -4,10 +4,10 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { codexAdapterVersion, codexIds, codexRollout } from '../adapters/codex.mjs';
-import { instructionShare } from '../self-cost.mjs';
 import { transaction } from '../store/store.mjs';
 import { newStream } from './context.mjs';
 import { createIndexer } from './index.mjs';
+import { saveSnapshot } from './instructions.mjs';
 
 const rowsOf = (text) => {
   const rows = [];
@@ -42,7 +42,7 @@ export function captureRollout(db, { rollout, rules, root, reset = false, option
     return { sources: 0, rows: 0, requests: 0, skipped: 1 };
   }
   const rows = rowsOf(text);
-  const { thread, nodes, requests } = codexRollout(rows, { rules, instructionTokens: instructionShare(rules, 'codex', root).tokens });
+  const { thread, nodes, requests, instructions } = codexRollout(rows, { rules });
   transaction(db, () => {
     resetThread(db, thread, rollout);
     const indexer = createIndexer(db, { now });
@@ -50,6 +50,9 @@ export function captureRollout(db, { rollout, rules, root, reset = false, option
     const state = newStream(codexIds(thread).workflow);
     for (const request of requests) indexer.request(state, request, options);
     indexer.flush();
+    // The rollout shows what applied, so its snapshot replaces any earlier one of the thread's prompts.
+    for (const prompt of instructions.keys()) db.prepare('DELETE FROM instruction_snapshots WHERE prompt_id = ?').run(prompt);
+    for (const [prompt, entries] of instructions) saveSnapshot(db, prompt, 'codex', entries, now());
     db.prepare(`INSERT INTO index_checkpoints (source, client, path, adapter, byte_offset, size, mtime_ms, head_sha256, updated_at, state)
       VALUES (?, 'codex', ?, ?, ?, ?, ?, ?, ?, NULL)`).run(rollout, rollout, codexAdapterVersion, end, stat.size, Math.round(stat.mtimeMs), head, now());
   });

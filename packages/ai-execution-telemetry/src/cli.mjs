@@ -148,7 +148,7 @@ const commands = {
       for (const transcript of files) {
         const started = performance.now();
         const stats = client === 'codex' ? captureRollout(db, { rollout: transcript, rules: settings.rules, root: settings.root, reset: !!flags.reset })
-          : captureSession(db, { transcript, rules: settings.rules, root: settings.root, final: true, reset: !!flags.reset });
+          : captureSession(db, { transcript, rules: settings.rules, root: settings.root, final: true, reset: !!flags.reset, history: true });
         totals.sessions++; totals.ms += Math.round(performance.now() - started);
         for (const key of ['sources', 'rows', 'requests', 'skipped']) totals[key] += stats[key];
       }

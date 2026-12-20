@@ -9,6 +9,26 @@ import { instructionShare, isTelemetryTool, isTelemetryWork } from '../self-cost
 import { transaction } from '../store/store.mjs';
 import { newStream } from './context.mjs';
 import { createIndexer } from './index.mjs';
+import { gitResolver, loadSnapshot, rulesFor, saveSnapshot, snapshotNow, snapshotTokens } from './instructions.mjs';
+
+// Prompts captured live started at most this long ago: their instruction files are read as they are now.
+const liveWindowMs = 6 * 3_600_000;
+
+// The instruction snapshot of each new prompt: the files now for a live capture of a recent prompt, else the
+// project's Git history at the prompt's start. Returns the tokens per prompt for the engine (current files when
+// a snapshot is unresolved; the self-cost view then reports partial coverage).
+export function instructionSnapshots(db, { prompts, client, rules, root, history, now, resolver }) {
+  const fallback = instructionShare(rules, client, root).tokens;
+  const tokens = new Map();
+  for (const { id, started } of prompts) {
+    if (!loadSnapshot(db, id).length && rulesFor(rules, client).length) {
+      const live = !history && started && Date.parse(now()) - Date.parse(started) <= liveWindowMs;
+      saveSnapshot(db, id, client, live ? snapshotNow(rules, client, root) : rulesFor(rules, client).map((rule) => resolver()(rule, started)), now());
+    }
+    tokens.set(id, snapshotTokens(loadSnapshot(db, id), rules) ?? fallback);
+  }
+  return tokens;
+}
 
 export const adapterVersion = 'claude-code/1';
 
@@ -70,10 +90,13 @@ export function resetSession(db, session, files) {
 }
 
 // Index what is new in a session. final: the session's main stream is complete up to its end (Stop, backfill).
-export function captureSession(db, { transcript, rules, root, final = true, reset = false, options = {}, now = () => new Date().toISOString() }) {
+// history: resolve instruction snapshots of new prompts from Git history (backfill), never from today's files.
+export function captureSession(db, { transcript, rules, root, final = true, reset = false, history = false, options = {}, now = () => new Date().toISOString() }) {
   const session = path.basename(transcript, '.jsonl');
   const ids = claudeIds(session);
-  const instructionTokens = instructionShare(rules, 'claude-code', root).tokens;
+  let git = null;
+  const resolver = () => (git ??= gitResolver(root));
+  const promptStart = db.prepare("SELECT id, started_at AS started FROM nodes WHERE id = ? AND kind = 'prompt'");
   const getCheckpoint = db.prepare('SELECT * FROM index_checkpoints WHERE source = ?');
   const putCheckpoint = db.prepare(`INSERT INTO index_checkpoints (source, client, path, adapter, byte_offset, size, mtime_ms, head_sha256, updated_at, state)
     VALUES (?, 'claude-code', ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (source) DO UPDATE SET byte_offset = excluded.byte_offset, size = excluded.size,
@@ -117,11 +140,17 @@ export function captureSession(db, { transcript, rules, root, final = true, rese
         indexer.nodes([{ id: spawn.agent, parent: spawn.parent, kind: 'agent', client: 'claude-code', provider: 'anthropic',
           tags: { agentType: source.type ?? 'unknown' } }]);
       }
-      const stream = claudeStream({ ids, spawn, rules, isTelemetryTool, isTelemetryWork, instructionTokens,
+      const stream = claudeStream({ ids, spawn, rules, isTelemetryTool, isTelemetryWork, instructionTokens: 0,
         owned: (message) => !!exists.get(ids.request(message)), state: saved?.adapter ?? null });
       stream.feed(rows);
       const { nodes, requests } = stream.drain({ final: source.final });
       indexer.nodes(nodes);
+      // The main stream's instruction share comes from the snapshot of each request's prompt; subagents carry none.
+      if (!spawn) {
+        const prompts = [...new Set([...nodes.filter((n) => n.kind === 'prompt').map((n) => n.id), ...requests.map((r) => r.prompt)])].map((id) => nodes.find((n) => n.id === id) ?? promptStart.get(id) ?? { id, started: null });
+        const tokens = instructionSnapshots(db, { prompts, client: 'claude-code', rules, root, history, now, resolver });
+        for (const request of requests) request.instructionTokens = tokens.get(request.prompt) ?? 0;
+      }
       const engine = saved?.engine ?? newStream(source.stream);
       for (const request of requests) indexer.request(engine, request, options);
       putCheckpoint.run(source.file, source.file, adapterVersion, end, size, Math.round(stat.mtimeMs), head, now(),

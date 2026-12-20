@@ -31,14 +31,14 @@ test('init, migrate and status follow the CLI contract from any directory', (t) 
   const home = path.join(dir, 'home');
   const status0 = envelope(aiet(['status', '--home', home, '--json'], { cwd: dir }), 'status');
   assert.equal(status0.result.exists, false);
-  assert.deepEqual(status0.result.pending, ['0001_initial.sql', '0002_linear_context.sql']);
+  assert.deepEqual(status0.result.pending, ['0001_initial.sql', '0002_linear_context.sql', '0003_instruction_snapshots.sql']);
   assert.ok(!fs.existsSync(home), 'status creates nothing');
   const init = envelope(aiet(['init', '--home', home, '--json'], { cwd: dir }), 'migrate');
-  assert.deepEqual(init.result.applied, ['0001_initial.sql', '0002_linear_context.sql']);
+  assert.deepEqual(init.result.applied, ['0001_initial.sql', '0002_linear_context.sql', '0003_instruction_snapshots.sql']);
   const again = envelope(aiet(['migrate', '--json'], { cwd: dir, env: { AIET_HOME: home } }), 'migrate');
   assert.deepEqual(again.result.applied, [], 'AIET_HOME selects the same home; migrate is idempotent');
   const status = envelope(aiet(['status', '--json', '--home', home], { cwd: os.tmpdir() }), 'status');
-  assert.equal(status.result.schemaVersion, 2);
+  assert.equal(status.result.schemaVersion, 3);
   assert.equal(status.result.rows.self_cost, 0);
 });
 

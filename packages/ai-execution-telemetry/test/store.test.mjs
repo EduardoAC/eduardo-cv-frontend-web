@@ -25,7 +25,7 @@ test('openStore creates an owner-only WAL store with every table, idempotently',
   assert.ok(!fs.existsSync(home));
   const db = openStore(home);
   try {
-    assert.deepEqual(Object.keys(rowCounts(db)).sort(), ['context_segments', 'facts', 'index_checkpoints', 'node_aggregates', 'nodes',
+    assert.deepEqual(Object.keys(rowCounts(db)).sort(), ['context_segments', 'facts', 'index_checkpoints', 'instruction_snapshots', 'node_aggregates', 'nodes',
       'prompt_node_aggregates', 'request_splits', 'schema_migrations', 'segments', 'self_cost', 'self_cost_facts']);
     assert.equal(db.prepare('PRAGMA journal_mode').get().journal_mode, 'wal');
     assert.deepEqual(migrate(db), [], 'a second migrate applies nothing');
