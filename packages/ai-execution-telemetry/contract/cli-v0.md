@@ -33,6 +33,10 @@ Bins `ai-execution-telemetry` and `aiet` run `src/cli.mjs`. They work from any d
 | `backfill` | Index past transcripts, reading a configured ledger read-only. | later |
 | `export --out <dir> --profile public\|private` | Write versioned JSON and `manifest.json` ([export.v0](export.v0.schema.json)). | later |
 
+## Storage
+
+Linear in requests and segments ([migration 0002](../src/store/migrations/0002_linear_context.sql)): `context_segments` holds each segment once per (stream, content_key); `request_splits` holds each request's split offsets; `facts` holds native request values and execution-node shares; carry goes to `prompt_node_aggregates` per (prompt, node, measure). Drill-down recomputes per-request shares. **Deprecated:** 0001's `segments` and `node_aggregates` stay empty.
+
 ## Measures
 
 The measure names, units and rules are in [facts.v0](facts.v0.schema.json) (`x-measures`, `x-rules`). Self-cost uses the same measures. It is recorded per part (`instructions`, `tools`, `total`) with the prompt's own `tokens.input_equivalent` for its share. Its method is `estimate` and the estimator version is stored with it.

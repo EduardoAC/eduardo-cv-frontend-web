@@ -54,18 +54,31 @@ for (const { file, doc } of fixtures) {
       const input = inputMeasures.reduce((sum, m) => sum + (request.native[m] ?? 0), 0);
       assert.equal(request.context.reduce((sum, s) => sum + s.tokens, 0), input, `${request.id} context`);
     }
+    const kinds = new Map(nodes.map((n) => [n.id, n.kind]));
+    const requestIds = new Set(requests.map((r) => r.id));
     const value = new Map();
     for (const [node, measure, amount, method, coverage, reason] of doc.expected.facts) {
       const key = `${node}|${measure}`;
       assert.ok(!value.has(key), `duplicate fact ${key}`);
       value.set(key, amount);
-      assert.ok(ids.has(node) || segmentIds.has(node), `unknown node ${node}`);
       assert.equal(amount === null, coverage === 'none', `${key}: null value iff coverage none`);
       assert.equal(reason === null, coverage === 'full', `${key}: reason iff coverage is not full`);
-      if (requests.some((r) => r.id === node)) assert.equal(method, 'native', `${key}: requests carry native facts`);
-      else assert.notEqual(method, 'native', `${key}: segments are apportioned or estimated`);
+      if (requestIds.has(node)) { assert.equal(method, 'native', `${key}: requests carry native facts`); continue; }
+      // No per-request segment facts: the only other facts are execution nodes' non-carry shares.
+      assert.ok(['workflow', 'prompt', 'phase', 'agent', 'skill', 'tool'].includes(kinds.get(node)), `${key}: execution node`);
+      assert.notEqual(method, 'native', `${key}: execution nodes are apportioned or estimated`);
+      assert.notEqual(measure, 'tokens.cache_read', `${key}: carry goes to aggregates only`);
     }
     const get = (node, measure) => value.get(`${node}|${measure}`);
+    const share = new Map();
+    for (const [request, segment, measure, amount, , coverage, reason] of doc.expected.shares) {
+      const key = `${request}/${segment}|${measure}`;
+      assert.ok(segmentIds.has(`${request}/${segment}`), `unknown segment ${request}/${segment}`);
+      assert.ok(!share.has(key), `duplicate share ${key}`);
+      assert.equal(reason === null, coverage === 'full', `${key}: reason iff coverage is not full`);
+      share.set(key, amount);
+    }
+    const shareOf = (node, measure) => share.get(`${node}|${measure}`);
     for (const request of requests) {
       for (const measure of Object.keys(measures)) {
         const native = request.native[measure];
@@ -75,13 +88,29 @@ for (const { file, doc } of fixtures) {
           continue;
         }
         assert.equal(get(request.id, measure) ?? 0, native ?? 0, `${request.id} ${measure} native`);
-        // Rule 5: a request's children sum exactly to its native value, per measure.
-        const children = [...request.context, ...request.output].reduce((sum, s) => sum + (get(`${request.id}/${s.id}`, measure) ?? 0), 0);
+        // Rule 5: a request's shares sum exactly to its native value, per measure.
+        const children = [...request.context, ...request.output].reduce((sum, s) => sum + (shareOf(`${request.id}/${s.id}`, measure) ?? 0), 0);
         assert.equal(children, native ?? 0, `${request.id} ${measure} conservation`);
       }
     }
     for (const rebuild of doc.expected.rebuilds) {
-      assert.equal(get(`${rebuild.request}/${rebuild.segment}`, rebuild.measure), rebuild.value, `rebuild ${rebuild.segment}`);
+      assert.equal(shareOf(`${rebuild.request}/${rebuild.segment}`, rebuild.measure), rebuild.value, `rebuild ${rebuild.segment}`);
+    }
+    const origin = new Map([...requests.flatMap((r) => [...r.context, ...r.output].map((s) => [`${r.id}/${s.id}`, s.origin]))]);
+    const byOrigin = new Map();
+    for (const [request, segment, measure, amount] of doc.expected.shares) {
+      const node = origin.get(`${request}/${segment}`);
+      if (node === null || !amount) continue;
+      const totals = byOrigin.get(node) ?? {};
+      totals[measure] = (totals[measure] ?? 0) + amount;
+      byOrigin.set(node, totals);
+    }
+    // Execution-node facts are exactly their non-carry origin totals.
+    for (const [node, totals] of byOrigin) {
+      if (!kinds.has(node)) continue;
+      for (const [measure, amount] of Object.entries(totals)) {
+        if (measure !== 'tokens.cache_read') assert.equal(get(node, measure), amount, `${node} ${measure} fact`);
+      }
     }
     const within = (id, ancestor) => { for (let at = id; at; at = parent.get(at)) if (at === ancestor) return true; return false; };
     for (const [node, expected] of Object.entries(doc.expected.scope)) {
@@ -94,13 +123,6 @@ for (const { file, doc } of fixtures) {
       const nonZero = Object.fromEntries(Object.entries(totals).filter(([, v]) => v !== 0));
       assert.deepEqual(nonZero, expected, `scope ${node}`);
     }
-    const origin = new Map([...requests.flatMap((r) => [...r.context, ...r.output].map((s) => [`${r.id}/${s.id}`, s.origin]))]);
-    for (const [node, expected] of Object.entries(doc.expected.origin)) {
-      const totals = {};
-      for (const [fact, measure, amount] of doc.expected.facts) {
-        if (origin.get(fact) === node && amount) totals[measure] = (totals[measure] ?? 0) + amount;
-      }
-      assert.deepEqual(totals, expected, `origin ${node}`);
-    }
+    for (const [node, expected] of Object.entries(doc.expected.origin)) assert.deepEqual(byOrigin.get(node) ?? {}, expected, `origin ${node}`);
   });
 }

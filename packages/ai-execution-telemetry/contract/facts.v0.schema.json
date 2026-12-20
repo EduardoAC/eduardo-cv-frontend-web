@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:ai-execution-telemetry:contract:facts:v0",
   "title": "Execution facts v0",
-  "description": "Measure-agnostic facts over an attribution tree. A fact is (node, measure, unit, value, method, coverage). Requests carry native values; their segment children carry apportioned or estimated shares that sum exactly to the native value per measure. A new measure adds rows and bumps this version, never columns.",
+  "description": "Measure-agnostic facts over an attribution tree. A fact is (node, measure, unit, value, method, coverage). Requests carry native values; execution nodes carry the apportioned or estimated output, cache writes and uncached input of the content they originate. Context segments are stored once per (stream, content_key), each request keeps only its split offsets, and cache-read carry is aggregated per (prompt, node, measure); per-request segment shares are recomputed on demand and sum exactly to the native value per measure. A new measure adds rows and bumps this version, never columns.",
   "x-measures": {
     "tokens.uncached": { "unit": "token", "description": "Input tokens neither read from nor written to the prompt cache." },
     "tokens.cache_read": { "unit": "token", "description": "Input tokens read from the prompt cache." },
@@ -16,11 +16,12 @@
   "x-rules": {
     "inputOrder": "A request's context is laid out in order and split as [cache_read][cache_write.1h][cache_write.5m][uncached].",
     "apportion": "Native N over estimates e_i: floor(N*e_i/sum e); the remainder goes one token each to the largest fractional parts, ties to the earlier segment.",
-    "output": "Output blocks share tokens.output by estimate. A redacted thinking block takes the residual (native minus visible estimates) with coverage partial and reason reasoning_redacted.",
-    "origin": "tool_use blocks and tool results originate at their tool node; text and thinking at the request's scope parent; user text at its prompt; client text has no origin.",
-    "rebuild": "A cache write on a segment already cached earlier in the same context chain is a rebuild: compaction if one happened in between, else prefix_change if the context before it changed, else ttl_expiry.",
+    "output": "Output blocks share tokens.output by estimate. A redacted thinking block takes the residual (native minus visible estimates) with coverage partial and reason thinking_redacted.",
+    "origin": "tool_use blocks and tool results originate at their tool node; text, thinking and compaction summaries at the request's scope parent; user text at its prompt; client text has no origin (stored under the agent's @harness bucket).",
+    "rebuild": "A cache write on a segment already cached (read or written) earlier in the same context chain is a rebuild: compaction if one happened in between, else ttl_expiry if the gap since the chain's previous request exceeds the TTL of its writes, else prefix_change; unknown when the TTL is not reported. On estimated segments a rebuild is flagged only when the write exceeds the context growth by more than max(growth, min(20000, previous input / 2)).",
+    "storage": "No per-request segment rows or nodes: segments once per (stream, content_key) with added and removed request; requests keep split offsets; carry goes to prompt_node_aggregates only.",
     "scope": "A node's scope total sums the native facts of the requests in its subtree; null if any is null.",
-    "originTotal": "A node's origin total sums the segment facts whose origin is that node."
+    "originTotal": "A node's origin total sums the segment shares whose origin is that node, per prompt in which they were incurred."
   },
   "type": "object",
   "required": ["schema", "nodes", "facts"],
@@ -44,11 +45,11 @@
     "coverage": { "enum": ["full", "partial", "none"] },
     "reason": {
       "description": "Why coverage is not full.",
-      "enum": ["reasoning_not_reported", "reasoning_redacted", "ttl_not_reported", "arguments_encrypted", "main_stream_only",
+      "enum": ["reasoning_not_reported", "thinking_redacted", "ttl_not_reported", "arguments_encrypted", "main_stream_only",
         "instructions_only", "compacted", "transcript_missing", "estimator_failed", null]
     },
     "nodeKind": { "enum": ["workflow", "prompt", "phase", "agent", "skill", "tool", "request", "segment"] },
-    "rebuildCause": { "enum": ["ttl_expiry", "prefix_change", "compaction"] },
+    "rebuildCause": { "enum": ["ttl_expiry", "prefix_change", "compaction", "unknown"] },
     "segmentKind": {
       "enum": ["system", "instructions", "user", "assistant", "text", "thinking", "tool_use", "tool_result", "skill", "summary"]
     },
@@ -113,6 +114,21 @@
         "output": { "type": "array", "items": { "$ref": "#/$defs/segmentInput" } }
       }
     },
+    "expectedShare": {
+      "description": "Drill-down oracle, never stored: [request, segment, measure, value, method, coverage, reason]. Zero shares are omitted.",
+      "type": "array",
+      "minItems": 7,
+      "prefixItems": [
+        { "$ref": "#/$defs/id" },
+        { "$ref": "#/$defs/id" },
+        { "$ref": "#/$defs/measure" },
+        { "type": "integer", "minimum": 0 },
+        { "enum": ["apportioned", "estimate"] },
+        { "$ref": "#/$defs/coverage" },
+        { "$ref": "#/$defs/reason" }
+      ],
+      "items": false
+    },
     "expectedFact": {
       "description": "[node, measure, value, method, coverage, reason]; the unit follows from x-measures. Zero facts are omitted.",
       "type": "array",
@@ -149,10 +165,11 @@
         },
         "expected": {
           "type": "object",
-          "required": ["facts", "rebuilds", "scope", "origin"],
+          "required": ["facts", "shares", "rebuilds", "scope", "origin"],
           "additionalProperties": false,
           "properties": {
             "facts": { "type": "array", "items": { "$ref": "#/$defs/expectedFact" } },
+            "shares": { "type": "array", "items": { "$ref": "#/$defs/expectedShare" } },
             "rebuilds": {
               "type": "array",
               "items": {

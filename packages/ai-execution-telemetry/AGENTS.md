@@ -1,6 +1,6 @@
 # ai-execution-telemetry: architecture
 
-Project-neutral execution telemetry for AI agents: measures per model request, attributed to workflow, prompt, phase, agent, skill, tool. Tokens first. No model work. Don't explore; read this.
+Project-neutral telemetry for AI agents: per-request measures attributed to workflow, prompt, phase, agent, skill, tool. Tokens first. No model work. Don't explore; read this.
 
 ## Layout
 - `contract/`: schemas, `cli-v0.md`, defaults, migration lock, `fixtures/` (source of truth).
@@ -8,7 +8,7 @@ Project-neutral execution telemetry for AI agents: measures per model request, a
 - `src/attribution/`: context ledger, scopes, cache rebuilds.
 - `src/store/`: `telemetry.sqlite`, `migrations/NNNN_name.sql`, WAL, lock.
 - `src/cli.mjs`: sole interface; bins `ai-execution-telemetry`, `aiet`.
-- `scripts/check.mjs`; `test/` (`node --test`, synthetic data).
+- `scripts/check.mjs`; `test/` (`npm test`, synthetic data).
 
 ## Model
 Fact = (node, measure, unit, value, method, coverage). Token classes are measures; a new measure adds rows and a schema bump.
@@ -18,7 +18,7 @@ Fact = (node, measure, unit, value, method, coverage). Token classes are measure
 2. No import resolves outside this package.
 3. No host-project names in src/, contract/, scripts/, test/, README.md.
 4. Write only under `--home` and `--out`; other databases are read-only.
-5. A request's children sum exactly to its native value, per measure.
+5. Segments once per stream; request shares sum to native.
 6. Migrations are numbered and additive; applied files never change.
 7. Public export: aggregates only (no paths, text, args, request rows).
 8. Hooks print nothing (Codex: `{}`).

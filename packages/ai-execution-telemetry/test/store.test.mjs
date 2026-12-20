@@ -25,11 +25,11 @@ test('openStore creates an owner-only WAL store with every table, idempotently',
   assert.ok(!fs.existsSync(home));
   const db = openStore(home);
   try {
-    assert.deepEqual(Object.keys(rowCounts(db)).sort(), ['facts', 'index_checkpoints', 'node_aggregates', 'nodes', 'schema_migrations',
-      'segments', 'self_cost', 'self_cost_facts']);
+    assert.deepEqual(Object.keys(rowCounts(db)).sort(), ['context_segments', 'facts', 'index_checkpoints', 'node_aggregates', 'nodes',
+      'prompt_node_aggregates', 'request_splits', 'schema_migrations', 'segments', 'self_cost', 'self_cost_facts']);
     assert.equal(db.prepare('PRAGMA journal_mode').get().journal_mode, 'wal');
     assert.deepEqual(migrate(db), [], 'a second migrate applies nothing');
-    assert.equal(schemaState(db).version, 1);
+    assert.equal(schemaState(db).version, listMigrations().length);
   } finally { db.close(); }
   assert.equal(fs.statSync(home).mode & 0o077, 0);
   assert.equal(fs.statSync(databasePath(home)).mode & 0o077, 0);
@@ -46,6 +46,22 @@ test('facts enforce the contract: methods, null iff coverage none, reason iff no
     assert.throws(() => insert.run('r1', 'tokens.cache_read', 'token', null, 'native', 'full', null));
     assert.throws(() => insert.run('r1', 'tokens.cache_write.5m', 'token', 5, 'estimate', 'partial', null));
     assert.throws(() => insert.run('missing', 'tokens.output', 'token', 1, 'native', 'full', null), 'foreign keys are on');
+  } finally { db.close(); }
+});
+
+test('0002 stores segments once per (stream, content_key) and requests only as split offsets', (t) => {
+  const db = openStore(tempHome(t));
+  try {
+    db.exec("INSERT INTO nodes (id, kind) VALUES ('p', 'prompt'), ('r1', 'request')");
+    const segment = db.prepare(`INSERT INTO context_segments (stream, content_key, kind, origin, added_request, added_seq, position, est_size)
+      VALUES ('main', ?, 'user', 'p', 'r1', 1, ?, 10)`);
+    segment.run('s:u1', 0);
+    assert.throws(() => segment.run('s:u1', 1), 'one row per (stream, content_key)');
+    const split = db.prepare(`INSERT INTO request_splits (request_id, prompt_id, stream, seq, retained_end, read_end, write_1h_end,
+      write_5m_end, input_end, output, ttl_reported) VALUES ('r1', 'p', 'main', 1, 0, ?, ?, ?, ?, 5, 1)`);
+    assert.throws(() => split.run(10, 5, 5, 10), 'offsets are ordered');
+    split.run(0, 0, 10, 10);
+    assert.equal(db.prepare('SELECT count(*) AS n FROM index_checkpoints WHERE state IS NULL').get().n, 0);
   } finally { db.close(); }
 });
 
