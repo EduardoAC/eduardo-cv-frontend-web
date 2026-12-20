@@ -284,7 +284,7 @@ function TokenAttribution({ payload }: { payload: JsonRow }) {
     </Table>}
     {rows(trend.periods).length > 0 && <>
       <h3>Telemetry self-cost around {text(step.label)}</h3>
-      <p>{text(step.label)} landed at <time dateTime={text(step.at, '')}>{text(step.at)}</time>. {text(trend.basis, '')}</p>
+      <p>{text(step.label)} landed on <time dateTime={text(step.day, '')}>{text(step.day)}</time> (UTC). {text(trend.basis, '')}</p>
       <Table label="Self-cost by period" caption={'Telemetry self-cost before and after ' + text(step.label)}
         head={['Client', 'Period', 'Days (UTC)', 'Prompts', 'Self-cost', 'Share', 'Median prompt share']}>
         {rows(trend.periods).filter(row => finite(row.prompts)).map(row => <tr key={text(row.provider) + text(row.period)}>

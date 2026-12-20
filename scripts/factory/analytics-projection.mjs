@@ -417,9 +417,9 @@ function addCapabilities(db, put, cohort, published, cutoff) {
 const clientLabels = { 'claude-code': 'Claude Code', codex: 'Codex' };
 const ratio = (part, whole) => whole ? Math.round(10_000 * part / whole) / 10_000 : null;
 const percent = value => value === null || value === undefined ? 'unavailable' : (100 * value).toFixed(1) + '%';
-// Self-cost steps the trend is read against. The public export carries the UTC day only, so the step's own day
-// holds prompts from both sides and is reported apart.
-export const selfCostStep = { label: 'Step 1', at: '2026-12-20T08:53:42.000Z' };
+// Self-cost steps the trend is read against, by UTC day: public analytics carry days, never a time of day. The
+// export carries the day only too, so the step's own day holds prompts from both sides and is reported apart.
+export const selfCostStep = { label: 'Step 1', day: '2026-12-20' };
 const telemetryClasses = ['tokens.cache_read', 'tokens.cache_write', 'tokens.uncached', 'tokens.output'];
 const classTotal = measures => telemetryClasses.reduce((n, measure) => n + (measures?.[measure]?.value ?? 0), 0);
 const middle = values => {
@@ -431,7 +431,7 @@ const upper = values => values.length ? [...values].sort((x, y) => x - y)[Math.m
 
 /** Per-prompt public rows (export/v1.2 rollup-prompt.json) as a daily self-cost trend and periods around the step. */
 export function selfCostTrend(prompts, step = selfCostStep) {
-  const stepDay = step.at.slice(0, 10);
+  const stepDay = step.day;
   const rows = prompts.filter(row => typeof row.key.day === 'string').map(row => ({ provider: clientLabels[row.key.client] ?? row.key.client,
     day: row.key.day, total: classTotal(row.measures), self: classTotal(row.telemetry) }));
   const summary = list => {
@@ -454,7 +454,7 @@ export function selfCostTrend(prompts, step = selfCostStep) {
         through: list.length ? [...list].sort((x, y) => y.day.localeCompare(x.day))[0].day : null, ...summary(list) });
     }
   }
-  return { step: { label: step.label, at: step.at, day: stepDay },
+  return { step: { label: step.label, day: stepDay },
     basis: 'Telemetry self-cost over all attributed tokens, per UTC day. The export has no time of day: the step day mixes prompts from before and after the step.',
     days, periods };
 }
@@ -518,7 +518,8 @@ export function tokenAttribution(telemetry) {
         confidence: lowConfidence ? 'low-confidence estimate' : 'estimate' });
     }
   }
-  return { source: { schema: manifest.schema, generatedAt: manifest.generatedAt, exportDigest: telemetry.digest,
+  // The export's own time stays private: the source names its UTC day only.
+  return { source: { schema: manifest.schema, generatedOn: manifest.generatedAt.slice(0, 10), exportDigest: telemetry.digest,
     basis: 'Public ai-execution-telemetry export: aggregates by client, origin kind, agent type, skill and tool.' },
   clients, capabilities: rows, selfCostTrend: selfCostTrend(telemetry.rollups.prompt), workflows: workflowCost(telemetry.rollups.prompt),
   coverage: coverage(clients.length, clients.length) };

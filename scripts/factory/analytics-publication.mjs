@@ -49,9 +49,9 @@ for (const key of [
   'observedUsage', 'failureCount', 'retryCount', 'directInvocationCount', 'changedOn', 'investmentTokens',
   'tokensSavedPerAcceptedExecution', 'executionsToRecover', 'sampleSize', 'effort', 'cache',
   'rubric', 'quality', 'status', 'baseline', 'candidate', 'estimatedSavings', 'count', 'costMethod', 'reason', 'dimension', 'attributionBasis', 'direction',
-  'schema', 'generatedAt', 'exportDigest', 'cacheWriteTokens', 'cacheHitRatio', 'cacheRebuild', 'selfCost', 'share',
+  'schema', 'generatedOn', 'exportDigest', 'cacheWriteTokens', 'cacheHitRatio', 'cacheRebuild', 'selfCost', 'share',
   'sharedShare', 'p50', 'p90', 'max', 'ceiling', 'enforced', 'calibration', 'kinds',
-  'selfCostTrend', 'step', 'at', 'days', 'periods', 'period', 'prompts', 'selfCostTokens', 'medianPromptShare', 'workflows',
+  'selfCostTrend', 'step', 'days', 'periods', 'period', 'prompts', 'selfCostTokens', 'medianPromptShare', 'workflows',
   'medianTokens', 'p90Tokens', 'maxTokens', 'top', 'rank',
 ]) allowedValues.add(key);
 for (const kind of ['agents', 'skills', 'tools']) {

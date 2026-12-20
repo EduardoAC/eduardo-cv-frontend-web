@@ -120,7 +120,10 @@ test('A9: token attribution reads only the public telemetry export and maps it o
   assert.ok(!attribution.capabilities.some((row) => row.kind === 'skill'), 'skill window rows are calls already counted as tools');
   // Self-cost trend by UTC day around Step 1: its own day is reported apart.
   const trend = attribution.selfCostTrend;
-  assert.deepEqual(trend.step, { label: 'Step 1', at: '2026-12-20T08:53:42.000Z', day: '2026-12-20' });
+  assert.deepEqual(trend.step, { label: 'Step 1', day: '2026-12-20' });
+  // Public analytics carry UTC days, never a time of day: the step and the export's own time included.
+  assert.equal(attribution.source.generatedOn, '2026-12-20');
+  assert.doesNotMatch(JSON.stringify(attribution), /\d{4}-\d\d-\d\dT\d\d:/);
   assert.deepEqual(trend.periods.filter((row) => row.provider === 'Claude Code').map((row) => [row.period, row.prompts, row.totalTokens, row.selfCostTokens, row.share]),
     [['before', 1, 575, 110, 0.1913], ['step-day', 1, 345, 5, 0.0145], ['after', 1, 130, 0, 0]]);
   assert.deepEqual(trend.days.map((row) => [row.provider, row.day]), [['Claude Code', '2026-12-19'], ['Claude Code', '2026-12-20'],
