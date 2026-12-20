@@ -148,4 +148,5 @@ test('native capture indexes the reported model without asserting a verified ser
   assert.equal(captured.configuredModel, 'requested-model');
   assert.equal(captured.servedModel, null);
   assert.equal(captured.usage.total_tokens, 10);
+  assert.equal(captured.usage.cache_write_input_tokens, 0, 'a Codex row records its cache writes, 0 included');
 });

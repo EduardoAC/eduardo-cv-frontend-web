@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { externalPath } from '../factory-telemetry.mjs';
 import { reconcileResponses } from './usage.mjs';
@@ -323,9 +324,12 @@ async function main(event) {
   if (event.hook_event_name === 'Interrupt') return collect(event, [], store);
   const submit = event.hook_event_name === 'UserPromptSubmit';
   const { captureManifest, indexCapture } = await import('./factory-manifest.mjs');
-  const index = (file, signal, evidence) => indexCapture(store, file, event.session_id,
-    signal === 'UserPromptSubmit' ? captureManifest(project) : null, evidence,
-    signal === 'UserPromptSubmit' ? event.prompt : undefined);
+  let indexed = null;
+  const index = (file, signal, evidence) => {
+    indexed = indexCapture(store, file, event.session_id,
+      signal === 'UserPromptSubmit' ? captureManifest(project) : null, evidence,
+      signal === 'UserPromptSubmit' ? event.prompt : undefined);
+  };
   const recordReceipt = () => {
     if (submit) collect(event, [], store, undefined, receivedAt, undefined, undefined, index);
   };
@@ -352,6 +356,20 @@ async function main(event) {
   if (metadata.payload.parent_thread_id || metadata.payload.source?.subagent) return;
   const links = nativeAgentLinks(sessions, project, metadata.payload, store);
   collect(event, rows, store, links.read, receivedAt, links.children, links.hasNewAttempt, index);
+  if (event.hook_event_name === 'Stop' && indexed) startCodexCloseout(store, indexed, { rollout: file, thread: event.session_id, turn: event.turn_id });
+}
+
+// Zero-token closeout for Codex: Codex hooks are synchronous, so indexing the rollout (aiet capture --client codex)
+// and the summary run in a detached process and the hook returns {} at once. Never fails the capture.
+function startCodexCloseout(store, prompt, { rollout = null, thread = null, turn = null } = {}) {
+  try {
+    const script = fileURLToPath(new URL('./self-cost.mjs', import.meta.url));
+    const scope = rollout && typeof thread === 'string' && typeof turn === 'string' ? ['--rollout', rollout, '--thread', thread, '--turn', turn] : [];
+    spawn(process.execPath, [script, 'codex-closeout', '--id', prompt, ...scope], { detached: true, stdio: 'ignore',
+      env: { ...process.env, FACTORY_TELEMETRY_ROOT: store } }).unref();
+  } catch {
+    countCaptureFailure('summary-failed', store);
+  }
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {

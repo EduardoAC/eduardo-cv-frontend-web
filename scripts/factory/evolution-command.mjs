@@ -144,7 +144,11 @@ try {
     case 'upgrade': result = migrationAudit(db); break;
     case 'publish': {
       const { publishAnalytics } = await import('./analytics-publication.mjs');
-      result = publishAnalytics(db, externalPath(args[0]), args[1], args[2], externalPath);
+      // publish <target> <cutoff> [approval] [--telemetry-export <dir>]: the public ai-execution-telemetry export.
+      const at = args.indexOf('--telemetry-export');
+      const telemetry = at >= 0 ? args[at + 1] : null;
+      const positional = at >= 0 ? args.filter((_, index) => index !== at && index !== at + 1) : args;
+      result = publishAnalytics(db, externalPath(positional[0]), positional[1], positional[2], externalPath, telemetry);
       break;
     }
     case 'backup': result = await backupLedger(db, externalPath(args[0])); break;

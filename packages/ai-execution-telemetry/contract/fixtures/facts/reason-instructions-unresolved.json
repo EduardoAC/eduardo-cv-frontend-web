@@ -1,0 +1,12 @@
+{
+  "schema": "facts/v1.1",
+  "nodes": [
+    { "id": "w", "kind": "workflow", "parent": null },
+    { "id": "w:p", "kind": "prompt", "parent": "w" },
+    { "id": "w:p/main", "kind": "agent", "parent": "w:p" },
+    { "id": "w/@instructions:telemetry", "kind": "segment", "parent": "w" }
+  ],
+  "facts": [
+    { "node": "w/@instructions:telemetry", "measure": "tokens.uncached", "unit": "token", "value": 120, "method": "estimate", "coverage": "partial", "reason": "instructions_unresolved", "estimator": "context/1" }
+  ]
+}

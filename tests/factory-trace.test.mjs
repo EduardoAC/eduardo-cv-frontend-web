@@ -218,3 +218,8 @@ test('adapts retained v1 tools with omitted optional timestamps and unavailable 
   assert.equal(result.spans[tool].exclusive, null);
   assert.equal(result.spans[tool].reason, 'legacy_tool_request_ownership_unverified');
 });
+
+test('the pinned trace contract version matches the package (aiet trace version)', async () => {
+  const { aietTrace } = await import('../scripts/factory/aiet.mjs');
+  assert.equal(aietTrace('version').trace, TRACE_VERSION);
+});

@@ -98,3 +98,24 @@ export function readApprovedBreakdowns(executions) {
   assert.equal(result.size, Object.keys(approvals.digests).length, 'Approved breakdown is absent from the public catalogue.');
   return result;
 }
+
+/** An aggregate breakdown from the public telemetry export: the same node vocabulary as an approved trace
+ * breakdown, with the export's names and class measures, and children that sum exactly to the native root. */
+export function validateExportBreakdown(view) {
+  keys(view, ['version', 'mode', 'execution', 'cutoff', 'rootScope', 'nodes']);
+  assert.ok(view.version === '2.0.0' && view.mode === 'export' && typeof view.execution === 'string' && count(view.rootScope),
+    'Invalid telemetry export breakdown.');
+  let children = 0;
+  for (const [index, node] of view.nodes.entries()) {
+    keys(node, ['id', 'parent', 'kind', 'capability', 'name', 'exclusive', 'inclusive', 'duration', 'status', 'retryOf', 'coverage', 'methods', 'measures']);
+    assert.ok(node.id === 'b' + index && breakdownKinds.has(node.kind) && (index === 0
+      ? node.parent === null && node.kind === 'prompt' && node.exclusive === view.rootScope : node.parent === 'b0' && node.kind !== 'prompt'),
+    'Invalid telemetry export hierarchy.');
+    assert.ok(coverage.has(node.coverage) && node.methods.length === 1 && methods.has(node.methods[0])
+      && (node.kind === 'shared') === (node.methods[0] === 'shared_unattributed') && count(node.exclusive), 'Invalid telemetry export evidence.');
+    assert.ok(node.capability === null || capabilities.has(kinds[node.kind] + ':' + node.capability), 'Unapproved public capability.');
+    if (index) children += node.exclusive;
+  }
+  assert.equal(children, view.rootScope, 'Telemetry export origins differ from the native total.');
+  return view;
+}

@@ -252,6 +252,33 @@
       ]
     },
     {
+      "id": "token-attribution",
+      "file": "analytics/token-attribution.json",
+      "pageFamily": "analytics",
+      "section": "token attribution",
+      "optional": true,
+      "requiredPayloadFields": [
+        "source",
+        "clients",
+        "capabilities",
+        "coverage"
+      ],
+      "rowFields": [
+        "provider",
+        "kind",
+        "name",
+        "slug",
+        "totalTokens",
+        "contextTokens",
+        "outputTokens",
+        "estimatedShare",
+        "confidence"
+      ],
+      "acceptanceTests": [
+        "A9"
+      ]
+    },
+    {
       "id": "categories",
       "file": "analytics/categories.json",
       "pageFamily": "analytics",

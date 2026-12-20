@@ -1,0 +1,536 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai-execution-telemetry:contract:export:v1.2",
+  "title": "Export v1.2",
+  "description": "What `export --out <dir>` writes: manifest.json plus one JSON file per view. The public profile holds aggregates only: no node ids, paths, text, arguments or request rows. The private profile may add the attribution tree. v1.1 (additive over v1): the manifest reports calibration per client and segment kind, and the shared share per client against its ceiling. v1.2 (additive over v1.1): rollup-prompt.json in both profiles; public rows are one per prompt, keyed by client, the prompt's UTC day and an opaque workflow hash (keyed HMAC, never the id), with the prompt's telemetry self-cost beside its totals. rollup-skill.json keys each row by part: load (the skill nodes: their load and carry) or window (calls in the skill's approximate activity window). The manifest names facts/v1.1. rollup-tool.json (public) shows every MCP tool as mcp unless the project config lists it in publicTools.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/manifest"
+    },
+    {
+      "$ref": "#/$defs/rollup"
+    },
+    {
+      "$ref": "#/$defs/tree"
+    }
+  ],
+  "$defs": {
+    "profile": {
+      "enum": [
+        "public",
+        "private"
+      ]
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "measureValue": {
+      "type": "object",
+      "required": [
+        "value",
+        "unit",
+        "method",
+        "coverage",
+        "estimatedShare"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unit": {
+          "enum": [
+            "token",
+            "input_token_equivalent"
+          ]
+        },
+        "method": {
+          "description": "The weakest method among the summed facts.",
+          "enum": [
+            "native",
+            "derived",
+            "apportioned",
+            "estimate"
+          ]
+        },
+        "coverage": {
+          "enum": [
+            "full",
+            "partial",
+            "none"
+          ]
+        },
+        "estimatedShare": {
+          "description": "Share of value from apportioned or estimated facts, 0 to 1.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "manifest": {
+      "type": "object",
+      "required": [
+        "schema",
+        "kind",
+        "profile",
+        "generatedAt",
+        "generator",
+        "schemas",
+        "estimators",
+        "source",
+        "calibration",
+        "files",
+        "sharedShare"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "export/v1.2"
+        },
+        "kind": {
+          "const": "manifest"
+        },
+        "profile": {
+          "$ref": "#/$defs/profile"
+        },
+        "generatedAt": {
+          "type": "string"
+        },
+        "generator": {
+          "type": "object",
+          "required": [
+            "name",
+            "version"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "const": "ai-execution-telemetry"
+            },
+            "version": {
+              "type": "string"
+            }
+          }
+        },
+        "schemas": {
+          "type": "object",
+          "required": [
+            "facts",
+            "store"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "facts": {
+              "enum": [
+                "facts/v1",
+                "facts/v1.1"
+              ]
+            },
+            "store": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "estimators": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source": {
+          "type": "object",
+          "required": [
+            "ledgerSha256"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "ledgerSha256": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/sha256"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "calibration": {
+          "description": "Report only (aiet calibrate): estimate error |estimate / actual - 1| against the target, overall, per segment kind and per client and segment kind. A p90 is the uncertainty of the estimated (apportioned) share of a view.",
+          "type": "object",
+          "required": [
+            "target",
+            "steps",
+            "p50",
+            "p90",
+            "kinds",
+            "clients"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "target": {
+              "type": "number"
+            },
+            "steps": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "p50": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "p90": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "kinds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "kind",
+                  "steps",
+                  "p50",
+                  "p90"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "type": "string"
+                  },
+                  "steps": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "p50": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "p90": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            },
+            "clients": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "client",
+                  "steps",
+                  "p50",
+                  "p90",
+                  "kinds"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "client": {
+                    "type": "string"
+                  },
+                  "steps": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "p50": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "p90": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "kinds": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "kind",
+                        "steps",
+                        "p50",
+                        "p90"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "kind": {
+                          "type": "string"
+                        },
+                        "steps": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "p50": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "p90": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "kind",
+              "rows",
+              "sha256"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9._-]*\\.json$"
+              },
+              "kind": {
+                "enum": [
+                  "rollup",
+                  "tree"
+                ]
+              },
+              "rows": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sha256": {
+                "$ref": "#/$defs/sha256"
+              }
+            }
+          }
+        },
+        "sharedShare": {
+          "description": "Share of a prompt's tokens the engine could not attribute to one segment (@shared), per client, against the ceiling. enforced: the ceiling fails aiet calibrate for this client; otherwise report only (a client whose calibration p90 is over 0.3 and whose estimates are not native-backed).",
+          "type": "object",
+          "required": [
+            "ceiling",
+            "clients"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "ceiling": {
+              "type": "number"
+            },
+            "clients": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "client",
+                  "prompts",
+                  "p50",
+                  "p90",
+                  "max",
+                  "over",
+                  "enforced",
+                  "pass"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "client": {
+                    "type": "string"
+                  },
+                  "prompts": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "p50": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "p90": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "max": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "over": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "enforced": {
+                    "type": "boolean"
+                  },
+                  "pass": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "rollup": {
+      "type": "object",
+      "required": [
+        "schema",
+        "kind",
+        "profile",
+        "by",
+        "rows"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "export/v1.2"
+        },
+        "kind": {
+          "const": "rollup"
+        },
+        "profile": {
+          "$ref": "#/$defs/profile"
+        },
+        "by": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-zA-Z0-9_]{0,40}$"
+          },
+          "description": "Key fields of every row. rollup-prompt.json (public): client, day (UTC date, YYYY-MM-DD) and workflow (an opaque 16-hex hash)."
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "key",
+              "count",
+              "measures"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean",
+                    "null"
+                  ]
+                }
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "measures": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/$defs/measureValue"
+                }
+              },
+              "telemetry": {
+                "description": "rollup-prompt.json only: the prompt's telemetry self-cost (telemetry-tagged origins and the @instructions:telemetry bucket), per measure; a subset of measures.",
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/$defs/measureValue"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tree": {
+      "type": "object",
+      "required": [
+        "schema",
+        "kind",
+        "profile",
+        "nodes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "export/v1.2"
+        },
+        "kind": {
+          "const": "tree"
+        },
+        "profile": {
+          "const": "private"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "kind",
+              "parent",
+              "measures"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "parent": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tags": {
+                "type": "object"
+              },
+              "measures": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/$defs/measureValue"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

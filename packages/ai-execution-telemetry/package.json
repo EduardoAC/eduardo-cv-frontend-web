@@ -1,0 +1,18 @@
+{
+  "name": "ai-execution-telemetry",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Deterministic token-cost attribution for coding agents. Project-neutral.",
+  "type": "module",
+  "bin": {
+    "ai-execution-telemetry": "src/cli.mjs",
+    "aiet": "src/cli.mjs"
+  },
+  "engines": {
+    "node": ">=24.12.0"
+  },
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "fixture": "skill-then-tools",
+  "contract": "facts/v1",
+  "description": "A Skill tool call activates a skill. Its body enters the context (origin: the skill) and the following requests and their tool calls run in the skill's scope, so they roll up to the skill. The skill body is uncached once, then written.",
+  "input": {
+    "client": "synthetic",
+    "provider": "anthropic",
+    "nodes": [
+      { "id": "w", "kind": "workflow", "parent": null },
+      { "id": "p", "kind": "prompt", "parent": "w" },
+      { "id": "p/main", "kind": "agent", "parent": "p" },
+      { "id": "t:skill", "kind": "tool", "parent": "p/main", "tags": { "tool": "Skill" } },
+      { "id": "k:pdf", "kind": "skill", "parent": "p/main", "tags": { "skill": "pdf" } },
+      { "id": "t:bash", "kind": "tool", "parent": "k:pdf", "tags": { "tool": "Bash" } }
+    ],
+    "requests": [
+      {
+        "id": "r1", "parent": "p/main", "chain": "main", "at": "2026-01-01T00:00:00Z",
+        "native": { "tokens.uncached": 20, "tokens.cache_read": 0, "tokens.cache_write": 1000, "tokens.cache_write.5m": 1000, "tokens.cache_write.1h": 0, "tokens.output": 20, "tokens.reasoning": null },
+        "nativeReasons": { "tokens.reasoning": "reasoning_not_reported" },
+        "context": [
+          { "id": "s:sys", "kind": "system", "origin": null, "tokens": 1000 },
+          { "id": "s:u1", "kind": "user", "origin": "p", "tokens": 20 }
+        ],
+        "output": [{ "id": "o:skill", "kind": "tool_use", "origin": "t:skill", "tokens": 20 }]
+      },
+      {
+        "id": "r2", "parent": "k:pdf", "chain": "main", "at": "2026-01-01T00:00:05Z",
+        "native": { "tokens.uncached": 400, "tokens.cache_read": 1000, "tokens.cache_write": 40, "tokens.cache_write.5m": 40, "tokens.cache_write.1h": 0, "tokens.output": 30, "tokens.reasoning": null },
+        "nativeReasons": { "tokens.reasoning": "reasoning_not_reported" },
+        "context": [
+          { "id": "s:sys", "kind": "system", "origin": null, "tokens": 1000 },
+          { "id": "s:u1", "kind": "user", "origin": "p", "tokens": 20 },
+          { "id": "s:a1-skill", "kind": "tool_use", "origin": "t:skill", "tokens": 20 },
+          { "id": "s:skill-body", "kind": "skill", "origin": "k:pdf", "tokens": 400 }
+        ],
+        "output": [{ "id": "o:bash", "kind": "tool_use", "origin": "t:bash", "tokens": 30 }]
+      },
+      {
+        "id": "r3", "parent": "k:pdf", "chain": "main", "at": "2026-01-01T00:00:15Z",
+        "native": { "tokens.uncached": 100, "tokens.cache_read": 1040, "tokens.cache_write": 430, "tokens.cache_write.5m": 430, "tokens.cache_write.1h": 0, "tokens.output": 10, "tokens.reasoning": null },
+        "nativeReasons": { "tokens.reasoning": "reasoning_not_reported" },
+        "context": [
+          { "id": "s:sys", "kind": "system", "origin": null, "tokens": 1000 },
+          { "id": "s:u1", "kind": "user", "origin": "p", "tokens": 20 },
+          { "id": "s:a1-skill", "kind": "tool_use", "origin": "t:skill", "tokens": 20 },
+          { "id": "s:skill-body", "kind": "skill", "origin": "k:pdf", "tokens": 400 },
+          { "id": "s:a2-bash", "kind": "tool_use", "origin": "t:bash", "tokens": 30 },
+          { "id": "s:bash-result", "kind": "tool_result", "origin": "t:bash", "tokens": 100 }
+        ],
+        "output": [{ "id": "o:text", "kind": "text", "origin": "k:pdf", "tokens": 10 }]
+      }
+    ]
+  },
+  "expected": {
+    "facts": [
+      ["r1", "tokens.uncached", 20, "native", "full", null],
+      ["r1", "tokens.cache_write.5m", 1000, "native", "full", null],
+      ["r1", "tokens.cache_write", 1000, "native", "full", null],
+      ["r1", "tokens.output", 20, "native", "full", null],
+      ["r1", "tokens.reasoning", null, "native", "none", "reasoning_not_reported"],
+      ["r2", "tokens.uncached", 400, "native", "full", null],
+      ["r2", "tokens.cache_read", 1000, "native", "full", null],
+      ["r2", "tokens.cache_write.5m", 40, "native", "full", null],
+      ["r2", "tokens.cache_write", 40, "native", "full", null],
+      ["r2", "tokens.output", 30, "native", "full", null],
+      ["r2", "tokens.reasoning", null, "native", "none", "reasoning_not_reported"],
+      ["r3", "tokens.uncached", 100, "native", "full", null],
+      ["r3", "tokens.cache_read", 1040, "native", "full", null],
+      ["r3", "tokens.cache_write.5m", 430, "native", "full", null],
+      ["r3", "tokens.cache_write", 430, "native", "full", null],
+      ["r3", "tokens.output", 10, "native", "full", null],
+      ["r3", "tokens.reasoning", null, "native", "none", "reasoning_not_reported"],
+      ["p", "tokens.uncached", 20, "apportioned", "full", null],
+      ["t:skill", "tokens.output", 20, "apportioned", "full", null],
+      ["p", "tokens.cache_write.5m", 20, "apportioned", "full", null],
+      ["p", "tokens.cache_write", 20, "apportioned", "full", null],
+      ["t:skill", "tokens.cache_write.5m", 20, "apportioned", "full", null],
+      ["t:skill", "tokens.cache_write", 20, "apportioned", "full", null],
+      ["k:pdf", "tokens.uncached", 400, "apportioned", "full", null],
+      ["t:bash", "tokens.output", 30, "apportioned", "full", null],
+      ["k:pdf", "tokens.cache_write.5m", 400, "apportioned", "full", null],
+      ["k:pdf", "tokens.cache_write", 400, "apportioned", "full", null],
+      ["t:bash", "tokens.cache_write.5m", 30, "apportioned", "full", null],
+      ["t:bash", "tokens.cache_write", 30, "apportioned", "full", null],
+      ["t:bash", "tokens.uncached", 100, "apportioned", "full", null],
+      ["k:pdf", "tokens.output", 10, "apportioned", "full", null]
+    ],
+    "shares": [
+      ["r1", "s:sys", "tokens.cache_write.5m", 1000, "apportioned", "full", null],
+      ["r1", "s:sys", "tokens.cache_write", 1000, "apportioned", "full", null],
+      ["r1", "s:u1", "tokens.uncached", 20, "apportioned", "full", null],
+      ["r1", "o:skill", "tokens.output", 20, "apportioned", "full", null],
+      ["r2", "s:sys", "tokens.cache_read", 1000, "apportioned", "full", null],
+      ["r2", "s:u1", "tokens.cache_write.5m", 20, "apportioned", "full", null],
+      ["r2", "s:u1", "tokens.cache_write", 20, "apportioned", "full", null],
+      ["r2", "s:a1-skill", "tokens.cache_write.5m", 20, "apportioned", "full", null],
+      ["r2", "s:a1-skill", "tokens.cache_write", 20, "apportioned", "full", null],
+      ["r2", "s:skill-body", "tokens.uncached", 400, "apportioned", "full", null],
+      ["r2", "o:bash", "tokens.output", 30, "apportioned", "full", null],
+      ["r3", "s:sys", "tokens.cache_read", 1000, "apportioned", "full", null],
+      ["r3", "s:u1", "tokens.cache_read", 20, "apportioned", "full", null],
+      ["r3", "s:a1-skill", "tokens.cache_read", 20, "apportioned", "full", null],
+      ["r3", "s:skill-body", "tokens.cache_write.5m", 400, "apportioned", "full", null],
+      ["r3", "s:skill-body", "tokens.cache_write", 400, "apportioned", "full", null],
+      ["r3", "s:a2-bash", "tokens.cache_write.5m", 30, "apportioned", "full", null],
+      ["r3", "s:a2-bash", "tokens.cache_write", 30, "apportioned", "full", null],
+      ["r3", "s:bash-result", "tokens.uncached", 100, "apportioned", "full", null],
+      ["r3", "o:text", "tokens.output", 10, "apportioned", "full", null]
+    ],
+    "rebuilds": [],
+    "scope": {
+      "k:pdf": { "tokens.uncached": 500, "tokens.cache_read": 2040, "tokens.cache_write": 470, "tokens.cache_write.5m": 470, "tokens.output": 40, "tokens.reasoning": null },
+      "p/main": { "tokens.uncached": 520, "tokens.cache_read": 2040, "tokens.cache_write": 1470, "tokens.cache_write.5m": 1470, "tokens.output": 60, "tokens.reasoning": null }
+    },
+    "origin": {
+      "t:skill": { "tokens.output": 20, "tokens.cache_write": 20, "tokens.cache_write.5m": 20, "tokens.cache_read": 20 },
+      "k:pdf": { "tokens.uncached": 400, "tokens.cache_write": 400, "tokens.cache_write.5m": 400, "tokens.output": 10 },
+      "t:bash": { "tokens.output": 30, "tokens.cache_write": 30, "tokens.cache_write.5m": 30, "tokens.uncached": 100 },
+      "p": { "tokens.uncached": 20, "tokens.cache_write": 20, "tokens.cache_write.5m": 20, "tokens.cache_read": 20 }
+    }
+  }
+}

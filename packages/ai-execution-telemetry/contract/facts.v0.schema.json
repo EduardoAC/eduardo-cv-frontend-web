@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai-execution-telemetry:contract:facts:v0",
+  "title": "Execution facts v0",
+  "description": "Measure-agnostic facts over an attribution tree. A fact is (node, measure, unit, value, method, coverage). Requests carry native values; execution nodes carry the apportioned or estimated output, cache writes and uncached input of the content they originate. Context segments are stored once per (stream, content_key), each request keeps only its split offsets, and cache-read carry is aggregated per (prompt, node, measure); per-request segment shares are recomputed on demand and sum exactly to the native value per measure. A new measure adds rows and bumps this version, never columns.",
+  "x-measures": {
+    "tokens.uncached": { "role": "base", "unit": "token", "description": "Input tokens neither read from nor written to the prompt cache." },
+    "tokens.cache_read": { "role": "base", "unit": "token", "description": "Input tokens read from the prompt cache." },
+    "tokens.cache_write": { "role": "base", "partitionedBy": ["tokens.cache_write.5m", "tokens.cache_write.1h"], "unit": "token", "description": "All input tokens written to the prompt cache. Where the client reports the TTL, the sum of its TTL parts, stored alongside them." },
+    "tokens.cache_write.5m": { "role": "subset_of:tokens.cache_write", "unit": "token", "description": "Input tokens written to the cache with a 5-minute TTL." },
+    "tokens.cache_write.1h": { "role": "subset_of:tokens.cache_write", "unit": "token", "description": "Input tokens written to the cache with a 1-hour TTL." },
+    "tokens.output": { "role": "base", "unit": "token", "description": "Output tokens, reasoning included." },
+    "tokens.reasoning": { "role": "subset_of:tokens.output", "unit": "token", "description": "Reasoning tokens, a subset of tokens.output. Null with a reason when the client does not report them." },
+    "tokens.input_equivalent": { "role": "derived_from:tokens.uncached,tokens.cache_read,tokens.cache_write.5m,tokens.cache_write.1h,tokens.cache_write,tokens.output", "unit": "input_token_equivalent", "description": "Price-weighted sum of the token classes, in uncached-input tokens. Weights, not money." }
+  },
+  "x-rules": {
+    "inputOrder": "A request's context is laid out in order and split as [cache_read][cache_write.1h][cache_write.5m][uncached].",
+    "apportion": "Native N over estimates e_i: floor(N*e_i/sum e); the remainder goes one token each to the largest fractional parts, ties to the earlier segment.",
+    "output": "Output blocks share tokens.output by estimate. A redacted thinking block takes the residual (native minus visible estimates) with coverage partial and reason thinking_redacted.",
+    "origin": "tool_use blocks and tool results originate at their tool node; text, thinking and compaction summaries at the request's scope parent; user text at its prompt; client text has no origin (stored under the agent's @harness bucket).",
+    "rebuild": "A cache write on a segment already cached (read or written) earlier in the same context chain is a rebuild: compaction if one happened in between, else ttl_expiry if the gap since the chain's previous request exceeds the TTL of its writes, else prefix_change; unknown when the TTL is not reported. A rebuild's cache writes (base and TTL parts) originate at the scope's @cache_rebuild:<cause> node, not at the segment's origin, so origin totals still sum to native. On estimated segments a rebuild is flagged only when the write exceeds the context growth by more than max(growth, min(20000, previous input / 2)).",
+    "roles": "Every measure has a role: base, subset_of:<measure> (counted inside it) or derived_from:<measures>. Totals sum base measures of one unit only; a node that stores a subset also stores its base.",
+    "storage": "No per-request segment rows or nodes: segments once per (stream, content_key) with added and removed request; requests keep split offsets; carry goes to prompt_node_aggregates only.",
+    "scope": "A node's scope total sums the native facts of the requests in its subtree; null if any is null.",
+    "originTotal": "A node's origin total sums the segment shares whose origin is that node, per prompt in which they were incurred."
+  },
+  "type": "object",
+  "required": ["schema", "nodes", "facts"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "facts/v0" },
+    "nodes": { "type": "array", "items": { "$ref": "#/$defs/node" } },
+    "facts": { "type": "array", "items": { "$ref": "#/$defs/fact" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "minLength": 1, "pattern": "^[\\w.:/@#-]{1,200}$" },
+    "measure": {
+      "enum": ["tokens.uncached", "tokens.cache_read", "tokens.cache_write", "tokens.cache_write.5m", "tokens.cache_write.1h",
+        "tokens.output", "tokens.reasoning", "tokens.input_equivalent"]
+    },
+    "unit": { "enum": ["token", "input_token_equivalent"] },
+    "method": {
+      "description": "native: the client's counter. derived: exact arithmetic on native values. apportioned: a native total split by estimates; children still sum exactly. estimate: a heuristic, labelled as one.",
+      "enum": ["native", "derived", "apportioned", "estimate"]
+    },
+    "coverage": { "enum": ["full", "partial", "none"] },
+    "reason": {
+      "description": "Why coverage is not full.",
+      "enum": ["reasoning_not_reported", "thinking_redacted", "ttl_not_reported", "arguments_encrypted", "main_stream_only",
+        "instructions_only", "compacted", "transcript_missing", "estimator_failed", null]
+    },
+    "nodeKind": { "enum": ["workflow", "prompt", "phase", "agent", "skill", "tool", "request", "segment"] },
+    "rebuildCause": { "enum": ["ttl_expiry", "prefix_change", "compaction", "unknown"] },
+    "segmentKind": {
+      "enum": ["system", "instructions", "user", "assistant", "text", "thinking", "tool_use", "tool_result", "skill", "summary"]
+    },
+    "tags": { "type": "object", "propertyNames": { "pattern": "^[a-z][a-zA-Z0-9_]{0,40}$" }, "additionalProperties": { "type": ["string", "number", "boolean"] } },
+    "node": {
+      "type": "object",
+      "required": ["id", "kind", "parent"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "$ref": "#/$defs/nodeKind" },
+        "parent": { "type": ["string", "null"] },
+        "origin": { "type": ["string", "null"] },
+        "tags": { "$ref": "#/$defs/tags" }
+      }
+    },
+    "fact": {
+      "type": "object",
+      "required": ["node", "measure", "unit", "value", "method", "coverage", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "node": { "$ref": "#/$defs/id" },
+        "measure": { "$ref": "#/$defs/measure" },
+        "unit": { "$ref": "#/$defs/unit" },
+        "value": { "type": ["number", "null"] },
+        "method": { "$ref": "#/$defs/method" },
+        "coverage": { "$ref": "#/$defs/coverage" },
+        "reason": { "$ref": "#/$defs/reason" },
+        "estimator": { "type": "string" }
+      }
+    },
+    "measures": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/measure" },
+      "additionalProperties": { "type": ["integer", "null"], "minimum": 0 }
+    },
+    "segmentInput": {
+      "type": "object",
+      "required": ["id", "kind", "origin", "tokens"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "$ref": "#/$defs/segmentKind" },
+        "origin": { "type": ["string", "null"] },
+        "tokens": { "type": ["integer", "null"], "minimum": 0 },
+        "redacted": { "type": "boolean" }
+      }
+    },
+    "requestInput": {
+      "type": "object",
+      "required": ["id", "parent", "chain", "at", "native", "context", "output"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "parent": { "$ref": "#/$defs/id" },
+        "chain": { "type": "string", "minLength": 1 },
+        "at": { "type": "string", "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(?:\\.\\d+)?Z$" },
+        "tags": { "$ref": "#/$defs/tags" },
+        "native": { "$ref": "#/$defs/measures" },
+        "nativeReasons": { "type": "object", "additionalProperties": { "$ref": "#/$defs/reason" } },
+        "context": { "type": "array", "items": { "$ref": "#/$defs/segmentInput" } },
+        "output": { "type": "array", "items": { "$ref": "#/$defs/segmentInput" } }
+      }
+    },
+    "expectedShare": {
+      "description": "Drill-down oracle, never stored: [request, segment, measure, value, method, coverage, reason]. Zero shares are omitted.",
+      "type": "array",
+      "minItems": 7,
+      "prefixItems": [
+        { "$ref": "#/$defs/id" },
+        { "$ref": "#/$defs/id" },
+        { "$ref": "#/$defs/measure" },
+        { "type": "integer", "minimum": 0 },
+        { "enum": ["apportioned", "estimate"] },
+        { "$ref": "#/$defs/coverage" },
+        { "$ref": "#/$defs/reason" }
+      ],
+      "items": false
+    },
+    "expectedFact": {
+      "description": "[node, measure, value, method, coverage, reason]; the unit follows from x-measures. Zero facts are omitted.",
+      "type": "array",
+      "minItems": 6,
+      "prefixItems": [
+        { "$ref": "#/$defs/id" },
+        { "$ref": "#/$defs/measure" },
+        { "type": ["integer", "null"], "minimum": 0 },
+        { "$ref": "#/$defs/method" },
+        { "$ref": "#/$defs/coverage" },
+        { "$ref": "#/$defs/reason" }
+      ],
+      "items": false
+    },
+    "fixture": {
+      "type": "object",
+      "required": ["fixture", "contract", "description", "input", "expected"],
+      "additionalProperties": false,
+      "properties": {
+        "$schema": { "type": "string" },
+        "fixture": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "contract": { "const": "facts/v0" },
+        "description": { "type": "string", "minLength": 1 },
+        "input": {
+          "type": "object",
+          "required": ["client", "provider", "nodes", "requests"],
+          "additionalProperties": false,
+          "properties": {
+            "client": { "type": "string" },
+            "provider": { "type": "string" },
+            "nodes": { "type": "array", "items": { "$ref": "#/$defs/node" } },
+            "requests": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/requestInput" } }
+          }
+        },
+        "expected": {
+          "type": "object",
+          "required": ["facts", "shares", "rebuilds", "scope", "origin"],
+          "additionalProperties": false,
+          "properties": {
+            "facts": { "type": "array", "items": { "$ref": "#/$defs/expectedFact" } },
+            "shares": { "type": "array", "items": { "$ref": "#/$defs/expectedShare" } },
+            "rebuilds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["request", "segment", "cause", "measure", "value"],
+                "additionalProperties": false,
+                "properties": {
+                  "request": { "$ref": "#/$defs/id" },
+                  "segment": { "$ref": "#/$defs/id" },
+                  "cause": { "$ref": "#/$defs/rebuildCause" },
+                  "measure": { "$ref": "#/$defs/measure" },
+                  "value": { "type": "integer", "minimum": 1 }
+                }
+              }
+            },
+            "scope": { "type": "object", "additionalProperties": { "$ref": "#/$defs/measures" } },
+            "origin": { "type": "object", "additionalProperties": { "$ref": "#/$defs/measures" } }
+          }
+        }
+      }
+    }
+  }
+}

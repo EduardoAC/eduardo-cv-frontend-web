@@ -1,0 +1,43 @@
+# CLI contract v0
+
+Bins `ai-execution-telemetry` and `aiet` run `src/cli.mjs`. They work from any directory. v0 can still change; v1 freezes it.
+
+## Resolution
+
+- **Home:** `--home`, else `AIET_HOME`, else the project file's `home`, else `~/.local/share/ai-execution-telemetry`. The store is `<home>/telemetry.sqlite` (WAL, owner-only).
+- **Project:** `--project <file|dir>`, else the nearest `.ai-execution-telemetry.json` above the working directory. It is optional and follows [project-config.v0](project-config.v0.schema.json). Its lists extend [defaults.v0.json](defaults.v0.json) and its objects override it key by key.
+- **Global flags:** `--home`, `--project`, `--out`, `--json`.
+
+## Output
+
+- `--json` prints one envelope that follows [cli.v0](cli.v0.schema.json). Without it, the CLI prints at most a few lines of text.
+- Exit codes: 0 ok, 1 gate failed, 2 usage error (also `gate` without limits, code `config`), 3 runtime or other config error.
+- Hook commands print nothing, even on failure, and exit 0. A Codex hook gets `{}`. Failures go to `<home>/hook-errors.json`, under the home resolved by the order above. With `--json` (host scripts only, never the client) a hook prints its envelope: the recorded cost, or `ok: false` with code `hook`.
+
+## Commands
+
+| Command | Contract | v0 |
+| --- | --- | --- |
+| `init` | Create the home (0700) and the store, and apply migrations. Idempotent. | yes |
+| `migrate` | Apply pending migrations from `src/store/migrations/` in one transaction. A changed applied migration is an error. | yes |
+| `status` | Show home, project, schema version, pending migrations and row counts per table. | yes |
+| `self-cost prompt --prompt <id>` | One prompt's telemetry self-cost from the engine: its origin view restricted to telemetry (as `rollup --tag telemetry`), parts `instructions` and `tools`, per class, with input-equivalent weights, telemetry calls, telemetry work and requests. Read-only. | yes |
+| `self-cost show [--id <prefix>] [--last N]` | Show stored estimator v1 rows (`self-cost/1`, retired). | yes |
+| `self-cost record`, `record-instructions` | Retired with estimator v1: a hook call records a hook error and writes nothing. | retired |
+| `self-cost instructions` | Show the telemetry instruction share per client. | yes |
+| `gate [--prompts N] [--since ISO] [--exclude id,id]` | Hold the engine self-cost of the last N eligible prompts (not telemetry work, not excluded by id or native-id prefix) to the project's gate limits (project config only; none is a config error, exit 2). Exit 1 on failure. | yes |
+| `capture --transcript <file> [--partial] [--client claude-code\|codex]` | Hook: index what is new in a Claude Code session and its subagents from per-file checkpoints. `--partial`: the session is still running, so an incomplete last request waits. Codex: one rollout (thread), re-indexed whole when it changed; tool arguments are never read. | yes |
+| `backfill --transcripts <dir> [--reset] [--client claude-code\|codex] [--workspace dir]` | Index every session transcript in a directory; `--reset` drops each session's rows first (they are regenerable). Codex: rollouts found recursively whose workspace is under `--workspace` (default: the project root). | yes |
+| `tree --prompt <id> [--depth N] [--leaves] [--out dir]` | One prompt: scope (native, inclusive) and origin (content each node originated, carry included) per node, @buckets, cache hit, rebuilds by cause, compactions, shared share. `--out` writes JSON and HTML views and prunes old views (newest 50 or last 14 days, whichever keeps more). | yes |
+| `rollup [--by workflow\|prompt\|agent\|skill\|tool\|kind] [--tag t] [--since ISO] [--prompt id] [--view origin\|scope\|native]` | Cross-prompt totals per class, at most 50 lines. `--tag telemetry` keeps tagged origins and the `@instructions:telemetry` bucket. `--view native --by agent`: each agent's own requests, for ledger reconciliation. | yes |
+| `calibrate [--since ISO]` | Offline: estimate error p50/p90 per segment kind on single-kind steps (online calibration, never fitted to the step itself) and shared share per prompt. Report only: p90 > 20% (the target) warns and exits 0. No provider token-count calls. | yes |
+| `export --out <dir> --profile public\|private` | Write versioned JSON and `manifest.json` ([export.v0](export.v0.schema.json)) under `--out`: rollups by client, tool, skill, agent type and origin kind; private adds per-prompt rollups and the node tree. The manifest has schema, store and estimator versions, the source-ledger checksum (project `ledger`), row counts per file and calibration p50/p90 per segment kind. Public output holds no ids, paths, text, tool arguments or request rows. | yes |
+| `trace <op> --input <file\|->` | Claude Code transcripts for a host's own ledger. Ops: `version`; `claude-transcript` (`{text}` to prompts, responses, tools and models); `claude-subagents` (`{transcript}`); `tool-category` (`{names}`); `claude` (prompt to a trace/1.0.0 trace, or `{batch}` with a result per item). Maps and Sets are tagged `{"$map"}`/`{"$set"}` both ways. Reads only the named transcripts; writes nothing. | yes |
+
+## Storage
+
+Linear in requests and segments ([migration 0002](../src/store/migrations/0002_linear_context.sql)): `context_segments` holds each segment once per (stream, content_key); `request_splits` holds each request's split offsets; `facts` holds native request values and execution-node shares; carry goes to `prompt_node_aggregates` per (prompt, node, measure). Drill-down recomputes per-request shares. **Deprecated:** 0001's `segments` and `node_aggregates` stay empty.
+
+## Measures
+
+The measure names, roles, units and rules are in [facts.v0](facts.v0.schema.json) (`x-measures`, `x-rules`). Totals sum base measures only. Self-cost is not stored apart: it is the engine's attribution (estimator `context/1`) of telemetry-tagged tool nodes and the `@instructions:telemetry` bucket. Rows of the retired estimator v1 (`self-cost/1`) stay in `self_cost` and are only shown.

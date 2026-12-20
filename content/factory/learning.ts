@@ -11,6 +11,7 @@ const learningOrder = [
   'visual-regression-is-not-a-design-review',
   'the-hidden-cost-of-a-long-ai-conversation',
   'measuring-the-factory-without-making-it-more-expensive',
+  'cutting-the-factorys-telemetry-token-cost',
 ];
 const learningRank = (slug: string) => {
   const index = learningOrder.indexOf(slug);
@@ -28,6 +29,8 @@ const editorialSummaries: Readonly<Partial<Record<string, string>>> = {
     'How I verified automatic prompt capture in the active checkout, reconciled the recorded usage and turned the finding into a reusable rule.',
   'measuring-the-factory-without-making-it-more-expensive':
     'How deterministic collection separates routine measurement from model reasoning, and why shared usage needs explicit boundaries.',
+  'cutting-the-factorys-telemetry-token-cost':
+    'How taking telemetry out of the prompt cut the tokens the Factory spent on measuring itself, with every request still attributed and checked against the ledger.',
   'the-hidden-cost-of-a-long-ai-conversation':
     'Why a short answer can still require substantial input processing, and what two measured prompt windows reveal.',
   'turning-a-prototype-into-a-maintainable-page':

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { approvedPromptSlugsThrough, existingPublicSlugs, matchesPublishedRoot, publicationRows, publicVersion } from './analytics-projection.mjs';
 import { atomicWrite, privateDirectory, privateFile } from './execution-store.mjs';
 import { getPrompt } from './evolution-ledger.mjs';
+import { readTelemetryExport } from './telemetry-export.mjs';
 
 const root = new URL('../../', import.meta.url);
 const registry = JSON.parse(fs.readFileSync(new URL('schemas/factory-analytics-registry.json', root), 'utf8'));
@@ -18,7 +19,8 @@ const structuralSources = ['scripts/factory/analytics-projection.mjs', 'scripts/
   'scripts/factory/classify-history.mjs', 'scripts/factory/classification-rules.json',
   'schemas/factory-analytics-registry.json', 'content/factory/archive-v1.json', 'content/factory/evolution-v1.1.0.json',
   'content/factory/evolution-evidence-v1.json', 'content/factory/inventory-v1.1.0.json',
-  'content/factory/execution-breakdown-approvals.json'];
+  'content/factory/execution-breakdown-approvals.json', 'scripts/factory/telemetry-export.mjs',
+  'scripts/factory/execution-breakdown.mjs', 'scripts/factory/execution-breakdown-schema.mjs'];
 const mapKeys = value => value && typeof value === 'object' && !Array.isArray(value) ? Object.keys(value) : [];
 const num = value => Number.isSafeInteger(value) && value >= 0;
 const exact = (value, fields) => mapKeys(value).length === fields.length && fields.every(field => Object.hasOwn(value, field));
@@ -31,6 +33,8 @@ const topLevelFields = {
   'overview-original-consumption': ['sourceCutoffUtc'],
   'overview-original-agents': ['sourceCutoffUtc'],
   'overview-original-prompts': ['sourceCutoffUtc'],
+  // Added with export/v1.2: optional, so a release published before them stays valid.
+  'token-attribution': ['selfCostTrend', 'workflows'],
 };
 const allowedValues = new Set(registry.datasets.flatMap(row => [
   ...row.requiredPayloadFields, ...(row.rowFields ?? []), ...(row.pointFields ?? []),
@@ -45,6 +49,10 @@ for (const key of [
   'observedUsage', 'failureCount', 'retryCount', 'directInvocationCount', 'changedOn', 'investmentTokens',
   'tokensSavedPerAcceptedExecution', 'executionsToRecover', 'sampleSize', 'effort', 'cache',
   'rubric', 'quality', 'status', 'baseline', 'candidate', 'estimatedSavings', 'count', 'costMethod', 'reason', 'dimension', 'attributionBasis', 'direction',
+  'schema', 'generatedOn', 'exportDigest', 'cacheWriteTokens', 'cacheHitRatio', 'cacheRebuild', 'selfCost', 'share',
+  'sharedShare', 'p50', 'p90', 'max', 'ceiling', 'enforced', 'calibration', 'kinds',
+  'selfCostTrend', 'step', 'days', 'periods', 'period', 'prompts', 'selfCostTokens', 'medianPromptShare', 'workflows',
+  'medianTokens', 'p90Tokens', 'maxTokens', 'top', 'rank',
 ]) allowedValues.add(key);
 for (const kind of ['agents', 'skills', 'tools']) {
   topLevelFields[kind + '-overview'] = ['name', 'version', 'dateRange', 'observedUsage', 'estimatedCost', 'failureCount', 'retryCount', 'directInvocationCount'];
@@ -180,8 +188,9 @@ function checkPayload(key, payload, approved, contract = contractByPath.get(key)
 
 function validateProjectionBundle(bundle, disclosures, cutoff) {
   const approvedSlugs = approvedPromptSlugsThrough(cutoff);
+  // An optional dataset (the token attribution, present only when a telemetry export is supplied) may be absent.
   const expected = Array.from(contractByPath.keys()).filter(key =>
-    !key.startsWith('prompts/') || approvedSlugs.has(key.split('/')[1]));
+    (!key.startsWith('prompts/') || approvedSlugs.has(key.split('/')[1])) && (!contractByPath.get(key).optional || bundle.has(key)));
   if (bundle.size !== expected.length || expected.some(key => !bundle.has(key))) throw Error('Snapshot is missing required public data.');
   for (const [key, entry] of bundle) checkPayload(key, entry.payload, disclosures);
   const overview = bundle.get('overview/average-tokens.json').payload;
@@ -376,7 +385,7 @@ export function publishAnalyticsBundle(target, cutoff, bundle, context, disclosu
   return result;
 }
 
-export function publishAnalytics(db, target, cutoffInput, approvalFile, externalPath) {
+export function publishAnalytics(db, target, cutoffInput, approvalFile, externalPath, telemetryExport = null) {
   if (!utc(cutoffInput)) throw Error('Use a fixed UTC cutoff timestamp.');
   const cutoff = cutoffInput;
   privateDirectory(path.dirname(target));
@@ -391,6 +400,7 @@ export function publishAnalytics(db, target, cutoffInput, approvalFile, external
     db.exec('BEGIN');
     transaction = true;
     const { disclosures, approvedModels } = readApproval(db, approvalFile, externalPath);
+    const telemetry = telemetryExport ? readTelemetryExport(externalPath(telemetryExport)) : null;
     const schema = db.prepare('PRAGMA user_version').get().user_version;
     const revision = schema >= 2 ? db.prepare('SELECT coalesce(max(revision), 0) AS revision FROM ledger_changes').get().revision : null;
     const contentRevision = hash(structuralSources.map(file => hash(fs.readFileSync(new URL(file, root)))).join(''));
@@ -398,14 +408,14 @@ export function publishAnalytics(db, target, cutoffInput, approvalFile, external
     const source = db.prepare('PRAGMA database_list').all().find(row => row.name === 'main').file;
     const location = fs.statSync(source);
     const sourceRef = { cutoff, revision, contentRevision, device: location.dev, inode: location.ino,
-      created: location.birthtimeMs, approvedModels,
+      created: location.birthtimeMs, approvedModels, telemetry: telemetry?.digest ?? null,
       approvals: Array.from(disclosures, ([slug, value]) => [slug, value.approvedContentDigestIfApproved]) };
     if (revision !== null && fs.existsSync(stateFile)
       && encode(privateFile(stateFile).sourceRef) === encode(sourceRef)) {
       try { return verifyAnalyticsSnapshot(target, disclosures); }
       catch { /* Recover a failed public asset from the selected source. */ }
     }
-    const { output, coverage } = publicationRows(db, cutoff, disclosures, approvedModels);
+    const { output, coverage } = publicationRows(db, cutoff, disclosures, approvedModels, telemetry);
     const result = publishAnalyticsBundle(target, cutoff, output, coverage, disclosures);
     atomicWrite(stateFile, { sourceRef }, true);
     return result;

@@ -1,0 +1,78 @@
+{
+  "fixture": "compaction",
+  "contract": "facts/v1",
+  "description": "A compaction request reads the system prefix and history and writes a summary (origin: the agent that compacted). The next request no longer reads the history, and the compaction changed the cached prefix, so the system prefix that rc read is written again: a compaction rebuild, charged to p/main/@cache_rebuild:compaction. The summary is a first write.",
+  "input": {
+    "client": "synthetic",
+    "provider": "anthropic",
+    "nodes": [
+      { "id": "w", "kind": "workflow", "parent": null },
+      { "id": "p", "kind": "prompt", "parent": "w" },
+      { "id": "p/main", "kind": "agent", "parent": "p" }
+    ],
+    "requests": [
+      {
+        "id": "rc", "parent": "p/main", "chain": "main", "at": "2026-01-01T00:00:00Z", "tags": { "purpose": "compaction" },
+        "native": { "tokens.uncached": 100, "tokens.cache_read": 4000, "tokens.cache_write": 0, "tokens.cache_write.5m": 0, "tokens.cache_write.1h": 0, "tokens.output": 500, "tokens.reasoning": null },
+        "nativeReasons": { "tokens.reasoning": "reasoning_not_reported" },
+        "context": [
+          { "id": "s:sys", "kind": "system", "origin": null, "tokens": 1000 },
+          { "id": "s:history", "kind": "assistant", "origin": "p/main", "tokens": 3000 },
+          { "id": "s:compact-request", "kind": "user", "origin": null, "tokens": 100 }
+        ],
+        "output": [{ "id": "o:summary", "kind": "text", "origin": "p/main", "tokens": 500 }]
+      },
+      {
+        "id": "r2", "parent": "p/main", "chain": "main", "at": "2026-01-01T00:00:30Z",
+        "native": { "tokens.uncached": 20, "tokens.cache_read": 0, "tokens.cache_write": 1500, "tokens.cache_write.5m": 1500, "tokens.cache_write.1h": 0, "tokens.output": 25, "tokens.reasoning": null },
+        "nativeReasons": { "tokens.reasoning": "reasoning_not_reported" },
+        "context": [
+          { "id": "s:sys", "kind": "system", "origin": null, "tokens": 1000 },
+          { "id": "s:summary", "kind": "summary", "origin": "p/main", "tokens": 500 },
+          { "id": "s:u2", "kind": "user", "origin": "p", "tokens": 20 }
+        ],
+        "output": [{ "id": "o:text", "kind": "text", "origin": "p/main", "tokens": 25 }]
+      }
+    ]
+  },
+  "expected": {
+    "facts": [
+      ["rc", "tokens.uncached", 100, "native", "full", null],
+      ["rc", "tokens.cache_read", 4000, "native", "full", null],
+      ["rc", "tokens.output", 500, "native", "full", null],
+      ["rc", "tokens.reasoning", null, "native", "none", "reasoning_not_reported"],
+      ["r2", "tokens.uncached", 20, "native", "full", null],
+      ["r2", "tokens.cache_write.5m", 1500, "native", "full", null],
+      ["r2", "tokens.cache_write", 1500, "native", "full", null],
+      ["r2", "tokens.output", 25, "native", "full", null],
+      ["r2", "tokens.reasoning", null, "native", "none", "reasoning_not_reported"],
+      ["p/main", "tokens.output", 525, "apportioned", "full", null],
+      ["p/main", "tokens.cache_write.5m", 500, "apportioned", "full", null],
+      ["p/main", "tokens.cache_write", 500, "apportioned", "full", null],
+      ["p", "tokens.uncached", 20, "apportioned", "full", null]
+    ],
+    "shares": [
+      ["rc", "s:sys", "tokens.cache_read", 1000, "apportioned", "full", null],
+      ["rc", "s:history", "tokens.cache_read", 3000, "apportioned", "full", null],
+      ["rc", "s:compact-request", "tokens.uncached", 100, "apportioned", "full", null],
+      ["rc", "o:summary", "tokens.output", 500, "apportioned", "full", null],
+      ["r2", "s:sys", "tokens.cache_write.5m", 1000, "apportioned", "full", null],
+      ["r2", "s:sys", "tokens.cache_write", 1000, "apportioned", "full", null],
+      ["r2", "s:summary", "tokens.cache_write.5m", 500, "apportioned", "full", null],
+      ["r2", "s:summary", "tokens.cache_write", 500, "apportioned", "full", null],
+      ["r2", "s:u2", "tokens.uncached", 20, "apportioned", "full", null],
+      ["r2", "o:text", "tokens.output", 25, "apportioned", "full", null]
+    ],
+    "rebuilds": [
+      { "request": "r2", "segment": "s:sys", "cause": "compaction", "measure": "tokens.cache_write", "value": 1000 }
+    ],
+    "scope": {
+      "p/main": { "tokens.uncached": 120, "tokens.cache_read": 4000, "tokens.cache_write": 1500, "tokens.cache_write.5m": 1500, "tokens.output": 525, "tokens.reasoning": null }
+    },
+    "origin": {
+      "p/main": { "tokens.cache_read": 3000, "tokens.output": 525, "tokens.cache_write": 500, "tokens.cache_write.5m": 500 },
+      "p": { "tokens.uncached": 20 },
+      "p/main/@cache_rebuild:compaction": { "tokens.cache_write": 1000, "tokens.cache_write.5m": 1000 }
+    }
+  }
+}
