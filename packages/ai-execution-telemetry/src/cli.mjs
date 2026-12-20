@@ -13,7 +13,7 @@ process.emitWarning = function filtered(warning, ...rest) {
   return emitWarning.call(process, warning, ...rest);
 };
 
-const booleans = new Set(['--json']);
+const booleans = new Set(['--json', '--reset', '--partial', '--leaves']);
 export const exitCodes = { ok: 0, gate: 1, usage: 2, runtime: 3 };
 const usageError = (message) => Object.assign(Error(message), { code: 'usage' });
 
@@ -110,9 +110,81 @@ const commands = {
       return { ok: result.pass, result, text: formatGate(result, settings.rules.gate) };
     } finally { db?.close(); }
   },
+  // Hook: index what is new in a session transcript (and its subagents). --partial: the session is still running.
+  async capture({ settings, flags }) {
+    if (!flags.transcript) throw usageError('capture needs --transcript');
+    const { captureSession } = await import('./attribution/capture.mjs');
+    const { openStore } = await import('./store/store.mjs');
+    const db = openStore(settings.home);
+    const started = performance.now();
+    try {
+      const stats = captureSession(db, { transcript: path.resolve(flags.transcript), rules: settings.rules, root: settings.root, final: !flags.partial });
+      return flags.json ? { result: { ...stats, ms: Math.round(performance.now() - started) } } : { silent: true };
+    } finally { db.close(); }
+  },
+  // Re-index every transcript in a directory (one session per *.jsonl). --reset drops each session's rows first.
+  async backfill({ settings, flags }) {
+    if (!flags.transcripts) throw usageError('backfill needs --transcripts <dir>');
+    const { captureSession } = await import('./attribution/capture.mjs');
+    const { openStore } = await import('./store/store.mjs');
+    const dir = path.resolve(flags.transcripts);
+    const files = fs.readdirSync(dir).filter((name) => name.endsWith('.jsonl')).map((name) => path.join(dir, name)).sort();
+    const db = openStore(settings.home);
+    const totals = { sessions: 0, sources: 0, rows: 0, requests: 0, skipped: 0, ms: 0 };
+    try {
+      for (const transcript of files) {
+        const started = performance.now();
+        const stats = captureSession(db, { transcript, rules: settings.rules, root: settings.root, final: true, reset: !!flags.reset });
+        totals.sessions++; totals.ms += Math.round(performance.now() - started);
+        for (const key of ['sources', 'rows', 'requests', 'skipped']) totals[key] += stats[key];
+      }
+    } finally { db.close(); }
+    return { result: totals, text: `Backfill: ${totals.sessions} sessions · ${totals.sources} files · ${totals.requests} requests · ${totals.ms} ms` };
+  },
+  async tree({ settings, flags }) {
+    if (!flags.prompt) throw usageError('tree needs --prompt <id>');
+    const views = await import('./attribution/views.mjs');
+    const { openStore } = await import('./store/store.mjs');
+    const db = openStore(settings.home, { readOnly: true });
+    if (!db) throw Object.assign(Error('No store (run init)'), { code: 'store' });
+    try {
+      const result = views.tree(db, flags.prompt, { depth: Number(flags.depth ?? 4), requests: !!flags.leaves });
+      if (flags.out) {
+        const { writeView } = await import('./attribution/retention.mjs');
+        result.files = writeView(path.resolve(flags.out), result);
+      }
+      return { result, text: views.formatTree(result) };
+    } finally { db.close(); }
+  },
+  async rollup({ settings, flags }) {
+    const views = await import('./attribution/views.mjs');
+    const { openStore } = await import('./store/store.mjs');
+    const db = openStore(settings.home, { readOnly: true });
+    if (!db) throw Object.assign(Error('No store (run init)'), { code: 'store' });
+    try {
+      const by = flags.by ?? 'tool';
+      if (!['workflow', 'prompt', 'phase', 'agent', 'skill', 'tool', 'kind'].includes(by)) throw usageError('--by must be workflow, prompt, phase, agent, skill, tool or kind');
+      const result = views.rollup(db, { by, since: flags.since ?? null, tag: flags.tag ?? null,
+        prompt: flags.prompt ? views.findPrompt(db, flags.prompt) : null, view: flags.view ?? 'origin' });
+      return { result, text: views.formatRollup(result) };
+    } finally { db.close(); }
+  },
+  async calibrate({ settings, flags }) {
+    const views = await import('./attribution/views.mjs');
+    const { openStore } = await import('./store/store.mjs');
+    const db = openStore(settings.home, { readOnly: true });
+    if (!db) throw Object.assign(Error('No store (run init)'), { code: 'store' });
+    try {
+      const result = views.calibrate(db, { since: flags.since ?? null });
+      const pct = (v) => (v === null ? 'n/a' : `${(100 * v).toFixed(1)}%`);
+      return { ok: result.pass, result, text: [`Calibration: ${result.pass ? 'PASS' : 'FAIL'} · ${result.steps} steps · error p50 ${pct(result.p50)} p90 ${pct(result.p90)} (max ${pct(result.maxError)})`,
+        ...result.kinds.map((k) => `${k.kind}: ${k.steps} steps · p50 ${pct(k.p50)} · p90 ${pct(k.p90)} · estimate/actual ${k.ratio}`),
+        `Shared share per prompt: p50 ${pct(result.shared.p50)} · p90 ${pct(result.shared.p90)} · max ${pct(result.shared.max)} · over 15% ${result.shared.over} · over 5% ${result.shared.warn}`].join('\n') };
+    } finally { db.close(); }
+  },
 };
 
-const isHook = (command, positional) => command === 'self-cost' && /^record/.test(positional[1] ?? '');
+const isHook = (command, positional) => command === 'capture' || (command === 'self-cost' && /^record/.test(positional[1] ?? ''));
 
 export async function run(argv, { cwd = process.cwd(), env = process.env, stdout = process.stdout } = {}) {
   let json = false;

@@ -26,11 +26,11 @@ Bins `ai-execution-telemetry` and `aiet` run `src/cli.mjs`. They work from any d
 | `self-cost show [--id <prefix>] [--last N]` | Show recorded self-cost. | yes |
 | `self-cost instructions` | Show the telemetry instruction share per client. | yes |
 | `gate [--prompts N] [--since ISO] [--exclude id,id]` | Hold the last N eligible prompts to the project's gate limits (project config only; none means a config error). Exit 1 on failure. | yes |
-| `capture` | Hook: index transcripts into facts. | later |
-| `tree [--prompt <id>]` | Show the attribution tree with measures. | later |
-| `rollup --by <tag>[,<tag>] [--measure m]` | Group facts by any tag. | later |
-| `calibrate` | Fit estimators against native counters. | later |
-| `backfill` | Index past transcripts, reading a configured ledger read-only. | later |
+| `capture --transcript <file> [--partial]` | Hook: index what is new in a Claude Code session and its subagents from per-file checkpoints. `--partial`: the session is still running, so an incomplete last request waits. | yes |
+| `backfill --transcripts <dir> [--reset]` | Index every session transcript in a directory; `--reset` drops each session's rows first (they are regenerable). | yes |
+| `tree --prompt <id> [--depth N] [--leaves] [--out dir]` | One prompt: scope (native, inclusive) and origin (content each node originated, carry included) per node, @buckets, cache hit, rebuilds by cause, compactions, shared share. `--out` writes JSON and HTML views and prunes old views (newest 50 or last 14 days, whichever keeps more). | yes |
+| `rollup [--by workflow\|prompt\|agent\|skill\|tool\|kind] [--tag t] [--since ISO] [--prompt id] [--view origin\|scope\|native]` | Cross-prompt totals per class, at most 50 lines. `--tag telemetry` keeps tagged origins and the `@instructions:telemetry` bucket. `--view native --by agent`: each agent's own requests, for ledger reconciliation. | yes |
+| `calibrate [--since ISO]` | Offline: estimate error p50/p90 per segment kind on single-kind steps (online calibration, never fitted to the step itself) and shared share per prompt. Exit 1 if p90 > 20%. | yes |
 | `export --out <dir> --profile public\|private` | Write versioned JSON and `manifest.json` ([export.v0](export.v0.schema.json)). | later |
 
 ## Storage

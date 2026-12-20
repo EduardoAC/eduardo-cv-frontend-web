@@ -69,3 +69,216 @@ export function parseClaudeTranscript(text) {
   }
   return { session, rows, prompts };
 }
+
+// Native reasoning: Anthropic reports thinking tokens in output_tokens_details when it reports them at all.
+export const reasoningOf = (raw) => count(raw?.output_tokens_details?.thinking_tokens);
+
+const bytes = (value) => Buffer.byteLength(typeof value === 'string' ? value : JSON.stringify(value ?? ''));
+
+// Content-aware token estimate (estimator context/1): letter runs one token per 5 letters (at least one), digit
+// runs one per 3 digits, each other symbol and each non-ASCII character one, whitespace runs with a line break
+// one. Online calibration scales it per stream and kind; framing adds a fixed overhead per block.
+export const blockOverhead = 8;
+
+// Image tokens from the image header: about width x height / 750 after the provider's downscaling (long edge at
+// most 1568 px, about 1.15 megapixels). Unknown formats fall back to the configured flat estimate.
+export function imageTokens(block, fallback) {
+  const data = typeof block?.source?.data === 'string' ? Buffer.from(block.source.data.slice(0, 87_384), 'base64') : null;
+  let w = 0;
+  let h = 0;
+  if (data?.length > 24 && data.readUInt32BE(0) === 0x89504e47) { w = data.readUInt32BE(16); h = data.readUInt32BE(20); }
+  else if (data?.length > 4 && data[0] === 0xff && data[1] === 0xd8) {
+    for (let i = 2; i + 9 < data.length;) {
+      if (data[i] !== 0xff) { i++; continue; }
+      const marker = data[i + 1];
+      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) { h = data.readUInt16BE(i + 5); w = data.readUInt16BE(i + 7); break; }
+      i += 2 + data.readUInt16BE(i + 2);
+    }
+  }
+  if (!w || !h) return fallback;
+  let scale = Math.min(1, 1568 / Math.max(w, h));
+  scale = Math.min(scale, Math.sqrt(1_150_000 / (w * h * scale * scale)) * scale);
+  return Math.ceil((w * scale) * (h * scale) / 750);
+}
+export function estimateTokens(value) {
+  const text = typeof value === 'string' ? value : JSON.stringify(value ?? '');
+  let n = 0;
+  for (const [run] of text.matchAll(/[A-Za-z]+|\d+|\s+|[^\sA-Za-z\d]/g)) {
+    const c = run.charCodeAt(0);
+    if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122)) n += Math.ceil(run.length / 5);
+    else if (c >= 48 && c <= 57) n += Math.ceil(run.length / 3);
+    else if (c <= 32) n += run.includes('\n') ? 1 : 0;
+    else n += 1;
+  }
+  return n;
+}
+const instructionAttachments = new Set(['instructions', 'nested_memory']);
+
+// Incremental Claude Code stream: rows in, normalised requests out (see attribution/context.mjs). One stream per
+// transcript file. State is plain JSON (ids, sizes and flags; never content), so a checkpoint can resume it.
+//   ids: { workflow, agent(promptNode) -> agent node, prompt(nativeId) -> prompt node, request(msgId), tool(useId) }
+//   spawn: for a subagent file, { prompt, agent, origin } (the prompt it belongs to, its agent node, its brief's origin)
+export function claudeStream({ ids, spawn = null, rules, isTelemetryTool, instructionTokens = 0, owned, state = null }) {
+  const s = state ?? { ownerTail: {}, lastPrompt: spawn?.prompt ?? null, pending: [], dropThinking: false, compaction: false,
+    open: null, skill: {}, firstSeen: {}, toolNames: {} };
+  const perToken = rules.bytesPerToken;
+  const nodes = [];
+  const requests = [];
+  const created = new Set();
+  const node = (n) => { if (!created.has(n.id)) { created.add(n.id); nodes.push(n); } };
+  const byUuid = new Map();
+  const promptOf = (row) => {
+    if (spawn) return spawn.prompt;
+    for (let at = row, hops = 0; at && hops < 10_000; hops++) {
+      if (at.type === 'user' && typeof at.promptId === 'string') return ids.prompt(at.promptId);
+      if (s.ownerTail[at.uuid]) return s.ownerTail[at.uuid];
+      at = byUuid.get(at.parentUuid) ?? (s.ownerTail[at.parentUuid] ? { uuid: at.parentUuid } : null);
+    }
+    return null;
+  };
+  const agentOf = (prompt) => spawn ? spawn.agent : ids.agent(prompt);
+  const bucketScope = spawn ? spawn.agent : ids.workflow;
+  const est = (value) => estimateTokens(value) + blockOverhead;
+  const toolNode = (block, agent) => {
+    const id = ids.tool(block.id);
+    const name = String(block.name ?? 'unknown');
+    s.toolNames[block.id] = name.startsWith('mcp__') ? 'mcp' : name;
+    const tags = { tool: name };
+    if (isTelemetryTool(rules, name, block.input)) tags.telemetry = true;
+    if (['Agent', 'Task'].includes(name) && typeof block.input?.subagent_type === 'string') tags.agentType = block.input.subagent_type;
+    if (name === 'Skill') {
+      const skill = String(block.input?.skill ?? block.input?.command ?? 'unknown');
+      s.skill[agent] = skill;
+      tags.skill = skill;
+      node({ id, parent: agent, kind: 'skill', tags });
+    } else {
+      if (s.skill[agent]) Object.assign(tags, { skill: s.skill[agent], skillWindow: 'approximate' });
+      node({ id, parent: agent, kind: 'tool', tags });
+    }
+    return id;
+  };
+  const added = (segment) => s.pending.push(segment);
+  const closeOpen = () => { if (s.open) { requests.push(s.open); s.open = null; } };
+
+  function feed(rows) {
+    for (const row of rows) if (typeof row.uuid === 'string') byUuid.set(row.uuid, row);
+    for (const row of rows) {
+      const at = typeof row.timestamp === 'string' && Number.isFinite(Date.parse(row.timestamp)) ? new Date(row.timestamp).toISOString() : null;
+      const content = row.message?.content;
+      if (row.type === 'user') {
+        const prompt = promptOf(row);
+        if (prompt) { s.lastPrompt = prompt; s.ownerTail[row.uuid] = prompt; }
+        if (!spawn && typeof row.promptId === 'string' && prompt) {
+          const workflow = ids.workflow;
+          node({ id: workflow, parent: null, kind: 'workflow', client: 'claude-code', provider: 'anthropic', started: at });
+          node({ id: prompt, parent: workflow, kind: 'prompt', client: 'claude-code', provider: 'anthropic', started: at });
+          node({ id: ids.agent(prompt), parent: prompt, kind: 'agent', tags: { agentType: 'main' }, started: at });
+          if (typeof content === 'string' && !row.isMeta) s.skill[ids.agent(prompt)] = null;
+        }
+        const agent = prompt ? agentOf(prompt) : null;
+        const userOrigin = row.isMeta ? null : spawn ? spawn.origin : prompt;
+        if (typeof content === 'string') {
+          if (row.isCompactSummary) { s.compaction = true; added({ key: `${row.uuid}#0`, kind: 'summary', origin: agent, tokens: est(content) }); }
+          else added({ key: `${row.uuid}#0`, kind: 'user', origin: userOrigin, tokens: est(content) });
+        } else if (Array.isArray(content)) {
+          content.forEach((block, i) => {
+            const key = `${row.uuid}#${i}`;
+            if (block?.type === 'tool_result') {
+              const parts = Array.isArray(block.content) ? block.content : [block.content];
+              const size = parts.reduce((sum, p) => sum + (p?.type === 'image' ? imageTokens(p, perToken.image) : estimateTokens(p?.text ?? p)), 0);
+              added({ key, kind: 'tool_result', origin: ids.tool(block.tool_use_id), tokens: size + blockOverhead,
+                group: `tool_result:${s.toolNames[block.tool_use_id] ?? 'unknown'}` });
+              delete s.toolNames[block.tool_use_id];
+            } else if (block?.type === 'image') added({ key, kind: 'user', origin: userOrigin, tokens: imageTokens(block, perToken.image) });
+            else if (block?.type === 'text') added({ key, kind: 'user', origin: userOrigin, tokens: est(block.text) });
+          });
+        }
+        continue;
+      }
+      if (row.type === 'attachment') {
+        if (row.attachment?.type === 'thinking_drop') s.dropThinking = true;
+        const text = (Array.isArray(row.rendered) ? row.rendered : []).map((r) => (typeof r?.content === 'string' ? r.content : '')).join('');
+        if (text) added({ key: `${row.uuid}#a`, kind: instructionAttachments.has(row.attachment?.type) ? 'instructions' : 'user', origin: null,
+          tokens: est(text) });
+        const prompt = promptOf(row);
+        if (prompt && row.uuid) s.ownerTail[row.uuid] = prompt;
+        continue;
+      }
+      if (row.type === 'system') {
+        if (row.subtype === 'compact_boundary') s.compaction = true;
+        continue;
+      }
+      if (row.type !== 'assistant' || typeof row.message?.id !== 'string') continue;
+      if (row.isApiErrorMessage || row.message.model === '<synthetic>') continue;
+      const prompt = promptOf(row);
+      if (!prompt) continue;
+      s.ownerTail[row.uuid] = prompt;
+      const agent = agentOf(prompt);
+      const messageId = row.message.id;
+      const requestId = ids.request(messageId);
+      const usage = anthropicUsage(row.message.usage);
+      const reasoning = reasoningOf(row.message.usage);
+      const blocks = Array.isArray(content) ? content : [];
+      if (s.open?.messageId === messageId || (s.open === null && requests.at(-1)?.messageId === messageId)) {
+        const request = s.open ?? requests.at(-1);
+        if (usage && (!request.usage || usage.total > request.usage.total)) { request.usage = usage; request.reasoning = reasoning; }
+        if (s.open) appendOutput(request, blocks, row, prompt, agent);
+        continue;
+      }
+      if (owned(messageId) || s.firstSeen[messageId]) {
+        // A copy of a message another prompt or stream owns (a fork's history): context, not a request.
+        blocks.forEach((block, i) => {
+          const origin = block?.type === 'tool_use' ? ids.tool(block.id) : agent;
+          const size = estimateTokens(block?.type === 'tool_use' ? block.input : block?.text ?? block?.thinking ?? '');
+          if (size) added({ key: `${row.uuid}#${i}`, kind: block?.type === 'tool_use' ? 'tool_use' : 'assistant', origin, tokens: size + blockOverhead });
+        });
+        continue;
+      }
+      closeOpen();
+      s.firstSeen[messageId] = 1;
+      s.open = { messageId, id: requestId, prompt, scope: agent, bucketScope, at, model: row.message.model ?? null, usage, reasoning,
+        added: s.pending, dropThinking: s.dropThinking, compaction: s.compaction, output: [], stop: null };
+      s.pending = []; s.dropThinking = false; s.compaction = false;
+      appendOutput(s.open, blocks, row, prompt, agent);
+    }
+  }
+
+  function appendOutput(request, blocks, row, prompt, agent) {
+    if (row.message?.stop_reason) request.stop = row.message.stop_reason;
+    blocks.forEach((block, i) => {
+      const key = `${row.uuid}#${i}`;
+      if (block?.type === 'tool_use') {
+        request.output.push({ key, kind: 'tool_use', origin: toolNode(block, agent), tokens: est(block.input) + estimateTokens(block.name), entersContext: true });
+      } else if (block?.type === 'text') {
+        request.output.push({ key, kind: 'text', origin: agent, tokens: est(block.text), entersContext: true });
+      } else if (block?.type === 'thinking' || block?.type === 'redacted_thinking') {
+        const text = block.thinking ?? '';
+        request.output.push({ key, kind: 'thinking', origin: agent, tokens: est(text), redacted: !text, entersContext: true });
+      }
+    });
+  }
+
+  // Requests ready to index. A request is held back until it is complete: a later request started, it has a
+  // stop reason, or the caller says the stream is final.
+  function drain({ final = false } = {}) {
+    if (s.open && (final || s.open.stop)) closeOpen();
+    const tail = Object.entries(s.ownerTail);
+    if (tail.length > 400) s.ownerTail = Object.fromEntries(tail.slice(-200));
+    const out = requests.splice(0).map((r) => ({
+      id: r.id, messageId: r.messageId, prompt: r.prompt, scope: r.scope, bucketScope: r.bucketScope, at: r.at, model: r.model,
+      allocatable: !!r.usage, exact: false, ttlReported: r.usage?.ttlReported ?? true,
+      native: r.usage ? { read: r.usage.cacheRead, write1h: r.usage.ttlReported ? r.usage.write1h : 0,
+        write5m: r.usage.ttlReported ? r.usage.cacheWrite - r.usage.write1h : 0, write: r.usage.ttlReported ? 0 : r.usage.cacheWrite,
+        uncached: r.usage.uncached, output: r.usage.output, reasoning: r.reasoning }
+        : { read: null, write1h: null, write5m: null, write: null, uncached: null, output: null, reasoning: null },
+      reasoningReason: r.output.some((b) => b.redacted) ? 'thinking_redacted' : 'reasoning_not_reported',
+      added: r.added, removed: null, dropThinking: r.dropThinking, compaction: r.compaction, output: r.output,
+      instructionTokens: spawn ? 0 : instructionTokens,
+    }));
+    for (const r of out) nodes.push({ id: r.id, parent: r.scope, kind: 'request', client: 'claude-code', provider: 'anthropic', model: r.model, started: r.at });
+    s.firstSeen = s.open ? { [s.open.messageId]: 1 } : {};
+    return { nodes: nodes.splice(0), requests: out };
+  }
+
+  return { feed, drain, state: () => s };
+}
