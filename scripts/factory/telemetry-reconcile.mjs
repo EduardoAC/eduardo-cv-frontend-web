@@ -14,15 +14,17 @@ import { getPrompt, openLedger } from './evolution-ledger.mjs';
 const classes = [['cache_read', 'cached_input_tokens'], ['cache_write', 'cache_write_input_tokens'], ['uncached', 'uncached_input_tokens'],
   ['output', 'output_tokens'], ['total', 'total_tokens']];
 
-// One prompt's classes against its ledger row. A class the row does not record (a legacy Codex row captured
-// before cache writes were kept) is "not recorded": neither a match nor a mismatch.
-export function compareUsage(group, usage) {
-  const recorded = classes.filter(([, theirs]) => usage[theirs] !== undefined && usage[theirs] !== null);
-  const notRecorded = classes.filter(([, theirs]) => !recorded.some(([, r]) => r === theirs)).map(([name]) => name);
-  const matched = recorded.filter(([ours, theirs]) => group[ours] === usage[theirs]).map(([name]) => name);
+// One prompt's classes against its ledger row. Only a legacy Codex row (captured before cache writes were kept)
+// may lack cache_write: that class is "not recorded", neither a match nor a mismatch. A null or missing class
+// in any other row, or any other class, is a mismatch.
+export function compareUsage(group, usage, client) {
+  const legacy = client === 'codex' && (usage.cache_write_input_tokens === undefined || usage.cache_write_input_tokens === null);
+  const notRecorded = legacy ? ['cache_write'] : [];
+  const checked = classes.filter(([name]) => !notRecorded.includes(name));
+  const matched = checked.filter(([ours, theirs]) => usage[theirs] !== undefined && usage[theirs] !== null && group[ours] === usage[theirs]).map(([name]) => name);
   const reasoning = (usage.reasoning_output_tokens ?? null) === group.reasoning;
-  return { matched: matched.length === recorded.length && reasoning, classesMatched: matched.length + (reasoning ? 1 : 0),
-    classChecks: recorded.length + 1, notRecorded };
+  return { matched: matched.length === checked.length && reasoning, classesMatched: matched.length + (reasoning ? 1 : 0),
+    classChecks: checked.length + 1, notRecorded };
 }
 
 // Ledger prompt ids: Claude Code by session and native prompt; Codex by thread and turn.
@@ -44,7 +46,7 @@ export function reconcile(store, { backfill = null, project, home = store } = {}
       if (!match) continue;
       const id = ledgerPromptId(match[1], match[2], match[3]);
       const usage = getPrompt(ledger, id)?.usage ?? null;
-      const compared = usage ? compareUsage(group, usage) : { matched: false, classesMatched: 0, classChecks: 0, notRecorded: [] };
+      const compared = usage ? compareUsage(group, usage, match[1]) : { matched: false, classesMatched: 0, classChecks: 0, notRecorded: [] };
       prompts.push({ client: match[1], id: id.slice(0, 12), native: match[3].slice(0, 8), inLedger: !!usage, total: group.total, ledgerTotal: usage?.total_tokens ?? null,
         ...compared });
     }

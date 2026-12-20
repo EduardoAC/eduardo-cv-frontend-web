@@ -39,13 +39,20 @@ test('the publication projection runs on a ledger without attribution tables and
   } finally { db.close(); }
 });
 
-test('reconciliation reports a class a legacy ledger row does not record as not recorded, never as a mismatch', async () => {
+test('reconciliation: only a legacy Codex row without cache_write is not recorded; any other null class is a mismatch', async () => {
   const { compareUsage } = await import('../scripts/factory/telemetry-reconcile.mjs');
   const group = { cache_read: 7, cache_write: 0, uncached: 3, output: 4, total: 14, reasoning: 1 };
   const legacy = { cached_input_tokens: 7, uncached_input_tokens: 3, output_tokens: 4, total_tokens: 14, reasoning_output_tokens: 1 };
-  assert.deepEqual(compareUsage(group, legacy), { matched: true, classesMatched: 5, classChecks: 5, notRecorded: ['cache_write'] });
-  assert.deepEqual(compareUsage(group, { ...legacy, cache_write_input_tokens: 0 }), { matched: true, classesMatched: 6, classChecks: 6, notRecorded: [] });
-  assert.equal(compareUsage(group, { ...legacy, cache_write_input_tokens: 2 }).matched, false);
+  assert.deepEqual(compareUsage(group, legacy, 'codex'), { matched: true, classesMatched: 5, classChecks: 5, notRecorded: ['cache_write'] });
+  assert.deepEqual(compareUsage(group, { ...legacy, cache_write_input_tokens: null }, 'codex').notRecorded, ['cache_write']);
+  assert.deepEqual(compareUsage(group, { ...legacy, cache_write_input_tokens: 0 }, 'codex'), { matched: true, classesMatched: 6, classChecks: 6, notRecorded: [] });
+  assert.equal(compareUsage(group, { ...legacy, cache_write_input_tokens: 2 }, 'codex').matched, false);
+  // Claude Code rows always record cache writes: a missing or null class there is a mismatch, never "not recorded".
+  assert.deepEqual(compareUsage(group, legacy, 'claude-code'), { matched: false, classesMatched: 5, classChecks: 6, notRecorded: [] });
+  assert.deepEqual(compareUsage(group, { ...legacy, cache_write_input_tokens: null }, 'claude-code').notRecorded, []);
+  // A null class other than cache_write is a mismatch for Codex too.
+  const nullOutput = compareUsage(group, { ...legacy, cache_write_input_tokens: 0, output_tokens: null }, 'codex');
+  assert.deepEqual([nullOutput.matched, nullOutput.classesMatched, nullOutput.classChecks, nullOutput.notRecorded], [false, 5, 6, []]);
 });
 
 // A synthetic public export (export/v1.1): two clients, origins that sum to each client's native total.
