@@ -13,7 +13,7 @@ process.emitWarning = function filtered(warning, ...rest) {
   return emitWarning.call(process, warning, ...rest);
 };
 
-const booleans = new Set(['--json', '--reset', '--partial', '--leaves']);
+const booleans = new Set(['--json', '--reset', '--partial', '--leaves', '--strict']);
 export const exitCodes = { ok: 0, gate: 1, usage: 2, runtime: 3 };
 const usageError = (message) => Object.assign(Error(message), { code: 'usage' });
 
@@ -208,10 +208,11 @@ const commands = {
     try {
       const result = views.calibrate(db, { since: flags.since ?? null });
       const pct = (v) => (v === null ? 'n/a' : `${(100 * v).toFixed(1)}%`);
-      // Estimate error is report only: a p90 over the target warns (stderr in text mode). The shared-share ceiling
-      // fails (exit 1) only for a client where it is enforced.
+      // Report only (exit 0): a p90 over the target warns (stderr in text mode), and so does a client over its
+      // enforced shared-share ceiling. --strict exits 1 for the latter.
       if (!result.withinTarget && !flags.json) process.stderr.write(`Warning: calibration ${result.warnings.join(', ')} (target p90 ≤ ${pct(result.maxError)})\n`);
-      return { ok: result.sharedPass, result, text: [`Calibration (report only): ${result.withinTarget ? 'within target' : 'WARN'} · ${result.steps} steps · error p50 ${pct(result.p50)} p90 ${pct(result.p90)} (target ${pct(result.maxError)})`,
+      if (!result.sharedPass && !flags.json) process.stderr.write(`Warning: shared share over ${pct(result.shared.ceiling)} for an enforced client${flags.strict ? '' : ' (report only; --strict fails)'}\n`);
+      return { ok: !flags.strict || result.sharedPass, result, text: [`Calibration (report only): ${result.withinTarget ? 'within target' : 'WARN'} · ${result.steps} steps · error p50 ${pct(result.p50)} p90 ${pct(result.p90)} (target ${pct(result.maxError)})`,
         ...result.kinds.map((k) => `${k.kind}: ${k.steps} steps · p50 ${pct(k.p50)} · p90 ${pct(k.p90)} · estimate/actual ${k.ratio}`),
         ...result.clients.map((c) => `${c.client}: ${c.steps} steps · p50 ${pct(c.p50)} · p90 ${pct(c.p90)} · ${c.kinds.map((k) => `${k.kind} p90 ${pct(k.p90)}`).join(' · ')}`),
         `Shared share per prompt: p50 ${pct(result.shared.p50)} · p90 ${pct(result.shared.p90)} · max ${pct(result.shared.max)} · over ${pct(result.shared.ceiling)} ${result.shared.over} · over 5% ${result.shared.warn}`,

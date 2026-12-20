@@ -157,6 +157,8 @@ test('the capture hook prints nothing; tree, rollup and calibrate follow the CLI
   assert.deepEqual([plain.status, /Warning: calibration no_steps/.test(plain.stderr)], [0, true]);
   assert.equal(typeof calibration.withinTarget, 'boolean');
   assert.ok(Array.isArray(calibration.warnings) && !('pass' in calibration));
+  // --strict exits 1 only for a prompt over an enforced shared-share ceiling; this session has none.
+  assert.equal(run(['calibrate', '--strict']).status, calibration.sharedPass ? 0 : 1);
   const text = run(['rollup', '--by', 'tool']).stdout.trim().split('\n');
   assert.ok(text.length <= 50, 'rollup text stays within 50 lines');
   assert.doesNotMatch(fs.readFileSync(path.join(home, 'telemetry.sqlite')).toString('latin1'), /FIRST PROMPT|telemetry output|review result/);

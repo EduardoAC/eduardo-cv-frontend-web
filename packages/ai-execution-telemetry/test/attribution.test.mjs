@@ -112,3 +112,24 @@ test('the shared-share ceiling is enforced for Claude Code and report only for a
   assert.deepEqual(shared.clients.map((c) => [c.client, c.over, c.enforced, c.pass]), [['claude-code', 1, true, false], ['codex', 1, false, true]]);
   assert.equal(sharedPass, false);
 });
+
+test('calibrate is report only: an enforced shared-share ceiling exits 0, and 1 only with --strict', async (t) => {
+  const { run } = await import('../src/cli.mjs');
+  const { openStore } = await import('../src/store/store.mjs');
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'aiet-calibrate-'));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const db = openStore(home);
+  db.prepare("INSERT INTO nodes (id, kind, started_at) VALUES ('claude-code:s:p', 'prompt', '2026-01-01T00:00:00Z')").run();
+  const put = db.prepare(`INSERT INTO prompt_node_aggregates (prompt_id, node_id, view, measure, unit, value, method, coverage, facts, computed_at)
+    VALUES ('claude-code:s:p', ?, 'origin', 'tokens.cache_read', 'token', ?, 'apportioned', 'full', 1, '2026-01-01T00:00:00Z')`);
+  put.run('claude-code:s:p/main', 600);
+  put.run('claude-code:s:p/main/@shared', 400);
+  db.close();
+  const quiet = { write() {} };
+  const stderr = process.stderr.write;
+  process.stderr.write = () => true;
+  try {
+    assert.equal(await run(['calibrate', '--home', home, '--json'], { stdout: quiet, env: {} }), 0);
+    assert.equal(await run(['calibrate', '--home', home, '--strict', '--json'], { stdout: quiet, env: {} }), 1);
+  } finally { process.stderr.write = stderr; }
+});
