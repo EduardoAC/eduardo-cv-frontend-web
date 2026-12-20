@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai-execution-telemetry:contract:cli:v0",
+  "title": "CLI JSON output v0",
+  "description": "With --json every command prints one envelope. Exit codes: 0 ok, 1 gate failed, 2 usage error, 3 runtime error. Hook commands (capture, self-cost record) print nothing.",
+  "type": "object",
+  "required": ["schema", "command", "ok"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "cli/v0" },
+    "command": { "enum": ["init", "migrate", "status", "self-cost", "gate", "tree", "rollup", "calibrate", "backfill", "export"] },
+    "ok": { "type": "boolean" },
+    "result": { "type": "object" },
+    "error": {
+      "type": "object", "required": ["code", "message"], "additionalProperties": false,
+      "properties": { "code": { "enum": ["usage", "config", "store", "runtime"] }, "message": { "type": "string" } }
+    }
+  },
+  "$defs": {
+    "classes": {
+      "type": "object",
+      "required": ["uncached", "cache_write", "cache_read", "output"],
+      "properties": {
+        "uncached": { "type": "number" }, "cache_write": { "type": "number" },
+        "cache_read": { "type": "number" }, "output": { "type": "number" }
+      }
+    },
+    "migrate": {
+      "type": "object",
+      "required": ["home", "database", "schemaVersion", "applied"],
+      "additionalProperties": false,
+      "properties": {
+        "home": { "type": "string" }, "database": { "type": "string" },
+        "schemaVersion": { "type": "integer", "minimum": 1 },
+        "applied": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "status": {
+      "type": "object",
+      "required": ["home", "project", "database", "exists", "schemaVersion", "pending", "rows"],
+      "additionalProperties": false,
+      "properties": {
+        "home": { "type": "string" }, "project": { "type": ["string", "null"] }, "database": { "type": "string" },
+        "exists": { "type": "boolean" }, "schemaVersion": { "type": "integer", "minimum": 0 },
+        "pending": { "type": "array", "items": { "type": "string" } },
+        "rows": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } }
+      }
+    },
+    "selfCost": {
+      "type": "object",
+      "required": ["prompts"],
+      "additionalProperties": false,
+      "properties": {
+        "prompts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "client", "estimator", "coverage", "requests", "telemetryCalls", "telemetryWork", "measures"],
+            "properties": {
+              "id": { "type": "string" }, "client": { "type": "string" }, "estimator": { "type": "string" },
+              "coverage": { "enum": ["full", "partial", "none"] }, "reason": { "type": ["string", "null"] },
+              "requests": { "type": ["integer", "null"] }, "telemetryCalls": { "type": ["integer", "null"] },
+              "telemetryWork": { "type": ["boolean", "null"] },
+              "measures": { "type": "object", "additionalProperties": { "type": "object" } }
+            }
+          }
+        }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "required": ["pass", "prompts", "required", "skipped", "over", "unverified", "totals", "average", "perRequest", "ids"],
+      "properties": {
+        "pass": { "type": "boolean" }, "prompts": { "type": "integer" }, "required": { "type": "integer" },
+        "skipped": { "type": "object", "required": ["telemetryWork", "excluded"] },
+        "over": { "type": "array", "items": { "type": "string" } },
+        "unverified": { "type": "array", "items": { "type": "string" } },
+        "totals": { "$ref": "#/$defs/classes" }, "average": { "$ref": "#/$defs/classes" },
+        "perRequest": { "type": "object", "required": ["cache_read"] },
+        "ids": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

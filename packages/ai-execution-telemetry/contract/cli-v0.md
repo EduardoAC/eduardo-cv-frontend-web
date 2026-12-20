@@ -1,0 +1,38 @@
+# CLI contract v0
+
+Bins `ai-execution-telemetry` and `aiet` run `src/cli.mjs`. They work from any directory. v0 can still change; v1 freezes it.
+
+## Resolution
+
+- **Home:** `--home`, else `AIET_HOME`, else the project file's `home`, else `~/.local/share/ai-execution-telemetry`. The store is `<home>/telemetry.sqlite` (WAL, owner-only).
+- **Project:** `--project <file|dir>`, else the nearest `.ai-execution-telemetry.json` above the working directory. It is optional and follows [project-config.v0](project-config.v0.schema.json). Its lists extend [defaults.v0.json](defaults.v0.json) and its objects override it key by key.
+- **Global flags:** `--home`, `--project`, `--out`, `--json`.
+
+## Output
+
+- `--json` prints one envelope that follows [cli.v0](cli.v0.schema.json). Without it, the CLI prints at most a few lines of text.
+- Exit codes: 0 ok, 1 gate failed, 2 usage error, 3 runtime error.
+- Hook commands print nothing, even on failure, and exit 0. A Codex hook gets `{}`. Failures go to `<home>/hook-errors.json`.
+
+## Commands
+
+| Command | Contract | v0 |
+| --- | --- | --- |
+| `init` | Create the home (0700) and the store, and apply migrations. Idempotent. | yes |
+| `migrate` | Apply pending migrations from `src/store/migrations/` in one transaction. A changed applied migration is an error. | yes |
+| `status` | Show home, project, schema version, pending migrations and row counts per table. | yes |
+| `self-cost record --transcript <file> --prompt <native-id> --id <prompt-id> [--client claude-code]` | Hook: estimate the telemetry self-cost of one prompt and upsert it per token class, TTL and price weight. | yes |
+| `self-cost record-instructions --id <prompt-id> --client <client> --requests <n>` | Hook: record the instruction-only share for clients whose tool arguments are encrypted. | yes |
+| `self-cost show [--id <prefix>] [--last N]` | Show recorded self-cost. | yes |
+| `self-cost instructions` | Show the telemetry instruction share per client. | yes |
+| `gate [--prompts N] [--since ISO] [--exclude id,id]` | Hold the last N eligible prompts to the project's gate limits. Exit 1 on failure. | yes |
+| `capture` | Hook: index transcripts into facts. | later |
+| `tree [--prompt <id>]` | Show the attribution tree with measures. | later |
+| `rollup --by <tag>[,<tag>] [--measure m]` | Group facts by any tag. | later |
+| `calibrate` | Fit estimators against native counters. | later |
+| `backfill` | Index past transcripts, reading a configured ledger read-only. | later |
+| `export --out <dir> --profile public\|private` | Write versioned JSON and `manifest.json` ([export.v0](export.v0.schema.json)). | later |
+
+## Measures
+
+The measure names, units and rules are in [facts.v0](facts.v0.schema.json) (`x-measures`, `x-rules`). Self-cost uses the same measures. It is recorded per part (`instructions`, `tools`, `total`) with the prompt's own `tokens.input_equivalent` for its share. Its method is `estimate` and the estimator version is stored with it.

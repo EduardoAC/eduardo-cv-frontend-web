@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai-execution-telemetry:contract:export:v0",
+  "title": "Export v0",
+  "description": "What `export --out <dir>` writes: manifest.json plus one JSON file per view. The public profile holds aggregates only: no node ids, paths, text, arguments or request rows. The private profile may add the attribution tree.",
+  "oneOf": [{ "$ref": "#/$defs/manifest" }, { "$ref": "#/$defs/rollup" }, { "$ref": "#/$defs/tree" }],
+  "$defs": {
+    "profile": { "enum": ["public", "private"] },
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "measureValue": {
+      "type": "object",
+      "required": ["value", "unit", "method", "coverage", "estimatedShare"],
+      "additionalProperties": false,
+      "properties": {
+        "value": { "type": ["number", "null"] },
+        "unit": { "enum": ["token", "input_token_equivalent"] },
+        "method": { "description": "The weakest method among the summed facts.", "enum": ["native", "derived", "apportioned", "estimate"] },
+        "coverage": { "enum": ["full", "partial", "none"] },
+        "estimatedShare": { "description": "Share of value from apportioned or estimated facts, 0 to 1.", "type": ["number", "null"], "minimum": 0 }
+      }
+    },
+    "manifest": {
+      "type": "object",
+      "required": ["schema", "kind", "profile", "generatedAt", "generator", "schemas", "estimators", "source", "files"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": { "const": "export/v0" },
+        "kind": { "const": "manifest" },
+        "profile": { "$ref": "#/$defs/profile" },
+        "generatedAt": { "type": "string" },
+        "generator": {
+          "type": "object", "required": ["name", "version"], "additionalProperties": false,
+          "properties": { "name": { "const": "ai-execution-telemetry" }, "version": { "type": "string" } }
+        },
+        "schemas": {
+          "type": "object", "required": ["facts", "store"], "additionalProperties": false,
+          "properties": { "facts": { "const": "facts/v0" }, "store": { "type": "integer", "minimum": 1 } }
+        },
+        "estimators": { "type": "array", "items": { "type": "string" } },
+        "source": {
+          "type": "object", "required": ["ledgerSha256"], "additionalProperties": false,
+          "properties": { "ledgerSha256": { "anyOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] } }
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["path", "kind", "rows", "sha256"], "additionalProperties": false,
+            "properties": {
+              "path": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*\\.json$" },
+              "kind": { "enum": ["rollup", "tree"] },
+              "rows": { "type": "integer", "minimum": 0 },
+              "sha256": { "$ref": "#/$defs/sha256" }
+            }
+          }
+        }
+      }
+    },
+    "rollup": {
+      "type": "object",
+      "required": ["schema", "kind", "profile", "by", "rows"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": { "const": "export/v0" },
+        "kind": { "const": "rollup" },
+        "profile": { "$ref": "#/$defs/profile" },
+        "by": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9_]{0,40}$" } },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["key", "count", "measures"], "additionalProperties": false,
+            "properties": {
+              "key": { "type": "object", "additionalProperties": { "type": ["string", "number", "boolean", "null"] } },
+              "count": { "type": "integer", "minimum": 0 },
+              "measures": { "type": "object", "additionalProperties": { "$ref": "#/$defs/measureValue" } }
+            }
+          }
+        }
+      }
+    },
+    "tree": {
+      "type": "object",
+      "required": ["schema", "kind", "profile", "nodes"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": { "const": "export/v0" },
+        "kind": { "const": "tree" },
+        "profile": { "const": "private" },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["id", "kind", "parent", "measures"], "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "kind": { "type": "string" },
+              "parent": { "type": ["string", "null"] },
+              "tags": { "type": "object" },
+              "measures": { "type": "object", "additionalProperties": { "$ref": "#/$defs/measureValue" } }
+            }
+          }
+        }
+      }
+    }
+  }
+}

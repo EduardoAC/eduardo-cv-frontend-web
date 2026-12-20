@@ -1,0 +1,98 @@
+{
+  "fixture": "cache-rebuild-ttl",
+  "contract": "facts/v0",
+  "description": "A second prompt arrives 10 minutes after a 5-minute cache write, so the unchanged system prefix is written again: a ttl_expiry rebuild. The user turn that was uncached before is a first write, not a rebuild. The third request reads the rebuilt prefix.",
+  "input": {
+    "client": "synthetic",
+    "provider": "anthropic",
+    "nodes": [
+      { "id": "w", "kind": "workflow", "parent": null },
+      { "id": "p1", "kind": "prompt", "parent": "w" },
+      { "id": "p1/main", "kind": "agent", "parent": "p1" },
+      { "id": "p2", "kind": "prompt", "parent": "w" },
+      { "id": "p2/main", "kind": "agent", "parent": "p2" }
+    ],
+    "requests": [
+      {
+        "id": "r1", "parent": "p1/main", "chain": "main", "at": "2026-01-01T00:00:00Z",
+        "native": { "tokens.uncached": 20, "tokens.cache_read": 0, "tokens.cache_write.5m": 1000, "tokens.cache_write.1h": 0, "tokens.output": 30, "tokens.reasoning": null },
+        "nativeReasons": { "tokens.reasoning": "reasoning_not_reported" },
+        "context": [
+          { "id": "s:sys", "kind": "system", "origin": null, "tokens": 1000 },
+          { "id": "s:u1", "kind": "user", "origin": "p1", "tokens": 20 }
+        ],
+        "output": [{ "id": "o:text", "kind": "text", "origin": "p1/main", "tokens": 30 }]
+      },
+      {
+        "id": "r2", "parent": "p2/main", "chain": "main", "at": "2026-01-01T00:10:00Z",
+        "native": { "tokens.uncached": 20, "tokens.cache_read": 0, "tokens.cache_write.5m": 1050, "tokens.cache_write.1h": 0, "tokens.output": 10, "tokens.reasoning": null },
+        "nativeReasons": { "tokens.reasoning": "reasoning_not_reported" },
+        "context": [
+          { "id": "s:sys", "kind": "system", "origin": null, "tokens": 1000 },
+          { "id": "s:u1", "kind": "user", "origin": "p1", "tokens": 20 },
+          { "id": "s:a1", "kind": "assistant", "origin": "p1/main", "tokens": 30 },
+          { "id": "s:u2", "kind": "user", "origin": "p2", "tokens": 20 }
+        ],
+        "output": [{ "id": "o:text", "kind": "text", "origin": "p2/main", "tokens": 10 }]
+      },
+      {
+        "id": "r3", "parent": "p2/main", "chain": "main", "at": "2026-01-01T00:11:00Z",
+        "native": { "tokens.uncached": 10, "tokens.cache_read": 1050, "tokens.cache_write.5m": 20, "tokens.cache_write.1h": 0, "tokens.output": 5, "tokens.reasoning": null },
+        "nativeReasons": { "tokens.reasoning": "reasoning_not_reported" },
+        "context": [
+          { "id": "s:sys", "kind": "system", "origin": null, "tokens": 1000 },
+          { "id": "s:u1", "kind": "user", "origin": "p1", "tokens": 20 },
+          { "id": "s:a1", "kind": "assistant", "origin": "p1/main", "tokens": 30 },
+          { "id": "s:u2", "kind": "user", "origin": "p2", "tokens": 20 },
+          { "id": "s:a2", "kind": "assistant", "origin": "p2/main", "tokens": 10 }
+        ],
+        "output": [{ "id": "o:text", "kind": "text", "origin": "p2/main", "tokens": 5 }]
+      }
+    ]
+  },
+  "expected": {
+    "facts": [
+      ["r1", "tokens.uncached", 20, "native", "full", null],
+      ["r1", "tokens.cache_write.5m", 1000, "native", "full", null],
+      ["r1", "tokens.output", 30, "native", "full", null],
+      ["r1", "tokens.reasoning", null, "native", "none", "reasoning_not_reported"],
+      ["r1/s:sys", "tokens.cache_write.5m", 1000, "apportioned", "full", null],
+      ["r1/s:u1", "tokens.uncached", 20, "apportioned", "full", null],
+      ["r1/o:text", "tokens.output", 30, "apportioned", "full", null],
+      ["r2", "tokens.uncached", 20, "native", "full", null],
+      ["r2", "tokens.cache_write.5m", 1050, "native", "full", null],
+      ["r2", "tokens.output", 10, "native", "full", null],
+      ["r2", "tokens.reasoning", null, "native", "none", "reasoning_not_reported"],
+      ["r2/s:sys", "tokens.cache_write.5m", 1000, "apportioned", "full", null],
+      ["r2/s:u1", "tokens.cache_write.5m", 20, "apportioned", "full", null],
+      ["r2/s:a1", "tokens.cache_write.5m", 30, "apportioned", "full", null],
+      ["r2/s:u2", "tokens.uncached", 20, "apportioned", "full", null],
+      ["r2/o:text", "tokens.output", 10, "apportioned", "full", null],
+      ["r3", "tokens.uncached", 10, "native", "full", null],
+      ["r3", "tokens.cache_read", 1050, "native", "full", null],
+      ["r3", "tokens.cache_write.5m", 20, "native", "full", null],
+      ["r3", "tokens.output", 5, "native", "full", null],
+      ["r3", "tokens.reasoning", null, "native", "none", "reasoning_not_reported"],
+      ["r3/s:sys", "tokens.cache_read", 1000, "apportioned", "full", null],
+      ["r3/s:u1", "tokens.cache_read", 20, "apportioned", "full", null],
+      ["r3/s:a1", "tokens.cache_read", 30, "apportioned", "full", null],
+      ["r3/s:u2", "tokens.cache_write.5m", 20, "apportioned", "full", null],
+      ["r3/s:a2", "tokens.uncached", 10, "apportioned", "full", null],
+      ["r3/o:text", "tokens.output", 5, "apportioned", "full", null]
+    ],
+    "rebuilds": [
+      { "request": "r2", "segment": "s:sys", "cause": "ttl_expiry", "measure": "tokens.cache_write.5m", "value": 1000 }
+    ],
+    "scope": {
+      "p1": { "tokens.uncached": 20, "tokens.cache_write.5m": 1000, "tokens.output": 30, "tokens.reasoning": null },
+      "p2": { "tokens.uncached": 30, "tokens.cache_read": 1050, "tokens.cache_write.5m": 1070, "tokens.output": 15, "tokens.reasoning": null },
+      "w": { "tokens.uncached": 50, "tokens.cache_read": 1050, "tokens.cache_write.5m": 2070, "tokens.output": 45, "tokens.reasoning": null }
+    },
+    "origin": {
+      "p1": { "tokens.uncached": 20, "tokens.cache_write.5m": 20, "tokens.cache_read": 20 },
+      "p1/main": { "tokens.output": 30, "tokens.cache_write.5m": 30, "tokens.cache_read": 30 },
+      "p2": { "tokens.uncached": 20, "tokens.cache_write.5m": 20 },
+      "p2/main": { "tokens.output": 15, "tokens.uncached": 10 }
+    }
+  }
+}

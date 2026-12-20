@@ -1,0 +1,95 @@
+{
+  "fixture": "task-subagent",
+  "contract": "facts/v0",
+  "description": "The main agent spawns a subagent through a Task tool call. The subagent runs in its own context chain under the tool node, so its request rolls up to the tool's scope. The brief, the tool_use block and the returned result originate at the tool. The main chain writes with a 1-hour TTL.",
+  "input": {
+    "client": "synthetic",
+    "provider": "anthropic",
+    "nodes": [
+      { "id": "w", "kind": "workflow", "parent": null },
+      { "id": "p", "kind": "prompt", "parent": "w" },
+      { "id": "p/main", "kind": "agent", "parent": "p" },
+      { "id": "t:task", "kind": "tool", "parent": "p/main", "tags": { "tool": "Task" } },
+      { "id": "p/sub1", "kind": "agent", "parent": "t:task", "tags": { "agentType": "general-purpose" } }
+    ],
+    "requests": [
+      {
+        "id": "r1", "parent": "p/main", "chain": "main", "at": "2026-01-01T00:00:00Z",
+        "native": { "tokens.uncached": 0, "tokens.cache_read": 0, "tokens.cache_write.5m": 0, "tokens.cache_write.1h": 1020, "tokens.output": 50, "tokens.reasoning": null },
+        "nativeReasons": { "tokens.reasoning": "reasoning_not_reported" },
+        "context": [
+          { "id": "s:sys", "kind": "system", "origin": null, "tokens": 1000 },
+          { "id": "s:u1", "kind": "user", "origin": "p", "tokens": 20 }
+        ],
+        "output": [
+          { "id": "o:text", "kind": "text", "origin": "p/main", "tokens": 10 },
+          { "id": "o:task", "kind": "tool_use", "origin": "t:task", "tokens": 40 }
+        ]
+      },
+      {
+        "id": "s1", "parent": "p/sub1", "chain": "sub1", "at": "2026-01-01T00:00:05Z",
+        "native": { "tokens.uncached": 0, "tokens.cache_read": 0, "tokens.cache_write.5m": 540, "tokens.cache_write.1h": 0, "tokens.output": 60, "tokens.reasoning": null },
+        "nativeReasons": { "tokens.reasoning": "reasoning_not_reported" },
+        "context": [
+          { "id": "s:subsys", "kind": "system", "origin": null, "tokens": 500 },
+          { "id": "s:brief", "kind": "user", "origin": "t:task", "tokens": 40 }
+        ],
+        "output": [{ "id": "o:text", "kind": "text", "origin": "p/sub1", "tokens": 60 }]
+      },
+      {
+        "id": "r2", "parent": "p/main", "chain": "main", "at": "2026-01-01T00:00:20Z",
+        "native": { "tokens.uncached": 60, "tokens.cache_read": 1020, "tokens.cache_write.5m": 0, "tokens.cache_write.1h": 50, "tokens.output": 15, "tokens.reasoning": null },
+        "nativeReasons": { "tokens.reasoning": "reasoning_not_reported" },
+        "context": [
+          { "id": "s:sys", "kind": "system", "origin": null, "tokens": 1000 },
+          { "id": "s:u1", "kind": "user", "origin": "p", "tokens": 20 },
+          { "id": "s:a1-text", "kind": "assistant", "origin": "p/main", "tokens": 10 },
+          { "id": "s:a1-task", "kind": "tool_use", "origin": "t:task", "tokens": 40 },
+          { "id": "s:task-result", "kind": "tool_result", "origin": "t:task", "tokens": 60 }
+        ],
+        "output": [{ "id": "o:text", "kind": "text", "origin": "p/main", "tokens": 15 }]
+      }
+    ]
+  },
+  "expected": {
+    "facts": [
+      ["r1", "tokens.cache_write.1h", 1020, "native", "full", null],
+      ["r1", "tokens.output", 50, "native", "full", null],
+      ["r1", "tokens.reasoning", null, "native", "none", "reasoning_not_reported"],
+      ["r1/s:sys", "tokens.cache_write.1h", 1000, "apportioned", "full", null],
+      ["r1/s:u1", "tokens.cache_write.1h", 20, "apportioned", "full", null],
+      ["r1/o:text", "tokens.output", 10, "apportioned", "full", null],
+      ["r1/o:task", "tokens.output", 40, "apportioned", "full", null],
+      ["s1", "tokens.cache_write.5m", 540, "native", "full", null],
+      ["s1", "tokens.output", 60, "native", "full", null],
+      ["s1", "tokens.reasoning", null, "native", "none", "reasoning_not_reported"],
+      ["s1/s:subsys", "tokens.cache_write.5m", 500, "apportioned", "full", null],
+      ["s1/s:brief", "tokens.cache_write.5m", 40, "apportioned", "full", null],
+      ["s1/o:text", "tokens.output", 60, "apportioned", "full", null],
+      ["r2", "tokens.uncached", 60, "native", "full", null],
+      ["r2", "tokens.cache_read", 1020, "native", "full", null],
+      ["r2", "tokens.cache_write.1h", 50, "native", "full", null],
+      ["r2", "tokens.output", 15, "native", "full", null],
+      ["r2", "tokens.reasoning", null, "native", "none", "reasoning_not_reported"],
+      ["r2/s:sys", "tokens.cache_read", 1000, "apportioned", "full", null],
+      ["r2/s:u1", "tokens.cache_read", 20, "apportioned", "full", null],
+      ["r2/s:a1-text", "tokens.cache_write.1h", 10, "apportioned", "full", null],
+      ["r2/s:a1-task", "tokens.cache_write.1h", 40, "apportioned", "full", null],
+      ["r2/s:task-result", "tokens.uncached", 60, "apportioned", "full", null],
+      ["r2/o:text", "tokens.output", 15, "apportioned", "full", null]
+    ],
+    "rebuilds": [],
+    "scope": {
+      "p/sub1": { "tokens.cache_write.5m": 540, "tokens.output": 60, "tokens.reasoning": null },
+      "t:task": { "tokens.cache_write.5m": 540, "tokens.output": 60, "tokens.reasoning": null },
+      "p/main": { "tokens.uncached": 60, "tokens.cache_read": 1020, "tokens.cache_write.5m": 540, "tokens.cache_write.1h": 1070, "tokens.output": 125, "tokens.reasoning": null },
+      "w": { "tokens.uncached": 60, "tokens.cache_read": 1020, "tokens.cache_write.5m": 540, "tokens.cache_write.1h": 1070, "tokens.output": 125, "tokens.reasoning": null }
+    },
+    "origin": {
+      "t:task": { "tokens.output": 40, "tokens.cache_write.5m": 40, "tokens.cache_write.1h": 40, "tokens.uncached": 60 },
+      "p/sub1": { "tokens.output": 60 },
+      "p/main": { "tokens.output": 25, "tokens.cache_write.1h": 10 },
+      "p": { "tokens.cache_write.1h": 20, "tokens.cache_read": 20 }
+    }
+  }
+}

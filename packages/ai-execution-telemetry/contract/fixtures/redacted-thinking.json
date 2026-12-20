@@ -1,0 +1,53 @@
+{
+  "fixture": "redacted-thinking",
+  "contract": "facts/v0",
+  "description": "A request with a redacted thinking block, text and a tool call. The visible blocks keep their estimates; the thinking block takes the residual of the native output with coverage partial. Reasoning is not reported separately, so the request's reasoning fact is null with reason reasoning_redacted.",
+  "input": {
+    "client": "synthetic",
+    "provider": "anthropic",
+    "nodes": [
+      { "id": "w", "kind": "workflow", "parent": null },
+      { "id": "p", "kind": "prompt", "parent": "w" },
+      { "id": "p/main", "kind": "agent", "parent": "p" },
+      { "id": "t:bash", "kind": "tool", "parent": "p/main", "tags": { "tool": "Bash" } }
+    ],
+    "requests": [
+      {
+        "id": "r1", "parent": "p/main", "chain": "main", "at": "2026-01-01T00:00:00Z",
+        "native": { "tokens.uncached": 20, "tokens.cache_read": 0, "tokens.cache_write.5m": 1000, "tokens.cache_write.1h": 0, "tokens.output": 200, "tokens.reasoning": null },
+        "nativeReasons": { "tokens.reasoning": "reasoning_redacted" },
+        "context": [
+          { "id": "s:sys", "kind": "system", "origin": null, "tokens": 1000 },
+          { "id": "s:u1", "kind": "user", "origin": "p", "tokens": 20 }
+        ],
+        "output": [
+          { "id": "o:thinking", "kind": "thinking", "origin": "p/main", "tokens": null, "redacted": true },
+          { "id": "o:text", "kind": "text", "origin": "p/main", "tokens": 40 },
+          { "id": "o:bash", "kind": "tool_use", "origin": "t:bash", "tokens": 60 }
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "facts": [
+      ["r1", "tokens.uncached", 20, "native", "full", null],
+      ["r1", "tokens.cache_write.5m", 1000, "native", "full", null],
+      ["r1", "tokens.output", 200, "native", "full", null],
+      ["r1", "tokens.reasoning", null, "native", "none", "reasoning_redacted"],
+      ["r1/s:sys", "tokens.cache_write.5m", 1000, "apportioned", "full", null],
+      ["r1/s:u1", "tokens.uncached", 20, "apportioned", "full", null],
+      ["r1/o:thinking", "tokens.output", 100, "estimate", "partial", "reasoning_redacted"],
+      ["r1/o:text", "tokens.output", 40, "estimate", "full", null],
+      ["r1/o:bash", "tokens.output", 60, "estimate", "full", null]
+    ],
+    "rebuilds": [],
+    "scope": {
+      "p": { "tokens.uncached": 20, "tokens.cache_write.5m": 1000, "tokens.output": 200, "tokens.reasoning": null }
+    },
+    "origin": {
+      "p/main": { "tokens.output": 140 },
+      "t:bash": { "tokens.output": 60 },
+      "p": { "tokens.uncached": 20 }
+    }
+  }
+}

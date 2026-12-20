@@ -1,0 +1,75 @@
+{
+  "fixture": "cache-rebuild-prefix-change",
+  "contract": "facts/v0",
+  "description": "An Edit changes the instructions between two requests 30 seconds apart. The system prefix before the change is still read; the new instructions are a first write; the user turn after them was cached before and is written again: a prefix_change rebuild.",
+  "input": {
+    "client": "synthetic",
+    "provider": "anthropic",
+    "nodes": [
+      { "id": "w", "kind": "workflow", "parent": null },
+      { "id": "p", "kind": "prompt", "parent": "w" },
+      { "id": "p/main", "kind": "agent", "parent": "p" },
+      { "id": "t:edit", "kind": "tool", "parent": "p/main", "tags": { "tool": "Edit" } }
+    ],
+    "requests": [
+      {
+        "id": "r1", "parent": "p/main", "chain": "main", "at": "2026-01-01T00:00:00Z",
+        "native": { "tokens.uncached": 0, "tokens.cache_read": 0, "tokens.cache_write.5m": 1020, "tokens.cache_write.1h": 0, "tokens.output": 40, "tokens.reasoning": null },
+        "nativeReasons": { "tokens.reasoning": "reasoning_not_reported" },
+        "context": [
+          { "id": "s:sys", "kind": "system", "origin": null, "tokens": 800 },
+          { "id": "s:inst1", "kind": "instructions", "origin": null, "tokens": 200 },
+          { "id": "s:u1", "kind": "user", "origin": "p", "tokens": 20 }
+        ],
+        "output": [{ "id": "o:edit", "kind": "tool_use", "origin": "t:edit", "tokens": 40 }]
+      },
+      {
+        "id": "r2", "parent": "p/main", "chain": "main", "at": "2026-01-01T00:00:30Z",
+        "native": { "tokens.uncached": 30, "tokens.cache_read": 800, "tokens.cache_write.5m": 270, "tokens.cache_write.1h": 0, "tokens.output": 10, "tokens.reasoning": null },
+        "nativeReasons": { "tokens.reasoning": "reasoning_not_reported" },
+        "context": [
+          { "id": "s:sys", "kind": "system", "origin": null, "tokens": 800 },
+          { "id": "s:inst2", "kind": "instructions", "origin": null, "tokens": 210 },
+          { "id": "s:u1", "kind": "user", "origin": "p", "tokens": 20 },
+          { "id": "s:a1-edit", "kind": "tool_use", "origin": "t:edit", "tokens": 40 },
+          { "id": "s:edit-result", "kind": "tool_result", "origin": "t:edit", "tokens": 30 }
+        ],
+        "output": [{ "id": "o:text", "kind": "text", "origin": "p/main", "tokens": 10 }]
+      }
+    ]
+  },
+  "expected": {
+    "facts": [
+      ["r1", "tokens.cache_write.5m", 1020, "native", "full", null],
+      ["r1", "tokens.output", 40, "native", "full", null],
+      ["r1", "tokens.reasoning", null, "native", "none", "reasoning_not_reported"],
+      ["r1/s:sys", "tokens.cache_write.5m", 800, "apportioned", "full", null],
+      ["r1/s:inst1", "tokens.cache_write.5m", 200, "apportioned", "full", null],
+      ["r1/s:u1", "tokens.cache_write.5m", 20, "apportioned", "full", null],
+      ["r1/o:edit", "tokens.output", 40, "apportioned", "full", null],
+      ["r2", "tokens.uncached", 30, "native", "full", null],
+      ["r2", "tokens.cache_read", 800, "native", "full", null],
+      ["r2", "tokens.cache_write.5m", 270, "native", "full", null],
+      ["r2", "tokens.output", 10, "native", "full", null],
+      ["r2", "tokens.reasoning", null, "native", "none", "reasoning_not_reported"],
+      ["r2/s:sys", "tokens.cache_read", 800, "apportioned", "full", null],
+      ["r2/s:inst2", "tokens.cache_write.5m", 210, "apportioned", "full", null],
+      ["r2/s:u1", "tokens.cache_write.5m", 20, "apportioned", "full", null],
+      ["r2/s:a1-edit", "tokens.cache_write.5m", 40, "apportioned", "full", null],
+      ["r2/s:edit-result", "tokens.uncached", 30, "apportioned", "full", null],
+      ["r2/o:text", "tokens.output", 10, "apportioned", "full", null]
+    ],
+    "rebuilds": [
+      { "request": "r2", "segment": "s:u1", "cause": "prefix_change", "measure": "tokens.cache_write.5m", "value": 20 }
+    ],
+    "scope": {
+      "p": { "tokens.uncached": 30, "tokens.cache_read": 800, "tokens.cache_write.5m": 1290, "tokens.output": 50, "tokens.reasoning": null },
+      "t:edit": {}
+    },
+    "origin": {
+      "t:edit": { "tokens.output": 40, "tokens.cache_write.5m": 40, "tokens.uncached": 30 },
+      "p": { "tokens.cache_write.5m": 40 },
+      "p/main": { "tokens.output": 10 }
+    }
+  }
+}
