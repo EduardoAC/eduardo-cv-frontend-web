@@ -166,3 +166,16 @@ test('v1 is the v0 contract with its version identifiers and titles bumped, and 
     assert.throws(() => loadConfig({ cwd: dir, env: {} }), /version/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('facts v1.1 is v1 plus the instructions_unresolved reason, and its fixture validates', () => {
+  const v1 = loadSchema('facts');
+  const v11 = loadSchema('facts', 'v1.1');
+  assert.equal(v11.$id, 'urn:ai-execution-telemetry:contract:facts:v1.1');
+  assert.deepEqual(v11.$defs.reason.enum.filter((r) => !v1.$defs.reason.enum.includes(r)), ['instructions_unresolved']);
+  assert.deepEqual(v11['x-measures'], v1['x-measures']);
+  const doc = JSON.parse(fs.readFileSync(path.join(fixtureDir, 'facts', 'reason-instructions-unresolved.json'), 'utf8'));
+  assert.deepEqual(validate(v11, doc), []);
+  assert.notDeepEqual(validate(v1, doc), [], 'v1 refuses the new reason');
+  // Every v1 fixture is still a valid v1.1 fixture.
+  for (const { doc: fixture } of fixtures) assert.deepEqual(validateDef(v11, 'fixture', fixture), [], fixture.fixture);
+});

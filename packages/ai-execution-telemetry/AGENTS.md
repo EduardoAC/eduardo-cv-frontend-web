@@ -3,7 +3,7 @@
 Project-neutral token attribution for AI agents: request to workflow, prompt, phase, agent, skill, tool. Read this; don't explore.
 
 ## Layout
-- `contract/`: v1 schemas (export v1.1; v0 kept), `cli-v1.md`, defaults, migration lock, `fixtures/`.
+- `contract/`: v1.x schemas (v0 kept), `cli-v1.md`, defaults, migration lock, `fixtures/`.
 - `src/adapters/`: transcripts to request facts.
 - `src/attribution/`: context ledger, scopes, rebuilds; `gate.mjs`, `export.mjs`
 - `src/trace/`: Claude traces for hosts

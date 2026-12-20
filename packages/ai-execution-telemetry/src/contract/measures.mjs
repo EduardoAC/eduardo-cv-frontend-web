@@ -2,7 +2,7 @@
 // measures of one unit only, so a subset or a derived value is never counted twice.
 import { loadSchema } from './validate.mjs';
 
-const declared = loadSchema('facts')['x-measures'];
+const declared = loadSchema('facts', 'v1.1')['x-measures'];
 
 export const measureRoles = Object.fromEntries(Object.entries(declared).map(([measure, { role, unit }]) => {
   const [kind, list = ''] = role.split(/:(.*)/s);

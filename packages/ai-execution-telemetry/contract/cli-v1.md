@@ -40,7 +40,7 @@ Linear in requests and segments ([migration 0002](../src/store/migrations/0002_l
 
 ## Measures
 
-The measure names, roles, units and rules are in [facts.v1](facts.v1.schema.json) (`x-measures`, `x-rules`). Totals sum base measures only. Self-cost is not stored apart: it is the engine's attribution (estimator `context/1`) of telemetry-tagged tool nodes and the `@instructions:telemetry` bucket. Rows of the retired estimator v1 (`self-cost/1`) stay in `self_cost` and are only shown.
+The measure names, roles, units and rules are in [facts.v1.1](facts.v1.1.schema.json) (`x-measures`, `x-rules`; additive over [facts.v1](facts.v1.schema.json): reason `instructions_unresolved`). Totals sum base measures only. Self-cost is not stored apart: it is the engine's attribution (estimator `context/1`) of telemetry-tagged tool nodes and the `@instructions:telemetry` bucket. Rows of the retired estimator v1 (`self-cost/1`) stay in `self_cost` and are only shown.
 
 ## Changelog
 
