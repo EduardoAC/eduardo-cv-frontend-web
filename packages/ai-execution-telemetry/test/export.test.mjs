@@ -69,3 +69,33 @@ test('export v1.1 is v1 plus additive manifest fields, and its fixture validates
   const calibration = exportSchema.$defs.manifest.properties.calibration;
   for (const key of Object.keys(v1.$defs.manifest.properties.calibration.properties)) assert.ok(calibration.properties[key], `calibration.${key}`);
 });
+
+test('the public profile collapses MCP tool names to mcp unless the project config allowlists them', async (t) => {
+  const { exportViews, publicToolName } = await import('../src/export.mjs');
+  const { openStore } = await import('../src/store/store.mjs');
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'aiet-mcp-')));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const db = openStore(path.join(dir, 'home'));
+  const node = db.prepare('INSERT INTO nodes (id, parent_id, kind, client, started_at, tags) VALUES (?, ?, ?, ?, ?, ?)');
+  node.run('claude-code:s', null, 'workflow', 'claude-code', '2026-01-01T00:00:00Z', '{}');
+  node.run('claude-code:s:p', 'claude-code:s', 'prompt', 'claude-code', '2026-01-01T00:00:00Z', '{}');
+  const put = db.prepare(`INSERT INTO prompt_node_aggregates (prompt_id, node_id, view, measure, unit, value, method, coverage, facts, computed_at)
+    VALUES ('claude-code:s:p', ?, 'origin', 'tokens.output', 'token', ?, 'apportioned', 'full', 1, '2026-01-01T00:00:00Z')`);
+  const tools = ['mcp__private-server__lookup', 'mcp__private-server__write', 'mcp__browser__navigate', 'Bash'];
+  tools.forEach((tool, i) => {
+    node.run(`claude-code:s/t:${i}`, 'claude-code:s:p', 'tool', null, null, JSON.stringify({ tool }));
+    put.run(`claude-code:s/t:${i}`, 10 * (i + 1));
+  });
+  const read = (profile) => {
+    const out = path.join(dir, profile);
+    exportViews(db, { profile, out, publicTools: ['mcp__browser__navigate'] });
+    return JSON.parse(fs.readFileSync(path.join(out, 'rollup-tool.json'), 'utf8')).rows;
+  };
+  try {
+    const shown = read('public');
+    assert.deepEqual(shown.map((r) => [r.key.tool, r.measures['tokens.output'].value]).sort(), [['Bash', 40], ['mcp', 30], ['mcp__browser__navigate', 30]]);
+    assert.ok(!JSON.stringify(shown).includes('private-server'), 'no private server name in public');
+    assert.ok(read('private').some((r) => r.key.tool === 'mcp__private-server__lookup'), 'the private profile keeps names');
+  } finally { db.close(); }
+  assert.deepEqual(['mcp__a__b', 'mcp/a', 'Bash', 'exec'].map((n) => publicToolName(n)), ['mcp', 'mcp', 'Bash', 'exec']);
+});

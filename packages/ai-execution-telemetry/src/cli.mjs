@@ -196,7 +196,8 @@ const commands = {
     if (!db) throw Object.assign(Error('No store (run init)'), { code: 'store' });
     try {
       const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-      const manifest = exportViews(db, { profile: flags.profile, out: path.resolve(flags.out), ledger: settings.ledger, version: pkg.version });
+      const manifest = exportViews(db, { profile: flags.profile, out: path.resolve(flags.out), ledger: settings.ledger, version: pkg.version,
+        publicTools: settings.rules.publicTools });
       return { result: manifest, text: `Export (${manifest.profile}): ${manifest.files.map((f) => `${f.path} ${f.rows}`).join(' · ')} · manifest.json` };
     } finally { db.close(); }
   },

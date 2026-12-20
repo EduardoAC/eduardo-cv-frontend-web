@@ -1,6 +1,6 @@
 // Export (contract export/v1.1, additive over v1): versioned JSON views plus manifest.json, written only under --out.
 // public: aggregates keyed by tag values (tool, skill, agent type, origin kind) and the client; no node ids,
-// paths, text, tool arguments or request rows. private: adds per-prompt rollups and the execution-node tree.
+// paths, text, tool arguments or request rows; MCP tool names collapse to mcp unless the project lists them. private: adds per-prompt rollups and the execution-node tree.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -58,14 +58,18 @@ export function ledgerChecksum(ledger) {
   return hash.digest('hex');
 }
 
-export function exportViews(db, { profile, out, ledger = null, version = '0.0.0', now = () => new Date().toISOString() }) {
+// MCP tools name a private server and its tools: the public profile shows them as mcp unless the project lists them.
+export const isMcpTool = (name) => /^mcp(?:__|[/:.])/i.test(name);
+export const publicToolName = (name, allowed = []) => (isMcpTool(name) && !allowed.includes(name) ? 'mcp' : name);
+
+export function exportViews(db, { profile, out, ledger = null, version = '0.0.0', publicTools = [], now = () => new Date().toISOString() }) {
   if (!['public', 'private'].includes(profile)) throw Object.assign(Error('--profile must be public or private'), { code: 'usage' });
   const rows = db.prepare(`SELECT a.prompt_id, a.node_id, a.measure, a.value, a.method, a.coverage, n.kind, n.tags, p.client
     FROM prompt_node_aggregates a LEFT JOIN nodes n ON n.id = a.node_id JOIN nodes p ON p.id = a.prompt_id WHERE a.view = 'origin'`).all();
   const client = (r) => r.client ?? r.prompt_id.split(':')[0];
   const views = [
     ['client', (r) => ({ client: client(r) })],
-    ['tool', (r) => { const t = tagsOf(r).tool; return r.kind === 'tool' && t ? { client: client(r), tool: t } : null; }],
+    ['tool', (r) => { const t = tagsOf(r).tool; return r.kind === 'tool' && t ? { client: client(r), tool: profile === 'public' ? publicToolName(t, publicTools) : t } : null; }],
     ['skill', (r) => { const s = tagsOf(r).skill; return s ? { client: client(r), skill: s } : null; }],
     ['agent', (r) => { const a = tagsOf(r).agentType; return r.kind === 'agent' && a ? { client: client(r), agentType: a } : null; }],
     ['kind', (r) => ({ client: client(r), kind: bucketOf(r.node_id) ?? r.kind ?? 'unknown', telemetry: tagsOf(r).telemetry === true || bucketOf(r.node_id) === '@instructions:telemetry' })],
