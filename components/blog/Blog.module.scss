@@ -19,8 +19,9 @@
 
 .blog-header p {
   margin: 0 0 0.8rem;
-  @include editorial.archive-lead-type;
-  text-align: left;
+  @include editorial.archive-lead-type {
+    text-align: left;
+  }
 }
 
 .archive-breadcrumbs {

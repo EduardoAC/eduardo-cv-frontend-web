@@ -9,8 +9,9 @@
   padding-inline: clamp(0.65rem, 2vw, 1.25rem);
 
   button {
-    @include design.control;
-    margin-block: 0.65rem;
+    @include design.control {
+      margin-block: 0.65rem;
+    }
   }
 
   :where(a, button, summary):focus-visible {

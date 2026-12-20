@@ -122,6 +122,8 @@
   color: var(--color-text-secondary);
   font-size: 1.0625rem;
   line-height: 1.7;
+  // Caller declarations belong before the nested media rule.
+  @content;
 
   @media (max-width: 768px) {
     font-size: 1rem;
