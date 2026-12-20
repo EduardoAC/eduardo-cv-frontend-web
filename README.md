@@ -160,8 +160,13 @@ The legacy hostname now redirects to `https://eduardoac.dev` and is no longer de
 | `npm run speaker:check` | Builds the static export and runs speaking acceptance and Chromium checks |
 | `npm run speaker:verify` | Rechecks the current speaking export without rebuilding. Use `-- --json` for findings or `-- --plan <file>` for a dry-run route move |
 | `npm run serve` | Serves the static `dist/` export locally |
+| `npm run format:check` | Checks the managed formatter, linter and npm configuration |
 | `npm run lint` | Runs type-aware Oxlint and the remaining ESLint compatibility rules |
 | `npm run typecheck` | Generates Next.js route types and checks them with native TypeScript |
+| `npm run validate:fast` | Checks formatting and native lint. Append `-- tests/file.test.mjs` for focused Node tests |
+| `npm run validate:impacted` | Adds affected suites from the working tree and the merge base with `origin/main`. Use `-- --base <ref>` to compare another base |
+| `npm run validate:full` | Runs the pull-request quality gates, including both speaking enquiry configurations and Lost Pixel |
+| `npm run validate:visual` | Starts an owned preview of the existing export, runs Lost Pixel and closes the preview |
 | `npm run blog:validate` | Regenerates blog artefacts and validates markdown, images, and manifest integrity |
 | `npm run blog:verify` | Verifies the built blog output in `dist/` |
 | `npm run blog:report` | Prints benchmark and size information for the blog export |
@@ -175,14 +180,14 @@ The legacy hostname now redirects to `https://eduardoac.dev` and is no longer de
 | `npm run worker:deploy` | Deploys the subscription worker with Wrangler |
 | `npm run generate-csp-hashes` | Generates suggested CSP hashes for deployment |
 
+Full local validation needs Playwright Chromium and a free local port 3000. Use `validate:full -- --deploy` to run the deployment checks locally. GitHub Actions runs the equivalent gates as named steps so each check has its own duration, log and result.
+
 ## Maintenance Notes
 
 - Treat blog file names as public URLs. Renaming a file in `content/posts/` changes the route.
 - Do not hand edit `generated/` or `public/generated/blog-images/`. Regenerate them through the scripts.
-- `npm run build` is the safest pre-merge or pre-deploy check because it exercises the blog pipeline end to end.
 - Keep [`public/_redirects`](./public/_redirects) in sync when route names change or legacy URLs need preserving.
 - The contact page exists, but the worker-backed integration currently applies to the newsletter flow. Future documentation should keep that distinction clear.
-- Visual regression expects a local site on port `3000` and Playwright browsers to be installed.
 
 ## Roadmap
 

@@ -24,35 +24,46 @@ jobs:
     - name: Install dependencies
       run: npm ci
 
-    - name: Lint
-      run: npm run lint
+    - name: Check formatting
+      run: npm run format:check
 
-    - name: Typecheck
-      run: npm run typecheck
+    - name: Run type-aware Oxlint
+      run: npm run lint:native
 
-    - name: Worker typecheck
+    - name: Run ESLint compatibility rules
+      run: npm run lint:compat
+
+    - name: Typecheck subscription Worker
       run: npm run worker:typecheck
 
-    - name: Service worker tests
+    - name: Test service workers
       run: npm run test:service-worker
+
+    - name: Test Software Factory
+      run: npm run test:factory
 
     - name: Install Playwright browsers
       run: npx playwright install --with-deps
 
-    - name: Check speaking enquiry with a configured Worker
-      run: |
-        npm run build
-        SPEAKER_EXPECTED_EMAIL_WORKER_URL="$NEXT_PUBLIC_EMAIL_WORKER_URL" node --test --test-name-pattern='organisers can open' tests/speaker-browser.test.mjs
+    - name: Build the configured Worker export
+      run: npm --ignore-scripts=false run build
       env:
         SPEAKER_BASE_REF: HEAD^1
         NEXT_PUBLIC_EMAIL_WORKER_URL: https://email-worker.example.test/
 
-    - name: Build the application
-      run: npm run build
+    - name: Check speaking enquiry with the configured Worker
+      run: node --test --test-name-pattern='organisers can open' tests/speaker-browser.test.mjs
+      env:
+        SPEAKER_EXPECTED_EMAIL_WORKER_URL: https://email-worker.example.test/
+
+    - name: Build the pull request export
+      run: npm --ignore-scripts=false run build
       env:
         SPEAKER_BASE_REF: HEAD^1
-        # GitHub Actions supplies an empty string when the deployment secret is unset.
         NEXT_PUBLIC_EMAIL_WORKER_URL: ''
+
+    - name: Typecheck application and generated route types
+      run: npm run typecheck:generated
 
     - name: Check speaking journeys and archive preservation
       run: npm run test:speaker
@@ -61,8 +72,14 @@ jobs:
         SPEAKER_EXPECTED_EMAIL_WORKER_URL: https://subscription-handler.eduardoac.dev/subscribe
         SPEAKER_SCREENSHOT_DIR: ${{ runner.temp }}/speaker-screenshots
 
-    - name: Verify the public SEO graph
-      run: npm run test:seo && npm run seo:verify
+    - name: Verify public mentoring export
+      run: node --test tests/mentor-release.test.mjs
+
+    - name: Test SEO contracts
+      run: npm run test:seo
+
+    - name: Verify public SEO export
+      run: npm run seo:verify
 
     - name: Upload Speaker review screenshots
       uses: actions/upload-artifact@v7
@@ -72,15 +89,8 @@ jobs:
         path: ${{ runner.temp }}/speaker-screenshots/
         retention-days: 7
 
-    - name: Start the application
-      run: npm run serve &
-
-    - name: Wait for application to be ready
-      run: |
-        timeout 60 bash -c 'until curl -f http://localhost:3000; do sleep 2; done'
-
     - name: Run visual regression tests
-      run: npm run lost-pixel
+      run: npm run validate:visual
 
     - name: Upload screenshots as artifacts
       uses: actions/upload-artifact@v7

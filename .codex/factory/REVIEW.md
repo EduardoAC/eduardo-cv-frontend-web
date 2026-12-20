@@ -20,5 +20,4 @@ When retiring untracked input packs, classify their guidance as adopted, superse
 
 Select the `telemetry` routing impact for measurement and analytics changes. Assign the registered engineering quality reviewer independently of implementation. Use the existing audit and factory skills. Supply the source scope and cutoffs, normalisation rules, excluded windows, prior historical fixture and generated projections. The reviewer uses read-only native tools on authorised sources and returns the scoped verdict, recomputation evidence, unresolved fields and its own usage receipt. Route a specific unresolved accounting issue through the existing quality escalation role. When a registered role cannot be dispatched, record the review as blocked.
 
-## Engineering and fast validation policy (v1.1)
-Apply `.codex/factory/ENGINEERING.md`, `.codex/factory/COMMITS.md` and `.codex/factory/VALIDATION-STRATEGY.md` for relevant scope. Use the integrated `validation_plan` from the existing routing tool to select minimum native checks. Native repository conventions and all mandatory task gates remain binding. Verify exact reviewed content before commit. No full audit, build or optional reviewer on routine changes without a dependency or contract reason.
+Apply the [engineering and fast validation policy](POLICY.md#engineering-and-fast-validation-policy-v11).

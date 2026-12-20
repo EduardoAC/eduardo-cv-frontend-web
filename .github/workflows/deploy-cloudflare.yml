@@ -25,20 +25,26 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Lint
-        run: npm run lint
+      - name: Check formatting
+        run: npm run format:check
 
-      - name: Typecheck
-        run: npm run typecheck
+      - name: Run type-aware Oxlint
+        run: npm run lint:native
 
-      - name: Worker typecheck
+      - name: Run ESLint compatibility rules
+        run: npm run lint:compat
+
+      - name: Typecheck subscription Worker
         run: npm run worker:typecheck
 
-      - name: Service worker tests
+      - name: Test service workers
         run: npm run test:service-worker
 
-      - name: Build
-        run: npm run build
+      - name: Test Software Factory
+        run: npm run test:factory
+
+      - name: Build the deployment export
+        run: npm --ignore-scripts=false run build
         env:
           NEXT_PUBLIC_BASE_URL: https://eduardoac.dev
           SPEAKER_BASE_REF: HEAD^1
@@ -47,18 +53,25 @@ jobs:
       - name: Install Chromium for speaking checks
         run: npx playwright install --with-deps chromium
 
-      - name: Verify speaking publishing and visitor journeys
+      - name: Typecheck application and generated route types
+        run: npm run typecheck:generated
+
+      - name: Check speaking journeys and archive preservation
         run: npm run test:speaker
+        env:
+          SPEAKER_BASE_REF: HEAD^1
 
       - name: Verify public mentoring export
         run: node --test tests/mentor-release.test.mjs
 
-      - name: Verify the public SEO graph
-        run: npm run test:seo && npm run seo:verify
+      - name: Test SEO contracts
+        run: npm run test:seo
 
-      - name: Generate CSP Hashes
-        run: |
-          npm run generate-csp-hashes
+      - name: Verify public SEO export
+        run: npm run seo:verify
+
+      - name: Generate CSP hashes
+        run: npm run generate-csp-hashes
 
       - name: Publish to Cloudflare Pages
         uses: cloudflare/wrangler-action@v4
