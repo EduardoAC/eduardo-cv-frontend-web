@@ -1,7 +1,7 @@
 {
   "fixture": "compaction",
   "contract": "facts/v0",
-  "description": "A compaction request reads the system prefix and history and writes a summary (origin: the agent that compacted). The next request no longer reads the history, and the compaction changed the cached prefix, so the system prefix that rc read is written again: a compaction rebuild. The summary is a first write.",
+  "description": "A compaction request reads the system prefix and history and writes a summary (origin: the agent that compacted). The next request no longer reads the history, and the compaction changed the cached prefix, so the system prefix that rc read is written again: a compaction rebuild, charged to p/main/@cache_rebuild:compaction. The summary is a first write.",
   "input": {
     "client": "synthetic",
     "provider": "anthropic",
@@ -71,7 +71,8 @@
     },
     "origin": {
       "p/main": { "tokens.cache_read": 3000, "tokens.output": 525, "tokens.cache_write": 500, "tokens.cache_write.5m": 500 },
-      "p": { "tokens.uncached": 20 }
+      "p": { "tokens.uncached": 20 },
+      "p/main/@cache_rebuild:compaction": { "tokens.cache_write": 1000, "tokens.cache_write.5m": 1000 }
     }
   }
 }

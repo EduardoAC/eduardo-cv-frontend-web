@@ -115,8 +115,12 @@ for (const { file, doc } of fixtures) {
     }
     const origin = new Map([...requests.flatMap((r) => [...r.context, ...r.output].map((s) => [`${r.id}/${s.id}`, s.origin]))]);
     const byOrigin = new Map();
+    // A rebuild's cache writes (base and TTL parts) are charged to the request scope's @cache_rebuild:<cause> node.
+    const rebuilt = new Map(doc.expected.rebuilds.map((r) => [`${r.request}/${r.segment}`, r.cause]));
+    const scopeOf = new Map(requests.map((r) => [r.id, r.parent]));
     for (const [request, segment, measure, amount] of doc.expected.shares) {
-      const node = origin.get(`${request}/${segment}`);
+      const cause = measure.startsWith('tokens.cache_write') ? rebuilt.get(`${request}/${segment}`) : undefined;
+      const node = cause ? `${scopeOf.get(request)}/@cache_rebuild:${cause}` : origin.get(`${request}/${segment}`);
       if (node === null || !amount) continue;
       const totals = byOrigin.get(node) ?? {};
       totals[measure] = (totals[measure] ?? 0) + amount;

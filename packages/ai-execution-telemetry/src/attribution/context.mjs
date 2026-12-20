@@ -14,6 +14,9 @@ const step = 1 << 16;
 const ttlMs = { '5m': 5 * 60_000, '1h': 60 * 60_000 };
 // Rebuilds count the cache-write base only; its TTL parts are subsets of it.
 const writeMeasures = new Set([measures.write]);
+// A flagged rebuild charges every cache-write share (base and TTL parts) of the rebuilt segments to its own node.
+const cacheWrites = new Set([measures.write, measures.write1h, measures.write5m]);
+export const rebuildBucket = (cause) => `cache_rebuild:${cause}`;
 const harnessKinds = new Set(['system', 'instructions']);
 const bucket = (scope, name) => `${scope}/@${name}`;
 const bucketOf = (request) => request.bucketScope ?? request.scope;
@@ -172,12 +175,12 @@ export function processRequest(state, request, options = {}) {
   const rebuilds = [];
   layout.forEach((segment, i) => {
     const own = inputShares[i];
+    const rebuilt = flagged && segment.cachedSeq !== null && segment.addedSeq < seq;
     for (const [measure, value] of Object.entries(own)) {
-      shares.push({ key: segment.key, origin: segment.origin ?? bucket(bucketOf(request), 'harness'), measure, value,
-        method: 'apportioned', coverage: 'full', reason: null });
-      if (flagged && writeMeasures.has(measure) && segment.cachedSeq !== null && segment.addedSeq < seq) {
-        rebuilds.push({ key: segment.key, measure, value, cause: rebuildReason });
-      }
+      const charged = rebuilt && cacheWrites.has(measure) ? bucket(bucketOf(request), rebuildBucket(rebuildReason))
+        : segment.origin ?? bucket(bucketOf(request), 'harness');
+      shares.push({ key: segment.key, origin: charged, measure, value, method: 'apportioned', coverage: 'full', reason: null });
+      if (rebuilt && writeMeasures.has(measure)) rebuilds.push({ key: segment.key, measure, value, cause: rebuildReason });
     }
     if ((own[measures.read] || own[measures.write1h] || own[measures.write5m] || own[measures.write]) && segment.cachedSeq === null) segment.cachedSeq = seq;
     const ttl = own[measures.write1h] ? '1h' : own[measures.write5m] ? '5m' : null;

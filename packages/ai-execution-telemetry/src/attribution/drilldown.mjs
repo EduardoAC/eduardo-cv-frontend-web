@@ -1,9 +1,11 @@
 // Drill-down: recompute one request's segment shares from storage (segments live at its seq, its split offsets).
 // Nothing per request x segment is stored; these shares equal the ones the indexer aggregated.
 import { layoutShares, measures } from './apportion.mjs';
+import { rebuildBucket } from './context.mjs';
 
 // Rebuilds count the cache-write base only; its TTL parts are subsets of it.
 const writeMeasures = new Set([measures.write]);
+const cacheWrites = new Set([measures.write, measures.write1h, measures.write5m]);
 
 export function requestShares(db, requestId) {
   const split = db.prepare('SELECT * FROM request_splits WHERE request_id = ?').get(requestId);
@@ -18,11 +20,12 @@ export function requestShares(db, requestId) {
   const rebuilds = [];
   layoutShares(segments, offsets, ttlReported).forEach((own, i) => {
     const s = segments[i];
+    const rebuilt = split.rebuild > 0 && s.cached !== null && s.cached < split.seq && s.added < split.seq;
     for (const [measure, value] of Object.entries(own)) {
-      shares.push({ segment: s.key, kind: s.kind, origin: s.origin, measure, value, method: 'apportioned', coverage: 'full', reason: null });
-      if (split.rebuild > 0 && writeMeasures.has(measure) && s.cached !== null && s.cached < split.seq && s.added < split.seq) {
-        rebuilds.push({ segment: s.key, measure, value, cause: split.rebuild_reason });
-      }
+      // Rebuilt writes are charged to the request scope's @cache_rebuild:<cause> node, not the segment's origin.
+      const charged = rebuilt && cacheWrites.has(measure) ? `@${rebuildBucket(split.rebuild_reason)}` : s.origin;
+      shares.push({ segment: s.key, kind: s.kind, origin: charged, measure, value, method: 'apportioned', coverage: 'full', reason: null });
+      if (rebuilt && writeMeasures.has(measure)) rebuilds.push({ segment: s.key, measure, value, cause: split.rebuild_reason });
     }
   });
   const outputs = db.prepare(`SELECT content_key AS key, kind, origin, est_size AS size FROM context_segments
