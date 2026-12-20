@@ -356,15 +356,16 @@ async function main(event) {
   if (metadata.payload.parent_thread_id || metadata.payload.source?.subagent) return;
   const links = nativeAgentLinks(sessions, project, metadata.payload, store);
   collect(event, rows, store, links.read, receivedAt, links.children, links.hasNewAttempt, index);
-  if (event.hook_event_name === 'Stop' && indexed) startCodexCloseout(store, indexed);
+  if (event.hook_event_name === 'Stop' && indexed) startCodexCloseout(store, indexed, { rollout: file, thread: event.session_id, turn: event.turn_id });
 }
 
-// Zero-token closeout for Codex: Codex hooks are synchronous, so the summary runs in a detached process and the
-// hook returns {} at once. Never fails the capture.
-function startCodexCloseout(store, prompt) {
+// Zero-token closeout for Codex: Codex hooks are synchronous, so indexing the rollout (aiet capture --client codex)
+// and the summary run in a detached process and the hook returns {} at once. Never fails the capture.
+function startCodexCloseout(store, prompt, { rollout = null, thread = null, turn = null } = {}) {
   try {
     const script = fileURLToPath(new URL('./self-cost.mjs', import.meta.url));
-    spawn(process.execPath, [script, 'codex-closeout', '--id', prompt], { detached: true, stdio: 'ignore',
+    const scope = rollout && typeof thread === 'string' && typeof turn === 'string' ? ['--rollout', rollout, '--thread', thread, '--turn', turn] : [];
+    spawn(process.execPath, [script, 'codex-closeout', '--id', prompt, ...scope], { detached: true, stdio: 'ignore',
       env: { ...process.env, FACTORY_TELEMETRY_ROOT: store } }).unref();
   } catch {
     countCaptureFailure('summary-failed', store);

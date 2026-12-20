@@ -1,7 +1,9 @@
-// Reconcile telemetry.sqlite with the evolution ledger: each Claude Code prompt's main-agent requests (aiet rollup
-// --view native --by agent) must equal the ledger row's usage per token class. Subagents are excluded on both
-// sides: the ledger keeps their usage on the agent. Reads the ledger read-only; calls the package via its CLI.
+// Reconcile telemetry.sqlite with the evolution ledger: each Claude Code and Codex prompt's main-agent requests
+// (aiet rollup --view native --by agent) must equal the ledger row's usage per token class. Subagents (and Codex
+// child threads) are excluded on both sides: the ledger keeps their usage on the agent. Reads the ledger
+// read-only; calls the package via its CLI. Mismatches are reported, never forced.
 // Usage: telemetry-reconcile.mjs [--backfill <claude transcripts dir>] [--home <aiet home>] [--json] [--self-cost]
+import { createHash } from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -11,6 +13,10 @@ import { getPrompt, openLedger } from './evolution-ledger.mjs';
 
 const classes = [['cache_read', 'cached_input_tokens'], ['cache_write', 'cache_write_input_tokens'], ['uncached', 'uncached_input_tokens'],
   ['output', 'output_tokens'], ['total', 'total_tokens']];
+
+// Ledger prompt ids: Claude Code by session and native prompt; Codex by thread and turn.
+const ledgerPromptId = (client, session, prompt) => client === 'claude-code' ? claudePromptId(session, prompt)
+  : createHash('sha256').update(JSON.stringify([session, prompt])).digest('hex');
 
 export function reconcile(store, { backfill = null, project, home = store } = {}) {
   if (backfill) {
@@ -23,18 +29,24 @@ export function reconcile(store, { backfill = null, project, home = store } = {}
   const prompts = [];
   try {
     for (const group of run.result.groups) {
-      const match = /^claude-code:([\w-]+):([\w-]+)\/main$/.exec(group.key);
+      const match = /^(claude-code|codex):([\w-]+):([\w-]+)\/main$/.exec(group.key);
       if (!match) continue;
-      const id = claudePromptId(match[1], match[2]);
+      const id = ledgerPromptId(match[1], match[2], match[3]);
       const usage = getPrompt(ledger, id)?.usage ?? null;
       const classesMatched = usage ? classes.filter(([ours, theirs]) => group[ours] === usage[theirs]).map(([name]) => name) : [];
       const reasoning = usage ? (usage.reasoning_output_tokens ?? null) === group.reasoning : false;
-      prompts.push({ id: id.slice(0, 12), native: match[2].slice(0, 8), inLedger: !!usage, total: group.total, ledgerTotal: usage?.total_tokens ?? null,
+      prompts.push({ client: match[1], id: id.slice(0, 12), native: match[3].slice(0, 8), inLedger: !!usage, total: group.total, ledgerTotal: usage?.total_tokens ?? null,
         matched: classesMatched.length === classes.length && reasoning, classesMatched: classesMatched.length + (reasoning ? 1 : 0) });
     }
   } finally { ledger.close(); }
   const inLedger = prompts.filter((p) => p.inLedger);
-  return { prompts: prompts.length, inLedger: inLedger.length, matched: inLedger.filter((p) => p.matched).length,
+  const byClient = Object.fromEntries(['claude-code', 'codex'].map((client) => {
+    const own = prompts.filter((p) => p.client === client);
+    const ledgered = own.filter((p) => p.inLedger);
+    return [client, { prompts: own.length, inLedger: ledgered.length, matched: ledgered.filter((p) => p.matched).length,
+      classMatches: ledgered.reduce((n, p) => n + p.classesMatched, 0), classChecks: ledgered.length * (classes.length + 1) }];
+  }));
+  return { byClient, prompts: prompts.length, inLedger: inLedger.length, matched: inLedger.filter((p) => p.matched).length,
     classMatches: inLedger.reduce((n, p) => n + p.classesMatched, 0), classChecks: inLedger.length * (classes.length + 1),
     mismatches: inLedger.filter((p) => !p.matched), missing: prompts.filter((p) => !p.inLedger).map((p) => p.native) };
 }
@@ -73,7 +85,10 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   else {
     console.log(`Reconciliation: ${result.matched}/${result.inLedger} prompts exact · ${result.classMatches}/${result.classChecks} class checks`
       + ` · ${result.missing.length} prompts not in the ledger`);
-    for (const p of result.mismatches.slice(0, 10)) console.log(`Mismatch ${p.id} (${p.native}): ${p.total} vs ledger ${p.ledgerTotal}`);
+    for (const [client, c] of Object.entries(result.byClient)) {
+      console.log(`  ${client}: ${c.matched}/${c.inLedger} exact · ${c.classMatches}/${c.classChecks} class checks · ${c.prompts - c.inLedger} not in the ledger`);
+    }
+    for (const p of result.mismatches.slice(0, 10)) console.log(`Mismatch ${p.client} ${p.id} (${p.native}): ${p.total} vs ledger ${p.ledgerTotal} · ${p.classesMatched} classes match`);
   }
   process.exitCode = result.mismatches.length ? 1 : 0;
 }

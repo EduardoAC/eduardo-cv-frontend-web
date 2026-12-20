@@ -5,7 +5,8 @@
 // Usage:
 //   self-cost.mjs instructions                 telemetry instruction bytes and tokens per client
 //   self-cost.mjs gate [--prompts N] [--since ISO] [--exclude id,id]   gate over telemetry.sqlite and the ledger
-//   self-cost.mjs codex-closeout --id <ledger id>   Codex Stop, detached: write the summary
+//   self-cost.mjs codex-closeout --id <ledger id> [--rollout f --thread id --turn id]   Codex Stop, detached: index, summarise
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -20,8 +21,10 @@ const failed = (reason) => ({ method: 'estimate', reason });
 
 // Engine prompt ids (<client>:<session>:<native prompt>) to ledger ids, for the clients the engine indexes.
 export function ledgerId(enginePrompt) {
-  const match = /^claude-code:([\w-]+):([\w-]+)$/.exec(enginePrompt);
-  return match ? claudePromptId(match[1], match[2]) : null;
+  const match = /^(claude-code|codex):([\w-]+):([\w-]+)$/.exec(enginePrompt);
+  if (!match) return null;
+  return match[1] === 'claude-code' ? claudePromptId(match[2], match[3])
+    : createHash('sha256').update(JSON.stringify([match[2], match[3]])).digest('hex');
 }
 
 // Stop (Claude Code), after aiet capture indexed the session: the prompt's engine self-cost for the summary.
@@ -31,8 +34,15 @@ export function engineSelfCost(store, project, { session, nativePrompt }) {
   return run.ok ? { stored: true, cost: run.result.cost } : { stored: false, cost: failed('not-indexed') };
 }
 
-// Stop (Codex): the engine does not index Codex rollouts yet, so the summary says so; this is not a failure.
-export const codexSelfCost = () => ({ stored: null, cost: { method: 'apportioned', coverage: 'none', reason: 'codex_not_indexed' } });
+// Stop (Codex), detached: index the rollout, then read the turn's engine self-cost. Tool arguments are not read,
+// so telemetry calls stay unverifiable (reason arguments_encrypted). Without a rollout the summary says so.
+export function codexSelfCost(store, project, { rollout = null, thread = null, turn = null } = {}) {
+  if (!rollout || !thread || !turn) return { stored: null, cost: { method: 'apportioned', coverage: 'none', reason: 'codex_not_indexed' } };
+  const indexed = aiet(['capture', '--client', 'codex', '--transcript', rollout], { home: store, project });
+  if (!indexed.ok) return { stored: false, cost: failed('codex-capture-failed') };
+  const run = aiet(['self-cost', 'prompt', '--prompt', `codex:${thread}:${turn}`], { home: store, project });
+  return run.ok ? { stored: true, cost: run.result.cost } : { stored: false, cost: failed('not-indexed') };
+}
 
 // The summary's self-cost is recorded only for a terminal prompt, as a function of its ledger row.
 export function selfCostForSummary(record) {
@@ -109,8 +119,10 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
     // Detached from the Codex Stop hook, so the hook returns {} at once. Failures are counted, never shown.
     const { countCaptureFailure } = await import('./capture-prompt.mjs');
     try {
-      const summary = selfCostForSummary(codexSelfCost);
+      const summary = selfCostForSummary(() => codexSelfCost(store, undefined,
+        { rollout: flag('--rollout') ?? null, thread: flag('--thread') ?? null, turn: flag('--turn') ?? null }));
       writeStopSummary(store, flag('--id'), { selfCost: summary.selfCost });
+      if (summary.stored() === false) countCaptureFailure('codex-closeout-failed', store);
     } catch { countCaptureFailure('summary-failed', store); }
   } else {
     console.error('Usage: self-cost.mjs instructions | gate [--prompts N] [--since ISO] [--exclude id,id] | codex-closeout --id <id>');

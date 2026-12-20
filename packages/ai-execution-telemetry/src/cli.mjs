@@ -108,28 +108,42 @@ const commands = {
   // Hook: index what is new in a session transcript (and its subagents). --partial: the session is still running.
   async capture({ settings, flags }) {
     if (!flags.transcript) throw usageError('capture needs --transcript');
+    const client = flags.client ?? 'claude-code';
+    if (!['claude-code', 'codex'].includes(client)) throw usageError('--client must be claude-code or codex');
     const { captureSession } = await import('./attribution/capture.mjs');
+    const { captureRollout } = await import('./attribution/capture-codex.mjs');
     const { openStore } = await import('./store/store.mjs');
     const db = openStore(settings.home);
     const started = performance.now();
     try {
-      const stats = captureSession(db, { transcript: path.resolve(flags.transcript), rules: settings.rules, root: settings.root, final: !flags.partial });
+      const file = path.resolve(flags.transcript);
+      const stats = client === 'codex' ? captureRollout(db, { rollout: file, rules: settings.rules, root: settings.root })
+        : captureSession(db, { transcript: file, rules: settings.rules, root: settings.root, final: !flags.partial });
       return flags.json ? { result: { ...stats, ms: Math.round(performance.now() - started) } } : { silent: true };
     } finally { db.close(); }
   },
   // Re-index every transcript in a directory (one session per *.jsonl). --reset drops each session's rows first.
   async backfill({ settings, flags }) {
     if (!flags.transcripts) throw usageError('backfill needs --transcripts <dir>');
+    const client = flags.client ?? 'claude-code';
+    if (!['claude-code', 'codex'].includes(client)) throw usageError('--client must be claude-code or codex');
     const { captureSession } = await import('./attribution/capture.mjs');
+    const { captureRollout, rolloutFiles, rolloutWorkspace } = await import('./attribution/capture-codex.mjs');
     const { openStore } = await import('./store/store.mjs');
     const dir = path.resolve(flags.transcripts);
-    const files = fs.readdirSync(dir).filter((name) => name.endsWith('.jsonl')).map((name) => path.join(dir, name)).sort();
+    // Codex keeps every workspace's rollouts together: only those whose workspace is under the project root count.
+    const workspace = path.resolve(flags.workspace ?? settings.root);
+    const files = client === 'codex' ? rolloutFiles(dir).filter((file) => {
+      const cwd = rolloutWorkspace(file);
+      return cwd && (cwd === workspace || cwd.startsWith(workspace + path.sep));
+    }) : fs.readdirSync(dir).filter((name) => name.endsWith('.jsonl')).map((name) => path.join(dir, name)).sort();
     const db = openStore(settings.home);
     const totals = { sessions: 0, sources: 0, rows: 0, requests: 0, skipped: 0, ms: 0 };
     try {
       for (const transcript of files) {
         const started = performance.now();
-        const stats = captureSession(db, { transcript, rules: settings.rules, root: settings.root, final: true, reset: !!flags.reset });
+        const stats = client === 'codex' ? captureRollout(db, { rollout: transcript, rules: settings.rules, root: settings.root, reset: !!flags.reset })
+          : captureSession(db, { transcript, rules: settings.rules, root: settings.root, final: true, reset: !!flags.reset });
         totals.sessions++; totals.ms += Math.round(performance.now() - started);
         for (const key of ['sources', 'rows', 'requests', 'skipped']) totals[key] += stats[key];
       }

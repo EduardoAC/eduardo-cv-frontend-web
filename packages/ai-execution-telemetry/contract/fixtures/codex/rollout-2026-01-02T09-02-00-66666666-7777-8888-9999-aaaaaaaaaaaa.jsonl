@@ -1,0 +1,6 @@
+{"timestamp":"2026-01-02T09:01:22.000Z","type":"session_meta","payload":{"id":"66666666-7777-8888-9999-aaaaaaaaaaaa","parent_thread_id":"11111111-2222-3333-4444-555555555555","agent_role":"reviewer","cwd":"/synthetic/workspace","model_provider":"openai"}}
+{"timestamp":"2026-01-02T09:01:23.000Z","type":"event_msg","payload":{"type":"task_started","turn_id":"c1","started_at":0}}
+{"timestamp":"2026-01-02T09:01:24.000Z","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"CHILD TASK CHILD TASK CHILD TASK CHILD TASK CHILD TASK CHILD TASK CHILD TASK CHILD TASK CHILD TASK CHILD TASK "}]}}
+{"timestamp":"2026-01-02T09:01:25.000Z","type":"response_item","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"reviewed"}]}}
+{"timestamp":"2026-01-02T09:01:26.000Z","type":"token_usage_record","payload":{"thread_id":"66666666-7777-8888-9999-aaaaaaaaaaaa","turn_id":"c1","session_id":"11111111-2222-3333-4444-555555555555","root_turn_id":"c1","response_id":"resp-c1","model":"synthetic-codex","usage":{"input_tokens":2000,"cached_input_tokens":0,"cache_write_input_tokens":0,"output_tokens":25,"reasoning_output_tokens":5,"total_tokens":2025}}}
+{"timestamp":"2026-01-02T09:01:27.000Z","type":"event_msg","payload":{"type":"task_complete","turn_id":"c1"}}

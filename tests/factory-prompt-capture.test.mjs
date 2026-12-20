@@ -362,11 +362,12 @@ test('ordinary hook captures scoped native agent attempts, reports model labels 
   // A replayed Stop starts another closeout; give it time to finish before counting revisions.
   await new Promise((resolve) => setTimeout(resolve, 1_000));
   assert.deepEqual(fs.readdirSync(revisions), priorFiles);
-  // Zero-token closeout: one private summary per revision; the engine does not index Codex yet.
+  // Zero-token closeout: one private summary per revision; the detached closeout indexed the rollout, so the
+  // self-cost is the engine's view of the Codex turn.
   const summaries = fs.readFileSync(path.join(telemetry, 'prompt-summaries.jsonl'), 'utf8').trim().split('\n')
     .map((line) => JSON.parse(line));
   assert.equal(summaries.filter((row) => row.id === receiptId).length, 1);
-  assert.deepEqual([summaries.at(-1).selfCost.coverage, summaries.at(-1).selfCost.reason], ['none', 'codex_not_indexed']);
+  assert.deepEqual([summaries.at(-1).selfCost.client, summaries.at(-1).selfCost.estimator], ['codex', 'context/1']);
   assert.ok(fs.readFileSync(path.join(telemetry, 'last-prompt.txt'), 'utf8').trim().split('\n').length <= 5);
   assert.doesNotMatch(fs.readFileSync(path.join(telemetry, 'prompt-summaries.jsonl'), 'utf8'), /PRIVATE_|private-account/);
   write(agent, [scoped, ...first, ...subsequent, completed]);
