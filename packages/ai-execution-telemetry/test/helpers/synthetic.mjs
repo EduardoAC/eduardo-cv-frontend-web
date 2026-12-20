@@ -5,7 +5,8 @@ import { compileRules, loadDefaults, mergeConfig } from '../../src/config.mjs';
 export const session = '22222222-3333-4444-5555-666666666666';
 export const rules = compileRules(mergeConfig(loadDefaults(), { version: 0,
   instructions: [{ file: 'AGENTS.md', clients: ['claude-code'], pattern: 'telemetry hook' }],
-  workPaths: ['(?:^|/)telemetry-src/'] }));
+  workPaths: ['(?:^|/)telemetry-src/'],
+  gate: { prompts: 5, telemetryCalls: 0, cacheReadPerRequest: 50, cache_write: 200, output: 0, uncached: 0 } }));
 
 export function transcript() {
   const base = { sessionId: session, cwd: '/synthetic' };

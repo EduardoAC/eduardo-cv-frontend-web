@@ -75,9 +75,10 @@ const commands = {
       }
       const provider = flags.provider ?? (client === 'claude-code' ? 'anthropic' : null);
       const db = openStore(settings.home);
-      try { selfCost.recordSelfCost(db, { id: need('id'), client, provider, cost, weights: provider ? rules.weights[provider] ?? null : null }); }
+      try { selfCost.recordSelfCost(db, { id: need('id'), client, provider, started: flags.started ?? null, cost, weights: provider ? rules.weights[provider] ?? null : null }); }
       finally { db.close(); }
-      return { silent: true };
+      // Silent as a hook; with --json the caller (a host script, never the client) gets the recorded cost.
+      return flags.json ? { result: { id: need('id'), client, cost } } : { silent: true };
     }
     if (sub === 'instructions') {
       const clients = [...new Set(rules.instructions.flatMap((rule) => rule.clients))];
@@ -97,6 +98,7 @@ const commands = {
     } finally { db?.close(); }
   },
   async gate({ settings, flags }) {
+    if (!settings.rules.gate) throw Object.assign(Error('No gate limits: set gate in the project config'), { code: 'config' });
     const { gate, formatGate } = await import('./gate.mjs');
     const { openStore } = await import('./store/store.mjs');
     const db = openStore(settings.home, { readOnly: true });
@@ -135,8 +137,10 @@ export async function run(argv, { cwd = process.cwd(), env = process.env, stdout
     return ok ? exitCodes.ok : exitCodes.gate;
   } catch (error) {
     if (hook || isHook(argv[0], argv)) {
-      const { defaultHome } = await import('./config.mjs');
-      recordHookError(flags.home ? path.resolve(cwd, flags.home) : env.AIET_HOME ? path.resolve(cwd, env.AIET_HOME) : defaultHome(), argv.slice(0, 2).join(' '), error);
+      // The same lookup order as every other command, resolved before the error is written.
+      const { resolveHome } = await import('./config.mjs');
+      recordHookError(resolveHome({ project: flags.project ?? null, cwd, env, home: flags.home ?? null }), argv.slice(0, 2).join(' '), error);
+      if (json) stdout.write(`${JSON.stringify({ schema: 'cli/v0', command, ok: false, error: { code: 'hook', message: 'recorded in hook-errors.json' } })}\n`);
       return exitCodes.ok;
     }
     const code = ['usage', 'config', 'store'].includes(error.code) ? error.code : 'runtime';

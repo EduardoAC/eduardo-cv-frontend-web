@@ -9,7 +9,7 @@
   "properties": {
     "$schema": { "type": "string" },
     "version": { "const": 0 },
-    "home": { "type": "string", "minLength": 1, "description": "Telemetry home, used after --home and AIET_HOME." },
+    "home": { "type": "string", "minLength": 1, "description": "Telemetry home. Lookup order: --home, AIET_HOME, this value, ~/.local/share/ai-execution-telemetry." },
     "telemetryTools": {
       "description": "Tool calls that are telemetry operations: a tool name in tools whose JSON input matches pattern.",
       "type": "array",
@@ -43,6 +43,7 @@
       "items": { "type": "string", "minLength": 1 }
     },
     "gate": {
+      "description": "Self-cost gate limits. Project-only: the package defaults set none, and aiet gate refuses to run without them.",
       "type": "object",
       "additionalProperties": false,
       "properties": {

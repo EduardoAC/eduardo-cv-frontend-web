@@ -8,11 +8,16 @@ import { handle } from '../scripts/factory/capture-claude.mjs';
 import { claudePromptId } from '../scripts/factory/claude-capture.mjs';
 import { getPrompt, openLedger } from '../scripts/factory/evolution-ledger.mjs';
 import { formatSummary, promptSummary } from '../scripts/factory/prompt-summary.mjs';
-import { claudeSelfCost, gate, instructionSelfCost, instructionShare, isTelemetryTool, isTelemetryWork, loadTelemetryRules,
-  persistSelfCost } from '../scripts/factory/self-cost.mjs';
+import { aiet } from '../scripts/factory/aiet.mjs';
+import { gate } from '../scripts/factory/self-cost.mjs';
 
 const project = fs.realpathSync(fileURLToPath(new URL('../', import.meta.url)));
-const rules = loadTelemetryRules(project);
+// The project's telemetry rules are data: this test reads them as the package does, without importing it.
+const config = JSON.parse(fs.readFileSync(path.join(project, '.ai-execution-telemetry.json'), 'utf8'));
+const matches = (name, input) => config.telemetryTools.some((rule) => rule.tools.includes(name)
+  && new RegExp(rule.pattern).test(JSON.stringify(input)));
+const work = (name, input) => ['Edit', 'Write', 'MultiEdit', 'NotebookEdit'].includes(name)
+  && config.workPaths.some((pattern) => new RegExp(pattern).test(String(input.file_path ?? '')));
 const id = '22222222-3333-4444-5555-666666666666';
 
 // Prompt p1: one request runs a telemetry command and an ordinary one, the next ends the turn.
@@ -40,44 +45,33 @@ function transcript() {
 }
 
 test('telemetry rules tag telemetry operations, not telemetry development', () => {
-  assert.ok(isTelemetryWork(rules, 'Edit', { file_path: '/repo/scripts/factory/self-cost.mjs' }));
-  assert.ok(isTelemetryWork(rules, 'Write', { file_path: 'tests/factory-prompt-summary.test.mjs' }));
-  assert.ok(!isTelemetryWork(rules, 'Edit', { file_path: 'app/page.tsx' }));
-  assert.ok(!isTelemetryWork(rules, 'Read', { file_path: 'scripts/factory/self-cost.mjs' }));
-  assert.ok(isTelemetryTool(rules, 'Bash', { command: 'npm run -s factory:usage -- 2026' }));
-  assert.ok(isTelemetryTool(rules, 'Bash', { command: 'du -sh ~/.software-factory/reports' }));
-  assert.ok(isTelemetryTool(rules, 'Read', { file_path: '~/.claude/projects/-p/abc.jsonl' }));
-  assert.ok(!isTelemetryTool(rules, 'Read', { file_path: 'scripts/factory/self-cost.mjs' }));
-  assert.ok(!isTelemetryTool(rules, 'Edit', { file_path: '~/.software-factory/note' }));
-  assert.ok(!isTelemetryTool(rules, 'Bash', { command: 'node --test tests/factory-prompt-summary.test.mjs' }));
+  assert.ok(work('Edit', { file_path: '/repo/scripts/factory/self-cost.mjs' }));
+  assert.ok(work('Write', { file_path: 'tests/factory-prompt-summary.test.mjs' }));
+  assert.ok(!work('Edit', { file_path: 'app/page.tsx' }));
+  assert.ok(!work('Read', { file_path: 'scripts/factory/self-cost.mjs' }));
+  assert.ok(matches('Bash', { command: 'npm run -s factory:usage -- 2026' }));
+  assert.ok(matches('Bash', { command: 'du -sh ~/.software-factory/reports' }));
+  assert.ok(!matches('Read', { file_path: 'scripts/factory/self-cost.mjs' }));
+  assert.ok(!matches('Edit', { file_path: '~/.software-factory/note' }));
+  assert.ok(!matches('Bash', { command: 'node --test tests/factory-prompt-summary.test.mjs' }));
 });
 
-test('self-cost charges output share, result writes and carried reads per token class', () => {
-  const text = transcript();
-  const first = claudeSelfCost({ text, nativePrompt: 'p1', rules, instructionTokens: 10 });
-  // msg-1: fresh context writes the instruction share; 60 output × 36/52 visible bytes are telemetry.
-  // msg-2: the 300-byte result (100 tokens) is written; the instruction share is read.
-  assert.deepEqual({ ...first.telemetry }, { uncached: 0, cache_write: 110, cache_read: 10, output: 42, weighted: 431 });
-  assert.equal(first.method, 'estimate');
-  assert.equal(first.requests, 2);
-  assert.equal(first.telemetryResults, 1);
-  assert.equal(first.telemetryCalls, 1);
-  assert.equal(first.telemetryWork, false);
-  assert.deepEqual(first.parts.instructions, { uncached: 0, cache_write: 10, cache_read: 10, output: 0 });
-  assert.deepEqual(first.parts.tools, { uncached: 0, cache_write: 100, cache_read: 0, output: 42 });
-  const second = claudeSelfCost({ text, nativePrompt: 'p2', rules, instructionTokens: 10 });
-  assert.deepEqual({ ...second.telemetry }, { uncached: 0, cache_write: 0, cache_read: 110, output: 0, weighted: 11 },
-    'a later prompt pays the carried result and the instruction share as cache reads');
-  assert.equal(second.telemetryCalls, 0);
-  assert.equal(second.parts.tools.cache_read, 100, 'carried result reads are kept apart from the instruction share');
-  assert.deepEqual(instructionSelfCost({ requests: 4, instructionTokens: 20 }).telemetry,
-    { uncached: 0, cache_write: 0, cache_read: 80, output: 0, weighted: null });
+test('repo code reaches the telemetry package through its CLI only', () => {
+  for (const file of ['self-cost.mjs', 'capture-claude.mjs', 'capture-prompt.mjs', 'prompt-summary.mjs', 'aiet.mjs']) {
+    const text = fs.readFileSync(path.join(project, 'scripts', 'factory', file), 'utf8');
+    assert.doesNotMatch(text, /ai-execution-telemetry\/src\//, `${file} imports the package's src/`);
+    assert.doesNotMatch(text, /DatabaseSync|openStore|telemetry\.sqlite'/, `${file} opens telemetry.sqlite`);
+  }
 });
 
-test('always-loaded telemetry instructions stay within their per-request budget', () => {
-  const limit = rules.gate.cacheReadPerRequest;
-  assert.ok(instructionShare(rules, 'claude-code', project).tokens <= limit, 'Claude telemetry instructions exceed the gate');
-  assert.ok(instructionShare(rules, 'codex', project).tokens <= limit, 'Codex telemetry instructions exceed the gate');
+test('always-loaded telemetry instructions stay within their per-request budget', (t) => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-share-'));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const run = aiet(['self-cost', 'instructions'], { home });
+  assert.equal(run.ok, true);
+  for (const share of run.result.shares) {
+    assert.ok(share.tokens <= config.gate.cacheReadPerRequest, `${share.client} telemetry instructions exceed the gate`);
+  }
 });
 
 test('Stop writes a private summary equal to the ledger row, once per revision, without prompt text', async (t) => {
@@ -101,7 +95,9 @@ test('Stop writes a private summary equal to the ledger row, once per revision, 
   try { ledger = getPrompt(db, claudePromptId(id, 'p1')); } finally { db.close(); }
   assert.equal(lines[0].id, ledger.id);
   for (const [name, value] of Object.entries(lines[0].usage)) assert.equal(value, ledger.usage[name] ?? null, name);
+  // msg-1 emits 60 output tokens; the telemetry call is 36 of its 52 visible bytes (the package estimator).
   assert.equal(lines[0].selfCost.telemetry.output, 42);
+  assert.equal(lines[0].selfCost.telemetryCalls, 1);
   const text = fs.readFileSync(path.join(store, 'last-prompt.txt'), 'utf8');
   assert.ok(text.trim().split('\n').length <= 5);
   for (const file of ['prompt-summaries.jsonl', 'last-prompt.txt']) {
@@ -109,36 +105,16 @@ test('Stop writes a private summary equal to the ledger row, once per revision, 
     assert.equal(fs.statSync(path.join(store, file)).mode & 0o077, 0, 'summary files are owner-only');
   }
   // The gate compares the summary with the ledger and holds the prompt to zero telemetry calls.
-  const failing = gate(store, rules, { prompts: 1 });
+  const failing = gate(store, { prompts: 1 });
   assert.equal(failing.pass, false);
   assert.deepEqual(failing.mismatches, []);
   assert.ok(failing.over.some((entry) => entry.endsWith(':telemetryCalls')));
-  // The gate reads self-cost from telemetry.sqlite; Stop persisted it there.
+  // The gate reads self-cost from telemetry.sqlite; Stop recorded it there through the CLI.
   assert.ok(fs.existsSync(path.join(store, 'telemetry.sqlite')));
   assert.equal(result.selfCostStored, true);
-  const promptId = lines[0].id;
-  const record = (cost) => persistSelfCost(store, { id: promptId, client: 'claude-code', provider: 'anthropic', cost, rules });
-  // The instruction share scales with requests: 30 requests at 41 tokens pass although they read 1,189.
-  const quiet = (requests, instructionTokens, extra = {}) => {
-    const instructions = { uncached: 0, cache_write: instructionTokens, cache_read: instructionTokens * (requests - 1), output: 0 };
-    return { estimator: 'self-cost/1', method: 'estimate', requests, instructionTokens, telemetryCalls: 0, telemetryWork: false,
-      writes1h: { instructions: 0, tools: 0 }, parts: { instructions, tools: { uncached: 0, cache_write: 0, cache_read: 0, output: 0 } },
-      telemetry: { ...instructions, weighted: 0 }, prompt: { weighted: 0 }, ...extra };
-  };
-  record(quiet(30, 41));
-  assert.equal(gate(store, rules, { prompts: 1 }).pass, true);
-  record(quiet(30, 51));
-  assert.ok(gate(store, rules, { prompts: 1 }).over.some((entry) => entry.endsWith(':instructionShare')));
-  // Telemetry work and excluded prompts are skipped, so the sample comes up short.
-  record(quiet(3, 41, { telemetryWork: true }));
-  const work = gate(store, rules, { prompts: 1 });
-  assert.deepEqual([work.pass, work.prompts, work.skipped.telemetryWork], [false, 0, 1]);
-  record(quiet(30, 41));
-  const excluded = gate(store, rules, { prompts: 1, exclude: [promptId.slice(0, 12)] });
-  assert.deepEqual([excluded.prompts, excluded.skipped.excluded], [0, 1]);
   fs.appendFileSync(path.join(store, 'prompt-summaries.jsonl'),
     JSON.stringify({ ...lines[0], usage: { ...lines[0].usage, total_tokens: lines[0].usage.total_tokens + 1 } }) + '\n');
-  assert.equal(gate(store, rules, { prompts: 1 }).mismatches.length, 1, 'a summary that differs from the ledger fails the gate');
+  assert.equal(gate(store, { prompts: 1 }).mismatches.length, 1, 'a summary that differs from the ledger fails the gate');
 });
 
 test('summaries need a terminal prompt with a total and fit in five lines', () => {

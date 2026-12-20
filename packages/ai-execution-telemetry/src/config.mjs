@@ -50,11 +50,20 @@ export function compileRules(config) {
     tools: config.telemetryTools.map((rule) => ({ ...rule, regex: regex(rule.pattern) })),
     instructions: config.instructions.map((rule) => ({ ...rule, regex: regex(rule.pattern) })),
     workPaths: config.workPaths.map(regex),
-    bytesPerToken: config.bytesPerToken, weights: config.weights, gate: config.gate,
+    bytesPerToken: config.bytesPerToken, weights: config.weights, gate: config.gate ?? null,
   };
 }
 
 // Home: --home, then AIET_HOME, then the project's home, then ~/.local/share/ai-execution-telemetry.
+// Lenient about the project file, so a hook can resolve its home even when the file is invalid.
+export function resolveHome({ project = null, cwd = process.cwd(), env = process.env, home = null, file, document } = {}) {
+  if (home) return path.resolve(cwd, home);
+  if (env.AIET_HOME) return path.resolve(cwd, env.AIET_HOME);
+  if (file === undefined) { try { file = projectFile(project, cwd); } catch { file = null; } }
+  if (document === undefined) { try { document = file ? readJson(file) : {}; } catch { document = {}; } }
+  return typeof document?.home === 'string' && document.home ? expand(document.home, path.dirname(file)) : defaultHome();
+}
+
 export function loadConfig({ project = null, cwd = process.cwd(), env = process.env, home = null } = {}) {
   const file = projectFile(project, cwd);
   let document = {};
@@ -65,8 +74,6 @@ export function loadConfig({ project = null, cwd = process.cwd(), env = process.
   }
   const root = file ? path.dirname(file) : path.resolve(cwd);
   const config = mergeConfig(loadDefaults(), document);
-  const resolvedHome = home ? path.resolve(cwd, home) : env.AIET_HOME ? path.resolve(cwd, env.AIET_HOME)
-    : document.home ? expand(document.home, root) : defaultHome();
-  return { home: resolvedHome, root, projectFile: file, config, rules: compileRules(config),
+  return { home: resolveHome({ cwd, env, home, file, document }), root, projectFile: file, config, rules: compileRules(config),
     ledger: config.ledger ? expand(config.ledger.path, root) : null };
 }

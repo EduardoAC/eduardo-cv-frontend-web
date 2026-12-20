@@ -103,31 +103,22 @@ export async function handle(event, { store, project, claudeHome, now = () => ne
     }
   }
   // Zero-token closeout: the finished prompt's ledger totals and its telemetry self-cost (an estimate) go to a
-  // private summary file, never to stdout. A summary failure is counted but never loses the capture.
+  // private summary file, never to stdout. The self-cost comes from the aiet CLI, which also stores it in
+  // telemetry.sqlite for the gate; this hook runs asynchronously, so it waits for the CLI. A summary or store
+  // failure is counted but never loses the capture.
   if (event.hook_event_name === 'Stop' && typeof event.prompt_id === 'string' && transcript) {
     try {
       const { claudePromptId } = await import('./claude-capture.mjs');
       const { writeStopSummary } = await import('./prompt-summary.mjs');
-      const { claudeSelfCost, instructionShare, loadTelemetryRules, persistSelfCost } = await import('./self-cost.mjs');
-      let selfCost;
-      let rules = null;
-      try {
-        rules = loadTelemetryRules(project);
-        selfCost = claudeSelfCost({ text: fs.readFileSync(transcript, 'utf8'), nativePrompt: event.prompt_id, rules,
-          instructionTokens: instructionShare(rules, 'claude-code', project).tokens });
-      } catch { selfCost = { method: 'estimate', reason: 'self-cost-failed' }; }
-      const summary = writeStopSummary(store, claudePromptId(event.session_id, event.prompt_id), { selfCost, now });
+      const { recordClaudeSelfCost, selfCostForSummary } = await import('./self-cost.mjs');
+      const id = claudePromptId(event.session_id, event.prompt_id);
+      const closeout = selfCostForSummary((document) => recordClaudeSelfCost(store, project,
+        { transcript, nativePrompt: event.prompt_id, id, started: document.started }));
+      const summary = writeStopSummary(store, id, { selfCost: closeout.selfCost, now });
       result.summary = !!summary;
-      // The gate reads self-cost from telemetry.sqlite; a store failure is counted, never fatal.
       if (summary) {
-        try {
-          persistSelfCost(store, { id: summary.id, client: 'claude-code', provider: 'anthropic', started: summary.started, cost: selfCost,
-            rules: rules ?? { weights: {} } });
-          result.selfCostStored = true;
-        } catch {
-          result.selfCostStored = false;
-          countCaptureFailure('self-cost-store-failed', store, 'claude-code');
-        }
+        result.selfCostStored = closeout.stored() === true;
+        if (!result.selfCostStored) countCaptureFailure('self-cost-store-failed', store, 'claude-code');
       }
     } catch {
       result.summary = false;

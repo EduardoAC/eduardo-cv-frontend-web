@@ -1,35 +1,46 @@
-// Shim over packages/ai-execution-telemetry. Rules come from .ai-execution-telemetry.json plus the package
-// defaults; the estimator, the store (telemetry.sqlite under the private telemetry root) and the gate live in
-// the package. This repo adds one check the package cannot make: each gated prompt's summary equals its
-// evolution ledger row exactly.
+// Telemetry self-cost through the ai-execution-telemetry CLI (aiet.mjs). Rules come from
+// .ai-execution-telemetry.json plus the package defaults; the estimator, telemetry.sqlite and the gate live in
+// the package, reached only through the CLI. This repo adds one check the package cannot make: each gated
+// prompt's summary equals its evolution ledger row exactly.
 // Usage:
 //   self-cost.mjs instructions                 telemetry instruction bytes and tokens per client
 //   self-cost.mjs gate [--prompts N] [--since ISO] [--exclude id,id]   gate over telemetry.sqlite and the ledger
+//   self-cost.mjs codex-closeout --id <ledger id>   Codex Stop, detached: record the instruction share, write the summary
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { loadConfig } from '../../packages/ai-execution-telemetry/src/config.mjs';
-import { formatGate, gate as storeGate } from '../../packages/ai-execution-telemetry/src/gate.mjs';
-import { instructionShare as packageShare, recordSelfCost } from '../../packages/ai-execution-telemetry/src/self-cost.mjs';
-import { openStore } from '../../packages/ai-execution-telemetry/src/store/store.mjs';
+import { pathToFileURL } from 'node:url';
+import { aiet } from './aiet.mjs';
 import { getPrompt, openLedger } from './evolution-ledger.mjs';
-import { summaryFiles } from './prompt-summary.mjs';
+import { summaryFiles, writeStopSummary } from './prompt-summary.mjs';
 
-export { claudeSelfCost, instructionSelfCost, isTelemetryTool, isTelemetryWork }
-  from '../../packages/ai-execution-telemetry/src/self-cost.mjs';
+const terminal = new Set(['completed', 'interrupted', 'failed']);
+const failed = (reason) => ({ method: 'estimate', reason });
 
-const defaultRoot = fileURLToPath(new URL('../../', import.meta.url));
+// Stop (Claude Code): record a terminal prompt's self-cost and return it for the summary. Never throws.
+export function recordClaudeSelfCost(store, project, { transcript, nativePrompt, id, started = null }) {
+  const run = aiet(['self-cost', 'record', '--client', 'claude-code', '--transcript', transcript, '--prompt', nativePrompt, '--id', id,
+    ...(started ? ['--started', started] : [])], { home: store, project });
+  return run.ok ? { stored: true, cost: run.result.cost } : { stored: false, cost: failed('self-cost-failed') };
+}
 
-export const loadTelemetryRules = (root = defaultRoot) => loadConfig({ project: root }).rules;
-export const instructionShare = (rules, client, root = defaultRoot) => packageShare(rules, client, root);
+// Stop (Codex): only the instruction share is attributable; tool arguments are encrypted.
+export function recordInstructionSelfCost(store, project, { id, client, requests, started = null }) {
+  const run = aiet(['self-cost', 'record-instructions', '--client', client, '--requests', String(requests ?? 0), '--id', id,
+    ...(started ? ['--started', started] : [])], { home: store, project });
+  return run.ok ? { stored: true, cost: run.result.cost } : { stored: false, cost: failed('self-cost-failed') };
+}
 
-// Stop: persist one prompt's self-cost to telemetry.sqlite in the private telemetry root.
-export function persistSelfCost(store, { id, client, provider = null, started = null, cost, rules }) {
-  const db = openStore(store);
-  try {
-    recordSelfCost(db, { id, client, provider, started, cost, weights: provider ? rules.weights[provider] ?? null : null });
-  } finally { db.close(); }
+// The summary's self-cost is recorded only for a terminal prompt, as a function of its ledger row.
+export function selfCostForSummary(record) {
+  let stored = null;
+  const selfCost = (document) => {
+    if (!terminal.has(document.outcome)) return null;
+    const outcome = record(document);
+    stored = outcome.stored;
+    return outcome.cost;
+  };
+  return { selfCost, stored: () => stored };
 }
 
 function latestSummaries(store) {
@@ -43,11 +54,15 @@ function latestSummaries(store) {
   return latest;
 }
 
-// The package gate over telemetry.sqlite, plus the ledger match of each gated prompt's latest summary.
-export function gate(store, rules, options = {}) {
-  const db = openStore(store, { readOnly: true });
-  let result;
-  try { result = storeGate(db, rules, options); } finally { db?.close(); }
+// The package gate (aiet gate --json), plus the ledger match of each gated prompt's latest summary.
+export function gate(store, options = {}, project) {
+  const args = ['gate'];
+  if (options.prompts !== undefined) args.push('--prompts', String(options.prompts));
+  if (options.since) args.push('--since', options.since);
+  if (options.exclude?.length) args.push('--exclude', options.exclude.join(','));
+  const run = aiet(args, { home: store, project });
+  if (!run.result) throw Error(run.error?.message ?? 'aiet gate failed');
+  const result = run.result;
   const summaries = latestSummaries(store);
   const mismatches = [];
   if (result.ids.length) {
@@ -66,22 +81,37 @@ export function gate(store, rules, options = {}) {
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   const [command, ...args] = process.argv.slice(2);
   const flag = (name) => { const index = args.indexOf(name); return index >= 0 ? args[index + 1] : undefined; };
-  const rules = loadTelemetryRules();
   const store = process.env.FACTORY_TELEMETRY_ROOT ?? path.join(os.homedir(), '.software-factory', 'telemetry');
   if (command === 'instructions') {
-    for (const client of ['claude-code', 'codex']) {
-      const share = instructionShare(rules, client);
-      console.log(`${client}: ${share.bytes} B ≈ ${share.tokens} tokens per request (estimate) · `
+    const run = aiet(['self-cost', 'instructions'], { home: store });
+    for (const share of run.result?.shares ?? []) {
+      console.log(`${share.client}: ${share.bytes} B ≈ ${share.tokens} tokens per request (estimate) · `
         + share.files.map((entry) => `${entry.file} ${entry.lines} lines ${entry.bytes} B`).join(' · '));
     }
+    process.exitCode = run.ok ? 0 : 3;
   } else if (command === 'gate') {
-    const result = gate(store, rules, { prompts: flag('--prompts') ? Number(flag('--prompts')) : undefined,
+    const result = gate(store, { prompts: flag('--prompts') ? Number(flag('--prompts')) : undefined,
       since: flag('--since') ?? null, exclude: (flag('--exclude') ?? '').split(',').filter(Boolean) });
-    console.log(formatGate(result, rules.gate));
+    const average = result.average;
+    console.log(`Self-cost gate: ${result.pass ? 'PASS' : 'FAIL'} · ${result.prompts}/${result.required} prompts · skipped `
+      + `${result.skipped.telemetryWork} telemetry-work, ${result.skipped.excluded} excluded`);
+    console.log('Average telemetry self-cost per prompt (estimate): '
+      + ['uncached', 'cache_write', 'cache_read', 'output'].map((name) => `${name} ${average[name]}`).join(' · ')
+      + ` · input-equivalent ${average.weighted} · cache read per request ${result.perRequest.cache_read}`);
+    if (result.over.length) console.log(`Over limit: ${result.over.slice(0, 10).join(', ')}`);
     console.log(`Ledger match: ${result.mismatches.length ? 'MISMATCH ' + result.mismatches.join(', ') : 'exact'}`);
     process.exitCode = result.pass ? 0 : 1;
+  } else if (command === 'codex-closeout' && flag('--id')) {
+    // Detached from the Codex Stop hook, so the hook returns {} at once. Failures are counted, never shown.
+    const { countCaptureFailure } = await import('./capture-prompt.mjs');
+    try {
+      const summary = selfCostForSummary((document) => recordInstructionSelfCost(store, undefined,
+        { id: document.id, client: 'codex', requests: document.requests, started: document.started }));
+      writeStopSummary(store, flag('--id'), { selfCost: summary.selfCost });
+      if (summary.stored() === false) countCaptureFailure('self-cost-store-failed', store);
+    } catch { countCaptureFailure('summary-failed', store); }
   } else {
-    console.error('Usage: self-cost.mjs instructions | gate [--prompts N] [--since ISO] [--exclude id,id]');
+    console.error('Usage: self-cost.mjs instructions | gate [--prompts N] [--since ISO] [--exclude id,id] | codex-closeout --id <id>');
     process.exitCode = 2;
   }
 }

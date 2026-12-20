@@ -342,13 +342,25 @@ test('ordinary hook captures scoped native agent attempts, reports model labels 
     });
     collector.stdin.end(JSON.stringify({ session_id: parent, turn_id, cwd: process.cwd(), hook_event_name, transcript_path }));
   });
+  // The Codex closeout runs detached after Stop has returned {}: wait for its summary line.
+  const summaryLog = path.join(telemetry, 'prompt-summaries.jsonl');
+  const closeout = async (count) => {
+    for (let waited = 0; waited < 15_000; waited += 50) {
+      if (fs.existsSync(summaryLog) && fs.readFileSync(summaryLog, 'utf8').trim().split('\n').length >= count) return;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    throw Error('Codex closeout did not write its summary');
+  };
   await invoke('UserPromptSubmit');
   await invoke('Stop');
+  await closeout(1);
   const receiptId = snapshot(rootRows, parent, 'turn-1').id;
   const revisions = path.join(telemetry, 'agent-traces', receiptId);
   const priorFiles = fs.readdirSync(revisions);
   assert.equal(priorFiles.length, 2);
   await invoke('Stop');
+  // A replayed Stop starts another closeout; give it time to finish before counting revisions.
+  await new Promise((resolve) => setTimeout(resolve, 1_000));
   assert.deepEqual(fs.readdirSync(revisions), priorFiles);
   // Zero-token closeout: one private summary per revision, instruction share only for Codex.
   const summaries = fs.readFileSync(path.join(telemetry, 'prompt-summaries.jsonl'), 'utf8').trim().split('\n')

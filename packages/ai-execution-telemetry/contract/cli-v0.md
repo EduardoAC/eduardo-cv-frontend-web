@@ -12,7 +12,7 @@ Bins `ai-execution-telemetry` and `aiet` run `src/cli.mjs`. They work from any d
 
 - `--json` prints one envelope that follows [cli.v0](cli.v0.schema.json). Without it, the CLI prints at most a few lines of text.
 - Exit codes: 0 ok, 1 gate failed, 2 usage error, 3 runtime error.
-- Hook commands print nothing, even on failure, and exit 0. A Codex hook gets `{}`. Failures go to `<home>/hook-errors.json`.
+- Hook commands print nothing, even on failure, and exit 0. A Codex hook gets `{}`. Failures go to `<home>/hook-errors.json`, under the home resolved by the order above. With `--json` (host scripts only, never the client) a hook prints its envelope: the recorded cost, or `ok: false` with code `hook`.
 
 ## Commands
 
@@ -21,11 +21,11 @@ Bins `ai-execution-telemetry` and `aiet` run `src/cli.mjs`. They work from any d
 | `init` | Create the home (0700) and the store, and apply migrations. Idempotent. | yes |
 | `migrate` | Apply pending migrations from `src/store/migrations/` in one transaction. A changed applied migration is an error. | yes |
 | `status` | Show home, project, schema version, pending migrations and row counts per table. | yes |
-| `self-cost record --transcript <file> --prompt <native-id> --id <prompt-id> [--client claude-code]` | Hook: estimate the telemetry self-cost of one prompt and upsert it per token class, TTL and price weight. | yes |
-| `self-cost record-instructions --id <prompt-id> --client <client> --requests <n>` | Hook: record the instruction-only share for clients whose tool arguments are encrypted. | yes |
+| `self-cost record --transcript <file> --prompt <native-id> --id <prompt-id> [--client claude-code] [--started ISO]` | Hook: estimate the telemetry self-cost of one prompt and upsert it per token class, TTL and price weight. | yes |
+| `self-cost record-instructions --id <prompt-id> --client <client> --requests <n> [--started ISO]` | Hook: record the instruction-only share for clients whose tool arguments are encrypted. | yes |
 | `self-cost show [--id <prefix>] [--last N]` | Show recorded self-cost. | yes |
 | `self-cost instructions` | Show the telemetry instruction share per client. | yes |
-| `gate [--prompts N] [--since ISO] [--exclude id,id]` | Hold the last N eligible prompts to the project's gate limits. Exit 1 on failure. | yes |
+| `gate [--prompts N] [--since ISO] [--exclude id,id]` | Hold the last N eligible prompts to the project's gate limits (project config only; none means a config error). Exit 1 on failure. | yes |
 | `capture` | Hook: index transcripts into facts. | later |
 | `tree [--prompt <id>]` | Show the attribution tree with measures. | later |
 | `rollup --by <tag>[,<tag>] [--measure m]` | Group facts by any tag. | later |

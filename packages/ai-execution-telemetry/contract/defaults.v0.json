@@ -8,7 +8,6 @@
   ],
   "instructions": [],
   "workPaths": [],
-  "gate": { "prompts": 5, "telemetryCalls": 0, "cacheReadPerRequest": 50, "cache_write": 200, "output": 0, "uncached": 0 },
   "bytesPerToken": { "prose": 4, "toolResult": 3, "image": 1600 },
   "weights": {
     "source": "Relative Anthropic list-price ratios to uncached input; weights, not money.",

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { externalPath } from '../factory-telemetry.mjs';
 import { reconcileResponses } from './usage.mjs';
@@ -355,22 +356,17 @@ async function main(event) {
   if (metadata.payload.parent_thread_id || metadata.payload.source?.subagent) return;
   const links = nativeAgentLinks(sessions, project, metadata.payload, store);
   collect(event, rows, store, links.read, receivedAt, links.children, links.hasNewAttempt, index);
-  if (event.hook_event_name === 'Stop' && indexed) await writeCodexSummary(store, indexed, project);
+  if (event.hook_event_name === 'Stop' && indexed) startCodexCloseout(store, indexed);
 }
 
-// Zero-token closeout for Codex: the ledger totals plus the instruction share of telemetry self-cost, written
-// to a private file. Tool arguments are encrypted, so tool-level self-cost is unavailable. Never fails the capture.
-async function writeCodexSummary(store, prompt, project) {
+// Zero-token closeout for Codex: Codex hooks are synchronous, so the summary and the self-cost record (the
+// instruction share, through the aiet CLI) run in a detached process and the hook returns {} at once.
+// Tool arguments are encrypted, so tool-level self-cost is unavailable. Never fails the capture.
+function startCodexCloseout(store, prompt) {
   try {
-    const { writeStopSummary } = await import('./prompt-summary.mjs');
-    const { instructionSelfCost, instructionShare, loadTelemetryRules, persistSelfCost } = await import('./self-cost.mjs');
-    const rules = loadTelemetryRules(project);
-    const instructionTokens = instructionShare(rules, 'codex', project).tokens;
-    let cost = null;
-    const summary = writeStopSummary(store, prompt, {
-      selfCost: (document) => (cost = instructionSelfCost({ requests: document.requests, instructionTokens })) });
-    // The gate reads self-cost from telemetry.sqlite.
-    if (summary && cost) persistSelfCost(store, { id: summary.id, client: 'codex', provider: 'openai', started: summary.started, cost, rules });
+    const script = fileURLToPath(new URL('./self-cost.mjs', import.meta.url));
+    spawn(process.execPath, [script, 'codex-closeout', '--id', prompt], { detached: true, stdio: 'ignore',
+      env: { ...process.env, FACTORY_TELEMETRY_ROOT: store } }).unref();
   } catch {
     countCaptureFailure('summary-failed', store);
   }
