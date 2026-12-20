@@ -1,11 +1,14 @@
 // Codex rollout adapter: one rollout file is one thread, one context chain. Turns are prompts; requests are the
 // native per-request usage records (deduplicated by response id). Tool calls are attributed by name, call id and
-// output size. Tool arguments are never read: they are treated as encrypted, so the telemetry tag of a command
-// is unknown (tags.arguments = 'encrypted'; self-cost coverage partial, reason arguments_encrypted).
+// output size. Readable tool arguments are matched in memory against the telemetry rules and dropped: only the
+// boolean tags telemetry and telemetryWork are kept, never argument text. Arguments the rollout does not show in
+// clear are encrypted (tags.arguments = 'encrypted'; self-cost coverage partial, reason arguments_encrypted).
+// Sizes are estimates: messages by their text, tool outputs as Codex keeps them in context (see outputTokens).
 // Pure: rows in, nodes and normalised requests out (contract facts/v1 via the context engine).
+import { isTelemetryTool, isTelemetryWork } from '../self-cost.mjs';
 import { estimateTokens } from './claude-code.mjs';
 
-export const codexAdapterVersion = 'codex/1';
+export const codexAdapterVersion = 'codex/2';
 export const codexIds = (thread) => {
   const workflow = `codex:${thread}`;
   return { workflow, prompt: (turn) => `${workflow}:${turn}`, agent: (prompt) => `${prompt}/main`,
@@ -14,10 +17,52 @@ export const codexIds = (thread) => {
 
 const count = (value) => (Number.isSafeInteger(value) && value >= 0 ? value : null);
 const bytes = (value) => (typeof value === 'string' ? Buffer.byteLength(value) : value == null ? 0 : Buffer.byteLength(JSON.stringify(value)));
-const textOf = (content) => (Array.isArray(content) ? content.map((part) => part?.text ?? '').join('\n') : typeof content === 'string' ? content : '');
+const textOf = (content) => (Array.isArray(content) ? content.filter((part) => typeof part?.text === 'string').map((part) => part.text).join('\n') : typeof content === 'string' ? content : '');
 const toolName = (p) => [p.namespace, p.name].filter((part) => typeof part === 'string' && /^[\w.:-]{1,80}$/.test(part)).join('/') || 'unknown';
 const calls = new Set(['function_call', 'custom_tool_call', 'local_shell_call', 'web_search_call']);
 const results = new Set(['function_call_output', 'custom_tool_call_output', 'local_shell_call_output']);
+
+// Telemetry rules name tools by their shell and edit roles; Codex tools that play them match those rules.
+const roles = { exec: 'Bash', exec_command: 'Bash', shell: 'Bash', shell_command: 'Bash', local_shell: 'Bash', container_exec: 'Bash', apply_patch: 'Edit' };
+const patchFiles = /\*\*\* (?:Add|Update|Delete) File: ([^\n"\\]+)/g;
+
+// Tags from a call's arguments, read in memory only. Readable: a string or an object (local shell: its action).
+export function argumentTags(rules, name, p) {
+  const raw = p.type === 'local_shell_call' ? p.action : p.arguments ?? p.input;
+  if (raw === null || (typeof raw !== 'string' && typeof raw !== 'object')) return { arguments: 'encrypted' };
+  let input = raw;
+  if (typeof raw === 'string') { try { input = JSON.parse(raw); } catch { input = { input: raw }; } }
+  // An argv array matches as the command line it runs.
+  if (Array.isArray(input?.command)) input = { ...input, command: input.command.join(' ') };
+  const role = roles[name] ?? name;
+  const text = typeof raw === 'string' ? raw : JSON.stringify(raw);
+  const tags = {};
+  if (isTelemetryTool(rules, role, input) || (role !== name && isTelemetryTool(rules, name, input))) tags.telemetry = true;
+  const edited = [...text.matchAll(patchFiles)].map(([, file]) => file.trim());
+  if (isTelemetryWork(rules, 'Edit', input) || edited.some((file) => rules.workPaths.some((regex) => regex.test(file)))) tags.telemetryWork = true;
+  return tags;
+}
+
+// Message parts: text by the prose estimate; an encrypted part as the plaintext its base64 ciphertext holds
+// (3/4 of its length, estimate).
+export const messageTokens = (content, rules) => estimateTokens(textOf(content)) + (Array.isArray(content) ? content.reduce((sum, part) =>
+  sum + (typeof part?.encrypted_content === 'string' ? Math.ceil(part.encrypted_content.length * 0.75 / rules.bytesPerToken.prose) : 0), 0) : 0);
+
+// A tool output as Codex keeps it in context. The rollout records the output before Codex truncates it for the
+// model, except where the output itself shows Codex's truncation (its markers): that text is what the model saw.
+// Otherwise the documented rule, an estimate: Codex keeps at most 10,000 tokens of an output, with a 1.2
+// serialisation budget, so outputTokenCap = 12,000 estimated tokens. Images count by size, as in Claude Code.
+export const outputTokenCap = 12_000;
+const truncatedMarker = /…\d+ (?:tokens|chars|bytes) truncated…|^Total output lines: \d+|Warning: truncated output/m;
+export function outputTokens(output, rules, { cap = outputTokenCap } = {}) {
+  const parts = Array.isArray(output) ? output : [{ type: 'input_text', text: typeof output === 'string' ? output : output == null ? '' : JSON.stringify(output) }];
+  const text = parts.filter((part) => typeof part?.text === 'string').map((part) => part.text).join('\n');
+  const images = parts.filter((part) => part?.type === 'input_image')
+    .reduce((sum, part) => sum + Math.ceil(bytes(part.image_url) / rules.bytesPerToken.image), 0);
+  const raw = Math.ceil(Buffer.byteLength(text) / rules.bytesPerToken.toolResult);
+  const truncation = truncatedMarker.test(text) ? 'rollout' : raw > cap ? 'rule' : null;
+  return { tokens: (truncation === 'rule' ? cap : raw) + images, truncation };
+}
 
 // Native classes from a usage record: cached input is a subset of input; writes are reported without a TTL.
 export function codexUsage(usage) {
@@ -72,12 +117,15 @@ export function codexRollout(rows, { rules, instructionTokens = 0 }) {
         window.output.push({ key, kind: 'thinking', origin: agent, tokens: estimateTokens(summary), redacted: !!p.encrypted_content && !summary, entersContext: true });
       } else if (calls.has(p.type) && typeof p.call_id === 'string') {
         const tool = agent ? ids.tool(p.call_id) : null;
-        if (tool) node({ id: tool, parent: agent, kind: 'tool', started: at, tags: { tool: toolName(p), arguments: 'encrypted' } });
-        // Size only: the arguments are never parsed or matched.
+        // The arguments are matched in memory and dropped: only boolean tags reach the nodes.
+        if (tool) node({ id: tool, parent: agent, kind: 'tool', started: at, tags: { tool: toolName(p), ...argumentTags(rules, toolName(p), p) } });
         window.output.push({ key, kind: 'tool_use', origin: tool, tokens: tokens(bytes(p.arguments ?? p.input), 'tool_use'), entersContext: true });
       } else if (results.has(p.type) && typeof p.call_id === 'string') {
         const tool = ids.tool(p.call_id);
-        window.added.push({ key, kind: 'tool_result', origin: created.has(tool) ? tool : agent ?? null, tokens: tokens(bytes(p.output), 'tool_result') });
+        window.added.push({ key, kind: 'tool_result', origin: created.has(tool) ? tool : agent ?? null, tokens: outputTokens(p.output, rules).tokens });
+      } else if (p.type === 'agent_message') {
+        // A message from another agent: its text, not the JSON item around it; encrypted parts by ciphertext size.
+        window.added.push({ key, kind: 'system', group: 'agent_message', origin: null, tokens: messageTokens(p.content, rules) });
       } else {
         window.added.push({ key, kind: 'system', origin: null, tokens: tokens(bytes(p), 'system') });
       }

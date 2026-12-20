@@ -48,8 +48,8 @@ test('a Codex rollout becomes request facts, prompts per turn and tool nodes by 
     assert.equal(facts(db, `${w}/r:resp-4`)['tokens.reasoning'], null, 'reasoning not reported is null');
     assert.deepEqual(db.prepare("SELECT id FROM nodes WHERE kind = 'prompt' ORDER BY started_at").all().map((r) => r.id), [`${w}:t1`, `${w}:t2`]);
     const tools = db.prepare("SELECT id, tags FROM nodes WHERE kind = 'tool' ORDER BY id").all().map((r) => [r.id, JSON.parse(r.tags)]);
-    assert.deepEqual(tools, [[`${w}/t:call-1`, { tool: 'exec', arguments: 'encrypted' }],
-      [`${w}/t:call-2`, { tool: 'collaboration/spawn_agent', arguments: 'encrypted' }]], 'arguments are never read, so no telemetry tag');
+    assert.deepEqual(tools, [[`${w}/t:call-1`, { tool: 'exec', telemetry: true }],
+      [`${w}/t:call-2`, { tool: 'collaboration/spawn_agent' }]], 'readable arguments are matched in memory: boolean tags only');
     for (const prompt of [`${w}:t1`, `${w}:t2`]) {
       // Conservation per base measure: origin shares sum to the native totals of the prompt's requests.
       const sums = (view, node) => Object.fromEntries(db.prepare(`SELECT measure, sum(value) AS v FROM prompt_node_aggregates
@@ -67,12 +67,13 @@ test('a Codex rollout becomes request facts, prompts per turn and tool nodes by 
     assert.ok(exec.output > 0 && exec.cache_read > 0 && exec.uncached > 0);
     const kinds = rollup(db, { by: 'kind' }).groups.map((g) => g.key);
     assert.ok(kinds.includes('@instructions:telemetry'), 'the codex instruction lines are a bucket');
-    // Self-cost: the instruction share is attributed; telemetry calls are unverifiable.
+    // Self-cost: the instruction share is attributed; readable arguments make the telemetry calls countable.
     const cost = promptSelfCost(db, `${w}:t1`, { weights: {} });
-    assert.deepEqual([cost.telemetryCalls, cost.reason, cost.client], [null, 'arguments_encrypted', 'codex']);
+    assert.deepEqual([cost.telemetryCalls, cost.reason, cost.coverage, cost.client], [1, null, 'full', 'codex']);
     assert.ok(cost.parts.instructions.uncached + cost.parts.instructions.cache_read > 0);
     const rules = { gate: { prompts: 1, telemetryCalls: 0, cacheReadPerRequest: 50, cache_write: 200, output: 0, uncached: 1_000 } };
-    assert.deepEqual(gate(db, rules, { exclude: ['t2'] }).unverified, ['t1']);
+    const held = gate(db, rules, { exclude: ['t2'] });
+    assert.deepEqual([held.unverified, held.over.filter((o) => o.endsWith('telemetryCalls'))], [[], ['t1:telemetryCalls']]);
     assert.doesNotMatch(fs.readFileSync(path.join(home, 'telemetry.sqlite')).toString('latin1'), /PRIVATE|BASE INSTRUCTIONS|aiet gate/);
   } finally { db.close(); }
 });
@@ -110,4 +111,51 @@ test('Codex backfill indexes the workspace rollouts recursively, children as the
     const native = rollup(db, { view: 'native' }).groups.map((g) => [g.key, g.requests]).sort();
     assert.deepEqual(native, [[`codex:${main}:t1/main`, 3], [`codex:${main}:t2/main`, 1], [`codex:${child}:c1/main`, 1]]);
   } finally { db.close(); }
+});
+
+test('no Codex argument text reaches the store or an export: only boolean tags are kept', (t) => {
+  const { dir, home, sessions, run } = sandbox(t);
+  assert.equal(run(['capture', '--client', 'codex', '--transcript', path.join(sessions, mainFile)]).status, 0);
+  for (const profile of ['public', 'private']) assert.equal(run(['export', '--profile', profile, '--out', path.join(dir, `out-${profile}`)]).status, 0);
+  const files = (root) => fs.readdirSync(root, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? files(path.join(root, e.name)) : [path.join(root, e.name)]);
+  for (const file of [...files(home), ...files(path.join(dir, 'out-public')), ...files(path.join(dir, 'out-private'))]) {
+    assert.doesNotMatch(fs.readFileSync(file).toString('latin1'), /PRIVATE ARGUMENT|aiet gate|"PRIVATE"/, path.basename(file));
+  }
+});
+
+test('Codex argument tags: encrypted only when unreadable; telemetry and telemetry work from readable arguments', async () => {
+  const { argumentTags } = await import('../src/adapters/codex.mjs');
+  const { compileRules, loadDefaults, mergeConfig } = await import('../src/config.mjs');
+  const rules = compileRules(mergeConfig(loadDefaults(), { workPaths: ['(?:^|/)telemetry-pkg/'] }));
+  assert.deepEqual(argumentTags(rules, 'exec', { type: 'custom_tool_call' }), { arguments: 'encrypted' });
+  assert.deepEqual(argumentTags(rules, 'exec', { type: 'custom_tool_call', input: 'npm test' }), {});
+  assert.deepEqual(argumentTags(rules, 'shell', { type: 'function_call', arguments: '{"command":["aiet","rollup"]}' }), { telemetry: true },
+    'an argv array matches as its command line');
+  assert.deepEqual(argumentTags(rules, 'exec_command', { type: 'function_call', arguments: '{"cmd":"aiet rollup --by tool"}' }), { telemetry: true });
+  assert.deepEqual(argumentTags(rules, 'local_shell', { type: 'local_shell_call', action: { type: 'exec', command: ['cat', '/x/.codex/sessions/a'] } }), { telemetry: true });
+  assert.deepEqual(argumentTags(rules, 'apply_patch', { type: 'custom_tool_call', input: '*** Begin Patch\n*** Update File: src/telemetry-pkg/a.mjs\n' }), { telemetryWork: true });
+});
+
+test('Codex sizes: tool outputs as kept in context, agent messages by their text', async () => {
+  const { codexRollout, outputTokenCap, outputTokens } = await import('../src/adapters/codex.mjs');
+  const { compileRules, loadDefaults } = await import('../src/config.mjs');
+  const rules = compileRules(loadDefaults());
+  const long = 'x'.repeat(3 * (outputTokenCap + 5_000));
+  assert.deepEqual(outputTokens(long, rules), { tokens: outputTokenCap, truncation: 'rule' }, 'an output over the cap is truncated by rule');
+  const shown = `Total output lines: 9000\n${long}\n…4000 tokens truncated…`;
+  assert.equal(outputTokens(shown, rules).truncation, 'rollout', 'the rollout shows its own truncation: sized as shown');
+  assert.ok(outputTokens(shown, rules).tokens > outputTokenCap);
+  const image = { type: 'input_image', image_url: `data:image/png;base64,${'A'.repeat(16_000)}` };
+  assert.deepEqual(outputTokens([{ type: 'input_text', text: 'abc' }, image], rules), { tokens: 1 + Math.ceil(Buffer.byteLength(image.image_url) / 1600), truncation: null });
+  const rows = [
+    { type: 'session_meta', timestamp: '2026-01-01T00:00:00Z', payload: { id: 'thread-1' } },
+    { type: 'event_msg', timestamp: '2026-01-01T00:00:01Z', payload: { type: 'task_started', turn_id: 't1' } },
+    { type: 'response_item', timestamp: '2026-01-01T00:00:02Z', payload: { type: 'agent_message', author: 'a', recipient: 'b', id: 'm1',
+      internal_chat_message_metadata_passthrough: { blob: 'z'.repeat(5_000) }, content: [{ type: 'input_text', text: 'hello agent' }, { type: 'encrypted_content', encrypted_content: 'E'.repeat(2_000) }] } },
+    { type: 'token_usage_record', timestamp: '2026-01-01T00:00:03Z', payload: { thread_id: 'thread-1', turn_id: 't1', response_id: 'r1', usage: { input_tokens: 100, cached_input_tokens: 0, output_tokens: 1 } } },
+  ];
+  const [request] = codexRollout(rows, { rules }).requests;
+  const message = request.added.find((s) => s.group === 'agent_message');
+  assert.equal(message.tokens, codexRollout(rows.map((r) => r.payload?.type === 'agent_message' ? { ...r, payload: { ...r.payload, content: [r.payload.content[0]] } } : r), { rules })
+    .requests[0].added.find((s) => s.group === 'agent_message').tokens + 375, 'text plus the encrypted part (2,000 chars x 3/4 / 4), never the metadata');
 });
