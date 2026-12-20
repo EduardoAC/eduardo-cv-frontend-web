@@ -73,6 +73,7 @@ const loadServiceWorker = (origin, cacheNames = []) => {
 };
 
 const dispatchExtendableEvent = async (listener) => {
+  /** @type {Promise<unknown> | undefined} */
   let lifetimePromise;
   listener({
     waitUntil: (promise) => {
@@ -126,6 +127,7 @@ test('legacy worker redirects navigation and retires its registration', async ()
     'https://eduardoac.dev/blog/example?source=legacy#section',
   ]);
 
+  /** @type {Promise<Response> | undefined} */
   let responsePromise;
   worker.listeners.get('fetch')({
     request: {

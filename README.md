@@ -160,8 +160,8 @@ The legacy hostname now redirects to `https://eduardoac.dev` and is no longer de
 | `npm run speaker:check` | Builds the static export and runs speaking acceptance and Chromium checks |
 | `npm run speaker:verify` | Rechecks the current speaking export without rebuilding. Use `-- --json` for findings or `-- --plan <file>` for a dry-run route move |
 | `npm run serve` | Serves the static `dist/` export locally |
-| `npm run format:check` | Checks the managed formatter, linter and npm configuration |
-| `npm run lint` | Runs type-aware Oxlint and the remaining ESLint compatibility rules |
+| `npm run format:check` | Checks the managed configuration, Vitest config and UI integration tests. `npm run format` writes the same scope |
+| `npm run lint` | Runs type-aware Oxlint over app, scripts, tests and Workers, then the remaining ESLint compatibility rules. `npm run lint:fix` applies safe fixes |
 | `npm run typecheck` | Prepares generated inputs and checks app and Worker projects with native TypeScript |
 | `npm test` | Runs the required behavioral groups and Lost Pixel against an existing export |
 | `npm run test:factory` | Discovers Factory suites through their directory or filename prefix |
