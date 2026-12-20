@@ -36,3 +36,12 @@ test('the publication projection runs on a ledger without attribution tables and
     for (const sql of queries) assert.doesNotMatch(sql, attribution);
   } finally { db.close(); }
 });
+
+test('reconciliation reports a class a legacy ledger row does not record as not recorded, never as a mismatch', async () => {
+  const { compareUsage } = await import('../scripts/factory/telemetry-reconcile.mjs');
+  const group = { cache_read: 7, cache_write: 0, uncached: 3, output: 4, total: 14, reasoning: 1 };
+  const legacy = { cached_input_tokens: 7, uncached_input_tokens: 3, output_tokens: 4, total_tokens: 14, reasoning_output_tokens: 1 };
+  assert.deepEqual(compareUsage(group, legacy), { matched: true, classesMatched: 5, classChecks: 5, notRecorded: ['cache_write'] });
+  assert.deepEqual(compareUsage(group, { ...legacy, cache_write_input_tokens: 0 }), { matched: true, classesMatched: 6, classChecks: 6, notRecorded: [] });
+  assert.equal(compareUsage(group, { ...legacy, cache_write_input_tokens: 2 }).matched, false);
+});

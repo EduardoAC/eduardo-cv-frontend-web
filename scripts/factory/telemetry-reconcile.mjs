@@ -14,6 +14,17 @@ import { getPrompt, openLedger } from './evolution-ledger.mjs';
 const classes = [['cache_read', 'cached_input_tokens'], ['cache_write', 'cache_write_input_tokens'], ['uncached', 'uncached_input_tokens'],
   ['output', 'output_tokens'], ['total', 'total_tokens']];
 
+// One prompt's classes against its ledger row. A class the row does not record (a legacy Codex row captured
+// before cache writes were kept) is "not recorded": neither a match nor a mismatch.
+export function compareUsage(group, usage) {
+  const recorded = classes.filter(([, theirs]) => usage[theirs] !== undefined && usage[theirs] !== null);
+  const notRecorded = classes.filter(([, theirs]) => !recorded.some(([, r]) => r === theirs)).map(([name]) => name);
+  const matched = recorded.filter(([ours, theirs]) => group[ours] === usage[theirs]).map(([name]) => name);
+  const reasoning = (usage.reasoning_output_tokens ?? null) === group.reasoning;
+  return { matched: matched.length === recorded.length && reasoning, classesMatched: matched.length + (reasoning ? 1 : 0),
+    classChecks: recorded.length + 1, notRecorded };
+}
+
 // Ledger prompt ids: Claude Code by session and native prompt; Codex by thread and turn.
 const ledgerPromptId = (client, session, prompt) => client === 'claude-code' ? claudePromptId(session, prompt)
   : createHash('sha256').update(JSON.stringify([session, prompt])).digest('hex');
@@ -33,21 +44,22 @@ export function reconcile(store, { backfill = null, project, home = store } = {}
       if (!match) continue;
       const id = ledgerPromptId(match[1], match[2], match[3]);
       const usage = getPrompt(ledger, id)?.usage ?? null;
-      const classesMatched = usage ? classes.filter(([ours, theirs]) => group[ours] === usage[theirs]).map(([name]) => name) : [];
-      const reasoning = usage ? (usage.reasoning_output_tokens ?? null) === group.reasoning : false;
+      const compared = usage ? compareUsage(group, usage) : { matched: false, classesMatched: 0, classChecks: 0, notRecorded: [] };
       prompts.push({ client: match[1], id: id.slice(0, 12), native: match[3].slice(0, 8), inLedger: !!usage, total: group.total, ledgerTotal: usage?.total_tokens ?? null,
-        matched: classesMatched.length === classes.length && reasoning, classesMatched: classesMatched.length + (reasoning ? 1 : 0) });
+        ...compared });
     }
   } finally { ledger.close(); }
   const inLedger = prompts.filter((p) => p.inLedger);
   const byClient = Object.fromEntries(['claude-code', 'codex'].map((client) => {
     const own = prompts.filter((p) => p.client === client);
     const ledgered = own.filter((p) => p.inLedger);
+    const notRecorded = {};
+    for (const p of ledgered) for (const name of p.notRecorded) notRecorded[name] = (notRecorded[name] ?? 0) + 1;
     return [client, { prompts: own.length, inLedger: ledgered.length, matched: ledgered.filter((p) => p.matched).length,
-      classMatches: ledgered.reduce((n, p) => n + p.classesMatched, 0), classChecks: ledgered.length * (classes.length + 1) }];
+      classMatches: ledgered.reduce((n, p) => n + p.classesMatched, 0), classChecks: ledgered.reduce((n, p) => n + p.classChecks, 0), notRecorded }];
   }));
   return { byClient, prompts: prompts.length, inLedger: inLedger.length, matched: inLedger.filter((p) => p.matched).length,
-    classMatches: inLedger.reduce((n, p) => n + p.classesMatched, 0), classChecks: inLedger.length * (classes.length + 1),
+    classMatches: inLedger.reduce((n, p) => n + p.classesMatched, 0), classChecks: inLedger.reduce((n, p) => n + p.classChecks, 0),
     mismatches: inLedger.filter((p) => !p.matched), missing: prompts.filter((p) => !p.inLedger).map((p) => p.native) };
 }
 
@@ -86,7 +98,8 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
     console.log(`Reconciliation: ${result.matched}/${result.inLedger} prompts exact · ${result.classMatches}/${result.classChecks} class checks`
       + ` · ${result.missing.length} prompts not in the ledger`);
     for (const [client, c] of Object.entries(result.byClient)) {
-      console.log(`  ${client}: ${c.matched}/${c.inLedger} exact · ${c.classMatches}/${c.classChecks} class checks · ${c.prompts - c.inLedger} not in the ledger`);
+      const legacy = Object.entries(c.notRecorded).map(([name, n]) => `${name} not recorded on ${n} legacy rows`).join(' · ');
+      console.log(`  ${client}: ${c.matched}/${c.inLedger} exact · ${c.classMatches}/${c.classChecks} class checks · ${c.prompts - c.inLedger} not in the ledger${legacy ? ` · ${legacy}` : ''}`);
     }
     for (const p of result.mismatches.slice(0, 10)) console.log(`Mismatch ${p.client} ${p.id} (${p.native}): ${p.total} vs ledger ${p.ledgerTotal} · ${p.classesMatched} classes match`);
   }
