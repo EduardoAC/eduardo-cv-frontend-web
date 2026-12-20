@@ -8,7 +8,7 @@
   "additionalProperties": false,
   "properties": {
     "schema": { "const": "cli/v0" },
-    "command": { "enum": ["init", "migrate", "status", "self-cost", "gate", "capture", "tree", "rollup", "calibrate", "backfill", "export"] },
+    "command": { "enum": ["init", "migrate", "status", "self-cost", "gate", "capture", "tree", "rollup", "calibrate", "backfill", "export", "trace"] },
     "ok": { "type": "boolean" },
     "result": { "type": "object" },
     "error": {

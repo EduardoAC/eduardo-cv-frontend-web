@@ -5,133 +5,26 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { anthropicUsage, sumUsage } from './provider-usage.mjs';
+import { sumUsage } from './provider-usage.mjs';
 import { finalizeHistory, getPrompt, openLedger, promptDocument, recordInvocations, recordLive, recordManifest, recordOriginalDigest,
   sweepStopObserved, transaction } from './evolution-ledger.mjs';
 import { modelUsageFromRequests } from './model-usage.mjs';
 import { estimateRequest, loadRateCards } from './pricing.mjs';
-import { traceFromClaudePrompt } from './claude-trace-adapter.mjs';
+import { tracesFromClaudePrompts } from './claude-trace-adapter.mjs';
+import { parseTranscript, readSubagents, toolCategory } from './claude-transcript.mjs';
 import { reconcileTrace } from './trace-accounting.mjs';
+import { batchItem } from './aiet.mjs';
 import { appendAgentTrace } from './codex-agent-trace.mjs';
 
 const sha = (value) => createHash('sha256').update(value).digest('hex');
 export const claudePromptId = (session, prompt) => sha(JSON.stringify(['claude-code', session, prompt]));
 const opaque = (...parts) => sha(JSON.stringify(['claude-code', ...parts]));
-const modelLabel = (value) => typeof value === 'string' && /^[\w.:-]{1,96}$/.test(value) ? value : null;
-// A configured model may carry a context-window suffix such as "[1m]". The model identity is the label before it.
-const configuredLabel = (value) => modelLabel(typeof value === 'string' ? value.replace(/\[[\w.-]{1,16}\]$/, '') : value);
 const slug = (value) => typeof value === 'string' ? value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : '';
-const instant = (value) => typeof value === 'string' && Number.isFinite(Date.parse(value)) ? new Date(value).toISOString() : null;
 const span = (started, finished) => ({ started, finished,
   duration: started && finished && finished >= started ? Date.parse(finished) - Date.parse(started) : null });
 
-export function toolCategory(name) {
-  if (typeof name !== 'string') return 'unknown';
-  if (name.startsWith('mcp__')) return 'mcp';
-  if (name === 'Bash') return 'shell';
-  if (['Edit', 'Write', 'MultiEdit', 'NotebookEdit'].includes(name)) return 'edit';
-  if (['Read', 'Glob', 'Grep', 'LS'].includes(name)) return 'read';
-  if (['WebSearch', 'WebFetch'].includes(name)) return 'search';
-  return 'dynamic';
-}
 
-// Parse one JSONL transcript. Responses are deduplicated by message ID: a streamed response repeats on
-// several lines, and the line with the largest counters is kept, so a partial line never undercounts.
-// Each response belongs to the prompt reached through its parent chain.
-export function parseTranscript(text) {
-  const rows = [];
-  for (const line of text.split('\n')) {
-    if (!line.trim()) continue;
-    try { rows.push(JSON.parse(line)); } catch { /* A partially written final line is read next time. */ }
-  }
-  const byUuid = new Map(rows.filter(row => typeof row.uuid === 'string').map(row => [row.uuid, row]));
-  const owner = new Map();
-  const promptOf = (row) => {
-    const trail = [];
-    let current = row;
-    for (let hops = 0; current && hops < 10_000; hops++) {
-      if (owner.has(current.uuid)) { const found = owner.get(current.uuid); trail.forEach(id => owner.set(id, found)); return found; }
-      if (current.type === 'user' && typeof current.promptId === 'string') {
-        trail.forEach(id => owner.set(id, current.promptId)); owner.set(current.uuid, current.promptId); return current.promptId;
-      }
-      trail.push(current.uuid);
-      current = byUuid.get(current.parentUuid);
-    }
-    return null;
-  };
-  const prompts = new Map();
-  const promptFor = (id) => {
-    if (!prompts.has(id)) prompts.set(id, { id, started: null, last: null, interrupted: false, digests: new Set(),
-      responses: new Map(), tools: new Map(), models: new Set(), configuredModel: null, effort: null });
-    return prompts.get(id);
-  };
-  let session = null;
-  for (const row of rows) {
-    session ??= typeof row.sessionId === 'string' ? row.sessionId : null;
-    const at = instant(row.timestamp);
-    if (row.type === 'user' && typeof row.promptId === 'string') {
-      const prompt = promptFor(row.promptId);
-      if (at && (!prompt.started || at < prompt.started)) prompt.started = at;
-      if (row.interruptedByCancel) prompt.interrupted = true;
-      if (!row.isMeta && typeof row.message?.content === 'string') prompt.digests.add(sha(row.message.content));
-      for (const block of Array.isArray(row.message?.content) ? row.message.content : []) {
-        if (block?.type === 'tool_result' && prompt.tools.has(block.tool_use_id)) {
-          const tool = prompt.tools.get(block.tool_use_id);
-          tool.finished = at; tool.outcome = block.is_error ? 'failed' : 'completed';
-        }
-      }
-      if (at && (!prompt.last || at > prompt.last)) prompt.last = at;
-      continue;
-    }
-    if (row.type !== 'assistant' || !row.message || typeof row.message.id !== 'string') continue;
-    // Client-generated error messages are not model responses: no request, model or usage to count.
-    if (row.isApiErrorMessage || row.message.model === '<synthetic>') continue;
-    const id = promptOf(row);
-    if (!id) continue;
-    const prompt = promptFor(id);
-    if (at && (!prompt.last || at > prompt.last)) prompt.last = at;
-    prompt.configuredModel ??= configuredLabel(row.requestedModel);
-    prompt.effort ??= typeof row.effort === 'string' ? row.effort : null;
-    const usage = anthropicUsage(row.message.usage);
-    const known = prompt.responses.get(row.message.id);
-    if (!known) {
-      prompt.responses.set(row.message.id, { id: row.message.id, model: modelLabel(row.message.model), at,
-        requestedModel: configuredLabel(row.requestedModel), effort: typeof row.effort === 'string' ? row.effort : null,
-        tier: typeof row.message.usage?.service_tier === 'string' ? row.message.usage.service_tier : null,
-        usage, raw: row.message.usage ?? null, stop: row.message.stop_reason ?? null });
-      if (modelLabel(row.message.model)) prompt.models.add(row.message.model);
-    } else {
-      if (row.message.stop_reason) known.stop = row.message.stop_reason;
-      if (usage && (!known.usage || usage.total_tokens > known.usage.total_tokens)) {
-        known.usage = usage;
-        known.raw = row.message.usage;
-      }
-    }
-    for (const block of Array.isArray(row.message.content) ? row.message.content : []) {
-      if (block?.type !== 'tool_use' || prompt.tools.has(block.id)) continue;
-      prompt.tools.set(block.id, { id: block.id, name: block.name, started: at, finished: null, outcome: 'open',
-        skill: block.name === 'Skill' ? block.input?.skill ?? block.input?.command ?? null : null,
-        agentType: ['Agent', 'Task'].includes(block.name) ? block.input?.subagent_type ?? null : null });
-    }
-  }
-  return { session, prompts };
-}
 
-// Subagent transcripts are agent executions under the prompt that ran them. Their usage is
-// exclusive to the agent and never added to the parent prompt.
-export function readSubagents(transcriptPath) {
-  const directory = path.join(transcriptPath.replace(/\.jsonl$/, ''), 'subagents');
-  if (!fs.existsSync(directory)) return [];
-  return fs.readdirSync(directory).filter(name => /^agent-[\w-]+\.jsonl$/.test(name)).map(name => {
-    const agent = name.slice(6, -6);
-    const metaFile = path.join(directory, 'agent-' + agent + '.meta.json');
-    let meta = {};
-    try { meta = JSON.parse(fs.readFileSync(metaFile, 'utf8')); } catch { /* Type stays unknown. */ }
-    return { agent, type: typeof meta.agentType === 'string' ? meta.agentType : null, toolUseId: meta.toolUseId ?? null,
-      finished: meta.finished === true,
-      parsed: parseTranscript(fs.readFileSync(path.join(directory, name), 'utf8')) };
-  });
-}
 
 function responseUsage(responses) {
   const list = [...responses.values()];
@@ -164,6 +57,8 @@ const toolRecord = (session, parent, tool) => {
 const traceTool = (row) => ({ id: row.id, kind: row.kind, capability: row.capability.split('/')[1],
   started: row.started, finished: row.finished, outcome: row.outcome });
 
+export { parseTranscript, toolCategory };
+
 // Build ledger documents and invocations for every prompt in the session.
 // A submit receipt proves the hook observed a prompt live when it carries the prompt's native ID and was
 // written within a minute of the prompt's start. Such a prompt was captured automatically, whichever pass
@@ -174,6 +69,13 @@ export function claudeRecords({ transcriptPath, terminalPrompt = null, capture =
   submits = [] }) {
   const { session, prompts } = parseTranscript(fs.readFileSync(transcriptPath, 'utf8'));
   if (!session) return [];
+  const records = claudePromptRecords({ transcriptPath, terminalPrompt, capture, receipts, cards, submits, session, prompts });
+  // One CLI call builds every prompt's trace; a prompt whose trace fails throws here, as before.
+  const traces = tracesFromClaudePrompts(records.map((record) => record.traceInput));
+  return records.map(({ traceInput, ...record }, i) => ({ ...record, trace: batchItem(traces[i]) }));
+}
+
+function claudePromptRecords({ transcriptPath, terminalPrompt, capture, receipts, cards, submits, session, prompts }) {
   const subagents = readSubagents(transcriptPath);
   const ordered = [...prompts.values()].filter(prompt => prompt.started).sort((a, b) => a.started.localeCompare(b.started));
   const workflow = sha(JSON.stringify(['workflow', 'claude-code', session]));
@@ -301,10 +203,10 @@ export function claudeRecords({ transcriptPath, terminalPrompt = null, capture =
       hierarchy: agents.map(row => ({ id: row.id, parent: id })),
       modelUsage,
     };
-    const trace = traceFromClaudePrompt({ id, session, started: prompt.started, finished: document.finished,
+    const traceInput = { id, session, started: prompt.started, finished: document.finished,
       cutoff: prompt.last, outcome, configuredModel: prompt.configuredModel, effort: prompt.effort,
-      responses: [...prompt.responses.values()], tools: promptTools, agents: traceAgents });
-    return { document, invocations, digest, observedLive, nativePrompt: prompt.id, trace };
+      responses: [...prompt.responses.values()], tools: promptTools, agents: traceAgents };
+    return { document, invocations, digest, observedLive, nativePrompt: prompt.id, traceInput };
   });
 }
 

@@ -34,6 +34,11 @@ export function parseArgs(argv) {
 
 const commands = {
   async init(context) { return commands.migrate(context); },
+  async trace({ flags, positional }) {
+    const { traceOp } = await import('./trace/ops.mjs');
+    const result = traceOp(positional[0], flags.input);
+    return { result, text: JSON.stringify(result) };
+  },
   async migrate({ settings }) {
     const { openStore, databasePath, schemaState, migrate } = await import('./store/store.mjs');
     const db = openStore(settings.home, { migrate: false });
