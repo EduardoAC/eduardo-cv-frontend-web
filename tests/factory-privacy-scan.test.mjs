@@ -73,6 +73,27 @@ test('an omitted snapshot argument fails closed', () => {
   assert.deepEqual(codes(report), ['snapshot-argument-missing']);
 });
 
+test('without a snapshot argument the command scans a fresh temporary export, removed afterwards', async () => {
+  const { defaultSnapshots } = await import('../scripts/factory/scan-public-privacy.mjs');
+  const written = [];
+  const selected = defaultSnapshots([], { exportTo: (directory) => {
+    assert.deepEqual(fs.readdirSync(directory), [], 'the export folder is fresh');
+    fs.writeFileSync(path.join(directory, 'manifest.json'), '{}');
+    written.push(directory);
+  } });
+  assert.deepEqual([selected.snapshots, selected.temporary], [written, true]);
+  assert.ok(written[0].startsWith(fs.realpathSync(os.tmpdir())) || written[0].startsWith(os.tmpdir()));
+  const context = fixture();
+  assert.equal(scan(context, { snapshots: selected.snapshots }).passed, true);
+  selected.cleanup();
+  assert.equal(fs.existsSync(written[0]), false);
+  // A failed export leaves nothing behind; explicit snapshots are used as given.
+  let failed;
+  assert.throws(() => defaultSnapshots([], { exportTo: (directory) => { failed = directory; throw Error('export failed'); } }), /export failed/);
+  assert.equal(fs.existsSync(failed), false);
+  assert.deepEqual(defaultSnapshots(['given'], { exportTo: () => assert.fail('no export') }).snapshots, ['given']);
+});
+
 test('an empty folder or a file in place of a folder fails closed', () => {
   const context = fixture();
   const empty = path.join(context.root, 'empty');

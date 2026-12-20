@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Fail-closed privacy scan for public Factory analytics surfaces.
 //
-// Scans a private snapshot folder, the static export folder (resolved from `distDir` in next.config.*) and
-// `public/factory-analytics` when present. It looks for every private identifier held in the evolution ledger
+// Scans a private snapshot folder (by default a fresh temporary public telemetry export), the static export folder
+// (resolved from `distDir` in next.config.*) and `public/factory-analytics` when present. It looks for every private identifier held in the evolution ledger
 // (opened read-only), absolute user paths and the secret pattern used by analytics-publication.mjs.
 // The report names files and hash prefixes only: it never prints a matched value.
 import { createHash } from 'node:crypto';
@@ -11,6 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
+import { aiet } from './aiet.mjs';
 
 // Keep in step with `secret` in scripts/factory/analytics-publication.mjs (a test checks the two stay equal).
 export const secretPattern = /-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:sk-[a-zA-Z0-9_-]{24,}|gh[pousr]_[a-zA-Z0-9]{30,}|AKIA[A-Z0-9]{16})\b/;
@@ -265,6 +266,22 @@ export function scanPublicPrivacy({ root = process.cwd(), snapshots = [], ledger
   return report;
 }
 
+// Without --snapshot, the scan covers a fresh public ai-execution-telemetry export written to a new temporary
+// folder (removed afterwards), so `npm run factory:privacy:scan` needs no arguments.
+export function telemetryExportTo(directory) {
+  const home = process.env.FACTORY_TELEMETRY_ROOT ?? path.join(os.homedir(), '.software-factory', 'telemetry');
+  const run = aiet(['export', '--profile', 'public', '--out', directory], { home });
+  if (!run.ok) throw new ScanFailure('telemetry-export-failed', run.error?.code);
+}
+
+export function defaultSnapshots(snapshots, { exportTo = telemetryExportTo } = {}) {
+  if (snapshots.length) return { snapshots, cleanup: () => {} };
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-privacy-export-'));
+  const cleanup = () => fs.rmSync(directory, { recursive: true, force: true });
+  try { exportTo(directory); } catch (error) { cleanup(); throw error; }
+  return { snapshots: [directory], cleanup, temporary: true };
+}
+
 function parseArguments(argv) {
   const options = { snapshots: [] };
   for (let index = 0; index < argv.length; index += 1) {
@@ -298,12 +315,23 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   try {
     options = parseArguments(process.argv.slice(2));
   } catch (error) {
-    console.error('FAIL ' + error.message + '\nUsage: scan-public-privacy.mjs --snapshot <dir> [--snapshot <dir>]'
+    console.error('FAIL ' + error.message + '\nUsage: scan-public-privacy.mjs [--snapshot <dir> ...] (default: a fresh temporary telemetry export)'
       + ' [--root <repo>] [--ledger <evolution.sqlite>] [--output <report.json>]');
     process.exit(2);
   }
-  const report = scanPublicPrivacy({ root: options.root ?? process.cwd(), snapshots: options.snapshots,
-    ledger: options.ledger ?? defaultLedger });
+  let selected;
+  try {
+    selected = defaultSnapshots(options.snapshots);
+  } catch (error) {
+    console.error('FAIL ' + error.message);
+    process.exit(1);
+  }
+  let report;
+  try {
+    report = scanPublicPrivacy({ root: options.root ?? process.cwd(), snapshots: selected.snapshots,
+      ledger: options.ledger ?? defaultLedger });
+  } finally { selected.cleanup(); }
+  if (selected.temporary) report.snapshotSource = 'temporary-telemetry-export';
   if (options.output) {
     fs.mkdirSync(path.dirname(options.output), { recursive: true, mode: 0o700 });
     fs.writeFileSync(options.output, JSON.stringify(report, null, 2) + '\n', { mode: 0o600 });
