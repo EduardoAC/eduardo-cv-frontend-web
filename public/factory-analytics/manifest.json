@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "snapshotId": "d6d3d0f6c8fd6ea7a199f9b5b0729d69b1be109f5cfab7ff90ba5efdcfc8aaf9",
-  "cutoffUtc": "2026-12-20T21:00:00.000Z",
-  "generatedAtUtc": "2026-12-20T21:00:00.000Z",
+  "snapshotId": "5dd68b3bc896783a1afafa14d5c152ff1a1bbbd16ae53b174eefa8ad94f973d1",
+  "cutoffUtc": "2026-12-20T22:00:00.000Z",
+  "generatedAtUtc": "2026-12-20T22:00:00.000Z",
   "datasets": {
     "agents/design-style-reviewer/activity.json": {
       "file": "assets/b9a8afa451726938297b0b22f653cec173ae93c09f1485f5ebfafcc66f5dc43c.json",
@@ -210,13 +210,13 @@
       "schemaVersion": 1
     },
     "analytics/capability-breakdown.json": {
-      "file": "assets/f8a0832420e86bbb2e3e4cee19259f541f8233ba63540b0eacaff4da5c08c904.json",
-      "sha256": "f8a0832420e86bbb2e3e4cee19259f541f8233ba63540b0eacaff4da5c08c904",
+      "file": "assets/35cfd3fb4f6f1e7693dbbe4fbc9b102fd83caf0044cffe4d1b741eafbee0a0b0.json",
+      "sha256": "35cfd3fb4f6f1e7693dbbe4fbc9b102fd83caf0044cffe4d1b741eafbee0a0b0",
       "schemaVersion": 1
     },
     "analytics/categories.json": {
-      "file": "assets/cdeebacc301d215db283cd1a905518b0432cccf4620b6421a29d5d59cdedf909.json",
-      "sha256": "cdeebacc301d215db283cd1a905518b0432cccf4620b6421a29d5d59cdedf909",
+      "file": "assets/8dca0feafef725756e1eb66a98428d635dbef72322652fc4272f663345cfa41e.json",
+      "sha256": "8dca0feafef725756e1eb66a98428d635dbef72322652fc4272f663345cfa41e",
       "schemaVersion": 1
     },
     "analytics/efficiency-evidence.json": {
@@ -225,33 +225,33 @@
       "schemaVersion": 1
     },
     "analytics/evolution.json": {
-      "file": "assets/09cca958418bdadc227b483a9ec5efda66ec30919b631543a8fde7a597d7e3bd.json",
-      "sha256": "09cca958418bdadc227b483a9ec5efda66ec30919b631543a8fde7a597d7e3bd",
+      "file": "assets/668f0ba245726be4e895850e6757e6843425f3f2a97b0bae3de2b55f65de7fea.json",
+      "sha256": "668f0ba245726be4e895850e6757e6843425f3f2a97b0bae3de2b55f65de7fea",
       "schemaVersion": 1
     },
     "analytics/historical-consumption.json": {
-      "file": "assets/58a97fff241121d7069b6f247b8bb96b74a34b1bf93b8e9159118f4f9574d717.json",
-      "sha256": "58a97fff241121d7069b6f247b8bb96b74a34b1bf93b8e9159118f4f9574d717",
+      "file": "assets/a04a231203515c9d4b639177532d311d52b7a3d4508b35f1ff112410bd6b6753.json",
+      "sha256": "a04a231203515c9d4b639177532d311d52b7a3d4508b35f1ff112410bd6b6753",
       "schemaVersion": 1
     },
     "analytics/measured-archive.json": {
-      "file": "assets/759467d8733407a7a90e1d020394327d0b8af14d586473f37c50192bd677e645.json",
-      "sha256": "759467d8733407a7a90e1d020394327d0b8af14d586473f37c50192bd677e645",
+      "file": "assets/b5db5c4aeb768b9692ec545a04a9f2fe2e1a710c8cfc7da1d1c9da4c190c7f04.json",
+      "sha256": "b5db5c4aeb768b9692ec545a04a9f2fe2e1a710c8cfc7da1d1c9da4c190c7f04",
       "schemaVersion": 1
     },
     "analytics/published-prompts.json": {
-      "file": "assets/331b9d65d7f68f2989cd2cce5b07cc27fb23c2862617f1488a772fb3d04183e3.json",
-      "sha256": "331b9d65d7f68f2989cd2cce5b07cc27fb23c2862617f1488a772fb3d04183e3",
+      "file": "assets/1e9ab78d311747a43284439a9b567c0eedf8327b10bf19c6a831d3cab6d5d5da.json",
+      "sha256": "1e9ab78d311747a43284439a9b567c0eedf8327b10bf19c6a831d3cab6d5d5da",
       "schemaVersion": 1
     },
     "analytics/token-attribution.json": {
-      "file": "assets/72f7f9b2eb73a63fcf770660dbfe085026cec750c6cbc0bb82177e1ff02874fa.json",
-      "sha256": "72f7f9b2eb73a63fcf770660dbfe085026cec750c6cbc0bb82177e1ff02874fa",
+      "file": "assets/69f78eb125a1182dc16a1aa48af2ca366eb0db7b65e63549b8566966d44e3edf.json",
+      "sha256": "69f78eb125a1182dc16a1aa48af2ca366eb0db7b65e63549b8566966d44e3edf",
       "schemaVersion": 1
     },
     "overview/average-tokens.json": {
-      "file": "assets/ed314061503d895dc3f41b6df9076ceff0543bd1b48792662efa2e35b531dd04.json",
-      "sha256": "ed314061503d895dc3f41b6df9076ceff0543bd1b48792662efa2e35b531dd04",
+      "file": "assets/4fe2f5b897c1bbaa485766e7aca6edde388fb7b27bbff99402530e9efafe9488.json",
+      "sha256": "4fe2f5b897c1bbaa485766e7aca6edde388fb7b27bbff99402530e9efafe9488",
       "schemaVersion": 1
     },
     "overview/original-evolution-agents.json": {
@@ -550,8 +550,8 @@
       "schemaVersion": 1
     },
     "tools/index.json": {
-      "file": "assets/635ffe4194e9549f0b6c4a3b35e4bf573ee0825d804dc351cb755030f2118afa.json",
-      "sha256": "635ffe4194e9549f0b6c4a3b35e4bf573ee0825d804dc351cb755030f2118afa",
+      "file": "assets/4da32348a31f5617a81c388d1bd553a73d95d9b0886bdeaf491aebeca0706611.json",
+      "sha256": "4da32348a31f5617a81c388d1bd553a73d95d9b0886bdeaf491aebeca0706611",
       "schemaVersion": 1
     },
     "tools/report/activity.json": {
@@ -580,8 +580,8 @@
       "schemaVersion": 1
     },
     "tools/shell/activity.json": {
-      "file": "assets/9faa92a1266eb6553097d9462485105dcf462eadea18682f945c83c0aa515083.json",
-      "sha256": "9faa92a1266eb6553097d9462485105dcf462eadea18682f945c83c0aa515083",
+      "file": "assets/4ec9751e366ba0582559db9bc43a650e744ac8ee6b7e85f96b0595a052170100.json",
+      "sha256": "4ec9751e366ba0582559db9bc43a650e744ac8ee6b7e85f96b0595a052170100",
       "schemaVersion": 1
     },
     "tools/shell/agents.json": {
@@ -590,13 +590,13 @@
       "schemaVersion": 1
     },
     "tools/shell/cost.json": {
-      "file": "assets/a54538aedbd92cdf0b7d0ee654180b8afcb89b6f2768e1be9800f8229635d4e5.json",
-      "sha256": "a54538aedbd92cdf0b7d0ee654180b8afcb89b6f2768e1be9800f8229635d4e5",
+      "file": "assets/33d0da55d75e46dc46fa63d9caaf114ab95393eb2bb2cc388f4663e2951f5be9.json",
+      "sha256": "33d0da55d75e46dc46fa63d9caaf114ab95393eb2bb2cc388f4663e2951f5be9",
       "schemaVersion": 1
     },
     "tools/shell/overview.json": {
-      "file": "assets/5246c4bd1c32e97b388f13a98d23a4d5343485a7d926533d175706b165ed050a.json",
-      "sha256": "5246c4bd1c32e97b388f13a98d23a4d5343485a7d926533d175706b165ed050a",
+      "file": "assets/556bd9ba486dd29c4aa0a35b2b835a9c632bdb48e9d589ed89ef42f18e3100f6.json",
+      "sha256": "556bd9ba486dd29c4aa0a35b2b835a9c632bdb48e9d589ed89ef42f18e3100f6",
       "schemaVersion": 1
     },
     "tools/shell/skills.json": {
