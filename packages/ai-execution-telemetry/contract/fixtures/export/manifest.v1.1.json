@@ -1,0 +1,26 @@
+{
+  "schema": "export/v1.1",
+  "kind": "manifest",
+  "profile": "public",
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "generator": { "name": "ai-execution-telemetry", "version": "0.0.0" },
+  "schemas": { "facts": "facts/v1", "store": 3 },
+  "estimators": ["context/1"],
+  "source": { "ledgerSha256": null },
+  "calibration": {
+    "target": 0.2, "steps": 30, "p50": 0.08, "p90": 0.31,
+    "kinds": [{ "kind": "tool_result", "steps": 20, "p50": 0.1, "p90": 0.35 }, { "kind": "user", "steps": 10, "p50": 0.05, "p90": 0.2 }],
+    "clients": [
+      { "client": "claude-code", "steps": 12, "p50": 0.06, "p90": 0.18, "kinds": [{ "kind": "tool_result", "steps": 8, "p50": 0.07, "p90": 0.19 }, { "kind": "user", "steps": 4, "p50": 0.04, "p90": 0.12 }] },
+      { "client": "codex", "steps": 18, "p50": 0.12, "p90": 0.48, "kinds": [{ "kind": "tool_result", "steps": 12, "p50": 0.14, "p90": 0.52 }, { "kind": "user", "steps": 6, "p50": 0.05, "p90": 0.31 }] }
+    ]
+  },
+  "sharedShare": {
+    "ceiling": 0.15,
+    "clients": [
+      { "client": "claude-code", "prompts": 4, "p50": 0.01, "p90": 0.02, "max": 0.04, "over": 0, "enforced": true, "pass": true },
+      { "client": "codex", "prompts": 6, "p50": 0, "p90": 0.01, "max": 0.22, "over": 1, "enforced": false, "pass": true }
+    ]
+  },
+  "files": [{ "path": "rollup-client.json", "kind": "rollup", "rows": 2, "sha256": "0000000000000000000000000000000000000000000000000000000000000000" }]
+}

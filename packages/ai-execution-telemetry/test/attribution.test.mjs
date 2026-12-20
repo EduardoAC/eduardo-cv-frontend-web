@@ -97,3 +97,18 @@ test('shared share sums base measures only: TTL subsets of cache writes never co
   assert.equal(promptMetrics(db, 'w:p').sharedShare, 0.1);
   assert.equal(promptMetrics(db, 'w:p').sharedTokens, 100);
 });
+
+test('the shared-share ceiling is enforced for Claude Code and report only for a client without calibration within 30%', async (t) => {
+  const { calibrate } = await import('../src/attribution/views.mjs');
+  const db = tempStore(t);
+  const put = db.prepare(`INSERT INTO prompt_node_aggregates (prompt_id, node_id, view, measure, unit, value, method, coverage, facts, computed_at)
+    VALUES (?, ?, 'origin', 'tokens.cache_read', 'token', ?, 'apportioned', 'full', 1, '2026-01-01T00:00:00Z')`);
+  for (const client of ['claude-code', 'codex']) {
+    db.prepare("INSERT INTO nodes (id, kind, started_at) VALUES (?, 'prompt', '2026-01-01T00:00:00Z')").run(`${client}:s:p`);
+    put.run(`${client}:s:p`, `${client}:s:p/main`, 600);
+    put.run(`${client}:s:p`, `${client}:s:p/main/@shared`, 400);
+  }
+  const { shared, sharedPass } = calibrate(db);
+  assert.deepEqual(shared.clients.map((c) => [c.client, c.over, c.enforced, c.pass]), [['claude-code', 1, true, false], ['codex', 1, false, true]]);
+  assert.equal(sharedPass, false);
+});

@@ -9,7 +9,7 @@ import { loadSchema, validate } from '../src/contract/validate.mjs';
 import { sessionId, writeSession } from './helpers/session.mjs';
 
 const cli = fileURLToPath(new URL('../src/cli.mjs', import.meta.url));
-const exportSchema = loadSchema('export');
+const exportSchema = loadSchema('export', 'v1.1');
 
 test('export writes versioned views and a manifest; the public profile holds aggregates only', (t) => {
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'aiet-export-')));
@@ -29,6 +29,9 @@ test('export writes versioned views and a manifest; the public profile holds agg
     assert.deepEqual(validate(exportSchema, manifest), [], `${profile} manifest`);
     assert.deepEqual([manifest.schemas.facts, manifest.estimators, manifest.source.ledgerSha256.length], ['facts/v1', ['context/1'], 64]);
     assert.ok(Array.isArray(manifest.calibration.kinds) && manifest.calibration.target === 0.2);
+    assert.equal(manifest.schema, 'export/v1.1');
+    assert.ok(Array.isArray(manifest.calibration.clients) && manifest.sharedShare.ceiling === 0.15);
+    assert.deepEqual(manifest.sharedShare.clients.map((c) => [c.client, c.enforced]), [['claude-code', true]]);
     for (const file of manifest.files) {
       const text = fs.readFileSync(path.join(out, file.path), 'utf8');
       const doc = JSON.parse(text);
@@ -48,4 +51,21 @@ test('export writes versioned views and a manifest; the public profile holds agg
   assert.ok(tools.includes('Bash'));
   assert.ok(outputs.private.includes(sessionId), 'the private profile keeps prompt ids and the tree');
   assert.equal(run(['export', '--profile', 'shared', '--out', path.join(dir, 'x')]).status, 2);
+});
+
+test('export v1.1 is v1 plus additive manifest fields, and its fixture validates', async () => {
+  const { contractDir } = await import('../src/contract/validate.mjs');
+  const v1 = loadSchema('export', 'v1');
+  const fixture = JSON.parse(fs.readFileSync(path.join(contractDir, 'fixtures', 'export', 'manifest.v1.1.json'), 'utf8'));
+  assert.deepEqual(validate(exportSchema, fixture), []);
+  assert.match(exportSchema.$id, /:v1\.1$/);
+  // Additive: every v1 definition and property is still there, with the same required fields at most extended.
+  for (const [name, def] of Object.entries(v1.$defs)) {
+    const next = exportSchema.$defs[name];
+    assert.ok(next, name);
+    for (const key of Object.keys(def.properties ?? {})) assert.ok(next.properties[key], `${name}.${key}`);
+    for (const key of def.required ?? []) assert.ok(next.required.includes(key), `${name} requires ${key}`);
+  }
+  const calibration = exportSchema.$defs.manifest.properties.calibration;
+  for (const key of Object.keys(v1.$defs.manifest.properties.calibration.properties)) assert.ok(calibration.properties[key], `calibration.${key}`);
 });

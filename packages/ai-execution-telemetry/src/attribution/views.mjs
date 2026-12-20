@@ -156,27 +156,51 @@ export function formatRollup(result, { limit = 50 } = {}) {
 
 // Calibration (offline, report only): on steps whose new user-side content is a single kind, the estimate against
 // the native room it occupies. Error = |estimate / actual - 1|; p90 above the target (maxError) warns, never fails.
-// Shared share per prompt as well. No provider token-count calls.
-export function calibrate(db, { maxError = 0.2, since = null, sharedFail = 0.15, sharedWarn = 0.05 } = {}) {
-  const rows = db.prepare(`SELECT s.calibration FROM request_splits s JOIN nodes p ON p.id = s.prompt_id
+// Overall, per segment kind and per client. No provider token-count calls.
+// Shared share per prompt, per client, against a ceiling (sharedFail): enforced for the clients whose native
+// usage the estimates rest on (sharedEnforced), and for any other client once its calibration p90 is within
+// sharedEnforceP90; report only otherwise.
+export const sharedPolicy = { ceiling: 0.15, warn: 0.05, enforced: ['claude-code'], enforceP90: 0.3 };
+const clientOf = (prompt) => prompt.split(':')[0];
+const errorStats = (entries) => {
+  const byKind = new Map();
+  for (const { kind, error } of entries) (byKind.get(kind) ?? byKind.set(kind, []).get(kind)).push(error);
+  const all = entries.map((e) => e.error);
+  return { steps: all.length, p50: quantile(all, 0.5), p90: quantile(all, 0.9),
+    kinds: [...byKind.entries()].map(([kind, errors]) => ({ kind, steps: errors.length, p50: quantile(errors, 0.5), p90: quantile(errors, 0.9) })) };
+};
+export function calibrate(db, { maxError = 0.2, since = null, sharedFail = sharedPolicy.ceiling, sharedWarn = sharedPolicy.warn } = {}) {
+  const rows = db.prepare(`SELECT s.prompt_id, s.calibration FROM request_splits s JOIN nodes p ON p.id = s.prompt_id
     WHERE s.calibration IS NOT NULL AND (? IS NULL OR p.started_at >= ?)`).all(since, since);
   const byKind = new Map();
-  for (const { calibration } of rows) {
+  const entries = [];
+  for (const { prompt_id: prompt, calibration } of rows) {
     const c = JSON.parse(calibration);
     if (!byKind.has(c.kind)) byKind.set(c.kind, { errors: [], estimate: 0, actual: 0 });
     const k = byKind.get(c.kind);
-    k.errors.push(Math.abs(c.estimate / c.actual - 1));
+    const error = Math.abs(c.estimate / c.actual - 1);
+    k.errors.push(error);
     k.estimate += c.estimate; k.actual += c.actual;
+    entries.push({ client: clientOf(prompt), kind: c.kind, error });
   }
   const kinds = [...byKind.entries()].map(([kind, k]) => ({ kind, steps: k.errors.length, p50: quantile(k.errors, 0.5), p90: quantile(k.errors, 0.9),
     ratio: k.actual ? Math.round(1000 * k.estimate / k.actual) / 1000 : null }));
   const all = [...byKind.values()].flatMap((k) => k.errors);
+  const names = [...new Set(entries.map((e) => e.client))].sort();
+  const clients = names.map((client) => ({ client, ...errorStats(entries.filter((e) => e.client === client)) }));
   const prompts = db.prepare(`SELECT id FROM nodes WHERE kind = 'prompt' AND (? IS NULL OR started_at >= ?)`).all(since, since);
-  const shares = prompts.map(({ id }) => promptMetrics(db, id).sharedShare).filter((v) => v !== null);
-  const shared = { prompts: shares.length, p50: quantile(shares, 0.5), p90: quantile(shares, 0.9), max: shares.length ? Math.max(...shares) : null,
-    over: shares.filter((v) => v > sharedFail).length, warn: shares.filter((v) => v > sharedWarn).length };
+  const sharesOf = prompts.map(({ id }) => ({ client: clientOf(id), share: promptMetrics(db, id).sharedShare })).filter((r) => r.share !== null);
+  const summary = (shares) => ({ prompts: shares.length, p50: quantile(shares, 0.5), p90: quantile(shares, 0.9), max: shares.length ? Math.max(...shares) : null,
+    over: shares.filter((v) => v > sharedFail).length, warn: shares.filter((v) => v > sharedWarn).length });
+  const shared = { ...summary(sharesOf.map((r) => r.share)), ceiling: sharedFail,
+    clients: [...new Set(sharesOf.map((r) => r.client))].sort().map((client) => {
+      const own = summary(sharesOf.filter((r) => r.client === client).map((r) => r.share));
+      const p90 = clients.find((c) => c.client === client)?.p90 ?? null;
+      const enforced = sharedPolicy.enforced.includes(client) || (p90 !== null && p90 <= sharedPolicy.enforceP90);
+      return { client, ...own, enforced, pass: !enforced || own.over === 0 };
+    }) };
   const p90 = quantile(all, 0.9);
   const withinTarget = p90 !== null && p90 <= maxError;
-  return { withinTarget, warnings: [...(withinTarget ? [] : [p90 === null ? 'no_steps' : 'p90_over_target']),
-    ...kinds.filter((k) => k.p90 > maxError).map((k) => `p90_over_target:${k.kind}`)], steps: all.length, p50: quantile(all, 0.5), p90, maxError, kinds, shared };
+  return { withinTarget, sharedPass: shared.clients.every((c) => c.pass), warnings: [...(withinTarget ? [] : [p90 === null ? 'no_steps' : 'p90_over_target']),
+    ...kinds.filter((k) => k.p90 > maxError).map((k) => `p90_over_target:${k.kind}`)], steps: all.length, p50: quantile(all, 0.5), p90, maxError, kinds, clients, shared };
 }

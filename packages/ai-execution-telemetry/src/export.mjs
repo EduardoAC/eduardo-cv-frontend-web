@@ -1,4 +1,4 @@
-// Export (contract export/v1): versioned JSON views plus manifest.json, written only under --out.
+// Export (contract export/v1.1, additive over v1): versioned JSON views plus manifest.json, written only under --out.
 // public: aggregates keyed by tag values (tool, skill, agent type, origin kind) and the client; no node ids,
 // paths, text, tool arguments or request rows. private: adds per-prompt rollups and the execution-node tree.
 import { createHash } from 'node:crypto';
@@ -8,7 +8,7 @@ import { calibrate } from './attribution/views.mjs';
 import { measureRoles } from './contract/measures.mjs';
 import { schemaState } from './store/store.mjs';
 
-const schema = 'export/v1';
+const schema = 'export/v1.1';
 const methods = ['native', 'derived', 'apportioned', 'estimate'];
 const coverages = ['full', 'partial', 'none'];
 const worse = (a, b, order) => (order.indexOf(a) >= order.indexOf(b) ? a : b);
@@ -96,7 +96,8 @@ export function exportViews(db, { profile, out, ledger = null, version = '0.0.0'
     estimators: db.prepare('SELECT DISTINCT estimator FROM facts WHERE estimator IS NOT NULL ORDER BY estimator').all().map((r) => r.estimator),
     source: { ledgerSha256: ledgerChecksum(ledger) },
     calibration: { target: cal.maxError, steps: cal.steps, p50: cal.p50, p90: cal.p90,
-      kinds: cal.kinds.map((k) => ({ kind: k.kind, steps: k.steps, p50: k.p50, p90: k.p90 })) },
+      kinds: cal.kinds.map((k) => ({ kind: k.kind, steps: k.steps, p50: k.p50, p90: k.p90 })), clients: cal.clients },
+    sharedShare: { ceiling: cal.shared.ceiling, clients: cal.shared.clients.map(({ warn: _, ...c }) => c) },
     files,
   };
   fs.writeFileSync(path.join(out, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`, { mode: 0o600 });

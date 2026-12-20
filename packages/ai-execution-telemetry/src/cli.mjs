@@ -187,7 +187,7 @@ const commands = {
       return { result, text: views.formatRollup(result) };
     } finally { db.close(); }
   },
-  // Versioned JSON views and manifest.json under --out (contract export/v1). The public profile has aggregates only.
+  // Versioned JSON views and manifest.json under --out (contract export/v1.1). The public profile has aggregates only.
   async export({ settings, flags }) {
     if (!flags.out || !flags.profile) throw usageError('export needs --out <dir> and --profile public|private');
     const { exportViews } = await import('./export.mjs');
@@ -208,11 +208,14 @@ const commands = {
     try {
       const result = views.calibrate(db, { since: flags.since ?? null });
       const pct = (v) => (v === null ? 'n/a' : `${(100 * v).toFixed(1)}%`);
-      // Report only: a p90 over the target warns (stderr in text mode) and still exits 0.
+      // Estimate error is report only: a p90 over the target warns (stderr in text mode). The shared-share ceiling
+      // fails (exit 1) only for a client where it is enforced.
       if (!result.withinTarget && !flags.json) process.stderr.write(`Warning: calibration ${result.warnings.join(', ')} (target p90 ≤ ${pct(result.maxError)})\n`);
-      return { result, text: [`Calibration (report only): ${result.withinTarget ? 'within target' : 'WARN'} · ${result.steps} steps · error p50 ${pct(result.p50)} p90 ${pct(result.p90)} (target ${pct(result.maxError)})`,
+      return { ok: result.sharedPass, result, text: [`Calibration (report only): ${result.withinTarget ? 'within target' : 'WARN'} · ${result.steps} steps · error p50 ${pct(result.p50)} p90 ${pct(result.p90)} (target ${pct(result.maxError)})`,
         ...result.kinds.map((k) => `${k.kind}: ${k.steps} steps · p50 ${pct(k.p50)} · p90 ${pct(k.p90)} · estimate/actual ${k.ratio}`),
-        `Shared share per prompt: p50 ${pct(result.shared.p50)} · p90 ${pct(result.shared.p90)} · max ${pct(result.shared.max)} · over 15% ${result.shared.over} · over 5% ${result.shared.warn}`].join('\n') };
+        ...result.clients.map((c) => `${c.client}: ${c.steps} steps · p50 ${pct(c.p50)} · p90 ${pct(c.p90)} · ${c.kinds.map((k) => `${k.kind} p90 ${pct(k.p90)}`).join(' · ')}`),
+        `Shared share per prompt: p50 ${pct(result.shared.p50)} · p90 ${pct(result.shared.p90)} · max ${pct(result.shared.max)} · over ${pct(result.shared.ceiling)} ${result.shared.over} · over 5% ${result.shared.warn}`,
+        ...result.shared.clients.map((c) => `  ${c.client}: p90 ${pct(c.p90)} · max ${pct(c.max)} · over ${c.over} · ${c.enforced ? (c.pass ? 'enforced, PASS' : 'enforced, FAIL') : 'report only'}`)].join('\n') };
     } finally { db.close(); }
   },
 };
