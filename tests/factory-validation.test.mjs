@@ -316,14 +316,13 @@ test('focused fast validation rejects a UI test that the Node runner cannot run'
   assert.match(result.stderr, /Usage: run-tests/)
 })
 
-test('canonical test runs each behavioral group once before the visual gate', (t) => {
+test('canonical test runs each behavioral group once without the opt-in visual gate', (t) => {
   const fixture = checkout(t)
   const result = fixture.run('test')
-  assertIncomplete(result, 1)
-  assert.match(result.stderr, /Visual preview bound port 30001/)
+  assert.equal(result.status, 0, result.stdout + result.stderr)
+  assert.match(result.stdout, complete)
   assert.match(result.stdout, /consumer contract/)
   assert.deepEqual(fixture.calls().sort(), [
-    'serve',
     'test:browser',
     'test:integration',
     'test:seo',
@@ -450,16 +449,16 @@ test('the CSP command reports inline hashes only after reading the export', (t) 
   assert.ok(result.stdout.includes(`'sha256-${expected}'`), result.stdout)
 })
 
-test('full validation rejects a preview bound to a different port', (t) => {
+test('local full validation completes without the opt-in visual gate', (t) => {
   const fixture = checkout(t)
   const result = fixture.run('validate:full')
-  assertIncomplete(result, 1)
-  assert.match(result.stderr, /Visual preview bound port 30001/)
-  assert.ok(fixture.calls().includes('serve'))
+  assert.equal(result.status, 0, result.stdout + result.stderr)
+  assert.match(result.stdout, complete)
+  assert.ok(!fixture.calls().includes('serve'))
   assert.ok(!fixture.calls().includes('lost-pixel'))
 })
 
-test('the standalone CI visual check rejects the wrong preview without rebuilding', (t) => {
+test('the opt-in visual check rejects the wrong preview without rebuilding', (t) => {
   const fixture = checkout(t)
   const result = fixture.run('validate:visual')
   assertIncomplete(result, 1)

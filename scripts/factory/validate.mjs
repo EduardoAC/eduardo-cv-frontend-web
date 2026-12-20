@@ -265,7 +265,6 @@ async function full(deploy) {
       script('seo:verify'),
     ])
     if (deploy) await script('generate-csp-hashes')
-    else await visual()
   } finally {
     rmdirSync(lock)
   }
@@ -319,7 +318,6 @@ async function main() {
       script('test:integration', env),
       script('test:browser', env),
     ])
-    await visual()
   } else if (mode === 'visual' && args.length === 0) {
     await visual()
   } else {

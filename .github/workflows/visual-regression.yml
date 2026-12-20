@@ -93,14 +93,3 @@ jobs:
         name: speaker-screenshots
         path: ${{ runner.temp }}/speaker-screenshots/
         retention-days: 7
-
-    - name: Run visual regression tests
-      run: npm run test:visual
-
-    - name: Upload screenshots as artifacts
-      uses: actions/upload-artifact@v7
-      if: always()
-      with:
-        name: lost-pixel-screenshots
-        path: .lostpixel/
-        retention-days: 7

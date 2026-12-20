@@ -92,6 +92,11 @@ If you want to run visual regression tests on a new machine, install Playwright 
 npx playwright install
 ```
 
+Lost Pixel is opt-in. Run `npm run test:visual` against an existing export. No validation profile or CI workflow runs it until two known issues are fixed and the baseline is re-approved:
+
+- The baseline is stale. Main reports 56 differences, and 4 `projects` references are missing because the shots still use the old `my-projects` name.
+- Captures are not deterministic. Shooting the same export twice changed 19 of 60 screenshots. Make the captures stable before you regenerate or approve any baseline.
+
 ### Optional Environment Variables
 
 - `NEXT_PUBLIC_BASE_URL`: overrides the canonical host used for metadata, sitemap, and robots output. If omitted, the production domain is used.
@@ -163,7 +168,7 @@ The legacy hostname now redirects to `https://eduardoac.dev` and is no longer de
 | `npm run format:check` | Checks the managed configuration, Vitest config and UI integration tests. `npm run format` writes the same scope |
 | `npm run lint` | Runs type-aware Oxlint over app, scripts, tests and Workers, then the remaining ESLint compatibility rules. `npm run lint:fix` applies safe fixes |
 | `npm run typecheck` | Prepares generated inputs and checks app and Worker projects with native TypeScript |
-| `npm test` | Runs the required behavioral groups and Lost Pixel against an existing export |
+| `npm test` | Runs the required behavioral groups against an existing export. Lost Pixel is opt-in through `test:visual` |
 | `npm run test:factory` | Discovers Factory suites through their directory or filename prefix |
 | `npm run test:integration` | Runs Node export contracts and Vitest UI integration. Use `test:integration:node` or `test:integration:ui` for a focused run |
 | `npm run test:browser` | Runs browser and release suites against the export |
@@ -171,8 +176,8 @@ The legacy hostname now redirects to `https://eduardoac.dev` and is no longer de
 | `npm run test:visual` | Runs Lost Pixel against an owned preview of the export |
 | `npm run validate:fast` | Checks formatting and native lint. Append `-- tests/file.test.mjs` for focused Node tests |
 | `npm run validate:impacted` | Adds affected suites from the working tree and the merge base with `origin/main`. Use `-- --base <ref>` to compare another base |
-| `npm run validate:full` | Runs the pull-request quality gates, including both speaking enquiry configurations and Lost Pixel |
-| `npm run validate:visual` | Starts an owned preview of the existing export, runs Lost Pixel and closes the preview |
+| `npm run validate:full` | Runs the pull-request quality gates, including both speaking enquiry configurations. Lost Pixel is not part of it |
+| `npm run validate:visual` | Opt-in. Starts an owned preview of the existing export, runs Lost Pixel and closes the preview |
 | `npm run blog:validate` | Regenerates blog artefacts and validates markdown, images, and manifest integrity |
 | `npm run blog:verify` | Verifies the built blog output in `dist/` |
 | `npm run blog:report` | Prints benchmark and size information for the blog export |
