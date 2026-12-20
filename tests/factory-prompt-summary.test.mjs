@@ -8,7 +8,7 @@ import { handle } from '../scripts/factory/capture-claude.mjs';
 import { claudePromptId } from '../scripts/factory/claude-capture.mjs';
 import { getPrompt, openLedger } from '../scripts/factory/evolution-ledger.mjs';
 import { formatSummary, promptSummary } from '../scripts/factory/prompt-summary.mjs';
-import { claudeSelfCost, gate, instructionSelfCost, instructionShare, isTelemetryTool, loadTelemetryRules }
+import { claudeSelfCost, gate, instructionSelfCost, instructionShare, isTelemetryTool, isTelemetryWork, loadTelemetryRules }
   from '../scripts/factory/self-cost.mjs';
 
 const project = fs.realpathSync(fileURLToPath(new URL('../', import.meta.url)));
@@ -40,6 +40,10 @@ function transcript() {
 }
 
 test('telemetry rules tag telemetry operations, not telemetry development', () => {
+  assert.ok(isTelemetryWork(rules, 'Edit', { file_path: '/repo/scripts/factory/self-cost.mjs' }));
+  assert.ok(isTelemetryWork(rules, 'Write', { file_path: 'tests/factory-prompt-summary.test.mjs' }));
+  assert.ok(!isTelemetryWork(rules, 'Edit', { file_path: 'app/page.tsx' }));
+  assert.ok(!isTelemetryWork(rules, 'Read', { file_path: 'scripts/factory/self-cost.mjs' }));
   assert.ok(isTelemetryTool(rules, 'Bash', { command: 'npm run -s factory:usage -- 2026' }));
   assert.ok(isTelemetryTool(rules, 'Bash', { command: 'du -sh ~/.software-factory/reports' }));
   assert.ok(isTelemetryTool(rules, 'Read', { file_path: '~/.claude/projects/-p/abc.jsonl' }));
@@ -57,16 +61,23 @@ test('self-cost charges output share, result writes and carried reads per token 
   assert.equal(first.method, 'estimate');
   assert.equal(first.requests, 2);
   assert.equal(first.telemetryResults, 1);
+  assert.equal(first.telemetryCalls, 1);
+  assert.equal(first.telemetryWork, false);
+  assert.deepEqual(first.parts.instructions, { uncached: 0, cache_write: 10, cache_read: 10, output: 0 });
+  assert.deepEqual(first.parts.tools, { uncached: 0, cache_write: 100, cache_read: 0, output: 42 });
   const second = claudeSelfCost({ text, nativePrompt: 'p2', rules, instructionTokens: 10 });
   assert.deepEqual({ ...second.telemetry }, { uncached: 0, cache_write: 0, cache_read: 110, output: 0, weighted: 11 },
     'a later prompt pays the carried result and the instruction share as cache reads');
+  assert.equal(second.telemetryCalls, 0);
+  assert.equal(second.parts.tools.cache_read, 100, 'carried result reads are kept apart from the instruction share');
   assert.deepEqual(instructionSelfCost({ requests: 4, instructionTokens: 20 }).telemetry,
     { uncached: 0, cache_write: 0, cache_read: 80, output: 0, weighted: null });
 });
 
 test('always-loaded telemetry instructions stay within their per-request budget', () => {
-  assert.ok(instructionShare(rules, 'claude-code', project).tokens <= 60, 'Claude telemetry instructions grew');
-  assert.ok(instructionShare(rules, 'codex', project).tokens <= 30, 'Codex telemetry instructions grew');
+  const limit = rules.gate.cacheReadPerRequest;
+  assert.ok(instructionShare(rules, 'claude-code', project).tokens <= limit, 'Claude telemetry instructions exceed the gate');
+  assert.ok(instructionShare(rules, 'codex', project).tokens <= limit, 'Codex telemetry instructions exceed the gate');
 });
 
 test('Stop writes a private summary equal to the ledger row, once per revision, without prompt text', async (t) => {
@@ -97,16 +108,33 @@ test('Stop writes a private summary equal to the ledger row, once per revision, 
     assert.doesNotMatch(fs.readFileSync(path.join(store, file), 'utf8'), /PRIVATE PROMPT|SUMMARY PROMPT/);
     assert.equal(fs.statSync(path.join(store, file)).mode & 0o077, 0, 'summary files are owner-only');
   }
-  // The gate compares the summary with the ledger and holds every class to its limit.
+  // The gate compares the summary with the ledger and holds the prompt to zero telemetry calls.
   const failing = gate(store, rules, { prompts: 1 });
   assert.equal(failing.pass, false);
   assert.deepEqual(failing.mismatches, []);
-  assert.ok(failing.over.some((entry) => entry.endsWith(':output')));
-  const generous = { ...rules, gate: { prompts: 1, output: 100, uncached: 0, cache_write: 1_000, cache_read: 1_000 } };
-  assert.equal(gate(store, generous).pass, true);
-  const tampered = { ...lines[0], usage: { ...lines[0].usage, total_tokens: lines[0].usage.total_tokens + 1 } };
-  fs.appendFileSync(path.join(store, 'prompt-summaries.jsonl'), JSON.stringify(tampered) + '\n');
-  assert.equal(gate(store, generous).mismatches.length, 1, 'a summary that differs from the ledger fails the gate');
+  assert.ok(failing.over.some((entry) => entry.endsWith(':telemetryCalls')));
+  const log = path.join(store, 'prompt-summaries.jsonl');
+  const revise = (selfCost, extra = {}) => fs.appendFileSync(log, JSON.stringify({ ...lines[0], ...extra, selfCost }) + '\n');
+  // The instruction share scales with requests: 30 requests at 41 tokens pass although they read 1,189.
+  const quiet = (requests, instructionTokens) => {
+    const instructions = { uncached: 0, cache_write: instructionTokens, cache_read: instructionTokens * (requests - 1), output: 0 };
+    return { method: 'estimate', requests, instructionTokens, telemetryCalls: 0, telemetryWork: false,
+      parts: { instructions, tools: { uncached: 0, cache_write: 0, cache_read: 0, output: 0 } },
+      telemetry: { ...instructions, weighted: 0 } };
+  };
+  revise(quiet(30, 41));
+  assert.equal(gate(store, rules, { prompts: 1 }).pass, true);
+  revise(quiet(30, 51));
+  assert.ok(gate(store, rules, { prompts: 1 }).over.some((entry) => entry.endsWith(':instructionShare')));
+  // Telemetry work and excluded prompts are skipped, so the sample comes up short.
+  revise({ ...quiet(3, 41), telemetryWork: true });
+  const work = gate(store, rules, { prompts: 1 });
+  assert.deepEqual([work.pass, work.prompts, work.skipped.telemetryWork], [false, 0, 1]);
+  revise(quiet(30, 41));
+  const excluded = gate(store, rules, { prompts: 1, exclude: [lines[0].id.slice(0, 12)] });
+  assert.deepEqual([excluded.prompts, excluded.skipped.excluded], [0, 1]);
+  revise(quiet(30, 41), { usage: { ...lines[0].usage, total_tokens: lines[0].usage.total_tokens + 1 } });
+  assert.equal(gate(store, rules, { prompts: 1 }).mismatches.length, 1, 'a summary that differs from the ledger fails the gate');
 });
 
 test('summaries need a terminal prompt with a total and fit in five lines', () => {

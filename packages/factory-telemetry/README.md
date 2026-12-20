@@ -8,6 +8,6 @@ Hooks capture token usage. The model never tallies it.
 - **Self-cost** is an estimate per token class. It covers telemetry tool calls plus tagged instruction lines (`scripts/factory/telemetry-rules.json`).
 - **Commands:**
   - `npm run factory:self-cost -- instructions` shows the instruction share.
-  - `npm run factory:self-cost -- gate` checks summaries against the ledger and the limits.
+  - `npm run factory:self-cost -- gate [--exclude id,id]` checks the summaries against the ledger. It requires zero telemetry calls and at most 50 instruction tokens per request, and skips prompts that edit telemetry code.
   - `npm run factory:capture:health` checks the hooks.
 - **Status line (optional, user setting):** `cat ~/.software-factory/telemetry/last-prompt.txt`.
