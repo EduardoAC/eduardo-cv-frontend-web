@@ -34,6 +34,8 @@ $control-radius: 0.5rem;
   text-align: center;
   white-space: normal;
   overflow-wrap: anywhere;
+  // Caller declarations belong before the nested rules below.
+  @content;
   &:hover { text-decoration: none; }
   @media (prefers-reduced-motion: reduce) {
     transition: none;
@@ -43,7 +45,6 @@ $control-radius: 0.5rem;
 
 @mixin container {
   --factory-gutter: clamp(1.125rem, 5vw, 2rem);
-  @include body-reset;
   box-sizing: border-box;
   inline-size: min(calc(100% - 2 * var(--factory-gutter)), 73rem);
   max-inline-size: none;
@@ -51,6 +52,8 @@ $control-radius: 0.5rem;
   margin-inline: auto;
   padding: 1rem 0 clamp(3rem, 6vw, 5rem);
   text-align: start;
+  // Nested rules last, so no declaration follows them.
+  @include body-reset;
 }
 
 // Paragraphs keep the Blog content face. Inline elements inherit their container's face and size instead of the
