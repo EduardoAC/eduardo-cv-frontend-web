@@ -149,6 +149,11 @@
 // Six-column measure tables scroll inside their region instead of breaking row labels one character per line.
 .measureTable { min-inline-size: 32rem; }
 .measureTable th { overflow-wrap: normal; }
+// Token attribution tables keep figures on one line and scroll inside their region on small screens.
+.tokenTable { min-inline-size: 36rem; }
+.tokenTable :is(td, th) { overflow-wrap: normal; }
+.tokenTable caption { max-inline-size: calc(100cqi - 0.5rem); }
+.tokenTable td { white-space: nowrap; }
 .tableRegion:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 3px; }
 
 .literalPrompt {

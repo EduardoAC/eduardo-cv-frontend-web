@@ -225,10 +225,105 @@ function Comparisons({ payload }: { payload: JsonRow }) {
   </div>;
 }
 
+const share = (value: unknown) => finite(value) === null ? 'Unavailable' : (100 * Number(value)).toFixed(1) + '%';
+const periodLabels: Record<string, string> = { before: 'Before', 'step-day': 'Step day', after: 'After' };
+
+function Table({ label, caption, head, children }: { label: string; caption: string; head: string[]; children: ReactNode }) {
+  return <div className={styles.tableRegion} role="region" tabIndex={0} aria-label={label}>
+    <table className={`${styles.table} ${styles.tokenTable}`}>
+      <caption>{caption}</caption>
+      <thead><tr>{head.map(cell => <th scope="col" key={cell}>{cell}</th>)}</tr></thead>
+      <tbody>{children}</tbody>
+    </table>
+  </div>;
+}
+
+// Token attribution from the public telemetry export: native totals per client with calibration and confidence
+// stated beside them, the costliest origins, the self-cost trend around a step and cost by workflow.
+function TokenAttribution({ payload }: { payload: JsonRow }) {
+  const clients = rows(payload.clients);
+  const origins = rows(payload.capabilities).sort((left, right) => Number(right.totalTokens) - Number(left.totalTokens)).slice(0, 12);
+  const trend = asRow(payload.selfCostTrend);
+  const step = asRow(trend.step);
+  const workflows = rows(payload.workflows);
+  return <EditorialProse>
+    <p>{text(asRow(payload.source).basis, '')} Native totals are exact; shares by origin are apportioned estimates whose uncertainty is the calibration error below.</p>
+    <Table label="Token attribution by client" caption="Native totals, cache reuse, telemetry self-cost and calibration per client"
+      head={['Client', 'Total tokens', 'Cache-hit ratio', 'Self-cost', 'Self-cost share', 'Shared share p90', 'Calibration p90']}>
+      {clients.map(row => {
+        const calibration = asRow(row.calibration);
+        const shared = asRow(row.sharedShare);
+        const selfCost = asRow(row.selfCost);
+        return <tr key={text(row.provider)}>
+          <th scope="row">{text(row.provider)}</th>
+          <td>{amount(row.totalTokens)}</td>
+          <td>{share(row.cacheHitRatio)}</td>
+          <td>{amount(selfCost.totalTokens)}</td>
+          <td>{share(selfCost.share)}</td>
+          <td>{Object.keys(shared).length ? <>{share(shared.p90)} of {share(shared.ceiling)}{shared.enforced === true ? ', enforced' : ', report only'}</> : 'Unavailable'}</td>
+          <td>{Object.keys(calibration).length ? <>{share(calibration.p90)} over {count(calibration.sampleSize, 'step')}</> : 'Unavailable'}</td>
+        </tr>;
+      })}
+    </Table>
+    <ul>{clients.map(row => <li key={text(row.provider)}>{text(row.provider)}: {text(row.confidence)}</li>)}</ul>
+    {clients.some(row => rows(asRow(row.calibration).kinds).length > 0) &&
+      <Table label="Calibration by segment kind" caption="Estimate error by segment kind (report only; target p90 20%)"
+        head={['Client', 'Segment kind', 'p50', 'p90', 'Steps']}>
+        {clients.flatMap(row => rows(asRow(row.calibration).kinds).map(kind => <tr key={text(row.provider) + text(kind.kind)}>
+          <th scope="row">{text(row.provider)}</th><td>{text(kind.kind)}</td><td>{share(kind.p50)}</td><td>{share(kind.p90)}</td>
+          <td>{amount(kind.sampleSize)}</td></tr>))}
+      </Table>}
+    {origins.length > 0 && <Table label="Costliest origins" caption="Costliest origins: agents, skills, tools and direct content"
+      head={['Client', 'Kind', 'Origin', 'Total tokens', 'Estimated share', 'Confidence']}>
+      {origins.map((row, index) => <tr key={index}>
+        <th scope="row">{text(row.provider)}</th><td>{text(row.kind)}</td>
+        <td>{publicSlug(row.slug) ? <RecordLink kind={(text(row.kind) + 's') as CapabilityKind} slug={row.slug}>{text(row.name, 'Unnamed')}</RecordLink> : text(row.name, 'Unnamed')}</td>
+        <td>{amount(row.totalTokens)}</td><td>{share(row.estimatedShare)}</td>
+        <td>{sentence(text(row.confidence))}</td>
+      </tr>)}
+    </Table>}
+    {rows(trend.periods).length > 0 && <>
+      <h3>Telemetry self-cost around {text(step.label)}</h3>
+      <p>{text(step.label)} landed at <time dateTime={text(step.at, '')}>{text(step.at)}</time>. {text(trend.basis, '')}</p>
+      <Table label="Self-cost by period" caption={'Telemetry self-cost before and after ' + text(step.label)}
+        head={['Client', 'Period', 'Days (UTC)', 'Prompts', 'Self-cost', 'Share', 'Median prompt share']}>
+        {rows(trend.periods).filter(row => finite(row.prompts)).map(row => <tr key={text(row.provider) + text(row.period)}>
+          <th scope="row">{text(row.provider)}</th><td>{periodLabels[text(row.period, '')] ?? text(row.period)}</td>
+          <td>{row.from === row.through ? text(row.from, '–') : text(row.from, '–') + ' to ' + text(row.through, '–')}</td>
+          <td>{amount(row.prompts)}</td><td>{amount(row.selfCostTokens, 'tokens')}</td><td>{share(row.share)}</td><td>{share(row.medianPromptShare)}</td>
+        </tr>)}
+      </Table>
+    </>}
+    {workflows.length > 0 && <>
+      <h3>Cost by workflow</h3>
+      <p>A workflow is one session or thread. Workflows are ranked, never named.</p>
+      <Table label="Cost by workflow" caption="Workflow totals per client"
+        head={['Client', 'Workflows', 'Prompts', 'Median', 'p90', 'Costliest', 'Self-cost']}>
+        {workflows.map(row => <tr key={text(row.provider)}>
+          <th scope="row">{text(row.provider)}</th><td>{amount(row.count)}</td><td>{amount(row.prompts)}</td>
+          <td>{amount(row.medianTokens, 'tokens')}</td><td>{amount(row.p90Tokens, 'tokens')}</td><td>{amount(row.maxTokens, 'tokens')}</td>
+          <td>{amount(row.selfCostTokens, 'tokens')}</td>
+        </tr>)}
+      </Table>
+      <Table label="Costliest workflows" caption="The costliest workflows per client"
+        head={['Client', 'Rank', 'Days (UTC)', 'Prompts', 'Total tokens', 'Self-cost']}>
+        {workflows.flatMap(row => rows(row.top).map(entry => <tr key={text(row.provider) + String(entry.rank)}>
+          <th scope="row">{text(row.provider)}</th><td>{amount(entry.rank)}</td>
+          <td>{entry.from === entry.through ? text(entry.from, '–') : text(entry.from, '–') + ' to ' + text(entry.through, '–')}</td>
+          <td>{amount(entry.prompts)}</td><td>{amount(entry.totalTokens)}</td><td>{amount(entry.selfCostTokens)}</td>
+        </tr>))}
+      </Table>
+    </>}
+  </EditorialProse>;
+}
+
 export function AnalyticsEvidenceDatasets() {
   return <>
     <Dataset file="analytics/capability-breakdown.json">{payload =>
       <EvidenceSection id="observed-capability-cohorts" title="Recorded capability cohorts"><CapabilityCohorts payload={payload} /></EvidenceSection>}
+    </Dataset>
+    <Dataset file="analytics/token-attribution.json">{payload =>
+      <EvidenceSection id="token-attribution" title="Token attribution"><TokenAttribution payload={payload} /></EvidenceSection>}
     </Dataset>
     <Dataset file="analytics/efficiency-evidence.json">{payload =>
       <EvidenceSection id="matched-evidence" title="Matched execution evidence"><EditorialProse>
