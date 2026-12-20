@@ -254,7 +254,7 @@ async function full(deploy) {
       : { SPEAKER_BASE_REF, NEXT_PUBLIC_EMAIL_WORKER_URL: '' }
     await script('build', buildEnv, ['--ignore-scripts=false'])
     // The successful build just generated the manifests and the route type inputs.
-    await script('typecheck:generated', buildEnv)
+    await script('typecheck:app', buildEnv)
     await together([
       script(
         'test:speaker',

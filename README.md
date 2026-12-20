@@ -132,10 +132,10 @@ Deployment is currently handled through [`.github/workflows/deploy-cloudflare.ym
 
 1. installs dependencies with `npm ci`
 2. runs `npm run lint`
-3. runs `npm run typecheck`
-4. runs `npm run worker:typecheck`
-5. runs the service worker migration tests
-6. runs `npm run build`
+3. runs `npm run worker:typecheck`
+4. runs the service worker migration tests
+5. runs `npm run build`
+6. checks the generated application types with `npm run typecheck:app`
 7. installs Chromium and runs `npm run test:speaker`
 8. runs `npm run generate-csp-hashes`
 9. deploys `./dist` to Cloudflare Pages
@@ -162,7 +162,7 @@ The legacy hostname now redirects to `https://eduardoac.dev` and is no longer de
 | `npm run serve` | Serves the static `dist/` export locally |
 | `npm run format:check` | Checks the managed formatter, linter and npm configuration |
 | `npm run lint` | Runs type-aware Oxlint and the remaining ESLint compatibility rules |
-| `npm run typecheck` | Generates Next.js route types and checks them with native TypeScript |
+| `npm run typecheck` | Prepares generated inputs and checks app and Worker projects with native TypeScript |
 | `npm run validate:fast` | Checks formatting and native lint. Append `-- tests/file.test.mjs` for focused Node tests |
 | `npm run validate:impacted` | Adds affected suites from the working tree and the merge base with `origin/main`. Use `-- --base <ref>` to compare another base |
 | `npm run validate:full` | Runs the pull-request quality gates, including both speaking enquiry configurations and Lost Pixel |

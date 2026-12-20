@@ -9,6 +9,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -27,7 +28,7 @@ const names = [
   'prebuild',
   'build',
   'postbuild',
-  'typecheck:generated',
+  'typecheck:app',
   'test:speaker',
   'test:seo',
   'seo:verify',
@@ -35,6 +36,9 @@ const names = [
 ]
 const complete = /^\[validation\] Complete$/m
 const fallback = /Running full validation:/
+const packageScripts = JSON.parse(
+  readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
+).scripts
 
 function checkout(t) {
   const root = mkdtempSync(join(tmpdir(), 'factory-validation-'))
@@ -232,15 +236,88 @@ test('deployment profile runs mandatory checks and protects npm build lifecycles
   const phases = fixture
     .calls()
     .filter((name) =>
-      ['prebuild', 'build', 'postbuild', 'typecheck:generated'].includes(name),
+      ['prebuild', 'build', 'postbuild', 'typecheck:app'].includes(name),
     )
-  assert.deepEqual(phases, [
-    'prebuild',
-    'build',
-    'postbuild',
-    'typecheck:generated',
-  ])
+  assert.deepEqual(phases, ['prebuild', 'build', 'postbuild', 'typecheck:app'])
   assert.doesNotMatch(result.stdout, /START (visual preview|lost-pixel)/)
+})
+
+test('canonical typecheck enforces both compiler projects and their prepared inputs', (t) => {
+  const fixture = checkout(t)
+  const manifest = join(fixture.root, 'package.json')
+  const pkg = JSON.parse(readFileSync(manifest, 'utf8'))
+  for (const name of ['typecheck', 'typecheck:app', 'worker:typecheck']) {
+    pkg.scripts[name] = packageScripts[name]
+  }
+  pkg.scripts['typecheck:prepare'] = 'node prepare.mjs'
+  writeFileSync(manifest, JSON.stringify(pkg))
+  copyFileSync(
+    new URL('../scripts/factory/typecheck.mjs', import.meta.url),
+    join(fixture.root, 'scripts/factory/typecheck.mjs'),
+  )
+  symlinkSync(
+    new URL('../node_modules/', import.meta.url),
+    join(fixture.root, 'node_modules'),
+    'junction',
+  )
+  writeFileSync(
+    join(fixture.root, 'prepare.mjs'),
+    `import { mkdirSync, writeFileSync } from 'node:fs'
+mkdirSync('dist/types', { recursive: true })
+writeFileSync('next-env.d.ts', 'import "./dist/types/routes.d.ts"\\n')
+writeFileSync('dist/types/routes.d.ts', 'export {}\\n')
+writeFileSync('dist/types/validator.ts', 'export {}\\n')
+`,
+  )
+  writeFileSync(
+    join(fixture.root, 'tsconfig.json'),
+    JSON.stringify({
+      compilerOptions: { strict: true, types: [] },
+      include: ['next-env.d.ts', 'app.ts', 'dist/types/**/*.ts'],
+    }),
+  )
+  mkdirSync(join(fixture.root, 'workers/subscription-handler/src'), {
+    recursive: true,
+  })
+  writeFileSync(
+    join(fixture.root, 'workers/subscription-handler/tsconfig.json'),
+    JSON.stringify({
+      compilerOptions: { strict: true, types: [], lib: ['ES2020'] },
+      include: ['src/**/*'],
+    }),
+  )
+  const app = join(fixture.root, 'app.ts')
+  const worker = join(fixture.root, 'workers/subscription-handler/src/index.ts')
+  writeFileSync(app, 'export const good = document\n')
+  writeFileSync(worker, 'export const good = 1\n')
+  const missing = fixture.run('typecheck:app')
+  assert.notEqual(missing.status, 0)
+  assert.match(missing.stderr, /next-env\.d\.ts/)
+  writeFileSync(
+    join(fixture.root, 'next-env.d.ts'),
+    'import "./dist/types/routes.d.ts"\n',
+  )
+  const missingRoutes = fixture.run('typecheck:app')
+  assert.notEqual(missingRoutes.status, 0)
+  assert.match(missingRoutes.stderr, /Missing generated route input/)
+
+  writeFileSync(worker, 'export const bad = document\n')
+  const workerFailure = fixture.run('typecheck')
+  assert.notEqual(workerFailure.status, 0)
+  assert.match(
+    workerFailure.stdout,
+    /workers\/subscription-handler\/src\/index\.ts.*error TS/,
+  )
+
+  writeFileSync(worker, 'export const good = 1\n')
+  writeFileSync(app, 'export const bad: number = "wrong"\n')
+  const appFailure = fixture.run('typecheck')
+  assert.notEqual(appFailure.status, 0)
+  assert.match(appFailure.stdout, /app\.ts.*TS2322/)
+
+  writeFileSync(app, 'export const good = document\n')
+  const recovered = fixture.run('typecheck')
+  assert.equal(recovered.status, 0, recovered.stderr + recovered.stdout)
 })
 
 test('the CSP command reports inline hashes only after reading the export', (t) => {
@@ -327,7 +404,7 @@ test(
     const [code, signal] = await closed
     assert.ok(code === 130 || signal === 'SIGINT', output)
     assert.doesNotMatch(output, complete)
-    assert.doesNotMatch(output, /START typecheck:generated/)
+    assert.doesNotMatch(output, /START typecheck:app/)
     assert.equal(
       existsSync(join(fixture.root, 'generated/.factory-validation-lock')),
       false,

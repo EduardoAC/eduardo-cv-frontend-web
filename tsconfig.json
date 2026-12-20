@@ -35,6 +35,8 @@
   },
   "include": [
     "next-env.d.ts",
+    "**/*.mts",
+    "**/*.cts",
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
@@ -44,6 +46,7 @@
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "workers"
   ]
 }

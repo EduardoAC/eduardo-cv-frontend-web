@@ -24,7 +24,7 @@ Run `npm run format:check` for managed factory configuration. Keep the checked p
 
 Use `lint:native` for fast feedback and `lint` for both passes. Compare effective ESLint rules and options before and after a lint migration, including configured component aliases such as Next Image. Keep framework and React compatibility rules and check a deliberate violation for each changed risk, including type-aware rules.
 
-Native TypeScript checks app and Worker sources. Keep the JavaScript compiler API while the pinned Next.js build and ESLint require it. Measure cold asset generation separately from warm type checks. Replay a type error before accepting a compiler or compatibility change.
+Run both native TypeScript projects for canonical type checking. Keep Worker sources outside the app project and let Next own the ignored declaration it generates. CI can use the app command after its own successful build. Retain the JavaScript compiler API while Next.js or ESLint require it. Measure preparation separately and replay project-specific type errors.
 
 ## Test runner selection
 

@@ -54,7 +54,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Typecheck application and generated route types
-        run: npm run typecheck:generated
+        run: npm run typecheck:app
 
       - name: Check speaking journeys and archive preservation
         run: npm run test:speaker
