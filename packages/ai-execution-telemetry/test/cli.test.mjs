@@ -107,3 +107,18 @@ test('a host script gets the capture stats with --json; hook errors land in the 
   assert.equal(envelope(failed).error.code, 'hook');
   assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'project-home', 'hook-errors.json'), 'utf8'))['capture --transcript'].count, 1);
 });
+
+test('rollup --view native groups by agent only: other --by values exit 2, prompts are counted', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aiet-native-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const home = path.join(dir, 'store');
+  envelope(aiet(['init', '--home', home, '--json'], { cwd: dir }), 'migrate');
+  const refused = aiet(['rollup', '--view', 'native', '--by', 'tool', '--home', home, '--json'], { cwd: dir });
+  assert.equal(refused.status, 2);
+  assert.equal(JSON.parse(refused.stdout).error.code, 'usage');
+  const native = envelope(aiet(['rollup', '--view', 'native', '--home', home, '--json'], { cwd: dir }));
+  assert.equal(native.result.by, 'agent');
+  assert.equal(native.result.prompts, 0);
+  const text = aiet(['rollup', '--view', 'native', '--home', home], { cwd: dir });
+  assert.doesNotMatch(text.stdout, /null prompts/);
+});

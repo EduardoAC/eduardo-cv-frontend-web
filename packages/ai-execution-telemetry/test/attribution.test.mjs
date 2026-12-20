@@ -82,3 +82,18 @@ for (const doc of loadFixtures()) {
     } finally { db.close(); }
   });
 }
+
+test('shared share sums base measures only: TTL subsets of cache writes never count twice', async (t) => {
+  const { promptMetrics } = await import('../src/attribution/views.mjs');
+  const db = tempStore(t);
+  db.prepare("INSERT INTO nodes (id, kind) VALUES ('w', 'workflow'), ('w:p', 'prompt')").run();
+  db.prepare("UPDATE nodes SET parent_id = 'w' WHERE id = 'w:p'").run();
+  const put = db.prepare(`INSERT INTO prompt_node_aggregates (prompt_id, node_id, view, measure, unit, value, method, coverage, facts, computed_at)
+    VALUES ('w:p', ?, 'origin', ?, 'token', ?, 'apportioned', 'full', 1, '2026-01-01T00:00:00Z')`);
+  put.run('w:p/main', 'tokens.cache_read', 500);
+  put.run('w:p/main', 'tokens.cache_write', 400);
+  put.run('w:p/main', 'tokens.cache_write.1h', 400);
+  put.run('w:p/main/@shared', 'tokens.cache_read', 100);
+  assert.equal(promptMetrics(db, 'w:p').sharedShare, 0.1);
+  assert.equal(promptMetrics(db, 'w:p').sharedTokens, 100);
+});

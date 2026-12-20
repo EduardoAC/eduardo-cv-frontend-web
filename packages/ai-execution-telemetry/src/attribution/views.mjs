@@ -32,7 +32,9 @@ export function promptMetrics(db, prompt) {
     FROM request_splits WHERE prompt_id = ?`).get(prompt);
   const rebuilds = db.prepare(`SELECT rebuild_reason AS reason, count(*) AS count, sum(rebuild) AS tokens FROM request_splits
     WHERE prompt_id = ? AND rebuild > 0 GROUP BY rebuild_reason`).all(prompt);
-  const origin = db.prepare("SELECT node_id, measure, value FROM prompt_node_aggregates WHERE prompt_id = ? AND view = 'origin'").all(prompt);
+  // Base measures only: subsets (TTL parts of cache writes) and derived measures would count twice.
+  const origin = db.prepare("SELECT node_id, measure, value FROM prompt_node_aggregates WHERE prompt_id = ? AND view = 'origin'").all(prompt)
+    .filter((r) => classes[r.measure]);
   const total = origin.reduce((sum, r) => sum + (r.value ?? 0), 0);
   const shared = origin.filter((r) => r.node_id.endsWith('/@shared')).reduce((sum, r) => sum + (r.value ?? 0), 0);
   return { requests: splits.requests, cacheHitRatio: splits.inputs ? Math.round(10_000 * splits.reads / splits.inputs) / 10_000 : null,
@@ -88,8 +90,13 @@ export function formatTree(result, { limit = 40 } = {}) {
 
 // Origin totals across prompts, grouped by a tag of the originating node (tool, skill, agentType) or by kind,
 // prompt or workflow. tag filters origins whose node carries tags[tag] = true; @instructions:<tag> buckets count.
-export function rollup(db, { by = 'tool', since = null, tag = null, prompt = null, view = 'origin' } = {}) {
-  if (view === 'native') return nativeRollup(db, { since, prompt });
+export const nativeBy = ['agent'];
+export function rollup(db, { by = null, since = null, tag = null, prompt = null, view = 'origin' } = {}) {
+  by ??= view === 'native' ? 'agent' : 'tool';
+  if (view === 'native') {
+    if (!nativeBy.includes(by)) throw Object.assign(Error(`--view native supports --by ${nativeBy.join(', ')} only`), { code: 'usage' });
+    return nativeRollup(db, { since, prompt });
+  }
   const rows = db.prepare(`SELECT a.prompt_id, a.node_id, a.measure, a.value, n.kind, n.tags, p.started_at
     FROM prompt_node_aggregates a LEFT JOIN nodes n ON n.id = a.node_id JOIN nodes p ON p.id = a.prompt_id
     WHERE a.view = ? AND (? IS NULL OR p.started_at >= ?) AND (? IS NULL OR a.prompt_id = ?)`).all(view, since, since, prompt, prompt);
@@ -130,11 +137,12 @@ function nativeRollup(db, { since, prompt }) {
     g.facts++;
   }
   const requests = db.prepare(`${selected} SELECT parent_id AS agent, count(*) AS n FROM selected GROUP BY parent_id`).all(...filter);
+  const prompts = db.prepare(`${selected} SELECT count(DISTINCT s.prompt_id) AS n FROM selected r JOIN request_splits s ON s.request_id = r.id`).get(...filter).n;
   const count = new Map(requests.map((r) => [r.agent, r.n]));
   const list = [...groups.values()].map(({ requests: _, ...g }) => ({ ...g, requests: count.get(g.key) ?? 0,
     reasoning: g.reasoningNull ? null : g.reasoning })).sort((a, b) => b.total - a.total);
   const total = list.reduce((t, g) => { for (const k of Object.keys(zero())) t[k] += g[k]; return t; }, zero());
-  return { by: 'agent', view: 'native', since, tag: null, prompts: null, total, groups: list };
+  return { by: 'agent', view: 'native', since, tag: null, prompts, total, groups: list };
 }
 
 export function formatRollup(result, { limit = 50 } = {}) {

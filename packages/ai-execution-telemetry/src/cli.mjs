@@ -176,10 +176,14 @@ const commands = {
     const db = openStore(settings.home, { readOnly: true });
     if (!db) throw Object.assign(Error('No store (run init)'), { code: 'store' });
     try {
-      const by = flags.by ?? 'tool';
+      const view = flags.view ?? 'origin';
+      if (!['origin', 'scope', 'native'].includes(view)) throw usageError('--view must be origin, scope or native');
+      // The native view groups each agent's own requests: other groupings are refused, never ignored.
+      const by = flags.by ?? (view === 'native' ? 'agent' : 'tool');
+      if (view === 'native' && !views.nativeBy.includes(by)) throw usageError(`--view native supports --by ${views.nativeBy.join(', ')} only`);
       if (!['workflow', 'prompt', 'phase', 'agent', 'skill', 'tool', 'kind'].includes(by)) throw usageError('--by must be workflow, prompt, phase, agent, skill, tool or kind');
       const result = views.rollup(db, { by, since: flags.since ?? null, tag: flags.tag ?? null,
-        prompt: flags.prompt ? views.findPrompt(db, flags.prompt) : null, view: flags.view ?? 'origin' });
+        prompt: flags.prompt ? views.findPrompt(db, flags.prompt) : null, view });
       return { result, text: views.formatRollup(result) };
     } finally { db.close(); }
   },
