@@ -433,7 +433,8 @@ async function main() {
 
 function summarise(status) {
   writeSummary(status)
-  console.log(`[validation] Summary: ${relative(root, logRoot)}/latest.json`)
+  // latest.json can belong to an overlapping run; this run's own summary cannot.
+  console.log(`[validation] Summary: ${relative(root, runDir)}/summary.json`)
 }
 
 let status = 'complete'
