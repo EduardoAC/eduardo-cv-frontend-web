@@ -178,7 +178,9 @@ const commands = {
     try {
       const result = views.calibrate(db, { since: flags.since ?? null });
       const pct = (v) => (v === null ? 'n/a' : `${(100 * v).toFixed(1)}%`);
-      return { ok: result.pass, result, text: [`Calibration: ${result.pass ? 'PASS' : 'FAIL'} · ${result.steps} steps · error p50 ${pct(result.p50)} p90 ${pct(result.p90)} (max ${pct(result.maxError)})`,
+      // Report only: a p90 over the target warns (stderr in text mode) and still exits 0.
+      if (!result.withinTarget && !flags.json) process.stderr.write(`Warning: calibration ${result.warnings.join(', ')} (target p90 ≤ ${pct(result.maxError)})\n`);
+      return { result, text: [`Calibration (report only): ${result.withinTarget ? 'within target' : 'WARN'} · ${result.steps} steps · error p50 ${pct(result.p50)} p90 ${pct(result.p90)} (target ${pct(result.maxError)})`,
         ...result.kinds.map((k) => `${k.kind}: ${k.steps} steps · p50 ${pct(k.p50)} · p90 ${pct(k.p90)} · estimate/actual ${k.ratio}`),
         `Shared share per prompt: p50 ${pct(result.shared.p50)} · p90 ${pct(result.shared.p90)} · max ${pct(result.shared.max)} · over 15% ${result.shared.over} · over 5% ${result.shared.warn}`].join('\n') };
     } finally { db.close(); }

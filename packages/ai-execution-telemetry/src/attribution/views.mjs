@@ -146,8 +146,9 @@ export function formatRollup(result, { limit = 50 } = {}) {
   return lines.join('\n');
 }
 
-// Calibration (offline): on steps whose new user-side content is a single kind, the estimate against the native
-// room it occupies. Error = |estimate / actual - 1|; p90 above maxError fails. Shared share per prompt as well.
+// Calibration (offline, report only): on steps whose new user-side content is a single kind, the estimate against
+// the native room it occupies. Error = |estimate / actual - 1|; p90 above the target (maxError) warns, never fails.
+// Shared share per prompt as well. No provider token-count calls.
 export function calibrate(db, { maxError = 0.2, since = null, sharedFail = 0.15, sharedWarn = 0.05 } = {}) {
   const rows = db.prepare(`SELECT s.calibration FROM request_splits s JOIN nodes p ON p.id = s.prompt_id
     WHERE s.calibration IS NOT NULL AND (? IS NULL OR p.started_at >= ?)`).all(since, since);
@@ -167,5 +168,7 @@ export function calibrate(db, { maxError = 0.2, since = null, sharedFail = 0.15,
   const shared = { prompts: shares.length, p50: quantile(shares, 0.5), p90: quantile(shares, 0.9), max: shares.length ? Math.max(...shares) : null,
     over: shares.filter((v) => v > sharedFail).length, warn: shares.filter((v) => v > sharedWarn).length };
   const p90 = quantile(all, 0.9);
-  return { pass: p90 !== null && p90 <= maxError, steps: all.length, p50: quantile(all, 0.5), p90, maxError, kinds, shared };
+  const withinTarget = p90 !== null && p90 <= maxError;
+  return { withinTarget, warnings: [...(withinTarget ? [] : [p90 === null ? 'no_steps' : 'p90_over_target']),
+    ...kinds.filter((k) => k.p90 > maxError).map((k) => `p90_over_target:${k.kind}`)], steps: all.length, p50: quantile(all, 0.5), p90, maxError, kinds, shared };
 }

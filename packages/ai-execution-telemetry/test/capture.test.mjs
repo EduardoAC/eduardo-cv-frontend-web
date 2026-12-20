@@ -151,6 +151,12 @@ test('the capture hook prints nothing; tree, rollup and calibrate follow the CLI
     assert.deepEqual(validate(schema, doc), [], args.join(' '));
     assert.ok(out.stdout.length < 200_000);
   }
+  // Calibration is report only: over the target (or without steps) it warns and still exits 0.
+  const calibration = JSON.parse(run(['calibrate', '--json']).stdout).result;
+  const plain = run(['calibrate', '--since', '9999-01-01']);
+  assert.deepEqual([plain.status, /Warning: calibration no_steps/.test(plain.stderr)], [0, true]);
+  assert.equal(typeof calibration.withinTarget, 'boolean');
+  assert.ok(Array.isArray(calibration.warnings) && !('pass' in calibration));
   const text = run(['rollup', '--by', 'tool']).stdout.trim().split('\n');
   assert.ok(text.length <= 50, 'rollup text stays within 50 lines');
   assert.doesNotMatch(fs.readFileSync(path.join(home, 'telemetry.sqlite')).toString('latin1'), /FIRST PROMPT|telemetry output|review result/);
