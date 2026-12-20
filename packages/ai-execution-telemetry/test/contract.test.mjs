@@ -45,7 +45,7 @@ test('every measure has a role over declared measures, and a partition sums to i
 
 test('package defaults follow the project-config schema', () => {
   const defaults = JSON.parse(fs.readFileSync(path.join(contractDir, 'defaults.v1.json'), 'utf8'));
-  assert.deepEqual(validate(loadSchema('project-config', 'v1.1'), defaults), []);
+  assert.deepEqual(validate(loadSchema('project-config', 'v1.2'), defaults), []);
   for (const rule of defaults.telemetryTools) assert.doesNotThrow(() => new RegExp(rule.pattern));
 });
 
@@ -198,4 +198,22 @@ test('project-config v1.1 adds skills, phases and publicTools to v1; a version 1
   assert.deepEqual([rules.phases.map((r) => r.phase), rules.publicTools], [['closeout'], ['mcp__browser__navigate']]);
   fs.writeFileSync(path.join(dir, '.ai-execution-telemetry.json'), JSON.stringify({ version: 1, skills: [{ tools: ['Read'], pattern: 'SKILL\\.md' }] }));
   assert.throws(() => loadConfig({ cwd: dir, env: {} }), /capture group/);
+});
+
+test('project-config v1.2 adds telemetryWorkPrompts to v1.1; a version 1 file is read against it', (t) => {
+  const v11 = loadSchema('project-config', 'v1.1');
+  const v12 = loadSchema('project-config', 'v1.2');
+  assert.equal(v12.$id, 'urn:ai-execution-telemetry:contract:project-config:v1.2');
+  assert.deepEqual(Object.keys(v12.properties).filter((k) => !(k in v11.properties)), ['telemetryWorkPrompts']);
+  const doc = JSON.parse(fs.readFileSync(path.join(fixtureDir, 'project-config', 'v1.2.json'), 'utf8'));
+  assert.deepEqual(validate(v12, doc), []);
+  assert.notDeepEqual(validate(v11, doc), [], 'v1.1 refuses the new key');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aiet-config-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(dir, '.ai-execution-telemetry.json'), JSON.stringify(doc));
+  const { rules } = loadConfig({ cwd: dir, env: {} });
+  // Compiled case-insensitively.
+  assert.deepEqual(rules.telemetryWorkPrompts.map((regex) => regex.test('Run the METER')), [true, false]);
+  fs.writeFileSync(path.join(dir, '.ai-execution-telemetry.json'), JSON.stringify({ version: 1, telemetryWorkPrompts: ['('] }));
+  assert.throws(() => loadConfig({ cwd: dir, env: {} }), /Invalid pattern/);
 });

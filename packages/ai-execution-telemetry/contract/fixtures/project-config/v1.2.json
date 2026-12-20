@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "workPaths": ["(?:^|/)tools/telemetry/"],
+  "telemetryWorkPrompts": ["\\bmeter\\b", "token-report"]
+}

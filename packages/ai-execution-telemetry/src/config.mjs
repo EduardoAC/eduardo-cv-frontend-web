@@ -50,6 +50,8 @@ export function compileRules(config) {
     tools: config.telemetryTools.map((rule) => ({ ...rule, regex: regex(rule.pattern) })),
     instructions: config.instructions.map((rule) => ({ ...rule, regex: regex(rule.pattern) })),
     workPaths: config.workPaths.map(regex),
+    // Matched in memory against the owner's prompt text (case-insensitive); the text is never stored.
+    telemetryWorkPrompts: (config.telemetryWorkPrompts ?? []).map((pattern) => { try { return new RegExp(pattern, 'i'); } catch { throw configError(`Invalid pattern ${pattern}`); } }),
     skills: (config.skills ?? []).map((rule) => {
       const compiled = regex(rule.pattern);
       if (new RegExp(`${rule.pattern}|`).exec('').length < 2) throw configError(`Skill pattern ${rule.pattern} needs a capture group (the skill name)`);
@@ -76,9 +78,9 @@ export function loadConfig({ project = null, cwd = process.cwd(), env = process.
   let document = {};
   if (file) {
     try { document = readJson(file); } catch (error) { throw configError(`${file}: ${error.message}`); }
-    // A v0 project file (identical shape) is read against the frozen v0 schema; a version 1 file against v1.1
-    // (additive over v1).
-    const errors = validate(loadSchema('project-config', document?.version === 0 ? 'v0' : 'v1.1'), document);
+    // A v0 project file (identical shape) is read against the frozen v0 schema; a version 1 file against v1.2
+    // (additive over v1.1 and v1).
+    const errors = validate(loadSchema('project-config', document?.version === 0 ? 'v0' : 'v1.2'), document);
     if (errors.length) throw configError(`${file}: ${errors.slice(0, 3).join('; ')}`);
   }
   const root = file ? path.dirname(file) : path.resolve(cwd);
