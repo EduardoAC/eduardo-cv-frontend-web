@@ -8,7 +8,7 @@ For speaking appearances, recordings and slide decks, use [speaker-content](.age
 
 Use the [Software Factory pull request format](.agents/skills/software-factory/SKILL.md#pull-request-descriptions) for every PR description.
 
-Stop hooks log token usage. Report it only if the owner asks, quoting `~/.software-factory/telemetry/last-prompt.txt` verbatim.
+Stop hooks log token usage; on owner request, quote `~/.software-factory/telemetry/last-prompt.txt` verbatim.
 
 After each iteration, review the outcome, checks and owner feedback for reusable findings. Refine the existing tracked skill, context, rule or harness when the evidence supports a change. Verify discovery and contents from Git. Keep private evidence outside that knowledge base. Include the changes in the validated, logically grouped commits for the delivery.
 
