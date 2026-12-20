@@ -116,3 +116,6 @@ workers/subscription-handler/.wrangler
 
 # Claude Code machine-specific settings
 .claude/settings.local.json
+
+# ai-execution-telemetry session handoff (private, not in Git)
+packages/ai-execution-telemetry/STATUS.md

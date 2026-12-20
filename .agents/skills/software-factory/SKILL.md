@@ -36,7 +36,7 @@ Use the [independent review protocol](../../../.codex/factory/REVIEW.md) for fre
 
 ## Prompt closeout
 
-Hooks capture token usage; the model never tallies it. The Stop hook writes each prompt's ledger totals and telemetry self-cost to a private summary: see the [telemetry reference](../../../packages/factory-telemetry/README.md). For formal experiments with phase and participant boundaries, use [factory closeout](../../../content/factory/README.md#close-a-task).
+Hooks capture token usage; the model never tallies it. The Stop hook writes each prompt's ledger totals and telemetry self-cost to a private summary: see the [telemetry reference](references/telemetry.md). For formal experiments with phase and participant boundaries, use [factory closeout](../../../content/factory/README.md#close-a-task).
 
 When a checkout or hook definition changes, confirm the active native workspace and the exact hook trust status. Keep the setup prompts in the feature boundary. Verify automatic persistence before any manual reconciliation, then check the terminal record and native counters after Stop. Use the checkout-bound verifier and preserve native-only setup windows with their original provenance. Codex capture is verified only in an owner-run interactive Codex session, never one started from another agent. Replay a missed turn through the collector with `FACTORY_CAPTURE_SOURCE=reconciled`. A ledger schema upgrade cannot be opened by older checkouts, so keep its pre-migration copy until the change merges.
 

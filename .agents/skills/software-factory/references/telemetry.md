@@ -1,4 +1,4 @@
-# Factory telemetry
+# Token telemetry in this repo
 
 Hooks capture token usage. The model never tallies it.
 

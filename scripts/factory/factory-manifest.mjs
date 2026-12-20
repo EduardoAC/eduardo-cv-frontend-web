@@ -12,7 +12,7 @@ import { openaiUsage } from './provider-usage.mjs';
 const hash = (value) => createHash('sha256').update(value).digest('hex');
 const paths = ['AGENTS.md', 'CLAUDE.md', '.codex/config.toml', '.codex/hooks.json', '.codex/agents', '.codex/factory',
   '.claude/settings.json', '.claude/agents', '.claude/skills',
-  '.agents/skills', '.agents/context', 'scripts/factory', 'packages/factory-telemetry',
+  '.agents/skills', '.agents/context', 'scripts/factory', 'packages/ai-execution-telemetry',
   'schemas/factory-execution-v1.0.0.schema.json'];
 
 export function captureManifest(root) {
