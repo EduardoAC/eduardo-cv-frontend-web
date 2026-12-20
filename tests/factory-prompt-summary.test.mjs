@@ -20,6 +20,11 @@ const matches = (name, input) => config.telemetryTools.some((rule) => rule.tools
 const work = (name, input) => ['Edit', 'Write', 'MultiEdit', 'NotebookEdit'].includes(name)
   && config.workPaths.some((pattern) => new RegExp(pattern).test(String(input.file_path ?? '')));
 const id = '22222222-3333-4444-5555-666666666666';
+// The fixture runs just now: `aiet capture` is a subprocess on the real clock, and a prompt that recent reads the
+// checkout's instruction files as they are. A fixed date would resolve them from Git history instead, which a
+// shallow CI clone (whose only commit is newer than the fixture) cannot do.
+const origin = Date.now() - 5 * 60_000;
+const at = (seconds) => new Date(origin + seconds * 1000).toISOString();
 
 // Prompt p1: one request runs a telemetry command and an ordinary one, the next ends the turn.
 // Prompt p2 carries the telemetry result in its context. Writes are 1h cache writes.
@@ -30,18 +35,18 @@ function transcript() {
   const assistant = (uuid, parentUuid, message, at, content, use, stop) => ({ ...base, type: 'assistant', uuid, parentUuid,
     timestamp: at, message: { id: message, model: 'claude-opus-5-5', usage: use, stop_reason: stop, content } });
   return [
-    { ...base, type: 'user', uuid: 'u1', parentUuid: null, promptId: 'p1', timestamp: '2026-12-20T10:00:00.000Z',
+    { ...base, type: 'user', uuid: 'u1', parentUuid: null, promptId: 'p1', timestamp: at(0),
       message: { role: 'user', content: 'SUMMARY PRIVATE PROMPT' } },
-    assistant('a1', 'u1', 'msg-1', '2026-12-20T10:00:01.000Z', [
+    assistant('a1', 'u1', 'msg-1', at(1), [
       { type: 'tool_use', id: 'tel', name: 'Bash', input: { command: 'npm run factory:report' } },
       { type: 'tool_use', id: 'ord', name: 'Bash', input: { command: 'ls' } }], usage(1_000, 0, 60), 'tool_use'),
-    { ...base, type: 'user', uuid: 'r1', parentUuid: 'a1', promptId: 'p1', timestamp: '2026-12-20T10:00:02.000Z',
+    { ...base, type: 'user', uuid: 'r1', parentUuid: 'a1', promptId: 'p1', timestamp: at(2),
       message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'tel', content: 'x'.repeat(300) },
         { type: 'tool_result', tool_use_id: 'ord', content: 'y'.repeat(90) }] } },
-    assistant('a2', 'r1', 'msg-2', '2026-12-20T10:00:03.000Z', [{ type: 'text', text: 'done' }], usage(200, 1_000, 10), 'end_turn'),
-    { ...base, type: 'user', uuid: 'u2', parentUuid: 'a2', promptId: 'p2', timestamp: '2026-12-20T10:01:00.000Z',
+    assistant('a2', 'r1', 'msg-2', at(3), [{ type: 'text', text: 'done' }], usage(200, 1_000, 10), 'end_turn'),
+    { ...base, type: 'user', uuid: 'u2', parentUuid: 'a2', promptId: 'p2', timestamp: at(60),
       message: { role: 'user', content: 'SECOND SUMMARY PROMPT' } },
-    assistant('a3', 'u2', 'msg-3', '2026-12-20T10:01:01.000Z', [{ type: 'text', text: 'ok' }], usage(50, 1_200, 5), 'end_turn'),
+    assistant('a3', 'u2', 'msg-3', at(61), [{ type: 'text', text: 'ok' }], usage(50, 1_200, 5), 'end_turn'),
   ].map((line) => JSON.stringify(line)).join('\n') + '\n';
 }
 
@@ -84,7 +89,7 @@ test('Stop writes a private summary equal to the ledger row, once per revision, 
   fs.mkdirSync(directory, { recursive: true });
   const transcriptPath = path.join(directory, id + '.jsonl');
   fs.writeFileSync(transcriptPath, transcript());
-  const options = { store, project, claudeHome, now: () => '2026-12-20T10:00:04.000Z' };
+  const options = { store, project, claudeHome, now: () => at(4) };
   const event = { session_id: id, transcript_path: transcriptPath, cwd: project, hook_event_name: 'Stop', prompt_id: 'p1' };
   const result = await handle(event, options);
   assert.equal(result.summary, true);
