@@ -155,7 +155,8 @@ export function claudeStream({ ids, spawn = null, rules, isTelemetryTool, isTele
       const attempts = ((s.attempts ??= {})[agent] ??= {});
       attempts[phase] = (attempts[phase] ?? 0) + 1;
       (s.phase ??= {})[agent] = { phase, attempt: attempts[phase] };
-      node({ id, parent: agent, kind: 'phase', tags: { ...tags, phase, attempt: attempts[phase] } });
+      // A marker inside a skill's window stays in it.
+      node({ id, parent: agent, kind: 'phase', tags: { ...tags, ...(s.skill[agent] ? skillWindowTags(s.skill[agent]) : {}), phase, attempt: attempts[phase] } });
       return id;
     }
     if (s.phase?.[agent]) Object.assign(tags, { ...s.phase[agent], phaseWindow: 'approximate' });

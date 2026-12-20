@@ -10,7 +10,7 @@ import { isTelemetryTool, isTelemetryWork } from '../self-cost.mjs';
 import { estimateTokens } from './claude-code.mjs';
 import { markerShown, phaseSignal, skillNodeTags, skillSignal, skillWindowTags } from './signals.mjs';
 
-export const codexAdapterVersion = 'codex/4';
+export const codexAdapterVersion = 'codex/5';
 export const codexIds = (thread) => {
   const workflow = `codex:${thread}`;
   return { workflow, prompt: (turn) => `${workflow}:${turn}`, agent: (prompt) => `${prompt}/main`,
@@ -205,7 +205,9 @@ export function codexRollout(rows, { rules }) {
             const counts = attempts.get(prompt) ?? attempts.set(prompt, {}).get(prompt);
             counts[phase] = (counts[phase] ?? 0) + 1;
             activePhase.set(prompt, { phase, attempt: counts[phase] });
-            node({ id: tool, parent: agent, kind: 'phase', started: at, tags: { ...tags, phase, attempt: counts[phase] } });
+            // A marker inside a skill's window stays in it.
+            const skill = activeSkill.get(prompt);
+            node({ id: tool, parent: agent, kind: 'phase', started: at, tags: { ...tags, ...(skill ? skillWindowTags(skill) : {}), phase, attempt: counts[phase] } });
           } else if (signal && !signal.marker) {
             if (activePhase.get(prompt)) Object.assign(tags, { ...activePhase.get(prompt), phaseWindow: 'approximate' });
             node({ id: tool, parent: agent, kind: 'skill', started: at, tags: { ...tags, ...skillNodeTags(signal.skill) } });

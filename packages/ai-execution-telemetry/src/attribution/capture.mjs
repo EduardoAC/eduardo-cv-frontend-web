@@ -30,7 +30,7 @@ export function instructionSnapshots(db, { prompts, client, rules, root, history
   return tokens;
 }
 
-export const adapterVersion = 'claude-code/3';
+export const adapterVersion = 'claude-code/4';
 
 export function claudeIds(session) {
   const workflow = `claude-code:${session}`;

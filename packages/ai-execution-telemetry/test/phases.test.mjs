@@ -58,3 +58,15 @@ test('Codex: a phase marker call is a phase node and later calls of the turn car
   assert.deepEqual([byCall('call-s3').tags.phase, byCall('call-s3').tags.phaseWindow], ['verify', 'approximate']);
   assert.equal(byCall('call-s4').tags.phase, undefined, 'a new turn closes the window');
 });
+
+test('a phase marker inside a skill window keeps the skill window tags', async () => {
+  const { codexRollout } = await import('../src/adapters/codex.mjs');
+  const { compileRules, loadDefaults, mergeConfig } = await import('../src/config.mjs');
+  const dir = path.join(contractDir, 'fixtures', 'codex-skills');
+  const rows = fs.readFileSync(path.join(dir, fs.readdirSync(dir)[0]), 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
+  const rules = compileRules(mergeConfig(loadDefaults(), {
+    skills: [{ tools: ['Bash'], pattern: 'tools/load-skill\\.mjs\\s+(?:load|activate)\\s+([a-z][a-z0-9-]*)', marker: '@skill/v1 ' }],
+    phases: [{ phase: 'verify', tools: ['Bash'], pattern: 'npm test' }] }));
+  const phase = codexRollout(rows, { rules }).nodes.find((n) => n.id.endsWith('/t:call-s2'));
+  assert.deepEqual([phase.kind, phase.tags.phase, phase.tags.skill, phase.tags.skillWindow], ['phase', 'verify', 'review-kit', 'approximate']);
+});
