@@ -18,6 +18,10 @@
     { "file": "AGENTS.md", "clients": ["claude-code", "codex"], "pattern": "Stop hook|token usage" },
     { "file": "CLAUDE.md", "clients": ["claude-code"], "pattern": "token usage|~/\\.software-factory|factory:capture:health|telemetry and reports never go into Git" }
   ],
+  "skills": [
+    { "tools": ["Bash"], "pattern": "scripts/factory/load-skill\\.mjs\\s+(?:load|activate)\\s+([a-z][a-z0-9-]{0,79})", "marker": "@factory-skill/v1 " },
+    { "tools": ["Read"], "pattern": "\\.agents/skills/([a-z][a-z0-9-]{0,79})/SKILL\\.md" }
+  ],
   "workPaths": ["(?:^|/)scripts/factory/", "(?:^|/)packages/ai-execution-telemetry/", "(?:^|/)tests/factory-", "(?:^|/)\\.ai-execution-telemetry\\.json$"],
   "gate": { "prompts": 5, "telemetryCalls": 0, "cacheReadPerRequest": 50, "cache_write": 200, "output": 0, "uncached": 0 },
   "ledger": { "path": "~/.software-factory/telemetry/evolution" }

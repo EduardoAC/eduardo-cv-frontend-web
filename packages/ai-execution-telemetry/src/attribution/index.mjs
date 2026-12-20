@@ -34,7 +34,7 @@ export function createIndexer(db, { now = () => new Date().toISOString() } = {})
   const parents = new Map();
   const nodeOf = db.prepare('SELECT kind, parent_id FROM nodes WHERE id = ?');
   const upsertNode = db.prepare(`INSERT INTO nodes (id, parent_id, kind, client, provider, model, started_at, tags) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    ON CONFLICT (id) DO UPDATE SET parent_id = coalesce(excluded.parent_id, parent_id), tags = excluded.tags,
+    ON CONFLICT (id) DO UPDATE SET kind = excluded.kind, parent_id = coalesce(excluded.parent_id, parent_id), tags = excluded.tags,
       model = coalesce(excluded.model, model), started_at = coalesce(started_at, excluded.started_at)`);
   const fact = db.prepare(`INSERT INTO facts (node_id, measure, unit, value, method, coverage, reason, estimator) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT (node_id, measure) DO UPDATE SET value = excluded.value, method = excluded.method, coverage = excluded.coverage, reason = excluded.reason`);

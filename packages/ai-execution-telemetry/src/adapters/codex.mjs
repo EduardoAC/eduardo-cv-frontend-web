@@ -8,8 +8,9 @@
 import { snapshotFromText } from '../attribution/instructions.mjs';
 import { isTelemetryTool, isTelemetryWork } from '../self-cost.mjs';
 import { estimateTokens } from './claude-code.mjs';
+import { markerShown, skillNodeTags, skillSignal, skillWindowTags } from './signals.mjs';
 
-export const codexAdapterVersion = 'codex/2';
+export const codexAdapterVersion = 'codex/3';
 export const codexIds = (thread) => {
   const workflow = `codex:${thread}`;
   return { workflow, prompt: (turn) => `${workflow}:${turn}`, agent: (prompt) => `${prompt}/main`,
@@ -27,14 +28,30 @@ const results = new Set(['function_call_output', 'custom_tool_call_output', 'loc
 const roles = { exec: 'Bash', exec_command: 'Bash', shell: 'Bash', shell_command: 'Bash', local_shell: 'Bash', container_exec: 'Bash', apply_patch: 'Edit' };
 const patchFiles = /\*\*\* (?:Add|Update|Delete) File: ([^\n"\\]+)/g;
 
-// Tags from a call's arguments, read in memory only. Readable: a string or an object (local shell: its action).
-export function argumentTags(rules, name, p) {
+// A call's arguments as the object they encode, in memory only; null when unreadable (encrypted). Readable: a string
+// or an object (local shell: its action). An argv array matches as the command line it runs.
+function readableInput(p) {
   const raw = p.type === 'local_shell_call' ? p.action : p.arguments ?? p.input;
-  if (raw === null || (typeof raw !== 'string' && typeof raw !== 'object')) return { arguments: 'encrypted' };
+  if (raw === null || (typeof raw !== 'string' && typeof raw !== 'object')) return null;
   let input = raw;
   if (typeof raw === 'string') { try { input = JSON.parse(raw); } catch { input = { input: raw }; } }
-  // An argv array matches as the command line it runs.
   if (Array.isArray(input?.command)) input = { ...input, command: input.command.join(' ') };
+  return input;
+}
+
+// The skill-load signal of a call (by its role, then its own name), or null.
+export function callSkill(rules, name, p) {
+  const input = readableInput(p);
+  if (input === null) return null;
+  const role = roles[name] ?? name;
+  return skillSignal(rules, role, input) ?? (role !== name ? skillSignal(rules, name, input) : null);
+}
+
+// Tags from a call's arguments, read in memory only.
+export function argumentTags(rules, name, p) {
+  const raw = p.type === 'local_shell_call' ? p.action : p.arguments ?? p.input;
+  const input = readableInput(p);
+  if (input === null) return { arguments: 'encrypted' };
   const role = roles[name] ?? name;
   const text = typeof raw === 'string' ? raw : JSON.stringify(raw);
   const tags = {};
@@ -99,7 +116,21 @@ export function codexRollout(rows, { rules }) {
   const instructions = new Map();
   let shown = snapshotFromText(rules, 'codex', '');
   let current = null;
-  const node = (n) => { if (!created.has(n.id)) { created.add(n.id); nodes.push(n); } };
+  const byId = new Map();
+  const node = (n) => { if (!created.has(n.id)) { created.add(n.id); nodes.push(n); byId.set(n.id, n); } };
+  // Skill loads: a call with a skill-load signal is a skill node, at once or once its result shows the loader's
+  // marker (the command's completion event, as the host's own skill evidence reads it, or the call's output).
+  // Later calls of the same turn carry the skill as an approximate window.
+  const pendingSkills = new Map();
+  const activeSkill = new Map();
+  const confirmSkill = (callId) => {
+    const pending = pendingSkills.get(callId);
+    const tool = byId.get(ids.tool(callId));
+    pendingSkills.delete(callId);
+    if (!pending || !tool) return;
+    Object.assign(tool, { kind: 'skill', tags: { ...pending.tags, ...skillNodeTags(pending.skill) } });
+    activeSkill.set(pending.prompt, pending.skill);
+  };
   const first = rows.find((r) => typeof r.timestamp === 'string')?.timestamp ?? null;
   node({ id: ids.workflow, parent: null, kind: 'workflow', client: 'codex', provider: 'openai', started: first,
     tags: parent ? { parentWorkflow: codexIds(parent).workflow, agentType: typeof meta.agent_role === 'string' ? meta.agent_role : 'subagent' } : {} });
@@ -121,6 +152,14 @@ export function codexRollout(rows, { rules }) {
     if (type === 'event_msg' && p.type === 'task_started' && typeof p.turn_id === 'string') { turn = p.turn_id; promptOf(turn, at); continue; }
     if (type === 'turn_context' && typeof p.turn_id === 'string') { turn = p.turn_id; continue; }
     if (type === 'compacted' || (type === 'response_item' && p.type === 'compaction')) { window.compaction = true; continue; }
+    if (type === 'event_msg' && p.type === 'item_completed' && p.item?.type === 'CommandExecution' && p.item.status === 'completed'
+      && p.item.exit_code === 0 && typeof p.item.aggregated_output === 'string' && pendingSkills.size) {
+      // By the item's call id, else the earliest pending load of the skill its command names.
+      const named = callSkill(rules, 'exec', { type: 'function_call', arguments: { command: p.item.command } })?.skill;
+      const callId = pendingSkills.has(p.item.id) ? p.item.id : [...pendingSkills].find(([, entry]) => entry.skill === named)?.[0];
+      if (callId && markerShown(p.item.aggregated_output, pendingSkills.get(callId).marker)) confirmSkill(callId);
+      continue;
+    }
     if (type === 'response_item') {
       const key = `i${n++}`;
       const prompt = turn ? promptOf(turn, at) : null;
@@ -145,12 +184,27 @@ export function codexRollout(rows, { rules }) {
         window.output.push({ key, kind: 'thinking', origin: agent, tokens: estimateTokens(summary), redacted: !!p.encrypted_content && !summary, entersContext: true });
       } else if (calls.has(p.type) && typeof p.call_id === 'string') {
         const tool = agent ? ids.tool(p.call_id) : null;
-        // The arguments are matched in memory and dropped: only boolean tags reach the nodes.
-        if (tool) node({ id: tool, parent: agent, kind: 'tool', started: at, tags: { tool: toolName(p), ...argumentTags(rules, toolName(p), p) } });
+        // The arguments are matched in memory and dropped: only boolean tags (and a loaded skill's name) reach the nodes.
+        if (tool) {
+          const name = toolName(p);
+          const tags = { tool: name, ...argumentTags(rules, name, p) };
+          const signal = callSkill(rules, name, p);
+          if (signal && !signal.marker) {
+            node({ id: tool, parent: agent, kind: 'skill', started: at, tags: { ...tags, ...skillNodeTags(signal.skill) } });
+            activeSkill.set(prompt, signal.skill);
+          } else {
+            if (signal) pendingSkills.set(p.call_id, { ...signal, prompt, tags: { ...tags } });
+            if (activeSkill.get(prompt)) Object.assign(tags, skillWindowTags(activeSkill.get(prompt)));
+            node({ id: tool, parent: agent, kind: 'tool', started: at, tags });
+          }
+        }
         window.output.push({ key, kind: 'tool_use', origin: tool, tokens: tokens(bytes(p.arguments ?? p.input), 'tool_use'), entersContext: true });
       } else if (results.has(p.type) && typeof p.call_id === 'string') {
         const tool = ids.tool(p.call_id);
         window.added.push({ key, kind: 'tool_result', origin: created.has(tool) ? tool : agent ?? null, tokens: outputTokens(p.output, rules).tokens });
+        const pending = pendingSkills.get(p.call_id);
+        const text = typeof p.output === 'string' ? p.output : textOf(p.output);
+        if (pending && markerShown(text, pending.marker, { anyLine: true })) confirmSkill(p.call_id);
       } else if (p.type === 'agent_message') {
         // A message from another agent: its text, not the JSON item around it; encrypted parts by ciphertext size.
         window.added.push({ key, kind: 'system', group: 'agent_message', origin: null, tokens: messageTokens(p.content, rules) });

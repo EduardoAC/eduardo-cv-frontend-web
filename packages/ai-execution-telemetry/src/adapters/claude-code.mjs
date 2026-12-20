@@ -1,6 +1,7 @@
 // Claude Code transcripts (JSONL): rows, prompt ownership and per-response native usage.
 // A response belongs to the prompt of the nearest user row with a promptId up its parentUuid chain.
 // Streamed rows repeat a message id; the usage with the largest total wins.
+import { markerShown, skillNodeTags, skillSignal, skillWindowTags } from './signals.mjs';
 
 export function parseRows(text) {
   const rows = [];
@@ -147,16 +148,29 @@ export function claudeStream({ ids, spawn = null, rules, isTelemetryTool, isTele
     if (isTelemetryTool(rules, name, block.input)) tags.telemetry = true;
     if (isTelemetryWork?.(rules, name, block.input)) tags.telemetryWork = true;
     if (['Agent', 'Task'].includes(name) && typeof block.input?.subagent_type === 'string') tags.agentType = block.input.subagent_type;
-    if (name === 'Skill') {
-      const skill = String(block.input?.skill ?? block.input?.command ?? 'unknown');
-      s.skill[agent] = skill;
-      tags.skill = skill;
-      node({ id, parent: agent, kind: 'skill', tags });
-    } else {
-      if (s.skill[agent]) Object.assign(tags, { skill: s.skill[agent], skillWindow: 'approximate' });
-      node({ id, parent: agent, kind: 'tool', tags });
+    // A skill-load signal makes the call a skill node: at once, or when its result shows the loader's marker.
+    const signal = skillSignal(rules, name, block.input);
+    if (signal && !signal.marker) {
+      s.skill[agent] = signal.skill;
+      node({ id, parent: agent, kind: 'skill', tags: { ...tags, ...skillNodeTags(signal.skill) } });
+      return id;
     }
+    if (signal) (s.pendingSkill ??= {})[block.id] = { skill: signal.skill, marker: signal.marker, agent, tags: { ...tags } };
+    if (s.skill[agent]) Object.assign(tags, skillWindowTags(s.skill[agent]));
+    node({ id, parent: agent, kind: 'tool', tags });
     return id;
+  };
+  // A loader call whose result shows its marker: the tool node becomes the skill node, and the window opens.
+  const confirmSkill = (useId, parts) => {
+    const pending = s.pendingSkill?.[useId];
+    if (!pending) return;
+    delete s.pendingSkill[useId];
+    const first = parts[0];
+    if (!markerShown(typeof first === 'string' ? first : first?.text, pending.marker)) return;
+    s.skill[pending.agent] = pending.skill;
+    const id = ids.tool(useId);
+    created.add(id);
+    nodes.push({ id, parent: pending.agent, kind: 'skill', tags: { ...pending.tags, ...skillNodeTags(pending.skill) } });
   };
   const added = (segment) => s.pending.push(segment);
   const closeOpen = () => { if (s.open) { requests.push(s.open); s.open = null; } };
@@ -190,6 +204,7 @@ export function claudeStream({ ids, spawn = null, rules, isTelemetryTool, isTele
               added({ key, kind: 'tool_result', origin: ids.tool(block.tool_use_id), tokens: size + blockOverhead,
                 group: `tool_result:${s.toolNames[block.tool_use_id] ?? 'unknown'}` });
               delete s.toolNames[block.tool_use_id];
+              confirmSkill(block.tool_use_id, parts);
             } else if (block?.type === 'image') added({ key, kind: 'user', origin: userOrigin, tokens: imageTokens(block, perToken.image) });
             else if (block?.type === 'text') added({ key, kind: 'user', origin: userOrigin, tokens: est(block.text) });
           });
