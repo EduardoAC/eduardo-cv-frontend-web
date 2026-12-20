@@ -34,7 +34,8 @@ function normalise(usage) {
   requireValid(usage && typeof usage === 'object', 'Missing request counters.');
   const { input_tokens: input, cached_input_tokens: cached, output_tokens: output,
     reasoning_output_tokens: reasoning, total_tokens: total } = usage;
-  const written = usage.cache_write_input_tokens ?? 0;
+  // An absent counter means no cache writes. An explicit null is unknown and keeps uncached unknown.
+  const written = Object.hasOwn(usage, 'cache_write_input_tokens') ? usage.cache_write_input_tokens : 0;
   requireValid([input, cached, output, reasoning, total, written].every((value) => value === null || count(value)),
     'Invalid request counter. Use null for unknown.');
   const uncached = input === null || cached === null || written === null ? null : input - cached - written;
