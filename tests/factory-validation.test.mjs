@@ -1,0 +1,336 @@
+import assert from 'node:assert/strict'
+import { execFileSync, spawn, spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { once } from 'node:events'
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test from 'node:test'
+import { setTimeout as delay } from 'node:timers/promises'
+
+const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
+const entry = new URL('../scripts/factory/validate.mjs', import.meta.url)
+const names = [
+  'format:check',
+  'lint:native',
+  'lint:compat',
+  'worker:typecheck',
+  'test:service-worker',
+  'prebuild',
+  'build',
+  'postbuild',
+  'typecheck:generated',
+  'test:speaker',
+  'test:seo',
+  'seo:verify',
+  'generate-csp-hashes',
+]
+const complete = /^\[validation\] Complete$/m
+const fallback = /Running full validation:/
+
+function checkout(t) {
+  const root = mkdtempSync(join(tmpdir(), 'factory-validation-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  for (const directory of [
+    'scripts/factory',
+    'tests',
+    'workers/legacy-site-redirect/src',
+  ]) {
+    mkdirSync(join(root, directory), { recursive: true })
+  }
+  copyFileSync(entry, join(root, 'scripts/factory/validate.mjs'))
+  const scripts = Object.fromEntries(
+    names.map((name) => [name, `node gate.mjs ${name}`]),
+  )
+  Object.assign(scripts, {
+    'validate:fast': 'node scripts/factory/validate.mjs fast',
+    'validate:impacted': 'node scripts/factory/validate.mjs impacted',
+    'validate:full': 'node scripts/factory/validate.mjs full',
+    'validate:visual': 'node scripts/factory/validate.mjs visual',
+    'test:factory': 'node --test tests/factory-probe.test.mjs',
+    serve: 'node gate.mjs serve',
+    'lost-pixel': 'node gate.mjs lost-pixel',
+  })
+  writeFileSync(
+    join(root, 'package.json'),
+    JSON.stringify({ private: true, scripts }),
+  )
+  writeFileSync(join(root, '.gitignore'), 'generated/\nevents.log\n')
+  writeFileSync(join(root, 'package-lock.json'), '{}')
+  writeFileSync(
+    join(root, 'workers/legacy-site-redirect/src/index.mjs'),
+    'export {}\n',
+  )
+  writeFileSync(
+    join(root, 'gate.mjs'),
+    `import { appendFileSync } from 'node:fs'
+const name = process.argv[2]
+appendFileSync('events.log', name + '\\n')
+if (name === 'build' || name === 'test:speaker') {
+  console.log(name + ' base ' + process.env.SPEAKER_BASE_REF)
+}
+if (name === 'serve') {
+  console.log('Accepting connections at http://0.0.0.0:30001')
+  setInterval(() => {}, 1000)
+}
+if (process.env.FAIL_GATE === name) {
+  console.error('intentional gate failure: ' + name)
+  process.exit(9)
+}
+if (process.env.HOLD_GATE === name) setInterval(() => {}, 1000)
+`,
+  )
+  const goodTest = `import test from 'node:test'
+import assert from 'node:assert/strict'
+test('consumer contract', () => assert.equal(308, 308))
+`
+  const factoryTest = join(root, 'tests/factory-probe.test.mjs')
+  writeFileSync(factoryTest, goodTest)
+  writeFileSync(join(root, 'tests/mentor-release.test.mjs'), goodTest)
+  writeFileSync(
+    join(root, 'tests/speaker-browser.test.mjs'),
+    goodTest.replace('consumer contract', 'organisers can open the fixture'),
+  )
+  const git = (...args) =>
+    execFileSync('git', args, { cwd: root, stdio: 'pipe' })
+  git('init', '-q')
+  git('add', '.')
+  git(
+    '-c',
+    'user.name=Fixture',
+    '-c',
+    'user.email=fixture@example.test',
+    'commit',
+    '-qm',
+    'Baseline',
+  )
+  git(
+    '-c',
+    'user.name=Fixture',
+    '-c',
+    'user.email=fixture@example.test',
+    'commit',
+    '--allow-empty',
+    '-qm',
+    'Candidate',
+  )
+
+  const env = {
+    ...process.env,
+    SPEAKER_BASE_REF: 'HEAD',
+    FAIL_GATE: '',
+    HOLD_GATE: '',
+  }
+  const run = (script, args = [], overrides = {}) =>
+    spawnSync(npm, ['run', script, '--', ...args], {
+      cwd: root,
+      env: { ...env, ...overrides },
+      encoding: 'utf8',
+      timeout: 10000,
+    })
+  return {
+    root,
+    factoryTest,
+    goodTest,
+    run,
+    env,
+    calls() {
+      const file = join(root, 'events.log')
+      return existsSync(file)
+        ? readFileSync(file, 'utf8').trim().split('\n')
+        : []
+    },
+  }
+}
+
+function assertIncomplete(result, status) {
+  assert.ifError(result.error)
+  assert.equal(result.status, status, result.stdout + result.stderr)
+  assert.doesNotMatch(result.stdout, complete)
+  assert.match(result.stderr, /\[validation\] Incomplete:/)
+}
+
+test('fast CLI propagates a gate error and reruns the same checkout', (t) => {
+  const fixture = checkout(t)
+  const focused = ['tests/factory-probe.test.mjs']
+  const passed = fixture.run('validate:fast', focused)
+  assert.equal(passed.status, 0, passed.stderr)
+  assert.match(passed.stdout, /consumer contract/)
+  assert.match(passed.stdout, complete)
+  assert.deepEqual(fixture.calls().sort(), ['format:check', 'lint:native'])
+
+  const failed = fixture.run('validate:fast', focused, {
+    FAIL_GATE: 'format:check',
+  })
+  assertIncomplete(failed, 9)
+  assert.match(failed.stderr, /intentional gate failure: format:check/)
+  assert.equal(
+    fixture.calls().filter((call) => call === 'format:check').length,
+    2,
+  )
+})
+
+test('impacted CLI runs the owning integration suite and responds to working-tree dependencies', (t) => {
+  const fixture = checkout(t)
+  const base = ['--base', 'HEAD']
+  assert.match(
+    fixture.run('validate:impacted', base).stdout,
+    /Impacted suites: none/,
+  )
+
+  writeFileSync(
+    fixture.factoryTest,
+    fixture.goodTest.replace('308, 308', '307, 308'),
+  )
+  const failed = fixture.run('validate:impacted', base)
+  assertIncomplete(failed, 1)
+  assert.match(failed.stdout, /Impacted suites: test:factory/)
+  assert.match(failed.stdout, /307/)
+  assert.doesNotMatch(failed.stdout, /START build/)
+  writeFileSync(fixture.factoryTest, fixture.goodTest)
+
+  writeFileSync(
+    join(fixture.root, 'workers/legacy-site-redirect/src/index.mjs'),
+    'export const changed = true\n',
+  )
+  const worker = fixture.run('validate:impacted', base)
+  assert.equal(worker.status, 0, worker.stderr)
+  assert.match(worker.stdout, /Impacted suites: test:service-worker/)
+
+  writeFileSync(
+    join(fixture.root, 'package-lock.json'),
+    '{"lockfileVersion":3}',
+  )
+  for (const args of [base, ['--base', 'missing-ref']]) {
+    const broad = fixture.run('validate:impacted', args, { FAIL_GATE: 'build' })
+    assert.match(broad.stdout, fallback)
+    assertIncomplete(broad, 9)
+    assert.match(broad.stderr, /intentional gate failure: build/)
+  }
+})
+
+test('deployment profile runs mandatory checks and protects npm build lifecycles', (t) => {
+  const fixture = checkout(t)
+  const result = fixture.run('validate:full', ['--deploy'], {
+    npm_config_ignore_scripts: 'true',
+    SPEAKER_BASE_REF: '',
+  })
+  assert.equal(result.status, 0, result.stderr)
+  assert.match(result.stdout, complete)
+  assert.match(result.stdout, /build base HEAD\^1/)
+  assert.match(result.stdout, /test:speaker base HEAD\^1/)
+  for (const gate of names)
+    assert.ok(fixture.calls().includes(gate), `Missing ${gate}`)
+  const phases = fixture
+    .calls()
+    .filter((name) =>
+      ['prebuild', 'build', 'postbuild', 'typecheck:generated'].includes(name),
+    )
+  assert.deepEqual(phases, [
+    'prebuild',
+    'build',
+    'postbuild',
+    'typecheck:generated',
+  ])
+  assert.doesNotMatch(result.stdout, /START (visual preview|lost-pixel)/)
+})
+
+test('the CSP command reports inline hashes only after reading the export', (t) => {
+  const fixture = checkout(t)
+  const manifest = join(fixture.root, 'package.json')
+  const pkg = JSON.parse(readFileSync(manifest, 'utf8'))
+  pkg.scripts['generate-csp-hashes'] = 'node scripts/generate-csp-hashes.ts'
+  writeFileSync(manifest, JSON.stringify(pkg))
+  copyFileSync(
+    new URL('../scripts/generate-csp-hashes.ts', import.meta.url),
+    join(fixture.root, 'scripts/generate-csp-hashes.ts'),
+  )
+
+  const missing = fixture.run('generate-csp-hashes')
+  assert.notEqual(missing.status, 0, missing.stdout)
+  assert.doesNotMatch(missing.stdout, /script-src/)
+  mkdirSync(join(fixture.root, 'dist'))
+  const inline = '\n  console.log("fixture")\n'
+  writeFileSync(
+    join(fixture.root, 'dist/index.html'),
+    `<script>${inline}</script>`,
+  )
+  const result = fixture.run('generate-csp-hashes')
+  assert.equal(result.status, 0, result.stderr)
+  const expected = createHash('sha256').update(inline).digest('base64')
+  assert.ok(result.stdout.includes(`'sha256-${expected}'`), result.stdout)
+})
+
+test('full validation rejects a preview bound to a different port', (t) => {
+  const fixture = checkout(t)
+  const result = fixture.run('validate:full')
+  assertIncomplete(result, 1)
+  assert.match(result.stderr, /Visual preview bound port 30001/)
+  assert.ok(fixture.calls().includes('serve'))
+  assert.ok(!fixture.calls().includes('lost-pixel'))
+})
+
+test('the standalone CI visual check rejects the wrong preview without rebuilding', (t) => {
+  const fixture = checkout(t)
+  const result = fixture.run('validate:visual')
+  assertIncomplete(result, 1)
+  assert.match(result.stderr, /Visual preview bound port 30001/)
+  assert.deepEqual(fixture.calls(), ['serve'])
+})
+
+test(
+  'an interrupted validation releases its checkout and cannot report completion',
+  {
+    skip: process.platform === 'win32',
+    timeout: 15000,
+  },
+  async (t) => {
+    const fixture = checkout(t)
+    const child = spawn(npm, ['run', 'validate:full', '--', '--deploy'], {
+      cwd: fixture.root,
+      env: { ...fixture.env, HOLD_GATE: 'build' },
+      detached: true,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
+    t.after(() => {
+      if (child.exitCode === null && child.signalCode === null)
+        process.kill(-child.pid, 'SIGKILL')
+    })
+    let output = ''
+    child.stdout.setEncoding('utf8').on('data', (data) => {
+      output += data
+    })
+    child.stderr.setEncoding('utf8').on('data', (data) => {
+      output += data
+    })
+    const closed = once(child, 'close')
+    for (
+      let attempt = 0;
+      attempt < 100 && !fixture.calls().includes('build');
+      attempt += 1
+    ) {
+      await delay(50)
+    }
+    assert.ok(fixture.calls().includes('build'), output)
+    const overlapping = fixture.run('validate:full', ['--deploy'])
+    assertIncomplete(overlapping, 1)
+    assert.match(overlapping.stderr, /full validation holds/)
+    process.kill(-child.pid, 'SIGINT')
+    const [code, signal] = await closed
+    assert.ok(code === 130 || signal === 'SIGINT', output)
+    assert.doesNotMatch(output, complete)
+    assert.doesNotMatch(output, /START typecheck:generated/)
+    assert.equal(
+      existsSync(join(fixture.root, 'generated/.factory-validation-lock')),
+      false,
+    )
+  },
+)
