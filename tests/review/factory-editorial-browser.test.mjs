@@ -5,12 +5,12 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { chromium, expect } from '@playwright/test';
 import axe from 'axe-core';
-import { relationshipFixture } from './fixtures/factory-analytics-ledger.mjs';
-import { originalPrompt, publicAnalyticsFixture } from './fixtures/factory-public-analytics-fixture.mjs';
+import { relationshipFixture } from '../fixtures/factory-analytics-ledger.mjs';
+import { originalPrompt, publicAnalyticsFixture } from '../fixtures/factory-public-analytics-fixture.mjs';
 
-const dist = fileURLToPath(new URL('../dist', import.meta.url));
+const dist = fileURLToPath(new URL('../../dist', import.meta.url));
 const root = '/projects/software-factory';
-const archiveSnapshot = JSON.parse(fs.readFileSync(new URL('../content/factory/archive-v1.json', import.meta.url), 'utf8'));
+const archiveSnapshot = JSON.parse(fs.readFileSync(new URL('../../content/factory/archive-v1.json', import.meta.url), 'utf8'));
 const primaryDays = archiveSnapshot.days.filter(({ lane }) => lane === 'root');
 const primaryCoverage = primaryDays.reduce((totals, day) => ({
   count: totals.count + day.count,

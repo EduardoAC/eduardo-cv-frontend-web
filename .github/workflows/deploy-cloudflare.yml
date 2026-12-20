@@ -56,13 +56,15 @@ jobs:
       - name: Typecheck application and generated route types
         run: npm run typecheck:app
 
-      - name: Check speaking journeys and archive preservation
-        run: npm run test:speaker
+      - name: Check browser journeys
+        run: npm run test:browser
         env:
           SPEAKER_BASE_REF: HEAD^1
 
-      - name: Verify public mentoring export
-        run: node --test tests/mentor-release.test.mjs
+      - name: Test export and integration contracts
+        run: npm run test:integration
+        env:
+          SPEAKER_BASE_REF: HEAD^1
 
       - name: Test SEO contracts
         run: npm run test:seo

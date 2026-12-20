@@ -5,12 +5,12 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { chromium, expect } from '@playwright/test';
 import { DomUtils } from 'htmlparser2';
-import exportedHtml from '../scripts/lib/exported-html.js';
+import exportedHtml from '../../scripts/lib/exported-html.js';
 
 const publicOrigin = 'https://eduardoac.dev';
 const preview = process.env.MENTOR_PREVIEW_URL;
 const origin = preview ?? 'http://mentor-preview.local';
-const dist = process.env.MENTOR_EXPORT_DIR ?? fileURLToPath(new URL('../dist', import.meta.url));
+const dist = process.env.MENTOR_EXPORT_DIR ?? fileURLToPath(new URL('../../dist', import.meta.url));
 const site = exportedHtml.resolveExport(dist, origin);
 const contentTypes = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'application/javascript',
@@ -74,8 +74,8 @@ async function served(page, path) {
 }
 
 test('robots policy has a single source in development and export', () => {
-  assert(existsSync(new URL('../app/robots.ts', import.meta.url)));
-  assert(!existsSync(new URL('../public/robots.txt', import.meta.url)), 'A public copy conflicts with the generated robots route in development');
+  assert(existsSync(new URL('../../app/robots.ts', import.meta.url)));
+  assert(!existsSync(new URL('../../public/robots.txt', import.meta.url)), 'A public copy conflicts with the generated robots route in development');
 });
 
 test('the visual preview loads the primary Inter font', async t => {

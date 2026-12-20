@@ -29,7 +29,8 @@ const names = [
   'build',
   'postbuild',
   'typecheck:app',
-  'test:speaker',
+  'test:browser',
+  'test:integration',
   'test:seo',
   'seo:verify',
   'generate-csp-hashes',
@@ -51,6 +52,12 @@ function checkout(t) {
     mkdirSync(join(root, directory), { recursive: true })
   }
   copyFileSync(entry, join(root, 'scripts/factory/validate.mjs'))
+  for (const name of ['test-groups.mjs', 'run-tests.mjs']) {
+    copyFileSync(
+      new URL(`../scripts/factory/${name}`, import.meta.url),
+      join(root, 'scripts/factory', name),
+    )
+  }
   const scripts = Object.fromEntries(
     names.map((name) => [name, `node gate.mjs ${name}`]),
   )
@@ -59,7 +66,8 @@ function checkout(t) {
     'validate:impacted': 'node scripts/factory/validate.mjs impacted',
     'validate:full': 'node scripts/factory/validate.mjs full',
     'validate:visual': 'node scripts/factory/validate.mjs visual',
-    'test:factory': 'node --test tests/factory-probe.test.mjs',
+    test: 'node scripts/factory/validate.mjs tests',
+    'test:factory': packageScripts['test:factory'],
     serve: 'node gate.mjs serve',
     'lost-pixel': 'node gate.mjs lost-pixel',
   })
@@ -78,7 +86,7 @@ function checkout(t) {
     `import { appendFileSync } from 'node:fs'
 const name = process.argv[2]
 appendFileSync('events.log', name + '\\n')
-if (name === 'build' || name === 'test:speaker') {
+if (name === 'build' || name === 'test:browser' || name === 'test:integration') {
   console.log(name + ' base ' + process.env.SPEAKER_BASE_REF)
 }
 if (name === 'serve') {
@@ -230,7 +238,8 @@ test('deployment profile runs mandatory checks and protects npm build lifecycles
   assert.equal(result.status, 0, result.stderr)
   assert.match(result.stdout, complete)
   assert.match(result.stdout, /build base HEAD\^1/)
-  assert.match(result.stdout, /test:speaker base HEAD\^1/)
+  assert.match(result.stdout, /test:browser base HEAD\^1/)
+  assert.match(result.stdout, /test:integration base HEAD\^1/)
   for (const gate of names)
     assert.ok(fixture.calls().includes(gate), `Missing ${gate}`)
   const phases = fixture
@@ -240,6 +249,52 @@ test('deployment profile runs mandatory checks and protects npm build lifecycles
     )
   assert.deepEqual(phases, ['prebuild', 'build', 'postbuild', 'typecheck:app'])
   assert.doesNotMatch(result.stdout, /START (visual preview|lost-pixel)/)
+})
+
+test('test discovery includes new nested tests and rejects empty groups and focus', (t) => {
+  const fixture = checkout(t)
+  const dir = join(fixture.root, 'tests/nested')
+  mkdirSync(dir)
+  const nested = join(dir, 'factory-added.test.mjs')
+  const added = fixture.goodTest.replace(
+    'consumer contract',
+    'nested tracked contract',
+  )
+  writeFileSync(nested, added.replace('308, 308', '307, 308'))
+  const discovery = fixture.run('validate:impacted', ['--base', 'HEAD'])
+  assertIncomplete(discovery, 1)
+  assert.match(discovery.stdout, /Impacted suites: test:factory/)
+  assert.match(discovery.stdout, /nested tracked contract/)
+  writeFileSync(nested, added)
+  const passed = fixture.run('test:factory')
+  assert.equal(passed.status, 0, passed.stderr)
+  assert.equal(passed.stdout.match(/nested tracked contract/g)?.length, 1)
+
+  const unmatched = fixture.run('test:factory', [
+    '--test-name-pattern=unknown case',
+  ])
+  assert.equal(unmatched.status, 1, unmatched.stdout + unmatched.stderr)
+  assert.match(unmatched.stderr, /No test cases executed/)
+  rmSync(nested)
+  rmSync(fixture.factoryTest)
+  const empty = fixture.run('test:factory')
+  assert.equal(empty.status, 1, empty.stdout + empty.stderr)
+  assert.match(empty.stderr, /No test files discovered/)
+})
+
+test('canonical test runs each behavioral group once before the visual gate', (t) => {
+  const fixture = checkout(t)
+  const result = fixture.run('test')
+  assertIncomplete(result, 1)
+  assert.match(result.stderr, /Visual preview bound port 30001/)
+  assert.match(result.stdout, /consumer contract/)
+  assert.deepEqual(fixture.calls().sort(), [
+    'serve',
+    'test:browser',
+    'test:integration',
+    'test:seo',
+    'test:service-worker',
+  ])
 })
 
 test('canonical typecheck enforces both compiler projects and their prepared inputs', (t) => {

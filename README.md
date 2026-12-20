@@ -136,7 +136,7 @@ Deployment is currently handled through [`.github/workflows/deploy-cloudflare.ym
 4. runs the service worker migration tests
 5. runs `npm run build`
 6. checks the generated application types with `npm run typecheck:app`
-7. installs Chromium and runs `npm run test:speaker`
+7. installs Chromium and runs the browser and export test groups
 8. runs `npm run generate-csp-hashes`
 9. deploys `./dist` to Cloudflare Pages
 10. deploys the subscription worker with Wrangler
@@ -163,6 +163,12 @@ The legacy hostname now redirects to `https://eduardoac.dev` and is no longer de
 | `npm run format:check` | Checks the managed formatter, linter and npm configuration |
 | `npm run lint` | Runs type-aware Oxlint and the remaining ESLint compatibility rules |
 | `npm run typecheck` | Prepares generated inputs and checks app and Worker projects with native TypeScript |
+| `npm test` | Runs the required behavioral groups and Lost Pixel against an existing export |
+| `npm run test:factory` | Discovers Factory suites through their directory or filename prefix |
+| `npm run test:integration` | Discovers Node integration and export contracts |
+| `npm run test:browser` | Runs browser and release suites against the export |
+| `npm run test:review` | Runs historical review suites separately. Some Mentoring assertions describe the older archive. Set `MENTOR_DESIGN_BASE_URL` for the served design comparison |
+| `npm run test:visual` | Runs Lost Pixel against an owned preview of the export |
 | `npm run validate:fast` | Checks formatting and native lint. Append `-- tests/file.test.mjs` for focused Node tests |
 | `npm run validate:impacted` | Adds affected suites from the working tree and the merge base with `origin/main`. Use `-- --base <ref>` to compare another base |
 | `npm run validate:full` | Runs the pull-request quality gates, including both speaking enquiry configurations and Lost Pixel |

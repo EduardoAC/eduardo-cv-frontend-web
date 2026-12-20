@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { chromium } from '@playwright/test';
 
-const exportDir = fileURLToPath(new URL('../dist/', import.meta.url));
+const exportDir = fileURLToPath(new URL('../../dist/', import.meta.url));
 const previewOrigin = 'http://about-test.local';
 const canonical = 'https://eduardoac.dev/about';
 const mimeTypes = {

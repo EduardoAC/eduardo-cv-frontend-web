@@ -1,7 +1,8 @@
 import { execFileSync, spawn } from 'node:child_process'
-import { mkdirSync, readFileSync, rmdirSync } from 'node:fs'
+import { mkdirSync, rmdirSync } from 'node:fs'
 import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
+import { testGroup } from './test-groups.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const children = new Set()
@@ -15,6 +16,12 @@ const git = (...args) =>
     stdio: ['ignore', 'pipe', 'pipe'],
   })
 let interruption
+
+function speakerBase() {
+  const ref = process.env.SPEAKER_BASE_REF || 'HEAD^1'
+  git('rev-parse', '--verify', '--end-of-options', `${ref}^{commit}`)
+  return ref
+}
 
 function stop(child, signal) {
   try {
@@ -87,21 +94,14 @@ async function checked(name, args, env) {
     throw Object.assign(new Error(`${name} failed with exit ${code}`), { code })
 }
 
-const script = (name, env, options = []) =>
-  checked(name, [npm, ...options, 'run', name], env)
-const nodeTests = (name, args, env) => checked(name, ['--test', ...args], env)
+const script = (name, env, options = [], args = []) =>
+  checked(name, [npm, ...options, 'run', name, ...args], env)
 
 async function together(checks) {
   const outcomes = await Promise.allSettled(checks)
   const failure = outcomes.find(({ status }) => status === 'rejected')
   if (failure) throw failure.reason
 }
-
-const serviceWorkerInputs = new Set([
-  'tests/service-worker.test.mjs',
-  'tests/legacy-site-redirect.test.mjs',
-  'workers/legacy-site-redirect/src/index.mjs',
-])
 
 function selectImpact(ref) {
   try {
@@ -119,14 +119,13 @@ function selectImpact(ref) {
       ),
       ...splitPaths(git('ls-files', '--others', '--exclude-standard', '-z')),
     ])
-    const { scripts } = JSON.parse(
-      readFileSync(new URL('../../package.json', import.meta.url)),
-    )
-    const factoryTests = new Set(scripts['test:factory'].split(/\s+/).slice(2))
     const selected = new Set()
     for (const path of changed) {
-      if (serviceWorkerInputs.has(path)) selected.add('test:service-worker')
-      else if (factoryTests.has(path)) selected.add('test:factory')
+      const group = testGroup(path)
+      if (path.startsWith('workers/legacy-site-redirect/src/'))
+        selected.add('test:service-worker')
+      else if (['factory', 'service-worker', 'seo'].includes(group))
+        selected.add(`test:${group}`)
       else
         return {
           full: true,
@@ -216,13 +215,7 @@ async function full(deploy) {
     )
   }
   try {
-    const SPEAKER_BASE_REF = process.env.SPEAKER_BASE_REF || 'HEAD^1'
-    git(
-      'rev-parse',
-      '--verify',
-      '--end-of-options',
-      `${SPEAKER_BASE_REF}^{commit}`,
-    )
+    const SPEAKER_BASE_REF = speakerBase()
     await together([
       script('format:check'),
       script('lint:native'),
@@ -239,13 +232,11 @@ async function full(deploy) {
         { SPEAKER_BASE_REF, NEXT_PUBLIC_EMAIL_WORKER_URL: worker },
         ['--ignore-scripts=false'],
       )
-      await nodeTests(
-        'speaking enquiry with configured Worker',
-        [
-          '--test-name-pattern=organisers can open',
-          'tests/speaker-browser.test.mjs',
-        ],
+      await script(
+        'test:browser',
         { SPEAKER_EXPECTED_EMAIL_WORKER_URL: worker },
+        [],
+        ['--', '--test-name-pattern=organisers can open'],
       )
     }
 
@@ -257,7 +248,7 @@ async function full(deploy) {
     await script('typecheck:app', buildEnv)
     await together([
       script(
-        'test:speaker',
+        'test:browser',
         deploy
           ? { SPEAKER_BASE_REF }
           : {
@@ -266,7 +257,7 @@ async function full(deploy) {
                 'https://subscription-handler.eduardoac.dev/subscribe',
             },
       ),
-      nodeTests('mentoring export', ['tests/mentor-release.test.mjs']),
+      script('test:integration', { SPEAKER_BASE_REF }),
       script('test:seo'),
       script('seo:verify'),
     ])
@@ -287,7 +278,15 @@ async function main() {
   ) {
     await together([
       runFast(),
-      ...(args.length ? [nodeTests('focused tests', args)] : []),
+      ...(args.length
+        ? [
+            checked('focused tests', [
+              'scripts/factory/run-tests.mjs',
+              'files',
+              ...args,
+            ]),
+          ]
+        : []),
     ])
   } else if (
     mode === 'impacted' &&
@@ -308,11 +307,21 @@ async function main() {
     (args.length === 0 || (args.length === 1 && args[0] === '--deploy'))
   ) {
     await full(args.length === 1)
+  } else if (mode === 'tests' && args.length === 0) {
+    const env = { SPEAKER_BASE_REF: speakerBase() }
+    await together([
+      script('test:factory'),
+      script('test:service-worker'),
+      script('test:seo'),
+      script('test:integration', env),
+      script('test:browser', env),
+    ])
+    await visual()
   } else if (mode === 'visual' && args.length === 0) {
     await visual()
   } else {
     throw new Error(
-      'Usage: validate:fast [tests/file.test.mjs ...], validate:impacted [--base <ref>], validate:full [--deploy], validate:visual',
+      'Usage: validate:fast [tests/file.test.mjs ...], validate:impacted [--base <ref>], validate:full [--deploy], test, test:visual',
     )
   }
   if (!interruption) console.log('[validation] Complete')
