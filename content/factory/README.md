@@ -602,7 +602,9 @@ node scripts/factory/check-analytics-release.mjs "$FACTORY_SNAPSHOT_DIR"
 Review the output and carry only its `manifest.json`, validated asset files and release manifests into the
 website's `public/factory-analytics` directory. Any other file there, including `.DS_Store` or an interrupted
 `.asset-*` staging file, fails the build. Retained releases are checked for identity, checksums, privacy and
-current disclosure consent, but not against datasets added later. The static build validates the directory when it is present and can build
+current disclosure consent, but not against datasets added later. Their privacy check uses the current field
+allowlist, so a field removed from it fails every retained release that carries it: before removing one, take
+releases that were never pushed out of the snapshot and publish again from the last pushed release. The static build validates the directory when it is present and can build
 from an approved snapshot without access to the private database or token. The public routes use the reference
 archive if the approved dataset is unavailable. Keep the manifest revalidatable and serve its content-addressed
 assets directly with immutable caching. Keep the existing Pages static hosting approach for these paths.
