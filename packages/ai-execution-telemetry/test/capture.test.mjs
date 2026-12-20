@@ -103,6 +103,23 @@ test('a full rollup sums base measures only and never double counts a subset', (
   } finally { db.close(); }
 });
 
+test('the native rollup counts requests under the same --since and --prompt filter as its facts', (t) => {
+  const dir = temp(t);
+  const home = path.join(dir, 'home');
+  capture(home, writeSession(dir));
+  const db = openStore(home, { readOnly: true });
+  try {
+    const count = (result) => result.groups.reduce((n, g) => n + g.requests, 0);
+    const all = db.prepare("SELECT parent_id, started_at FROM nodes WHERE kind = 'request' ORDER BY started_at").all();
+    assert.equal(count(rollup(db, { view: 'native' })), all.length);
+    const since = all.at(-1).started_at;
+    assert.equal(count(rollup(db, { view: 'native', since })), all.filter((r) => r.started_at >= since).length);
+    assert.equal(count(rollup(db, { view: 'native', since: '9999-01-01' })), 0);
+    assert.equal(count(rollup(db, { view: 'native', prompt: p2 })), all.filter((r) => r.parent_id === `${p2}/main`).length);
+    assert.ok(count(rollup(db, { view: 'native', prompt: p2 })) < all.length);
+  } finally { db.close(); }
+});
+
 test('incremental capture from a checkpoint equals a full capture', (t) => {
   const dir = temp(t);
   const partial = path.join(dir, 'a');

@@ -114,11 +114,13 @@ export function rollup(db, { by = 'tool', since = null, tag = null, prompt = nul
 
 // Exclusive native request facts per agent (by = agent): what each agent's own requests consumed. Host projects
 // reconcile these with their own ledgers; reasoning is included as a class of its own.
+// The request count uses the same --since and --prompt filter as the facts.
 function nativeRollup(db, { since, prompt }) {
-  const rows = db.prepare(`SELECT r.parent_id AS agent, f.measure, f.value FROM facts f JOIN nodes r ON r.id = f.node_id AND r.kind = 'request'
-    WHERE (? IS NULL OR r.started_at >= ?) AND (? IS NULL OR r.parent_id = ? || '/main' OR r.parent_id IN
-      (SELECT id FROM nodes WHERE kind = 'agent' AND id IN (SELECT DISTINCT r2.parent_id FROM request_splits s JOIN nodes r2 ON r2.id = s.request_id WHERE s.prompt_id = ?)))`)
-    .all(since, since, prompt, prompt, prompt);
+  const selected = `WITH selected AS (SELECT r.id, r.parent_id FROM nodes r WHERE r.kind = 'request' AND (? IS NULL OR r.started_at >= ?)
+    AND (? IS NULL OR r.parent_id = ? || '/main' OR r.parent_id IN
+      (SELECT id FROM nodes WHERE kind = 'agent' AND id IN (SELECT DISTINCT r2.parent_id FROM request_splits s JOIN nodes r2 ON r2.id = s.request_id WHERE s.prompt_id = ?))))`;
+  const filter = [since, since, prompt, prompt, prompt];
+  const rows = db.prepare(`${selected} SELECT r.parent_id AS agent, f.measure, f.value FROM facts f JOIN selected r ON r.id = f.node_id`).all(...filter);
   const groups = new Map();
   for (const r of rows) {
     if (!groups.has(r.agent)) groups.set(r.agent, { key: r.agent, ...zero(), reasoning: 0, reasoningNull: 0, requests: new Set(), facts: 0 });
@@ -127,7 +129,7 @@ function nativeRollup(db, { since, prompt }) {
     else addTo(g, r.measure, r.value);
     g.facts++;
   }
-  const requests = db.prepare(`SELECT parent_id AS agent, count(*) AS n FROM nodes WHERE kind = 'request' GROUP BY parent_id`).all();
+  const requests = db.prepare(`${selected} SELECT parent_id AS agent, count(*) AS n FROM selected GROUP BY parent_id`).all(...filter);
   const count = new Map(requests.map((r) => [r.agent, r.n]));
   const list = [...groups.values()].map(({ requests: _, ...g }) => ({ ...g, requests: count.get(g.key) ?? 0,
     reasoning: g.reasoningNull ? null : g.reasoning })).sort((a, b) => b.total - a.total);

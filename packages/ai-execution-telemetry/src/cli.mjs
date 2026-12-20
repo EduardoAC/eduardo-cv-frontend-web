@@ -98,7 +98,8 @@ const commands = {
     } finally { db?.close(); }
   },
   async gate({ settings, flags }) {
-    if (!settings.rules.gate) throw Object.assign(Error('No gate limits: set gate in the project config'), { code: 'config' });
+    // No limits: the envelope says config, the exit code says usage (nothing to hold the prompts to).
+    if (!settings.rules.gate) throw Object.assign(Error('No gate limits: set gate in the project config'), { code: 'config', exit: 'usage' });
     const { gate, formatGate } = await import('./gate.mjs');
     const { openStore } = await import('./store/store.mjs');
     const db = openStore(settings.home, { readOnly: true });
@@ -218,7 +219,7 @@ export async function run(argv, { cwd = process.cwd(), env = process.env, stdout
     const code = ['usage', 'config', 'store'].includes(error.code) ? error.code : 'runtime';
     if (json) stdout.write(`${JSON.stringify({ schema: 'cli/v0', command: commands[command] ? command : 'status', ok: false, error: { code, message: error.message } })}\n`);
     else process.stderr.write(`${error.message}\n`);
-    return code === 'usage' ? exitCodes.usage : exitCodes.runtime;
+    return code === 'usage' || error.exit === 'usage' ? exitCodes.usage : exitCodes.runtime;
   }
 }
 

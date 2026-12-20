@@ -83,6 +83,7 @@ test('hook commands print nothing, on success and on failure', (t) => {
   assert.deepEqual(show.result.prompts.map((p) => [p.id, p.client]), [['prompt-1', 'claude-code'], ['prompt-2', 'codex']]);
   const unconfigured = aiet(['gate', '--home', home, '--json'], { cwd: dir });
   assert.equal(envelope(unconfigured).error.code, 'config', 'gate limits are project-only');
+  assert.equal(unconfigured.status, 2, 'no gate limits is a usage error');
   fs.writeFileSync(path.join(dir, '.ai-execution-telemetry.json'), JSON.stringify({ version: 0,
     gate: { prompts: 5, telemetryCalls: 0, cacheReadPerRequest: 50, cache_write: 200, output: 0, uncached: 0 } }));
   const gate = aiet(['gate', '--home', home, '--prompts', '1', '--exclude', 'prompt-2', '--json'], { cwd: dir });

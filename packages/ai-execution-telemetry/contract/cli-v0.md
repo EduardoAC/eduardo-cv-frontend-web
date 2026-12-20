@@ -11,7 +11,7 @@ Bins `ai-execution-telemetry` and `aiet` run `src/cli.mjs`. They work from any d
 ## Output
 
 - `--json` prints one envelope that follows [cli.v0](cli.v0.schema.json). Without it, the CLI prints at most a few lines of text.
-- Exit codes: 0 ok, 1 gate failed, 2 usage error, 3 runtime error.
+- Exit codes: 0 ok, 1 gate failed, 2 usage error (also `gate` without limits, code `config`), 3 runtime or other config error.
 - Hook commands print nothing, even on failure, and exit 0. A Codex hook gets `{}`. Failures go to `<home>/hook-errors.json`, under the home resolved by the order above. With `--json` (host scripts only, never the client) a hook prints its envelope: the recorded cost, or `ok: false` with code `hook`.
 
 ## Commands
@@ -25,7 +25,7 @@ Bins `ai-execution-telemetry` and `aiet` run `src/cli.mjs`. They work from any d
 | `self-cost record-instructions --id <prompt-id> --client <client> --requests <n> [--started ISO]` | Hook: record the instruction-only share for clients whose tool arguments are encrypted. | yes |
 | `self-cost show [--id <prefix>] [--last N]` | Show recorded self-cost. | yes |
 | `self-cost instructions` | Show the telemetry instruction share per client. | yes |
-| `gate [--prompts N] [--since ISO] [--exclude id,id]` | Hold the last N eligible prompts to the project's gate limits (project config only; none means a config error). Exit 1 on failure. | yes |
+| `gate [--prompts N] [--since ISO] [--exclude id,id]` | Hold the last N eligible prompts to the project's gate limits (project config only; none is a config error, exit 2). Exit 1 on failure. | yes |
 | `capture --transcript <file> [--partial]` | Hook: index what is new in a Claude Code session and its subagents from per-file checkpoints. `--partial`: the session is still running, so an incomplete last request waits. | yes |
 | `backfill --transcripts <dir> [--reset]` | Index every session transcript in a directory; `--reset` drops each session's rows first (they are regenerable). | yes |
 | `tree --prompt <id> [--depth N] [--leaves] [--out dir]` | One prompt: scope (native, inclusive) and origin (content each node originated, carry included) per node, @buckets, cache hit, rebuilds by cause, compactions, shared share. `--out` writes JSON and HTML views and prunes old views (newest 50 or last 14 days, whichever keeps more). | yes |
