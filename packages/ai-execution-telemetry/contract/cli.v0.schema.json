@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:ai-execution-telemetry:contract:cli:v0",
   "title": "CLI JSON output v0",
-  "description": "With --json every command prints one envelope. Exit codes: 0 ok, 1 gate failed, 2 usage error (also gate without limits), 3 runtime or config error. Hook commands (capture, self-cost record) print nothing unless a host script passes --json; a failed hook then reports code hook and still exits 0.",
+  "description": "With --json every command prints one envelope. Exit codes: 0 ok, 1 gate failed, 2 usage error (also gate without limits), 3 runtime or config error. Hook commands (capture; the retired self-cost record) print nothing unless a host script passes --json; a failed hook then reports code hook and still exits 0.",
   "type": "object",
   "required": ["schema", "command", "ok"],
   "additionalProperties": false,

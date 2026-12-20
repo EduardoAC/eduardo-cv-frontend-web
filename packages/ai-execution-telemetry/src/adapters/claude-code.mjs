@@ -118,7 +118,7 @@ const instructionAttachments = new Set(['instructions', 'nested_memory']);
 // transcript file. State is plain JSON (ids, sizes and flags; never content), so a checkpoint can resume it.
 //   ids: { workflow, agent(promptNode) -> agent node, prompt(nativeId) -> prompt node, request(msgId), tool(useId) }
 //   spawn: for a subagent file, { prompt, agent, origin } (the prompt it belongs to, its agent node, its brief's origin)
-export function claudeStream({ ids, spawn = null, rules, isTelemetryTool, instructionTokens = 0, owned, state = null }) {
+export function claudeStream({ ids, spawn = null, rules, isTelemetryTool, isTelemetryWork = null, instructionTokens = 0, owned, state = null }) {
   const s = state ?? { ownerTail: {}, lastPrompt: spawn?.prompt ?? null, pending: [], dropThinking: false, compaction: false,
     open: null, skill: {}, firstSeen: {}, toolNames: {} };
   const perToken = rules.bytesPerToken;
@@ -145,6 +145,7 @@ export function claudeStream({ ids, spawn = null, rules, isTelemetryTool, instru
     s.toolNames[block.id] = name.startsWith('mcp__') ? 'mcp' : name;
     const tags = { tool: name };
     if (isTelemetryTool(rules, name, block.input)) tags.telemetry = true;
+    if (isTelemetryWork?.(rules, name, block.input)) tags.telemetryWork = true;
     if (['Agent', 'Task'].includes(name) && typeof block.input?.subagent_type === 'string') tags.agentType = block.input.subagent_type;
     if (name === 'Skill') {
       const skill = String(block.input?.skill ?? block.input?.command ?? 'unknown');

@@ -102,29 +102,8 @@ export async function handle(event, { store, project, claudeHome, now = () => ne
       if (agent) { result.link = !!recordAgentLink(store, document.id, agent); break; }
     }
   }
-  // Zero-token closeout: the finished prompt's ledger totals and its telemetry self-cost (an estimate) go to a
-  // private summary file, never to stdout. The self-cost comes from the aiet CLI, which also stores it in
-  // telemetry.sqlite for the gate; this hook runs asynchronously, so it waits for the CLI. A summary or store
-  // failure is counted but never loses the capture.
   if (event.hook_event_name === 'Stop' && typeof event.prompt_id === 'string' && transcript) {
-    try {
-      const { claudePromptId } = await import('./claude-capture.mjs');
-      const { writeStopSummary } = await import('./prompt-summary.mjs');
-      const { recordClaudeSelfCost, selfCostForSummary } = await import('./self-cost.mjs');
-      const id = claudePromptId(event.session_id, event.prompt_id);
-      const closeout = selfCostForSummary((document) => recordClaudeSelfCost(store, project,
-        { transcript, nativePrompt: event.prompt_id, id, started: document.started }));
-      const summary = writeStopSummary(store, id, { selfCost: closeout.selfCost, now });
-      result.summary = !!summary;
-      if (summary) {
-        result.selfCostStored = closeout.stored() === true;
-        if (!result.selfCostStored) countCaptureFailure('self-cost-store-failed', store, 'claude-code');
-      }
-    } catch {
-      result.summary = false;
-      countCaptureFailure('summary-failed', store, 'claude-code');
-    }
-    // Cost attribution: index what is new in the session (incremental, per-file checkpoints) and refresh the
+    // Cost attribution first: index what is new in the session (incremental, per-file checkpoints) and refresh the
     // prompt's cost tree view. Through the aiet CLI; a failure is counted, never fatal.
     try {
       const { aiet } = await import('./aiet.mjs');
@@ -135,6 +114,25 @@ export async function handle(event, { store, project, claudeHome, now = () => ne
     } catch {
       result.costIndexed = false;
       countCaptureFailure('cost-capture-failed', store, 'claude-code');
+    }
+    // Zero-token closeout: the finished prompt's ledger totals and its telemetry self-cost (the engine's
+    // rollup --tag telemetry of the prompt) go to a private summary file, never to stdout. This hook runs
+    // asynchronously, so it waits for the CLI. A summary failure is counted but never loses the capture.
+    try {
+      const { claudePromptId } = await import('./claude-capture.mjs');
+      const { writeStopSummary } = await import('./prompt-summary.mjs');
+      const { engineSelfCost, selfCostForSummary } = await import('./self-cost.mjs');
+      const id = claudePromptId(event.session_id, event.prompt_id);
+      const closeout = selfCostForSummary(() => engineSelfCost(store, project, { session: path.basename(transcript, '.jsonl'), nativePrompt: event.prompt_id }));
+      const summary = writeStopSummary(store, id, { selfCost: closeout.selfCost, now });
+      result.summary = !!summary;
+      if (summary) {
+        result.selfCostIndexed = closeout.stored() === true;
+        if (!result.selfCostIndexed && result.costIndexed) countCaptureFailure('self-cost-not-indexed', store, 'claude-code');
+      }
+    } catch {
+      result.summary = false;
+      countCaptureFailure('summary-failed', store, 'claude-code');
     }
   }
   // Hook overhead (O18): wall time of this indexing pass, recorded privately with counts only.

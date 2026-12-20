@@ -21,11 +21,11 @@ Bins `ai-execution-telemetry` and `aiet` run `src/cli.mjs`. They work from any d
 | `init` | Create the home (0700) and the store, and apply migrations. Idempotent. | yes |
 | `migrate` | Apply pending migrations from `src/store/migrations/` in one transaction. A changed applied migration is an error. | yes |
 | `status` | Show home, project, schema version, pending migrations and row counts per table. | yes |
-| `self-cost record --transcript <file> --prompt <native-id> --id <prompt-id> [--client claude-code] [--started ISO]` | Hook: estimate the telemetry self-cost of one prompt and upsert it per token class, TTL and price weight. | yes |
-| `self-cost record-instructions --id <prompt-id> --client <client> --requests <n> [--started ISO]` | Hook: record the instruction-only share for clients whose tool arguments are encrypted. | yes |
-| `self-cost show [--id <prefix>] [--last N]` | Show recorded self-cost. | yes |
+| `self-cost prompt --prompt <id>` | One prompt's telemetry self-cost from the engine: its origin view restricted to telemetry (as `rollup --tag telemetry`), parts `instructions` and `tools`, per class, with input-equivalent weights, telemetry calls, telemetry work and requests. Read-only. | yes |
+| `self-cost show [--id <prefix>] [--last N]` | Show stored estimator v1 rows (`self-cost/1`, retired). | yes |
+| `self-cost record`, `record-instructions` | Retired with estimator v1: a hook call records a hook error and writes nothing. | retired |
 | `self-cost instructions` | Show the telemetry instruction share per client. | yes |
-| `gate [--prompts N] [--since ISO] [--exclude id,id]` | Hold the last N eligible prompts to the project's gate limits (project config only; none is a config error, exit 2). Exit 1 on failure. | yes |
+| `gate [--prompts N] [--since ISO] [--exclude id,id]` | Hold the engine self-cost of the last N eligible prompts (not telemetry work, not excluded by id or native-id prefix) to the project's gate limits (project config only; none is a config error, exit 2). Exit 1 on failure. | yes |
 | `capture --transcript <file> [--partial]` | Hook: index what is new in a Claude Code session and its subagents from per-file checkpoints. `--partial`: the session is still running, so an incomplete last request waits. | yes |
 | `backfill --transcripts <dir> [--reset]` | Index every session transcript in a directory; `--reset` drops each session's rows first (they are regenerable). | yes |
 | `tree --prompt <id> [--depth N] [--leaves] [--out dir]` | One prompt: scope (native, inclusive) and origin (content each node originated, carry included) per node, @buckets, cache hit, rebuilds by cause, compactions, shared share. `--out` writes JSON and HTML views and prunes old views (newest 50 or last 14 days, whichever keeps more). | yes |
@@ -39,4 +39,4 @@ Linear in requests and segments ([migration 0002](../src/store/migrations/0002_l
 
 ## Measures
 
-The measure names, units and rules are in [facts.v0](facts.v0.schema.json) (`x-measures`, `x-rules`). Self-cost uses the same measures. It is recorded per part (`instructions`, `tools`, `total`) with the prompt's own `tokens.input_equivalent` for its share. Its method is `estimate` and the estimator version is stored with it.
+The measure names, roles, units and rules are in [facts.v0](facts.v0.schema.json) (`x-measures`, `x-rules`). Totals sum base measures only. Self-cost is not stored apart: it is the engine's attribution (estimator `context/1`) of telemetry-tagged tool nodes and the `@instructions:telemetry` bucket. Rows of the retired estimator v1 (`self-cost/1`) stay in `self_cost` and are only shown.

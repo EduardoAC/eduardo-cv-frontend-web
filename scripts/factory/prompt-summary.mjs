@@ -1,7 +1,7 @@
 // Zero-token closeout. After Stop has written a prompt's ledger row, the hook writes a short summary of
 // that row outside the model's context: last-prompt.txt (overwritten) and prompt-summaries.jsonl
 // (append-only, one line per prompt revision). The totals are copied from the ledger, never recomputed,
-// so they equal the Stop total by construction. Self-cost is a labelled estimate from self-cost.mjs.
+// so they equal the Stop total by construction. Self-cost is the engine's attribution from self-cost.mjs.
 import { createHash, randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -48,7 +48,7 @@ export function formatSummary(summary) {
   ];
   const c = summary.selfCost?.telemetry;
   lines.push(c
-    ? `Telemetry self-cost (estimate): cache read ${n(c.cache_read)} · cache write ${n(c.cache_write)} · uncached ${n(c.uncached)}`
+    ? `Telemetry self-cost (attributed): cache read ${n(c.cache_read)} · cache write ${n(c.cache_write)} · uncached ${n(c.uncached)}`
       + ` · output ${n(c.output)}` + (c.weighted != null ? ` · input-equivalent ${n(c.weighted)}` : '')
     : 'Telemetry self-cost: unavailable' + (summary.selfCost?.reason ? ` (${summary.selfCost.reason})` : ''));
   return lines.join('\n') + '\n';

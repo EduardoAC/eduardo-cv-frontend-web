@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { claudeStream } from '../adapters/claude-code.mjs';
-import { instructionShare, isTelemetryTool } from '../self-cost.mjs';
+import { instructionShare, isTelemetryTool, isTelemetryWork } from '../self-cost.mjs';
 import { transaction } from '../store/store.mjs';
 import { newStream } from './context.mjs';
 import { createIndexer } from './index.mjs';
@@ -117,7 +117,7 @@ export function captureSession(db, { transcript, rules, root, final = true, rese
         indexer.nodes([{ id: spawn.agent, parent: spawn.parent, kind: 'agent', client: 'claude-code', provider: 'anthropic',
           tags: { agentType: source.type ?? 'unknown' } }]);
       }
-      const stream = claudeStream({ ids, spawn, rules, isTelemetryTool, instructionTokens,
+      const stream = claudeStream({ ids, spawn, rules, isTelemetryTool, isTelemetryWork, instructionTokens,
         owned: (message) => !!exists.get(ids.request(message)), state: saved?.adapter ?? null });
       stream.feed(rows);
       const { nodes, requests } = stream.drain({ final: source.final });

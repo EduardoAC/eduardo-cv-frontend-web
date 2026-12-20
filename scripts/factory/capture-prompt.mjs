@@ -359,9 +359,8 @@ async function main(event) {
   if (event.hook_event_name === 'Stop' && indexed) startCodexCloseout(store, indexed);
 }
 
-// Zero-token closeout for Codex: Codex hooks are synchronous, so the summary and the self-cost record (the
-// instruction share, through the aiet CLI) run in a detached process and the hook returns {} at once.
-// Tool arguments are encrypted, so tool-level self-cost is unavailable. Never fails the capture.
+// Zero-token closeout for Codex: Codex hooks are synchronous, so the summary runs in a detached process and the
+// hook returns {} at once. Never fails the capture.
 function startCodexCloseout(store, prompt) {
   try {
     const script = fileURLToPath(new URL('./self-cost.mjs', import.meta.url));

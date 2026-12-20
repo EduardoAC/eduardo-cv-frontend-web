@@ -96,23 +96,26 @@ test('Stop writes a private summary equal to the ledger row, once per revision, 
   try { ledger = getPrompt(db, claudePromptId(id, 'p1')); } finally { db.close(); }
   assert.equal(lines[0].id, ledger.id);
   for (const [name, value] of Object.entries(lines[0].usage)) assert.equal(value, ledger.usage[name] ?? null, name);
-  // msg-1 emits 60 output tokens; the telemetry call is 36 of its 52 visible bytes (the package estimator).
-  assert.equal(lines[0].selfCost.telemetry.output, 42);
-  assert.equal(lines[0].selfCost.telemetryCalls, 1);
+  // The summary's self-cost is the engine's telemetry view of the prompt (rollup --tag telemetry).
+  const view = aiet(['rollup', '--by', 'prompt', '--tag', 'telemetry', '--prompt', `claude-code:${id}:p1`], { home: store }).result.total;
+  for (const name of ['output', 'cache_write', 'cache_read', 'uncached']) assert.equal(lines[0].selfCost.telemetry[name], view[name], name);
+  assert.ok(lines[0].selfCost.telemetry.output > 0);
+  assert.deepEqual([lines[0].selfCost.telemetryCalls, lines[0].selfCost.estimator], [1, 'context/1']);
   const text = fs.readFileSync(path.join(store, 'last-prompt.txt'), 'utf8');
   assert.ok(text.trim().split('\n').length <= 5);
   for (const file of ['prompt-summaries.jsonl', 'last-prompt.txt']) {
     assert.doesNotMatch(fs.readFileSync(path.join(store, file), 'utf8'), /PRIVATE PROMPT|SUMMARY PROMPT/);
     assert.equal(fs.statSync(path.join(store, file)).mode & 0o077, 0, 'summary files are owner-only');
   }
-  // The gate compares the summary with the ledger and holds the prompt to zero telemetry calls.
-  const failing = gate(store, { prompts: 1 });
+  // The gate compares the summary with the ledger and holds the prompt to zero telemetry calls. It reads every
+  // indexed prompt; p2 had no Stop here, so it has no summary and is excluded.
+  const failing = gate(store, { prompts: 1, exclude: ['p2'] });
   assert.equal(failing.pass, false);
   assert.deepEqual(failing.mismatches, []);
   assert.ok(failing.over.some((entry) => entry.endsWith(':telemetryCalls')));
-  // The gate reads self-cost from telemetry.sqlite; Stop recorded it there through the CLI.
+  // The gate reads the engine's attribution in telemetry.sqlite; Stop indexed the prompt before the summary.
   assert.ok(fs.existsSync(path.join(store, 'telemetry.sqlite')));
-  assert.equal(result.selfCostStored, true);
+  assert.equal(result.selfCostIndexed, true);
   // Stop also indexed the session's cost attribution and wrote the prompt's tree view; every prompt reconciles.
   assert.equal(result.costIndexed, true);
   assert.ok(fs.readdirSync(path.join(root, 'cache', 'cost-trees')).some((name) => name.endsWith('.html')));
@@ -122,7 +125,7 @@ test('Stop writes a private summary equal to the ledger row, once per revision, 
   assert.deepEqual(telemetry.result.groups.map((g) => g.key).sort(), ['@instructions:telemetry', 'Bash'], 'telemetry calls and instruction lines are tagged');
   fs.appendFileSync(path.join(store, 'prompt-summaries.jsonl'),
     JSON.stringify({ ...lines[0], usage: { ...lines[0].usage, total_tokens: lines[0].usage.total_tokens + 1 } }) + '\n');
-  assert.equal(gate(store, { prompts: 1 }).mismatches.length, 1, 'a summary that differs from the ledger fails the gate');
+  assert.equal(gate(store, { prompts: 1, exclude: ['p2'] }).mismatches.length, 1, 'a summary that differs from the ledger fails the gate');
 });
 
 test('summaries need a terminal prompt with a total and fit in five lines', () => {

@@ -55,31 +55,14 @@ const commands = {
         ...(db ? [`Rows: ${Object.entries(result.rows).map(([name, n]) => `${name} ${n}`).join(' · ')}`] : [])].join('\n') };
     } finally { db?.close(); }
   },
+  // Self-cost is the engine's telemetry view of a prompt (rollup --tag telemetry). The estimator v1 recorder is
+  // retired: `show` still lists its stored rows, labelled self-cost/1.
   async 'self-cost'({ settings, flags, positional }) {
     const selfCost = await import('./self-cost.mjs');
     const { openStore } = await import('./store/store.mjs');
     const [sub = 'show'] = positional;
     const { rules, root } = settings;
-    const need = (name) => { if (!flags[name]) throw usageError(`self-cost ${sub} needs --${name}`); return flags[name]; };
-    if (sub === 'record' || sub === 'record-instructions') {
-      const client = flags.client ?? 'claude-code';
-      const instructionTokens = selfCost.instructionShare(rules, client, root).tokens;
-      let cost;
-      if (sub === 'record') {
-        const text = fs.readFileSync(need('transcript'), 'utf8');
-        cost = selfCost.claudeSelfCost({ text, nativePrompt: need('prompt'), rules, instructionTokens });
-      } else {
-        const requests = Number(need('requests'));
-        if (!Number.isSafeInteger(requests) || requests < 0) throw usageError('--requests must be a whole number');
-        cost = selfCost.instructionSelfCost({ requests, instructionTokens });
-      }
-      const provider = flags.provider ?? (client === 'claude-code' ? 'anthropic' : null);
-      const db = openStore(settings.home);
-      try { selfCost.recordSelfCost(db, { id: need('id'), client, provider, started: flags.started ?? null, cost, weights: provider ? rules.weights[provider] ?? null : null }); }
-      finally { db.close(); }
-      // Silent as a hook; with --json the caller (a host script, never the client) gets the recorded cost.
-      return flags.json ? { result: { id: need('id'), client, cost } } : { silent: true };
-    }
+    if (sub === 'record' || sub === 'record-instructions') throw usageError(`self-cost ${sub} is retired: self-cost is the engine's rollup --tag telemetry (self-cost prompt)`);
     if (sub === 'instructions') {
       const clients = [...new Set(rules.instructions.flatMap((rule) => rule.clients))];
       const shares = clients.map((client) => selfCost.instructionShare(rules, client, root));
@@ -87,14 +70,25 @@ const commands = {
         + `tokens per request (estimate) · ${share.files.map((f) => `${f.file} ${f.lines} lines ${f.bytes} B`).join(' · ')}`).join('\n')
         : 'No telemetry instruction rules' };
     }
-    if (sub !== 'show') throw usageError('Usage: aiet self-cost <record|record-instructions|show|instructions>');
     const db = openStore(settings.home, { readOnly: true });
     try {
+      if (sub === 'prompt') {
+        if (!flags.prompt) throw usageError('self-cost prompt needs --prompt <id>');
+        if (!db) throw Object.assign(Error('No store (run init)'), { code: 'store' });
+        const { findPrompt } = await import('./attribution/views.mjs');
+        const { promptSelfCost } = await import('./gate.mjs');
+        const cost = promptSelfCost(db, findPrompt(db, flags.prompt), rules, { root });
+        const t = cost.telemetry;
+        return { result: { id: cost.id, client: cost.client, cost }, text: `${cost.id} · telemetry (engine ${cost.estimator}) ${t.weighted ?? 'n/a'} of `
+          + `${cost.prompt.weighted ?? 'n/a'} input-equivalent · read ${t.cache_read} · write ${t.cache_write} · uncached ${t.uncached} · output ${t.output}`
+          + ` · calls ${cost.telemetryCalls ?? 'n/a'} · requests ${cost.requests}` };
+      }
+      if (sub !== 'show') throw usageError('Usage: aiet self-cost <prompt|show|instructions>');
       const last = Number(flags.last ?? 5);
       const prompts = (db ? selfCost.readSelfCost(db, { idPrefix: flags.id ?? null }) : []).slice(-last);
-      return { result: { prompts }, text: prompts.length ? prompts.map((p) => `${p.id.slice(0, 12)} ${p.client} ${p.estimator} · `
+      return { result: { prompts }, text: prompts.length ? prompts.map((p) => `${p.id.slice(0, 12)} ${p.client} ${p.estimator} (retired) · `
         + `telemetry ${p.measures.total?.['tokens.input_equivalent'] ?? 'n/a'} of ${p.measures.prompt?.['tokens.input_equivalent'] ?? 'n/a'} `
-        + `input-equivalent · calls ${p.telemetryCalls ?? 'n/a'} · requests ${p.requests ?? 'n/a'}`).join('\n') : 'No self-cost recorded' };
+        + `input-equivalent · calls ${p.telemetryCalls ?? 'n/a'} · requests ${p.requests ?? 'n/a'}`).join('\n') : 'No estimator v1 self-cost stored' };
     } finally { db?.close(); }
   },
   async gate({ settings, flags }) {
@@ -106,7 +100,7 @@ const commands = {
     try {
       const prompts = flags.prompts === undefined ? undefined : Number(flags.prompts);
       if (prompts !== undefined && (!Number.isSafeInteger(prompts) || prompts < 1)) throw usageError('--prompts must be a positive whole number');
-      const result = gate(db, settings.rules, { prompts, since: flags.since ?? null,
+      const result = gate(db, settings.rules, { prompts, since: flags.since ?? null, root: settings.root,
         exclude: String(flags.exclude ?? '').split(',').filter(Boolean) });
       return { ok: result.pass, result, text: formatGate(result, settings.rules.gate) };
     } finally { db?.close(); }
