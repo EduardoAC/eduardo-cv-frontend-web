@@ -12,10 +12,20 @@ Hooks capture token usage. The model never tallies it.
   - `npm run factory:capture:health` checks the hooks.
 - **Status line (optional, user setting):** `cat ~/.software-factory/telemetry/last-prompt.txt`.
 
+## Codex hook modules kept in the host
+
+The Codex hooks stay in-process for latency: Codex runs Stop inside the turn (target p95 ≤ 150 ms), and a CLI process per Stop would add Node start-up and the package load. They write the host's execution store and ledger; telemetry attribution still goes through the CLI (`aiet capture`, detached). The six modules:
+
+- `capture-prompt.mjs`: the hook entry for UserPromptSubmit, Stop, Interrupt and SubagentStop.
+- `codex-rollout-links.mjs`: parent and child thread links from rollouts.
+- `codex-agent-trace.mjs`: the per-attempt agent trace.
+- `codex-trace-adapter.mjs`: canonical request accounting for the trace.
+- `codex-tool-evidence.mjs` and `codex-skill-evidence.mjs`: tool and skill items, without arguments or results.
+
 ## Owner-run Codex checks
 
 - **Stop latency:** `node scripts/factory/codex-stop-latency.mjs --runs 20 [--rollout <file>]` replays the Codex Stop hook in a temporary store. Target: p95 at most 150 ms. The closeout runs detached and is not timed.
 - **Verification session:** in a real Codex session in this checkout, run one telemetry command and one ordinary command, then stop. Check that:
   - `npm run factory:cost:reconcile` lists the turn under codex;
-  - `node packages/ai-execution-telemetry/src/cli.mjs self-cost prompt --prompt codex:<thread>:<turn>` gives `telemetryCalls` null with reason `arguments_encrypted`;
+  - `node packages/ai-execution-telemetry/src/cli.mjs self-cost prompt --prompt codex:<thread>:<turn>` gives `telemetryCalls` 1 with full coverage (readable arguments are matched in memory, never stored; `arguments_encrypted` only when the rollout hides them);
   - `last-prompt.txt` shows the attributed self-cost.

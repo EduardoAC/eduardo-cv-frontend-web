@@ -1,9 +1,9 @@
 # ai-execution-telemetry: architecture
 
-Project-neutral telemetry for AI agents: per-request measures attributed to workflow, prompt, phase, agent, skill, tool. No model work. Don't explore; read this.
+Project-neutral token attribution for AI agents: per request, to workflow, prompt, phase, agent, skill, tool. Don't explore; read this.
 
 ## Layout
-- `contract/`: v1 schemas (v0 kept), `cli-v1.md`, defaults, migration lock, `fixtures/`.
+- `contract/`: v1 schemas (export v1.1; v0 kept), `cli-v1.md`, defaults, migration lock, `fixtures/`.
 - `src/adapters/`: transcripts to request facts, per client.
 - `src/attribution/`: context ledger, scopes, rebuilds; `gate.mjs`, `export.mjs`
 - `src/trace/`: Claude traces for host ledgers
@@ -31,7 +31,7 @@ Fact = (node, measure, unit, value, method, coverage). Measures have roles (base
 - Project: `--project`, else nearest `.ai-execution-telemetry.json`; extends `contract/defaults.v1.json`.
 
 ## Host project (only section that may name it)
-eduardo-cv-frontend-web: `scripts/factory/` hooks (`run-node.sh`); shims call the CLI via `aiet.mjs` (`capture`, `tree`, `self-cost`, `trace`); `telemetry-reconcile.mjs` vs ledger (read-only); projection reads `export` JSON.
+eduardo-cv-frontend-web: `scripts/factory/` hooks (`run-node.sh`); shims call the CLI via `aiet.mjs`; `telemetry-reconcile.mjs` vs ledger (read-only); projection reads `export` JSON. Codex hook modules stay in-host (latency).
 
 ## Working here
 Read STATUS.md next. Never read transcripts, `*.sqlite`, `*.jsonl`. Update STATUS.md per commit.
