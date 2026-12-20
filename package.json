@@ -76,7 +76,7 @@
     "test:visual": "node scripts/factory/validate.mjs visual"
   },
   "dependencies": {
-    "@sentry/nextjs": "^10.43.0",
+    "@sentry/nextjs": "^11.28.0",
     "@types/marked": "^5.0.2",
     "@types/prismjs": "^1.26.5",
     "gray-matter": "^4.0.3",
