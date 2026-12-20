@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:ai-execution-telemetry:contract:project-config:v1",
-  "title": "Project configuration v0",
+  "title": "Project configuration v1",
   "description": "A host project's .ai-execution-telemetry.json, and the package defaults (defaults.v1.json) in the same shape. Lists append to the defaults; objects override them key by key. Paths are relative to the file's directory; a leading ~ is the user's home.",
   "type": "object",
   "required": ["version"],

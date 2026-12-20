@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:ai-execution-telemetry:contract:export:v1",
-  "title": "Export v0",
+  "title": "Export v1",
   "description": "What `export --out <dir>` writes: manifest.json plus one JSON file per view. The public profile holds aggregates only: no node ids, paths, text, arguments or request rows. The private profile may add the attribution tree.",
   "oneOf": [{ "$ref": "#/$defs/manifest" }, { "$ref": "#/$defs/rollup" }, { "$ref": "#/$defs/tree" }],
   "$defs": {

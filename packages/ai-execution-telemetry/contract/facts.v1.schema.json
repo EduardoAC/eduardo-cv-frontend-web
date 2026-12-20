@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:ai-execution-telemetry:contract:facts:v1",
-  "title": "Execution facts v0",
+  "title": "Execution facts v1",
   "description": "Measure-agnostic facts over an attribution tree. A fact is (node, measure, unit, value, method, coverage). Requests carry native values; execution nodes carry the apportioned or estimated output, cache writes and uncached input of the content they originate. Context segments are stored once per (stream, content_key), each request keeps only its split offsets, and cache-read carry is aggregated per (prompt, node, measure); per-request segment shares are recomputed on demand and sum exactly to the native value per measure. A new measure adds rows and bumps this version, never columns.",
   "x-measures": {
     "tokens.uncached": { "role": "base", "unit": "token", "description": "Input tokens neither read from nor written to the prompt cache." },
