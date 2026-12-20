@@ -75,6 +75,15 @@ export function codexUsage(usage) {
   return { read, write, write1h: 0, write5m: 0, uncached: input - read - write, output, reasoning: count(usage?.reasoning_output_tokens) };
 }
 
+// The AGENTS.md text Codex injects, under its own marker; the telemetry rules apply to it alone, never to prompts,
+// skill lists or other messages that mention the same words.
+const agentsSection = (text) => {
+  const start = text.indexOf('# AGENTS.md instructions for');
+  if (start < 0) return '';
+  const end = text.indexOf('</INSTRUCTIONS>', start);
+  return text.slice(start, end < 0 ? undefined : end);
+};
+
 // Codex shows the always-loaded instructions (AGENTS.md) as a message in the rollout, so the telemetry lines are
 // carved out of that message into the @instructions:telemetry bucket, and each prompt's instruction snapshot is
 // the lines the thread last showed (matched in memory; no text leaves the adapter).
@@ -121,13 +130,14 @@ export function codexRollout(rows, { rules }) {
       } else if (p.type === 'message') {
         const user = p.role === 'user';
         const text = textOf(p.content);
-        const lines = rules.instructions.filter((rule) => rule.clients.includes('codex')).flatMap((rule) => text.split('\n').filter((line) => rule.regex.test(line)));
+        const section = agentsSection(text);
+        const lines = section ? rules.instructions.filter((rule) => rule.clients.includes('codex')).flatMap((rule) => section.split('\n').filter((line) => rule.regex.test(line))) : [];
         const carved = lines.length ? Math.min(estimateTokens(text), estimateTokens(lines.join('\n'))) : 0;
         const kind = user ? 'user' : 'instructions';
         window.added.push({ key, kind, origin: user ? prompt : null, tokens: estimateTokens(text) - carved });
         if (carved) {
           window.added.push({ key: `${key}#telemetry`, kind: 'instructions', group: kind, origin: `${ids.workflow}/@instructions:telemetry`, tokens: carved });
-          shown = snapshotFromText(rules, 'codex', text);
+          shown = snapshotFromText(rules, 'codex', section);
           if (current) instructions.set(current, shown);
         }
       } else if (p.type === 'reasoning') {

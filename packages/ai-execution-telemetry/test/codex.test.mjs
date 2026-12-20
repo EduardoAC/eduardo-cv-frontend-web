@@ -159,3 +159,24 @@ test('Codex sizes: tool outputs as kept in context, agent messages by their text
   assert.equal(message.tokens, codexRollout(rows.map((r) => r.payload?.type === 'agent_message' ? { ...r, payload: { ...r.payload, content: [r.payload.content[0]] } } : r), { rules })
     .requests[0].added.find((s) => s.group === 'agent_message').tokens + 375, 'text plus the encrypted part (2,000 chars x 3/4 / 4), never the metadata');
 });
+
+test('Codex instruction lines are carved from the AGENTS.md section only, and each prompt keeps the snapshot shown', async () => {
+  const { codexRollout } = await import('../src/adapters/codex.mjs');
+  const { compileRules, loadDefaults, mergeConfig } = await import('../src/config.mjs');
+  const rules = compileRules(mergeConfig(loadDefaults(), { instructions: [{ file: 'AGENTS.md', clients: ['codex'], pattern: 'telemetry hook' }] }));
+  const message = (role, text, at) => ({ type: 'response_item', timestamp: at, payload: { type: 'message', role, content: [{ type: 'input_text', text }] } });
+  const usage = (turn, id, at) => ({ type: 'token_usage_record', timestamp: at, payload: { thread_id: 'th', turn_id: turn, response_id: id, usage: { input_tokens: 500, cached_input_tokens: 0, output_tokens: 1 } } });
+  const rows = [
+    { type: 'session_meta', timestamp: '2026-01-01T00:00:00Z', payload: { id: 'th' } },
+    { type: 'event_msg', timestamp: '2026-01-01T00:00:01Z', payload: { type: 'task_started', turn_id: 't1' } },
+    message('developer', 'skills: the telemetry hook skill does many things', '2026-01-01T00:00:02Z'),
+    message('user', '# AGENTS.md instructions for /w\n\n<INSTRUCTIONS>\nintro\nthe telemetry hook logs\n</INSTRUCTIONS>\nthe telemetry hook outside', '2026-01-01T00:00:03Z'),
+    usage('t1', 'r1', '2026-01-01T00:00:04Z'),
+    { type: 'event_msg', timestamp: '2026-01-01T00:00:05Z', payload: { type: 'task_started', turn_id: 't2' } },
+    message('user', 'please explain the telemetry hook', '2026-01-01T00:00:06Z'),
+    usage('t2', 'r2', '2026-01-01T00:00:07Z'),
+  ];
+  const { requests, instructions } = codexRollout(rows, { rules });
+  assert.deepEqual(requests.flatMap((r) => r.added.filter((s) => s.kind === 'instructions' && s.origin?.endsWith('/@instructions:telemetry')).map((s) => s.key.split('/').at(-1))), ['i1#telemetry']);
+  assert.deepEqual([...instructions.values()].map((e) => [e[0].lines, e[0].bytes, e[0].source]), [[1, 24, 'rollout'], [1, 24, 'rollout']]);
+});
