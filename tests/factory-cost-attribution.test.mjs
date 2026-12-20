@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -9,7 +10,8 @@ import { openLedger } from '../scripts/factory/evolution-ledger.mjs';
 
 const project = fs.realpathSync(fileURLToPath(new URL('../', import.meta.url)));
 const attribution = /\b(?:request_facts|context_segments|request_splits|prompt_node_aggregates|node_aggregates|index_checkpoints)\b|\b(?:FROM|JOIN|INTO)\s+"?segments\b|telemetry\.sqlite|\baiet\b|aiet\.mjs|telemetry-reconcile/i;
-const projections = ['analytics-projection.mjs', 'analytics-publication.mjs', 'execution-breakdown-projection.mjs', 'archive-projection.mjs'];
+const projections = ['analytics-projection.mjs', 'analytics-publication.mjs', 'execution-breakdown-projection.mjs', 'archive-projection.mjs',
+  'telemetry-export.mjs', 'execution-breakdown.mjs', 'execution-breakdown-schema.mjs'];
 
 // A8: public projections never read cost attribution: no import, no SQL, no store path.
 test('public factory-analytics projections never reference cost-attribution tables or the telemetry store', () => {
@@ -44,4 +46,75 @@ test('reconciliation reports a class a legacy ledger row does not record as not 
   assert.deepEqual(compareUsage(group, legacy), { matched: true, classesMatched: 5, classChecks: 5, notRecorded: ['cache_write'] });
   assert.deepEqual(compareUsage(group, { ...legacy, cache_write_input_tokens: 0 }), { matched: true, classesMatched: 6, classChecks: 6, notRecorded: [] });
   assert.equal(compareUsage(group, { ...legacy, cache_write_input_tokens: 2 }).matched, false);
+});
+
+// A synthetic public export (export/v1.1): two clients, origins that sum to each client's native total.
+function writeExport(dir, { profile = 'public' } = {}) {
+  const m = (value, method = 'apportioned', estimatedShare = 1) => ({ value, unit: 'token', method, coverage: 'full', estimatedShare });
+  const measures = (read, write, uncached, output) => Object.fromEntries([['tokens.cache_read', read], ['tokens.cache_write', write],
+    ['tokens.uncached', uncached], ['tokens.output', output]].filter(([, v]) => v).map(([k, v]) => [k, m(v)]));
+  const rows = {
+    client: [{ key: { client: 'claude-code' }, count: 2, measures: measures(900, 100, 0, 50) },
+      { key: { client: 'codex' }, count: 3, measures: measures(600, 0, 300, 40) }],
+    tool: [{ key: { client: 'claude-code', tool: 'Bash' }, count: 2, measures: measures(400, 40, 0, 20) },
+      { key: { client: 'codex', tool: 'exec' }, count: 3, measures: measures(300, 0, 200, 10) }],
+    skill: [],
+    agent: [{ key: { client: 'claude-code', agentType: 'main' }, count: 2, measures: measures(200, 20, 0, 30) },
+      { key: { client: 'codex', agentType: 'main' }, count: 3, measures: measures(100, 0, 50, 30) }],
+    kind: [{ key: { client: 'claude-code', kind: 'tool', telemetry: false }, count: 2, measures: measures(300, 30, 0, 15) },
+      { key: { client: 'claude-code', kind: 'tool', telemetry: true }, count: 1, measures: measures(100, 10, 0, 5) },
+      { key: { client: 'claude-code', kind: 'agent', telemetry: false }, count: 2, measures: measures(200, 20, 0, 30) },
+      { key: { client: 'claude-code', kind: '@harness', telemetry: false }, count: 2, measures: measures(250, 20, 0, 0) },
+      { key: { client: 'claude-code', kind: '@cache_rebuild:ttl_expiry', telemetry: false }, count: 1, measures: measures(0, 20, 0, 0) },
+      { key: { client: 'claude-code', kind: '@shared', telemetry: false }, count: 1, measures: measures(50, 0, 0, 0) },
+      { key: { client: 'codex', kind: 'tool', telemetry: false }, count: 3, measures: measures(300, 0, 200, 10) },
+      { key: { client: 'codex', kind: 'agent', telemetry: false }, count: 3, measures: measures(100, 0, 50, 30) },
+      { key: { client: 'codex', kind: '@harness', telemetry: false }, count: 3, measures: measures(200, 0, 50, 0) }],
+  };
+  fs.mkdirSync(dir, { recursive: true });
+  const files = Object.entries(rows).map(([view, list]) => {
+    const text = JSON.stringify({ schema: 'export/v1.1', kind: 'rollup', profile, by: [], rows: list }) + '\n';
+    fs.writeFileSync(path.join(dir, `rollup-${view}.json`), text);
+    return { path: `rollup-${view}.json`, kind: 'rollup', rows: list.length, sha256: createHash('sha256').update(text).digest('hex') };
+  });
+  const stats = (client, p90) => ({ client, steps: 10, p50: 0.05, p90, kinds: [{ kind: 'tool_result', steps: 10, p50: 0.05, p90 }] });
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ schema: 'export/v1.1', kind: 'manifest', profile,
+    generatedAt: '2026-12-20T00:00:00.000Z', generator: { name: 'ai-execution-telemetry', version: '0.0.0' }, schemas: { facts: 'facts/v1', store: 3 },
+    estimators: ['context/1'], source: { ledgerSha256: null },
+    calibration: { target: 0.2, steps: 20, p50: 0.05, p90: 0.4, kinds: [], clients: [stats('claude-code', 0.2), stats('codex', 0.5)] },
+    sharedShare: { ceiling: 0.15, clients: [{ client: 'claude-code', prompts: 2, p50: 0.01, p90: 0.05, max: 0.05, over: 0, enforced: true, pass: true }] },
+    files }, null, 2));
+  return dir;
+}
+
+test('A9: token attribution reads only the public telemetry export and maps it onto the breakdown model', async (t) => {
+  const { readTelemetryExport } = await import('../scripts/factory/telemetry-export.mjs');
+  const { tokenAttribution } = await import('../scripts/factory/analytics-projection.mjs');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-a9-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const attribution = tokenAttribution(readTelemetryExport(writeExport(path.join(root, 'export'))));
+  const [claude, codex] = attribution.clients;
+  assert.deepEqual([claude.provider, claude.totalTokens, claude.cacheHitRatio, claude.selfCost], ['Claude Code', 1_050, 0.9, { totalTokens: 115, share: 0.1095 }]);
+  assert.deepEqual(claude.cacheRebuild, [{ reason: 'ttl_expiry', totalTokens: 20 }]);
+  assert.deepEqual([claude.sharedShare.enforced, claude.calibration.p90, codex.sharedShare], [true, 0.2, null]);
+  assert.match(codex.confidence, /low-confidence estimate \(calibration error p90 50\.0%\)/);
+  for (const client of attribution.clients) {
+    const origins = attribution.capabilities.filter((row) => row.provider === client.provider);
+    assert.equal(origins.reduce((n, row) => n + row.totalTokens, 0), client.totalTokens, `${client.provider} origins conserve the native total`);
+  }
+  assert.deepEqual(attribution.capabilities.filter((row) => row.kind === 'tool').map((row) => [row.provider, row.name, row.slug, row.confidence]),
+    [['Claude Code', 'Bash', 'shell', 'estimate'], ['Codex', 'exec', 'shell', 'low-confidence estimate']]);
+  // The publication validators accept the dataset with the rest of the bundle.
+  openLedger(path.join(root, 'evolution')).close();
+  const db = openLedger(path.join(root, 'evolution'), true);
+  try {
+    const { publishAnalyticsBundle } = await import('../scripts/factory/analytics-publication.mjs');
+    const { output, coverage } = publicationRows(db, '2026-12-31T23:59:59.000Z', new Map(), [], readTelemetryExport(path.join(root, 'export')));
+    assert.ok(output.has('analytics/token-attribution.json'));
+    assert.doesNotThrow(() => publishAnalyticsBundle(path.join(root, 'public'), '2026-12-31T23:59:59.000Z', output, coverage));
+  } finally { db.close(); }
+  // A file that differs from its manifest, or a private export, is refused.
+  fs.appendFileSync(path.join(root, 'export', 'rollup-tool.json'), ' ');
+  assert.throws(() => readTelemetryExport(path.join(root, 'export')), /differs from its manifest/);
+  assert.throws(() => readTelemetryExport(writeExport(path.join(root, 'private'), { profile: 'private' })), /Only the public/);
 });

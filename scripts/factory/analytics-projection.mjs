@@ -1,6 +1,6 @@
 import fs from 'node:fs';
-import { fromPublishedExecution } from './execution-breakdown.mjs';
-import { readApprovedBreakdowns } from './execution-breakdown-schema.mjs';
+import { exportCapability, fromPublishedExecution, fromTelemetryExport } from './execution-breakdown.mjs';
+import { capabilities as approvedCapabilities, readApprovedBreakdowns, validateExportBreakdown } from './execution-breakdown-schema.mjs';
 import { promptRows } from './evolution-ledger.mjs';
 import { classify, loadRules } from './classify-history.mjs';
 import { belongsToProvider } from './model-registry.mjs';
@@ -410,7 +410,54 @@ function addCapabilities(db, put, cohort, published, cutoff) {
   put('analytics/capability-breakdown.json', { ...catalogue, unallocated: null, coverage: coverage(inventory.entities.length, 0) });
 }
 
-export function publicationRows(db, cutoff, disclosures, approvedModels = []) {
+// Token attribution from the public telemetry export (readTelemetryExport), mapped onto the breakdown model:
+// per client, native totals (exact), cache-hit ratio, cache rebuilds by reason, telemetry self-cost, the shared
+// share against its ceiling and calibration uncertainty, and origins by agent, skill and tool. Shares by origin
+// are apportioned estimates; Codex context carry is labelled a low-confidence estimate.
+const clientLabels = { 'claude-code': 'Claude Code', codex: 'Codex' };
+const ratio = (part, whole) => whole ? Math.round(10_000 * part / whole) / 10_000 : null;
+const percent = value => value === null || value === undefined ? 'unavailable' : (100 * value).toFixed(1) + '%';
+export function tokenAttribution(telemetry) {
+  const { manifest } = telemetry;
+  const clients = [];
+  const rows = [];
+  for (const client of [...new Set(telemetry.rollups.client.map(row => row.key.client))].sort()) {
+    const view = validateExportBreakdown(fromTelemetryExport(telemetry, client, (kind, name) => exportCapability(kind, name, approvedCapabilities)));
+    const [root, ...origins] = view.nodes;
+    const native = root.measures;
+    const calibration = manifest.calibration.clients.find(row => row.client === client) ?? null;
+    const shared = manifest.sharedShare.clients.find(row => row.client === client) ?? null;
+    const lowConfidence = client === 'codex';
+    const telemetryRows = telemetry.rollups.kind.filter(row => row.key.client === client && row.key.telemetry === true);
+    const selfCost = origins.length ? telemetryRows.reduce((sum, row) => sum + Object.entries(row.measures)
+      .filter(([measure]) => ['tokens.cache_read', 'tokens.cache_write', 'tokens.uncached', 'tokens.output'].includes(measure))
+      .reduce((n, [, m]) => n + (m.value ?? 0), 0), 0) : 0;
+    clients.push({ provider: clientLabels[client] ?? client, totalTokens: native.total, cachedInputTokens: native.cache_read,
+      cacheWriteTokens: native.cache_write, uncachedInputTokens: native.uncached, outputTokens: native.output,
+      cacheHitRatio: ratio(native.cache_read, native.cache_read + native.cache_write + native.uncached),
+      cacheRebuild: origins.filter(node => node.name?.startsWith('cache_rebuild:'))
+        .map(node => ({ reason: node.name.slice(14), totalTokens: node.exclusive })),
+      selfCost: { totalTokens: selfCost, share: ratio(selfCost, native.total) },
+      sharedShare: shared && { p50: shared.p50, p90: shared.p90, max: shared.max, ceiling: manifest.sharedShare.ceiling, enforced: shared.enforced },
+      calibration: calibration && { p50: calibration.p50, p90: calibration.p90, sampleSize: calibration.steps,
+        kinds: calibration.kinds.map(kind => ({ kind: kind.kind, p50: kind.p50, p90: kind.p90, sampleSize: kind.steps })) },
+      confidence: lowConfidence ? 'Native totals and output are exact. Context carry by origin is a low-confidence estimate (calibration error p90 '
+        + percent(calibration?.p90) + ').' : 'Native totals are exact. Shares by origin are apportioned estimates (calibration error p90 '
+        + percent(calibration?.p90) + ').',
+      basis: 'Origin totals sum exactly to native usage; cache-hit ratio is cache reads over all input.' });
+    for (const node of origins) {
+      rows.push({ provider: clientLabels[client] ?? client, kind: node.kind, name: node.name, slug: node.capability,
+        totalTokens: node.exclusive, contextTokens: node.measures.cache_read + node.measures.cache_write + node.measures.uncached,
+        outputTokens: node.measures.output, estimatedShare: ratio(node.measures.estimated, node.exclusive),
+        confidence: lowConfidence ? 'low-confidence estimate' : 'estimate' });
+    }
+  }
+  return { source: { schema: manifest.schema, generatedAt: manifest.generatedAt, exportDigest: telemetry.digest,
+    basis: 'Public ai-execution-telemetry export: aggregates by client, origin kind, agent type, skill and tool.' },
+  clients, capabilities: rows, coverage: coverage(clients.length, clients.length) };
+}
+
+export function publicationRows(db, cutoff, disclosures, approvedModels = [], telemetry = null) {
   const selected = [...promptRows(db)].filter(row =>
     row.started <= cutoff && (row.source !== 'history' || !row.cutoff || row.cutoff <= cutoff));
   const cohort = selected.filter(row => terminal.has(row.outcome) && (!row.finished || row.finished <= cutoff) && (!row.cutoff || row.cutoff <= cutoff))
@@ -460,6 +507,10 @@ export function publicationRows(db, cutoff, disclosures, approvedModels = []) {
   put('analytics/categories.json', categoryData(cohort, allowed));
   addComparisonEvidence(put, cutoff);
   addCapabilities(db, put, cohort, publicRecords, cutoff);
+  if (telemetry) {
+    const attribution = tokenAttribution(telemetry);
+    put('analytics/token-attribution.json', attribution, { coverage: attribution.coverage });
+  }
   return { output, sourceRows: cohort.length, coverage: aggregate.coverage };
 }
 
