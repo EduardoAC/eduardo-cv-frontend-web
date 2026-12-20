@@ -417,6 +417,72 @@ function addCapabilities(db, put, cohort, published, cutoff) {
 const clientLabels = { 'claude-code': 'Claude Code', codex: 'Codex' };
 const ratio = (part, whole) => whole ? Math.round(10_000 * part / whole) / 10_000 : null;
 const percent = value => value === null || value === undefined ? 'unavailable' : (100 * value).toFixed(1) + '%';
+// Self-cost steps the trend is read against. The public export carries the UTC day only, so the step's own day
+// holds prompts from both sides and is reported apart.
+export const selfCostStep = { label: 'Step 1', at: '2026-12-20T08:53:42.000Z' };
+const telemetryClasses = ['tokens.cache_read', 'tokens.cache_write', 'tokens.uncached', 'tokens.output'];
+const classTotal = measures => telemetryClasses.reduce((n, measure) => n + (measures?.[measure]?.value ?? 0), 0);
+const middle = values => {
+  if (!values.length) return null;
+  const sorted = [...values].sort((x, y) => x - y);
+  return sorted[Math.floor((sorted.length - 1) / 2)];
+};
+const upper = values => values.length ? [...values].sort((x, y) => x - y)[Math.min(values.length - 1, Math.floor(0.9 * (values.length - 1) + 0.5))] : null;
+
+/** Per-prompt public rows (export/v1.2 rollup-prompt.json) as a daily self-cost trend and periods around the step. */
+export function selfCostTrend(prompts, step = selfCostStep) {
+  const stepDay = step.at.slice(0, 10);
+  const rows = prompts.filter(row => typeof row.key.day === 'string').map(row => ({ provider: clientLabels[row.key.client] ?? row.key.client,
+    day: row.key.day, total: classTotal(row.measures), self: classTotal(row.telemetry) }));
+  const summary = list => {
+    const totalTokens = list.reduce((n, row) => n + row.total, 0);
+    const selfCostTokens = list.reduce((n, row) => n + row.self, 0);
+    return { prompts: list.length, totalTokens, selfCostTokens, share: ratio(selfCostTokens, totalTokens),
+      medianPromptShare: middle(list.filter(row => row.total).map(row => ratio(row.self, row.total))) };
+  };
+  const days = [];
+  const periods = [];
+  for (const provider of [...new Set(rows.map(row => row.provider))].sort()) {
+    const own = rows.filter(row => row.provider === provider);
+    for (const day of [...new Set(own.map(row => row.day))].sort()) {
+      const { medianPromptShare: _, ...totals } = summary(own.filter(row => row.day === day));
+      days.push({ provider, day, ...totals });
+    }
+    for (const [period, test] of [['before', day => day < stepDay], ['step-day', day => day === stepDay], ['after', day => day > stepDay]]) {
+      const list = own.filter(row => test(row.day));
+      periods.push({ provider, period, from: list[0] ? [...list].sort((x, y) => x.day.localeCompare(y.day))[0].day : null,
+        through: list.length ? [...list].sort((x, y) => y.day.localeCompare(x.day))[0].day : null, ...summary(list) });
+    }
+  }
+  return { step: { label: step.label, at: step.at, day: stepDay },
+    basis: 'Telemetry self-cost over all attributed tokens, per UTC day. The export has no time of day: the step day mixes prompts from before and after the step.',
+    days, periods };
+}
+
+/** Cost by workflow (opaque in the export, ranked here): per client, the spread of workflow totals and the costliest. */
+export function workflowCost(prompts, top = 10) {
+  const workflows = new Map();
+  for (const row of prompts) {
+    const id = row.key.client + '\u0000' + row.key.workflow;
+    const entry = workflows.get(id) ?? { provider: clientLabels[row.key.client] ?? row.key.client, days: [], prompts: 0, total: 0, self: 0 };
+    entry.prompts += 1;
+    entry.total += classTotal(row.measures);
+    entry.self += classTotal(row.telemetry);
+    if (row.key.day) entry.days.push(row.key.day);
+    workflows.set(id, entry);
+  }
+  const list = [...workflows.values()];
+  return [...new Set(list.map(entry => entry.provider))].sort().map(provider => {
+    const own = list.filter(entry => entry.provider === provider).sort((x, y) => y.total - x.total);
+    const totals = own.map(entry => entry.total);
+    return { provider, count: own.length, prompts: own.reduce((n, entry) => n + entry.prompts, 0), totalTokens: totals.reduce((n, v) => n + v, 0),
+      medianTokens: middle(totals), p90Tokens: upper(totals), maxTokens: totals[0] ?? null,
+      selfCostTokens: own.reduce((n, entry) => n + entry.self, 0),
+      top: own.slice(0, top).map((entry, index) => ({ rank: index + 1, from: entry.days.sort()[0] ?? null, through: entry.days.at(-1) ?? null,
+        prompts: entry.prompts, totalTokens: entry.total, selfCostTokens: entry.self })) };
+  });
+}
+
 export function tokenAttribution(telemetry) {
   const { manifest } = telemetry;
   const clients = [];
@@ -454,7 +520,8 @@ export function tokenAttribution(telemetry) {
   }
   return { source: { schema: manifest.schema, generatedAt: manifest.generatedAt, exportDigest: telemetry.digest,
     basis: 'Public ai-execution-telemetry export: aggregates by client, origin kind, agent type, skill and tool.' },
-  clients, capabilities: rows, coverage: coverage(clients.length, clients.length) };
+  clients, capabilities: rows, selfCostTrend: selfCostTrend(telemetry.rollups.prompt), workflows: workflowCost(telemetry.rollups.prompt),
+  coverage: coverage(clients.length, clients.length) };
 }
 
 export function publicationRows(db, cutoff, disclosures, approvedModels = [], telemetry = null) {

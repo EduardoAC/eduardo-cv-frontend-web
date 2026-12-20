@@ -33,6 +33,8 @@ const topLevelFields = {
   'overview-original-consumption': ['sourceCutoffUtc'],
   'overview-original-agents': ['sourceCutoffUtc'],
   'overview-original-prompts': ['sourceCutoffUtc'],
+  // Added with export/v1.2: optional, so a release published before them stays valid.
+  'token-attribution': ['selfCostTrend', 'workflows'],
 };
 const allowedValues = new Set(registry.datasets.flatMap(row => [
   ...row.requiredPayloadFields, ...(row.rowFields ?? []), ...(row.pointFields ?? []),
@@ -49,6 +51,8 @@ for (const key of [
   'rubric', 'quality', 'status', 'baseline', 'candidate', 'estimatedSavings', 'count', 'costMethod', 'reason', 'dimension', 'attributionBasis', 'direction',
   'schema', 'generatedAt', 'exportDigest', 'cacheWriteTokens', 'cacheHitRatio', 'cacheRebuild', 'selfCost', 'share',
   'sharedShare', 'p50', 'p90', 'max', 'ceiling', 'enforced', 'calibration', 'kinds',
+  'selfCostTrend', 'step', 'at', 'days', 'periods', 'period', 'prompts', 'selfCostTokens', 'medianPromptShare', 'workflows',
+  'medianTokens', 'p90Tokens', 'maxTokens', 'top', 'rank',
 ]) allowedValues.add(key);
 for (const kind of ['agents', 'skills', 'tools']) {
   topLevelFields[kind + '-overview'] = ['name', 'version', 'dateRange', 'observedUsage', 'estimatedCost', 'failureCount', 'retryCount', 'directInvocationCount'];

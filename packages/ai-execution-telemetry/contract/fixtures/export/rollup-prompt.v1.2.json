@@ -1,0 +1,89 @@
+{
+  "schema": "export/v1.2",
+  "kind": "rollup",
+  "profile": "public",
+  "by": [
+    "client",
+    "day",
+    "workflow"
+  ],
+  "rows": [
+    {
+      "key": {
+        "client": "claude-code",
+        "day": "2026-01-01",
+        "workflow": "0a1b2c3d4e5f6a7b"
+      },
+      "count": 1,
+      "measures": {
+        "tokens.cache_read": {
+          "value": 900,
+          "unit": "token",
+          "method": "apportioned",
+          "coverage": "full",
+          "estimatedShare": 1
+        },
+        "tokens.output": {
+          "value": 50,
+          "unit": "token",
+          "method": "native",
+          "coverage": "full",
+          "estimatedShare": 0
+        }
+      },
+      "telemetry": {
+        "tokens.cache_read": {
+          "value": 90,
+          "unit": "token",
+          "method": "apportioned",
+          "coverage": "full",
+          "estimatedShare": 1
+        }
+      }
+    },
+    {
+      "key": {
+        "client": "claude-code",
+        "day": "2026-01-02",
+        "workflow": "0a1b2c3d4e5f6a7b"
+      },
+      "count": 1,
+      "measures": {
+        "tokens.cache_read": {
+          "value": 700,
+          "unit": "token",
+          "method": "apportioned",
+          "coverage": "full",
+          "estimatedShare": 1
+        }
+      },
+      "telemetry": {}
+    },
+    {
+      "key": {
+        "client": "codex",
+        "day": "2026-01-02",
+        "workflow": "f0e1d2c3b4a59687"
+      },
+      "count": 1,
+      "measures": {
+        "tokens.uncached": {
+          "value": 300,
+          "unit": "token",
+          "method": "apportioned",
+          "coverage": "full",
+          "estimatedShare": 1
+        }
+      },
+      "telemetry": {
+        "tokens.uncached": {
+          "value": 3,
+          "unit": "token",
+          "method": "apportioned",
+          "coverage": "full",
+          "estimatedShare": 1
+        }
+      }
+    }
+  ]
+}

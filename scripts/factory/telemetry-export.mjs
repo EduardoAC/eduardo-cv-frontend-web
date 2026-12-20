@@ -1,4 +1,4 @@
-// The public export of the ai-execution-telemetry package (export/v1.1), the only telemetry input of the public
+// The public export of the ai-execution-telemetry package (export/v1.2), the only telemetry input of the public
 // analytics projection. It is read from a directory the package wrote with `export --profile public`: the
 // manifest and the rollups it lists, each checked against its recorded SHA-256. Nothing here opens the package's
 // store or imports its code; a different schema or profile is refused.
@@ -7,8 +7,8 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const exportSchema = 'export/v1.1';
-const views = ['client', 'tool', 'skill', 'agent', 'kind'];
+export const exportSchema = 'export/v1.2';
+const views = ['client', 'tool', 'skill', 'agent', 'kind', 'prompt'];
 const sha256 = (data) => createHash('sha256').update(data).digest('hex');
 
 /** @param {string} directory */

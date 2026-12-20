@@ -1,0 +1,46 @@
+{
+  "schema": "export/v1.2",
+  "kind": "rollup",
+  "profile": "public",
+  "by": [
+    "client",
+    "skill",
+    "part"
+  ],
+  "rows": [
+    {
+      "key": {
+        "client": "claude-code",
+        "skill": "pdf",
+        "part": "load"
+      },
+      "count": 1,
+      "measures": {
+        "tokens.cache_read": {
+          "value": 400,
+          "unit": "token",
+          "method": "apportioned",
+          "coverage": "full",
+          "estimatedShare": 1
+        }
+      }
+    },
+    {
+      "key": {
+        "client": "claude-code",
+        "skill": "pdf",
+        "part": "window"
+      },
+      "count": 1,
+      "measures": {
+        "tokens.cache_read": {
+          "value": 130,
+          "unit": "token",
+          "method": "apportioned",
+          "coverage": "full",
+          "estimatedShare": 1
+        }
+      }
+    }
+  ]
+}

@@ -55,7 +55,8 @@ test('reconciliation: only a legacy Codex row without cache_write is not recorde
   assert.deepEqual([nullOutput.matched, nullOutput.classesMatched, nullOutput.classChecks, nullOutput.notRecorded], [false, 5, 6, []]);
 });
 
-// A synthetic public export (export/v1.1): two clients, origins that sum to each client's native total.
+// A synthetic public export (export/v1.2): two clients, origins that sum to each client's native total, and one row
+// per prompt (UTC day, opaque workflow) with its telemetry self-cost.
 function writeExport(dir, { profile = 'public' } = {}) {
   const m = (value, method = 'apportioned', estimatedShare = 1) => ({ value, unit: 'token', method, coverage: 'full', estimatedShare });
   const measures = (read, write, uncached, output) => Object.fromEntries([['tokens.cache_read', read], ['tokens.cache_write', write],
@@ -65,7 +66,12 @@ function writeExport(dir, { profile = 'public' } = {}) {
       { key: { client: 'codex' }, count: 3, measures: measures(600, 0, 300, 40) }],
     tool: [{ key: { client: 'claude-code', tool: 'Bash' }, count: 2, measures: measures(400, 40, 0, 20) },
       { key: { client: 'codex', tool: 'exec' }, count: 3, measures: measures(300, 0, 200, 10) }],
-    skill: [],
+    skill: [{ key: { client: 'claude-code', skill: 'pdf', part: 'window' }, count: 1, measures: measures(5, 0, 0, 1) }],
+    prompt: [
+      { key: { client: 'claude-code', day: '2026-12-19', workflow: '0a1b2c3d4e5f6a7b' }, count: 1, measures: measures(500, 50, 0, 25), telemetry: measures(100, 10, 0, 0) },
+      { key: { client: 'claude-code', day: '2026-12-20', workflow: '0a1b2c3d4e5f6a7b' }, count: 1, measures: measures(300, 30, 0, 15), telemetry: measures(0, 0, 0, 5) },
+      { key: { client: 'claude-code', day: '2026-12-21', workflow: '1b2c3d4e5f6a7b8c' }, count: 1, measures: measures(100, 20, 0, 10), telemetry: {} },
+      { key: { client: 'codex', day: '2026-12-18', workflow: 'f0e1d2c3b4a59687' }, count: 3, measures: measures(600, 0, 300, 40), telemetry: {} }],
     agent: [{ key: { client: 'claude-code', agentType: 'main' }, count: 2, measures: measures(200, 20, 0, 30) },
       { key: { client: 'codex', agentType: 'main' }, count: 3, measures: measures(100, 0, 50, 30) }],
     kind: [{ key: { client: 'claude-code', kind: 'tool', telemetry: false }, count: 2, measures: measures(300, 30, 0, 15) },
@@ -80,13 +86,13 @@ function writeExport(dir, { profile = 'public' } = {}) {
   };
   fs.mkdirSync(dir, { recursive: true });
   const files = Object.entries(rows).map(([view, list]) => {
-    const text = JSON.stringify({ schema: 'export/v1.1', kind: 'rollup', profile, by: [], rows: list }) + '\n';
+    const text = JSON.stringify({ schema: 'export/v1.2', kind: 'rollup', profile, by: [], rows: list }) + '\n';
     fs.writeFileSync(path.join(dir, `rollup-${view}.json`), text);
     return { path: `rollup-${view}.json`, kind: 'rollup', rows: list.length, sha256: createHash('sha256').update(text).digest('hex') };
   });
   const stats = (client, p90) => ({ client, steps: 10, p50: 0.05, p90, kinds: [{ kind: 'tool_result', steps: 10, p50: 0.05, p90 }] });
-  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ schema: 'export/v1.1', kind: 'manifest', profile,
-    generatedAt: '2026-12-20T00:00:00.000Z', generator: { name: 'ai-execution-telemetry', version: '0.0.0' }, schemas: { facts: 'facts/v1', store: 3 },
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ schema: 'export/v1.2', kind: 'manifest', profile,
+    generatedAt: '2026-12-20T00:00:00.000Z', generator: { name: 'ai-execution-telemetry', version: '0.0.0' }, schemas: { facts: 'facts/v1.1', store: 3 },
     estimators: ['context/1'], source: { ledgerSha256: null },
     calibration: { target: 0.2, steps: 20, p50: 0.05, p90: 0.4, kinds: [], clients: [stats('claude-code', 0.2), stats('codex', 0.5)] },
     sharedShare: { ceiling: 0.15, clients: [{ client: 'claude-code', prompts: 2, p50: 0.01, p90: 0.05, max: 0.05, over: 0, enforced: true, pass: true }] },
@@ -111,6 +117,19 @@ test('A9: token attribution reads only the public telemetry export and maps it o
   }
   assert.deepEqual(attribution.capabilities.filter((row) => row.kind === 'tool').map((row) => [row.provider, row.name, row.slug, row.confidence]),
     [['Claude Code', 'Bash', 'shell', 'estimate'], ['Codex', 'exec', 'shell', 'low-confidence estimate']]);
+  assert.ok(!attribution.capabilities.some((row) => row.kind === 'skill'), 'skill window rows are calls already counted as tools');
+  // Self-cost trend by UTC day around Step 1: its own day is reported apart.
+  const trend = attribution.selfCostTrend;
+  assert.deepEqual(trend.step, { label: 'Step 1', at: '2026-12-20T08:53:42.000Z', day: '2026-12-20' });
+  assert.deepEqual(trend.periods.filter((row) => row.provider === 'Claude Code').map((row) => [row.period, row.prompts, row.totalTokens, row.selfCostTokens, row.share]),
+    [['before', 1, 575, 110, 0.1913], ['step-day', 1, 345, 5, 0.0145], ['after', 1, 130, 0, 0]]);
+  assert.deepEqual(trend.days.map((row) => [row.provider, row.day]), [['Claude Code', '2026-12-19'], ['Claude Code', '2026-12-20'],
+    ['Claude Code', '2026-12-21'], ['Codex', '2026-12-18']]);
+  // Cost by workflow: ranked, never named by the export's hash.
+  const [claudeWorkflows] = attribution.workflows;
+  assert.deepEqual([claudeWorkflows.count, claudeWorkflows.prompts, claudeWorkflows.totalTokens, claudeWorkflows.maxTokens, claudeWorkflows.top[0]],
+    [2, 3, 1_050, 920, { rank: 1, from: '2026-12-19', through: '2026-12-20', prompts: 2, totalTokens: 920, selfCostTokens: 115 }]);
+  assert.ok(!JSON.stringify(attribution).includes('0a1b2c3d4e5f6a7b'), 'no workflow hash in public analytics');
   // The publication validators accept the dataset with the rest of the bundle.
   openLedger(path.join(root, 'evolution')).close();
   const db = openLedger(path.join(root, 'evolution'), true);

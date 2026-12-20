@@ -60,7 +60,7 @@ export function fromPublishedExecution(execution) {
     rootScope: report.streams[0]?.exclusiveTokens ?? null, nodes, legacyTools };
 }
 
-// The public telemetry export (export/v1.1) as one aggregate breakdown per client: the root is the client's
+// The public telemetry export (export/v1.2) as one aggregate breakdown per client: the root is the client's
 // native total, its children the origins the export names (agents by type, tools, skills), the content no
 // execution node originated as direct nodes (prompt text, harness, instruction lines, compaction, cache
 // rebuilds) and the shared bucket. Children sum exactly to the root: origin totals conserve native usage.
@@ -102,7 +102,8 @@ export function fromTelemetryExport(telemetry, client, capabilityOf) {
   const byKind = new Map();
   for (const row of own('kind')) byKind.set(row.key.kind, [...byKind.get(row.key.kind) ?? [], row.measures]);
   for (const [kind, view, field] of [['agent', 'agent', 'agentType'], ['tool', 'tool', 'tool'], ['skill', 'skill', 'skill']]) {
-    const named = own(view);
+    // Skill rows of the load part are the skill nodes; window rows are calls already counted as tools.
+    const named = own(view).filter((row) => view !== 'skill' || row.key.part === 'load');
     for (const row of named) add(kind, row.key[field], exportMeasures([row.measures]), capabilityOf(kind, row.key[field]));
     // Origins of this kind without a name in the export stay one unnamed node, so the children still sum to the root.
     const all = exportMeasures(byKind.get(kind) ?? []);

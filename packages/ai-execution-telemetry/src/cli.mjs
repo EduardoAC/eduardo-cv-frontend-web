@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // ai-execution-telemetry (aiet): the package's sole interface. Contract: contract/cli-v1.md.
 // Hook commands print nothing. node:sqlite's experimental warning is filtered before any store import.
+import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -189,7 +190,8 @@ const commands = {
       return { result, text: views.formatRollup(result) };
     } finally { db.close(); }
   },
-  // Versioned JSON views and manifest.json under --out (contract export/v1.1). The public profile has aggregates only.
+  // Versioned JSON views and manifest.json under --out (contract export/v1.2). The public profile has aggregates only.
+  // The workflow hash key is created once under the home (owner-only) and kept, so hashes compare across exports.
   async export({ settings, flags }) {
     if (!flags.out || !flags.profile) throw usageError('export needs --out <dir> and --profile public|private');
     const { exportViews } = await import('./export.mjs');
@@ -198,8 +200,10 @@ const commands = {
     if (!db) throw Object.assign(Error('No store (run init)'), { code: 'store' });
     try {
       const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+      const keyFile = path.join(settings.home, 'export-key');
+      if (!fs.existsSync(keyFile)) fs.writeFileSync(keyFile, randomBytes(32).toString('hex'), { mode: 0o600, flag: 'wx' });
       const manifest = exportViews(db, { profile: flags.profile, out: path.resolve(flags.out), ledger: settings.ledger, version: pkg.version,
-        publicTools: settings.rules.publicTools });
+        publicTools: settings.rules.publicTools, salt: fs.readFileSync(keyFile, 'utf8').trim() });
       return { result: manifest, text: `Export (${manifest.profile}): ${manifest.files.map((f) => `${f.path} ${f.rows}`).join(' · ')} · manifest.json` };
     } finally { db.close(); }
   },

@@ -1,14 +1,15 @@
-// Export (contract export/v1.1, additive over v1): versioned JSON views plus manifest.json, written only under --out.
-// public: aggregates keyed by tag values (tool, skill, agent type, origin kind) and the client; no node ids,
-// paths, text, tool arguments or request rows; MCP tool names collapse to mcp unless the project lists them. private: adds per-prompt rollups and the execution-node tree.
-import { createHash } from 'node:crypto';
+// Export (contract export/v1.2, additive over v1.1 and v1): versioned JSON views plus manifest.json, written only
+// under --out. public: aggregates keyed by tag values (tool, skill, agent type, origin kind) and the client, and one
+// row per prompt keyed by client, UTC day and an opaque workflow hash; no node ids, paths, text, tool arguments or
+// request rows; MCP tool names collapse to mcp unless the project lists them. private: adds prompt ids and the tree.
+import { createHash, createHmac, randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { calibrate } from './attribution/views.mjs';
 import { measureRoles } from './contract/measures.mjs';
 import { schemaState } from './store/store.mjs';
 
-const schema = 'export/v1.1';
+const schema = 'export/v1.2';
 const methods = ['native', 'derived', 'apportioned', 'estimate'];
 const coverages = ['full', 'partial', 'none'];
 const worse = (a, b, order) => (order.indexOf(a) >= order.indexOf(b) ? a : b);
@@ -62,7 +63,30 @@ export function ledgerChecksum(ledger) {
 export const isMcpTool = (name) => /^mcp(?:__|[/:.])/i.test(name);
 export const publicToolName = (name, allowed = []) => (isMcpTool(name) && !allowed.includes(name) ? 'mcp' : name);
 
-export function exportViews(db, { profile, out, ledger = null, version = '0.0.0', publicTools = [], now = () => new Date().toISOString() }) {
+// An opaque workflow reference: a keyed hash (the key stays private under the home), never the workflow id.
+export const workflowHash = (salt, workflow) => createHmac('sha256', salt).update(workflow).digest('hex').slice(0, 16);
+const isTelemetry = (r) => tagsOf(r).telemetry === true || bucketOf(r.node_id) === '@instructions:telemetry';
+
+// One row per prompt: its origin totals and its telemetry self-cost (a subset), keyed by client, UTC day and workflow.
+function promptRows(db, rows, { profile, salt }) {
+  const prompts = new Map(db.prepare("SELECT id, parent_id, started_at, client FROM nodes WHERE kind = 'prompt'").all().map((p) => [p.id, p]));
+  const byPrompt = new Map();
+  for (const r of rows) {
+    if (!byPrompt.has(r.prompt_id)) byPrompt.set(r.prompt_id, { measures: {}, telemetry: {} });
+    const entry = byPrompt.get(r.prompt_id);
+    addMeasure(entry.measures, r);
+    if (isTelemetry(r)) addMeasure(entry.telemetry, r);
+  }
+  return [...byPrompt].map(([id, entry]) => {
+    const p = prompts.get(id);
+    const workflow = p?.parent_id ?? id.split(':').slice(0, 2).join(':');
+    const key = { client: p?.client ?? id.split(':')[0], day: p?.started_at?.slice(0, 10) ?? null,
+      workflow: profile === 'public' ? workflowHash(salt, workflow) : workflow, ...(profile === 'private' ? { prompt: id } : {}) };
+    return { key, count: 1, measures: finish(entry.measures), telemetry: finish(entry.telemetry) };
+  }).sort((a, b) => JSON.stringify([a.key.day, a.key.client, a.key.workflow]).localeCompare(JSON.stringify([b.key.day, b.key.client, b.key.workflow])));
+}
+
+export function exportViews(db, { profile, out, ledger = null, version = '0.0.0', publicTools = [], salt = randomBytes(32), now = () => new Date().toISOString() }) {
   if (!['public', 'private'].includes(profile)) throw Object.assign(Error('--profile must be public or private'), { code: 'usage' });
   const rows = db.prepare(`SELECT a.prompt_id, a.node_id, a.measure, a.value, a.method, a.coverage, n.kind, n.tags, p.client
     FROM prompt_node_aggregates a LEFT JOIN nodes n ON n.id = a.node_id JOIN nodes p ON p.id = a.prompt_id WHERE a.view = 'origin'`).all();
@@ -70,14 +94,16 @@ export function exportViews(db, { profile, out, ledger = null, version = '0.0.0'
   const views = [
     ['client', (r) => ({ client: client(r) })],
     ['tool', (r) => { const t = tagsOf(r).tool; return r.kind === 'tool' && t ? { client: client(r), tool: profile === 'public' ? publicToolName(t, publicTools) : t } : null; }],
-    ['skill', (r) => { const s = tagsOf(r).skill; return s ? { client: client(r), skill: s } : null; }],
+    // load: the skill nodes (their load and carry); window: calls in the skill's approximate activity window.
+    ['skill', (r) => { const s = tagsOf(r).skill; return s ? { client: client(r), skill: s, part: r.kind === 'skill' ? 'load' : 'window' } : null; }],
     ['agent', (r) => { const a = tagsOf(r).agentType; return r.kind === 'agent' && a ? { client: client(r), agentType: a } : null; }],
     ['kind', (r) => ({ client: client(r), kind: bucketOf(r.node_id) ?? r.kind ?? 'unknown', telemetry: tagsOf(r).telemetry === true || bucketOf(r.node_id) === '@instructions:telemetry' })],
   ];
-  const by = { client: ['client'], tool: ['client', 'tool'], skill: ['client', 'skill'], agent: ['client', 'agentType'], kind: ['client', 'kind', 'telemetry'] };
+  const by = { client: ['client'], tool: ['client', 'tool'], skill: ['client', 'skill', 'part'], agent: ['client', 'agentType'], kind: ['client', 'kind', 'telemetry'] };
   const docs = views.map(([name, keyOf]) => [`rollup-${name}.json`, { schema, kind: 'rollup', profile, by: by[name], rows: rollupRows(rows, keyOf) }]);
+  docs.push(['rollup-prompt.json', { schema, kind: 'rollup', profile, by: ['client', 'day', 'workflow', ...(profile === 'private' ? ['prompt'] : [])],
+    rows: promptRows(db, rows, { profile, salt }) }]);
   if (profile === 'private') {
-    docs.push(['rollup-prompt.json', { schema, kind: 'rollup', profile, by: ['prompt'], rows: rollupRows(rows, (r) => ({ prompt: r.prompt_id })) }]);
     const nodes = new Map();
     const info = db.prepare("SELECT id, kind, parent_id, tags FROM nodes WHERE kind != 'request'").all();
     for (const n of info) nodes.set(n.id, { id: n.id, kind: n.kind, parent: n.parent_id, tags: tagsOf(n), measures: {} });
@@ -96,7 +122,7 @@ export function exportViews(db, { profile, out, ledger = null, version = '0.0.0'
   const cal = calibrate(db);
   const manifest = {
     schema, kind: 'manifest', profile, generatedAt: now(), generator: { name: 'ai-execution-telemetry', version },
-    schemas: { facts: 'facts/v1', store: schemaState(db).version },
+    schemas: { facts: 'facts/v1.1', store: schemaState(db).version },
     estimators: db.prepare('SELECT DISTINCT estimator FROM facts WHERE estimator IS NOT NULL ORDER BY estimator').all().map((r) => r.estimator),
     source: { ledgerSha256: ledgerChecksum(ledger) },
     calibration: { target: cal.maxError, steps: cal.steps, p50: cal.p50, p90: cal.p90,
