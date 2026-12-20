@@ -29,4 +29,13 @@ export const improvementEditorial: Record<(typeof improvements)[number]['slug'],
     takeaway: 'I keep the original cutoff with each record. I combine windows only after I can reconcile unique requests across them, including any reviewer activity.',
     next: 'Reconcile future prompt and delegated execution events when the provider exposes reliable ownership.',
   },
+  'keep-passing-validation-quiet': {
+    summary: 'A passing full validation printed about 100 KB that agents kept re-reading. Compact output cut the tokens an agent used to run and report it by 53%.',
+    problem: 'Every check reported each passing test and build step in full.',
+    change: 'Each gate now writes to its own log. The terminal shows one line per gate, a short excerpt when a gate fails and the path to a JSON summary. I fixed the Sass deprecations where they started, and the compiled CSS stayed byte-identical.',
+    outcome: 'Across two matched runs on each side, an agent reporting a passing full validation used 95.8k tokens instead of 205.5k. Diagnosing a planted failing test fell from 237.8k to 199.6k. Every answer was correct.',
+    investment: 'About 22.2 million tokens, almost all cached reads. Most of it came from doing the work at the end of a long session.',
+    takeaway: 'I treat everything a tool prints as context the agent pays for again on every later call. A passing check should say that it passed and where its evidence lives. A failing check should show the failure and little else.',
+    next: 'Measure the saving on ordinary delivery tasks, and start optimisation work in a fresh session to lower its one-time cost.',
+  },
 };

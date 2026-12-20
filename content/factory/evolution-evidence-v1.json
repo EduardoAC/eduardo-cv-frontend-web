@@ -74,6 +74,12 @@
       "title": "Give historical windows their own scope",
       "changedOn": "2026-12-05",
       "outcome": "Defined the accounting scope of historic observations"
+    },
+    {
+      "slug": "keep-passing-validation-quiet",
+      "title": "Keep passing validation quiet",
+      "changedOn": "2026-12-20",
+      "outcome": "An agent reporting a passing full validation used 53% fewer tokens in matched runs"
     }
   ]
 }

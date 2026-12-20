@@ -117,6 +117,26 @@ export const improvements = [
     investment: 'Shared projection and acceptance work',
     evidence: analyticsPath + '#history',
   },
+  {
+    slug: 'keep-passing-validation-quiet' as const, date: '2026-12-20',
+    title: 'Keep passing validation quiet',
+    problem: 'A passing full validation printed about 100 KB. An agent re-reads every tool result on each later call, so that output kept costing tokens after the run.',
+    rationale: 'Write each gate to its own log, print one line per gate and a bounded excerpt on failure, and fix the Sass deprecations at their source.',
+    result: 'An agent reporting a passing full validation used 53% fewer tokens in matched runs.',
+    links: ['skills/software-factory', 'agents/engineering-quality-reviewer', 'tools/verifier'],
+    source: 'scripts/factory/validate.mjs',
+    responsible: 'Owner and orchestration',
+    investment: 'About 22.2 million tokens, mostly cached reads',
+    evidence: improvementPath + '/keep-passing-validation-quiet#measurement',
+    measured: {
+      method: 'The same prompt ran twice on each side with Claude Opus 5.5 subagents, one at a time, in separate checkouts of the earlier and improved harness. Totals include input, cache writes, cache reads and output.',
+      tasks: [
+        { label: 'Run full validation and report each gate', baseline: 205476, candidate: 95792 },
+        { label: 'Diagnose one planted failing test', baseline: 237838, candidate: 199646 },
+      ],
+      breakEven: 'About 200 passing validation runs by an agent, at roughly 110,000 tokens saved each.',
+    },
+  },
 ];
 
 export const improvementLink = (slug: string) => improvementPath + '/' + slug;
