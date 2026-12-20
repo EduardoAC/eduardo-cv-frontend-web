@@ -1,0 +1,72 @@
+// Configuration: package defaults (contract/defaults.v0.json) plus an optional project file,
+// .ai-execution-telemetry.json, found with --project or upward from the working directory.
+// Lists append to the defaults; objects override them key by key.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { contractDir, loadSchema, validate } from './contract/validate.mjs';
+
+export const projectFileName = '.ai-execution-telemetry.json';
+export const defaultHome = () => path.join(os.homedir(), '.local', 'share', 'ai-execution-telemetry');
+const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
+export const loadDefaults = () => readJson(path.join(contractDir, 'defaults.v0.json'));
+
+const configError = (message) => Object.assign(Error(message), { code: 'config' });
+
+export function findProjectFile(start) {
+  for (let dir = path.resolve(start); ; dir = path.dirname(dir)) {
+    const file = path.join(dir, projectFileName);
+    if (fs.existsSync(file)) return file;
+    if (path.dirname(dir) === dir) return null;
+  }
+}
+
+function projectFile(project, cwd) {
+  if (!project) return findProjectFile(cwd);
+  const target = path.resolve(cwd, project);
+  const file = fs.existsSync(target) && fs.statSync(target).isDirectory() ? path.join(target, projectFileName) : target;
+  if (!fs.existsSync(file)) throw configError(`No project file at ${file}`);
+  return file;
+}
+
+const expand = (value, root) => value.startsWith('~/') || value === '~'
+  ? path.join(os.homedir(), value.slice(1)) : path.resolve(root, value);
+
+export function mergeConfig(defaults, project = {}) {
+  const merged = { ...defaults };
+  for (const [key, value] of Object.entries(project)) {
+    if (key === '$schema') continue;
+    if (Array.isArray(value)) merged[key] = [...(defaults[key] ?? []), ...value];
+    else if (value && typeof value === 'object' && defaults[key] && typeof defaults[key] === 'object') merged[key] = { ...defaults[key], ...value };
+    else merged[key] = value;
+  }
+  return merged;
+}
+
+// Compiled rules: the regexes the estimator and the gate use.
+export function compileRules(config) {
+  const regex = (pattern) => { try { return new RegExp(pattern); } catch { throw configError(`Invalid pattern ${pattern}`); } };
+  return {
+    tools: config.telemetryTools.map((rule) => ({ ...rule, regex: regex(rule.pattern) })),
+    instructions: config.instructions.map((rule) => ({ ...rule, regex: regex(rule.pattern) })),
+    workPaths: config.workPaths.map(regex),
+    bytesPerToken: config.bytesPerToken, weights: config.weights, gate: config.gate,
+  };
+}
+
+// Home: --home, then AIET_HOME, then the project's home, then ~/.local/share/ai-execution-telemetry.
+export function loadConfig({ project = null, cwd = process.cwd(), env = process.env, home = null } = {}) {
+  const file = projectFile(project, cwd);
+  let document = {};
+  if (file) {
+    try { document = readJson(file); } catch (error) { throw configError(`${file}: ${error.message}`); }
+    const errors = validate(loadSchema('project-config'), document);
+    if (errors.length) throw configError(`${file}: ${errors.slice(0, 3).join('; ')}`);
+  }
+  const root = file ? path.dirname(file) : path.resolve(cwd);
+  const config = mergeConfig(loadDefaults(), document);
+  const resolvedHome = home ? path.resolve(cwd, home) : env.AIET_HOME ? path.resolve(cwd, env.AIET_HOME)
+    : document.home ? expand(document.home, root) : defaultHome();
+  return { home: resolvedHome, root, projectFile: file, config, rules: compileRules(config),
+    ledger: config.ledger ? expand(config.ledger.path, root) : null };
+}
