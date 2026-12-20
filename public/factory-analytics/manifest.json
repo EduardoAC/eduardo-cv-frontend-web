@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "snapshotId": "fe522047b8efd3510cc8bb15c52839f4eb01ef2f45a751c0549c3d115e8ab4cf",
-  "cutoffUtc": "2026-12-19T12:00:00.000Z",
-  "generatedAtUtc": "2026-12-19T12:00:00.000Z",
+  "snapshotId": "d1ee0a5e4a740ee3460a6ac88f9a1215128fdef8a124aa9a8c35b9a36af67d07",
+  "cutoffUtc": "2026-12-20T16:00:00.000Z",
+  "generatedAtUtc": "2026-12-20T16:00:00.000Z",
   "datasets": {
     "agents/design-style-reviewer/activity.json": {
       "file": "assets/b9a8afa451726938297b0b22f653cec173ae93c09f1485f5ebfafcc66f5dc43c.json",
@@ -210,13 +210,13 @@
       "schemaVersion": 1
     },
     "analytics/capability-breakdown.json": {
-      "file": "assets/f93a17d92138ed8e27b806bb54d63a228150be47d7f15ee003141c001cd73095.json",
-      "sha256": "f93a17d92138ed8e27b806bb54d63a228150be47d7f15ee003141c001cd73095",
+      "file": "assets/11dc34e16df1a11073c86ce7ee44ee3e3cc273d27aca965759cbef1494be83c4.json",
+      "sha256": "11dc34e16df1a11073c86ce7ee44ee3e3cc273d27aca965759cbef1494be83c4",
       "schemaVersion": 1
     },
     "analytics/categories.json": {
-      "file": "assets/00d22d2ecb8664d97484322d00db7c4f60cdc788ad1e9e7176c3252c38123b65.json",
-      "sha256": "00d22d2ecb8664d97484322d00db7c4f60cdc788ad1e9e7176c3252c38123b65",
+      "file": "assets/5afa3c99f7b4f1e1a070c98e299b4284f2af79b8b776431fb5044d80059c8d2e.json",
+      "sha256": "5afa3c99f7b4f1e1a070c98e299b4284f2af79b8b776431fb5044d80059c8d2e",
       "schemaVersion": 1
     },
     "analytics/efficiency-evidence.json": {
@@ -225,28 +225,33 @@
       "schemaVersion": 1
     },
     "analytics/evolution.json": {
-      "file": "assets/3c8906dec172219e75c661674f8c4e62495fd161dca4f553739e301eaa309144.json",
-      "sha256": "3c8906dec172219e75c661674f8c4e62495fd161dca4f553739e301eaa309144",
+      "file": "assets/09cca958418bdadc227b483a9ec5efda66ec30919b631543a8fde7a597d7e3bd.json",
+      "sha256": "09cca958418bdadc227b483a9ec5efda66ec30919b631543a8fde7a597d7e3bd",
       "schemaVersion": 1
     },
     "analytics/historical-consumption.json": {
-      "file": "assets/20c68c8c97d235471a39c16ccc2990cea035f278e3b2d127028da30f1d768811.json",
-      "sha256": "20c68c8c97d235471a39c16ccc2990cea035f278e3b2d127028da30f1d768811",
+      "file": "assets/9d3cc1624fa1090ea35bcc865e7f9a4ae36f8462d88cdfa65561d9bbf2333807.json",
+      "sha256": "9d3cc1624fa1090ea35bcc865e7f9a4ae36f8462d88cdfa65561d9bbf2333807",
       "schemaVersion": 1
     },
     "analytics/measured-archive.json": {
-      "file": "assets/933eebbf56d55a11dc291aef8ed87a4b54301ea34d3d37818fd458ba3d2ff8f3.json",
-      "sha256": "933eebbf56d55a11dc291aef8ed87a4b54301ea34d3d37818fd458ba3d2ff8f3",
+      "file": "assets/efea34bcf066026ca137ef6c64705bd9a481eea6b4f1bfa6912546ef468c1d50.json",
+      "sha256": "efea34bcf066026ca137ef6c64705bd9a481eea6b4f1bfa6912546ef468c1d50",
       "schemaVersion": 1
     },
     "analytics/published-prompts.json": {
-      "file": "assets/5238cca87856a9a73bbba3b56aa9364040b5b76e5ced1e2b83713f8c0d79a2c5.json",
-      "sha256": "5238cca87856a9a73bbba3b56aa9364040b5b76e5ced1e2b83713f8c0d79a2c5",
+      "file": "assets/5abba02b9f283adeb435e11bc3d74465db83cbf20b6774394b2db9cc1c5a0c7a.json",
+      "sha256": "5abba02b9f283adeb435e11bc3d74465db83cbf20b6774394b2db9cc1c5a0c7a",
+      "schemaVersion": 1
+    },
+    "analytics/token-attribution.json": {
+      "file": "assets/68cc8c9cfe176c46d9fab3a3859d4958566b717a4caae168619f08f1f855b087.json",
+      "sha256": "68cc8c9cfe176c46d9fab3a3859d4958566b717a4caae168619f08f1f855b087",
       "schemaVersion": 1
     },
     "overview/average-tokens.json": {
-      "file": "assets/42a0fe0d8e151fbdd628adcd6363bde6256532018886d0b2ba11b0e06efa5ae9.json",
-      "sha256": "42a0fe0d8e151fbdd628adcd6363bde6256532018886d0b2ba11b0e06efa5ae9",
+      "file": "assets/0023e1bad2b540807b41b13dd065453a7a563c514ba277d955159ce2c0acea1f.json",
+      "sha256": "0023e1bad2b540807b41b13dd065453a7a563c514ba277d955159ce2c0acea1f",
       "schemaVersion": 1
     },
     "overview/original-evolution-agents.json": {
@@ -545,8 +550,8 @@
       "schemaVersion": 1
     },
     "tools/index.json": {
-      "file": "assets/126de1403e231926c8f6c7020d3ba75dcf56ca3ac7b3b192b3660847e76fc520.json",
-      "sha256": "126de1403e231926c8f6c7020d3ba75dcf56ca3ac7b3b192b3660847e76fc520",
+      "file": "assets/30f9d7813465d6fc97b644bfec57adc01b9b13ec37c6106c0d9cb8b7ec4f8937.json",
+      "sha256": "30f9d7813465d6fc97b644bfec57adc01b9b13ec37c6106c0d9cb8b7ec4f8937",
       "schemaVersion": 1
     },
     "tools/report/activity.json": {
@@ -575,8 +580,8 @@
       "schemaVersion": 1
     },
     "tools/shell/activity.json": {
-      "file": "assets/b67afa6af34b624ec33508921c55a26b9298dfa756abed8e60053af41af44419.json",
-      "sha256": "b67afa6af34b624ec33508921c55a26b9298dfa756abed8e60053af41af44419",
+      "file": "assets/ae45542e23fc5a6ca214e14e606ea71fc837d78c324b58140d6876d8858e876c.json",
+      "sha256": "ae45542e23fc5a6ca214e14e606ea71fc837d78c324b58140d6876d8858e876c",
       "schemaVersion": 1
     },
     "tools/shell/agents.json": {
@@ -585,13 +590,13 @@
       "schemaVersion": 1
     },
     "tools/shell/cost.json": {
-      "file": "assets/ee17af6c39407ee40a4262c7821046d3024ba11885778a47931efa6be1c1cfed.json",
-      "sha256": "ee17af6c39407ee40a4262c7821046d3024ba11885778a47931efa6be1c1cfed",
+      "file": "assets/1966aa3de29645f18a0e22fbcffa39a7b2feb979994937ef74c140622d83146d.json",
+      "sha256": "1966aa3de29645f18a0e22fbcffa39a7b2feb979994937ef74c140622d83146d",
       "schemaVersion": 1
     },
     "tools/shell/overview.json": {
-      "file": "assets/4adc8bcdb78b4c6cddc41d6bc307593966d6cdc301ec5d1982c555abd1f0bdbd.json",
-      "sha256": "4adc8bcdb78b4c6cddc41d6bc307593966d6cdc301ec5d1982c555abd1f0bdbd",
+      "file": "assets/add4c4bf73ad23f2db1525548082bb10f33180d71112b29b7fd83097c67eb1d0.json",
+      "sha256": "add4c4bf73ad23f2db1525548082bb10f33180d71112b29b7fd83097c67eb1d0",
       "schemaVersion": 1
     },
     "tools/shell/skills.json": {
