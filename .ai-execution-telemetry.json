@@ -16,7 +16,7 @@
   ],
   "instructions": [
     { "file": "AGENTS.md", "clients": ["claude-code", "codex"], "pattern": "Stop hook|token usage" },
-    { "file": "CLAUDE.md", "clients": ["claude-code"], "pattern": "token usage|~/\\.software-factory|factory:capture:health" }
+    { "file": "CLAUDE.md", "clients": ["claude-code"], "pattern": "token usage|~/\\.software-factory|factory:capture:health|telemetry and reports never go into Git" }
   ],
   "workPaths": ["(?:^|/)scripts/factory/", "(?:^|/)packages/ai-execution-telemetry/", "(?:^|/)tests/factory-", "(?:^|/)\\.ai-execution-telemetry\\.json$"],
   "gate": { "prompts": 5, "telemetryCalls": 0, "cacheReadPerRequest": 50, "cache_write": 200, "output": 0, "uncached": 0 },

@@ -139,3 +139,24 @@ test('summaries need a terminal prompt with a total and fit in five lines', () =
   assert.ok(lines.length <= 5);
   assert.match(lines.at(-1), /unavailable/);
 });
+
+// Every always-loaded line about telemetry is tagged by an instruction rule for each client that loads its
+// file, so the instruction share and the self-cost gate see all of it.
+test('every always-loaded telemetry instruction line matches an instruction rule', () => {
+  const loaded = { 'AGENTS.md': ['claude-code', 'codex'], 'CLAUDE.md': ['claude-code'] };
+  const telemetry = /telemetry|token usage|\.software-factory\//i;
+  // Not telemetry instructions: a pointer to the review contracts, which name telemetry among other evidence.
+  const pointers = ['for evidence, role and telemetry contracts'];
+  let checked = 0;
+  for (const [file, clients] of Object.entries(loaded)) {
+    for (const line of fs.readFileSync(path.join(project, file), 'utf8').split('\n')) {
+      if (!telemetry.test(line) || pointers.some((text) => line.includes(text))) continue;
+      checked++;
+      for (const client of clients) {
+        assert.ok(config.instructions.some((rule) => rule.file === file && rule.clients.includes(client) && new RegExp(rule.pattern).test(line)),
+          `${file} (${client}): ${line.slice(0, 60)}`);
+      }
+    }
+  }
+  assert.ok(checked >= 2);
+});
