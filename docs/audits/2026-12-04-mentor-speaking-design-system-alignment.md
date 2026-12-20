@@ -50,7 +50,7 @@ The source tokens resolve in both themes without Mentor-specific palette overrid
 Detailed screenshots, paired comparisons and the computed-test capture summary are in [`/private/tmp/mentor-colour-alignment-2026-12-04/captures/`](/private/tmp/mentor-colour-alignment-2026-12-04/captures/). The reusable check requires a running local preview, for example:
 
 ```sh
-MENTOR_DESIGN_BASE_URL=http://127.0.0.1:3000 node --test tests/mentor-design-consistency.test.mjs
+MENTOR_DESIGN_BASE_URL=http://127.0.0.1:3000 node --test tests/review/mentor-design-consistency.test.mjs
 ```
 
 ## Usage measurement

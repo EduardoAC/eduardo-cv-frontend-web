@@ -92,6 +92,11 @@ If you want to run visual regression tests on a new machine, install Playwright 
 npx playwright install
 ```
 
+Lost Pixel is opt-in. Run `npm run test:visual` against an existing export. No validation profile or CI workflow runs it until two known issues are fixed and the baseline is re-approved:
+
+- The baseline is stale. Main reports 56 differences, and 4 `projects` references are missing because the shots still use the old `my-projects` name.
+- Captures are not deterministic. Shooting the same export twice changed 19 of 60 screenshots. Make the captures stable before you regenerate or approve any baseline.
+
 ### Optional Environment Variables
 
 - `NEXT_PUBLIC_BASE_URL`: overrides the canonical host used for metadata, sitemap, and robots output. If omitted, the production domain is used.
@@ -132,11 +137,11 @@ Deployment is currently handled through [`.github/workflows/deploy-cloudflare.ym
 
 1. installs dependencies with `npm ci`
 2. runs `npm run lint`
-3. runs `npm run typecheck`
-4. runs `npm run worker:typecheck`
-5. runs the service worker migration tests
-6. runs `npm run build`
-7. installs Chromium and runs `npm run test:speaker`
+3. runs `npm run worker:typecheck`
+4. runs the service worker migration tests
+5. runs `npm run build`
+6. checks the generated application types with `npm run typecheck:app`
+7. installs Chromium and runs the browser and export test groups
 8. runs `npm run generate-csp-hashes`
 9. deploys `./dist` to Cloudflare Pages
 10. deploys the subscription worker with Wrangler
@@ -160,8 +165,19 @@ The legacy hostname now redirects to `https://eduardoac.dev` and is no longer de
 | `npm run speaker:check` | Builds the static export and runs speaking acceptance and Chromium checks |
 | `npm run speaker:verify` | Rechecks the current speaking export without rebuilding. Use `-- --json` for findings or `-- --plan <file>` for a dry-run route move |
 | `npm run serve` | Serves the static `dist/` export locally |
-| `npm run lint` | Runs ESLint across the app, shared components, libraries, and instrumentation files |
-| `npm run typecheck` | Generates Next.js route types and runs `tsc --noEmit` |
+| `npm run format:check` | Checks the managed configuration, Vitest config and UI integration tests. `npm run format` writes the same scope |
+| `npm run lint` | Runs type-aware Oxlint over app, scripts, tests and Workers, then the remaining ESLint compatibility rules. `npm run lint:fix` applies safe fixes |
+| `npm run typecheck` | Prepares generated inputs and checks app and Worker projects with native TypeScript |
+| `npm test` | Runs the required behavioral groups against an existing export. Lost Pixel is opt-in through `test:visual` |
+| `npm run test:factory` | Discovers Factory suites through their directory or filename prefix |
+| `npm run test:integration` | Runs Node export contracts and Vitest UI integration. Use `test:integration:node` or `test:integration:ui` for a focused run |
+| `npm run test:browser` | Runs browser and release suites against the export |
+| `npm run test:review` | Runs historical review suites separately. Some Mentoring assertions describe the older archive. Set `MENTOR_DESIGN_BASE_URL` for the served design comparison |
+| `npm run test:visual` | Runs Lost Pixel against an owned preview of the export |
+| `npm run validate:fast` | Checks formatting and native lint. Append `-- tests/file.test.mjs` for focused Node tests |
+| `npm run validate:impacted` | Adds affected suites from the working tree and the merge base with `origin/main`. Use `-- --base <ref>` to compare another base |
+| `npm run validate:full` | Runs the pull-request quality gates, including both speaking enquiry configurations. Lost Pixel is not part of it |
+| `npm run validate:visual` | Opt-in. Starts an owned preview of the existing export, runs Lost Pixel and closes the preview |
 | `npm run blog:validate` | Regenerates blog artefacts and validates markdown, images, and manifest integrity |
 | `npm run blog:verify` | Verifies the built blog output in `dist/` |
 | `npm run blog:report` | Prints benchmark and size information for the blog export |
@@ -175,14 +191,14 @@ The legacy hostname now redirects to `https://eduardoac.dev` and is no longer de
 | `npm run worker:deploy` | Deploys the subscription worker with Wrangler |
 | `npm run generate-csp-hashes` | Generates suggested CSP hashes for deployment |
 
+Full local validation needs Playwright Chromium and a free local port 3000. Use `validate:full -- --deploy` to run the deployment checks locally. GitHub Actions runs the equivalent gates as named steps so each check has its own duration, log and result.
+
 ## Maintenance Notes
 
 - Treat blog file names as public URLs. Renaming a file in `content/posts/` changes the route.
 - Do not hand edit `generated/` or `public/generated/blog-images/`. Regenerate them through the scripts.
-- `npm run build` is the safest pre-merge or pre-deploy check because it exercises the blog pipeline end to end.
 - Keep [`public/_redirects`](./public/_redirects) in sync when route names change or legacy URLs need preserving.
 - The contact page exists, but the worker-backed integration currently applies to the newsletter flow. Future documentation should keep that distinction clear.
-- Visual regression expects a local site on port `3000` and Playwright browsers to be installed.
 
 ## Roadmap
 

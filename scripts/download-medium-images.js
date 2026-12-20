@@ -122,5 +122,8 @@ async function downloadImages() {
 
 // Run the script
 if (require.main === module) {
-  downloadImages();
+  downloadImages().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
 } 

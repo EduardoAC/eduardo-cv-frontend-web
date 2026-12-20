@@ -24,7 +24,7 @@ When cleaning branches, verify their changes against the current target; ancestr
 
 ## Context and evidence controls
 
-Start native usage capture before loading substantial context. Read applicable instructions, the active contract and latest handoff. Discover specialists from tracked summaries. Open only the relevant rules and bounded references. Use deterministic selectors and filtered results for evidence. Reuse validation when source, configuration, runtime, assets and contract identities support it.
+Start native usage capture before loading substantial context. Read applicable instructions, the active contract and latest handoff. Discover specialists from tracked summaries. Open only the relevant rules and bounded references. Use deterministic selectors and filtered results for evidence. Use the [repository validation profiles](../../../.codex/factory/VALIDATION-STRATEGY.md#repository-commands) and reuse evidence only when its relevant inputs and contract still match.
 
 When the impact is explicit, use `python3 .codex/factory/tools/plan.py --impact <impact> --compact --learning-context` for a bounded handoff. It preserves the full routing plan and selects tagged project lessons. For release work, explicit learning reviews or ambiguous scope, use the full tracked learning source. Compare the retrieval payload independently of provider tokens and quality outcomes.
 

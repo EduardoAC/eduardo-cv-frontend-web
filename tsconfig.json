@@ -1,6 +1,8 @@
 {
   "compilerOptions": {
-    "target": "es5",
+    "target": "ES2015",
+    "allowArbitraryExtensions": true,
+    "noUncheckedSideEffectImports": true,
     "lib": [
       "dom",
       "dom.iterable",
@@ -33,6 +35,8 @@
   },
   "include": [
     "next-env.d.ts",
+    "**/*.mts",
+    "**/*.cts",
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
@@ -42,6 +46,7 @@
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "workers"
   ]
 }

@@ -5,7 +5,7 @@ description: Verify browser output, screenshot differences and protected routes 
 
 # Visual regression
 
-Use native captures. Compare against the reviewed revision and name the protected regions or interactions before editing. Pin capture conditions and include meaningful states. Read [Protected sections](references/protected-sections.md) for scoped baseline comparison.
+Use native captures. Compare against the reviewed revision and name the protected regions or interactions before editing. Pin capture conditions and include meaningful states. Before approving or replacing a baseline, capture the same export twice. Any run-to-run difference makes the comparison diagnostic, not a gate. Lost Pixel is opt-in (`npm run test:visual`) until its baseline is re-approved. Read [Protected sections](references/protected-sections.md) for scoped baseline comparison.
 
 For material design, verify [current authority](../web-experience-design/SKILL.md#visual-authority) and protected regression separately. Before/after equality can establish stability. Conformance requires an accepted reference and target comparison in the relevant viewport and theme. Record intentional differences and retain historical evidence until baseline approval.
 

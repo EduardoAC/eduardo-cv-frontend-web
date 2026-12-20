@@ -11,8 +11,8 @@ async function extractHashesFromFile(filePath: string): Promise<void> {
   let match: RegExpExecArray | null;
 
   while ((match = scriptRegex.exec(content))) {
-    const scriptContent = match[1].trim();
-    if (!scriptContent) continue;
+    const scriptContent = match[1];
+    if (!scriptContent.trim()) continue;
 
     const hash = createHash('sha256')
       .update(scriptContent, 'utf8')
@@ -37,18 +37,19 @@ async function walkDirectory(dirPath: string): Promise<void> {
   }
 }
 
-// Run script
-(async () => {
+async function main(): Promise<void> {
   await walkDirectory(exportDir);
-})();
+  const scriptSources = [
+    "'self'",
+    'https://static.cloudflareinsights.com',
+    ...Array.from(hashes).sort(),
+  ];
 
-const scriptSources = [
-  "'self'",
-  'https://static.cloudflareinsights.com',
-  ...Array.from(hashes)
-];
+  console.log('\n✅ Suggested CSP directive for Cloudflare:\n');
+  console.log(`script-src ${scriptSources.join(' ')};`);
+}
 
-const cspHeader = `script-src ${scriptSources.join(' ')};`;
-
-console.log('\n✅ Suggested CSP directive for Cloudflare:\n');
-console.log(cspHeader);
+main().catch((error: unknown) => {
+  console.error(error);
+  process.exitCode = 1;
+});

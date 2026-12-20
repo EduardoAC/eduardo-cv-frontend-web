@@ -6,6 +6,10 @@ const nextConfig = {
   output: 'export',
   distDir: 'dist',
   outputFileTracingRoot: path.resolve(__dirname),
+  ...(process.env.npm_lifecycle_event === 'typecheck:prepare' &&
+    process.env.FACTORY_TYPEGEN === '1' && {
+      typescript: { tsconfigPath: 'generated/next-typegen.tsconfig.json' },
+    }),
   sassOptions: {
     includePaths: ['./styles', './app'],
   },
