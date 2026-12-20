@@ -9,7 +9,8 @@ const measures = facts['x-measures'];
 const fixtureDir = path.join(contractDir, 'fixtures');
 const fixtures = fs.readdirSync(fixtureDir).filter((f) => f.endsWith('.json'))
   .map((f) => ({ file: f, doc: JSON.parse(fs.readFileSync(path.join(fixtureDir, f), 'utf8')) }));
-const inputMeasures = ['tokens.uncached', 'tokens.cache_read', 'tokens.cache_write', 'tokens.cache_write.5m', 'tokens.cache_write.1h'];
+// Input base measures: the TTL parts are subsets of tokens.cache_write and never add to it.
+const inputMeasures = ['tokens.uncached', 'tokens.cache_read', 'tokens.cache_write'];
 
 test('every schema declares $schema and a versioned $id', () => {
   for (const name of ['facts', 'export', 'cli', 'project-config']) {
@@ -22,6 +23,22 @@ test('every schema declares $schema and a versioned $id', () => {
 test('the measure enum and x-measures agree, and every unit is declared', () => {
   assert.deepEqual(Object.keys(measures).sort(), [...facts.$defs.measure.enum].sort());
   for (const { unit } of Object.values(measures)) assert.ok(facts.$defs.unit.enum.includes(unit));
+});
+
+test('every measure has a role over declared measures, and a partition sums to its base', () => {
+  for (const [measure, { role, partitionedBy }] of Object.entries(measures)) {
+    assert.match(role, /^(base|subset_of:[\w.]+|derived_from:[\w.]+(,[\w.]+)*)$/, measure);
+    for (const other of role.split(':')[1]?.split(',') ?? []) assert.ok(measures[other], `${measure} refers to ${other}`);
+    for (const part of partitionedBy ?? []) assert.equal(measures[part].role, `subset_of:${measure}`, `${part} partitions ${measure}`);
+  }
+  assert.equal(measures['tokens.reasoning'].role, 'subset_of:tokens.output');
+  assert.match(measures['tokens.input_equivalent'].role, /^derived_from:/);
+  for (const doc of fixtures.map((f) => f.doc)) {
+    for (const r of doc.input.requests) {
+      const parts = (r.native['tokens.cache_write.5m'] ?? 0) + (r.native['tokens.cache_write.1h'] ?? 0);
+      if ('tokens.cache_write.5m' in r.native) assert.equal(r.native['tokens.cache_write'], parts, `${doc.fixture} ${r.id} base`);
+    }
+  }
 });
 
 test('package defaults follow the project-config schema', () => {

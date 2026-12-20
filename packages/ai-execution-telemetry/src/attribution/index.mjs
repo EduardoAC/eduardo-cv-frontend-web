@@ -2,6 +2,7 @@
 // facts (output, writes, uncached of the content they originate), segments once per (stream, content_key), split
 // offsets per request and per-(prompt, node, measure) aggregates. Callers run it inside one transaction.
 import { measures } from './apportion.mjs';
+import { withBases } from '../contract/measures.mjs';
 import { processRequest } from './context.mjs';
 
 const nativeMeasures = [['read', measures.read], ['write1h', measures.write1h], ['write5m', measures.write5m],
@@ -10,9 +11,10 @@ const executionKinds = new Set(['workflow', 'prompt', 'phase', 'agent', 'skill',
 const unitOf = (measure) => (measure === 'tokens.input_equivalent' ? 'input_token_equivalent' : 'token');
 const worse = (a, b, order) => (order.indexOf(a) >= order.indexOf(b) ? a : b);
 
-// Native facts of a request. TTL-reported clients get the 1h/5m measures, others tokens.cache_write.
+// Native facts of a request. Every client gets tokens.cache_write; TTL-reported clients also get its 1h/5m parts.
 export function requestFacts(request) {
   const facts = [];
+  const values = {};
   for (const [name, measure] of nativeMeasures) {
     if (measure === measures.write && request.ttlReported) continue;
     if ((measure === measures.write1h || measure === measures.write5m) && !request.ttlReported) continue;
@@ -21,8 +23,9 @@ export function requestFacts(request) {
       if (name === 'reasoning') facts.push({ measure, value: null, coverage: 'none', reason: request.reasoningReason ?? 'reasoning_not_reported' });
       continue;
     }
-    if (value) facts.push({ measure, value, coverage: 'full', reason: null });
+    if (value) values[measure] = value;
   }
+  for (const [measure, value] of Object.entries(withBases(values))) facts.push({ measure, value, coverage: 'full', reason: null });
   return facts;
 }
 

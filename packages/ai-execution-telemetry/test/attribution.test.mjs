@@ -5,6 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { apportion, layoutShares, splitOffsets } from '../src/attribution/apportion.mjs';
 import { newStream } from '../src/attribution/context.mjs';
+import { isBase } from '../src/contract/measures.mjs';
 import { requestShares } from '../src/attribution/drilldown.mjs';
 import { createIndexer } from '../src/attribution/index.mjs';
 import { openStore, transaction } from '../src/store/store.mjs';
@@ -35,10 +36,11 @@ test('apportion gives exact integer shares, remainders to the largest fractions,
   assert.deepEqual(apportion(5, [0, 0]), [0, 0]);
   const offsets = splitOffsets({ read: 5, write1h: 3, write5m: 0, uncached: 2 }, true);
   assert.deepEqual(layoutShares([{ size: 6 }, { size: 4 }], offsets, true),
-    [{ 'tokens.cache_read': 5, 'tokens.cache_write.1h': 1 }, { 'tokens.cache_write.1h': 2, 'tokens.uncached': 2 }]);
-  // Segments larger than the native input are scaled down; shares still sum to the input.
+    [{ 'tokens.cache_read': 5, 'tokens.cache_write.1h': 1, 'tokens.cache_write': 1 },
+      { 'tokens.cache_write.1h': 2, 'tokens.cache_write': 2, 'tokens.uncached': 2 }]);
+  // Segments larger than the native input are scaled down; base shares still sum to the input.
   const scaled = layoutShares([{ size: 6 }, { size: 6 }], offsets, true);
-  assert.equal(scaled.flatMap(Object.values).reduce((a, b) => a + b, 0), 10);
+  assert.equal(scaled.flatMap((s) => Object.entries(s)).filter(([m]) => isBase(m)).reduce((a, [, b]) => a + b, 0), 10);
 });
 
 for (const doc of loadFixtures()) {

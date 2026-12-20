@@ -14,7 +14,7 @@
     "requests": [
       {
         "id": "r1", "parent": "p/main", "chain": "main", "at": "2026-01-01T00:00:00Z",
-        "native": { "tokens.uncached": 0, "tokens.cache_read": 0, "tokens.cache_write.5m": 1020, "tokens.cache_write.1h": 0, "tokens.output": 40, "tokens.reasoning": null },
+        "native": { "tokens.uncached": 0, "tokens.cache_read": 0, "tokens.cache_write": 1020, "tokens.cache_write.5m": 1020, "tokens.cache_write.1h": 0, "tokens.output": 40, "tokens.reasoning": null },
         "nativeReasons": { "tokens.reasoning": "reasoning_not_reported" },
         "context": [
           { "id": "s:sys", "kind": "system", "origin": null, "tokens": 800 },
@@ -25,7 +25,7 @@
       },
       {
         "id": "r2", "parent": "p/main", "chain": "main", "at": "2026-01-01T00:00:30Z",
-        "native": { "tokens.uncached": 30, "tokens.cache_read": 800, "tokens.cache_write.5m": 270, "tokens.cache_write.1h": 0, "tokens.output": 10, "tokens.reasoning": null },
+        "native": { "tokens.uncached": 30, "tokens.cache_read": 800, "tokens.cache_write": 270, "tokens.cache_write.5m": 270, "tokens.cache_write.1h": 0, "tokens.output": 10, "tokens.reasoning": null },
         "nativeReasons": { "tokens.reasoning": "reasoning_not_reported" },
         "context": [
           { "id": "s:sys", "kind": "system", "origin": null, "tokens": 800 },
@@ -41,41 +41,51 @@
   "expected": {
     "facts": [
       ["r1", "tokens.cache_write.5m", 1020, "native", "full", null],
+      ["r1", "tokens.cache_write", 1020, "native", "full", null],
       ["r1", "tokens.output", 40, "native", "full", null],
       ["r1", "tokens.reasoning", null, "native", "none", "reasoning_not_reported"],
       ["r2", "tokens.uncached", 30, "native", "full", null],
       ["r2", "tokens.cache_read", 800, "native", "full", null],
       ["r2", "tokens.cache_write.5m", 270, "native", "full", null],
+      ["r2", "tokens.cache_write", 270, "native", "full", null],
       ["r2", "tokens.output", 10, "native", "full", null],
       ["r2", "tokens.reasoning", null, "native", "none", "reasoning_not_reported"],
       ["p", "tokens.cache_write.5m", 40, "apportioned", "full", null],
+      ["p", "tokens.cache_write", 40, "apportioned", "full", null],
       ["t:edit", "tokens.output", 40, "apportioned", "full", null],
       ["t:edit", "tokens.cache_write.5m", 40, "apportioned", "full", null],
+      ["t:edit", "tokens.cache_write", 40, "apportioned", "full", null],
       ["t:edit", "tokens.uncached", 30, "apportioned", "full", null],
       ["p/main", "tokens.output", 10, "apportioned", "full", null]
     ],
     "shares": [
       ["r1", "s:sys", "tokens.cache_write.5m", 800, "apportioned", "full", null],
+      ["r1", "s:sys", "tokens.cache_write", 800, "apportioned", "full", null],
       ["r1", "s:inst1", "tokens.cache_write.5m", 200, "apportioned", "full", null],
+      ["r1", "s:inst1", "tokens.cache_write", 200, "apportioned", "full", null],
       ["r1", "s:u1", "tokens.cache_write.5m", 20, "apportioned", "full", null],
+      ["r1", "s:u1", "tokens.cache_write", 20, "apportioned", "full", null],
       ["r1", "o:edit", "tokens.output", 40, "apportioned", "full", null],
       ["r2", "s:sys", "tokens.cache_read", 800, "apportioned", "full", null],
       ["r2", "s:inst2", "tokens.cache_write.5m", 210, "apportioned", "full", null],
+      ["r2", "s:inst2", "tokens.cache_write", 210, "apportioned", "full", null],
       ["r2", "s:u1", "tokens.cache_write.5m", 20, "apportioned", "full", null],
+      ["r2", "s:u1", "tokens.cache_write", 20, "apportioned", "full", null],
       ["r2", "s:a1-edit", "tokens.cache_write.5m", 40, "apportioned", "full", null],
+      ["r2", "s:a1-edit", "tokens.cache_write", 40, "apportioned", "full", null],
       ["r2", "s:edit-result", "tokens.uncached", 30, "apportioned", "full", null],
       ["r2", "o:text", "tokens.output", 10, "apportioned", "full", null]
     ],
     "rebuilds": [
-      { "request": "r2", "segment": "s:u1", "cause": "prefix_change", "measure": "tokens.cache_write.5m", "value": 20 }
+      { "request": "r2", "segment": "s:u1", "cause": "prefix_change", "measure": "tokens.cache_write", "value": 20 }
     ],
     "scope": {
-      "p": { "tokens.uncached": 30, "tokens.cache_read": 800, "tokens.cache_write.5m": 1290, "tokens.output": 50, "tokens.reasoning": null },
+      "p": { "tokens.uncached": 30, "tokens.cache_read": 800, "tokens.cache_write": 1290, "tokens.cache_write.5m": 1290, "tokens.output": 50, "tokens.reasoning": null },
       "t:edit": {  }
     },
     "origin": {
-      "t:edit": { "tokens.output": 40, "tokens.cache_write.5m": 40, "tokens.uncached": 30 },
-      "p": { "tokens.cache_write.5m": 40 },
+      "t:edit": { "tokens.output": 40, "tokens.cache_write": 40, "tokens.cache_write.5m": 40, "tokens.uncached": 30 },
+      "p": { "tokens.cache_write": 40, "tokens.cache_write.5m": 40 },
       "p/main": { "tokens.output": 10 }
     }
   }

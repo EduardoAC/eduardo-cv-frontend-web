@@ -2,7 +2,8 @@
 // Nothing per request x segment is stored; these shares equal the ones the indexer aggregated.
 import { layoutShares, measures } from './apportion.mjs';
 
-const writeMeasures = new Set([measures.write1h, measures.write5m, measures.write]);
+// Rebuilds count the cache-write base only; its TTL parts are subsets of it.
+const writeMeasures = new Set([measures.write]);
 
 export function requestShares(db, requestId) {
   const split = db.prepare('SELECT * FROM request_splits WHERE request_id = ?').get(requestId);

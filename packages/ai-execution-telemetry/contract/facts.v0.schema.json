@@ -4,14 +4,14 @@
   "title": "Execution facts v0",
   "description": "Measure-agnostic facts over an attribution tree. A fact is (node, measure, unit, value, method, coverage). Requests carry native values; execution nodes carry the apportioned or estimated output, cache writes and uncached input of the content they originate. Context segments are stored once per (stream, content_key), each request keeps only its split offsets, and cache-read carry is aggregated per (prompt, node, measure); per-request segment shares are recomputed on demand and sum exactly to the native value per measure. A new measure adds rows and bumps this version, never columns.",
   "x-measures": {
-    "tokens.uncached": { "unit": "token", "description": "Input tokens neither read from nor written to the prompt cache." },
-    "tokens.cache_read": { "unit": "token", "description": "Input tokens read from the prompt cache." },
-    "tokens.cache_write": { "unit": "token", "description": "Cache writes whose TTL the client does not report. Never combined with the TTL measures on one node." },
-    "tokens.cache_write.5m": { "unit": "token", "description": "Input tokens written to the cache with a 5-minute TTL." },
-    "tokens.cache_write.1h": { "unit": "token", "description": "Input tokens written to the cache with a 1-hour TTL." },
-    "tokens.output": { "unit": "token", "description": "Output tokens, reasoning included." },
-    "tokens.reasoning": { "unit": "token", "description": "Reasoning tokens, a subset of tokens.output. Null with a reason when the client does not report them." },
-    "tokens.input_equivalent": { "unit": "input_token_equivalent", "description": "Price-weighted sum of the token classes, in uncached-input tokens. Weights, not money." }
+    "tokens.uncached": { "role": "base", "unit": "token", "description": "Input tokens neither read from nor written to the prompt cache." },
+    "tokens.cache_read": { "role": "base", "unit": "token", "description": "Input tokens read from the prompt cache." },
+    "tokens.cache_write": { "role": "base", "partitionedBy": ["tokens.cache_write.5m", "tokens.cache_write.1h"], "unit": "token", "description": "All input tokens written to the prompt cache. Where the client reports the TTL, the sum of its TTL parts, stored alongside them." },
+    "tokens.cache_write.5m": { "role": "subset_of:tokens.cache_write", "unit": "token", "description": "Input tokens written to the cache with a 5-minute TTL." },
+    "tokens.cache_write.1h": { "role": "subset_of:tokens.cache_write", "unit": "token", "description": "Input tokens written to the cache with a 1-hour TTL." },
+    "tokens.output": { "role": "base", "unit": "token", "description": "Output tokens, reasoning included." },
+    "tokens.reasoning": { "role": "subset_of:tokens.output", "unit": "token", "description": "Reasoning tokens, a subset of tokens.output. Null with a reason when the client does not report them." },
+    "tokens.input_equivalent": { "role": "derived_from:tokens.uncached,tokens.cache_read,tokens.cache_write.5m,tokens.cache_write.1h,tokens.cache_write,tokens.output", "unit": "input_token_equivalent", "description": "Price-weighted sum of the token classes, in uncached-input tokens. Weights, not money." }
   },
   "x-rules": {
     "inputOrder": "A request's context is laid out in order and split as [cache_read][cache_write.1h][cache_write.5m][uncached].",
@@ -19,6 +19,7 @@
     "output": "Output blocks share tokens.output by estimate. A redacted thinking block takes the residual (native minus visible estimates) with coverage partial and reason thinking_redacted.",
     "origin": "tool_use blocks and tool results originate at their tool node; text, thinking and compaction summaries at the request's scope parent; user text at its prompt; client text has no origin (stored under the agent's @harness bucket).",
     "rebuild": "A cache write on a segment already cached (read or written) earlier in the same context chain is a rebuild: compaction if one happened in between, else ttl_expiry if the gap since the chain's previous request exceeds the TTL of its writes, else prefix_change; unknown when the TTL is not reported. On estimated segments a rebuild is flagged only when the write exceeds the context growth by more than max(growth, min(20000, previous input / 2)).",
+    "roles": "Every measure has a role: base, subset_of:<measure> (counted inside it) or derived_from:<measures>. Totals sum base measures of one unit only; a node that stores a subset also stores its base.",
     "storage": "No per-request segment rows or nodes: segments once per (stream, content_key) with added and removed request; requests keep split offsets; carry goes to prompt_node_aggregates only.",
     "scope": "A node's scope total sums the native facts of the requests in its subtree; null if any is null.",
     "originTotal": "A node's origin total sums the segment shares whose origin is that node, per prompt in which they were incurred."

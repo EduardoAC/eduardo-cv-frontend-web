@@ -1,5 +1,6 @@
 // Integer apportioning and the context layout (contract facts/v0, x-rules inputOrder and apportion).
 // Pure functions: the indexer and the drill-down use the same code, so both give the same shares.
+import { withBases } from '../contract/measures.mjs';
 
 export const measures = {
   read: 'tokens.cache_read', write1h: 'tokens.cache_write.1h', write5m: 'tokens.cache_write.5m',
@@ -28,7 +29,8 @@ export function splitOffsets(native, ttlReported) {
   return { read, write1h, write5m, input: write5m + (native.uncached ?? 0) };
 }
 
-// Shares of each segment (in context order, integer sizes) under the split offsets. The layout is scaled down to
+// Shares of each segment (in context order, integer sizes) under the split offsets, with the cache-write base
+// beside its TTL parts. The layout is scaled down to
 // the native input when the segments add up to more; positions are rounded cumulatively, so shares sum exactly.
 export function layoutShares(segments, offsets, ttlReported) {
   const total = segments.reduce((sum, s) => sum + s.size, 0);
@@ -46,7 +48,7 @@ export function layoutShares(segments, offsets, ttlReported) {
       const overlap = Math.min(end, to) - Math.max(start, from);
       if (overlap > 0) own[measure] = overlap;
     }
-    shares.push(own);
+    shares.push(ttlReported ? withBases(own) : own);
     start = end;
   }
   return shares;

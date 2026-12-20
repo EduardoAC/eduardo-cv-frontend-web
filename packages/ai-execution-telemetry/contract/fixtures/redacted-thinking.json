@@ -14,7 +14,7 @@
     "requests": [
       {
         "id": "r1", "parent": "p/main", "chain": "main", "at": "2026-01-01T00:00:00Z",
-        "native": { "tokens.uncached": 20, "tokens.cache_read": 0, "tokens.cache_write.5m": 1000, "tokens.cache_write.1h": 0, "tokens.output": 200, "tokens.reasoning": null },
+        "native": { "tokens.uncached": 20, "tokens.cache_read": 0, "tokens.cache_write": 1000, "tokens.cache_write.5m": 1000, "tokens.cache_write.1h": 0, "tokens.output": 200, "tokens.reasoning": null },
         "nativeReasons": { "tokens.reasoning": "thinking_redacted" },
         "context": [
           { "id": "s:sys", "kind": "system", "origin": null, "tokens": 1000 },
@@ -32,6 +32,7 @@
     "facts": [
       ["r1", "tokens.uncached", 20, "native", "full", null],
       ["r1", "tokens.cache_write.5m", 1000, "native", "full", null],
+      ["r1", "tokens.cache_write", 1000, "native", "full", null],
       ["r1", "tokens.output", 200, "native", "full", null],
       ["r1", "tokens.reasoning", null, "native", "none", "thinking_redacted"],
       ["p", "tokens.uncached", 20, "apportioned", "full", null],
@@ -40,6 +41,7 @@
     ],
     "shares": [
       ["r1", "s:sys", "tokens.cache_write.5m", 1000, "apportioned", "full", null],
+      ["r1", "s:sys", "tokens.cache_write", 1000, "apportioned", "full", null],
       ["r1", "s:u1", "tokens.uncached", 20, "apportioned", "full", null],
       ["r1", "o:thinking", "tokens.output", 100, "estimate", "partial", "thinking_redacted"],
       ["r1", "o:text", "tokens.output", 40, "estimate", "full", null],
@@ -47,7 +49,7 @@
     ],
     "rebuilds": [],
     "scope": {
-      "p": { "tokens.uncached": 20, "tokens.cache_write.5m": 1000, "tokens.output": 200, "tokens.reasoning": null }
+      "p": { "tokens.uncached": 20, "tokens.cache_write": 1000, "tokens.cache_write.5m": 1000, "tokens.output": 200, "tokens.reasoning": null }
     },
     "origin": {
       "p/main": { "tokens.output": 140 },

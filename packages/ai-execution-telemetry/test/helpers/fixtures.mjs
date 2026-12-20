@@ -21,11 +21,11 @@ export function fixtureStreams(doc) {
     const now = new Set(r.context.map((s) => s.id));
     const known = new Set(before.map((s) => s.id));
     const n = r.native;
-    const ttlReported = n['tokens.cache_write'] === undefined;
+    const ttlReported = n['tokens.cache_write.5m'] !== undefined || n['tokens.cache_write.1h'] !== undefined;
     const request = {
       id: r.id, prompt: promptOf(r.id), scope: r.parent, at: r.at, ttlReported, allocatable: true, exact: true, order: r.context.map((s) => s.id),
       native: { read: n['tokens.cache_read'] ?? 0, write1h: n['tokens.cache_write.1h'] ?? 0, write5m: n['tokens.cache_write.5m'] ?? 0,
-        write: n['tokens.cache_write'] ?? 0, uncached: n['tokens.uncached'] ?? 0, output: n['tokens.output'] ?? 0,
+        write: ttlReported ? 0 : n['tokens.cache_write'] ?? 0, uncached: n['tokens.uncached'] ?? 0, output: n['tokens.output'] ?? 0,
         reasoning: n['tokens.reasoning'] ?? null },
       reasoningReason: r.nativeReasons?.['tokens.reasoning'] ?? null,
       added: r.context.filter((s) => !known.has(s.id)).map((s) => ({ key: s.id, kind: s.kind, origin: s.origin, tokens: s.tokens })),

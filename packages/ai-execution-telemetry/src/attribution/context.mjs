@@ -12,7 +12,8 @@ import { apportion, layoutShares, measures, splitOffsets } from './apportion.mjs
 export const defaults = { shrink: 0.7, fitTolerance: 0.25, rebuildFloor: 20_000, calibrationWarmup: 5 };
 const step = 1 << 16;
 const ttlMs = { '5m': 5 * 60_000, '1h': 60 * 60_000 };
-const writeMeasures = new Set([measures.write1h, measures.write5m, measures.write]);
+// Rebuilds count the cache-write base only; its TTL parts are subsets of it.
+const writeMeasures = new Set([measures.write]);
 const harnessKinds = new Set(['system', 'instructions']);
 const bucket = (scope, name) => `${scope}/@${name}`;
 const bucketOf = (request) => request.bucketScope ?? request.scope;

@@ -15,7 +15,7 @@
     "requests": [
       {
         "id": "r1", "parent": "p/main", "chain": "main", "at": "2026-01-01T00:00:00Z",
-        "native": { "tokens.uncached": 0, "tokens.cache_read": 0, "tokens.cache_write.5m": 0, "tokens.cache_write.1h": 1020, "tokens.output": 50, "tokens.reasoning": null },
+        "native": { "tokens.uncached": 0, "tokens.cache_read": 0, "tokens.cache_write": 1020, "tokens.cache_write.5m": 0, "tokens.cache_write.1h": 1020, "tokens.output": 50, "tokens.reasoning": null },
         "nativeReasons": { "tokens.reasoning": "reasoning_not_reported" },
         "context": [
           { "id": "s:sys", "kind": "system", "origin": null, "tokens": 1000 },
@@ -28,7 +28,7 @@
       },
       {
         "id": "s1", "parent": "p/sub1", "chain": "sub1", "at": "2026-01-01T00:00:05Z",
-        "native": { "tokens.uncached": 0, "tokens.cache_read": 0, "tokens.cache_write.5m": 540, "tokens.cache_write.1h": 0, "tokens.output": 60, "tokens.reasoning": null },
+        "native": { "tokens.uncached": 0, "tokens.cache_read": 0, "tokens.cache_write": 540, "tokens.cache_write.5m": 540, "tokens.cache_write.1h": 0, "tokens.output": 60, "tokens.reasoning": null },
         "nativeReasons": { "tokens.reasoning": "reasoning_not_reported" },
         "context": [
           { "id": "s:subsys", "kind": "system", "origin": null, "tokens": 500 },
@@ -38,7 +38,7 @@
       },
       {
         "id": "r2", "parent": "p/main", "chain": "main", "at": "2026-01-01T00:00:20Z",
-        "native": { "tokens.uncached": 60, "tokens.cache_read": 1020, "tokens.cache_write.5m": 0, "tokens.cache_write.1h": 50, "tokens.output": 15, "tokens.reasoning": null },
+        "native": { "tokens.uncached": 60, "tokens.cache_read": 1020, "tokens.cache_write": 50, "tokens.cache_write.5m": 0, "tokens.cache_write.1h": 50, "tokens.output": 15, "tokens.reasoning": null },
         "nativeReasons": { "tokens.reasoning": "reasoning_not_reported" },
         "context": [
           { "id": "s:sys", "kind": "system", "origin": null, "tokens": 1000 },
@@ -54,52 +54,64 @@
   "expected": {
     "facts": [
       ["r1", "tokens.cache_write.1h", 1020, "native", "full", null],
+      ["r1", "tokens.cache_write", 1020, "native", "full", null],
       ["r1", "tokens.output", 50, "native", "full", null],
       ["r1", "tokens.reasoning", null, "native", "none", "reasoning_not_reported"],
       ["s1", "tokens.cache_write.5m", 540, "native", "full", null],
+      ["s1", "tokens.cache_write", 540, "native", "full", null],
       ["s1", "tokens.output", 60, "native", "full", null],
       ["s1", "tokens.reasoning", null, "native", "none", "reasoning_not_reported"],
       ["r2", "tokens.uncached", 60, "native", "full", null],
       ["r2", "tokens.cache_read", 1020, "native", "full", null],
       ["r2", "tokens.cache_write.1h", 50, "native", "full", null],
+      ["r2", "tokens.cache_write", 50, "native", "full", null],
       ["r2", "tokens.output", 15, "native", "full", null],
       ["r2", "tokens.reasoning", null, "native", "none", "reasoning_not_reported"],
       ["p", "tokens.cache_write.1h", 20, "apportioned", "full", null],
+      ["p", "tokens.cache_write", 20, "apportioned", "full", null],
       ["p/main", "tokens.output", 25, "apportioned", "full", null],
       ["t:task", "tokens.output", 40, "apportioned", "full", null],
       ["t:task", "tokens.cache_write.5m", 40, "apportioned", "full", null],
       ["p/sub1", "tokens.output", 60, "apportioned", "full", null],
       ["p/main", "tokens.cache_write.1h", 10, "apportioned", "full", null],
+      ["p/main", "tokens.cache_write", 10, "apportioned", "full", null],
       ["t:task", "tokens.cache_write.1h", 40, "apportioned", "full", null],
+      ["t:task", "tokens.cache_write", 80, "apportioned", "full", null],
       ["t:task", "tokens.uncached", 60, "apportioned", "full", null]
     ],
     "shares": [
       ["r1", "s:sys", "tokens.cache_write.1h", 1000, "apportioned", "full", null],
+      ["r1", "s:sys", "tokens.cache_write", 1000, "apportioned", "full", null],
       ["r1", "s:u1", "tokens.cache_write.1h", 20, "apportioned", "full", null],
+      ["r1", "s:u1", "tokens.cache_write", 20, "apportioned", "full", null],
       ["r1", "o:text", "tokens.output", 10, "apportioned", "full", null],
       ["r1", "o:task", "tokens.output", 40, "apportioned", "full", null],
       ["s1", "s:subsys", "tokens.cache_write.5m", 500, "apportioned", "full", null],
+      ["s1", "s:subsys", "tokens.cache_write", 500, "apportioned", "full", null],
       ["s1", "s:brief", "tokens.cache_write.5m", 40, "apportioned", "full", null],
+      ["s1", "s:brief", "tokens.cache_write", 40, "apportioned", "full", null],
       ["s1", "o:text", "tokens.output", 60, "apportioned", "full", null],
       ["r2", "s:sys", "tokens.cache_read", 1000, "apportioned", "full", null],
       ["r2", "s:u1", "tokens.cache_read", 20, "apportioned", "full", null],
       ["r2", "s:a1-text", "tokens.cache_write.1h", 10, "apportioned", "full", null],
+      ["r2", "s:a1-text", "tokens.cache_write", 10, "apportioned", "full", null],
       ["r2", "s:a1-task", "tokens.cache_write.1h", 40, "apportioned", "full", null],
+      ["r2", "s:a1-task", "tokens.cache_write", 40, "apportioned", "full", null],
       ["r2", "s:task-result", "tokens.uncached", 60, "apportioned", "full", null],
       ["r2", "o:text", "tokens.output", 15, "apportioned", "full", null]
     ],
     "rebuilds": [],
     "scope": {
-      "p/sub1": { "tokens.cache_write.5m": 540, "tokens.output": 60, "tokens.reasoning": null },
-      "t:task": { "tokens.cache_write.5m": 540, "tokens.output": 60, "tokens.reasoning": null },
-      "p/main": { "tokens.uncached": 60, "tokens.cache_read": 1020, "tokens.cache_write.5m": 540, "tokens.cache_write.1h": 1070, "tokens.output": 125, "tokens.reasoning": null },
-      "w": { "tokens.uncached": 60, "tokens.cache_read": 1020, "tokens.cache_write.5m": 540, "tokens.cache_write.1h": 1070, "tokens.output": 125, "tokens.reasoning": null }
+      "p/sub1": { "tokens.cache_write": 540, "tokens.cache_write.5m": 540, "tokens.output": 60, "tokens.reasoning": null },
+      "t:task": { "tokens.cache_write": 540, "tokens.cache_write.5m": 540, "tokens.output": 60, "tokens.reasoning": null },
+      "p/main": { "tokens.uncached": 60, "tokens.cache_read": 1020, "tokens.cache_write": 1610, "tokens.cache_write.5m": 540, "tokens.cache_write.1h": 1070, "tokens.output": 125, "tokens.reasoning": null },
+      "w": { "tokens.uncached": 60, "tokens.cache_read": 1020, "tokens.cache_write": 1610, "tokens.cache_write.5m": 540, "tokens.cache_write.1h": 1070, "tokens.output": 125, "tokens.reasoning": null }
     },
     "origin": {
-      "t:task": { "tokens.output": 40, "tokens.cache_write.5m": 40, "tokens.cache_write.1h": 40, "tokens.uncached": 60 },
+      "t:task": { "tokens.output": 40, "tokens.cache_write": 80, "tokens.cache_write.5m": 40, "tokens.cache_write.1h": 40, "tokens.uncached": 60 },
       "p/sub1": { "tokens.output": 60 },
-      "p/main": { "tokens.output": 25, "tokens.cache_write.1h": 10 },
-      "p": { "tokens.cache_write.1h": 20, "tokens.cache_read": 20 }
+      "p/main": { "tokens.output": 25, "tokens.cache_write": 10, "tokens.cache_write.1h": 10 },
+      "p": { "tokens.cache_write": 20, "tokens.cache_write.1h": 20, "tokens.cache_read": 20 }
     }
   }
 }

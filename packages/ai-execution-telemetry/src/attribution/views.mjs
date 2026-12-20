@@ -1,10 +1,10 @@
 // Views over the store: the tree of one prompt, rollups across prompts, calibration and shared-share reports.
 // They read facts, splits and aggregates; per-request shares come only from the drill-down.
 import { measures } from './apportion.mjs';
+import { baseClasses as classes, classNames } from '../contract/measures.mjs';
 
-const classes = { [measures.uncached]: 'uncached', [measures.read]: 'cache_read', [measures.write1h]: 'cache_write',
-  [measures.write5m]: 'cache_write', [measures.write]: 'cache_write', [measures.output]: 'output' };
-const zero = () => ({ uncached: 0, cache_write: 0, cache_read: 0, output: 0, total: 0 });
+// Totals by role: base token measures only (contract facts x-measures), so subsets never count twice.
+const zero = () => ({ ...Object.fromEntries(classNames.map((name) => [name, 0])), total: 0 });
 const addTo = (totals, measure, value) => {
   const name = classes[measure];
   if (!name || value === null) return;

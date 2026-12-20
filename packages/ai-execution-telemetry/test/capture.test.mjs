@@ -11,6 +11,7 @@ import { captureSession, claudeIds } from '../src/attribution/capture.mjs';
 import { requestShares } from '../src/attribution/drilldown.mjs';
 import { retain, writeView } from '../src/attribution/retention.mjs';
 import { calibrate, rollup, tree } from '../src/attribution/views.mjs';
+import { isBase, isShared, measureRoles } from '../src/contract/measures.mjs';
 import { loadSchema, validate } from '../src/contract/validate.mjs';
 import { openStore } from '../src/store/store.mjs';
 import { rules } from './helpers/synthetic.mjs';
@@ -61,14 +62,15 @@ test('capture reconciles each main agent with its native usage, nests the subage
     // Conservation: per prompt and measure, origin shares sum to the native totals of its requests.
     for (const prompt of [p1, p2]) {
       const sums = (view, node) => Object.fromEntries(db.prepare(`SELECT measure, sum(value) AS v FROM prompt_node_aggregates
-        WHERE prompt_id = ? AND view = ? ${node ? 'AND node_id = ?' : ''} AND measure != 'tokens.reasoning' GROUP BY measure`)
-        .all(...[prompt, view, node].filter(Boolean)).map((r) => [r.measure, r.v]));
+        WHERE prompt_id = ? AND view = ? ${node ? 'AND node_id = ?' : ''} GROUP BY measure`)
+        .all(...[prompt, view, node].filter(Boolean)).filter((r) => isBase(r.measure)).map((r) => [r.measure, r.v]));
       assert.deepEqual(sums('origin'), sums('scope', prompt), `conservation ${prompt}`);
     }
     // Every drill-down sums exactly to its request's native counters; nothing per request x segment is stored.
     for (const { request_id: id } of db.prepare('SELECT request_id FROM request_splits').all()) {
       const drill = requestShares(db, id);
-      const facts = Object.fromEntries(db.prepare("SELECT measure, value FROM facts WHERE node_id = ? AND measure != 'tokens.reasoning'").all(id).map((r) => [r.measure, r.value]));
+      const facts = Object.fromEntries(db.prepare('SELECT measure, value FROM facts WHERE node_id = ?').all(id)
+        .filter((r) => isShared(r.measure)).map((r) => [r.measure, r.value]));
       const totals = {};
       for (const s of drill.shares) totals[s.measure] = (totals[s.measure] ?? 0) + s.value;
       assert.deepEqual(totals, facts, `drill-down ${id}`);
@@ -81,6 +83,23 @@ test('capture reconciles each main agent with its native usage, nests the subage
     const view = tree(db, 'p1');
     assert.equal(view.tree.scope.total, view.tree.children.find((c) => c.kind === 'agent').scope.total);
     assert.ok(calibrate(db).shared.max <= 0.15, 'shared ceiling');
+  } finally { db.close(); }
+});
+
+test('a full rollup sums base measures only and never double counts a subset', (t) => {
+  const dir = temp(t);
+  const home = path.join(dir, 'home');
+  capture(home, writeSession(dir));
+  const db = openStore(home, { readOnly: true });
+  try {
+    const sum = (rows, keep) => rows.filter((r) => keep(r.measure) && measureRoles[r.measure].unit === 'token').reduce((t, r) => t + (r.value ?? 0), 0);
+    const native = db.prepare("SELECT f.measure, f.value FROM facts f JOIN nodes n ON n.id = f.node_id AND n.kind = 'request'").all();
+    const origin = db.prepare("SELECT measure, value FROM prompt_node_aggregates WHERE view = 'origin'").all();
+    assert.ok(sum(native, (m) => !isBase(m)) > 0, 'the session stores subsets (TTL parts, reasoning)');
+    assert.equal(rollup(db, { view: 'native' }).total.total, sum(native, isBase));
+    assert.equal(rollup(db, { by: 'prompt' }).total.total, sum(origin, isBase));
+    assert.equal(rollup(db, { by: 'kind' }).total.total, sum(native, isBase), 'origin conserves the native base totals');
+    assert.ok(rollup(db, { by: 'prompt' }).total.total < sum(origin, () => true), 'subsets are excluded');
   } finally { db.close(); }
 });
 
