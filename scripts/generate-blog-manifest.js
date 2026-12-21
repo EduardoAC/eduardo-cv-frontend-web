@@ -11,6 +11,7 @@ const {
   getLocalImageMetadata,
   isLocalImagePath,
 } = require('./lib/image-pipeline');
+const { getThemedDarkSource, isThemedImageAlt } = require('./lib/themed-images');
 
 require('prismjs/components/prism-markup');
 require('prismjs/components/prism-clike');
@@ -191,14 +192,18 @@ const renderGists = (html, slug) =>
 
 const getImageClassInfo = (altText) => {
   const matches = String(altText ?? '').match(/\b(image-(?:small|medium|large|center|left|right))\b/g) ?? [];
-  const cleanAltText = String(altText ?? '').replace(/\b(image-(?:small|medium|large|center|left|right))\b/g, '').replace(/\s+/g, ' ').trim();
+  const cleanAltText = String(altText ?? '').replace(/\b(image-(?:small|medium|large|center|left|right|themed))\b/g, '').replace(/\s+/g, ' ').trim();
 
   return {
     cleanAltText,
+    themed: isThemedImageAlt(altText),
     className: ['snap-blog-image', ...matches.map((match) => `snap-blog-${match}`)].join(' ').trim(),
     sizeHint: matches.find((match) => match === 'image-small' || match === 'image-medium' || match === 'image-large'),
   };
 };
+
+// Matches the 52rem cap on .snap-blog-themed-image.
+const THEMED_IMAGE_SIZES = '(min-width: 1024px) 832px, 100vw';
 
 const getInlineSizes = (sizeHint, fallbackSizes) => {
   if (sizeHint === 'image-small') {
@@ -262,8 +267,12 @@ const ensureResponsiveImageAsset = async (sourcePath, contextNames) => {
 };
 
 const extractMarkdownImageReferences = (content) => {
-  const matches = content.matchAll(/!\[[^\]]*]\(([^)\s]+)(?:\s+"[^"]*")?\)/g);
-  return Array.from(new Set(Array.from(matches, (match) => match[1]).filter(Boolean)));
+  const matches = content.matchAll(/!\[([^\]]*)]\(([^)\s]+)(?:\s+"[^"]*")?\)/g);
+  const sources = Array.from(matches, ([, altText, source]) =>
+    isThemedImageAlt(altText) ? [source, getThemedDarkSource(source)] : [source],
+  ).flat();
+
+  return Array.from(new Set(sources.filter(Boolean)));
 };
 
 const transformCalloutBlockquotes = (html) =>
@@ -390,29 +399,45 @@ const renderMarkdownToHtml = async ({ slug, title, rawContent, inlineAssetMap, m
   renderer.image = ({ href, title: imageTitle, text }) => {
     const source = String(href ?? '').trim();
     if (factoryArticle && !inlineAssetMap.has(source)) throw new Error(`Unregistered local image in ${slug}: ${source}`);
-    const { cleanAltText, className, sizeHint } = getImageClassInfo(text);
-    const localAsset = inlineAssetMap.get(source) ?? null;
-    const inlineContext = localAsset?.contexts.inline ?? null;
-    const sizes = getInlineSizes(sizeHint, inlineContext?.sizes ?? IMAGE_CONTEXTS.inline.sizes);
-
-    inlineImages.push({
-      source,
-      alt: cleanAltText,
-      title: imageTitle ?? undefined,
-      className,
-      width: localAsset?.width,
-      height: localAsset?.height,
-      format: localAsset?.format,
-      contexts: localAsset?.contexts ?? undefined,
-    });
-
+    const { cleanAltText, className, sizeHint, themed } = getImageClassInfo(text);
     const titleAttribute = imageTitle ? ` title="${escapeAttribute(imageTitle)}"` : '';
 
-    if (!inlineContext) {
-      return `<img src="${escapeAttribute(source)}" alt="${escapeAttribute(cleanAltText)}"${titleAttribute} loading="lazy" decoding="async" class="${escapeAttribute(className)}" />`;
+    const renderImage = (imageSource, imageClassName, theme) => {
+      const localAsset = inlineAssetMap.get(imageSource) ?? null;
+      const inlineContext = localAsset?.contexts.inline ?? null;
+      const sizes = getInlineSizes(sizeHint, theme ? THEMED_IMAGE_SIZES : inlineContext?.sizes ?? IMAGE_CONTEXTS.inline.sizes);
+
+      inlineImages.push({
+        source: imageSource,
+        alt: cleanAltText,
+        title: imageTitle ?? undefined,
+        className: imageClassName,
+        ...(theme ? { theme } : {}),
+        width: localAsset?.width,
+        height: localAsset?.height,
+        format: localAsset?.format,
+        contexts: localAsset?.contexts ?? undefined,
+      });
+
+      if (!inlineContext) {
+        return `<img src="${escapeAttribute(imageSource)}" alt="${escapeAttribute(cleanAltText)}"${titleAttribute} loading="lazy" decoding="async" class="${escapeAttribute(imageClassName)}" />`;
+      }
+
+      return `<img src="${escapeAttribute(inlineContext.src)}" alt="${escapeAttribute(cleanAltText)}"${titleAttribute} loading="lazy" decoding="async" class="${escapeAttribute(imageClassName)}" width="${inlineContext.width}" height="${inlineContext.height}" srcset="${escapeAttribute(inlineContext.srcSet)}" sizes="${escapeAttribute(sizes)}" />`;
+    };
+
+    if (!themed) {
+      return renderImage(source, className, undefined);
     }
 
-    return `<img src="${escapeAttribute(inlineContext.src)}" alt="${escapeAttribute(cleanAltText)}"${titleAttribute} loading="lazy" decoding="async" class="${escapeAttribute(className)}" width="${inlineContext.width}" height="${inlineContext.height}" srcset="${escapeAttribute(inlineContext.srcSet)}" sizes="${escapeAttribute(sizes)}" />`;
+    // CSS shows one variant for the resolved theme; display:none keeps the lazy
+    // inactive variant unloaded and out of the accessibility tree.
+    const darkSource = getThemedDarkSource(source);
+    if (!inlineAssetMap.has(source) || !inlineAssetMap.has(darkSource)) {
+      throw new Error(`Themed image in ${slug} needs local light and dark variants: ${source}, ${darkSource}`);
+    }
+
+    return `<span class="snap-blog-themed-image">${renderImage(source, `${className} snap-blog-image-theme-light`, 'light')}${renderImage(darkSource, `${className} snap-blog-image-theme-dark`, 'dark')}</span>`;
   };
 
   if (factoryArticle) {

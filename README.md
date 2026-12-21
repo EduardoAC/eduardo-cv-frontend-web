@@ -124,6 +124,7 @@ Lost Pixel is opt-in. Run `npm run test:visual` against an existing export. No v
 
 - Blog posts live in `content/posts/*.md`, and the file name becomes the route slug.
 - `predev` and `prebuild` run `scripts/generate-blog-manifest.js`, which produces `generated/blog-manifest.json`, `generated/blog-posts.json`, and responsive local blog image variants under `public/generated/blog-images/`.
+- For a transparent illustration with light and dark artwork, add `image-themed` to the markdown alt text and link the `*-light.<ext>` file. The build pairs it with the `*-dark.<ext>` sibling and fails if either is missing. CSS shows the variant for the explicit theme, or the system preference in automatic mode, so the browser downloads only that variant.
 - Articles are rendered to HTML at build time rather than parsed in the browser for primary content. Client-side enhancement is limited to progressive behaviour such as table-of-contents highlighting, anchor scrolling, and gist embeds.
 - Archive and tag routes are generated from shared logic in `lib/blog/archive.ts`. The current rules are `8` posts per archive page and a minimum of `2` posts before a tag gets its own archive.
 - Blog pages emit canonical URLs, Open Graph and Twitter metadata, JSON-LD, reading time, table-of-contents data, and related post links.
