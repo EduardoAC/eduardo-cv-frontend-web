@@ -1,9 +1,9 @@
 ---
-title: "Clear, Concise and Connected: The 3 Cs of Answering Interview Questions"
-description: "Learn how to answer interview questions clearly and concisely with the 3 Cs technique, practical examples and active listening tips from a software engineer."
+title: "How to Answer Interview Questions Without Rambling"
+description: "Learn how to answer interview questions without rambling. Discover the 3 Cs of communication through practical examples from software engineering interviews."
 date: "2026-12-21"
 author: "Eduardo Aparicio Cardenes"
-tags: ["Interview Preparation", "Communication Skills", "Technical Interviews", "Active Listening", "Software Engineering", "Career Development", "Mentoring"]
+tags: ["Interview Preparation", "Communication Skills", "Active Listening", "Software Engineering", "Mentoring"]
 topic: "Engineering Leadership, Mentoring and Career Growth"
 topicSlug: "engineering-leadership"
 image: "/images/blog/how-to-answer-interview-questions-without-rambling/hero-clear-concise-connected-interview-mentoring.png"
@@ -22,7 +22,7 @@ The funny thing is that, after years of presenting at conferences, speaking at m
 
 And here I am, writing an article about a technique I probably need to practise more than anyone else.
 
-## The three Cs of communication
+## Clear, Concise and Connected: The 3 Cs of Communication
 
 When I catch myself rambling, I try to pause, go back to the question and answer it as directly as I can. The bit I find hardest comes next. I have to stop talking long enough to let the other person tell me what they’d like to know.
 
@@ -44,7 +44,7 @@ And, probably even more frequently...
 
 > That’s not what I asked.
 
-It took me quite a few years to understand what people were trying to tell me. Interestingly enough, mentoring others and listening to how they communicated helped me recognise some of my own weaknesses.
+It took me quite a few years to understand what people were trying to tell me. Interestingly enough, mentoring others and listening to how they communicated helped me [recognise some of my own weaknesses](/blog/channeling-failure-into-success-mentoring-lessons-for-engineers).
 
 Imagine someone asks you a simple question.
 
@@ -100,7 +100,7 @@ Before you start developing your answer, ask yourself one question.
 
 You might be surprised by how often those two things differ.
 
-## 2. Concise answers can take more than a few seconds
+## 2. How to give concise interview answers
 
 For me, being concise means giving the other person the information they need. How many words does that take?
 
@@ -156,7 +156,7 @@ The clearer you are about what the other person is asking and why they are askin
 
 **Being concise is a consequence of achieving clarity.**
 
-## 3. Stay connected by listening to the interviewer
+## 3. Stay connected through active listening
 
 Have you ever been so busy preparing your next answer that you stopped listening to what the other person was saying?
 
@@ -174,7 +174,7 @@ How often do we ask someone whether they would like us to elaborate, only to con
 
 ### How to invite a follow-up and listen to the answer
 
-Imagine I’ve just told you about the performance improvement in Brazil. I’m itching to explain what we changed in the critical rendering path. For all I know, you’re wondering how we measured those 16 seconds in the first place.
+Imagine I’ve just told you about the performance improvement in Brazil. I’m itching to explain what we changed in the [critical rendering path](/blog/performance-optimization-tips). For all I know, you’re wondering how we measured those 16 seconds in the first place.
 
 Why don’t I ask?
 
