@@ -1,0 +1,13 @@
+{
+  "id": "cc58b1fe8d922ab990a79942853d0cb6",
+  "owner": "EduardoAC",
+  "url": "https://gist.github.com/EduardoAC/cc58b1fe8d922ab990a79942853d0cb6",
+  "description": "Chrome extension - testing rating message handler using jest-chrome for Chrome API mocking",
+  "files": [
+    {
+      "filename": "ratingMessageHandler.test.ts",
+      "language": "TypeScript",
+      "content": "/* eslint-disable @typescript-eslint/no-explicit-any */\nimport { JestChrome } from \"jest-chrome/types/jest-chrome\"\nimport { ratingMessageHandler } from \"./ratingMessageHandler\"\nimport { MessageRate } from \"../../../types/message.types\"\n\ndescribe(\"ratingMessageHandler\", () => {\n    const sendResponseMock = jest.fn()\n    const jestChrome = chrome as any as JestChrome\n\n    beforeEach(() => {\n        jest.clearAllMocks()\n    })\n\n    it('should delegate \"get\" message to getRateFromCache', async () => {\n        const message: Message<MessageRate> = {\n            type: \"rating\",\n            subType: \"get\",\n            data: { url: \"http://example.com\" },\n        }\n\n        jestChrome.storage.local.get.mockImplementation(() =>\n            Promise.resolve({ \"http://example.com\": 5 }),\n        )\n\n        await ratingMessageHandler(message, sendResponseMock)\n\n        expect(chrome.storage.local.get).toHaveBeenCalledWith([\n            \"http://example.com\",\n        ])\n\n        expect(sendResponseMock).toHaveBeenCalledWith({\n            statusCode: 200,\n            data: 5,\n        })\n    })\n\n    it('should delegate \"update\" message to updateCacheRating', async () => {\n        const message: Message<MessageRate> = {\n            type: \"rating\",\n            subType: \"update\",\n            data: { url: \"http://example.com\", rate: 5 },\n        }\n\n        jestChrome.storage.local.set.mockImplementation(() => Promise.resolve())\n\n        await ratingMessageHandler(message, sendResponseMock)\n\n        expect(chrome.storage.local.set).toHaveBeenCalledWith({\n            \"http://example.com\": 5,\n        })\n        expect(sendResponseMock).toHaveBeenCalledWith({ statusCode: 200 })\n    })\n\n    it(\"should return status 405 for unsupported subType\", async () => {\n        const message: Message<MessageRate> = {\n            type: \"rating\",\n            subType: \"unknown\" as any,\n            data: { url: \"http://example.com\" },\n        }\n\n        await ratingMessageHandler(message, sendResponseMock)\n\n        expect(sendResponseMock).toHaveBeenCalledWith({ statusCode: 405 })\n    })\n})"
+    }
+  ]
+}

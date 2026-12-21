@@ -1,0 +1,13 @@
+{
+  "id": "ff3e9aa71ba7fcaef1a72fa50e059026",
+  "owner": "eduardoacskimlinks",
+  "url": "https://gist.github.com/eduardoacskimlinks/ff3e9aa71ba7fcaef1a72fa50e059026",
+  "description": "Runtime onMessage listener - servicer worker",
+  "files": [
+    {
+      "filename": "runtime-onMessage.listener.js",
+      "language": "JavaScript",
+      "content": "chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {\n    if (sender.tab && request.type === DISABLE_ICON) {\n        setIconOff()\n    }\n    ...\n    // Provide internationalization translations at content script request\n    if (sender.tab && request.type === \"internationalization\") {\n        // Extract language from user settings\n        const store = getStore()\n        const state = store.getState()\n        const language = userGetters.getUserLanguage(state)\n        // Return translations available\n        sendResponse(i18n.getDataByLanguage(language))\n    }\n})"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "99e7d500291c2242a8a1d1a52c9ce8b2",
+  "owner": "eduardoacskimlinks",
+  "url": "https://gist.github.com/eduardoacskimlinks/99e7d500291c2242a8a1d1a52c9ce8b2",
+  "description": "useInternationalization - hook",
+  "files": [
+    {
+      "filename": "useInternationalization.hook.js",
+      "language": "JavaScript",
+      "content": "// Custom Hook -> useInternationalization()\nimport i18n from \"i18next\"\nimport { useState, useEffect } from \"react\"\nimport { initReactI18next } from \"react-i18next\"\n\nconst NOTFETCHED = \"notFetched\"\nconst FETCHING = \"fetching\"\nconst FETCHED = \"fetched\"\nconst ERROR = \"error\"\n\nexport const useInternationalization = () => {\n  // Status of the request can be: notFetched, fetching, fetched, error\n  const [status, setStatus] = useState(NOTFETCHED)\n  const [serverError, setServerError] = useState(null)\n\n  useEffect(() => {\n    setStatus(FETCHING)\n    const fetchData = async () => {\n      try {\n        await chrome.runtime.sendMessage({ type: \"internationalization\" }, (response) => {\n          setStatus(FETCHED)\n          i18n.use(initReactI18next) // pass the i18n instance to react-i18next.\n            .init({\n              debug: true,\n              fallbackLng: \"en\",\n              react: {\n                useSuspense: false,\n              },\n              interpolation: {\n                // not needed for react as it escapes by default\n                escapeValue: false,\n              },\n              resources: {\n                en: response,\n              },\n            })\n        })\n      } catch (error) {\n        setServerError(error)\n        setStatus(ERROR)\n      }\n    }\n    if (status !== FETCHED && status !== FETCHING) {\n      fetchData()\n    }\n  }, [status])\n  return { status, serverError }\n}\n"
+    }
+  ]
+}

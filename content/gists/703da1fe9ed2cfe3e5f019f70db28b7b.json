@@ -1,0 +1,13 @@
+{
+  "id": "703da1fe9ed2cfe3e5f019f70db28b7b",
+  "owner": "EduardoAC",
+  "url": "https://gist.github.com/EduardoAC/703da1fe9ed2cfe3e5f019f70db28b7b",
+  "description": "Example setting up language on the Web App allowing real-time sync with the browser extension",
+  "files": [
+    {
+      "filename": "exampleSettingLanguageWebApp.ts",
+      "language": "TypeScript",
+      "content": "function onAuthSuccess(user: User) {\n    // Initialise your client environment after authentication\n    //...\n    setLanguageCookie(user.language)\n    i18n.changeLanguage(user.language)\n}\n// ...\nfunction onUserLanguageChange(language: LanguagesSupported) {\n    // ...\n    setLanguageCookie(language)\n    i18n.changeLanguage(language)\n} "
+    }
+  ]
+}

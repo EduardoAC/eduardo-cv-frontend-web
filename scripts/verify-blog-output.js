@@ -91,6 +91,10 @@ const validateExportedArticle = (post, articleHtml, baseUrl, postArtifactsBySlug
   const diagramCount = (articleHtml.match(/data-mermaid-key="[0-9a-f]+"/g) ?? []).length;
   const renderedDiagramCount = (articleHtml.match(/<div class="snap-mermaid-rendered"><svg/g) ?? []).length;
 
+  if (articleHtml.includes('class="snap-gist-placeholder"')) {
+    addError(`${routePath}: a GitHub Gist has no snapshot and renders as a link only. Run npm run blog:gists.`);
+  }
+
   if (renderedDiagramCount < diagramCount) {
     addError(`${routePath}: ${diagramCount - renderedDiagramCount} Mermaid diagram(s) have no pre-rendered SVG. Run npm run blog:diagrams after a build.`);
   }

@@ -1,0 +1,13 @@
+{
+  "id": "11c10c82ba2df0234a90af806ee0f09f",
+  "owner": "eduardoacskimlinks",
+  "url": "https://gist.github.com/eduardoacskimlinks/11c10c82ba2df0234a90af806ee0f09f",
+  "description": "i18next setup for service worker to fetch translations",
+  "files": [
+    {
+      "filename": "i18next-setup-service-worker.js",
+      "language": "JavaScript",
+      "content": "import i18next from \"i18next\"\nimport Fetch from \"i18next-fetch-backend\"\ni18next.use(Fetch).init({\n  debug: true,\n  fallbackLng: \"en\",\n  preload: [\"en\"],\n  keySeparator: false, // Allow usage of dots in keys\n  backend: {\n    loadPath: \"https://{API_PATH}/translations/{{lng}}.json\",\n    parse: (data) => JSON.parse(data),\n  },\n})\n\nexport default i18next"
+    }
+  ]
+}

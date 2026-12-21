@@ -1,0 +1,13 @@
+{
+  "id": "330d198a146d3d8df9691c47b27866d1",
+  "owner": "EduardoAC",
+  "url": "https://gist.github.com/EduardoAC/330d198a146d3d8df9691c47b27866d1",
+  "description": "Cookie on change listener within the background script",
+  "files": [
+    {
+      "filename": "cookieOnChangeListenerBackground.ts",
+      "language": "TypeScript",
+      "content": "// Cookie listener for onChange events in the background.ts\n// cookiesHandler can be found in https://gist.github.com/EduardoAC/35ba733a64854993483ab543de066aa4\nchrome.cookies.onChanged.addListener(cookiesHandler)"
+    }
+  ]
+}

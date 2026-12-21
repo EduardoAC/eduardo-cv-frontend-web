@@ -1,0 +1,13 @@
+{
+  "id": "789d05a169259c67aab722b571b7dae5",
+  "owner": "EduardoAC",
+  "url": "https://gist.github.com/EduardoAC/789d05a169259c67aab722b571b7dae5",
+  "description": "Chrome Extension: Broadcasting a message to all tabs currently loaded in the browser.",
+  "files": [
+    {
+      "filename": "broadcastingMessageAllLoadedTabs.ts",
+      "language": "TypeScript",
+      "content": "// Message and response are define in https://gist.github.com/EduardoAC/000b1e39a6ec10a892e7c6cd93730a53\nexport function broadcastMessageAllLoadedTabs<T>(message: Message<T>) {\n    // Get all tabs not discarded - it can be optimise further\n    chrome.tabs.query({ discarded: false }, (tabs) => {\n        tabs.forEach(({ id, status }) => {\n            if(status !== \"unloaded\") {\n                sendMessage(id, message)\n            }\n        })\n    })\n}"
+    }
+  ]
+}

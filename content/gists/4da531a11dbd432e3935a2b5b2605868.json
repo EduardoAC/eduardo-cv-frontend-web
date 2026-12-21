@@ -1,0 +1,13 @@
+{
+  "id": "4da531a11dbd432e3935a2b5b2605868",
+  "owner": "EduardoAC",
+  "url": "https://gist.github.com/EduardoAC/4da531a11dbd432e3935a2b5b2605868",
+  "description": "Chrome Extension - Runtime onMessage Listener, meticulously crafted for capturing messages exchanged between content and background scripts in the context of Manifest v3.",
+  "files": [
+    {
+      "filename": "chromeRuntimeOnMessageListener.ts",
+      "language": "TypeScript",
+      "content": "// Message and response are define in https://gist.github.com/EduardoAC/000b1e39a6ec10a892e7c6cd93730a53\nchrome.runtime.onMessage.addListener((message: Message<T>, sender, sendResponse) => {\n    if(sender.tab) { // Sender Tab useful mostly for background script\n        switch(message.type) {\n            case \"review\":\n                // Tab is useful for instance to obtain the url to fetch the review from\n                reviewHandler(sender.tab, message, sendResponse)\n                break\n            case \"language\":\n                languageHandler(sender.tab, message, sendMessage)\n                break\n            default:\n                sendResponse(\"Error: Not found message type\")\n                break\n        }\n        return true // This is really important, tells the extension whether is an ASYNCHRONOUS sendResponse or not\n    }\n    return false // False means synchronous response\n})"
+    }
+  ]
+}

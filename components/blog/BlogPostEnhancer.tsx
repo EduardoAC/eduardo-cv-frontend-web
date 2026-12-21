@@ -91,25 +91,6 @@ export default function BlogPostEnhancer({ rootId }: Readonly<BlogPostEnhancerPr
       }
     });
 
-    root.querySelectorAll<HTMLElement>('.snap-gist-placeholder[data-gist-id]').forEach((placeholder) => {
-      const gistId = placeholder.getAttribute('data-gist-id');
-
-      if (!gistId || placeholder.getAttribute('data-gist-enhanced') === 'true') {
-        return;
-      }
-
-      placeholder.setAttribute('data-gist-enhanced', 'true');
-      const container = document.createElement('div');
-      container.className = 'snap-gist-container';
-
-      const script = document.createElement('script');
-      script.src = `https://gist.github.com/${gistId}.js`;
-      script.async = true;
-
-      container.appendChild(script);
-      placeholder.appendChild(container);
-    });
-
     const onClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
 

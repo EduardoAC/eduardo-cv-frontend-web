@@ -1,0 +1,13 @@
+{
+  "id": "965c7d0ede07741e012ac1a235be9cd9",
+  "owner": "EduardoAC",
+  "url": "https://gist.github.com/EduardoAC/965c7d0ede07741e012ac1a235be9cd9",
+  "description": "Using a Dynamic Component - This approach allows the label to be rendered as a dynamic component inside RadioButtonGroup.",
+  "files": [
+    {
+      "filename": "RadioButtonGroup.dynamicComponent.vue",
+      "language": "Vue",
+      "content": "<template>\n  <div class=\"radio-button-group\">\n    <div\n      v-for=\"option in optionList\"\n      :key=\"option.value\"\n      :disabled=\"option.disabled\"\n      :class=\"{ 'option--active': selected === type.value }\"\n    >\n      <div v-if=\"option.icon\" :class=\"option.icon\" />\n      <component :is=\"option.label\" />\n    </div>\n  </div>\n</template>\n\n<template>\n  <RadioButtonGroup :optionList=\"suggestDepositAmounts\" />\n</template>\n\n<script>\nconst suggestDepositAmounts = [\n  {\n    value: \"100\",\n    label: h(CustomElement, { labelText: \"100 RSD\" }),\n  }\n];\n</script>"
+    }
+  ]
+}

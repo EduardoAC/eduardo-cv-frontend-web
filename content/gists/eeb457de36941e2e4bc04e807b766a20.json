@@ -1,0 +1,13 @@
+{
+  "id": "eeb457de36941e2e4bc04e807b766a20",
+  "owner": "EduardoAC",
+  "url": "https://gist.github.com/EduardoAC/eeb457de36941e2e4bc04e807b766a20",
+  "description": "Chrome Extension - Site Page Review - Message Handler. The goal of this function is to orchestrate the messages received by the content scripts and proxy them to the right handler.",
+  "files": [
+    {
+      "filename": "eventHandler.ts",
+      "language": "TypeScript",
+      "content": "import { MessageRate } from \"../../types/message.types\"\nimport { ratingMessageHandler } from \"./onMessageHandlers/ratingMessageHandler\"\n\nexport function messageHandler(\n    message: Message,\n    sender: chrome.runtime.MessageSender,\n    sendResponse: SendResponseCallback,\n) {\n    if (sender.tab && message.type) {\n        switch (message.type) {\n            case \"rating\":\n                ratingMessageHandler(\n                    // eslint-disable-next-line @typescript-eslint/no-explicit-any\n                    message as any as Message<MessageRate>,\n                    sendResponse,\n                )\n                break\n            default:\n                return false\n        }\n        return true // We will process the messages asynchronously\n    }\n    return false\n}"
+    }
+  ]
+}

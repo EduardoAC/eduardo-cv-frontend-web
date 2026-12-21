@@ -1,0 +1,13 @@
+{
+  "id": "d78ccf9f7f05e77d5ae1083857a6e25b",
+  "owner": "EduardoAC",
+  "url": "https://gist.github.com/EduardoAC/d78ccf9f7f05e77d5ae1083857a6e25b",
+  "description": "Using a Slot - We use a slot inside the RadioButtonGroup, allowing the parent component to control how label is rendered.",
+  "files": [
+    {
+      "filename": "RadioButtonGroup.slotComponent.vue",
+      "language": "Vue",
+      "content": "<template>\n  <div class=\"radio-button-group\">\n    <div\n      v-for=\"option in optionList\"\n      :key=\"option.value\"\n      :disabled=\"option.disabled\"\n      :class=\"{ 'option--active': selected === type.value }\"\n    >\n      <div v-if=\"type.icon\" :class=\"type.icon\" />\n      <slot :labelText=\"option.label\">\n          {{option.label}}\n      </slot>\n      // ...\n    </div>\n  </div>\n</template>\n\n<template>\n  <RadioButtonGroup :optionList=\"suggestDepositAmounts\">\n    <template #default=\"{ labelText }\">\n      <CustomElement :labelText=\"labelText\" />\n    </template>\n  </RadioButtonGroup>\n</template>\n\n<script>\n  const suggestDepositAmounts = [\n      {\n          value: \"100\",\n          label: \"100 RSD\",\n      }\n  ];\n</script>"
+    }
+  ]
+}

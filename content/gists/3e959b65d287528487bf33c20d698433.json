@@ -1,0 +1,13 @@
+{
+  "id": "3e959b65d287528487bf33c20d698433",
+  "owner": "EduardoAC",
+  "url": "https://gist.github.com/EduardoAC/3e959b65d287528487bf33c20d698433",
+  "description": "Language message handler within the content script for a browser extension built using React + event-driven model.",
+  "files": [
+    {
+      "filename": "languageMessageHandler.tsx",
+      "language": "TSX",
+      "content": "function initMessageHandler() {\n  // ...\n  useEffect(() => {\n    // Listening for updates by the service worker\n    chrome.runtime.onMessage.addListener(handleMessageListener);\n    return () => {\n      chrome.runtime.onMessage.removeListener(handleMessageListener);\n    };\n  }, []);\n}\nconst handleMessageListener = (message: Message) => {\n  // ...\n  if (message.type === \"languageUpdated\") {\n    const { language, translations } = message.data;\n    // namespace (ns) group set of translations (separated files)\n    i18n\n      .addResources(language, \"${ns}\", translations[\"${ns}\"])\n      .changeLanguage(language);\n  }\n};\n"
+    }
+  ]
+}
