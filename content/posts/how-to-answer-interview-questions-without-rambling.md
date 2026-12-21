@@ -232,7 +232,7 @@ For example, imagine that a company is looking for an engineer to improve the pe
 
 You could give them a list of tools.
 
-> **Skills** · JavaScript, TypeScript, React, Webpack, AWS, CloudFront, Web Vitals.
+> <strong>Skills</strong> · JavaScript, TypeScript, React, Webpack, AWS, CloudFront, Web Vitals.
 
 Or you could show them what you accomplished with those tools.
 
