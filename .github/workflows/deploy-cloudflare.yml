@@ -26,6 +26,13 @@ jobs:
           node-version-file: ".nvmrc"
           cache: 'npm'
 
+      - name: Verify Node.js and npm versions
+        # npm must honour min-release-age from .npmrc; older bundled npm ignores it.
+        run: |
+          echo "node $(node -v), npm $(npm -v)"
+          test "$(node -v)" = "v$(cat .nvmrc)"
+          test "$(npm config get min-release-age)" = "30"
+
       - name: Install dependencies
         run: npm ci
 
@@ -87,14 +94,14 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          wranglerVersion: 4.108.0
+          wranglerVersion: 4.173.1
           command: pages deploy ./dist --project-name ${{secrets.CLOUDFLARE_PROJECT_NAME}} --branch main
       - name: Deploy worker
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          wranglerVersion: 4.108.0
+          wranglerVersion: 4.173.1
           command: deploy --config ./workers/subscription-handler/wrangler.toml --env production
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
