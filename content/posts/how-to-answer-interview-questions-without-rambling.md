@@ -1,0 +1,281 @@
+---
+title: "How to Answer Interview Questions Without Rambling"
+description: "Learn how to answer interview questions without rambling. Discover the 3 Cs of communication through practical examples from software engineering interviews."
+date: "2026-12-21"
+author: "Eduardo Aparicio Cardenes"
+tags: ["Interview Preparation", "Communication Skills", "Active Listening", "Software Engineering", "Mentoring"]
+topic: "Engineering Leadership, Mentoring and Career Growth"
+topicSlug: "engineering-leadership"
+image: "/images/blog/how-to-answer-interview-questions-without-rambling/hero-clear-concise-connected-interview-mentoring.png"
+imageAlt: "Eduardo listening to a mentee over coffee beneath the words Clear, Concise and Connected"
+---
+
+Have you ever finished an interview thinking, *How on earth did I manage to spend ten minutes talking about that project and still miss the point of the question?*
+
+I have. And if you’d asked me beforehand how to answer interview questions without rambling, I’d probably have given you some very good advice.
+
+How do I know?
+
+Well, that’s precisely what happened during one of my [mentoring sessions](/mentoring). While discussing this with a mentee, I came up with a technique I decided to call the three Cs.
+
+The funny thing is that, after years of presenting at conferences, speaking at meetups and mentoring engineers, I still finish interviews thinking, *Eduardo, why did you spend so much time explaining that? Why didn’t you mention this instead?*
+
+And here I am, writing an article about a technique I probably need to practise more than anyone else.
+
+## Clear, Concise and Connected: The 3 Cs of Communication
+
+When I catch myself rambling, I try to pause, go back to the question and answer it as directly as I can. The bit I find hardest comes next. I have to stop talking long enough to let the other person tell me what they’d like to know.
+
+![Clear, Concise and Connected overlap to create effective communication through understanding the question, communicating what matters and remaining present with your audience. image-themed](/images/blog/how-to-answer-interview-questions-without-rambling/three-cs-original-light.webp)
+
+| Principle | Question I ask myself |
+|---|---|
+| **Clear** | What have I actually been asked? |
+| **Concise** | How much detail does this person need? |
+| **Connected** | How does their response change what I say next? |
+
+## 1. Clear your mind and organise your thoughts
+
+When I was about 17, there were two things I heard quite frequently.
+
+> Think before you speak.
+
+And, probably even more frequently...
+
+> That’s not what I asked.
+
+It took me quite a few years to understand what people were trying to tell me. Interestingly enough, mentoring others and listening to how they communicated helped me [recognise some of my own weaknesses](/blog/channeling-failure-into-success-mentoring-lessons-for-engineers).
+
+Imagine someone asks you a simple question.
+
+> How was your day?
+
+And you start explaining that you woke up at six in the morning, went to the gym, had three meetings, finished a presentation and went shopping on your way home.
+
+Have you answered the question?
+
+Well, you have certainly answered *"What did you do today?"* However, the person might still be wondering whether you had a good or a bad day.
+
+How often do we do exactly the same thing during an interview?
+
+We hear something familiar, associate it with an experience we’ve had and start telling the story before we’ve worked out which part of it answers the question.
+
+On top of that, we put ourselves under pressure to answer immediately.
+
+Why?
+
+> Give me a second to think.
+
+If you need 30 seconds to organise your thoughts, give yourself those 30 seconds. You can even write down the question and refer back to it while developing your answer.
+
+### How to choose an example in a technical interview
+
+Imagine you’re asked the following question.
+
+> What is the biggest technical challenge you have faced?
+
+You immediately start thinking about all the different projects you have worked on throughout your career.
+
+> Well, in my current company, we have been working on a payment platform. We initially had some challenges with the architecture, and we were also migrating our infrastructure. In my previous company, we had a completely different problem with...
+
+Sound familiar?
+
+You are already developing three different stories without having decided which one best answers the question.
+
+Now, give yourself a moment to think.
+
+> Let me think about that for a second.
+>
+> I’d say getting our payment platform to load faster in Brazil. We had a performance budget of ten seconds. At the 90th percentile, the application was taking about 16 seconds to load.
+
+I could quite happily spend the next 20 minutes telling you how we brought that down to under three seconds. But what else does that question invite me to explain?
+
+*What made it such a challenge?*
+
+That’s the bit I’d be tempted to skip. The payment form ran inside an iframe. Imagine trying to work out which part of those 16 seconds you could improve when your application was itself running inside somebody else’s application. Now we have something to talk about.
+
+Before you start developing your answer, ask yourself one question.
+
+**What have I actually been asked, and what am I about to answer?**
+
+You might be surprised by how often those two things differ.
+
+## 2. How to give concise interview answers
+
+For me, being concise means giving the other person the information they need. How many words does that take?
+
+Sometimes, a simple yes or no will do.
+
+Other times, it might involve explaining everything that happens from the moment you enter a website address in your browser until the page is rendered on your screen.
+
+Both answers can be concise.
+
+If I asked you what Einstein’s famous equation for mass-energy equivalence is, you could probably answer in a matter of seconds.
+
+**E = mc²**
+
+However, if I asked you to explain what the equation means, how Einstein arrived at it and the implications it has for our understanding of physics, I would probably have to make myself comfortable.
+
+Would you consider the second answer less concise simply because it takes longer?
+
+The level of detail required depends on the question, the intention behind it, the context of the conversation and the knowledge of the person asking.
+
+### One project, three different interview questions
+
+Let’s go back to our payment platform in Brazil.
+
+**A recruiter**
+
+> Have you worked on web performance optimisation?
+
+A sentence might be enough.
+
+> Yes. My team reduced the time it took our payment platform to load in Brazil from about 16 seconds to under three at the 90th percentile.
+
+**An engineering manager**
+
+> How did you approach the performance problem with your team?
+
+I’d explain how we used the ten-second performance budget to decide where to focus our efforts, how we prioritised the work and how we measured the impact of each change.
+
+**A frontend engineer**
+
+> How did you identify the bottlenecks in the critical rendering path?
+
+Here, I might spend the next few minutes walking through a network waterfall, pointing out which requests had to finish before the customer could see the payment form and explaining how I worked out which ones we could defer.
+
+Same project, three very different answers. And if the recruiter wanted to dig into the bottlenecks, I’d happily walk them through the waterfall too.
+
+As engineers, particularly when we are passionate about a subject, we can easily spend half an hour explaining something that the other person only needed five minutes to understand.
+
+I know I can.
+
+We sometimes feel that we need to demonstrate everything we know to prove that we are capable of doing the job. In doing so, we might consume the very time the interviewer needs to explore other areas of our experience.
+
+The clearer you are about what the other person is asking and why they are asking it, the easier it becomes to determine how much information they need.
+
+**Being concise is a consequence of achieving clarity.**
+
+## 3. Stay connected through active listening
+
+Have you ever been so busy preparing your next answer that you stopped listening to what the other person was saying?
+
+Or perhaps you were halfway through an explanation when you realised that you had lost your audience, but continued anyway because you wanted to finish your train of thought.
+
+Guilty as charged.
+
+Imagine, for a moment, that we’re navigating a boat together. The captain knows where we’re heading. As members of the crew, we might know a different route or recognise an obstacle because we’ve been there before. It helps to know the destination before suggesting a detour.
+
+Something similar happens during an interview. You know which experiences you can draw on. The interviewer knows what they still need to understand about you. You can suggest a couple of directions and let them guide you.
+
+This is something I have been particularly conscious of while practising through mock interviews.
+
+How often do we ask someone whether they would like us to elaborate, only to continue speaking before they have had an opportunity to answer?
+
+### How to invite a follow-up and listen to the answer
+
+Imagine I’ve just told you about the performance improvement in Brazil. I’m itching to explain what we changed in the critical rendering path. For all I know, you’re wondering how we measured those 16 seconds in the first place.
+
+Why don’t I ask?
+
+> Would you like me to go into more detail about how we measured performance, or would you prefer me to explain how we addressed the problem?
+
+Now, pause.
+
+Give the interviewer an opportunity to respond.
+
+> I’d like to understand how you measured performance.
+
+Great. I start explaining what we measured and how we collected the data. Halfway through, you ask me another question.
+
+> How did you know that the improvements were actually benefiting your customers?
+
+If I carry on explaining how we instrumented the application, I might find myself hearing a very familiar sentence.
+
+> That’s not what I asked.
+
+I’d pause and go back to what the customer was trying to do.
+
+> We knew the application loaded faster. What I can’t tell you from that figure alone is whether more people went on to complete a payment.
+
+If I’d measured that, this would be the time to share the result. If I hadn’t, I’d say so and explain how I’d investigate it.
+
+Sometimes the invitation to change direction is less obvious. A puzzled expression might mean I’ve lost you. It might also mean you disagree with something I’ve said. I can spend the next five minutes guessing, or I can ask.
+
+**Staying connected means allowing what the other person says to influence what you say next.**
+
+## How the three Cs can help you write your CV
+
+There’s another place where I see this quite frequently when mentoring engineers looking for their next opportunity. Their CV.
+
+Imagine that you are looking for a plumber to install a new boiler in your house.
+
+You receive a CV containing an extensive list of every screwdriver, spanner, wrench and power tool the plumber has used throughout their career. You also discover that they have experience installing bathrooms, repairing toilets and fixing leaking taps.
+
+Fantastic.
+
+But can they install my boiler?
+
+As software engineers, how often do we do exactly the same thing?
+
+We spend a considerable amount of time listing every programming language, framework, library, cloud provider and development tool we have used throughout our careers.
+
+Meanwhile, the person reading our CV is trying to determine whether we can help them solve a particular problem.
+
+Here’s how I’d apply the three Cs to a job description.
+
+- **Clear.** What problem is the company hiring me to solve?
+- **Concise.** Which of my experiences would help them decide whether I can do it?
+- **Connected.** Can the person reading my CV see the connection without having to work it out for themselves?
+
+For example, imagine that a company is looking for an engineer to improve the performance of its web application.
+
+You could give them a list of tools.
+
+> <strong>Skills</strong> · JavaScript, TypeScript, React, Webpack, AWS, CloudFront, Web Vitals.
+
+Or you could show them what you accomplished with those tools.
+
+> Reduced the 90th-percentile loading time of a payment platform in Brazil from approximately 16 seconds to under three seconds by identifying performance bottlenecks and optimising the critical path.
+
+Which of those two statements would encourage you to have a conversation with the candidate?
+
+I’d still include the relevant technologies. I’d just make sure the person looking for a plumber knows I can install their boiler.
+
+## A five-minute exercise before your next interview
+
+Pick a project you could talk about for half an hour. You know the one.
+
+1. **Clear.** Give yourself a minute to choose one decision you made on that project. Ask yourself, *Why did I make that decision?* Write down the question. Leave the answer in your head.
+2. **Concise.** Take two minutes to record your answer and play it back. At what point did you actually explain why? Try starting there.
+3. **Connected.** Spend the last two minutes answering two follow-ups aloud. *What other options did you consider?* Then, *How did you know you’d made the right decision?*
+
+If you find yourself giving the same answer twice, go back and listen to the questions again.
+
+Even better, ask a friend to choose the follow-up without telling you what it will be. It’s considerably easier to practise active listening when you don’t already know what the other person is going to say.
+
+## Three questions to ask yourself after an interview
+
+One of the things I enjoy most about mentoring is how often I end up learning something about myself. This article is a perfect example.
+
+I would love to tell you that, since coming up with this technique, I have been able to apply it successfully in every conversation and every interview.
+
+The reality is that I haven’t.
+
+I still find myself answering questions too quickly, going into unnecessary detail and occasionally getting so excited about a particular subject that I forget to check whether the other person is still interested in hearing about it.
+
+I am, however, getting better at noticing when I do it. Occasionally, I even manage to catch myself while I’m still in the interview.
+
+Perhaps the next time you finish an interview, you could take a few minutes to reflect on three questions.
+
+- **Clear.** Did I answer the question I was actually asked?
+- **Concise.** Did I provide the information the other person needed?
+- **Connected.** Did I allow what the other person was communicating to influence my answers?
+
+I certainly will.
+
+And perhaps, the next time someone asks me how my day was, I’ll start by telling them how it went.
+
+**Clear. Concise. Connected.**
+
+Three simple principles. A lifetime of practice.

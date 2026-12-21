@@ -1,0 +1,208 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { mkdir, readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+import { chromium, expect } from '@playwright/test';
+
+const dist = fileURLToPath(new URL('../dist', import.meta.url));
+const slug = 'how-to-answer-interview-questions-without-rambling';
+const route = `/blog/${slug}`;
+const alt = 'Clear, Concise and Connected overlap to create effective communication through understanding the question, communicating what matters and remaining present with your audience.';
+const themeKey = 'eduardoac-theme-preference';
+const screenshotDir = process.env.BLOG_THEMED_IMAGE_SCREENSHOT_DIR;
+const viewports = [375, 768, 1440, 1920];
+const mime = {
+  '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'application/javascript', '.txt': 'text/plain',
+  '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.json': 'application/json',
+};
+
+async function preview(t) {
+  const server = createServer(async (req, res) => {
+    try {
+      const pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
+      const file = path.join(dist, pathname === '/' ? '/index.html' : pathname + (path.extname(pathname) ? '' : '.html'));
+      if (!file.startsWith(dist + path.sep)) return res.writeHead(404).end();
+      const content = await readFile(file);
+      res.setHeader('Content-Type', mime[path.extname(file)] ?? 'application/octet-stream');
+      res.end(content);
+    } catch (error) {
+      res.writeHead(error.code === 'ENOENT' ? 404 : 500).end();
+    }
+  });
+  await new Promise((resolve, reject) => server.listen(0, '127.0.0.1', resolve).once('error', reject));
+  t.after(() => new Promise((resolve) => {
+    server.close(resolve);
+    server.closeAllConnections();
+  }));
+  return 'http://127.0.0.1:' + server.address().port;
+}
+
+// Opens a page with an OS colour scheme and optional stored preference, and records
+// illustration downloads, console problems and the variant painted at DOMContentLoaded.
+async function open(browser, base, { scheme, stored, width = 1440, url = route }) {
+  const context = await browser.newContext({ colorScheme: scheme, viewport: { width, height: 900 } });
+  if (stored) await context.addInitScript(([key, value]) => {
+    if (!sessionStorage.getItem('seeded')) {
+      localStorage.setItem(key, value);
+      sessionStorage.setItem('seeded', '1');
+    }
+  }, [themeKey, stored]);
+  await context.addInitScript(() => {
+    window.__shifts = [];
+    new PerformanceObserver((list) => window.__shifts.push(...list.getEntries().map((entry) => entry.value)))
+      .observe({ type: 'layout-shift', buffered: true });
+    document.addEventListener('DOMContentLoaded', () => {
+      window.__firstPaintVariant = [...document.querySelectorAll('.snap-blog-themed-image img')]
+        .filter((image) => getComputedStyle(image).display !== 'none')
+        .map((image) => image.className.match(/theme-(light|dark)/)[1]);
+    });
+  });
+  const page = await context.newPage();
+  const downloads = [];
+  const problems = [];
+  page.on('response', (response) => {
+    if (response.url().includes('/three-cs-original-')) downloads.push({ file: response.url().split('/').pop(), status: response.status() });
+  });
+  page.on('console', (message) => {
+    if (['error', 'warning'].includes(message.type())) problems.push(message.text());
+  });
+  page.on('pageerror', (error) => problems.push(error.message));
+  await page.goto(base + url);
+  return { context, page, downloads, problems };
+}
+
+async function shown(page) {
+  const figure = page.locator('.snap-blog-themed-image');
+  await figure.scrollIntoViewIfNeeded();
+  const visible = page.getByRole('img', { name: alt });
+  await expect(visible).toHaveCount(1);
+  await expect.poll(() => visible.evaluate((image) => image.complete && image.naturalWidth > 0)).toBe(true);
+  return visible.evaluate((image) => image.className.match(/theme-(light|dark)/)[1]);
+}
+
+const loaded = (downloads, theme) => downloads.filter(({ file }) => file.includes(`-${theme}-`));
+
+function expectOnly(downloads, theme) {
+  const other = theme === 'dark' ? 'light' : 'dark';
+  assert.equal(loaded(downloads, theme).length, 1, `exactly one ${theme} variant download`);
+  assert.equal(loaded(downloads, other).length, 0, `no ${other} variant download`);
+  assert(downloads.every(({ status }) => status === 200));
+}
+
+const hydrationProblems = (problems) => problems.filter((text) => /hydrat|did not match|mismatch/i.test(text));
+
+test('the Three Cs illustration follows the resolved theme in every scenario', async (t) => {
+  const base = await preview(t);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+
+  const cases = [
+    { name: 'system light', scheme: 'light', expected: 'light' },
+    { name: 'system dark', scheme: 'dark', expected: 'dark' },
+    { name: 'manual light on dark OS', scheme: 'dark', stored: 'light', expected: 'light' },
+    { name: 'manual dark on light OS', scheme: 'light', stored: 'dark', expected: 'dark' },
+  ];
+
+  for (const scenario of cases) {
+    await t.test(scenario.name, async () => {
+      const { context, page, downloads, problems } = await open(browser, base, scenario);
+      assert.deepEqual(await page.evaluate(() => window.__firstPaintVariant), [scenario.expected], 'correct variant before hydration');
+      assert.equal(await shown(page), scenario.expected);
+      expectOnly(downloads, scenario.expected);
+      assert.deepEqual(hydrationProblems(problems), []);
+      await context.close();
+    });
+  }
+
+  for (const [from, to] of [['light', 'dark'], ['dark', 'light']]) {
+    await t.test(`${from} to ${to} toggle, then refresh`, async () => {
+      const { context, page, downloads } = await open(browser, base, { scheme: from });
+      assert.equal(await shown(page), from);
+      const figure = page.locator('.snap-blog-themed-image');
+      const before = await figure.boundingBox();
+      await page.evaluate(() => { window.__shifts = []; });
+      await page.getByRole('button', { name: new RegExp(`Switch to ${to} theme`) }).click();
+      const after = await figure.boundingBox();
+      assert.equal(Math.round(after.height), Math.round(before.height), 'space stays reserved before the new variant loads');
+      assert.equal(await shown(page), to);
+      assert.equal(await page.evaluate(() => window.__shifts.reduce((sum, value) => sum + value, 0)), 0, 'no layout shift');
+      assert.equal(loaded(downloads, to).length, 1);
+
+      downloads.length = 0;
+      await page.reload();
+      assert.equal(await page.evaluate((key) => localStorage.getItem(key), themeKey), to);
+      assert.deepEqual(await page.evaluate(() => window.__firstPaintVariant), [to]);
+      assert.equal(await shown(page), to);
+      expectOnly(downloads, to);
+      await context.close();
+    });
+  }
+
+  await t.test('client-side navigation from the blog index', async () => {
+    const { context, page, downloads, problems } = await open(browser, base, { scheme: 'light', stored: 'dark', url: '/blog' });
+    await page.evaluate(() => { window.__sameDocument = true; });
+    await page.locator(`a[href="${route}"]`).first().click();
+    await page.waitForURL('**' + route);
+    assert.equal(await page.evaluate(() => window.__sameDocument), true, 'navigation stayed in the document');
+    assert.equal(await shown(page), 'dark');
+    expectOnly(downloads, 'dark');
+    assert.deepEqual(hydrationProblems(problems), []);
+    await context.close();
+  });
+
+  await t.test('the static export serves every variant', async () => {
+    const { context, page } = await open(browser, base, { scheme: 'light' });
+    const sources = await page.locator('.snap-blog-themed-image img').evaluateAll((images) => images.flatMap((image) => [
+      image.getAttribute('src'), ...image.getAttribute('srcset').split(', ').map((candidate) => candidate.split(' ')[0]),
+    ]));
+    for (const source of [...new Set(sources), `/images/blog/${slug}/three-cs-original-light.webp`, `/images/blog/${slug}/three-cs-original-dark.webp`]) {
+      const response = await page.request.get(base + source);
+      assert.equal(response.status(), 200, source);
+      assert.equal(response.headers()['content-type'], 'image/webp', source);
+    }
+    await context.close();
+  });
+
+  await t.test('both themes keep one aligned, equally sized illustration at each viewport', async () => {
+    if (screenshotDir) await mkdir(screenshotDir, { recursive: true });
+    for (const width of viewports) {
+      const boxes = [];
+      for (const scheme of ['light', 'dark']) {
+        const { context, page } = await open(browser, base, { scheme, width });
+        assert.equal(await shown(page), scheme);
+        const metrics = await page.locator('.snap-blog-themed-image').evaluate((figure) => {
+          const image = [...figure.querySelectorAll('img')].find((node) => getComputedStyle(node).display !== 'none');
+          const content = figure.closest('.snap-markdown-content').getBoundingClientRect();
+          const box = image.getBoundingClientRect();
+          const style = getComputedStyle(image);
+          return {
+            width: box.width, height: box.height, ratio: box.width / box.height,
+            centreOffset: Math.abs(box.left + box.width / 2 - (content.left + content.width / 2)),
+            inside: box.left >= content.left - 0.5 && box.right <= content.right + 0.5,
+            overflow: document.documentElement.scrollWidth > window.innerWidth,
+            background: style.backgroundColor, border: style.borderTopWidth, filter: style.filter,
+          };
+        });
+        assert(Math.abs(metrics.ratio - 1920 / 1308) < 0.01, `aspect ratio kept at ${width}px`);
+        assert(metrics.centreOffset < 1 && metrics.inside && !metrics.overflow, `aligned without overflow at ${width}px`);
+        assert.deepEqual([metrics.background, metrics.border, metrics.filter], ['rgba(0, 0, 0, 0)', '0px', 'none']);
+        boxes.push(metrics);
+        if (screenshotDir) {
+          await page.evaluate(() => document.fonts.ready);
+          await page.locator('.snap-blog-themed-image').locator('xpath=preceding::h2[1]').evaluate((heading) => heading.scrollIntoView({ block: 'start' }));
+          // A scrolled lazy image can paint blank until it decodes again.
+          await page.getByRole('img', { name: alt }).evaluate(async (image) => {
+            await image.decode();
+            await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          });
+          await page.screenshot({ path: path.join(screenshotDir, `three-cs-${scheme}-${width}.png`), animations: 'disabled' });
+        }
+        await context.close();
+      }
+      assert.equal(Math.round(boxes[0].width), Math.round(boxes[1].width), `same width in both themes at ${width}px`);
+      assert.equal(Math.round(boxes[0].height), Math.round(boxes[1].height), `same height in both themes at ${width}px`);
+    }
+  });
+});

@@ -20,6 +20,7 @@
   --snap-prose-toc-size: 1rem;
   --snap-prose-toc-padding: 1.5rem;
   --snap-prose-media-gap: 1.75rem;
+  --snap-prose-quote-gap: 1.25rem;
   --snap-markdown-border: var(--color-border-subtle);
   --snap-link-color: var(--color-link);
   --snap-link-hover: var(--color-link-hover);
@@ -428,14 +429,17 @@
 }
 
 .snap-blockquote {
-  margin: var(--snap-prose-media-gap) auto;
+  /* A quote is a line within the prose: same size and rhythm, marked by italic, colour and rule. */
+  margin: var(--snap-prose-quote-gap) auto;
   padding: 0 0 0 1.5rem;
   border-left: 4px solid var(--snap-blockquote-border);
   background: transparent;
-  font-size: clamp(1.125rem, 1.4vw, 1.25rem);
+  font-family: var(--font-content);
+  font-size: var(--snap-prose-font-size);
+  line-height: var(--snap-prose-line-height);
   font-style: italic;
   color: var(--color-text-primary);
-  font-weight: 500;
+  font-weight: 400;
   box-shadow: none;
 }
 
@@ -673,6 +677,44 @@
 .snap-blog-image-right {
   margin-left: auto;
   display: block;
+}
+
+/* Theme-aware illustrations show only the variant for the resolved theme.
+   The hidden lazy variant stays unloaded and out of the accessibility tree. */
+.snap-blog-themed-image {
+  display: block;
+  max-inline-size: min(100%, 52rem);
+  margin-inline: auto;
+}
+
+/* Transparent artwork sits on the page canvas without the photo frame. */
+.snap-blog-themed-image > .snap-blog-image {
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+}
+
+.snap-blog-themed-image > .snap-blog-image-theme-light {
+  display: block;
+}
+
+.snap-blog-themed-image > .snap-blog-image-theme-dark,
+html[data-theme='dark'] .snap-blog-themed-image > .snap-blog-image-theme-light {
+  display: none;
+}
+
+html[data-theme='dark'] .snap-blog-themed-image > .snap-blog-image-theme-dark {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) .snap-blog-themed-image > .snap-blog-image-theme-light {
+    display: none;
+  }
+
+  html:not([data-theme]) .snap-blog-themed-image > .snap-blog-image-theme-dark {
+    display: block;
+  }
 }
 
 /* Responsive adjustments for medium and small images */
