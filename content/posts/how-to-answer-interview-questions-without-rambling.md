@@ -174,7 +174,7 @@ How often do we ask someone whether they would like us to elaborate, only to con
 
 ### How to invite a follow-up and listen to the answer
 
-Imagine I’ve just told you about the performance improvement in Brazil. I’m itching to explain what we changed in the [critical rendering path](/blog/performance-optimization-tips). For all I know, you’re wondering how we measured those 16 seconds in the first place.
+Imagine I’ve just told you about the performance improvement in Brazil. I’m itching to explain what we changed in the critical rendering path. For all I know, you’re wondering how we measured those 16 seconds in the first place.
 
 Why don’t I ask?
 

@@ -191,7 +191,7 @@ test('the Three Cs illustration follows the resolved theme in every scenario', a
         boxes.push(metrics);
         if (screenshotDir) {
           await page.evaluate(() => document.fonts.ready);
-          await page.locator('#the-three-cs-of-communication').evaluate((heading) => heading.scrollIntoView({ block: 'start' }));
+          await page.locator('.snap-blog-themed-image').locator('xpath=preceding::h2[1]').evaluate((heading) => heading.scrollIntoView({ block: 'start' }));
           // A scrolled lazy image can paint blank until it decodes again.
           await page.getByRole('img', { name: alt }).evaluate(async (image) => {
             await image.decode();
