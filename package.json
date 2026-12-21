@@ -21,6 +21,8 @@
     "speaker:intake": "node scripts/speaker-intake.mjs",
     "speaker:check": "npm run build && npm run test:speaker",
     "blog:verify": "node scripts/verify-blog-output.js",
+    "blog:diagrams": "node scripts/render-blog-diagrams.mjs",
+    "blog:gists": "node scripts/snapshot-blog-gists.mjs",
     "seo:verify": "node scripts/verify-seo-output.js --check",
     "test:seo": "node scripts/factory/run-tests.mjs seo",
     "factory:report": "node scripts/factory-telemetry.mjs",

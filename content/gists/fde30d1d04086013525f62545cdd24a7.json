@@ -1,0 +1,13 @@
+{
+  "id": "fde30d1d04086013525f62545cdd24a7",
+  "owner": "EduardoAC",
+  "url": "https://gist.github.com/EduardoAC/fde30d1d04086013525f62545cdd24a7",
+  "description": "Handling concurrent access to resource",
+  "files": [
+    {
+      "filename": "concurrency.handler.ts",
+      "language": "TypeScript",
+      "content": "type PendingRequests = { [url: string]: Function[] }\n\n// Initialize an object to track pending resource requests\nlet pendingRequests: PendingRequests = {};\n\n/**\n * Check if there is a pending request for a given URL.\n * @param {string} url - The URL to check for pending requests.\n * @returns {boolean} - True if there are pending requests, false otherwise.\n */\nexport function hasPendingRequest(url: string) {\n  return pendingRequests.hasOwnProperty(url);\n}\n\n/**\n * Lock a resource to prevent concurrent requests for the same URL.\n * @param {string} url - The URL of the resource to lock.\n */\nexport function lockResource(url: string) {\n  if (!pendingRequests[url]) {\n    // Create a queue for pending requests for this URL if it doesn't exist\n    pendingRequests[url] = [];\n  }\n}\n\n/**\n * Wait for a resource request to complete. This function returns a promise that\n * resolves when the request finishes.\n * @param {string} url - The URL of the resource being requested.\n * @returns {Promise<Response>} - A promise that resolves when the request completes.\n */\nexport function waitForResourceCompletion(url: string): Promise<Response> {\n  // We wait until the ongoing request finishes by queuing the promise until completion\n  const waitForRequestPromise = new Promise<Response>((resolve) => {\n    // Add the resolve from promise to the queue for this URL\n    pendingRequests[url].push(resolve);\n  });\n  return waitForRequestPromise;\n}\n\n/**\n * Notify that a resource request has completed and resolve any pending requests\n * for the same URL.\n * @param {string} url - The URL of the completed resource request.\n * @param {Response} response - The response of the completed request.\n */\nexport function notifyResourceCompletion(url: string, response: Response) {\n  // Notify other requests in the queue and remove the URL entry\n  if (pendingRequests[url]?.length > 0) {\n    pendingRequests[url].forEach((resolve) => {\n      // Resolve each pending request with a clone of the response\n      resolve(response.clone());\n    });\n  }\n  // Remove the URL entry as all requests are now resolved\n  delete pendingRequests[url];\n}\n\n/**\n * Clear the queue of pending resource requests.\n */\nexport function clearPendingRequestQueue() {\n  // Reset the pendingRequests object to clear all pending requests\n  pendingRequests = {};\n}\n"
+    }
+  ]
+}

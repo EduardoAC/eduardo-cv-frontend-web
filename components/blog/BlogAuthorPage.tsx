@@ -5,7 +5,7 @@ import type { BlogPostMeta } from '@/lib/blog/markdown';
 import { getBlogAuthor } from '@/lib/blog/author';
 import { createBlogBreadcrumbItems } from '@/lib/blog/breadcrumbs';
 import { BlogList } from './BlogList';
-import Breadcrumbs from './Breadcrumbs';
+import Breadcrumbs from '@/components/content/Breadcrumbs';
 import styles from './BlogAuthorPage.module.scss';
 
 interface BlogAuthorPageProps {

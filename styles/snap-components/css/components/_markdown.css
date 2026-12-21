@@ -59,7 +59,7 @@
   text-align: left;
 }
 
-.snap-markdown-content > :where(p, ul, ol, blockquote, table, h2, h3, h4, h5, h6, figure, .snap-code-block, .snap-callout, .snap-gist-placeholder, .snap-mermaid) {
+.snap-markdown-content > :where(p, ul, ol, blockquote, table, h2, h3, h4, h5, h6, figure, .snap-code-block, .snap-callout, .snap-gist, .snap-gist-placeholder, .snap-mermaid) {
   margin-left: auto;
   margin-right: auto;
 }
@@ -631,8 +631,21 @@
   background: var(--snap-code-bg);
 }
 
-.snap-gist-container {
+.snap-gist {
+  margin: var(--snap-prose-media-gap) auto;
+}
+
+.snap-gist > .snap-code-block {
+  margin: 0;
+}
+
+.snap-gist > .snap-code-block + .snap-code-block {
   margin-top: 1rem;
+}
+
+.snap-gist-source {
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
 }
 
 .snap-blog-image {

@@ -1,0 +1,13 @@
+{
+  "id": "402c06165f11646a70e3a354e5838d12",
+  "owner": "EduardoAC",
+  "url": "https://gist.github.com/EduardoAC/402c06165f11646a70e3a354e5838d12",
+  "description": "Web app polling function designed to monitor language changes in the browser extension for real-time synchronization.",
+  "files": [
+    {
+      "filename": "checkLanguageCookieChangesWebApp.ts",
+      "language": "TypeScript",
+      "content": "import Cookies from \"js-cookie\";\n// Function to check for changes in cookies\nfunction checkLanguageCookieChanges() {\n  // Get the current value of the cookie\n  const currentLanguage = Cookie.get(\"{your-webApp-name}-language}\");\n\n  // Compare with the previous value\n  if (currentLanguage !== checkLanguageCookieChanges.previousLanguage) {\n    // Cookie has changed\n    i18n.changeLanguage(currentLanguage);\n\n    // Update the previous value for the next check\n    checkCookieChanges.previousLanguage = currentLanguage;\n  }\n}\n\n// Initialize the previous value\ncheckLanguageCookieChanges.previousLanguage = Cookie.get(\n  \"{your-webApp-name}-language}\"\n);\n\n// Check for changes every 1 second (adjust as needed)\nsetInterval(checkCookieChanges, 1000);"
+    }
+  ]
+}

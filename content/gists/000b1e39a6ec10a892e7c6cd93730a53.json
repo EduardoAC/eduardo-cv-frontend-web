@@ -1,0 +1,13 @@
+{
+  "id": "000b1e39a6ec10a892e7c6cd93730a53",
+  "owner": "EduardoAC",
+  "url": "https://gist.github.com/EduardoAC/000b1e39a6ec10a892e7c6cd93730a53",
+  "description": "Chrome Extension - Send Message Promise Wrapper, designed for streamlined communication with the background script in Manifest v3.",
+  "files": [
+    {
+      "filename": "sendMessage.ts",
+      "language": "TypeScript",
+      "content": "export interface Message<T> {\n    type: string\n    subtype: string\n    data: T\n}\n\nexport interface Response<V> {\n    status: number\n    data: V\n}\n\nexport function sendMessage<T, V>(message: Message<T>) {\n  return new Promise<V>((resolve, reject) => {\n    try {\n        // You may require to adjust Response based on your project implementation\n        chrome.runtime.sendMessage(message, (response: Response<V>) => {\n            if(response.status < 400) {\n                resolve(response.data)\n            } else {\n                reject(response.data)\n            }\n        })\n    } catch (error) {\n        // Error must match V type\n        reject(error)\n    }\n  })\n}\n// Example using numbers\nconst responseDataNumber = await sendMessage<number, number>({ type: \"hello\", subtype: \"world\", data: 1})"
+    }
+  ]
+}

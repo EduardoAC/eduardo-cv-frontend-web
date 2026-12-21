@@ -1,0 +1,13 @@
+{
+  "id": "220b3510ee05b585f8ac2524becdb24c",
+  "owner": "EduardoAC",
+  "url": "https://gist.github.com/EduardoAC/220b3510ee05b585f8ac2524becdb24c",
+  "description": " Using ReactNode as a Prop - The simplest way to customize the label is to pass a ReactNode (JSX element) instead of a string.",
+  "files": [
+    {
+      "filename": "radiobuttongroup.reactNodeAsProp.tsx",
+      "language": "TSX",
+      "content": "export function RadioButtonGroup({ optionList, selected }: RadioButtonGroupProps) {\n  return (\n    <div className=\"radio-button-group\">\n      {optionList.map((option) => (\n        <div \n          key={option.value}\n          disabled={option.disabled}\n          className={selected === type.value && 'option--active' || ''}\n        >\n          {option.icon && <span className={`icon-${option.icon}`} />}\n          {option.label} {/* ReactNode allows full flexibility here */}\n        </div>\n      ))}\n    </div>\n  );\n};\n\n// Usage in Parent Component\n<RadioButtonGroup optionList={suggestDepositAmounts} />;\n\nconst suggestDepositAmounts = [\n  {\n    value: \"100\",\n    label: <CustomElement labelText=\"100 RSD\" />,\n  }\n];\n"
+    }
+  ]
+}

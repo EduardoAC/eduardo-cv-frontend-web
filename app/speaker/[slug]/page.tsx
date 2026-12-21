@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { BLOG_AUTHOR_PERSON_PATH } from '@/lib/blog/author';
 import { getPostMetaBySlug } from '@/lib/blog/markdown';
 import { buildTopicPath, getBlogTopicBySlug } from '@/lib/blog/topics';
-import Breadcrumbs from '@/components/blog/Breadcrumbs';
+import Breadcrumbs from '@/components/content/Breadcrumbs';
 import { appearanceFormat, appearances, familyBlogTopics, familyLabels, getAppearanceById, getAppearanceDetail, talkPath } from '@/lib/speaker/appearances';
 import type { SpeakerResource } from '@/lib/speaker/model';
 import { getResourceAvailability, getTalkCover, isIndexableTalk } from '@/lib/speaker/resources';

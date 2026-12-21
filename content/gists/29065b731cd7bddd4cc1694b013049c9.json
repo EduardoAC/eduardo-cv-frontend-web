@@ -1,0 +1,13 @@
+{
+  "id": "29065b731cd7bddd4cc1694b013049c9",
+  "owner": "EduardoAC",
+  "url": "https://gist.github.com/EduardoAC/29065b731cd7bddd4cc1694b013049c9",
+  "description": "Persist Language in a client-side cookie using js-cookie library",
+  "files": [
+    {
+      "filename": "setLanguageCookie.ts",
+      "language": "TypeScript",
+      "content": "import Cookies from \"js-cookie\"\n\nconst languageCookieKey = \"{your-webApp-name}-language\"\nconst cookieOptions = {\n    // ...\n    // Only set secure if we are running on an https environment.\n    // secure: true => force cookie to be only readable by https requests.\n    secure: window?.location?.protocol === \"https:\",\n}\n\nexport function setLanguageCookie(language) {\n    // Save language in cookie on the client side - only single browser support required\n    Cookies.set(languageCookieKey, language, cookieOptions)\n\n}"
+    }
+  ]
+}

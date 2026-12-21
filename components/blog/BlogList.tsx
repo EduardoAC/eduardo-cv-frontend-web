@@ -5,6 +5,7 @@ import { getMeaningfulTagHref } from '@/lib/blog/archive';
 import type { BlogPostMeta, BlogResponsiveImageContext } from '@/lib/blog/markdown';
 import Card from '../content/Card';
 import Tag from '../content/Tag';
+import card from '../content/EditorialCard.module.scss';
 import styles from './BlogList.module.scss';
 
 interface BlogListProps {
@@ -39,9 +40,9 @@ function BlogListItem({ post }: { post: BlogPostMeta }) {
   const cardImage = getImageContext(post);
 
   return (
-    <Card className={styles['blog-card']}>
+    <Card className={card.card}>
       {(cardImage || post.image) && (
-        <Link className={`snap-link ${styles['blog-card-cover-link']}`} href={articleHref} aria-label={`Read blog post: ${post.title}`}>
+        <Link className={`snap-link ${card.coverLink}`} href={articleHref} aria-label={`Read blog post: ${post.title}`}>
           <div className={styles['blog-image-frame']} style={getImageFrameStyle(post)}>
             <img
               src={cardImage?.src ?? post.image}
@@ -58,15 +59,15 @@ function BlogListItem({ post }: { post: BlogPostMeta }) {
         </Link>
       )}
 
-      <div className={styles['blog-card-body']}>
-        <header className={styles['blog-card-header']}>
-          <h2 className={styles['blog-card-title']}>
-            <Link className={`snap-link ${styles['blog-card-title-link']}`} href={articleHref}>
+      <div className={card.body}>
+        <header className={card.header}>
+          <h2 className={card.title}>
+            <Link className={`snap-link ${card.titleLink}`} href={articleHref}>
               {post.title}
             </Link>
           </h2>
 
-          <div className={styles['blog-card-meta']}>
+          <div className={card.meta}>
             <time dateTime={post.date}>
               {new Date(post.date).toLocaleDateString('en-GB', {
                 year: 'numeric',
@@ -78,10 +79,10 @@ function BlogListItem({ post }: { post: BlogPostMeta }) {
           </div>
         </header>
 
-        <p className={styles['blog-card-description']}>{post.summary ?? post.description}</p>
+        <p className={card.description}>{post.summary ?? post.description}</p>
 
-        <div className={styles['blog-card-footer']}>
-          <Link className={`snap-link snap-read-more ${styles['blog-card-read-more']}`} href={articleHref}>
+        <div className={card.footer}>
+          <Link className={`snap-link snap-read-more ${card.readMore}`} href={articleHref}>
             Read article →
           </Link>
 
@@ -116,7 +117,7 @@ export function BlogList({
       {posts.length === 0 ? (
         <p>{emptyMessage}</p>
       ) : (
-        <ul className={styles.blogList}>
+        <ul className={`${styles.blogList} ${card.typography}`}>
           {posts.map((post, index) => (
             <Fragment key={post.slug}>
               <li className={styles.blogListItem}>

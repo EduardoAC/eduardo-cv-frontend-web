@@ -25,7 +25,10 @@ const nextConfig = {
   },
 
   experimental: {
-    optimizePackageImports: ['react-icons', 'framer-motion'],
+    // Ship each route only the CSS its own imports need. Next's chunking pads
+    // CSS chunks to 30 KB with other routes' modules, which sent factory styles
+    // to every blog and speaker page as render-blocking CSS.
+    cssChunking: false,
   },
 
   // Compiler optimizations

@@ -1,0 +1,13 @@
+{
+  "id": "44bc0b2479734d88297ae9789f8b53a8",
+  "owner": "EduardoAC",
+  "url": "https://gist.github.com/EduardoAC/44bc0b2479734d88297ae9789f8b53a8",
+  "description": "DEX: Dynamic components React HoC vs Vue.JS slots comparison -Comparing Vue.js and React Approaches",
+  "files": [
+    {
+      "filename": "table-comparing-react-vue-dynamic-components.md",
+      "language": "Markdown",
+      "content": "| Feature                | Vue.js (Slots & Dynamic Component) | React (Render Props, JSX, HOCs) |\n|------------------------|-----------------------------------|---------------------------------|\n| **Customization**       | Explicit via slots or dynamic components | Implicit via JSX or render props |\n| **Flexibility**         | Very flexible (structured slots) | Flexible, but requires setup |\n| **Type Safety**         | Maintains type integrity         | JSX elements can be mixed types |\n| **Performance**         | Direct rendering, no extra function calls | Render props and HOCs add slight overhead |\n| **Best For**            | Deep component customization     | Conditional rendering inside components |\n"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "3e0250e6e464274a5dae42b087815c6f",
+  "owner": "EduardoAC",
+  "url": "https://gist.github.com/EduardoAC/3e0250e6e464274a5dae42b087815c6f",
+  "description": "Using Higher-Order Components (HOCs) - A more advanced pattern in React is to wrap the RadioButtonGroup with an HOC that injects label customization logic",
+  "files": [
+    {
+      "filename": "radiobuttongroup.reactAsHigherOrderComponent.tsx",
+      "language": "TSX",
+      "content": "export function withCustomLabel(Component: ReactNode) {\n  return (props) => {\n    const modifiedOptions = props.optionList.map((option) => ({\n      ...option,\n      label: <CustomElement labelText={option.label} />,\n    }));\n    return <Component {...props} optionList={modifiedOptions} />;\n  };\n};\n\nconst EnhancedRadioButtonGroup = withCustomLabel(RadioButtonGroup);\n\n// Usage\n<EnhancedRadioButtonGroup optionList={suggestDepositAmounts} />;\n\nconst suggestDepositAmounts = [\n  {\n    value: \"100\",\n    label: \"100 RSD\",\n  }\n];\n"
+    }
+  ]
+}

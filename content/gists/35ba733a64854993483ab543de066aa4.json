@@ -1,0 +1,13 @@
+{
+  "id": "35ba733a64854993483ab543de066aa4",
+  "owner": "EduardoAC",
+  "url": "https://gist.github.com/EduardoAC/35ba733a64854993483ab543de066aa4",
+  "description": "Handling cookie changes events trigger by chrome.cookies.onChanged.addListener",
+  "files": [
+    {
+      "filename": "cookiesHandler.ts",
+      "language": "TypeScript",
+      "content": "export async function cookiesHandler({ cause, cookie, removed }: chrome.cookies.CookieChangeInfo) {\n  // We are interested in cookies which are set/updated in the browser\n  const hasUpdateCookie = !removed && cause === \"explicit\";\n  // We are interested when the cookie is removed from the browser\n  const hasClearCookie = removed && (cause === \"explicit\" || cause === \"expired_overwrite\");\n\n  const isRelevantCookieUpdate = hasUpdateCookie || hasClearCookie;\n  // We monitor only cookies within the our webApp domain\n  const yourWebAppDomain = extractDomain(`${your-webApp-url}`);\n  // Check for the language cookie belonging to your-webApp-url domain\n  const isLanguageCookieFromHub =\n    cookie &&\n    cookie.domain &&\n    cookie.domain === yourWebAppDomain &&\n    cookie.name === \"{your-webApp-name}-language\";\n\n  if (isRelevantCookieUpdate && isLanguageCookieFromHub) {\n    const language = cookie.value; // Assuming value is the language code\n    if (language) {\n      updateLanguage(language);\n    }\n  }\n}"
+    }
+  ]
+}

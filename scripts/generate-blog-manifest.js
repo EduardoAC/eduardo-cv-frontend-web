@@ -3,6 +3,8 @@ const path = require('path');
 const matter = require('gray-matter');
 const Prism = require('prismjs');
 const { resolveFactoryArticleEvidence } = require('./lib/factory-article-evidence');
+const { diagramKey, diagramListPath, readDiagram } = require('./lib/mermaid-diagrams');
+const { gistReferencePattern, readGist } = require('./lib/gists');
 const topicsConfig = require('../lib/blog/topics.json');
 const {
   buildResponsiveContext,
@@ -23,6 +25,9 @@ require('prismjs/components/prism-sql');
 require('prismjs/components/prism-nginx');
 require('prismjs/components/prism-docker');
 require('prismjs/components/prism-toml');
+require('prismjs/components/prism-jsx');
+require('prismjs/components/prism-tsx');
+require('prismjs/components/prism-markdown');
 
 const postsDirectory = path.join(process.cwd(), 'content/posts');
 const generatedDirectory = path.join(process.cwd(), 'generated');
@@ -54,6 +59,7 @@ const IMAGE_CONTEXTS = {
 };
 
 const responsiveImageCache = new Map();
+const diagramSources = new Map();
 const knownTopicSlugs = new Set((topicsConfig.topics ?? []).map((topic) => topic.slug));
 
 const calculateReadingTime = (content) => {
@@ -85,11 +91,12 @@ const stripHtml = (value) => String(value ?? '').replace(/<[^>]+>/g, '');
 
 const normaliseHorizontalRules = (content) => content.replace(/^([ \t]*\*[ \t]*){3,}$/gm, '---');
 
+// Gist code can contain blank lines, which would end a Markdown HTML block, so the
+// reference becomes a one-line slot that renderGists fills after parsing.
 const preprocessMarkdown = (content) =>
   normaliseHorizontalRules(content).replace(
-    /```gist:([a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+)```/g,
-    (_, gistId) =>
-      `<div class="snap-gist-placeholder" data-gist-id="${escapeAttribute(gistId)}"><a class="snap-link" href="https://gist.github.com/${escapeAttribute(gistId)}" target="_blank" rel="noopener noreferrer">View code example on GitHub Gist</a></div>`,
+    gistReferencePattern,
+    (_, owner, gistId) => `<div data-gist-slot="${gistId}" data-gist-owner="${escapeAttribute(owner ?? '')}"></div>`,
   );
 
 const slugify = (value) =>
@@ -137,6 +144,50 @@ const normaliseLanguage = (language) => {
     label: normalized || 'text',
   };
 };
+
+const renderCodeBlock = ({ text, lang, displayLabel, context }) => {
+  const { prismLanguage, label } = normaliseLanguage(lang);
+  const header = `<div class="snap-code-header"><span class="snap-code-lang">${escapeHtml(displayLabel ?? label)}</span><button class="snap-code-copy" type="button">Copy</button></div>`;
+
+  try {
+    const highlighted = Prism.languages[prismLanguage]
+      ? Prism.highlight(text, Prism.languages[prismLanguage], prismLanguage)
+      : escapeHtml(text);
+
+    return `<div class="snap-code-block">${header}<pre><code class="language-${escapeAttribute(prismLanguage)}">${highlighted}</code></pre></div>`;
+  } catch (error) {
+    console.warn(`Failed to highlight ${context} code block (${label}):`, error);
+    return `<div class="snap-code-block">${header}<pre><code class="language-text">${escapeHtml(text)}</code></pre></div>`;
+  }
+};
+
+// Gists are inlined from the snapshots in content/gists, highlighted like any code block,
+// with the Gist link kept below the code.
+const gistLanguages = { md: 'markdown', vue: 'markup' };
+const renderGists = (html, slug) =>
+  html.replace(/<div data-gist-slot="([0-9a-f]+)" data-gist-owner="([^"]*)"><\/div>/g, (_, gistId, owner) => {
+    const gist = readGist(gistId);
+    const href = gist?.url ?? `https://gist.github.com/${owner ? `${owner}/` : ''}${gistId}`;
+    const link = `<a class="snap-link" href="${escapeAttribute(href)}" target="_blank" rel="noopener noreferrer">View code example on GitHub Gist</a>`;
+
+    if (!gist) {
+      console.warn(`Missing Gist snapshot ${gistId} in ${slug}. Run npm run blog:gists.`);
+      return `<div class="snap-gist-placeholder" data-gist-id="${gistId}">${link}</div>`;
+    }
+
+    const blocks = gist.files
+      .map((file) =>
+        renderCodeBlock({
+          text: file.content.replace(/\n+$/, ''),
+          lang: gistLanguages[file.filename.split('.').pop()] ?? file.filename.split('.').pop(),
+          displayLabel: file.filename,
+          context: slug,
+        }),
+      )
+      .join('');
+
+    return `<div class="snap-gist" data-gist-id="${gistId}">${blocks}<p class="snap-gist-source">${link}</p></div>`;
+  });
 
 const getImageClassInfo = (altText) => {
   const matches = String(altText ?? '').match(/\b(image-(?:small|medium|large|center|left|right))\b/g) ?? [];
@@ -292,25 +343,30 @@ const renderMarkdownToHtml = async ({ slug, title, rawContent, inlineAssetMap, m
     return `<h${depth} id="${escapeAttribute(id)}">${headingHtml}</h${depth}>`;
   };
 
+  const diagramUses = new Map();
+
   renderer.code = ({ text, lang }) => {
     const languageLabel = String(lang ?? '').trim().toLowerCase().split(/\s+/)[0];
 
     if (languageLabel === 'mermaid') {
-      return `<figure class="snap-mermaid" data-mermaid-diagram><pre class="snap-mermaid-source"><code>${escapeHtml(text)}</code></pre><div class="snap-mermaid-rendered" aria-live="polite"></div></figure>`;
+      const key = diagramKey(text);
+      const svg = readDiagram(key);
+      diagramSources.set(key, { source: text, slugs: [...new Set([...(diagramSources.get(key)?.slugs ?? []), slug])] });
+
+      if (!svg) {
+        console.warn(`Missing pre-rendered Mermaid diagram ${key} in ${slug}. Run npm run blog:diagrams after a build.`);
+        return `<figure class="snap-mermaid" data-mermaid-diagram data-mermaid-key="${key}"><pre class="snap-mermaid-source"><code>${escapeHtml(text)}</code></pre></figure>`;
+      }
+
+      // A second copy of one diagram in the same article needs its own element ids.
+      const use = diagramUses.get(key) ?? 0;
+      diagramUses.set(key, use + 1);
+      const inlineSvg = use === 0 ? svg : svg.replaceAll(`snap-mermaid-${key}`, `snap-mermaid-${key}-${use}`);
+
+      return `<figure class="snap-mermaid" data-mermaid-diagram data-mermaid-key="${key}"><pre class="snap-mermaid-source" hidden><code>${escapeHtml(text)}</code></pre><div class="snap-mermaid-rendered">${inlineSvg}</div></figure>`;
     }
 
-    const { prismLanguage, label } = normaliseLanguage(lang);
-
-    try {
-      const highlighted = Prism.languages[prismLanguage]
-        ? Prism.highlight(text, Prism.languages[prismLanguage], prismLanguage)
-        : escapeHtml(text);
-
-      return `<div class="snap-code-block"><div class="snap-code-header"><span class="snap-code-lang">${escapeHtml(label)}</span><button class="snap-code-copy" type="button">Copy</button></div><pre><code class="language-${escapeAttribute(prismLanguage)}">${highlighted}</code></pre></div>`;
-    } catch (error) {
-      console.warn(`Failed to highlight ${slug} code block (${label}):`, error);
-      return `<div class="snap-code-block"><div class="snap-code-header"><span class="snap-code-lang">${escapeHtml(label)}</span><button class="snap-code-copy" type="button">Copy</button></div><pre><code class="language-text">${escapeHtml(text)}</code></pre></div>`;
-    }
+    return renderCodeBlock({ text, lang, context: slug });
   };
 
   renderer.link = function ({ href, title: linkTitle, text, tokens }) {
@@ -377,7 +433,7 @@ const renderMarkdownToHtml = async ({ slug, title, rawContent, inlineAssetMap, m
   });
 
   return {
-    html: transformMediaGalleryTables(transformCalloutBlockquotes(html)),
+    html: transformMediaGalleryTables(transformCalloutBlockquotes(renderGists(html, slug))),
     toc,
     inlineImages,
     slug,
@@ -558,6 +614,10 @@ const generateArtifacts = async () => {
   fs.writeFileSync(postsArtifactPath, `${JSON.stringify(postsBySlug, null, 2)}\n`);
 
   fs.writeFileSync(learningArtifactPath, `${JSON.stringify(learning, null, 2)}\n`);
+  fs.writeFileSync(
+    diagramListPath,
+    `${JSON.stringify(Object.fromEntries([...diagramSources].sort(([a], [b]) => a.localeCompare(b))), null, 2)}\n`,
+  );
 
   console.log(`Generated blog manifest for ${posts.length} posts at ${manifestPath}`);
   console.log(`Generated blog post artifacts at ${postsArtifactPath}`);

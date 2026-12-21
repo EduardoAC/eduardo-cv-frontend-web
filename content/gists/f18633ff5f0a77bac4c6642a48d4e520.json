@@ -1,0 +1,13 @@
+{
+  "id": "f18633ff5f0a77bac4c6642a48d4e520",
+  "owner": "EduardoAC",
+  "url": "https://gist.github.com/EduardoAC/f18633ff5f0a77bac4c6642a48d4e520",
+  "description": "Using Render Props - To explicitly define how the label is rendered, we can provide a render function as a prop",
+  "files": [
+    {
+      "filename": "radiobuttongroup.reactAsRenderProp.tsx",
+      "language": "TSX",
+      "content": "export function RadioButtonGroup({ optionList, renderLabel }: RadioButtonGroupProps) {\n  return (\n    <div className=\"radio-button-group\">\n      {optionList.map((option) => (\n        <div\n          key={option.value}\n          disabled={option.disabled}\n          className={selected === type.value && 'option--active' || ''}\n        >\n          {option.icon && <span className={`icon-${option.icon}`} />}\n          {renderLabel ? renderLabel(option.label) : option.label}\n        </div>\n      ))}\n    </div>\n  );\n};\n\n// Usage in Parent Component\n<RadioButtonGroup\n  optionList={suggestDepositAmounts}\n  renderLabel={(label) => <CustomElement labelText={label} />}\n/>;\n\nconst suggestDepositAmounts = [\n  {\n    value: \"100\",\n    label: \"100 RSD\",\n  }\n];"
+    }
+  ]
+}

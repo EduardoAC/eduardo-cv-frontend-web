@@ -1,0 +1,13 @@
+{
+  "id": "9bef28da89d3a1144d98a312acd6164d",
+  "owner": "EduardoAC",
+  "url": "https://gist.github.com/EduardoAC/9bef28da89d3a1144d98a312acd6164d",
+  "description": "Example retrieving language from client-side cookie when initialising service worker",
+  "files": [
+    {
+      "filename": "cookieInitInServiceWorker.ts",
+      "language": "TypeScript",
+      "content": "try {\n  const languageCookieFromWebApp: chrome.cookies.Cookie | null =\n    await chrome.cookies.get({\n      url: `${your - webApp - url}`, // Remember taht URL change for localhost and live\n      name: \"{your-webApp-name}-language\",\n    });\n  if (languageCookieFromWebApp) {\n    const language = languageCookieFromWebApp.value\n    if (language) {\n      chrome.storage.local.set({ language });\n    }\n  }\n} catch (error: unknown) {\n  console.error(\"Failed to initialise isSkimlinksEmployee cookie in cache\", error);\n}"
+    }
+  ]
+}

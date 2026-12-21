@@ -1,0 +1,163 @@
+// Topic card anatomy shared by the blog topic hub and Software Factory section cards.
+// Feature grids own section and grid layout; this module owns only the card itself.
+
+.card {
+  --topic-card-title-color: var(--color-text-primary);
+  --topic-card-body-color: var(--color-text-secondary);
+  --topic-card-link-color: var(--color-link);
+  --topic-card-link-hover-color: var(--color-link-hover);
+  --topic-card-top-accent-color: var(--color-accent);
+  --topic-card-count-bg: var(--color-surface-subtle);
+  --topic-card-count-border: var(--color-border-subtle);
+  --topic-card-count-color: var(--color-text-primary);
+  --topic-card-cta-color: var(--color-link);
+  --topic-card-cta-hover-color: var(--color-link-hover);
+  --topic-card-accent-opacity: 0.8;
+  --snap-card-bg: linear-gradient(
+    180deg,
+    var(--color-surface-blog-archive) 0%,
+    var(--color-surface-elevated) 100%
+  );
+  --snap-card-border: var(--color-border-subtle);
+  --snap-card-border-hover: var(--color-accent);
+  --snap-card-shadow: var(--shadow-soft);
+  --snap-card-shadow-hover: var(--shadow-medium);
+  height: 100%;
+  display: grid;
+  gap: 0.72rem;
+  padding: 1rem;
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 0.24rem;
+  background: linear-gradient(90deg, var(--topic-card-top-accent-color) 0%, transparent 100%);
+  opacity: var(--topic-card-accent-opacity);
+  pointer-events: none;
+}
+
+.card p {
+  font-size: 0.94rem;
+  line-height: 1.5;
+  margin-bottom: 0;
+  color: var(--topic-card-body-color);
+}
+
+.card a {
+  font-size: 0.92rem;
+  line-height: 1.35;
+  color: var(--topic-card-link-color);
+}
+
+.card a:hover {
+  color: var(--topic-card-link-hover-color);
+}
+
+.meta {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--topic-card-count-border);
+  border-radius: 9999px;
+  background: var(--topic-card-count-bg);
+  color: var(--topic-card-count-color);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.title {
+  margin: 0;
+  color: var(--topic-card-title-color);
+  font-size: 1.05rem;
+  line-height: 1.32;
+  text-wrap: balance;
+}
+
+.description {
+  margin: 0;
+  color: var(--topic-card-body-color);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: auto;
+  color: var(--topic-card-cta-color);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cta:hover {
+  color: var(--topic-card-cta-hover-color);
+}
+
+:global(.dark-theme) .card,
+:global(.snap-components-theme.dark-theme) .card,
+:global(.snap-components-theme[data-theme="dark"]) .card {
+  --topic-card-title-color: var(--color-text-heading);
+  --topic-card-body-color: var(--color-text-secondary);
+  --topic-card-link-color: var(--color-link);
+  --topic-card-link-hover-color: var(--color-link-hover);
+  --topic-card-top-accent-color: var(--color-border-primary);
+  --topic-card-count-bg: var(--color-surface-elevated);
+  --topic-card-count-border: var(--color-border-subtle);
+  --topic-card-count-color: var(--color-text-primary);
+  --topic-card-cta-color: var(--color-link);
+  --topic-card-cta-hover-color: var(--color-link-hover);
+  --topic-card-accent-opacity: 0.36;
+  --snap-card-bg: var(--color-surface-blog-archive);
+  --snap-card-border: var(--color-border-subtle);
+  --snap-card-border-hover: var(--color-border-primary);
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(.snap-components-theme:not([data-theme="light"]):not(.light-theme)) .card {
+    --topic-card-title-color: var(--color-text-heading);
+    --topic-card-body-color: var(--color-text-secondary);
+    --topic-card-link-color: var(--color-link);
+    --topic-card-link-hover-color: var(--color-link-hover);
+    --topic-card-top-accent-color: var(--color-border-primary);
+    --topic-card-count-bg: var(--color-surface-elevated);
+    --topic-card-count-border: var(--color-border-subtle);
+    --topic-card-count-color: var(--color-text-primary);
+    --topic-card-cta-color: var(--color-link);
+    --topic-card-cta-hover-color: var(--color-link-hover);
+    --topic-card-accent-opacity: 0.36;
+    --snap-card-bg: var(--color-surface-blog-archive);
+    --snap-card-border: var(--color-border-subtle);
+    --snap-card-border-hover: var(--color-border-primary);
+  }
+}
+
+@media (max-width: 768px) {
+  .card {
+    gap: 0.65rem;
+    padding: 0.9rem;
+  }
+
+  .title {
+    font-size: 1rem;
+  }
+
+  .description {
+    -webkit-line-clamp: 2;
+  }
+}

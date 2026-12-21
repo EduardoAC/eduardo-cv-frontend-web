@@ -1,0 +1,13 @@
+{
+  "id": "a56f190b99302fde8b6f7e1650b499ab",
+  "owner": "EduardoAC",
+  "url": "https://gist.github.com/EduardoAC/a56f190b99302fde8b6f7e1650b499ab",
+  "description": "Chrome extension - testing get rate from cache using jest-chrome for Chrome API mocking",
+  "files": [
+    {
+      "filename": "getRateFromCache.test.ts",
+      "language": "TypeScript",
+      "content": "/* eslint-disable @typescript-eslint/no-explicit-any */\nimport { JestChrome } from \"jest-chrome/types/jest-chrome\"\nimport { getRateFromCache } from \"./getRateFromCache\"\n\ndescribe(\"getRateFromCache\", () => {\n    const sendResponseMock = jest.fn()\n    const jestChrome = chrome as any as JestChrome\n\n    beforeEach(() => {\n        jest.clearAllMocks()\n    })\n\n    it(\"should retrieve the rating from cache and return status 200 with data\", async () => {\n        const data = { url: \"http://example.com\" }\n\n        jestChrome.storage.local.get.mockImplementation(() =>\n            Promise.resolve({ \"http://example.com\": 5 }),\n        )\n\n        await getRateFromCache(sendResponseMock, data)\n\n        expect(chrome.storage.local.get).toHaveBeenCalledWith([\n            \"http://example.com\",\n        ])\n        expect(sendResponseMock).toHaveBeenCalledWith({\n            statusCode: 200,\n            data: 5,\n        })\n    })\n\n    it(\"should handle error during retrieval and return status 500\", async () => {\n        // ... Full code on https://github.com/EduardoAC/site-review-extension/blob/master/src/serviceWorker/events/onMessageHandlers/getRateFromCache.test.ts\n    })\n\n    it(\"should return status 500 if URL is missing\", async () => {\n        // ...Full code on https://github.com/EduardoAC/site-review-extension/blob/master/src/serviceWorker/events/onMessageHandlers/getRateFromCache.test.ts\n    })\n})"
+    }
+  ]
+}

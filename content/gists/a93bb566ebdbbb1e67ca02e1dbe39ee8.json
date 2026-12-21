@@ -1,0 +1,13 @@
+{
+  "id": "a93bb566ebdbbb1e67ca02e1dbe39ee8",
+  "owner": "EduardoAC",
+  "url": "https://gist.github.com/EduardoAC/a93bb566ebdbbb1e67ca02e1dbe39ee8",
+  "description": "Chrome extension - testing message handler using jest-chrome for Chrome API mocking",
+  "files": [
+    {
+      "filename": "sendMessage.test.ts",
+      "language": "TypeScript",
+      "content": "/* eslint-disable @typescript-eslint/no-explicit-any */\nimport { JestChrome } from \"jest-chrome/types/jest-chrome\"\nimport { sendMessage } from \"./sendMessage\"\n\ndescribe(\"sendMessage\", () => {\n    it(\"should send the message correctly\", async () => {\n        const message: Message = { type: \"rating\", subType: \"get\" }\n        const response: MessageResponse = { statusCode: 200, data: 2 }\n\n        const jestChrome = chrome as any as JestChrome\n\n        jestChrome.runtime.sendMessage.mockImplementation(\n            (_message: any, callback: any) => {\n                return callback(response)\n            },\n        )\n\n        const promiseResult = await sendMessage(message)\n\n        expect(promiseResult).toEqual(2)\n        expect(chrome.runtime.sendMessage).toHaveBeenCalledWith(\n            message,\n            expect.any(Function),\n        )\n    })\n    it(\"should resolve the promise if response success\", (done) => {\n        const message: Message = { type: \"rating\", subType: \"get\" }\n        const response: MessageResponse = { statusCode: 200, data: 2 }\n\n        const jestChrome = chrome as any as JestChrome\n\n        jestChrome.runtime.sendMessage.mockImplementation(\n            (_message: any, callback: any) => {\n                return callback(response)\n            },\n        )\n\n        sendMessage(message).then((data) => {\n            expect(data).toBe(2)\n            done()\n        })\n    })\n    it(\"should reject the promise if response fails\", (done) => {\n        const message: Message = { type: \"rating\", subType: \"get\" }\n        const response: MessageResponse = {\n            statusCode: 500,\n            data: \"background script error\",\n        }\n\n        const jestChrome = chrome as any as JestChrome\n\n        jestChrome.runtime.sendMessage.mockImplementation(\n            (_message: any, callback: any) => {\n                return callback(response)\n            },\n        )\n\n        sendMessage(message).catch((error) => {\n            expect(error).toBe(\"background script error\")\n            done()\n        })\n    })\n})"
+    }
+  ]
+}

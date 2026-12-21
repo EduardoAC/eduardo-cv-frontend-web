@@ -1,0 +1,13 @@
+{
+  "id": "1261f807ee1889c9c3625155fda08ade",
+  "owner": "EduardoAC",
+  "url": "https://gist.github.com/EduardoAC/1261f807ee1889c9c3625155fda08ade",
+  "description": "Helper to manage language updates by broadcasting the language change, along with the new translation, to the content scripts.",
+  "files": [
+    {
+      "filename": "updateLanguage.ts",
+      "language": "TypeScript",
+      "content": "export async function updateLanguage(language: LanguagesSupported) {\n  chrome.storage.local.set({ language });\n  broadcastMessageAllTabs({\n    type: \"languageUpdated\",\n    data: {\n      language: language,\n      translations: i18n.getDataByLanguage(language),\n    },\n  });\n}"
+    }
+  ]
+}
