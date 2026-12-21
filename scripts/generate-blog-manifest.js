@@ -3,6 +3,7 @@ const path = require('path');
 const matter = require('gray-matter');
 const Prism = require('prismjs');
 const { resolveFactoryArticleEvidence } = require('./lib/factory-article-evidence');
+const { diagramKey, diagramListPath, readDiagram } = require('./lib/mermaid-diagrams');
 const topicsConfig = require('../lib/blog/topics.json');
 const {
   buildResponsiveContext,
@@ -54,6 +55,7 @@ const IMAGE_CONTEXTS = {
 };
 
 const responsiveImageCache = new Map();
+const diagramSources = new Map();
 const knownTopicSlugs = new Set((topicsConfig.topics ?? []).map((topic) => topic.slug));
 
 const calculateReadingTime = (content) => {
@@ -292,11 +294,27 @@ const renderMarkdownToHtml = async ({ slug, title, rawContent, inlineAssetMap, m
     return `<h${depth} id="${escapeAttribute(id)}">${headingHtml}</h${depth}>`;
   };
 
+  const diagramUses = new Map();
+
   renderer.code = ({ text, lang }) => {
     const languageLabel = String(lang ?? '').trim().toLowerCase().split(/\s+/)[0];
 
     if (languageLabel === 'mermaid') {
-      return `<figure class="snap-mermaid" data-mermaid-diagram><pre class="snap-mermaid-source"><code>${escapeHtml(text)}</code></pre><div class="snap-mermaid-rendered" aria-live="polite"></div></figure>`;
+      const key = diagramKey(text);
+      const svg = readDiagram(key);
+      diagramSources.set(key, { source: text, slugs: [...new Set([...(diagramSources.get(key)?.slugs ?? []), slug])] });
+
+      if (!svg) {
+        console.warn(`Missing pre-rendered Mermaid diagram ${key} in ${slug}. Run npm run blog:diagrams after a build.`);
+        return `<figure class="snap-mermaid" data-mermaid-diagram data-mermaid-key="${key}"><pre class="snap-mermaid-source"><code>${escapeHtml(text)}</code></pre></figure>`;
+      }
+
+      // A second copy of one diagram in the same article needs its own element ids.
+      const use = diagramUses.get(key) ?? 0;
+      diagramUses.set(key, use + 1);
+      const inlineSvg = use === 0 ? svg : svg.replaceAll(`snap-mermaid-${key}`, `snap-mermaid-${key}-${use}`);
+
+      return `<figure class="snap-mermaid" data-mermaid-diagram data-mermaid-key="${key}"><pre class="snap-mermaid-source" hidden><code>${escapeHtml(text)}</code></pre><div class="snap-mermaid-rendered">${inlineSvg}</div></figure>`;
     }
 
     const { prismLanguage, label } = normaliseLanguage(lang);
@@ -558,6 +576,10 @@ const generateArtifacts = async () => {
   fs.writeFileSync(postsArtifactPath, `${JSON.stringify(postsBySlug, null, 2)}\n`);
 
   fs.writeFileSync(learningArtifactPath, `${JSON.stringify(learning, null, 2)}\n`);
+  fs.writeFileSync(
+    diagramListPath,
+    `${JSON.stringify(Object.fromEntries([...diagramSources].sort(([a], [b]) => a.localeCompare(b))), null, 2)}\n`,
+  );
 
   console.log(`Generated blog manifest for ${posts.length} posts at ${manifestPath}`);
   console.log(`Generated blog post artifacts at ${postsArtifactPath}`);
