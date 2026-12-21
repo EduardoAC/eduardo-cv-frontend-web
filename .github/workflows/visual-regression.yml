@@ -25,6 +25,13 @@ jobs:
         node-version-file: ".nvmrc"
         cache: 'npm'
 
+    - name: Verify Node.js and npm versions
+      # npm must honour min-release-age from .npmrc; older bundled npm ignores it.
+      run: |
+        echo "node $(node -v), npm $(npm -v)"
+        test "$(node -v)" = "v$(cat .nvmrc)"
+        test "$(npm config get min-release-age)" = "30"
+
     - name: Install dependencies
       run: npm ci
 
