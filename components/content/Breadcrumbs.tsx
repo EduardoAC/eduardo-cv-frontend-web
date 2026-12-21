@@ -1,9 +1,14 @@
 import Link from 'next/link';
-import type { BlogBreadcrumbItem } from '@/lib/blog/breadcrumbs';
 import styles from './Breadcrumbs.module.scss';
 
+export interface BreadcrumbItem {
+  label: string;
+  href?: string;
+  isVisuallyHidden?: boolean;
+}
+
 interface BreadcrumbsProps {
-  items: ReadonlyArray<BlogBreadcrumbItem>;
+  items: ReadonlyArray<BreadcrumbItem>;
   className?: string;
 }
 

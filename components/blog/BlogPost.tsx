@@ -9,7 +9,7 @@ import type { BlogSeriesContext } from '@/lib/blog/series';
 import { buildTopicPath, getResolvedTopicName } from '@/lib/blog/topics';
 import { appearances, talkPath } from '@/lib/speaker/appearances';
 import Container from '@/components/layout/Container';
-import Breadcrumbs from './Breadcrumbs';
+import Breadcrumbs from '@/components/content/Breadcrumbs';
 import MarkdownRenderer from './MarkdownRenderer';
 import BlogAuthorCard from './BlogAuthorCard';
 import BlogShareActions from './BlogShareActions';

@@ -24,6 +24,13 @@ const nextConfig = {
     minimumCacheTTL: 60 * 60 * 24 * 30, // 30 days
   },
 
+  experimental: {
+    // Ship each route only the CSS its own imports need. Next's chunking pads
+    // CSS chunks to 30 KB with other routes' modules, which sent factory styles
+    // to every blog and speaker page as render-blocking CSS.
+    cssChunking: false,
+  },
+
   // Compiler optimizations
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production',

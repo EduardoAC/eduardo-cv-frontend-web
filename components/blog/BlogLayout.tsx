@@ -7,7 +7,7 @@ import type { ArchivePaginationData } from '@/lib/blog/pagination';
 import type { BlogTopicSummary } from '@/lib/blog/topics';
 import Tag from '../content/Tag';
 import { ArchivePagination } from './ArchivePagination';
-import Breadcrumbs from './Breadcrumbs';
+import Breadcrumbs from '@/components/content/Breadcrumbs';
 import { TopicHubGrid } from './TopicHubGrid';
 import styles from './Blog.module.scss';
 
