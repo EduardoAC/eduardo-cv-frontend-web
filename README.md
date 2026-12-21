@@ -42,7 +42,7 @@ One detail is worth stating carefully. A later migration label refers to `PHP/Yi
 
 | Area | Implementation |
 | --- | --- |
-| Runtime | Node.js `24.12.0` |
+| Runtime | Node.js `24.24.0` with npm `11.21` |
 | Framework | Next.js `16` with the App Router |
 | UI | React `19` |
 | Language | TypeScript |
@@ -58,13 +58,15 @@ One detail is worth stating carefully. A later migration label refers to `PHP/Yi
 
 ### Prerequisites
 
-- Node.js `24.12.0`, as defined in [`.nvmrc`](./.nvmrc)
-- `npm`
+- Node.js `24.24.0`, as defined in [`.nvmrc`](./.nvmrc)
+- `npm` 11.10 or later (Node 24.24.0 bundles 11.21.3)
+
+[`.npmrc`](./.npmrc) sets `min-release-age=30`, so npm only resolves versions published more than 30 days ago. Locked versions still install. When a security fix is newer than that, install it once with `--before=<date>` and record the reason in the pull request. The `allowScripts` field in `package.json` denies dependency install scripts that the build does not need. Review any new entry that npm reports before approving it.
 
 ### Install And Run
 
 ```bash
-nvm use 24.12.0
+nvm use 24.24.0
 npm ci
 npm run dev
 ```
