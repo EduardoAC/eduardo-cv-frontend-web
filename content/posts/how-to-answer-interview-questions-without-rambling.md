@@ -410,44 +410,6 @@ I can spend the next five minutes trying to interpret your facial expression, or
 
 **Staying connected means allowing what the other person communicates to influence what you say next.**
 
-## How the three Cs can help you write your CV
-
-There's another place where I see this quite frequently when mentoring engineers looking for their next opportunity. Their CV.
-
-Imagine that you are looking for a plumber to install a new boiler in your house.
-
-You receive a CV containing an extensive list of every screwdriver, spanner, wrench and power tool the plumber has used throughout their career. You also discover that they have experience installing bathrooms, repairing toilets and fixing leaking taps.
-
-Fantastic.
-
-But can they install my boiler?
-
-As software engineers, how often do we do exactly the same thing?
-
-We spend a considerable amount of time listing every programming language, framework, library, cloud provider and development tool we have used throughout our careers.
-
-Meanwhile, the person reading our CV is trying to determine whether we can help them solve a particular problem.
-
-Here's how I'd apply the three Cs to a job description.
-
-- **Clear.** What problem is the company hiring me to solve?
-- **Concise.** Which of my experiences would help them decide whether I can do it?
-- **Connected.** Can the person reading my CV see the connection without having to work it out for themselves?
-
-For example, imagine that a company is looking for an engineer to improve the performance of its web application.
-
-You could give them a list of tools.
-
-> <strong>Skills</strong> · JavaScript, TypeScript, React, Webpack, AWS, CloudFront, Web Vitals.
-
-Or you could show them what you accomplished with those tools.
-
-> Reduced the 90th-percentile loading time of a payment platform in Brazil from approximately 16 seconds to under three seconds by identifying performance bottlenecks and optimising the critical path.
-
-Which of those two statements would encourage you to have a conversation with the candidate?
-
-I'd still include the relevant technologies. I'd just make sure the person looking for a plumber knows I can install their boiler.
-
 ## A five-minute exercise before your next interview
 
 Pick a project you could talk about for half an hour. You know the one.
@@ -462,6 +424,32 @@ Even better, ask a friend to choose the follow-up without telling you what it wi
 
 ## Three questions to ask yourself after an interview
 
+Perhaps the next time you finish an interview, you could take a few minutes to reflect on three questions:
+
+- **Clear.** Did I answer the question I was actually asked?
+- **Concise.** Did I provide the information the other person needed?
+- **Connected.** Did I allow what the other person communicated to influence what I said next?
+
+I certainly will.
+
+## Final thoughts
+
+Remember those 16 seconds it took our payment platform to load in Brazil?
+
+We've looked at each of the three Cs individually. Now, let's go back through that conversation and see where they overlapped.
+
+| Moment in the interview | Clear | Concise | Connected |
+|---|:---:|:---:|:---:|
+| Understanding the interviewer's question | ✓ | | |
+| Choosing the payment platform in Brazil as an example | ✓ | ✓ | |
+| Explaining why the iframe made the problem difficult | ✓ | ✓ | |
+| Pausing to ask what the interviewer would like to explore | | ✓ | ✓ |
+| Noticing the shift from load time to customer experience | ✓ | | ✓ |
+| Checking whether the interviewer meant completed payments | ✓ | | ✓ |
+| Explaining why faster loading alone couldn't tell us whether more people paid | ✓ | ✓ | ✓ |
+
+What I find particularly interesting about that last answer is how much I had to leave out. I could have spent another 20 minutes explaining how we got those 16 seconds down to under three. By then, you wanted to know whether more people had managed to complete a payment.
+
 One of the things I enjoy most about mentoring is how often I end up learning something about myself. This article is a perfect example.
 
 I would love to tell you that, since coming up with this technique, I have been able to apply it successfully in every conversation and every interview.
@@ -472,16 +460,10 @@ I still find myself answering questions too quickly, going into unnecessary deta
 
 I am, however, getting better at noticing when I do it. Occasionally, I even manage to catch myself while I'm still in the interview.
 
-Perhaps the next time you finish an interview, you could take a few minutes to reflect on three questions.
-
-- **Clear.** Did I answer the question I was actually asked?
-- **Concise.** Did I provide the information the other person needed?
-- **Connected.** Did I allow what the other person was communicating to influence my answers?
-
-I certainly will.
-
 And perhaps, the next time someone asks me how my day was, I'll start by telling them how it went.
 
 **Clear. Concise. Connected.**
 
 Three simple principles. A lifetime of practice.
+
+*Related reading: [Would You Hire Yourself Based on Your CV?](/blog/would-you-hire-yourself-based-on-your-cv)*
