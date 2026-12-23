@@ -300,13 +300,41 @@ Or perhaps you were halfway through an explanation when you realised that you ha
 
 Guilty as charged.
 
-Imagine, for a moment, that we're navigating a boat together. The captain knows where we're heading. As members of the crew, we might know a different route or recognise an obstacle because we've been there before. It helps to know the destination before suggesting a detour.
+And here is something I find particularly fascinating. How often do we listen to someone with the intention of understanding them, and how often do we listen with the intention of responding?
 
-Something similar happens during an interview. You know which experiences you can draw on. The interviewer knows what they still need to understand about you. You can suggest a couple of directions and let them guide you.
+Remember the question I asked you earlier?
 
-This is something I have been particularly conscious of while practising through mock interviews.
+> How was your day?
 
-How often do we ask someone whether they would like us to elaborate, only to continue speaking before they have had an opportunity to answer?
+Well, let's imagine that, this time, you're the one asking the question.
+
+> I've had an absolutely exhausting day. I've spent the entire afternoon trying to resolve a problem at work, and I still haven't managed to find a solution.
+
+What would your immediate reaction be?
+
+As software engineers, we spend a considerable amount of our professional lives solving problems. Give us a problem and, almost instinctively, we'll start exploring potential solutions.
+
+Have you tried this? What about that? Have you considered approaching the problem differently?
+
+However, have we taken the time to understand whether the person sharing their experience with us is actually looking for a solution?
+
+Something very similar happens during an interview.
+
+We spend a considerable amount of time preparing for the questions we might be asked, revisiting our professional experiences, researching the company and practising how we're going to articulate our answers.
+
+However, how much time do we spend preparing ourselves to listen?
+
+What is the interviewer trying to understand about us? What have they already learnt throughout the conversation? What information are they still missing? Has something we've said raised an unexpected concern or sparked their curiosity?
+
+This is something I've become particularly conscious of while practising through mock interviews.
+
+How often do we ask someone whether they would like us to elaborate, only to continue speaking before they've even had an opportunity to answer?
+
+And here we are again, struggling with those few seconds of silence. 😅
+
+Remember how, earlier in this article, we discussed the importance of giving ourselves time to organise our thoughts?
+
+Well, perhaps we should extend the same courtesy to the person sitting in front of us.
 
 ### How to invite a follow-up and listen to the answer
 
