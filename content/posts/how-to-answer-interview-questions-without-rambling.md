@@ -16,23 +16,40 @@ I have. And if you’d asked me beforehand how to answer interview questions wit
 
 How do I know?
 
-Well, that’s precisely what happened during one of my [mentoring sessions](/mentoring). While discussing this with a mentee, I came up with a technique I decided to call the three Cs.
+Well, that's precisely what happened during one of my [mentoring sessions](/mentoring). While discussing this with a mentee, I came up with a technique I decided to call the three Cs of communication: clear, concise and connected.
 
-The funny thing is that, after years of presenting at conferences, speaking at meetups and mentoring engineers, I still finish interviews thinking, *Eduardo, why did you spend so much time explaining that? Why didn’t you mention this instead?*
+The funny thing is that, after years of presenting at conferences, speaking at meetups and mentoring engineers, I still finish interviews thinking, *Eduardo, why did you spend so much time explaining that? Why didn't you mention this instead?*, effective communication is the angular stone of success within any human interation.
 
-And here I am, writing an article about a technique I probably need to practise more than anyone else.
+And something that happens almost instantly when any interacion cease, my mind it's flowed with information able to backtrack most of the conversation and guide me all the key failures of my communication, all those awesome techniques I learned: active listening, labelling, tactical emphathy, put yourself in the other person shoes, ... and thouands other ones that I learned from Insight, Pyscology, Neoruprograming, practical experience pile up giving me insight and clear perspective how the conversation should have evolved.
+
+And I cannot but ask myself dozen of interesting questions like:
+- Oh beatiful brain of mind, where were you when I needed you?
+- Why didn't you tell me those things during my interaction?
+- Why didn't gave me those sentences when I needed them? :sweatsmile
+
+During these past years mentoring others slowly, I gained insight and got better while the rational might be clear in our minds, transfer that into practise can be overwhelming and during pressure we always revert to use our rectilinian brain and act in instint.
+
+Therefore, here I am, writting this article to help myself about a technique I am person need to practise the most than anyone else, but perhaps because of that I can be in an unique position to share it with you hoping it resonates with you and learn from my mistakes and counteless other mentees.
+
+Without further a due, here is the technique.
 
 ## Clear, Concise and Connected: The 3 Cs of Communication
 
-When I catch myself rambling, I try to pause, go back to the question and answer it as directly as I can. The bit I find hardest comes next. I have to stop talking long enough to let the other person tell me what they’d like to know.
+This methodology is simple but complex to master, the principle behind is understanding what the other person needs from you as part of the interaction, within the context of interviewing is the signals that prove you are the right person for the job, within a date that you are the right person for the other, for your family that the feel heard and engage, for the audience that they learn something new and enjoy the story, journey or knowledge that you are sharing with them.
+
+Let's use a concrete example: think about time you were talking to your interviewer in a past interivew, what the other party wanted to share, did you go beyond the words and information being transfer? Did you understand who is the person behind their expertise, signa?. Specially, what it's objective is and how the specific question fits into that equation.
+
+And here it's here the method would enable us to get better outcomes, as how I have observe effective interview communication comes from these three overalapping dimensions.
 
 ![Clear, Concise and Connected overlap to create effective communication through understanding the question, communicating what matters and remaining present with your audience. image-themed](/images/blog/how-to-answer-interview-questions-without-rambling/three-cs-original-light.webp)
 
-| Principle | Question I ask myself |
+| Principle | area | Question I ask myself |
 |---|---|
-| **Clear** | What have I actually been asked? |
-| **Concise** | How much detail does this person need? |
-| **Connected** | How does their response change what I say next? |
+| **Clear** | take the time to organise your thoughts | What is the best way to frame my answer? |
+| **Concise** | capture the essence of the answer to the qestion | How much detail does this person need? |
+| **Connected** | empathise with your interviewer and make sure you share the signal they want from your answer | How does their response change what I say next? |
+
+Let's now dive in each of these of these dimensions individually
 
 ## 1. Clear your mind and organise your thoughts
 
