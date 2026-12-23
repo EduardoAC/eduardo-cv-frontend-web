@@ -128,33 +128,47 @@ Sometimes, all it takes is a simple sentence.
 
 If you need 30 seconds to organise your thoughts, give yourself those 30 seconds. You can even write down the question and refer back to it while developing your answer.
 
-### How to choose an example in a technical interview
+### How to choose and frame an example in a technical interview
 
-Imagine you're asked the following question.
+Let's go back to our previous question.
 
 > What is the biggest technical challenge you have faced?
 
-You immediately start thinking about all the different projects you have worked on throughout your career.
+How would you approach answering it?
 
-> Well, in my current company, we have been working on a payment platform. We initially had some challenges with the architecture, and we were also migrating our infrastructure. In my previous company, we had a completely different problem with...
+> Well, at my current company, we've been working on a payment platform. We initially had some challenges with the architecture, and we were also migrating our infrastructure. At my previous company, we had a completely different problem with...
 
 Sound familiar?
 
-You are already developing three different stories without having decided which one best answers the question.
+We've already introduced three different stories without having decided which one best answers the question.
 
-Now, give yourself a moment to think.
+Let's take a moment to organise our thoughts.
 
-> Let me think about that for a second.
->
-> I'd say getting our payment platform to load faster in Brazil. We had a performance budget of ten seconds. At the 90th percentile, the application was taking about 16 seconds to load.
+Personally, I would start by asking myself three questions:
 
-I could quite happily spend the next 20 minutes telling you how we brought that down to under three seconds. But what else does that question invite me to explain?
+- What is the interviewer trying to assess?
+- Which of my experiences would best demonstrate it?
+- What made that particular experience so challenging?
 
-*What made it such a challenge?*
+Let's use an example from my professional experience.
 
-That's the bit I'd be tempted to skip. The payment form ran inside an iframe. Imagine trying to work out which part of those 16 seconds you could improve when your application was itself running inside somebody else's application. Now we have something to talk about.
+> One of the biggest technical challenges I've faced was getting our payment platform to load faster in Brazil. We had a performance budget of ten seconds. At the 90th percentile, the application was taking about 16 seconds to load.
 
-Before you start developing your answer, ask yourself one question.
+At this point, I could quite happily spend the next 20 minutes explaining how we managed to reduce those 16 seconds to under three.
+
+However, if you were interviewing me, would you understand what made this particular problem so challenging?
+
+And that's precisely the part I'd be tempted to skip.
+
+Let me add a little more context.
+
+> Our payment form was running inside an iframe, embedded within somebody else's application. One of the challenges was understanding how much of that loading time was under our control and what we could do to reduce it.
+
+How does this additional information change your understanding of the problem?
+
+We can now explore the architectural constraints, how we identified the performance bottlenecks, the alternatives we considered and the trade-offs involved in our decisions.
+
+Before you start developing your answer, ask yourself:
 
 **What have I actually been asked, and what am I about to answer?**
 
