@@ -56,7 +56,15 @@ Let's now dive into each of these dimensions individually.
 
 ## 1. Clear your mind and organise your thoughts
 
-When I was about 17, there were two things I heard quite frequently.
+When answering a question during an interview, take the time to understand what you're being asked, be clear about what you want to communicate and give yourself the opportunity to organise your thoughts.
+
+Now, you're probably thinking, *'Well, Eduardo, that's easy for you to say. You're not the one sitting in front of an interviewer, trying to convince them that you're the right person for the job.'*
+
+And you'd be absolutely right. Well, at least at the time of writing this article. 😅
+
+However, isn't it fascinating how, outside the context of an interview, we often give ourselves the freedom to think, reflect and even reconsider what we're about to say?
+
+Let me take you back a few years. When I was about 17, there were two things I heard quite frequently.
 
 > Think before you speak.
 
@@ -65,6 +73,10 @@ And, probably even more frequently...
 > That's not what I asked.
 
 It took me quite a few years to understand what people were trying to tell me. Interestingly enough, mentoring others and listening to how they communicated helped me [recognise some of my own weaknesses](/blog/channeling-failure-into-success-mentoring-lessons-for-engineers).
+
+You see, I was certainly thinking before speaking. The interesting question is, what was I thinking about?
+
+Was I thinking about what the other person was trying to understand, or was I already thinking about what I wanted to tell them?
 
 Imagine someone asks you a simple question.
 
@@ -88,11 +100,14 @@ And this is where I've seen particularly reflective people make a huge differenc
 
 Changing the way we perceive those few seconds of silence can transform an uncomfortable moment into a powerful amplifier of suspense and anticipation. Meanwhile, we give ourselves the opportunity to reflect, organise our thoughts and formulate the best possible answer.
 
+*Let me give you an example.*
+
 I noticed that interestingly enough embracing this silent can become a very powerful tool for instance if someone asked me about the biggest technical challenge I've faced throughout my career. My beautiful brain will run wild and forget to connect to the areas that closest related to the work done by the company I am interviewing for and rush into retrieving the first and most impactful thing for me. Rushing into retrieve, organise and articulate years of professional experience in a matter of milliseconds. 😅
 
-Why don't we give ourselves the same opportunity to understand the question we are aiming to answer?
+Why don't we give ourselves the same opportunity to understand the question we are aiming to answer? Sometimes, all it takes is a simple sentence.
 
-> Give me a second to think.
+- Give me a second to think.
+- That's a very good question.
 
 If you need 30 seconds to organise your thoughts, give yourself those 30 seconds. You can even write down the question and refer back to it while developing your answer.
 
