@@ -62,9 +62,9 @@ Now, you're probably thinking, *'Well, Eduardo, that's easy for you to say. You'
 
 And you'd be absolutely right. Well, at least at the time of writing this article. 😅
 
-However, isn't it fascinating how, outside the context of an interview, we often give ourselves the freedom to think, reflect and even reconsider what we're about to say?
+Believe me, putting this into practice is something I've been struggling with for quite some time.
 
-Let me take you back a few years. When I was about 17, there were two things I heard quite frequently.
+When I was about 17, there were two things I heard quite frequently.
 
 > Think before you speak.
 
@@ -86,28 +86,45 @@ And you start explaining that you woke up at six in the morning, went to the gym
 
 Have you answered the question?
 
-Well, you have certainly answered *"What did you do today?"* However, the person might still be wondering whether you had a good or a bad day.
+Well, you have certainly answered *'What did you do today?'* However, the person might still be wondering whether you had a good or a bad day.
+
+After all, I could have done exactly the same things on two different days and had two completely different experiences.
 
 How often do we do exactly the same thing during an interview?
 
-We hear something familiar, associate it with an experience we've had and start telling the story before we've worked out which part of it answers the question.
+We hear something familiar, associate it with an experience we've had and, before we've even finished processing the question, we're already developing our answer.
 
 And here is something that I find particularly fascinating. Why on earth do we feel the need to answer a question as soon as the other person has finished asking it? 🤔
 
-Are we afraid of the silence in between? Or perhaps we're afraid that taking a few seconds to organise our thoughts might give the impression that we don't know the answer?
+Are we afraid of the silence in between? Or are we perhaps afraid that taking a few seconds to organise our thoughts might give the impression that we don't know the answer?
 
-And this is where I've seen particularly reflective people make a huge difference. The time they take to answer almost becomes a crescendo leading up to the main event, like a drum roll building anticipation for the long-awaited answer.
+And this is something I've particularly enjoyed observing in reflective people. Those few seconds of silence before they answer remind me of the dramatic pause before the climax of a film, when you're sitting on the edge of your seat, eagerly anticipating what's going to happen next.
 
-Changing the way we perceive those few seconds of silence can transform an uncomfortable moment into a powerful amplifier of suspense and anticipation. Meanwhile, we give ourselves the opportunity to reflect, organise our thoughts and formulate the best possible answer.
+Isn't it interesting how those very same seconds of silence that make us feel so uncomfortable can have the opposite effect on the person sitting in front of us?
 
-*Let me give you an example.*
+What we perceive as an uncomfortable silence can become a powerful amplifier of anticipation, giving us the opportunity to reflect, organise our thoughts and formulate the best possible answer.
 
-I noticed that interestingly enough embracing this silent can become a very powerful tool for instance if someone asked me about the biggest technical challenge I've faced throughout my career. My beautiful brain will run wild and forget to connect to the areas that closest related to the work done by the company I am interviewing for and rush into retrieving the first and most impactful thing for me. Rushing into retrieve, organise and articulate years of professional experience in a matter of milliseconds. 😅
+Let me give you an example.
 
-Why don't we give ourselves the same opportunity to understand the question we are aiming to answer? Sometimes, all it takes is a simple sentence.
+If someone asked me about the biggest technical challenge I've faced throughout my professional career, I'd probably start thinking about the experience that has had the greatest impact on me.
 
-- Give me a second to think.
-- That's a very good question.
+And here is an interesting question.
+
+Why would I assume that what has had the greatest impact on me would necessarily have the greatest impact on the person interviewing me?
+
+Have I taken the time to understand what they're trying to assess? Have I considered which of my experiences is most closely related to the challenges the company is facing or the responsibilities associated with the position I'm applying for?
+
+And here I am, expecting my beautiful brain to retrieve, filter, prioritise, organise and articulate years of professional experience in a matter of milliseconds. 😅
+
+Why don't we give ourselves a few minutes to do precisely what I was advised to do when I was 17?
+
+**Think before we speak.**
+
+Sometimes, all it takes is a simple sentence.
+
+- 'Give me a second to think.'
+- 'That's a very good question. Let me think about it for a moment.'
+- 'Before I answer, let me make sure I've understood your question correctly.'
 
 If you need 30 seconds to organise your thoughts, give yourself those 30 seconds. You can even write down the question and refer back to it while developing your answer.
 
