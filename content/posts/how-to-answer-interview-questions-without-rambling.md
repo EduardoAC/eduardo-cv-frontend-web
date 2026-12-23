@@ -192,7 +192,7 @@ What is their background? How familiar are they with the subject? What are they 
 
 Interestingly enough, the better we understand the person we're communicating with, the easier it becomes to determine what information is relevant to them and how much detail we should provide.
 
-And this is where we start to appreciate how closely interconnected the three Cs are.
+Can you see how the three Cs are already beginning to overlap?
 
 Let me give you a couple of examples.
 
@@ -206,23 +206,16 @@ However, if I asked you to explain what the equation means, how Einstein arrived
 
 Now, would you consider the second answer less concise simply because it takes longer?
 
-Interestingly enough, I could spend an hour explaining the implications of mass-energy equivalence and still be concise. Equally, I could spend five minutes answering your first question.
+You could spend an hour answering my second question and still be concise. Equally, you could spend five minutes answering my first question and still be rambling.
 
-How do we determine how much information is enough?
+Now, let's change one of the variables in this equation.
 
-Well, that depends on who's asking the question, their knowledge and experience, what they're trying to understand and, in the context of an interview, the signals they're looking for.
+Imagine you're interviewing for a position at a scientific research laboratory and you're introduced to two of your potential future colleagues.
 
-Imagine, for a moment, that you're interviewing for a position at a scientific research laboratory and you find yourself having two very different conversations.
+- **A hiring manager** with a background in human relations, interested in assessing your ability to explain complex scientific concepts to a non-specialist audience.
+- **A physicist** specialising in the theory of relativity, interested in assessing the depth of your understanding of mass-energy equivalence.
 
-**The hiring manager**
-
-Their area of expertise is human relations, and they're particularly interested in understanding your ability to communicate complex scientific concepts to people outside your field of expertise.
-
-**A physicist**
-
-One of your potential future colleagues, an expert in the theory of relativity, interested in assessing the depth of your knowledge and your understanding of the implications of mass-energy equivalence.
-
-Now, imagine they both ask you exactly the same question.
+They both ask you exactly the same question.
 
 > Could you explain Einstein's famous equation, E = mc²?
 
@@ -230,7 +223,7 @@ Would you give them the same answer?
 
 To the hiring manager, I might say:
 
-> Imagine being able to convert a tiny amount of matter into an extraordinary amount of energy. Einstein's equation helps us understand the relationship between the two and why the Sun can produce so much energy.
+> Einstein's equation tells us that even a tiny amount of mass corresponds to an extraordinary amount of energy. It helps explain how the Sun produces so much energy through nuclear fusion.
 
 To the physicist, I might say:
 
@@ -250,39 +243,43 @@ And this is precisely where understanding the person behind the question becomes
 
 ### Conciseness in practice #2: One project, three different interview questions
 
-Let's go back to our payment platform in Brazil.
+Let's go back to our payment platform in Brazil. This time, imagine three different people interviewing me about the same project.
 
 **A recruiter**
 
 > Have you worked on web performance optimisation?
 
-A sentence might be enough.
+A single sentence might be enough.
 
-> Yes. My team reduced the time it took our payment platform to load in Brazil from about 16 seconds to under three at the 90th percentile.
+> Yes, my team reduced the 90th-percentile loading time of our payment platform in Brazil from about 16 seconds to under three.
 
 **An engineering manager**
 
 > How did you approach the performance problem with your team?
 
-I'd explain how we used the ten-second performance budget to decide where to focus our efforts, how we prioritised the work and how we measured the impact of each change.
+> We used our ten-second performance budget to prioritise the work and measured the impact of each change to understand where to focus our efforts next.
 
 **A frontend engineer**
 
 > How did you identify the bottlenecks in the critical rendering path?
 
-Here, I might spend the next few minutes walking through a network waterfall, pointing out which requests had to finish before the customer could see the payment form and explaining how I worked out which ones we could defer.
+> I started by examining the network waterfall to identify which requests had to complete before the customer could see the payment form and which ones we could defer.
 
-Same project, three very different answers. And if the recruiter wanted to dig into the bottlenecks, I'd happily walk them through the waterfall too.
+Same project, three very different answers.
 
-As engineers, particularly when we are passionate about a subject, we can easily spend half an hour explaining something that the other person only needed five minutes to understand.
+And if the recruiter wanted to dig into the bottlenecks, I'd happily walk them through the waterfall too.
+
+As engineers, particularly when we're passionate about a subject, we can easily spend half an hour explaining something the other person only needed five minutes to understand.
 
 I know I can.
 
-We sometimes feel that we need to demonstrate everything we know to prove that we are capable of doing the job. In doing so, we might consume the very time the interviewer needs to explore other areas of our experience.
+And how often do we feel the need to demonstrate everything we know to prove that we're capable of doing the job?
 
-The clearer you are about what the other person is asking and why they are asking it, the easier it becomes to determine how much information they need.
+Ironically, in doing so, we might deprive the interviewer of the opportunity to discover everything else we're capable of.
 
-**Being concise is a consequence of achieving clarity.**
+The clearer we are about what the other person is asking and the better we understand what they're trying to achieve, the easier it becomes to determine how much information they need.
+
+**Being concise requires clarity and connection.**
 
 ## 3. Stay connected through active listening
 
