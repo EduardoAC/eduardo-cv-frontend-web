@@ -22,7 +22,11 @@ The funny thing is that, after years of presenting at conferences, speaking at m
 
 > Effective communication is the cornerstone of success within any human interaction.
 
-And something happens almost instantly when any interaction ceases: my mind is flooded with information, enabling me to retrace most of the conversation and identify all the key failures in my communication. All those awesome techniques I learned, such as active listening, labelling, tactical empathy, putting yourself in the other person's shoes and thousands of others that I learned from Insights, psychology, neuro-linguistic programming (NLP) and practical experience, pile up, giving me insight and a clear perspective on how the conversation should have evolved.
+And something fascinating happens almost immediately after a conversation ends. My mind is flooded with information, allowing me to retrace most of the conversation and identify where my communication could have been better.
+
+All those awesome techniques I've learnt over the years through Insights, psychology, neuro-linguistic programming (NLP) and practical experience suddenly come flooding back to me.
+
+Active listening, labelling, tactical empathy, putting yourself in the other person's shoes..., and suddenly, I have a remarkably clear perspective on how the conversation should have evolved.
 
 And I can't help but ask myself dozens of interesting questions like:
 
@@ -38,11 +42,18 @@ Without further ado, here is the technique.
 
 ## Clear, Concise and Connected: The 3 Cs of Communication
 
-This methodology is simple but complex to master, and the principle behind it is understanding what the other person needs from you as part of the interaction: within the context of an interview, it is the signals that prove you are the right person for the job; on a date, that you are the right person for the other; for your family, that they feel heard and engaged; for the audience, that they learn something new and enjoy the story, journey or knowledge that you are sharing with them.
+The methodology is simple to understand but considerably more complex to master. The underlying principle is understanding what the other person needs from you, for example:
+
+- During an interview, it might be the signals that help the interviewer determine whether you're the right person for the job.
+- On a date, whether you might be right for each other.
+- Within your family, feeling heard, understood and involved.
+- During a presentation, learning something new while enjoying the story, journey or knowledge you're sharing.
+
+Different interactions, different expectations.
 
 Let's use a concrete example: think about a time you were talking to an interviewer. Did you go beyond the words and the information being exchanged? Did you understand the person behind the questions, their expertise and the signals they were looking for? More importantly, did you understand what they were trying to assess and how that specific question fitted into the equation?
 
-And it's here the method would enable us to get better outcomes, as, from what I have observed, effective interview communication comes from these three overlapping dimensions.
+And this is where the three Cs come into play, as, from what I have observed, effective interview communication emerges from the overlap between these three dimensions.
 
 ![Clear, Concise and Connected overlap to create effective communication through understanding the question, communicating what matters and remaining present with your audience. image-themed](/images/blog/how-to-answer-interview-questions-without-rambling/three-cs-original-light.webp)
 
@@ -247,7 +258,7 @@ Let's go back to our payment platform in Brazil. This time, imagine three differ
 
 **A recruiter**
 
-> Have you worked on web performance optimisation?
+*'Have you worked on web performance optimisation?'*
 
 A single sentence might be enough.
 
@@ -255,13 +266,13 @@ A single sentence might be enough.
 
 **An engineering manager**
 
-> How did you approach the performance problem with your team?
+*'How did you approach the performance problem with your team?'*
 
 > We used our ten-second performance budget to prioritise the work and measured the impact of each change to understand where to focus our efforts next.
 
 **A frontend engineer**
 
-> How did you identify the bottlenecks in the critical rendering path?
+*'How did you identify the bottlenecks in the critical rendering path?'*
 
 > I started by examining the network waterfall to identify which requests had to complete before the customer could see the payment form and which ones we could defer.
 
