@@ -142,7 +142,7 @@ Sound familiar?
 
 We've already introduced three different stories without having decided which one best answers the question.
 
-Let's take a moment to organise our thoughts.
+Let's put those few seconds of silence to good use.
 
 Personally, I would start by asking myself three questions:
 
@@ -150,7 +150,7 @@ Personally, I would start by asking myself three questions:
 - Which of my experiences would best demonstrate it?
 - What made that particular experience so challenging?
 
-Let's use an example from my professional experience.
+For instance, if I understood that the interviewer was interested in how I approach complex performance problems involving multiple systems and dependencies, one particular experience would immediately come to mind.
 
 > One of the biggest technical challenges I've faced was getting our payment platform to load faster in Brazil. We had a performance budget of ten seconds. At the 90th percentile, the application was taking about 16 seconds to load.
 
@@ -166,7 +166,7 @@ Let me add a little more context.
 
 How does this additional information change your understanding of the problem?
 
-We can now explore the architectural constraints, how we identified the performance bottlenecks, the alternatives we considered and the trade-offs involved in our decisions.
+With just two additional sentences, we've opened the door to a conversation about architectural constraints, performance bottlenecks, alternative solutions and engineering trade-offs.
 
 Before you start developing your answer, ask yourself:
 
