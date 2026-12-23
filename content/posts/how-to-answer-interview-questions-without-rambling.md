@@ -18,9 +18,11 @@ How do I know?
 
 Well, that's precisely what happened during one of my [mentoring sessions](/mentoring). While discussing this with a mentee, I came up with a technique I decided to call the three Cs of communication: clear, concise and connected.
 
-The funny thing is that, after years of presenting at conferences, speaking at meetups and mentoring engineers, I still finish interviews thinking, *Eduardo, why did you spend so much time explaining that? Why didn't you mention this instead?* Effective communication is the angular stone of success within any human interaction.
+The funny thing is that, after years of presenting at conferences, speaking at meetups and mentoring engineers, I still finish interviews thinking, *Eduardo, why did you spend so much time explaining that? Why didn't you mention this instead?* 
 
-And something that happens almost instantly when any interaction ceases, my mind is flooded with information able to backtrack most of the conversation and guide me through all the key failures of my communication; all those awesome techniques I learned: active listening, labelling, tactical empathy, put yourself in the other person's shoes, ... and thousands of other ones that I learned from Insight, Psychology, Neuroprogramming, practical experience pile up, giving me insight and a clear perspective on how the conversation should have evolved.
+> Effective communication is the cornerstone of success within any human interaction.
+
+And something that happens almost instantly when any interaction ceases, my mind is flooded with information able to backtrack most of the conversation and guide me through all the key failures of my communication; all those awesome techniques I learned: active listening, labelling, tactical empathy, put yourself in the other person's shoes, ... and thousands of other ones that I learned from Insight, Psychology, Neuro-linguistic programming (NLP), practical experience pile up, giving me insight and a clear perspective on how the conversation should have evolved.
 
 And I can't help but ask myself dozens of interesting questions like:
 
@@ -38,7 +40,7 @@ Without further ado, here is the technique.
 
 This methodology is simple but complex to master, and the principle behind it is understanding what the other person needs from you as part of the interaction: within the context of an interviewing, it is the signals that prove you are the right person for the job; on a date, that you are the right person for the other; for your family, that they feel heard and engaged; for the audience, that they learn something new and enjoy the story, journey or knowledge that you are sharing with them.
 
-Let's use a concrete example: think about a time you were talking to your interviewer in a past interview and what the other party wanted to share. Did you go beyond the words and information being transferred? Did you understand who the person behind their expertise is, signa? Especially, what their objective is and how the specific question fits into that equation.
+Let's use a concrete example: think about a time you were talking to an interviewer. Did you go beyond the words and the information being exchanged? Did you understand the person behind the questions, their expertise and the signals they were looking for? More importantly, did you understand what they were trying to assess and how that specific question fitted into the equation?
 
 And it's here the method would enable us to get better outcomes, as, from what I have observed, effective interview communication comes from these three overlapping dimensions.
 
