@@ -410,37 +410,14 @@ I can spend the next five minutes trying to interpret your facial expression, or
 
 **Staying connected means allowing what the other person communicates to influence what you say next.**
 
-## A five-minute exercise before your next interview
+## How the three Cs come together
 
-Pick a project you could talk about for half an hour. You know the one.
-
-1. **Clear.** Give yourself a minute to choose one decision you made on that project. Ask yourself, *Why did I make that decision?* Write down the question. Leave the answer in your head.
-2. **Concise.** Take two minutes to record your answer and play it back. At what point did you actually explain why? Try starting there.
-3. **Connected.** Spend the last two minutes answering two follow-ups aloud. *What other options did you consider?* Then, *How did you know you'd made the right decision?*
-
-If you find yourself giving the same answer twice, go back and listen to the questions again.
-
-Even better, ask a friend to choose the follow-up without telling you what it will be. It's considerably easier to practise active listening when you don't already know what the other person is going to say.
-
-## Three questions to ask yourself after an interview
-
-Perhaps the next time you finish an interview, you could take a few minutes to reflect on three questions:
-
-- **Clear.** Did I answer the question I was actually asked?
-- **Concise.** Did I provide the information the other person needed?
-- **Connected.** Did I allow what the other person communicated to influence what I said next?
-
-I certainly will.
-
-## Final thoughts
-
-Remember those 16 seconds it took our payment platform to load in Brazil?
-
-We've looked at each of the three Cs individually. Now, let's go back through that conversation and see where they overlapped.
+We've explored the three Cs individually. However, looking back at our conversation about the payment platform in Brazil, how often did we actually use them independently of one another?
 
 | Moment in the interview | Clear | Concise | Connected |
 |---|:---:|:---:|:---:|
 | Understanding the interviewer's question | ✓ | | |
+| Working out what the interviewer was trying to assess | ✓ | | ✓ |
 | Choosing the payment platform in Brazil as an example | ✓ | ✓ | |
 | Explaining why the iframe made the problem difficult | ✓ | ✓ | |
 | Pausing to ask what the interviewer would like to explore | | ✓ | ✓ |
@@ -448,7 +425,50 @@ We've looked at each of the three Cs individually. Now, let's go back through th
 | Checking whether the interviewer meant completed payments | ✓ | | ✓ |
 | Explaining why faster loading alone couldn't tell us whether more people paid | ✓ | ✓ | ✓ |
 
-What I find particularly interesting about that last answer is how much I had to leave out. I could have spent another 20 minutes explaining how we got those 16 seconds down to under three. By then, you wanted to know whether more people had managed to complete a payment.
+How could I possibly decide which details to leave out if I hadn't noticed that you were now asking me about completed payments?
+
+Perhaps that's what makes such a simple technique so difficult to master.
+
+## Before your interview: Practise the three Cs in five minutes
+
+Open your CV and pick a project you're particularly proud of. You know the one. The one you could quite happily spend half an hour talking about.
+
+Now, put yourself in the interviewer's shoes. Which decision on that project would you be curious about?
+
+For this exercise, I'm going to ask you to do something you might find a little uncomfortable.
+
+Record yourself.
+
+If you have a friend or colleague handy, ask them to listen in. You'll need their curiosity in a moment.
+
+1. **Clear (1 minute).** Imagine the interviewer asks, *'Why did you decide to approach the problem that way?'* What might they be trying to assess? Give yourself time to organise your thoughts.
+2. **Concise (2 minutes).** Record your answer for up to a minute, then play it back. At what point did you actually explain why? How much of what you said before that did the interviewer need to know?
+3. **Connected (2 minutes).** Ask your friend what they'd like to understand better about your answer. Let them finish. What did they pick up on? Use the remaining time to explore it together.
+
+Practising on your own? Use those last two minutes to answer two different follow-ups aloud:
+
+- *'What other options did you consider?'*
+- *'How did you work out whether you'd made the right decision?'*
+
+If you find yourself giving the same answer twice, have another look at the questions.
+
+## After your interview: Three questions to revisit one answer
+
+Have you ever come up with the perfect answer on your way home from an interview?
+
+Well, now that you've got it, what would you do differently? 😅
+
+Pick one answer you'd like another go at and ask yourself:
+
+- **Clear.** Did I answer the question I was actually asked?
+- **Concise.** Did I provide the information the other person needed?
+- **Connected.** Did I allow what the other person communicated to influence what I said next?
+
+Now, answer the question again, aloud. What did you change?
+
+Was there a moment in the conversation when you could have spotted it? Perhaps the interviewer asked you the same question twice, in slightly different ways.
+
+## Final thoughts
 
 One of the things I enjoy most about mentoring is how often I end up learning something about myself. This article is a perfect example.
 
@@ -458,7 +478,15 @@ The reality is that I haven't.
 
 I still find myself answering questions too quickly, going into unnecessary detail and occasionally getting so excited about a particular subject that I forget to check whether the other person is still interested in hearing about it.
 
-I am, however, getting better at noticing when I do it. Occasionally, I even manage to catch myself while I'm still in the interview.
+I am, however, getting better at noticing when I do it.
+
+Some of those wonderful observations that my beautiful brain used to reserve until the conversation was over have started to appear while I'm still having it.
+
+And, occasionally, I even manage to listen.
+
+I wonder how often, in our conversations with colleagues, friends and family, we take the time to understand what the other person needs from us.
+
+Sometimes, they might want our advice or a little reassurance. And sometimes, all they need is for us to listen.
 
 And perhaps, the next time someone asks me how my day was, I'll start by telling them how it went.
 
