@@ -412,7 +412,9 @@ I can spend the next five minutes trying to interpret your facial expression, or
 
 ## How the three Cs come together
 
-We've explored the three Cs individually. However, looking back at our conversation about the payment platform in Brazil, how often did we actually use them independently of one another?
+Remember how, at the beginning of this article, I described the three Cs as three overlapping dimensions of effective communication?
+
+Well, if we revisit our conversation about the payment platform in Brazil, how often did we actually use them independently of one another?
 
 | Moment in the interview | Clear | Concise | Connected |
 |---|:---:|:---:|:---:|
@@ -425,58 +427,54 @@ We've explored the three Cs individually. However, looking back at our conversat
 | Checking whether the interviewer meant completed payments | ✓ | | ✓ |
 | Explaining why faster loading alone couldn't tell us whether more people paid | ✓ | ✓ | ✓ |
 
-How could I possibly decide which details to leave out if I hadn't noticed that you were now asking me about completed payments?
+When you asked me how we measured those 16 seconds, the details of how we collected the data were relevant to you. How much would they have helped you understand whether more people went on to complete a payment?
 
-Perhaps that's what makes such a simple technique so difficult to master.
+To keep my answer clear and concise, I had to stay connected with you as the conversation evolved. Perhaps that's precisely what makes such a simple technique so difficult to master.
 
 ## Before your interview: Practise the three Cs in five minutes
 
-Open your CV and pick a project you're particularly proud of. You know the one. The one you could quite happily spend half an hour talking about.
+I'd like to propose a little exercise you can practise before your next interview.
 
-Now, put yourself in the interviewer's shoes. Which decision on that project would you be curious about?
+Open your CV and pick a project you're particularly proud of, preferably one you could quite happily spend half an hour talking about. Now, put yourself in the interviewer's shoes. What would you be particularly interested in understanding about that experience?
 
-For this exercise, I'm going to ask you to do something you might find a little uncomfortable.
+For this exercise, I'm going to ask you to do something you might find a little uncomfortable: record yourself answering a question. If you have the opportunity to practise with a friend or colleague, even better.
 
-Record yourself.
+1. **Clear (1 minute).** Choose a significant decision you made during that project and imagine the interviewer asks you, *'Why did you decide to approach the problem that way?'* Take a moment to consider what they might be trying to assess and organise your thoughts accordingly.
+2. **Concise (2 minutes).** Record yourself answering the question for up to a minute and play it back. At what point did you actually explain why you made that decision? How much of the information you shared was necessary for someone to understand your reasoning?
+3. **Connected (2 minutes).** Ask your friend or colleague to follow up on anything they found particularly interesting or would like to understand better. Was it what you expected them to ask? Take the time to understand their question and adapt your response accordingly.
 
-If you have a friend or colleague handy, ask them to listen in. You'll need their curiosity in a moment.
-
-1. **Clear (1 minute).** Imagine the interviewer asks, *'Why did you decide to approach the problem that way?'* What might they be trying to assess? Give yourself time to organise your thoughts.
-2. **Concise (2 minutes).** Record your answer for up to a minute, then play it back. At what point did you actually explain why? How much of what you said before that did the interviewer need to know?
-3. **Connected (2 minutes).** Ask your friend what they'd like to understand better about your answer. Let them finish. What did they pick up on? Use the remaining time to explore it together.
-
-Practising on your own? Use those last two minutes to answer two different follow-ups aloud:
+If you're practising on your own, try answering the following two questions aloud during those last two minutes:
 
 - *'What other options did you consider?'*
-- *'How did you work out whether you'd made the right decision?'*
+- *'How did you determine whether you'd made the right decision?'*
 
-If you find yourself giving the same answer twice, have another look at the questions.
+Notice how both questions refer to exactly the same experience, yet each requires you to explore a different aspect of it.
 
-## After your interview: Three questions to revisit one answer
+## After your interview: What would you do differently?
 
-Have you ever come up with the perfect answer on your way home from an interview?
+Remember all those wonderful observations that suddenly come to mind the moment an interview ends? Well, since we now have the benefit of hindsight, how about putting some of them to good use?
 
-Well, now that you've got it, what would you do differently? 😅
-
-Pick one answer you'd like another go at and ask yourself:
+Think about one of the questions you wish you had answered differently and ask yourself:
 
 - **Clear.** Did I answer the question I was actually asked?
 - **Concise.** Did I provide the information the other person needed?
 - **Connected.** Did I allow what the other person communicated to influence what I said next?
 
-Now, answer the question again, aloud. What did you change?
+Now that you've had the opportunity to reflect, try answering the question again. What would you change and why?
 
-Was there a moment in the conversation when you could have spotted it? Perhaps the interviewer asked you the same question twice, in slightly different ways.
+More importantly, was there anything the interviewer said or did that could have helped you recognise, at the time, that you needed to adapt your answer? Perhaps they rephrased the question or tried to redirect the conversation towards something you'd overlooked.
 
 ## Final thoughts
 
-One of the things I enjoy most about mentoring is how often I end up learning something about myself. I came up with the three Cs during a conversation with a mentee, and I've spent a good part of this article explaining why I find them so difficult to put into practice.
+One of the things I enjoy most about mentoring is how often I end up learning something about myself. A technique I came up with while helping a mentee has become something I have to remind myself to practise.
 
 I still find myself answering questions too quickly and going into unnecessary detail. And when I'm particularly excited about a subject, I occasionally forget to check whether the other person is still interested in hearing about it.
 
-What I have noticed, however, is that some of those wonderful observations my beautiful brain used to reserve until the conversation was over now occur to me while I'm still having it. And occasionally, I even manage to listen.
+What I have noticed, however, is that some of those wonderful observations my beautiful brain used to reserve until the conversation was over have started to appear while I'm still having it. And occasionally, I even manage to listen.
 
-Writing about that exhausting afternoon at work got me wondering how often, when a friend, a colleague or someone in my family tells me about their day, I'm already trying to solve a problem they haven't asked me to solve. Perhaps all they wanted was for me to ask what happened and give them the time to tell me.
+Throughout this article, we've explored the three Cs predominantly within the context of an interview. However, I can't help but wonder how different some of our conversations with colleagues, friends and family would be if we took a little more time to understand what the other person actually needs from us.
+
+How often do we find ourselves trying to solve a problem nobody has asked us to solve when perhaps all the other person needs is someone willing to listen?
 
 And perhaps, the next time someone asks me how my day was, I'll start by telling them how it went.
 
