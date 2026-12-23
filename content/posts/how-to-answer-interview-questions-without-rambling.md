@@ -139,7 +139,7 @@ Sometimes, all it takes is a simple sentence.
 
 If you need 30 seconds to organise your thoughts, give yourself those 30 seconds. You can even write down the question and refer back to it while developing your answer.
 
-### How to choose and frame an example in a technical interview
+### Clarity in practice: Choosing and framing an example in a technical interview
 
 Let's go back to our previous question.
 
@@ -302,6 +302,8 @@ Guilty as charged.
 
 And here is something I find particularly fascinating. How often do we listen to someone with the intention of understanding them, and how often do we listen with the intention of responding?
 
+### Connection in practice #1: Understanding what the other person needs
+
 Remember the question I asked you earlier?
 
 > How was your day?
@@ -354,37 +356,59 @@ Remember how, earlier in this article, we discussed the importance of giving our
 
 Well, perhaps we should extend the same courtesy to the person sitting in front of us.
 
-### How to invite a follow-up and listen to the answer
+### Connection in practice #2: Adapting your answers as the conversation evolves
 
-Imagine I've just told you about the performance improvement in Brazil. I'm itching to explain what we changed in the critical rendering path. For all I know, you're wondering how we measured those 16 seconds in the first place.
+Let's go back to our payment platform in Brazil.
+
+Imagine I've just told you how we reduced the 90th-percentile loading time from about 16 seconds to under three.
+
+Now, I'm itching to tell you about all the changes we made to the critical rendering path. For all I know, you might be wondering how on earth we measured those 16 seconds in the first place.
 
 Why don't I ask?
 
-> Would you like me to go into more detail about how we measured performance, or would you prefer me to explain how we addressed the problem?
+> Is there any particular aspect of this experience you'd like me to elaborate on?
 
-Now, pause.
+And now comes what, for some of us, might be the most challenging part of the entire exercise.
 
-Give the interviewer an opportunity to respond.
+Stop talking.
 
-> I'd like to understand how you measured performance.
+*'I'd like to understand how you measured performance.'*
 
-Great. I start explaining what we measured and how we collected the data. Halfway through, you ask me another question.
+Fantastic. I start explaining what we measured, how we collected the data and how we monitored the impact of our changes.
 
-> How did you know that the improvements were actually benefiting your customers?
+Halfway through my explanation, you interrupt me.
 
-If I carry on explaining how we instrumented the application, I might find myself hearing a very familiar sentence.
+*'How did you know that the improvements were actually benefiting your customers?'*
+
+Now, let's pause for a second.
+
+What has just happened?
+
+We've gone from discussing how we measured the performance of our application to understanding how those improvements affected the people using it.
+
+If I continue explaining how we instrumented the application, I might find myself hearing a very familiar sentence.
 
 > That's not what I asked.
 
-I'd pause and go back to what the customer was trying to do.
+Before I answer, I could check that I've understood your question.
+
+> If I've understood you correctly, you'd like to know whether reducing the loading time had an impact on the number of customers who successfully completed a payment. Is that right?
+
+Assuming that's what you're interested in:
 
 > We knew the application loaded faster. What I can't tell you from that figure alone is whether more people went on to complete a payment.
 
 If I'd measured that, this would be the time to share the result. If I hadn't, I'd say so and explain how I'd investigate it.
 
-Sometimes the invitation to change direction is less obvious. A puzzled expression might mean I've lost you. It might also mean you disagree with something I've said. I can spend the next five minutes guessing, or I can ask.
+Sometimes, however, the invitation to change direction is considerably more subtle.
 
-**Staying connected means allowing what the other person says to influence what you say next.**
+A puzzled expression might mean I've lost you somewhere along the way. Perhaps you disagree with something I've said. Or perhaps you're simply processing the information I've just shared with you.
+
+I can spend the next five minutes trying to interpret your facial expression, or I can ask.
+
+> Have I explained that clearly enough, or is there anything you'd like me to elaborate on?
+
+**Staying connected means allowing what the other person communicates to influence what you say next.**
 
 ## How the three Cs can help you write your CV
 
