@@ -38,7 +38,7 @@ Without further ado, here is the technique.
 
 ## Clear, Concise and Connected: The 3 Cs of Communication
 
-This methodology is simple but complex to master, and the principle behind it is understanding what the other person needs from you as part of the interaction: within the context of an interviewing, it is the signals that prove you are the right person for the job; on a date, that you are the right person for the other; for your family, that they feel heard and engaged; for the audience, that they learn something new and enjoy the story, journey or knowledge that you are sharing with them.
+This methodology is simple but complex to master, and the principle behind it is understanding what the other person needs from you as part of the interaction: within the context of an interview, it is the signals that prove you are the right person for the job; on a date, that you are the right person for the other; for your family, that they feel heard and engaged; for the audience, that they learn something new and enjoy the story, journey or knowledge that you are sharing with them.
 
 Let's use a concrete example: think about a time you were talking to an interviewer. Did you go beyond the words and the information being exchanged? Did you understand the person behind the questions, their expertise and the signals they were looking for? More importantly, did you understand what they were trying to assess and how that specific question fitted into the equation?
 
