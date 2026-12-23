@@ -22,7 +22,7 @@ The funny thing is that, after years of presenting at conferences, speaking at m
 
 > Effective communication is the cornerstone of success within any human interaction.
 
-And something that happens almost instantly when any interaction ceases, my mind is flooded with information able to backtrack most of the conversation and guide me through all the key failures of my communication; all those awesome techniques I learned: active listening, labelling, tactical empathy, put yourself in the other person's shoes, ... and thousands of other ones that I learned from Insight, Psychology, Neuro-linguistic programming (NLP), practical experience pile up, giving me insight and a clear perspective on how the conversation should have evolved.
+And something happens almost instantly when any interaction ceases: my mind is flooded with information, enabling me to retrace most of the conversation and identify all the key failures in my communication. All those awesome techniques I learned, such as active listening, labelling, tactical empathy, putting yourself in the other person's shoes and thousands of others that I learned from Insights, psychology, neuro-linguistic programming (NLP) and practical experience, pile up, giving me insight and a clear perspective on how the conversation should have evolved.
 
 And I can't help but ask myself dozens of interesting questions like:
 
