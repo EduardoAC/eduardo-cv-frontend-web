@@ -174,7 +174,7 @@ Before you start developing your answer, ask yourself:
 
 You might be surprised by how often those two things differ.
 
-## 2. How to give concise interview answers
+## 2. Be concise and capture the essence of your answer
 
 For me, being concise means giving the other person the information they need. How many words does that take?
 
@@ -184,17 +184,71 @@ Other times, it might involve explaining everything that happens from the moment
 
 Both answers can be concise.
 
+However, how do we determine how much information is enough?
+
+Well, that depends on the question, the intention behind it, the context of the conversation and, perhaps more importantly, the person asking it.
+
+What is their background? How familiar are they with the subject? What are they trying to understand? And, within the context of an interview, what signals are they looking for?
+
+Interestingly enough, the better we understand the person we're communicating with, the easier it becomes to determine what information is relevant to them and how much detail we should provide.
+
+And this is where we start to appreciate how closely interconnected the three Cs are.
+
+Let me give you a couple of examples.
+
+### Conciseness in practice #1: Same subject, different expectations
+
 If I asked you what Einstein's famous equation for mass-energy equivalence is, you could probably answer in a matter of seconds.
 
 **E = mc²**
 
 However, if I asked you to explain what the equation means, how Einstein arrived at it and the implications it has for our understanding of physics, I would probably have to make myself comfortable.
 
-Would you consider the second answer less concise simply because it takes longer?
+Now, would you consider the second answer less concise simply because it takes longer?
 
-The level of detail required depends on the question, the intention behind it, the context of the conversation and the knowledge of the person asking.
+Interestingly enough, I could spend an hour explaining the implications of mass-energy equivalence and still be concise. Equally, I could spend five minutes answering your first question.
 
-### One project, three different interview questions
+How do we determine how much information is enough?
+
+Well, that depends on who's asking the question, their knowledge and experience, what they're trying to understand and, in the context of an interview, the signals they're looking for.
+
+Imagine, for a moment, that you're interviewing for a position at a scientific research laboratory and you find yourself having two very different conversations.
+
+**The hiring manager**
+
+Their area of expertise is human relations, and they're particularly interested in understanding your ability to communicate complex scientific concepts to people outside your field of expertise.
+
+**A physicist**
+
+One of your potential future colleagues, an expert in the theory of relativity, interested in assessing the depth of your knowledge and your understanding of the implications of mass-energy equivalence.
+
+Now, imagine they both ask you exactly the same question.
+
+> Could you explain Einstein's famous equation, E = mc²?
+
+Would you give them the same answer?
+
+To the hiring manager, I might say:
+
+> Imagine being able to convert a tiny amount of matter into an extraordinary amount of energy. Einstein's equation helps us understand the relationship between the two and why the Sun can produce so much energy.
+
+To the physicist, I might say:
+
+> E = mc² describes the relationship between the rest mass of an object and its rest energy. It's a particular case of the more general energy-momentum relation, E² = p²c² + m²c⁴, when the object is at rest.
+
+Same question. Same candidate. Two completely different answers.
+
+Which one would you consider more concise?
+
+Now, imagine I swapped the answers.
+
+How effective do you think my communication would have been?
+
+Interestingly enough, both answers are relatively short, scientifically accurate and address the question being asked. Yet, by simply exchanging their recipients, I could potentially undermine the effectiveness of both.
+
+And this is precisely where understanding the person behind the question becomes so important.
+
+### Conciseness in practice #2: One project, three different interview questions
 
 Let's go back to our payment platform in Brazil.
 
