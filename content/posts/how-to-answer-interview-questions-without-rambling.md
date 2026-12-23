@@ -12,7 +12,7 @@ imageAlt: "Eduardo listening to a mentee over coffee beneath the words Clear, Co
 
 Have you ever finished an interview thinking, *How on earth did I manage to spend ten minutes talking about that project and still miss the point of the question?*
 
-I have. And if you’d asked me beforehand how to answer interview questions without rambling, I’d probably have given you some very good advice.
+I have. And if you'd asked me beforehand how to answer interview questions without rambling, I'd probably have given you some very good advice.
 
 How do I know?
 
@@ -20,7 +20,7 @@ Well, that's precisely what happened during one of my [mentoring sessions](/ment
 
 The funny thing is that, after years of presenting at conferences, speaking at meetups and mentoring engineers, I still finish interviews thinking, *Eduardo, why did you spend so much time explaining that? Why didn't you mention this instead?* Effective communication is the angular stone of success within any human interaction.
 
-And something that happens almost instantly when any interaction ceases, my mind is flooded with information able to backtrack most of the conversation and guide me through all the key failures of my communication; all those awesome techniques I learned: active listening, labelling, tactical empathy, put yourself in the other person’s shoes, ... and thousands of other ones that I learned from Insight, Psychology, Neuroprogramming, practical experience pile up, giving me insight and a clear perspective on how the conversation should have evolved.
+And something that happens almost instantly when any interaction ceases, my mind is flooded with information able to backtrack most of the conversation and guide me through all the key failures of my communication; all those awesome techniques I learned: active listening, labelling, tactical empathy, put yourself in the other person's shoes, ... and thousands of other ones that I learned from Insight, Psychology, Neuroprogramming, practical experience pile up, giving me insight and a clear perspective on how the conversation should have evolved.
 
 And I cannot but ask myself dozens of interesting questions like:
 - Oh beautiful brain of mine, where were you when I needed you?
@@ -59,7 +59,7 @@ When I was about 17, there were two things I heard quite frequently.
 
 And, probably even more frequently...
 
-> That’s not what I asked.
+> That's not what I asked.
 
 It took me quite a few years to understand what people were trying to tell me. Interestingly enough, mentoring others and listening to how they communicated helped me [recognise some of my own weaknesses](/blog/channeling-failure-into-success-mentoring-lessons-for-engineers).
 
@@ -75,7 +75,7 @@ Well, you have certainly answered *"What did you do today?"* However, the person
 
 How often do we do exactly the same thing during an interview?
 
-We hear something familiar, associate it with an experience we’ve had and start telling the story before we’ve worked out which part of it answers the question.
+We hear something familiar, associate it with an experience we've had and start telling the story before we've worked out which part of it answers the question.
 
 On top of that, we put ourselves under pressure to answer immediately.
 
@@ -87,7 +87,7 @@ If you need 30 seconds to organise your thoughts, give yourself those 30 seconds
 
 ### How to choose an example in a technical interview
 
-Imagine you’re asked the following question.
+Imagine you're asked the following question.
 
 > What is the biggest technical challenge you have faced?
 
@@ -103,13 +103,13 @@ Now, give yourself a moment to think.
 
 > Let me think about that for a second.
 >
-> I’d say getting our payment platform to load faster in Brazil. We had a performance budget of ten seconds. At the 90th percentile, the application was taking about 16 seconds to load.
+> I'd say getting our payment platform to load faster in Brazil. We had a performance budget of ten seconds. At the 90th percentile, the application was taking about 16 seconds to load.
 
 I could quite happily spend the next 20 minutes telling you how we brought that down to under three seconds. But what else does that question invite me to explain?
 
 *What made it such a challenge?*
 
-That’s the bit I’d be tempted to skip. The payment form ran inside an iframe. Imagine trying to work out which part of those 16 seconds you could improve when your application was itself running inside somebody else’s application. Now we have something to talk about.
+That's the bit I'd be tempted to skip. The payment form ran inside an iframe. Imagine trying to work out which part of those 16 seconds you could improve when your application was itself running inside somebody else's application. Now we have something to talk about.
 
 Before you start developing your answer, ask yourself one question.
 
@@ -127,7 +127,7 @@ Other times, it might involve explaining everything that happens from the moment
 
 Both answers can be concise.
 
-If I asked you what Einstein’s famous equation for mass-energy equivalence is, you could probably answer in a matter of seconds.
+If I asked you what Einstein's famous equation for mass-energy equivalence is, you could probably answer in a matter of seconds.
 
 **E = mc²**
 
@@ -139,7 +139,7 @@ The level of detail required depends on the question, the intention behind it, t
 
 ### One project, three different interview questions
 
-Let’s go back to our payment platform in Brazil.
+Let's go back to our payment platform in Brazil.
 
 **A recruiter**
 
@@ -153,7 +153,7 @@ A sentence might be enough.
 
 > How did you approach the performance problem with your team?
 
-I’d explain how we used the ten-second performance budget to decide where to focus our efforts, how we prioritised the work and how we measured the impact of each change.
+I'd explain how we used the ten-second performance budget to decide where to focus our efforts, how we prioritised the work and how we measured the impact of each change.
 
 **A frontend engineer**
 
@@ -161,7 +161,7 @@ I’d explain how we used the ten-second performance budget to decide where to f
 
 Here, I might spend the next few minutes walking through a network waterfall, pointing out which requests had to finish before the customer could see the payment form and explaining how I worked out which ones we could defer.
 
-Same project, three very different answers. And if the recruiter wanted to dig into the bottlenecks, I’d happily walk them through the waterfall too.
+Same project, three very different answers. And if the recruiter wanted to dig into the bottlenecks, I'd happily walk them through the waterfall too.
 
 As engineers, particularly when we are passionate about a subject, we can easily spend half an hour explaining something that the other person only needed five minutes to understand.
 
@@ -181,7 +181,7 @@ Or perhaps you were halfway through an explanation when you realised that you ha
 
 Guilty as charged.
 
-Imagine, for a moment, that we’re navigating a boat together. The captain knows where we’re heading. As members of the crew, we might know a different route or recognise an obstacle because we’ve been there before. It helps to know the destination before suggesting a detour.
+Imagine, for a moment, that we're navigating a boat together. The captain knows where we're heading. As members of the crew, we might know a different route or recognise an obstacle because we've been there before. It helps to know the destination before suggesting a detour.
 
 Something similar happens during an interview. You know which experiences you can draw on. The interviewer knows what they still need to understand about you. You can suggest a couple of directions and let them guide you.
 
@@ -191,9 +191,9 @@ How often do we ask someone whether they would like us to elaborate, only to con
 
 ### How to invite a follow-up and listen to the answer
 
-Imagine I’ve just told you about the performance improvement in Brazil. I’m itching to explain what we changed in the critical rendering path. For all I know, you’re wondering how we measured those 16 seconds in the first place.
+Imagine I've just told you about the performance improvement in Brazil. I'm itching to explain what we changed in the critical rendering path. For all I know, you're wondering how we measured those 16 seconds in the first place.
 
-Why don’t I ask?
+Why don't I ask?
 
 > Would you like me to go into more detail about how we measured performance, or would you prefer me to explain how we addressed the problem?
 
@@ -201,7 +201,7 @@ Now, pause.
 
 Give the interviewer an opportunity to respond.
 
-> I’d like to understand how you measured performance.
+> I'd like to understand how you measured performance.
 
 Great. I start explaining what we measured and how we collected the data. Halfway through, you ask me another question.
 
@@ -209,21 +209,21 @@ Great. I start explaining what we measured and how we collected the data. Halfwa
 
 If I carry on explaining how we instrumented the application, I might find myself hearing a very familiar sentence.
 
-> That’s not what I asked.
+> That's not what I asked.
 
-I’d pause and go back to what the customer was trying to do.
+I'd pause and go back to what the customer was trying to do.
 
-> We knew the application loaded faster. What I can’t tell you from that figure alone is whether more people went on to complete a payment.
+> We knew the application loaded faster. What I can't tell you from that figure alone is whether more people went on to complete a payment.
 
-If I’d measured that, this would be the time to share the result. If I hadn’t, I’d say so and explain how I’d investigate it.
+If I'd measured that, this would be the time to share the result. If I hadn't, I'd say so and explain how I'd investigate it.
 
-Sometimes the invitation to change direction is less obvious. A puzzled expression might mean I’ve lost you. It might also mean you disagree with something I’ve said. I can spend the next five minutes guessing, or I can ask.
+Sometimes the invitation to change direction is less obvious. A puzzled expression might mean I've lost you. It might also mean you disagree with something I've said. I can spend the next five minutes guessing, or I can ask.
 
 **Staying connected means allowing what the other person says to influence what you say next.**
 
 ## How the three Cs can help you write your CV
 
-There’s another place where I see this quite frequently when mentoring engineers looking for their next opportunity. Their CV.
+There's another place where I see this quite frequently when mentoring engineers looking for their next opportunity. Their CV.
 
 Imagine that you are looking for a plumber to install a new boiler in your house.
 
@@ -239,7 +239,7 @@ We spend a considerable amount of time listing every programming language, frame
 
 Meanwhile, the person reading our CV is trying to determine whether we can help them solve a particular problem.
 
-Here’s how I’d apply the three Cs to a job description.
+Here's how I'd apply the three Cs to a job description.
 
 - **Clear.** What problem is the company hiring me to solve?
 - **Concise.** Which of my experiences would help them decide whether I can do it?
@@ -257,7 +257,7 @@ Or you could show them what you accomplished with those tools.
 
 Which of those two statements would encourage you to have a conversation with the candidate?
 
-I’d still include the relevant technologies. I’d just make sure the person looking for a plumber knows I can install their boiler.
+I'd still include the relevant technologies. I'd just make sure the person looking for a plumber knows I can install their boiler.
 
 ## A five-minute exercise before your next interview
 
@@ -265,11 +265,11 @@ Pick a project you could talk about for half an hour. You know the one.
 
 1. **Clear.** Give yourself a minute to choose one decision you made on that project. Ask yourself, *Why did I make that decision?* Write down the question. Leave the answer in your head.
 2. **Concise.** Take two minutes to record your answer and play it back. At what point did you actually explain why? Try starting there.
-3. **Connected.** Spend the last two minutes answering two follow-ups aloud. *What other options did you consider?* Then, *How did you know you’d made the right decision?*
+3. **Connected.** Spend the last two minutes answering two follow-ups aloud. *What other options did you consider?* Then, *How did you know you'd made the right decision?*
 
 If you find yourself giving the same answer twice, go back and listen to the questions again.
 
-Even better, ask a friend to choose the follow-up without telling you what it will be. It’s considerably easier to practise active listening when you don’t already know what the other person is going to say.
+Even better, ask a friend to choose the follow-up without telling you what it will be. It's considerably easier to practise active listening when you don't already know what the other person is going to say.
 
 ## Three questions to ask yourself after an interview
 
@@ -277,11 +277,11 @@ One of the things I enjoy most about mentoring is how often I end up learning so
 
 I would love to tell you that, since coming up with this technique, I have been able to apply it successfully in every conversation and every interview.
 
-The reality is that I haven’t.
+The reality is that I haven't.
 
 I still find myself answering questions too quickly, going into unnecessary detail and occasionally getting so excited about a particular subject that I forget to check whether the other person is still interested in hearing about it.
 
-I am, however, getting better at noticing when I do it. Occasionally, I even manage to catch myself while I’m still in the interview.
+I am, however, getting better at noticing when I do it. Occasionally, I even manage to catch myself while I'm still in the interview.
 
 Perhaps the next time you finish an interview, you could take a few minutes to reflect on three questions.
 
@@ -291,7 +291,7 @@ Perhaps the next time you finish an interview, you could take a few minutes to r
 
 I certainly will.
 
-And perhaps, the next time someone asks me how my day was, I’ll start by telling them how it went.
+And perhaps, the next time someone asks me how my day was, I'll start by telling them how it went.
 
 **Clear. Concise. Connected.**
 
