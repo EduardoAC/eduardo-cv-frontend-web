@@ -44,7 +44,7 @@ And it's here the method would enable us to get better outcomes, as, from what I
 ![Clear, Concise and Connected overlap to create effective communication through understanding the question, communicating what matters and remaining present with your audience. image-themed](/images/blog/how-to-answer-interview-questions-without-rambling/three-cs-original-light.webp)
 
 | Principle | Area | Question I ask myself |
-|---|---|
+|---|---|---|
 | **Clear** | Take the time to organise your thoughts | What is the best way to frame my answer? |
 | **Concise** | Capture the essence of the answer to the question | How much detail does this person need? |
 | **Connected** | Empathise with your interviewer and make sure you share the signal they want from your answer | How does their response change what I say next? |
