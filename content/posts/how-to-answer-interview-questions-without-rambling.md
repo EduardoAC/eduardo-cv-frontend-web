@@ -481,5 +481,3 @@ And perhaps, the next time someone asks me how my day was, I'll start by telling
 **Clear. Concise. Connected.**
 
 Three simple principles. A lifetime of practice.
-
-*Related reading: [Would You Hire Yourself Based on Your CV?](/blog/would-you-hire-yourself-based-on-your-cv)*
