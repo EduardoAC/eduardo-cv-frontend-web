@@ -80,9 +80,17 @@ How often do we do exactly the same thing during an interview?
 
 We hear something familiar, associate it with an experience we've had and start telling the story before we've worked out which part of it answers the question.
 
-On top of that, we put ourselves under pressure to answer immediately.
+And here is something that I find particularly fascinating. Why on earth do we feel the need to answer a question as soon as the other person has finished asking it? 🤔
 
-Why?
+Are we afraid of the silence in between? Or perhaps we're afraid that taking a few seconds to organise our thoughts might give the impression that we don't know the answer?
+
+And this is where I've seen particularly reflective people make a huge difference. The time they take to answer almost becomes a crescendo leading up to the main event, like a drum roll building anticipation for the long-awaited answer.
+
+Changing the way we perceive those few seconds of silence can transform an uncomfortable moment into a powerful amplifier of suspense and anticipation. Meanwhile, we give ourselves the opportunity to reflect, organise our thoughts and formulate the best possible answer.
+
+I noticed that interestingly enough embracing this silent can become a very powerful tool for instance if someone asked me about the biggest technical challenge I've faced throughout my career. My beautiful brain will run wild and forget to connect to the areas that closest related to the work done by the company I am interviewing for and rush into retrieving the first and most impactful thing for me. Rushing into retrieve, organise and articulate years of professional experience in a matter of milliseconds. 😅
+
+Why don't we give ourselves the same opportunity to understand the question we are aiming to answer?
 
 > Give me a second to think.
 
