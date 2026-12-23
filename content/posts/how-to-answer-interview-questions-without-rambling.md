@@ -470,23 +470,13 @@ Was there a moment in the conversation when you could have spotted it? Perhaps t
 
 ## Final thoughts
 
-One of the things I enjoy most about mentoring is how often I end up learning something about myself. This article is a perfect example.
+One of the things I enjoy most about mentoring is how often I end up learning something about myself. I came up with the three Cs during a conversation with a mentee, and I've spent a good part of this article explaining why I find them so difficult to put into practice.
 
-I would love to tell you that, since coming up with this technique, I have been able to apply it successfully in every conversation and every interview.
+I still find myself answering questions too quickly and going into unnecessary detail. And when I'm particularly excited about a subject, I occasionally forget to check whether the other person is still interested in hearing about it.
 
-The reality is that I haven't.
+What I have noticed, however, is that some of those wonderful observations my beautiful brain used to reserve until the conversation was over now occur to me while I'm still having it. And occasionally, I even manage to listen.
 
-I still find myself answering questions too quickly, going into unnecessary detail and occasionally getting so excited about a particular subject that I forget to check whether the other person is still interested in hearing about it.
-
-I am, however, getting better at noticing when I do it.
-
-Some of those wonderful observations that my beautiful brain used to reserve until the conversation was over have started to appear while I'm still having it.
-
-And, occasionally, I even manage to listen.
-
-I wonder how often, in our conversations with colleagues, friends and family, we take the time to understand what the other person needs from us.
-
-Sometimes, they might want our advice or a little reassurance. And sometimes, all they need is for us to listen.
+Writing about that exhausting afternoon at work got me wondering how often, when a friend, a colleague or someone in my family tells me about their day, I'm already trying to solve a problem they haven't asked me to solve. Perhaps all they wanted was for me to ask what happened and give them the time to tell me.
 
 And perhaps, the next time someone asks me how my day was, I'll start by telling them how it went.
 
