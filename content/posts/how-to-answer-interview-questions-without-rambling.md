@@ -316,7 +316,23 @@ As software engineers, we spend a considerable amount of our professional lives 
 
 Have you tried this? What about that? Have you considered approaching the problem differently?
 
-However, have we taken the time to understand whether the person sharing their experience with us is actually looking for a solution?
+However, have we taken the time to understand what the person sharing their experience with us actually needs?
+
+- Are they looking for help finding a solution?
+- Do they simply want us to acknowledge their frustration and offer our support?
+- Or, if we happen to be their manager, are they making us aware that, despite their best efforts, the problem is considerably more complex than initially anticipated?
+
+Now, imagine how frustrating it must be to spend an entire afternoon trying to solve a problem, only to have someone suggest, within the first 30 seconds of the conversation, something you've already tried several hours ago.
+
+And here we are, genuinely trying to help. 😅
+
+How do we determine what the other person actually needs from us?
+
+Well, we could always ask.
+
+> It sounds like you've had a particularly frustrating afternoon. What happened?
+
+Interestingly enough, our intentions might be perfectly aligned with the other person's interests, yet our assumptions about what they need from us might be completely wrong.
 
 Something very similar happens during an interview.
 
@@ -325,6 +341,8 @@ We spend a considerable amount of time preparing for the questions we might be a
 However, how much time do we spend preparing ourselves to listen?
 
 What is the interviewer trying to understand about us? What have they already learnt throughout the conversation? What information are they still missing? Has something we've said raised an unexpected concern or sparked their curiosity?
+
+And, more importantly, are we adapting our communication as the conversation evolves?
 
 This is something I've become particularly conscious of while practising through mock interviews.
 
