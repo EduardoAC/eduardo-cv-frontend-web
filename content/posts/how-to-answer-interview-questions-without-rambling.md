@@ -22,20 +22,21 @@ The funny thing is that, after years of presenting at conferences, speaking at m
 
 And something that happens almost instantly when any interaction ceases, my mind is flooded with information able to backtrack most of the conversation and guide me through all the key failures of my communication; all those awesome techniques I learned: active listening, labelling, tactical empathy, put yourself in the other person's shoes, ... and thousands of other ones that I learned from Insight, Psychology, Neuroprogramming, practical experience pile up, giving me insight and a clear perspective on how the conversation should have evolved.
 
-And I cannot but ask myself dozens of interesting questions like:
-- Oh beautiful brain of mine, where were you when I needed you?
+And I can't help but ask myself dozens of interesting questions like:
+
+- Oh, beautiful brain of mine, where were you when I needed you?
 - Why didn't you tell me those things during my interaction?
-- Why didn't you give me those sentences when I needed them? :sweatsmile
+- Why didn't you give me those sentences when I needed them? 😅
 
-During these past years mentoring others slowly, I gained insight and got better; while the rationale might be clear in our minds, transferring that into practice can be overwhelming, and under pressure we always revert to using our reptilian brain and act on instinct.
+Over these past few years of mentoring others, I've slowly gained insight and got better. While the rationale might be clear in our minds, putting it into practice can be overwhelming, and under pressure we tend to revert to what some call our 'reptilian brain' and act on instinct.
 
-Therefore, here I am, writing this article to help myself with a technique I personally need to practise more than anyone else, but perhaps because of that I can be in a unique position to share it with you, hoping it resonates with you and that you learn from my mistakes and those of countless other mentees.
+Therefore, here I am, writing this article to help myself with a technique I personally need to practise more than anyone else. But perhaps because of that, I'm in a unique position to share it with you, hoping it resonates with you and that you can learn from my mistakes and those of countless other mentees.
 
 Without further ado, here is the technique.
 
 ## Clear, Concise and Connected: The 3 Cs of Communication
 
-This methodology is simple but complex to master, and the principle behind it is understanding what the other person needs from you as part of the interaction: within the context of interviewing, it is the signals that prove you are the right person for the job; on a date, that you are the right person for the other; for your family, that they feel heard and engaged; for the audience, that they learn something new and enjoy the story, journey or knowledge that you are sharing with them.
+This methodology is simple but complex to master, and the principle behind it is understanding what the other person needs from you as part of the interaction: within the context of an interviewing, it is the signals that prove you are the right person for the job; on a date, that you are the right person for the other; for your family, that they feel heard and engaged; for the audience, that they learn something new and enjoy the story, journey or knowledge that you are sharing with them.
 
 Let's use a concrete example: think about a time you were talking to your interviewer in a past interview and what the other party wanted to share. Did you go beyond the words and information being transferred? Did you understand who the person behind their expertise is, signa? Especially, what their objective is and how the specific question fits into that equation.
 
@@ -43,11 +44,11 @@ And it's here the method would enable us to get better outcomes, as, from what I
 
 ![Clear, Concise and Connected overlap to create effective communication through understanding the question, communicating what matters and remaining present with your audience. image-themed](/images/blog/how-to-answer-interview-questions-without-rambling/three-cs-original-light.webp)
 
-| Principle | Area | Question I ask myself |
+| Principle | Area of focus | Question I ask myself |
 |---|---|---|
-| **Clear** | Take the time to organise your thoughts | What is the best way to frame my answer? |
-| **Concise** | Capture the essence of the answer to the question | How much detail does this person need? |
-| **Connected** | Empathise with your interviewer and make sure you share the signal they want from your answer | How does their response change what I say next? |
+| **Clear** | Take the time to organise your thoughts. | What is the best way to frame my answer? |
+| **Concise** | Capture the essence of your answer. | How much detail does this person need? |
+| **Connected** | Empathise with your interviewer and provide the signals they're looking for. | How does their response change what I say next? |
 
 Let's now dive into each of these dimensions individually.
 
