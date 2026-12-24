@@ -233,26 +233,30 @@ I moved that junior position ahead of my more recent roles under *'Selected clie
 
 ### Which CV would you send?
 
-I was curious to see how much I'd actually removed, so I counted the words in the body of each PDF, excluding the contact details, page headers and footers.
+Imagine one of your clients launches a new service on Friday afternoon and wants to move it to the top of the menu. Do they need to wait for one of your developers to make that change?
 
-| What changed? | CV 1: Original | CV 2: Revised | CV 3: Tailored |
-|---|---:|---:|---:|
-| Pages | 4 | 2 | 2 |
-| Approximate word count | 1,359 | 389 | 346 |
-| Positions | 5 | 5 | 5 |
-| Personal projects | 2 | 2 | 2 |
-| First mention of the two client websites | Page 3 | Page 2 | Page 1 |
-| Six months of support | Omitted | Omitted | Opening paragraph |
+That's the question I'd want my CV to answer if I were applying for the job you advertised. Here's what you could find out about those two websites from each version.
 
-I've managed to remove about 71% of the words from the first CV without losing a single position or personal project. I'm beginning to wonder what I was doing with all those words. 😅
+| What can you find out? | CV 1: Original | CV 2: Clear and concise | CV 3: Tailored |
+|---|---|---|---|
+| Where do I describe the work? | Page 3 | Page 2 | Page 1 |
+| Who could rearrange the menu? | Left for you to work out | The clients | The clients |
+| How did I make that possible? | A drag-and-drop menu selector | A CMS built with PHP and Symfony | A drag-and-drop editor in a CMS built with PHP and Symfony |
+| How long did I support each site? | Unspecified | Unspecified | Six months |
 
-What interests me more, though, is that there's a difference of just 43 words between the last two versions. Have a look at the question you wrote down earlier. Would you still ask me the same thing after reading the first paragraph of each one?
+Did you notice what I lost between the first and second versions? In my enthusiasm to tidy up my CV, I'd managed to get rid of the bit that explained how the client could move that menu item. 😅
+
+That's why I put it back in the third version. If you're responsible for supporting those websites, you know that's one change your clients can make without involving a developer. If you're the engineer interviewing me, you might be curious about how I saved the new menu order or what happened if saving it failed.
+
+I'd love to be able to tell you how many support requests that editor saved us. I haven't got that information. I can, however, show you which task the client could carry out independently and explain how I built the editor that allowed them to do it.
 
 Before you settle on the third one, imagine you've just told me that your biggest challenge is helping customers explore thousands of survey responses.
 
-I've just moved the most relevant project from the first page of my second CV to the second page of my third one. I've even removed the detail about how we retrieved the results from the server.
+I've just moved the most relevant project from the first page of my second CV to the second page of my third one. I've even removed the detail about how we retrieved the results from the server. Here's what I'd put back near the top:
 
-The work I did on that project hasn't changed. What I've changed is how easy it is for you to discover why I'd be worth interviewing for it.
+> I built a results view that let customers explore survey responses by question and data type. When they changed a filter, the server returned only the matching responses.
+
+If you're wondering why we did the filtering on the server and what that meant for someone waiting for their results, we've got the beginnings of an interview. Have a look at the question you wrote down when you opened my first CV. How close did I get?
 
 ## What would you change on your own CV?
 
@@ -260,13 +264,13 @@ Choose one achievement from your CV and ask someone to read it alongside the job
 
 Ask them three questions:
 
-- What problem do you think I was trying to solve?
-- What do you think I personally contributed?
-- What would you like to ask me about it during an interview?
+- What changed for the people using the product or running the business?
+- What did I personally do to make that possible, and how did I do it?
+- Given the problem your company is trying to solve, what would you ask me about during an interview?
 
 If you find yourself saying, *'Oh, but what I actually did was...'*, write down whatever comes next. That might be the sentence your CV is missing.
 
-If you're doing this exercise on your own, put your CV aside for a couple of days. When you come back to it, underline the words that tell you what the problem was and what you contributed. Then jot down one question you'd like to ask the person who wrote them. Try to resist the temptation to give yourself credit for anything you haven't actually written down.
+If you're doing this exercise on your own, put your CV aside for a couple of days. When you come back to it, underline what changed for the customer and circle the technical decision or piece of work that made it possible. If you need another sentence to explain the connection, by all means add it.
 
 Now find a second job description that interests you, preferably one that places more emphasis on a different aspect of your experience. Would you still lead with the same achievement? Try rewriting just the first sentence for that role and see which question you'd expect to be asked next.
 
