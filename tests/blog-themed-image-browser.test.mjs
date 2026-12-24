@@ -165,6 +165,17 @@ test('the Three Cs illustration follows the resolved theme in every scenario', a
     await context.close();
   });
 
+  await t.test('mobile readers can reach the last summary column without scrolling the page sideways', async () => {
+    const { context, page } = await open(browser, base, { scheme: 'light', width: 375 });
+    const summary = page.getByRole('region', { name: /Moment in the interview/ });
+    await summary.focus();
+    await summary.evaluate((region) => region.scrollIntoView({ block: 'start' }));
+    for (let step = 0; step < 4; step++) await page.keyboard.press('ArrowRight');
+    await expect(summary.getByRole('columnheader', { name: 'Connected' })).toBeInViewport({ ratio: 0.99 });
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    await context.close();
+  });
+
   await t.test('both themes keep one aligned, equally sized illustration at each viewport', async () => {
     if (screenshotDir) await mkdir(screenshotDir, { recursive: true });
     for (const width of viewports) {

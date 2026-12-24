@@ -442,15 +442,21 @@ const renderMarkdownToHtml = async ({ slug, title, rawContent, inlineAssetMap, m
 
   if (factoryArticle) {
     renderer.html = ({ text }) => escapeHtml(text);
-    const renderTable = renderer.table;
-    renderer.table = function (token) {
-      const label = token.header.map(({ text }) => stripHtml(text)).join(', ');
-      const table = renderTable.call(this, token)
+  }
+  const renderTable = renderer.table;
+  renderer.table = function (token) {
+    let table = renderTable.call(this, token);
+    if (factoryArticle) {
+      table = table
         .replaceAll('<th>', '<th scope="col">')
         .replace(/(<tr>\s*)<td>([\s\S]*?)<\/td>/g, '$1<th scope="row">$2</th>');
-      return `<div class="snap-markdown-table-scroll" role="region" aria-label="${escapeAttribute(label)}" tabindex="0">${table}</div>`;
-    };
-  }
+    } else {
+      const gallery = transformMediaGalleryTables(table);
+      if (gallery !== table) return gallery;
+    }
+    const label = token.header.map(({ text }) => stripHtml(text).replace(/\*\*/g, '')).join(', ');
+    return `<div class="snap-markdown-table-scroll" role="region" aria-label="${escapeAttribute(label)}" tabindex="0">${table}</div>`;
+  };
   const html = await marked.parse(factoryArticle ? rawContent : preprocessMarkdown(rawContent), {
     renderer,
     gfm: true,
@@ -458,7 +464,7 @@ const renderMarkdownToHtml = async ({ slug, title, rawContent, inlineAssetMap, m
   });
 
   return {
-    html: transformMediaGalleryTables(transformCalloutBlockquotes(renderGists(html, slug))),
+    html: transformCalloutBlockquotes(renderGists(html, slug)),
     toc,
     inlineImages,
     slug,
