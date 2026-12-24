@@ -134,17 +134,46 @@ I've managed to tell you which development environment I used in my last year at
 
 Now, if you were looking for someone to develop software for a set-top box, I'd be quite happy to put the bit about cross-compiling back in.
 
+Let's have a look at how I described two of my early web development contracts when I put together my website in 2016.
+
+### How would I describe the same work ten years later?
+
+One of the advantages of keeping my website in Git is that I can go back and see what I wrote about myself in 2016. I'm beginning to wonder whether that's always an advantage. 😅
+
+I worked on two websites for the same company. On my website, I described each project separately. By the time I put together my 2017 CV, I'd combined them into a single entry. Here's a sentence from each version, exactly as I wrote it, alongside what I'd write today if you were looking for someone to build a website your team could maintain.
+
+<dl class="cv-excerpts">
+  <div>
+    <dt>2016 · My website</dt>
+    <dd>The support I provided was 6 months for changes.</dd>
+  </div>
+  <div>
+    <dt>2017 · My CV</dt>
+    <dd>Create basic CMS using high interactive elements as Drag and Drop menu selector, Settings panel for notifications, Customization of SEO parameters, etc.</dd>
+  </div>
+  <div>
+    <dt>2026 · How I'd rewrite it</dt>
+    <dd>As the sole developer on two websites, I built a content management system that let clients rearrange menus and change notification settings themselves. I provided six months of support for each site.</dd>
+  </div>
+</dl>
+
+What I find particularly interesting is what disappeared between 2016 and 2017. I found room on my CV to tell you that the websites were compatible with Internet Explorer 6, but somehow the six months of support didn't make the cut.
+
+If you were about to hand over the day-to-day running of your website to someone who'd never used a content management system, which of those two details would you be more interested in discussing?
+
+For the role we discussed earlier, I might leave both websites out altogether. If I had room for one more sentence, I'd much rather use it to explain how we decided which requests we could defer in Brazil.
+
 ## What conversation would your CV start?
 
-So far, I've been able to pick the odd sentence from my professional experience that conveniently illustrates whatever point I'm trying to make.
-
-*'That's all very well, Eduardo, but can I have a look at the rest of your CV?'*
-
-Well, I managed to find the one I was using in 2017. Before you open it, imagine you're looking for someone to fill the following position:
+I've just suggested leaving those two websites out of my CV. Let me change the job description and see how long it takes me to change my mind.
 
 > We're looking for a frontend developer who can work with our designer to build responsive websites. Our clients need to be able to update their own content and we'd like someone who can support them after launch.
 
-Open the first CV and see how far you get before you find something you'd like to ask me about. Make a note of the question before you look at the other two.
+Now that you know what I did, how much of it would you have discovered if all I'd sent you was my CV?
+
+I took the CV I was using in 2017 and rewrote it twice in 2026. I gave myself one restriction: I could use everything I'd learnt about communicating my experience over the past ten years, but I couldn't give myself credit for a single project I'd worked on since writing that CV.
+
+Open the first PDF and see how far you get before you find something you'd like to ask me about. Make a note of the question before you look at the other two.
 
 <div class="cv-comparison">
   <a href="/assets/cv-examples/software-engineer-cv-example-01-original.pdf">
@@ -174,13 +203,9 @@ Apparently, what I had for breakfast.
 
 And if you make it to the third paragraph, you'll even discover what I thought my superpower was. 😅
 
-If you're still wondering whether I'd ever worked with a graphic designer, turn to page three. Tucked away under my experience as a junior web developer is the fact that I was the only developer on a team of three. My colleagues were a graphic designer and a customer relations manager. Between us, we delivered two websites.
+How far did you have to read to find the two websites? I managed to get through my introduction, two more recent jobs and an entire page about a business intelligence platform before I got round to telling you on page three that I'd worked with a graphic designer and a customer relations manager.
 
-Here's how I described part of that work:
-
-> Create basic CMS using high interactive elements as Drag and Drop menu selector, Settings panel for notifications, Customization of SEO parameters, etc.
-
-You could probably work out what a client could do with those features. How would you find out whether I'd still be around to help them three months later?
+If you'd stopped at the end of the first page, what would we have ended up talking about?
 
 ### CV 2: What did I keep, rewrite or leave out?
 
@@ -194,19 +219,15 @@ I also reduced the description of my interactive CV to a single sentence. There'
 
 The second version fits on two pages. It still includes all five positions and both personal projects. The work with the designer is now at the top of page two, and I've explained that clients could rearrange their own menus and change their notification settings.
 
-Unfortunately, I still haven't answered your question about support.
+I've made it considerably easier for you to find out what I built. Unfortunately, you could read both pages from top to bottom and still have absolutely no idea whether I ever spoke to those clients again.
 
 ### CV 3: What would I change for this particular job?
 
-To stay **connected** with what you'd asked for, I needed to go back and check something. One of the advantages of keeping my website in Git is that I can see what I wrote about those two projects in 2016. At the end of each description, I found the same sentence:
-
-> The support I provided was 6 months for changes.
-
-I found room on my 2017 CV to tell you that the websites were compatible with Internet Explorer 6, but somehow the six months of support didn't make the cut.
-
-Have another look at the job description and then read the opening paragraph of the third CV:
+To stay **connected** with what you'd asked for, I went back to the job description. You'd told me in two sentences who I'd be working with, what your clients needed to do themselves and when they'd need my help. I wondered whether I could answer all three in the same amount of space:
 
 > I turn supplied designs into responsive websites and build tools for the people who update them. As the sole developer on two client sites, I worked with a designer and a customer relations manager and supported each site for six months.
+
+Remember the sentence from my website in 2016? Ten years later, those six months of support have made it into the opening paragraph of my CV.
 
 I moved that junior position ahead of my more recent roles under *'Selected client work'*, keeping the dates visible. I've also given the menu editor a sentence of its own. If you asked me which changes the clients could make themselves and which ones they still needed my help with, we'd be having a conversation I'd be particularly interested in.
 
