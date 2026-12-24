@@ -202,25 +202,44 @@
   margin-block: var(--blog-prose-block-gap);
   text-align: left;
 
-  @media (max-width: 56rem) {
+  @media (max-width: 45rem) {
     grid-template-columns: 1fr;
+    max-width: 25rem;
+    margin-inline: auto;
   }
 
-  dt {
-    border-top: 2px solid var(--color-border-subtle);
-    padding-block: 0.75rem 0.5rem;
-    color: var(--color-text-heading);
-    font-weight: 700;
+  a {
+    display: grid;
+    align-content: start;
+    gap: 0.25rem;
+    text-decoration: none;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-focus-ring);
+      outline-offset: 4px;
+    }
+
+    &:hover strong {
+      text-decoration-thickness: 2px;
+    }
   }
 
-  dd {
-    margin: 0;
+  img {
+    width: 100%;
+    height: auto;
+    margin-bottom: 0.5rem;
+    box-shadow: var(--shadow-soft);
+  }
+
+  strong {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  span {
+    font-size: var(--blog-meta-size);
     color: var(--color-text-secondary);
-    line-height: 1.55;
-  }
-
-  > div:last-child dt {
-    border-color: var(--color-link);
+    line-height: 1.5;
   }
 }
 

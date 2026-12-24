@@ -1,7 +1,7 @@
 ---
 title: "Would You Hire Yourself Based on Your CV?"
 seoTitle: "How to Show Impact on a Software Engineer CV"
-description: "Learn how to tailor your software engineer CV to a job description, explain your contribution and demonstrate your impact with two practical examples."
+description: "Compare my 2017 software engineer CV with two rewrites. Open all three PDFs and see how to show your contribution and tailor your CV to a job description."
 date: "2026-12-23"
 author: "Eduardo Aparicio Cardenes"
 tags: ["Software Engineering", "Career", "Communication Skills", "Interview Preparation", "Mentoring"]
@@ -134,34 +134,91 @@ I've managed to tell you which development environment I used in my last year at
 
 Now, if you were looking for someone to develop software for a set-top box, I'd be quite happy to put the bit about cross-compiling back in.
 
-### How would I describe the same work ten years later?
-
-One of the advantages of keeping my website in Git is that I can go back and see what I wrote about myself in 2016. I'm beginning to wonder whether that's always an advantage. 😅
-
-I worked on two websites for the same company. On my website, I described each project separately. By the time I put together my 2017 CV, I'd combined them into a single entry. Here's a sentence from each version, exactly as I wrote it, alongside what I'd write today if you were looking for someone to build a website your team could maintain.
-
-<dl class="cv-comparison">
-  <div>
-    <dt>2016 · My website</dt>
-    <dd>The support I provided was 6 months for changes.</dd>
-  </div>
-  <div>
-    <dt>2017 · My CV</dt>
-    <dd>Create basic CMS using high interactive elements as Drag and Drop menu selector, Settings panel for notifications, Customization of SEO parameters, etc.</dd>
-  </div>
-  <div>
-    <dt>2026 · How I'd rewrite it</dt>
-    <dd>As the sole developer on two websites, I built a content management system that let clients rearrange menus and change notification settings themselves. I provided six months of support for each site.</dd>
-  </div>
-</dl>
-
-What I find particularly interesting is what disappeared between 2016 and 2017. I found room on my CV to tell you that the websites were compatible with Internet Explorer 6, but somehow the six months of support didn't make the cut.
-
-If you were about to hand over the day-to-day running of your website to someone who'd never used a content management system, which of those two details would you be more interested in discussing?
-
-For the role we discussed earlier, I might leave both websites out altogether. If I had room for one more sentence, I'd much rather use it to explain how we decided which requests we could defer in Brazil.
-
 ## What conversation would your CV start?
+
+So far, I've been able to pick the odd sentence from my professional experience that conveniently illustrates whatever point I'm trying to make.
+
+*'That's all very well, Eduardo, but can I have a look at the rest of your CV?'*
+
+Well, I managed to find the one I was using in 2017. Before you open it, imagine you're looking for someone to fill the following position:
+
+> We're looking for a frontend developer who can work with our designer to build responsive websites. Our clients need to be able to update their own content and we'd like someone who can support them after launch.
+
+Open the first CV and see how far you get before you find something you'd like to ask me about. Make a note of the question before you look at the other two.
+
+<div class="cv-comparison">
+  <a href="/assets/cv-examples/software-engineer-cv-example-01-original.pdf">
+    <img src="/assets/cv-examples/software-engineer-cv-example-01-original.webp" alt="" width="640" height="828" loading="lazy" decoding="async">
+    <strong>CV 1: My 2017 CV</strong>
+    <span>Open redacted PDF · 4 pages · 181 KB</span>
+  </a>
+  <a href="/assets/cv-examples/software-engineer-cv-example-02-clear-and-concise.pdf">
+    <img src="/assets/cv-examples/software-engineer-cv-example-02-clear-and-concise.webp" alt="" width="640" height="828" loading="lazy" decoding="async">
+    <strong>CV 2: Clear and concise</strong>
+    <span>Open PDF · 2 pages · 149 KB</span>
+  </a>
+  <a href="/assets/cv-examples/software-engineer-cv-example-03-tailored.pdf">
+    <img src="/assets/cv-examples/software-engineer-cv-example-03-tailored.webp" alt="" width="640" height="828" loading="lazy" decoding="async">
+    <strong>CV 3: Tailored to the role</strong>
+    <span>Open PDF · 2 pages · 147 KB</span>
+  </a>
+</div>
+
+The first PDF preserves my original wording, grammatical peculiarities included. I've reformatted it, updated my website address and removed employer and client names and project links. The other two are rewrites using the experience I had at the time. In all three, *'present'* means 2017.
+
+### CV 1: What did I think you needed to know?
+
+Apparently, what I had for breakfast.
+
+> My religion “Clean Code”, my breakfast performance, my lunch quality and my dinner responsiveness.
+
+And if you make it to the third paragraph, you'll even discover what I thought my superpower was. 😅
+
+If you're still wondering whether I'd ever worked with a graphic designer, turn to page three. Tucked away under my experience as a junior web developer is the fact that I was the only developer on a team of three. My colleagues were a graphic designer and a customer relations manager. Between us, we delivered two websites.
+
+Here's how I described part of that work:
+
+> Create basic CMS using high interactive elements as Drag and Drop menu selector, Settings panel for notifications, Customization of SEO parameters, etc.
+
+You could probably work out what a client could do with those features. How would you find out whether I'd still be around to help them three months later?
+
+### CV 2: What did I keep, rewrite or leave out?
+
+I started with **Clear**. If I wanted to tell you I could make complicated information easier to work with, I had a perfectly good example on page two. I mentioned it in the introduction and used the job entry to explain what someone looking at a set of survey results could actually do:
+
+> Built a configurable results view. Users could filter responses by question and data type, and the server returned the matching subset.
+
+To be more **concise**, I went looking for information I'd given you more than once. On page three alone, I'd listed JavaScript, HTML, CSS and PHP under two consecutive positions. I put the technologies I wanted to highlight in one place and kept the ones that helped explain a particular decision in the relevant entry.
+
+I also reduced the description of my interactive CV to a single sentence. There's something particularly amusing about discovering how much of my CV I'd dedicated to explaining why I'd built another CV.
+
+The second version fits on two pages. It still includes all five positions and both personal projects. The work with the designer is now at the top of page two, and I've explained that clients could rearrange their own menus and change their notification settings.
+
+Unfortunately, I still haven't answered your question about support.
+
+### CV 3: What would I change for this particular job?
+
+To stay **connected** with what you'd asked for, I needed to go back and check something. One of the advantages of keeping my website in Git is that I can see what I wrote about those two projects in 2016. At the end of each description, I found the same sentence:
+
+> The support I provided was 6 months for changes.
+
+I found room on my 2017 CV to tell you that the websites were compatible with Internet Explorer 6, but somehow the six months of support didn't make the cut.
+
+Have another look at the job description and then read the opening paragraph of the third CV:
+
+> I turn supplied designs into responsive websites and build tools for the people who update them. As the sole developer on two client sites, I worked with a designer and a customer relations manager and supported each site for six months.
+
+I moved that junior position ahead of my more recent roles under *'Selected client work'*, keeping the dates visible. I've also given the menu editor a sentence of its own. If you asked me which changes the clients could make themselves and which ones they still needed my help with, we'd be having a conversation I'd be particularly interested in.
+
+### Which CV would you choose?
+
+Before you settle on the third one, imagine you've just told me that your biggest challenge is helping customers explore thousands of survey responses.
+
+I've just moved the most relevant project from the first page of my second CV to the second page of my third one. I've even removed the detail about how we retrieved the results from the server.
+
+Both CVs are two pages long. Which one would you send?
+
+## Now it's your turn
 
 Choose one achievement from your CV and ask someone to read it alongside the job description. Resist the temptation to explain the project to them. Believe me, that last bit can be quite challenging.
 
@@ -183,7 +240,7 @@ And yes, I'd still include the relevant technologies. I'd just make sure the per
 
 ## Would you like to go through your CV together?
 
-If you're still wondering what to leave out, bring a job description and one paragraph from your CV to a [one-to-one mentoring session](/mentoring#booking). Feel free to remove any names or personal details. I'd quite like to read the paragraph before you tell me anything about the project.
+If you're wondering what your equivalent of those six months of support might be, bring a job description and one paragraph from your CV to a [one-to-one mentoring session](/mentoring#booking). Feel free to remove any names or personal details. I'd quite like to read the paragraph before you tell me anything about the project.
 
 I'll tell you what I think you did, and you can tell me what I missed. We can then rewrite the paragraph together and see whether it prompts the sort of question you'd love to be asked during an interview.
 
