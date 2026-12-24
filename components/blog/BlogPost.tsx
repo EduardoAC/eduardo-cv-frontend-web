@@ -134,32 +134,27 @@ export default function BlogPost({
           {seriesContext && (
             <section className={styles['blog-series']} aria-label="Series navigation">
               <div className={styles['blog-series-header']}>
-                <p className={styles['blog-series-label']}>Series</p>
                 <h2 className={styles['blog-series-title']}>{seriesContext.name}</h2>
                 <p className={styles['blog-series-progress']}>
                   Part {seriesContext.currentIndex} of {seriesContext.totalPosts}
                 </p>
               </div>
               <div className={styles['blog-series-links']}>
-                {seriesContext.previousPost ? (
+                {seriesContext.previousPost && (
                   <Link
                     className={`snap-link snap-read-more ${styles['blog-series-link']}`}
                     href={`/blog/${seriesContext.previousPost.slug}`}
                   >
                     Previous article: {seriesContext.previousPost.title}
                   </Link>
-                ) : (
-                  <p className={styles['blog-series-edge']}>This is the first article in the series.</p>
                 )}
-                {seriesContext.nextPost ? (
+                {seriesContext.nextPost && (
                   <Link
                     className={`snap-link snap-read-more ${styles['blog-series-link']}`}
                     href={`/blog/${seriesContext.nextPost.slug}`}
                   >
                     Next article: {seriesContext.nextPost.title}
                   </Link>
-                ) : (
-                  <p className={styles['blog-series-edge']}>This is the latest article in the series.</p>
                 )}
               </div>
             </section>
