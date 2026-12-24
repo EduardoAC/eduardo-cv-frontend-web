@@ -225,11 +225,11 @@ I've made it easier to find out what I built. Unfortunately, you could read both
 
 To stay **connected** with what you'd asked for, I went back to the job description. You'd told me in two sentences who I'd be working with, what your clients needed to do themselves and when they'd need my help. I wondered whether I could answer all three in the same amount of space:
 
-> In over eight years, I've turned designers' work into responsive websites and products that customers can run and brand themselves. As the sole developer on two agency websites, I built the tools clients used to change their own navigation and supported each site for six months after launch.
+> Since 2010, I've turned designers' work into responsive websites and products that customers can run and brand themselves. As the sole developer on two agency websites, I built tools that let clients change their own navigation and supported each site for six months after launch.
 
 Remember the sentence from my website in 2016? Ten years later, those six months of support have made it into the opening paragraph of my CV.
 
-I also went back through my more recent jobs. In the second version, my grocery role told you I'd started a discussion about CSS conventions. What the business needed was one storefront that every retailer could brand as its own, so that's what the third version tells you first, followed by what I did to make it possible: a design system with our designers and the shared colour, typography and spacing palettes behind it. I asked the same question of every other job: what could the company or its customers do because of my work?
+I also went back through my more recent jobs. In the second version, my grocery role told you I'd started a discussion about how we wrote HTML, CSS and JavaScript. What the business needed was one storefront that every retailer could brand as its own, so that's what the third version tells you first, followed by what I did to make it possible: a design system with our designers and the shared colour, typography and spacing palettes behind it. I asked the same question of every other job: what could the company or its customers do because of my work?
 
 You might have noticed that my junior web developer role is still on page two. If you wanted to know what I'd been doing most recently, you'd have every reason to be puzzled if I started my employment history in 2011. I've kept the jobs in the same order, most recent first, and used the introduction to give you a reason to ask about those two websites.
 
