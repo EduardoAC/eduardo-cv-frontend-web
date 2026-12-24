@@ -134,9 +134,30 @@ I've managed to tell you which development environment I used in my last year at
 
 Now, if you were looking for someone to develop software for a set-top box, I'd be quite happy to put the bit about cross-compiling back in.
 
-In 2011, I worked on two separate contracts for the same company. Looking back at how I've described them, I've given you two opportunities to discover that I knew PHP, Symfony, HTML, CSS and JavaScript. If you wanted to know whether I'd still be around to help once your website went live, I'd be inclined to combine the two entries:
+### How would I describe the same work ten years later?
 
-> Built two websites from supplied designs, added a content management system so the clients could update their own pages and provided six months of support for each site.
+One of the advantages of keeping my website in Git is that I can go back and see what I wrote about myself in 2016. I'm beginning to wonder whether that's always an advantage. 😅
+
+I worked on two websites for the same company. On my website, I described each project separately. By the time I put together my 2017 CV, I'd combined them into a single entry. Here's a sentence from each version, exactly as I wrote it, alongside what I'd write today if you were looking for someone to build a website your team could maintain.
+
+<dl class="cv-comparison">
+  <div>
+    <dt>2016 · My website</dt>
+    <dd>The support I provided was 6 months for changes.</dd>
+  </div>
+  <div>
+    <dt>2017 · My CV</dt>
+    <dd>Create basic CMS using high interactive elements as Drag and Drop menu selector, Settings panel for notifications, Customization of SEO parameters, etc.</dd>
+  </div>
+  <div>
+    <dt>2026 · How I'd rewrite it</dt>
+    <dd>As the sole developer on two websites, I built a content management system that let clients rearrange menus and change notification settings themselves. I provided six months of support for each site.</dd>
+  </div>
+</dl>
+
+What I find particularly interesting is what disappeared between 2016 and 2017. I found room on my CV to tell you that the websites were compatible with Internet Explorer 6, but somehow the six months of support didn't make the cut.
+
+If you were about to hand over the day-to-day running of your website to someone who'd never used a content management system, which of those two details would you be more interested in discussing?
 
 For the role we discussed earlier, I might leave both websites out altogether. If I had room for one more sentence, I'd much rather use it to explain how we decided which requests we could defer in Brazil.
 

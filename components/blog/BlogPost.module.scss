@@ -195,6 +195,35 @@
   width: 100%;
 }
 
+.blog-post-content :global(.cv-comparison) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-block: var(--blog-prose-block-gap);
+  text-align: left;
+
+  @media (max-width: 56rem) {
+    grid-template-columns: 1fr;
+  }
+
+  dt {
+    border-top: 2px solid var(--color-border-subtle);
+    padding-block: 0.75rem 0.5rem;
+    color: var(--color-text-heading);
+    font-weight: 700;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--color-text-secondary);
+    line-height: 1.55;
+  }
+
+  > div:last-child dt {
+    border-color: var(--color-link);
+  }
+}
+
 .blog-post-footer {
   margin-top: clamp(2.5rem, 5vw, 3.5rem);
   padding-top: clamp(1.75rem, 3vw, 2.4rem);
