@@ -189,7 +189,7 @@ Open the first PDF and see how far you get before you find something you'd like 
   <a href="/assets/cv-examples/software-engineer-cv-example-03-tailored.pdf" target="_blank" rel="noopener noreferrer" data-cv-version="tailored">
     <img src="/assets/cv-examples/software-engineer-cv-example-03-tailored.webp" alt="" width="640" height="828" loading="lazy" decoding="async">
     <strong>CV 3: Tailored to the role</strong>
-    <span>Open PDF in a new tab · 2 pages · 170 KB</span>
+    <span>Open PDF in a new tab · 2 pages · 172 KB</span>
   </a>
 </div>
 
@@ -225,7 +225,7 @@ I've made it easier to find out what I built. Unfortunately, you could read both
 
 To stay **connected** with what you'd asked for, I went back to the job description. You'd told me in two sentences who I'd be working with, what your clients needed to do themselves and when they'd need my help. I wondered whether I could answer all three in the same amount of space:
 
-> Since 2010, I've turned designers' work into responsive websites and products that customers can run and brand themselves. As the sole developer on two agency websites, I built tools that let clients change their own navigation and supported each site for six months after launch.
+> In over eight years as a developer, I've turned designers' work into responsive websites and products that customers can run and brand themselves. As the sole developer on two agency websites, I built tools that let clients change their own navigation and supported each site for six months after launch.
 
 Remember the sentence from my website in 2016? Ten years later, those six months of support have made it into the opening paragraph of my CV.
 
