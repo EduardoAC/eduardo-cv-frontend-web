@@ -184,12 +184,12 @@ Open the first PDF and see how far you get before you find something you'd like 
   <a href="/assets/cv-examples/software-engineer-cv-example-02-clear-and-concise.pdf" target="_blank" rel="noopener noreferrer" data-cv-version="clear_and_concise">
     <img src="/assets/cv-examples/software-engineer-cv-example-02-clear-and-concise.webp" alt="" width="640" height="828" loading="lazy" decoding="async">
     <strong>CV 2: Clear and concise</strong>
-    <span>Open PDF in a new tab · 2 pages · 149 KB</span>
+    <span>Open PDF in a new tab · 2 pages · 167 KB</span>
   </a>
   <a href="/assets/cv-examples/software-engineer-cv-example-03-tailored.pdf" target="_blank" rel="noopener noreferrer" data-cv-version="tailored">
     <img src="/assets/cv-examples/software-engineer-cv-example-03-tailored.webp" alt="" width="640" height="828" loading="lazy" decoding="async">
     <strong>CV 3: Tailored to the role</strong>
-    <span>Open PDF in a new tab · 2 pages · 147 KB</span>
+    <span>Open PDF in a new tab · 2 pages · 164 KB</span>
   </a>
 </div>
 
@@ -229,7 +229,9 @@ To stay **connected** with what you'd asked for, I went back to the job descript
 
 Remember the sentence from my website in 2016? Ten years later, those six months of support have made it into the opening paragraph of my CV.
 
-I moved that junior position ahead of my more recent roles under *'Selected client work'*, keeping the dates visible. I've also given the menu editor a sentence of its own. If you asked me which changes the clients could make themselves and which ones they still needed my help with, we'd be having a conversation I'd be particularly interested in.
+You might have noticed that my junior web developer role is still on page two. If you wanted to know what I'd been doing most recently, you'd have every reason to be puzzled if I started my employment history in 2011. I've kept the jobs in the same order, most recent first, and used the introduction to give you a reason to ask about those two websites.
+
+What I did change in the job entry was to give the menu editor a sentence of its own. If you asked me which changes the clients could make themselves and which ones they still needed my help with, we'd be having a conversation I'd be particularly interested in.
 
 ### Which CV would you send?
 
@@ -239,7 +241,7 @@ That's the question I'd want my CV to answer if I were applying for the job you 
 
 | What can you find out? | CV 1: Original | CV 2: Clear and concise | CV 3: Tailored |
 |---|---|---|---|
-| Where do I describe the work? | Page 3 | Page 2 | Page 1 |
+| Where do I describe the work? | Page 3 | Page 2 | Introduction on page 1, details on page 2 |
 | Who could rearrange the menu? | Left for you to work out | The clients | The clients |
 | How did I make that possible? | A drag-and-drop menu selector | A CMS built with PHP and Symfony | A drag-and-drop editor in a CMS built with PHP and Symfony |
 | How long did I support each site? | Unspecified | Unspecified | Six months |
@@ -252,7 +254,7 @@ I'd love to be able to tell you how many support requests that editor saved us. 
 
 Before you settle on the third one, imagine you've just told me that your biggest challenge is helping customers explore thousands of survey responses.
 
-I've just moved the most relevant project from the first page of my second CV to the second page of my third one. I've even removed the detail about how we retrieved the results from the server. Here's what I'd put back near the top:
+You'll find the business intelligence role in exactly the same place in both rewrites. But in the third CV, I've dropped the survey results from my introduction and left out how we retrieved them from the server. For your company, here's what I'd put back near the top:
 
 > I built a results view that let customers explore survey responses by question and data type. When they changed a filter, the server returned only the matching responses.
 
