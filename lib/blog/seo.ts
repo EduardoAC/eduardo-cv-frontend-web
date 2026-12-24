@@ -160,7 +160,7 @@ export const generateMetaTags = (post: BlogPost | BlogPostMeta, baseUrl: string,
   const keywords = Array.from(new Set([topicName, ...post.tags].filter(Boolean))).join(', ');
 
   return {
-    title: `${post.title} | ${AUTHOR_NAME}`,
+    title: `${post.seoTitle || post.title} | ${AUTHOR_NAME}`,
     description: post.description,
     keywords,
     author: author.name,

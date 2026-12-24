@@ -437,7 +437,7 @@ To keep my answer clear and concise, I had to stay connected with you as the con
 
 I'd like to propose a little exercise you can practise before your next interview.
 
-Open your CV and pick a project you're particularly proud of, preferably one you could quite happily spend half an hour talking about. If you're still deciding [which experiences to highlight on your CV](/blog/would-you-hire-yourself-based-on-your-cv), this exercise might help you with that too.
+Open your CV and pick a project you're particularly proud of, preferably one you could quite happily spend half an hour talking about. If you're still deciding [which experiences to highlight on your CV](/blog/how-to-show-impact-on-a-software-engineer-cv), this exercise might help you with that too.
 
 Now, put yourself in the interviewer's shoes. What would you be particularly interested in understanding about that experience?
 

@@ -1,6 +1,7 @@
 ---
 title: "Would You Hire Yourself Based on Your CV?"
-description: "How to show what you contributed as a software engineer, with a worked CV example from a payment platform and a practical exercise for your next application."
+seoTitle: "How to Show Impact on a Software Engineer CV"
+description: "Learn how to tailor your software engineer CV to a job description, explain your contribution and demonstrate your impact with two practical examples."
 date: "2026-12-23"
 author: "Eduardo Aparicio Cardenes"
 tags: ["Software Engineering", "Career", "Communication Skills", "Interview Preparation", "Mentoring"]
@@ -8,7 +9,7 @@ topic: "Engineering Leadership, Mentoring and Career Growth"
 topicSlug: "engineering-leadership"
 series: "The Three Cs of Communication"
 seriesOrder: 2
-image: "/images/blog/would-you-hire-yourself-based-on-your-cv/hero-eduardo-interviews-himself.webp"
+image: "/images/blog/how-to-show-impact-on-a-software-engineer-cv/hero-eduardo-interviews-himself.webp"
 imageAlt: "Eduardo interviews himself across a desk, reviewing his own CV under the question 'Would You Hire Yourself?'"
 ---
 
@@ -20,9 +21,9 @@ Fantastic.
 
 But can they install my boiler?
 
-![A plumber shows Eduardo a CV listing tools while Eduardo points to the faulty boiler.](/images/blog/would-you-hire-yourself-based-on-your-cv/plumber-cv-and-boiler.webp)
+![A plumber shows Eduardo a CV listing tools while Eduardo points to the faulty boiler.](/images/blog/how-to-show-impact-on-a-software-engineer-cv/plumber-cv-and-boiler.webp)
 
-As software engineers, how often do we do exactly the same thing?
+As software engineers, how often do we do exactly the same thing when writing our CVs?
 
 This is something I see quite frequently when [mentoring engineers](/mentoring) looking for their next opportunity. We spend a considerable amount of time listing the technologies we've worked with, the positions we've held and the responsibilities we've had throughout our careers.
 
@@ -38,9 +39,11 @@ You have the unfair advantage of having lived through every single experience de
 
 When you read *'Migrated our application to AWS'*, you might remember the alternatives you explored with your colleagues, the constraints you were working under and why you decided to migrate one part of the application at a time. All I know is that you moved something to AWS.
 
+Imagine that you convinced the team to migrate the application gradually and a colleague worked out how to do it without interrupting the service. You could both have written exactly the same sentence on your CVs.
+
 Imagine I asked you to explain why you'd be a good fit for the position. How much of what you'd tell me could I have worked out by reading your CV?
 
-## How the three Cs can help you write your CV
+## How to tailor your CV to a job description using the three Cs
 
 In [How to Answer Interview Questions Without Rambling](/blog/how-to-answer-interview-questions-without-rambling), I shared a technique I came up with during a mentoring session, which I decided to call the three Cs of communication: clear, concise and connected.
 
@@ -63,13 +66,21 @@ However, two parts of that sentence would influence which experience I'd choose 
 - *'Help us understand why'* — How did I go about investigating a performance problem when I didn't know what was causing it?
 - *'Work with the team to improve it'* — What did I contribute, and what did we achieve together?
 
-One experience immediately comes to mind. In Brazil, our payment form was taking about 16 seconds to load at the 90th percentile. To complicate matters, it was running inside somebody else's application.
+One experience immediately comes to mind. Our payment platform in Brazil was taking about 16 seconds to load at the 90th percentile. To complicate matters, the payment form was running inside somebody else's application.
+
+Now, I appreciate that I've made my life considerably easier by writing the job description myself. 😅
+
+What if all they'd given me was *'Experience building scalable, high-performance web applications'*? I'd still include the example from Brazil. I'd also make a note of something I'd quite like to ask them during the interview: *'How do you decide what's fast enough for your customers?'*
 
 ### Concise: Which details would help them decide?
 
 I could start by giving you a list of technologies:
 
 > <strong>Skills</strong> · JavaScript, TypeScript, React, Webpack, AWS, CloudFront, Web Vitals.
+
+You might quite reasonably suggest that we have a look at the section of my CV describing my professional experience. Let's see what I've written there.
+
+> Responsible for improving the performance of a payment platform used by customers in Brazil.
 
 How much have you learnt about my ability to investigate your performance problem?
 
@@ -81,7 +92,17 @@ Why did I use two sentences? The first tells you what I investigated and how. Th
 
 I've written about [using metrics to communicate business value](/blog/leveraging-metrics-to-communicate-business-value), and one question I'd ask myself before including a figure on my CV is, *'What can I actually claim on the strength of that measurement?'* Those loading times alone can't tell you whether more customers completed a payment.
 
-And if you haven't measured the impact of a change? Tell me what you discovered and what you were able to do with that information. I'd be quite interested in knowing how you worked out which requests could be deferred.
+#### What if I haven't measured the impact of my work?
+
+Now, you might be thinking, *'That's all very well, Eduardo. You happen to know how long your application took to load before and after those improvements. I don't have that information.'*
+
+Let's take those figures out of my CV and see what we're left with.
+
+> Analysed the network waterfall to identify which requests had to complete before customers could see the payment form and which ones we could defer.
+
+I'd still be quite interested in understanding how you worked out which requests could wait. For instance, how did you make sure that deferring a request wouldn't cause a problem a few seconds later when the customer tried to pay?
+
+If you can explain what you discovered and what you did with that information, I'd start there. I certainly wouldn't invent a percentage simply because somebody suggested that every achievement on my CV should contain a number.
 
 ### Connected: What have they told me about their priorities?
 
@@ -93,11 +114,11 @@ Would you still lead with the network waterfall?
 
 I'd probably start here:
 
-> Worked with the team to prioritise improvements against a ten-second performance budget. We measured the impact of each change to decide where to focus our efforts next.
+> Worked with the team to prioritise improvements against a ten-second performance budget, using the results of each change to decide what to tackle next. Together, we reduced the 90th-percentile loading time of our payment platform in Brazil from approximately 16 seconds to under three.
 
-![The payment platform's 90th-percentile load time in Brazil fell from 16 seconds to under three. Two CV examples highlight finding bottlenecks and prioritising improvements.](/images/blog/would-you-hire-yourself-based-on-your-cv/payment-performance-cv-examples.webp)
+![The payment platform's 90th-percentile load time in Brazil fell from 16 seconds to under three. Two CV examples highlight finding bottlenecks and prioritising improvements.](/images/blog/how-to-show-impact-on-a-software-engineer-cv/payment-performance-cv-examples.webp)
 
-In the first job description, the question I heard was, *'Can you help us find the problem?'* In the second, it was, *'How would you help us decide what to tackle first?'*
+Interestingly enough, I haven't acquired any additional professional experience in the time it's taken me to rewrite those two sentences. What changed was the question I heard when I read each job description. In the first, it was, *'Can you help us find the problem?'* In the second, *'How would you help us decide what to tackle first?'*
 
 ## What conversation would your CV start?
 
@@ -110,6 +131,8 @@ Ask them three questions:
 - What would you like to ask me about it during an interview?
 
 If you find yourself saying, *'Oh, but what I actually did was...'*, write down whatever comes next. That might be the sentence your CV is missing.
+
+If you're doing this exercise on your own, put your CV aside for a couple of days. When you come back to it, underline the words that tell you what the problem was and what you contributed. Then jot down one question you'd like to ask the person who wrote them. Try to resist the temptation to give yourself credit for anything you haven't actually written down.
 
 Now, read the job description and your revised CV again. Would you hire yourself based on what you've written?
 
