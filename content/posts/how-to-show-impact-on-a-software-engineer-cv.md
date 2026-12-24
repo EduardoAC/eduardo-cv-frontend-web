@@ -63,8 +63,8 @@ Which words caught your attention? I could quite easily pick out *'frontend engi
 
 However, two parts of that sentence would influence which experience I'd choose and how I'd describe it:
 
-- *'Help us understand why'* — How did I go about investigating a performance problem when I didn't know what was causing it?
-- *'Work with the team to improve it'* — What did I contribute, and what did we achieve together?
+- *'Help us understand why'*: How did I go about investigating a performance problem when I didn't know what was causing it?
+- *'Work with the team to improve it'*: What did I contribute, and what did we achieve together?
 
 One experience immediately comes to mind. Our payment platform in Brazil was taking about 16 seconds to load at the 90th percentile. To complicate matters, the payment form was running inside somebody else's application.
 
