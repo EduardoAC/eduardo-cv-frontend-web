@@ -6,6 +6,8 @@ author: "Eduardo Aparicio Cardenes"
 tags: ["Interview Preparation", "Communication Skills", "Active Listening", "Software Engineering", "Mentoring"]
 topic: "Engineering Leadership, Mentoring and Career Growth"
 topicSlug: "engineering-leadership"
+series: "The Three Cs of Communication"
+seriesOrder: 1
 image: "/images/blog/how-to-answer-interview-questions-without-rambling/hero-clear-concise-connected-interview-mentoring.png"
 imageAlt: "Eduardo listening to a mentee over coffee beneath the words Clear, Concise and Connected"
 ---
@@ -435,7 +437,9 @@ To keep my answer clear and concise, I had to stay connected with you as the con
 
 I'd like to propose a little exercise you can practise before your next interview.
 
-Open your CV and pick a project you're particularly proud of, preferably one you could quite happily spend half an hour talking about. Now, put yourself in the interviewer's shoes. What would you be particularly interested in understanding about that experience?
+Open your CV and pick a project you're particularly proud of, preferably one you could quite happily spend half an hour talking about. If you're still deciding [which experiences to highlight on your CV](/blog/would-you-hire-yourself-based-on-your-cv), this exercise might help you with that too.
+
+Now, put yourself in the interviewer's shoes. What would you be particularly interested in understanding about that experience?
 
 For this exercise, I'm going to ask you to do something you might find a little uncomfortable: record yourself answering a question. If you have the opportunity to practise with a friend or colleague, even better.
 
