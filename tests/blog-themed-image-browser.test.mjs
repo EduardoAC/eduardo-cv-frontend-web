@@ -14,6 +14,7 @@ const themeKey = 'eduardoac-theme-preference';
 const screenshotDir = process.env.BLOG_THEMED_IMAGE_SCREENSHOT_DIR;
 const viewports = [375, 768, 1440, 1920];
 const mime = {
+  '.pdf': 'application/pdf',
   '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'application/javascript', '.txt': 'text/plain',
   '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.json': 'application/json',
 };
@@ -38,6 +39,58 @@ async function preview(t) {
   }));
   return 'http://127.0.0.1:' + server.address().port;
 }
+
+test('CV examples open separately and report only the selected version with consent', async (t) => {
+  const base = await preview(t);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const context = await browser.newContext({ serviceWorkers: 'block' });
+  await context.route('**/*', (request) => {
+    const url = new URL(request.request().url());
+    if (url.hostname === 'www.googletagmanager.com' && url.pathname === '/gtag/js') {
+      return request.fulfill({ contentType: 'application/javascript', body: 'window.dataLayer = [];' });
+    }
+    return url.origin === base ? request.continue() : request.abort();
+  });
+  const page = await context.newPage();
+  const article = base + '/blog/how-to-show-impact-on-a-software-engineer-cv';
+  await page.goto(article);
+  const links = page.locator('.cv-comparison a');
+  const events = () => page.evaluate(() => (window.dataLayer ?? [])
+    .filter((entry) => entry[1] === 'cv_pdf_click').map((entry) => entry[2]));
+  const openPdf = async (index) => {
+    const link = links.nth(index);
+    const href = await link.getAttribute('href');
+    assert.equal(await link.locator('img').getAttribute('src'), href.replace('.pdf', '.webp'));
+    await expect(link).toHaveAccessibleName(/in a new tab/);
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    // Headless Chromium downloads PDFs before the new tab commits its URL.
+    const [popup, response] = await Promise.all([
+      page.waitForEvent('popup', { timeout: 5000 }),
+      context.waitForEvent('response', { predicate: (res) => res.url() === base + href, timeout: 5000 }),
+      index === 1 ? link.press('Enter') : link.locator('img').click(),
+    ]);
+    assert.equal(response.status(), 200);
+    assert.equal(response.headers()['content-type'], 'application/pdf');
+    await popup.close();
+    assert.equal(page.url(), article);
+  };
+  await openPdf(0);
+  assert.deepEqual(await events(), []);
+  await page.evaluate(() => localStorage.setItem('eduardoac-analytics-preference', 'allow'));
+  await page.reload();
+  await page.waitForFunction(() => window.analyticsTagReady, null, { timeout: 5000 });
+  const expected = [];
+  for (const [index, version] of ['original', 'clear_and_concise', 'tailored'].entries()) {
+    await openPdf(index);
+    expected.push({ cv_version: version, send_to: 'G-YRHBYKPJHZ' });
+    assert.deepEqual(await events(), expected);
+  }
+  await page.evaluate(() => localStorage.setItem('eduardoac-analytics-preference', 'decline'));
+  await openPdf(2);
+  assert.deepEqual(await events(), expected);
+});
 
 // Opens a page with an OS colour scheme and optional stored preference, and records
 // illustration downloads, console problems and the variant painted at DOMContentLoaded.

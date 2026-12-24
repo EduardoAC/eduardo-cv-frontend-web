@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { trackCvExample } from '@/lib/blog/analytics';
 
 interface BlogPostEnhancerProps {
   rootId: string;
@@ -92,11 +93,15 @@ export default function BlogPostEnhancer({ rootId }: Readonly<BlogPostEnhancerPr
     });
 
     const onClick = (event: MouseEvent) => {
-      const target = event.target as HTMLElement | null;
+      const target = event.target;
 
-      if (!target) {
+      if (!(target instanceof Element) || event.button > 1) {
         return;
       }
+
+      const version = target.closest<HTMLAnchorElement>('.cv-comparison a[data-cv-version]')?.dataset.cvVersion;
+      if (version) trackCvExample(version);
+      if (event.type === 'auxclick') return;
 
       const copyButton = target.closest<HTMLButtonElement>('.snap-code-copy');
 
@@ -140,11 +145,13 @@ export default function BlogPostEnhancer({ rootId }: Readonly<BlogPostEnhancerPr
     };
 
     root.addEventListener('click', onClick);
+    root.addEventListener('auxclick', onClick);
     collapsibleToc?.addEventListener('toggle', onTocToggle);
 
     return () => {
       tocObserver.disconnect();
       root.removeEventListener('click', onClick);
+      root.removeEventListener('auxclick', onClick);
       collapsibleToc?.removeEventListener('toggle', onTocToggle);
     };
   }, [rootId]);

@@ -32,6 +32,15 @@
   Cache-Control: public, max-age=86400
   CDN-Cache-Control: public, max-age=604800
 
+/assets/cv-examples/software-engineer-cv-example-01-original.pdf
+  X-Robots-Tag: noindex
+
+/assets/cv-examples/software-engineer-cv-example-02-clear-and-concise.pdf
+  X-Robots-Tag: noindex
+
+/assets/cv-examples/software-engineer-cv-example-03-tailored.pdf
+  X-Robots-Tag: noindex
+
 /mentoring
   Cache-Control: public, max-age=0, must-revalidate
 

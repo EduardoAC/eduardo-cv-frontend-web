@@ -41,9 +41,9 @@ When you read *'Migrated our application to AWS'*, you might remember the altern
 
 Imagine that you convinced the team to migrate the application gradually and a colleague worked out how to do it without interrupting the service. You could both have written exactly the same sentence on your CVs.
 
-Imagine I asked you to explain why you'd be a good fit for the position. How much of what you'd tell me could I have worked out by reading your CV?
+If I asked you to explain why you'd be a good fit for the position, how much of what you'd tell me could I have worked out by reading your CV?
 
-## How to tailor your CV to a job description using the three Cs
+## How can the three Cs help you tailor your CV to a job description?
 
 In [How to Answer Interview Questions Without Rambling](/blog/how-to-answer-interview-questions-without-rambling), I shared a technique I came up with during a mentoring session, which I decided to call the three Cs of communication: clear, concise and connected.
 
@@ -68,7 +68,7 @@ However, two parts of that sentence would influence which experience I'd choose 
 
 One experience immediately comes to mind. Our payment platform in Brazil was taking about 16 seconds to load at the 90th percentile. To complicate matters, the payment form was running inside somebody else's application.
 
-Now, I appreciate that I've made my life considerably easier by writing the job description myself. 😅
+I appreciate that I've made my life easier by writing the job description myself. 😅
 
 What if all they'd given me was *'Experience building scalable, high-performance web applications'*? I'd still include the example from Brazil. I'd also make a note of something I'd quite like to ask them during the interview: *'How do you decide what's fast enough for your customers?'*
 
@@ -118,9 +118,9 @@ I'd probably start here:
 
 ![The payment platform's 90th-percentile load time in Brazil fell from 16 seconds to under three. Two CV examples highlight finding bottlenecks and prioritising improvements.](/images/blog/how-to-show-impact-on-a-software-engineer-cv/payment-performance-cv-examples.webp)
 
-Interestingly enough, I haven't acquired any additional professional experience in the time it's taken me to rewrite those two sentences. What changed was the question I heard when I read each job description. In the first, it was, *'Can you help us find the problem?'* In the second, *'How would you help us decide what to tackle first?'*
+I haven't acquired any additional professional experience in the time it's taken me to rewrite those two sentences. What changed was the question I heard when I read each job description. In the first, it was, *'Can you help us find the problem?'* In the second, *'How would you help us decide what to tackle first?'*
 
-## How much of my first job still belongs on my CV?
+## How much of my early career still belongs on my CV?
 
 Having spent all this time suggesting what you could leave out of your CV, I thought it was only fair that I had a go at trimming some of my own work history. 😅
 
@@ -169,33 +169,33 @@ I've just suggested leaving those two websites out of my CV. Let me change the j
 
 > We're looking for a frontend developer who can work with our designer to build responsive websites. Our clients need to be able to update their own content and we'd like someone who can support them after launch.
 
-Now that you know what I did, how much of it would you have discovered if all I'd sent you was my CV?
+Remember the unfair advantage I mentioned at the beginning? I've just given you part of mine. You already know I supported both websites for six months. Someone reading my CV in 2017 had no way of knowing that.
 
-I took the CV I was using in 2017 and rewrote it twice in 2026. I gave myself one restriction: I could use everything I'd learnt about communicating my experience over the past ten years, but I couldn't give myself credit for a single project I'd worked on since writing that CV.
+So, in 2026, I rewrote my 2017 CV twice. I gave myself the benefit of everything I'd learnt about communication since writing about those projects on my website in 2016, but I could only draw on experience I already had in 2017.
 
-Open the first PDF and see how far you get before you find something you'd like to ask me about. Make a note of the question before you look at the other two.
+Open the first PDF and see how far you get before you find something you'd like to ask me about. Make a note of the question and underline the words that prompted it. If you catch yourself asking about something you remember from this article, have another look at what I actually wrote on my CV.
 
 <div class="cv-comparison">
-  <a href="/assets/cv-examples/software-engineer-cv-example-01-original.pdf">
+  <a href="/assets/cv-examples/software-engineer-cv-example-01-original.pdf" target="_blank" rel="noopener noreferrer" data-cv-version="original">
     <img src="/assets/cv-examples/software-engineer-cv-example-01-original.webp" alt="" width="640" height="828" loading="lazy" decoding="async">
     <strong>CV 1: My 2017 CV</strong>
-    <span>Open redacted PDF · 4 pages · 181 KB</span>
+    <span>Open redacted PDF in a new tab · 4 pages · 181 KB</span>
   </a>
-  <a href="/assets/cv-examples/software-engineer-cv-example-02-clear-and-concise.pdf">
+  <a href="/assets/cv-examples/software-engineer-cv-example-02-clear-and-concise.pdf" target="_blank" rel="noopener noreferrer" data-cv-version="clear_and_concise">
     <img src="/assets/cv-examples/software-engineer-cv-example-02-clear-and-concise.webp" alt="" width="640" height="828" loading="lazy" decoding="async">
     <strong>CV 2: Clear and concise</strong>
-    <span>Open PDF · 2 pages · 149 KB</span>
+    <span>Open PDF in a new tab · 2 pages · 149 KB</span>
   </a>
-  <a href="/assets/cv-examples/software-engineer-cv-example-03-tailored.pdf">
+  <a href="/assets/cv-examples/software-engineer-cv-example-03-tailored.pdf" target="_blank" rel="noopener noreferrer" data-cv-version="tailored">
     <img src="/assets/cv-examples/software-engineer-cv-example-03-tailored.webp" alt="" width="640" height="828" loading="lazy" decoding="async">
     <strong>CV 3: Tailored to the role</strong>
-    <span>Open PDF · 2 pages · 147 KB</span>
+    <span>Open PDF in a new tab · 2 pages · 147 KB</span>
   </a>
 </div>
 
 The first PDF preserves my original wording, grammatical peculiarities included. I've reformatted it, updated my website address and removed employer and client names and project links. The other two are rewrites using the experience I had at the time. In all three, *'present'* means 2017.
 
-### CV 1: What did I think you needed to know?
+### CV 1: What did my original CV tell you?
 
 Apparently, what I had for breakfast.
 
@@ -209,7 +209,7 @@ If you'd stopped at the end of the first page, what would we have ended up talki
 
 ### CV 2: What did I keep, rewrite or leave out?
 
-I started with **Clear**. If I wanted to tell you I could make complicated information easier to work with, I had a perfectly good example on page two. I mentioned it in the introduction and used the job entry to explain what someone looking at a set of survey results could actually do:
+I started by trying to make it **clear** what I could help you with. If I wanted to tell you I could make complicated information easier to work with, I had a perfectly good example on page two. I mentioned it in the introduction and used the job entry to explain what someone looking at a set of survey results could actually do:
 
 > Built a configurable results view. Users could filter responses by question and data type, and the server returned the matching subset.
 
@@ -219,9 +219,9 @@ I also reduced the description of my interactive CV to a single sentence. There'
 
 The second version fits on two pages. It still includes all five positions and both personal projects. The work with the designer is now at the top of page two, and I've explained that clients could rearrange their own menus and change their notification settings.
 
-I've made it considerably easier for you to find out what I built. Unfortunately, you could read both pages from top to bottom and still have absolutely no idea whether I ever spoke to those clients again.
+I've made it easier to find out what I built. Unfortunately, you could read both pages from top to bottom and still have no idea whether I ever spoke to those clients again.
 
-### CV 3: What would I change for this particular job?
+### CV 3: What did I change for this particular job?
 
 To stay **connected** with what you'd asked for, I went back to the job description. You'd told me in two sentences who I'd be working with, what your clients needed to do themselves and when they'd need my help. I wondered whether I could answer all three in the same amount of space:
 
@@ -231,15 +231,30 @@ Remember the sentence from my website in 2016? Ten years later, those six months
 
 I moved that junior position ahead of my more recent roles under *'Selected client work'*, keeping the dates visible. I've also given the menu editor a sentence of its own. If you asked me which changes the clients could make themselves and which ones they still needed my help with, we'd be having a conversation I'd be particularly interested in.
 
-### Which CV would you choose?
+### Which CV would you send?
+
+I was curious to see how much I'd actually removed, so I counted the words in the body of each PDF, excluding the contact details, page headers and footers.
+
+| What changed? | CV 1: Original | CV 2: Revised | CV 3: Tailored |
+|---|---:|---:|---:|
+| Pages | 4 | 2 | 2 |
+| Approximate word count | 1,359 | 389 | 346 |
+| Positions | 5 | 5 | 5 |
+| Personal projects | 2 | 2 | 2 |
+| First mention of the two client websites | Page 3 | Page 2 | Page 1 |
+| Six months of support | Omitted | Omitted | Opening paragraph |
+
+I've managed to remove about 71% of the words from the first CV without losing a single position or personal project. I'm beginning to wonder what I was doing with all those words. 😅
+
+What interests me more, though, is that there's a difference of just 43 words between the last two versions. Have a look at the question you wrote down earlier. Would you still ask me the same thing after reading the first paragraph of each one?
 
 Before you settle on the third one, imagine you've just told me that your biggest challenge is helping customers explore thousands of survey responses.
 
 I've just moved the most relevant project from the first page of my second CV to the second page of my third one. I've even removed the detail about how we retrieved the results from the server.
 
-Both CVs are two pages long. Which one would you send?
+The work I did on that project hasn't changed. What I've changed is how easy it is for you to discover why I'd be worth interviewing for it.
 
-## Now it's your turn
+## What would you change on your own CV?
 
 Choose one achievement from your CV and ask someone to read it alongside the job description. Resist the temptation to explain the project to them. Believe me, that last bit can be quite challenging.
 
@@ -253,7 +268,9 @@ If you find yourself saying, *'Oh, but what I actually did was...'*, write down 
 
 If you're doing this exercise on your own, put your CV aside for a couple of days. When you come back to it, underline the words that tell you what the problem was and what you contributed. Then jot down one question you'd like to ask the person who wrote them. Try to resist the temptation to give yourself credit for anything you haven't actually written down.
 
-Now, read the job description and your revised CV again. Would you hire yourself based on what you've written?
+Now find a second job description that interests you, preferably one that places more emphasis on a different aspect of your experience. Would you still lead with the same achievement? Try rewriting just the first sentence for that role and see which question you'd expect to be asked next.
+
+Go back to the position you originally wanted and read your revised CV again. Would you hire yourself based on what you've written?
 
 If you're thinking, *'Well, Eduardo, I'd quite like to interview myself first'*, what would you ask? And which sentence on your CV made you curious enough to ask it?
 
@@ -265,4 +282,6 @@ If you're wondering what your equivalent of those six months of support might be
 
 I'll tell you what I think you did, and you can tell me what I missed. We can then rewrite the paragraph together and see whether it prompts the sort of question you'd love to be asked during an interview.
 
-If you'd like to work together over several sessions, from choosing which experiences to highlight to practising how you'll talk about them, [get in touch about ongoing paid mentoring](/contact). Tell me which role you're aiming for and where you're getting stuck.
+Of course, once you've persuaded someone to ask you that question, there's the small matter of answering it. If you'd like to work together over several sessions, we can look at the roles you're considering, decide which experiences to highlight and practise talking through the decisions and compromises behind them.
+
+If that would help, [get in touch about ongoing paid mentoring](/contact). Tell me which role you're aiming for and where you're getting stuck.
