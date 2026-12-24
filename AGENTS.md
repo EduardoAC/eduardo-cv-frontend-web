@@ -1,5 +1,7 @@
 ## Project software factory
 
+Do not introduce em dashes (U+2014) in generated code, examples, blog posts or metadata, including escaped or HTML-encoded forms. Choose punctuation that fits the sentence. Keep valid syntax such as CLI `--flags` intact. Flag conflicts with verbatim source material for owner review.
+
 Use the relevant project skills in `.agents/skills`. Read the [project profile](.agents/context/project.md) for Eduardo’s editorial and design preferences. Load only the references the task needs.
 
 Preserve owner edits and established patterns. Use [software-factory](.agents/skills/software-factory/SKILL.md) to scope changes and select native checks. For rendered changes, check affected routes and themes and protect shared surfaces. Keep private evidence outside runtime assets. Report the change, checks and unresolved issues briefly.

@@ -91,6 +91,10 @@ const validateMarkdownPost = (post, manifestBySlug, postArtifactsBySlug, knownSl
     addError(`${fileName}: missing required frontmatter field "title".`);
   }
 
+  if (data.seoTitle !== undefined && (typeof data.seoTitle !== 'string' || !data.seoTitle.trim())) {
+    addError(`${fileName}: optional frontmatter field "seoTitle" must be a non-empty string when present.`);
+  }
+
   if (typeof data.description !== 'string' || !data.description.trim()) {
     addError(`${fileName}: missing required frontmatter field "description".`);
   }

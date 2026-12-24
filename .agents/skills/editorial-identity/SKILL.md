@@ -5,6 +5,8 @@ description: Preserve author voice, factual meaning and publication permissions 
 
 # Editorial identity
 
+Check new and revised blog prose, headings, metadata, alt text and code examples for em dashes (U+2014), including HTML entities and Unicode escapes. Use a colon for an explanation or question, commas or parentheses for an aside, or a full stop between independent thoughts. Preserve code syntax such as `--help`. Flag verbatim source conflicts for owner review instead of silently rewriting quotations.
+
 Read the passage, its neighbours and the [project profile](../../context/project.md). For personal voice, use About. For technical voice, choose a published article with the same purpose, such as [What makes a software engineer excellent?](../../../content/posts/what-makes-a-software-engineer-excellent.md) for reflection.
 
 Owner-approved exact wording is binding across content and generated output. Preserve it when a generic convention differs. Evaluate alternatives for approved content only as report-only proposals with an explicit owner-approval boundary and trade-off. Put new evidence into owner review rather than silently replacing the approval. Flag factual, legal or privacy concerns immediately. Preserve owner-supplied final copy verbatim. Edit drafts in place and retain motives, emotional emphasis, British English, cultural expressions and the strength of claims. Keep introductions short enough to reach the material they introduce. Retain the specific work, outcome or contribution that earns the reader’s attention. Use the [author profile](../../../lib/blog/author.ts) for role facts and published work for evidence.
