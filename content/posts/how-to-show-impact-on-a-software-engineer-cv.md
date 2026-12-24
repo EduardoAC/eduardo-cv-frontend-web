@@ -120,6 +120,26 @@ I'd probably start here:
 
 Interestingly enough, I haven't acquired any additional professional experience in the time it's taken me to rewrite those two sentences. What changed was the question I heard when I read each job description. In the first, it was, *'Can you help us find the problem?'* In the second, *'How would you help us decide what to tackle first?'*
 
+## How much of my first job still belongs on my CV?
+
+Having spent all this time suggesting what you could leave out of your CV, I thought it was only fair that I had a go at trimming some of my own work history. 😅
+
+In 2008, whilst I was still at university, I started working as a junior software developer. Here's one way I could describe that experience:
+
+> Developed graphical interfaces in C++ using Eclipse and cross-compiled the application using CodeWarrior.
+
+I've managed to tell you which development environment I used in my last year at university and you still have absolutely no idea what I built. Let's try that again.
+
+> Developed a TV guide in C++ that displayed programme information from a satellite feed so viewers could see what was on across all the channels.
+
+Now, if you were looking for someone to develop software for a set-top box, I'd be quite happy to put the bit about cross-compiling back in.
+
+In 2011, I worked on two separate contracts for the same company. Looking back at how I've described them, I've given you two opportunities to discover that I knew PHP, Symfony, HTML, CSS and JavaScript. If you wanted to know whether I'd still be around to help once your website went live, I'd be inclined to combine the two entries:
+
+> Built two websites from supplied designs, added a content management system so the clients could update their own pages and provided six months of support for each site.
+
+For the role we discussed earlier, I might leave both websites out altogether. If I had room for one more sentence, I'd much rather use it to explain how we decided which requests we could defer in Brazil.
+
 ## What conversation would your CV start?
 
 Choose one achievement from your CV and ask someone to read it alongside the job description. Resist the temptation to explain the project to them. Believe me, that last bit can be quite challenging.
@@ -139,3 +159,11 @@ Now, read the job description and your revised CV again. Would you hire yourself
 If you're thinking, *'Well, Eduardo, I'd quite like to interview myself first'*, what would you ask? And which sentence on your CV made you curious enough to ask it?
 
 And yes, I'd still include the relevant technologies. I'd just make sure the person looking for a plumber knows I can install their boiler.
+
+## Would you like to go through your CV together?
+
+If you're still wondering what to leave out, bring a job description and one paragraph from your CV to a [one-to-one mentoring session](/mentoring#booking). Feel free to remove any names or personal details. I'd quite like to read the paragraph before you tell me anything about the project.
+
+I'll tell you what I think you did, and you can tell me what I missed. We can then rewrite the paragraph together and see whether it prompts the sort of question you'd love to be asked during an interview.
+
+If you'd like to work together over several sessions, from choosing which experiences to highlight to practising how you'll talk about them, [get in touch about ongoing paid mentoring](/contact). Tell me which role you're aiming for and where you're getting stuck.
