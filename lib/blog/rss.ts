@@ -39,6 +39,22 @@ const classes = (node: Element): string[] => {
 const text = (node: ElementContent): string =>
   node.type === 'text' ? node.value : node.type === 'element' ? node.children.map(text).join('') : '';
 
+const firstElement = (node: Element, tagName: string): Element | undefined => {
+  let found: Element | undefined;
+  visit(node, 'element', (child: Element) => {
+    if (found) return SKIP;
+    if (child.tagName === tagName) found = child;
+    return undefined;
+  });
+  return found;
+};
+
+// Mermaid writes a diagram's accTitle and accDescr into the SVG's <title> and <desc>.
+const diagramAlt = (figure: Element, postTitle: string): string =>
+  [firstElement(figure, 'desc'), firstElement(figure, 'title')]
+    .map((node) => (node ? text(node).replace(/\s+/g, ' ').trim() : ''))
+    .find(Boolean) ?? `Diagram from the article “${postTitle}”`;
+
 const element = (tagName: string, properties: Element['properties'], children: ElementContent[] = []): Element => ({
   type: 'element',
   tagName,
@@ -63,7 +79,7 @@ const replacement = (node: Element, options: FeedHtmlOptions): Element | null | 
   if (node.tagName === 'figure' && typeof diagramKey === 'string') {
     const src = options.diagramImage?.(diagramKey);
     if (src) {
-      return element('figure', {}, [element('img', { src, alt: `Diagram from the article “${options.postTitle}”` })]);
+      return element('figure', {}, [element('img', { src, alt: diagramAlt(node, options.postTitle) })]);
     }
     return element('p', {}, [
       element('a', { href: options.postUrl }, [{ type: 'text', value: 'View this diagram in the original article.' }]),

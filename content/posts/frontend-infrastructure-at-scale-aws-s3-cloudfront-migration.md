@@ -36,6 +36,11 @@ Our frontend infrastructure had grown around a shared delivery model. The applic
 
 ```mermaid
 flowchart LR
+  accTitle: The original frontend delivery pipeline
+  accDescr {
+    The build uploads static assets to an S3 bucket. CloudFront distributes them from the bucket to customers.
+  }
+
   A[Build] --> B[S3 Bucket]
   B --> C[CloudFront]
   C --> D[Customer]
@@ -109,6 +114,11 @@ The new shape looked closer to this:
 
 ```mermaid
 flowchart LR
+  accTitle: Shared delivery compared with jurisdiction-owned delivery
+  accDescr {
+    In the old model, jurisdictions A, B and C all deploy to shared S3 buckets behind one shared CloudFront distribution, which serves every customer. In the new model, each jurisdiction has its own S3 bucket and its own CloudFront distribution, which serves only that jurisdiction's customers.
+  }
+
   subgraph Old["Old model: shared frontend infrastructure"]
     A1["Jurisdiction A"] --> S["Shared S3 Buckets"]
     A2["Jurisdiction B"] --> S
@@ -208,6 +218,11 @@ So we extended our CI pipeline to deploy to both infrastructures.
 
 ```mermaid
 flowchart TD
+  accTitle: Deploying one build to both infrastructures
+  accDescr {
+    One application build goes through CI on GitHub Actions, which deploys it twice. The legacy deployment goes to the shared S3 and CloudFront and is served at the legacy URL. The new player cashier deployment goes to the jurisdiction's S3 and CloudFront and is served at the hosted-zone URL. Both URLs lead to the same customer experience.
+  }
+
   A["Application Build"] --> B["CI / GitHub Actions"]
 
   B --> C["Deploy to Legacy Infrastructure"]
@@ -249,6 +264,11 @@ If we wanted to enable one jurisdiction, we could do it deliberately. If we saw 
 
 ```mermaid
 flowchart TD
+  accTitle: Choosing the cashier URL with a feature flag
+  accDescr {
+    When a customer opens the player cashier, the app resolves the environment and jurisdiction, then reads the cashierUrlMode feature flag. In legacy mode it uses the legacy cashier URL on the shared S3 and CloudFront. In hosted-zone mode it uses the new URL on the jurisdiction's own S3 and CloudFront. Both lead to the payment journey, which is monitored and validated. If no issue is detected, the rollout expands. If an issue is detected, the feature flag rolls back to the legacy URL.
+  }
+
   A["Customer Opens Player Cashier"] --> B["Resolve Environment + Jurisdiction"]
   B --> C["Read cashierUrlMode Feature Flag"]
 
@@ -327,6 +347,11 @@ The pattern looked like this:
 
 ```mermaid
 flowchart LR
+  accTitle: The rollout cycle
+  accDescr {
+    Prepare, sync the old and new infrastructure, validate critical journeys, enable the smallest rollout and observe production signals. If the rollout is healthy, expand it and then complete the migration. If it is not, roll back safely and validate the critical journeys again.
+  }
+
   A["Prepare"] --> B["Sync old and new infrastructure"]
   B --> C["Validate critical journeys"]
   C --> D["Enable smallest rollout"]

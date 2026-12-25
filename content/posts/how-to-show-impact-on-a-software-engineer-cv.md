@@ -177,17 +177,17 @@ Open the first PDF and see how far you get before you find something you'd like 
 
 <div class="cv-comparison">
   <a href="/assets/cv-examples/software-engineer-cv-example-01-original.pdf" target="_blank" rel="noopener noreferrer" data-cv-version="original">
-    <img src="/assets/cv-examples/software-engineer-cv-example-01-original.webp" alt="" width="640" height="828" loading="lazy" decoding="async">
+    <img src="/assets/cv-examples/software-engineer-cv-example-01-original.webp" alt="First page of my 2017 CV" width="640" height="828" loading="lazy" decoding="async">
     <strong>CV 1: My 2017 CV</strong>
     <span>Open redacted PDF in a new tab · 4 pages · 181 KB</span>
   </a>
   <a href="/assets/cv-examples/software-engineer-cv-example-02-clear-and-concise.pdf" target="_blank" rel="noopener noreferrer" data-cv-version="clear_and_concise">
-    <img src="/assets/cv-examples/software-engineer-cv-example-02-clear-and-concise.webp" alt="" width="640" height="828" loading="lazy" decoding="async">
+    <img src="/assets/cv-examples/software-engineer-cv-example-02-clear-and-concise.webp" alt="First page of the clear and concise rewrite" width="640" height="828" loading="lazy" decoding="async">
     <strong>CV 2: Clear and concise</strong>
     <span>Open PDF in a new tab · 2 pages · 167 KB</span>
   </a>
   <a href="/assets/cv-examples/software-engineer-cv-example-03-tailored.pdf" target="_blank" rel="noopener noreferrer" data-cv-version="tailored">
-    <img src="/assets/cv-examples/software-engineer-cv-example-03-tailored.webp" alt="" width="640" height="828" loading="lazy" decoding="async">
+    <img src="/assets/cv-examples/software-engineer-cv-example-03-tailored.webp" alt="First page of the CV tailored to the role" width="640" height="828" loading="lazy" decoding="async">
     <strong>CV 3: Tailored to the role</strong>
     <span>Open PDF in a new tab · 2 pages · 172 KB</span>
   </a>
