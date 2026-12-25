@@ -22,6 +22,9 @@
 /sitemap*
   Cache-Control: public, max-age=0, must-revalidate
 
+/blog/rss.xml
+  Cache-Control: public, max-age=0, must-revalidate
+
 /_next/static/css/*
   Cache-Control: public, max-age=0, must-revalidate
 

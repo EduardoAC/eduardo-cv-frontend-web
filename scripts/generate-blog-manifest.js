@@ -5,6 +5,8 @@ const Prism = require('prismjs');
 const { resolveFactoryArticleEvidence } = require('./lib/factory-article-evidence');
 const { diagramKey, diagramListPath, readDiagram } = require('./lib/mermaid-diagrams');
 const { gistReferencePattern, readGist } = require('./lib/gists');
+const { writeFeedDiagrams } = require('./lib/feed-diagrams');
+const { writeFeedImage } = require('./lib/feed-image');
 const topicsConfig = require('../lib/blog/topics.json');
 const {
   buildResponsiveContext,
@@ -651,6 +653,11 @@ const generateArtifacts = async () => {
     diagramListPath,
     `${JSON.stringify(Object.fromEntries([...diagramSources].sort(([a], [b]) => a.localeCompare(b))), null, 2)}\n`,
   );
+
+  await writeFeedDiagrams(
+    [...diagramSources].filter(([, { slugs }]) => slugs.some((slug) => postsBySlug[slug])).map(([key]) => key),
+  );
+  await writeFeedImage();
 
   console.log(`Generated blog manifest for ${posts.length} posts at ${manifestPath}`);
   console.log(`Generated blog post artifacts at ${postsArtifactPath}`);

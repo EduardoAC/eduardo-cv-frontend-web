@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter } from 'next/font/google'
 import { AUTHOR_NAME, AUTHOR_EXPERIENCE } from '../lib/identity'
+import { BLOG_FEED_PATH, BLOG_FEED_TITLE } from '../lib/blog/feed'
 import { GoogleAnalytics } from '../components/layout/GoogleAnalytics'
 import { Navbar } from '../components/layout/navbar'
 import { Footer } from '../components/layout/Footer'
@@ -59,6 +60,8 @@ export default function RootLayout({
         {/* Theme overrides must run before hydration to avoid flashing an explicit user preference. */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
         <script src={THEME_INIT_SCRIPT_SRC}></script>
+        {/* A literal tag: a page's own metadata.alternates would replace metadata.alternates.types. */}
+        <link rel="alternate" type="application/rss+xml" title={BLOG_FEED_TITLE} href={BLOG_FEED_PATH} />
       </head>
       <body className={inter.className}>
         <Navbar />
