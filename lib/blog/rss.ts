@@ -3,8 +3,9 @@ import rehypeParse from 'rehype-parse';
 import rehypeStringify from 'rehype-stringify';
 import { SKIP, visit } from 'unist-util-visit';
 import type { Element, ElementContent, Root } from 'hast';
+import { AUTHOR_NAME } from '../identity';
 import { getAbsoluteSiteUrl } from './breadcrumbs';
-import { BLOG_FEED_PATH, BLOG_FEED_TITLE } from './feed';
+import { BLOG_FEED_IMAGE_PATH, BLOG_FEED_IMAGE_SIZE, BLOG_FEED_PATH, BLOG_FEED_TITLE } from './feed';
 import { formatBlogSeoDateTime } from './seo';
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_BASE_URL ?? 'https://eduardoac.dev').replace(/\/$/, '');
@@ -152,6 +153,7 @@ export const buildRss = (posts: FeedPost[], diagramImage?: FeedHtmlOptions['diag
       <title>${escapeXml(post.title)}</title>
       <link>${escapeXml(url)}</link>
       <guid isPermaLink="true">${escapeXml(url)}</guid>
+      <dc:creator>${escapeXml(AUTHOR_NAME)}</dc:creator>
       <pubDate>${rssDate(post.publishedAt)}</pubDate>
       <description>${escapeXml(post.description)}</description>
 ${categories}      <content:encoded>${cdata(body)}</content:encoded>
@@ -159,12 +161,19 @@ ${categories}      <content:encoded>${cdata(body)}</content:encoded>
   });
   const updated = sorted[0] ? `\n    <lastBuildDate>${rssDate(sorted[0].publishedAt)}</lastBuildDate>` : '';
   return `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>${escapeXml(BLOG_FEED_TITLE)}</title>
     <link>${SITE_URL}/blog</link>
     <description>${escapeXml(FEED_DESCRIPTION)}</description>
     <language>en-GB</language>
+    <image>
+      <url>${SITE_URL}${BLOG_FEED_IMAGE_PATH}</url>
+      <title>${escapeXml(BLOG_FEED_TITLE)}</title>
+      <link>${SITE_URL}/blog</link>
+      <width>${BLOG_FEED_IMAGE_SIZE}</width>
+      <height>${BLOG_FEED_IMAGE_SIZE}</height>
+    </image>
     <atom:link href="${SITE_URL}${BLOG_FEED_PATH}" rel="self" type="application/rss+xml" />${updated}
 ${items.join('\n')}
   </channel>

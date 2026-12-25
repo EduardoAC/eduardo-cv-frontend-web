@@ -88,6 +88,12 @@ test('builds an RSS item whose link and guid are the canonical URL', () => {
   expect(xml.indexOf('/blog/newer')).toBeLessThan(xml.indexOf('/blog/older'))
   expect(xml).toContain('<title>Eduardo Aparicio Cardenes Blog</title>')
   expect(xml).toContain(
+    '<url>https://eduardoac.dev/generated/blog-feed/eduardo-aparicio-cardenes-144.png</url>',
+  )
+  expect(
+    xml.match(/<dc:creator>Eduardo Aparicio Cardenes<\/dc:creator>/g),
+  ).toHaveLength(2)
+  expect(xml).toContain(
     '<atom:link href="https://eduardoac.dev/blog/rss.xml" rel="self"',
   )
   expect(xml).toContain('<title>Tips &amp; &lt;tricks&gt;</title>')

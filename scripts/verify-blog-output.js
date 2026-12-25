@@ -38,6 +38,8 @@ const addWarning = (message) => {
 };
 
 const FEED_ROUTE = '/blog/rss.xml';
+const FEED_ALIASES = ['/rss.xml', '/feed', '/feed/', '/feed.xml'];
+const FEED_AUTHOR = 'Eduardo Aparicio Cardenes';
 
 const validateCanonical = (routePath, html, baseUrl) => {
   const expectedCanonical = routeToAbsoluteUrl(routePath, baseUrl);
@@ -116,12 +118,19 @@ const validateFeed = (manifest, baseUrl) => {
     addError(`Missing exported feed: ${FEED_ROUTE}.`);
     return;
   }
-  // Temporary, so /rss.xml can later become a site-wide feed (lib/blog/feed.ts).
+  // Temporary, so these addresses can later point at a site-wide feed (lib/blog/feed.ts).
   const redirectsPath = path.join(DIST_DIR, '_redirects');
   const redirectRules = fs.existsSync(redirectsPath) ? fs.readFileSync(redirectsPath, 'utf8').split('\n').map((line) => line.trim()) : [];
-  const feedRule = redirectRules.find((line) => line.split(/\s+/)[0] === '/rss.xml');
-  if (feedRule !== `/rss.xml ${FEED_ROUTE} 302`) addError(`_redirects: expected "/rss.xml ${FEED_ROUTE} 302", received ${feedRule ?? 'none'}.`);
-  const items = fs.readFileSync(feedPath, 'utf8').match(/<item>[\s\S]*?<\/item>/g) ?? [];
+  for (const alias of FEED_ALIASES) {
+    const rule = redirectRules.find((line) => line.split(/\s+/)[0] === alias);
+    if (rule !== `${alias} ${FEED_ROUTE} 302`) addError(`_redirects: expected "${alias} ${FEED_ROUTE} 302", received ${rule ?? 'none'}.`);
+  }
+  const feed = fs.readFileSync(feedPath, 'utf8');
+  const imageUrl = feed.match(/<image>\s*<url>(.*?)<\/url>/)?.[1];
+  if (!imageUrl?.startsWith(`${baseUrl}/`) || !fs.existsSync(path.join(DIST_DIR, imageUrl.slice(baseUrl.length)))) {
+    addError(`${FEED_ROUTE}: the channel image ${imageUrl ?? '(none)'} is missing from the export.`);
+  }
+  const items = feed.match(/<item>[\s\S]*?<\/item>/g) ?? [];
   const links = items.map((item) => item.match(/<link>(.*?)<\/link>/)?.[1]);
   const expected = manifest.map((post) => routeToAbsoluteUrl(`/blog/${post.slug}`, baseUrl));
   for (const url of expected) if (!links.includes(url)) addError(`${FEED_ROUTE}: missing ${url}.`);
@@ -131,6 +140,7 @@ const validateFeed = (manifest, baseUrl) => {
     const link = item.match(/<link>(.*?)<\/link>/)?.[1] ?? '(no link)';
     if (item.match(/<guid[^>]*>(.*?)<\/guid>/)?.[1] !== link) addError(`${FEED_ROUTE}: ${link} has a guid that differs from its link.`);
     if (/Invalid Date/.test(item)) addError(`${FEED_ROUTE}: ${link} has an invalid date.`);
+    if (!item.includes(`<dc:creator>${FEED_AUTHOR}</dc:creator>`)) addError(`${FEED_ROUTE}: ${link} does not name its author.`);
     const body = (item.match(/<content:encoded><!\[CDATA\[([\s\S]*)\]\]><\/content:encoded>/)?.[1] ?? '').replaceAll(']]]]><![CDATA[>', ']]>');
     if (!body.trim()) addError(`${FEED_ROUTE}: ${link} has an empty body.`);
     for (const [, name, value] of body.matchAll(/<[a-z][^>]*?\s(href|src|poster)="([^"]*)"/gi)) {
