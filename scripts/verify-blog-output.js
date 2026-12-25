@@ -37,6 +37,8 @@ const addWarning = (message) => {
   console.warn(`WARN  ${message}`);
 };
 
+const FEED_ROUTE = '/blog/rss.xml';
+
 const validateCanonical = (routePath, html, baseUrl) => {
   const expectedCanonical = routeToAbsoluteUrl(routePath, baseUrl);
   const canonicals = readHtml(html).canonical;
@@ -100,7 +102,43 @@ const validateExportedArticle = (post, articleHtml, baseUrl, postArtifactsBySlug
   }
 
   validateCanonical(routePath, articleHtml, baseUrl);
+  if (!readHtml(articleHtml).withTag('link').some(({ attribs }) => attribs.rel === 'alternate' && attribs.type === 'application/rss+xml' && attribs.href === FEED_ROUTE)) {
+    addError(`${routePath}: missing the blog feed link in <head>.`);
+  }
   validateHtmlBudget(routePath, routeToExportHtmlPath(routePath), blogConfig.performanceBudgets.articleHtmlWarningBytes);
+};
+
+// Importers such as DEV and Medium read this feed, so every link must be the post's
+// canonical URL and the body must work without the site's CSS, scripts or theme.
+const validateFeed = (manifest, baseUrl) => {
+  const feedPath = path.join(DIST_DIR, FEED_ROUTE);
+  if (!fs.existsSync(feedPath)) {
+    addError(`Missing exported feed: ${FEED_ROUTE}.`);
+    return;
+  }
+  // Temporary, so /rss.xml can later become a site-wide feed (lib/blog/feed.ts).
+  const redirectsPath = path.join(DIST_DIR, '_redirects');
+  const redirectRules = fs.existsSync(redirectsPath) ? fs.readFileSync(redirectsPath, 'utf8').split('\n').map((line) => line.trim()) : [];
+  const feedRule = redirectRules.find((line) => line.split(/\s+/)[0] === '/rss.xml');
+  if (feedRule !== `/rss.xml ${FEED_ROUTE} 302`) addError(`_redirects: expected "/rss.xml ${FEED_ROUTE} 302", received ${feedRule ?? 'none'}.`);
+  const items = fs.readFileSync(feedPath, 'utf8').match(/<item>[\s\S]*?<\/item>/g) ?? [];
+  const links = items.map((item) => item.match(/<link>(.*?)<\/link>/)?.[1]);
+  const expected = manifest.map((post) => routeToAbsoluteUrl(`/blog/${post.slug}`, baseUrl));
+  for (const url of expected) if (!links.includes(url)) addError(`${FEED_ROUTE}: missing ${url}.`);
+  for (const url of links) if (!expected.includes(url)) addError(`${FEED_ROUTE}: unexpected item ${url ?? '(no link)'}.`);
+
+  for (const item of items) {
+    const link = item.match(/<link>(.*?)<\/link>/)?.[1] ?? '(no link)';
+    if (item.match(/<guid[^>]*>(.*?)<\/guid>/)?.[1] !== link) addError(`${FEED_ROUTE}: ${link} has a guid that differs from its link.`);
+    if (/Invalid Date/.test(item)) addError(`${FEED_ROUTE}: ${link} has an invalid date.`);
+    const body = (item.match(/<content:encoded><!\[CDATA\[([\s\S]*)\]\]><\/content:encoded>/)?.[1] ?? '').replaceAll(']]]]><![CDATA[>', ']]>');
+    if (!body.trim()) addError(`${FEED_ROUTE}: ${link} has an empty body.`);
+    for (const [, name, value] of body.matchAll(/<[a-z][^>]*?\s(href|src|poster)="([^"]*)"/gi)) {
+      if (!/^(?:https?:|mailto:|tel:|data:)/.test(value)) addError(`${FEED_ROUTE}: ${link} has a relative ${name} "${value}".`);
+    }
+    if (/<(?:svg|button|script|style)\b|<[a-z][^>]*\s(?:hidden\b|class="snap-)/i.test(body)) addError(`${FEED_ROUTE}: ${link} keeps site-only markup.`);
+  }
+  console.log(`Feed: ${items.length} item(s) for ${manifest.length} post(s).`);
 };
 
 const main = () => {
@@ -217,6 +255,8 @@ const main = () => {
     const articleHtml = fs.readFileSync(htmlPath, 'utf8');
     validateExportedArticle(post, articleHtml, baseUrl, postArtifactsBySlug);
   }
+
+  validateFeed(manifest, baseUrl);
 
   const sitemapUrls = parseSitemapUrls(fs.readFileSync(SITEMAP_PATH, 'utf8'));
   const expectedSitemapUrls = new Set(
