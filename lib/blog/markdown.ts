@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
+import type { FeedPost } from './rss';
 
 export interface BlogImageVariant {
   src: string;
@@ -187,6 +188,22 @@ export const getPostBySlug = (slug: string): BlogPost | null => {
   console.error(`Generated post artifact is missing for slug "${slug}".`);
   return null;
 };
+
+// Every post on /blog, with its pre-rendered body. There are no drafts: a file in
+// content/posts is published.
+export const getFeedPosts = (): FeedPost[] =>
+  getAllPosts().map((meta) => {
+    const post = getPostBySlug(meta.slug);
+    if (!post) throw new Error(`Feed post "${meta.slug}" has no generated artifact.`);
+    return {
+      slug: post.slug,
+      title: post.title,
+      description: post.description,
+      publishedAt: post.date,
+      tags: post.tags,
+      html: post.html,
+    };
+  });
 
 export const getRelatedPosts = (currentSlug: string, limit: number = 3): BlogPostMeta[] => {
   const currentPost = getPostMetaBySlug(currentSlug);

@@ -1,3 +1,6 @@
+# Feeds: temporary, so /rss.xml can become a site-wide feed later (lib/blog/feed.ts)
+/rss.xml /blog/rss.xml 302
+
 # Legacy route redirects
 /homepage / 301
 /blogBusiness /blog 301
