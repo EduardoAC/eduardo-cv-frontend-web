@@ -103,13 +103,16 @@ export async function handle(event, { store, project, claudeHome, now = () => ne
     }
   }
   if (event.hook_event_name === 'Stop' && typeof event.prompt_id === 'string' && transcript) {
+    // A Stop can end a harness turn (a task notification, a subagent hand-back): its work belongs to the owner's
+    // prompt, which the cost tree, the self-cost and the summary then name.
+    const nativePrompt = records.folded?.get(event.prompt_id) ?? event.prompt_id;
     // Cost attribution first: index what is new in the session (incremental, per-file checkpoints) and refresh the
     // prompt's cost tree view. Through the aiet CLI; a failure is counted, never fatal.
     try {
       const { aiet } = await import('./aiet.mjs');
       const indexed = aiet(['capture', '--transcript', transcript], { home: store, project });
       result.costIndexed = indexed.ok === true;
-      if (indexed.ok) aiet(['tree', '--prompt', event.prompt_id, '--out', path.join(path.dirname(store), 'cache', 'cost-trees')], { home: store, project });
+      if (indexed.ok) aiet(['tree', '--prompt', nativePrompt, '--out', path.join(path.dirname(store), 'cache', 'cost-trees')], { home: store, project });
       else countCaptureFailure('cost-capture-failed', store, 'claude-code');
     } catch {
       result.costIndexed = false;
@@ -122,8 +125,8 @@ export async function handle(event, { store, project, claudeHome, now = () => ne
       const { claudePromptId } = await import('./claude-capture.mjs');
       const { writeStopSummary } = await import('./prompt-summary.mjs');
       const { engineSelfCost, selfCostForSummary } = await import('./self-cost.mjs');
-      const id = claudePromptId(event.session_id, event.prompt_id);
-      const closeout = selfCostForSummary(() => engineSelfCost(store, project, { session: path.basename(transcript, '.jsonl'), nativePrompt: event.prompt_id }));
+      const id = claudePromptId(event.session_id, nativePrompt);
+      const closeout = selfCostForSummary(() => engineSelfCost(store, project, { session: path.basename(transcript, '.jsonl'), nativePrompt }));
       const summary = writeStopSummary(store, id, { selfCost: closeout.selfCost, now });
       result.summary = !!summary;
       if (summary) {

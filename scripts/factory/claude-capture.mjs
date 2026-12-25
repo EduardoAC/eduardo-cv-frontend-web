@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { sumUsage } from './provider-usage.mjs';
 import { finalizeHistory, getPrompt, openLedger, promptDocument, recordInvocations, recordLive, recordManifest, recordOriginalDigest,
-  sweepStopObserved, transaction } from './evolution-ledger.mjs';
+  retireFoldedPrompt, sweepStopObserved, transaction } from './evolution-ledger.mjs';
 import { modelUsageFromRequests } from './model-usage.mjs';
 import { estimateRequest, loadRateCards } from './pricing.mjs';
 import { tracesFromClaudePrompts } from './claude-trace-adapter.mjs';
@@ -15,6 +15,8 @@ import { parseTranscript, readSubagents, toolCategory } from './claude-transcrip
 import { reconcileTrace } from './trace-accounting.mjs';
 import { batchItem } from './aiet.mjs';
 import { appendAgentTrace } from './codex-agent-trace.mjs';
+import { readReceipts } from './capture-claude.mjs';
+import { atomicWrite, privateDirectory } from './execution-store.mjs';
 
 const sha = (value) => createHash('sha256').update(value).digest('hex');
 export const claudePromptId = (session, prompt) => sha(JSON.stringify(['claude-code', session, prompt]));
@@ -65,14 +67,42 @@ export { parseTranscript, toolCategory };
 // indexes it first; a later receipt for an older prompt proves nothing.
 const LIVE_SUBMIT_MS = 60_000;
 
+// Harness turns (task notifications, subagent and peer messages, system reminders) fold into the owner's prompt;
+// the result carries the session and `folded` (each folded native promptId to the native prompt that took its work).
 export function claudeRecords({ transcriptPath, terminalPrompt = null, capture = 'automatic', receipts = [], cards = [],
   submits = [] }) {
-  const { session, prompts } = parseTranscript(fs.readFileSync(transcriptPath, 'utf8'));
-  if (!session) return [];
-  const records = claudePromptRecords({ transcriptPath, terminalPrompt, capture, receipts, cards, submits, session, prompts });
+  const { session, prompts, folded = new Map() } = parseTranscript(fs.readFileSync(transcriptPath, 'utf8'));
+  if (!session) return Object.assign([], { session: null, folded });
+  // A Stop names the turn that just ended; when that turn was folded, the owner's prompt is the terminal one.
+  const terminal = folded.get(terminalPrompt) ?? terminalPrompt;
+  const records = claudePromptRecords({ transcriptPath, terminalPrompt: terminal, capture, receipts, cards, submits, session, prompts });
   // One CLI call builds every prompt's trace; a prompt whose trace fails throws here, as before.
   const traces = tracesFromClaudePrompts(records.map((record) => record.traceInput));
-  return records.map(({ traceInput, ...record }, i) => ({ ...record, trace: batchItem(traces[i]) }));
+  return Object.assign(records.map(({ traceInput, ...record }, i) => ({ ...record, trace: batchItem(traces[i]) })), { session, folded });
+}
+
+// Submit receipts of a session keyed by native prompt ID: each manifest names the checkout at submission.
+function receiptManifests(store, session) {
+  return new Map(readReceipts(store, session).filter((row) => row.event === 'UserPromptSubmit' && typeof row.promptId === 'string'
+    && row.manifest).map((row) => [row.promptId, row.manifest]));
+}
+
+// Agent links filed under a folded prompt move to the owner's prompt, so every link names a prompt in the ledger.
+function relinkFolded(store, id, owner) {
+  const from = path.join(store, 'links', id);
+  if (!fs.existsSync(from)) return 0;
+  const to = path.join(store, 'links', owner);
+  privateDirectory(to);
+  let moved = 0;
+  for (const name of fs.readdirSync(from).filter((file) => file.endsWith('.json'))) {
+    let value = null;
+    try { value = JSON.parse(fs.readFileSync(path.join(from, name), 'utf8')); } catch { continue; }
+    if (!fs.existsSync(path.join(to, name))) atomicWrite(path.join(to, name), { ...value, parentPrompt: owner }, true);
+    fs.rmSync(path.join(from, name));
+    moved++;
+  }
+  if (!fs.readdirSync(from).length) fs.rmdirSync(from);
+  return moved;
 }
 
 function claudePromptRecords({ transcriptPath, terminalPrompt, capture, receipts, cards, submits, session, prompts }) {
@@ -213,9 +243,17 @@ function claudePromptRecords({ transcriptPath, terminalPrompt, capture, receipts
 // Persist all prompts of one session. Idempotent: replaying the same transcript changes nothing,
 // and a terminal record is never replaced by an older, less complete one.
 // Manifests are keyed by native prompt ID and attach only to the prompt whose submit recorded them.
-export function indexClaudeSession(store, options, manifests = new Map()) {
+export function indexClaudeSession(store, options, manifests = null) {
   const records = claudeRecords({ cards: loadRateCards(store).filter((card) => card.provider === 'anthropic'), ...options });
   options.onRecords?.(records);
+  // A backfill or reconciliation reads the session's own submit receipts for the checkout manifests.
+  manifests ??= records.session ? receiptManifests(store, records.session) : new Map();
+  const retiring = records.session ? [...records.folded].map(([native, owner]) =>
+    [claudePromptId(records.session, native), claudePromptId(records.session, owner)]) : [];
+  const retired = new Set();
+  // Owners whose stored row now holds this pass's document: only their folded rows can be retired.
+  const current = new Set();
+  const kept = new Set();
   const db = openLedger(path.join(store, 'evolution'));
   let written = 0;
   let finalized = 0;
@@ -231,6 +269,8 @@ export function indexClaudeSession(store, options, manifests = new Map()) {
         // live was first captured automatically, even if a backfill indexed it before the hook's Stop.
         if (previous?.capture && !(previous.capture === 'backfill' && observedLive)) document.capture = previous.capture;
         const manifest = manifests.get(nativePrompt);
+        // The checkout commit comes from the manifest the submit recorded; a prompt with no receipt keeps what it had.
+        document.repositoryCommit = manifest?.repositoryCommit ?? previous?.repositoryCommit ?? null;
         const manifestId = manifest ? recordManifest(db, manifest) : null;
         const stored = db.prepare('SELECT live, manifest FROM prompts WHERE id = ?').get(document.id);
         // An identical replay is a no-op: no write, no history update and no new trace version. Agents and
@@ -238,6 +278,7 @@ export function indexClaudeSession(store, options, manifests = new Map()) {
         if (stored?.live === JSON.stringify(promptDocument(document)) && (stored.manifest || !manifestId)) {
           const before = invocationState.all(document.id).map(row => row.document).join('\n');
           recordInvocations(db, document.id, invocations);
+          current.add(document.id);
           if (invocationState.all(document.id).map(row => row.document).join('\n') !== before) changed.push(record);
           if (!JSON.parse(db.prepare('SELECT history IS NOT NULL AS frozen FROM prompts WHERE id = ?').get(document.id).frozen)
             && finalizeHistory(db, getPrompt(db, document.id))) finalized++;
@@ -245,15 +286,28 @@ export function indexClaudeSession(store, options, manifests = new Map()) {
         }
         if (recordLive(db, document, manifestId).changes) {
           written++;
+          current.add(document.id);
           changed.push(record);
           recordInvocations(db, document.id, invocations);
           if (digest) recordOriginalDigest(db, document.id, digest);
           if (finalizeHistory(db, getPrompt(db, document.id))) finalized++;
         }
       }
+      // A refused owner write (for example a terminal outcome that cannot change) keeps the folded row and its usage.
+      for (const [id, owner] of retiring) if (current.has(owner) && retireFoldedPrompt(db, id, owner)) retired.add(id);
+      for (const [id] of retiring) if (getPrompt(db, id)) kept.add(id);
       if (options.sweep !== false) swept = sweepStopObserved(db, { now: options.now });
     });
   } finally { db.close(); }
+  // A folded prompt with no ledger row: its trace is superseded by the owner's next trace version and its agent
+  // links move to the owner.
+  let relinked = 0;
+  for (const [id, owner] of retiring) {
+    // A folded turn whose row is still in the ledger keeps its trace and links.
+    if (kept.has(id)) continue;
+    relinked += relinkFolded(store, id, owner);
+    fs.rmSync(path.join(store, 'agent-traces', id), { recursive: true, force: true });
+  }
   // Traces are content addressed, so a replay rewrites nothing. A prompt gets one the first time it is
   // captured and a new version only when its evidence changes.
   let traces = 0;
@@ -268,7 +322,7 @@ export function indexClaudeSession(store, options, manifests = new Map()) {
     }
   }
   // The ledger is already consistent. A trace that fails validation is still a capture loss: callers count it.
-  return { prompts: records.length, written, finalized, swept, traces, traceFailures };
+  return { prompts: records.length, written, finalized, swept, retired: retired.size, relinked, traces, traceFailures };
 }
 
 // Backfill: index a past Claude Code session from its transcript with provenance "backfill".

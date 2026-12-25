@@ -161,6 +161,24 @@ are counted once per message ID. Subagent usage is recorded on the agent invocat
 added to the parent prompt. Tools, skills and subagents come from the transcript, with
 `mcp__*` tools categorised as MCP. Per-skill and per-tool tokens stay unknown.
 
+Claude Code also writes user rows that the owner did not type, each with its own native prompt ID. These
+include background task notifications, subagent and peer messages, system reminders and meta rows. Codex
+starts a root turn only for owner input. To match, Claude harness turns fold into the latest owner prompt
+of the session, which takes their requests, tools and usage. A row counts as harness when it is
+`isMeta`, has an `origin.kind` other than `human`, or opens with a harness envelope such as
+`<task-notification>` or `<system-reminder>`. Tool results, interruptions and compaction summaries keep
+the prompt they name. A harness turn with no owner prompt before it stays its own prompt. Capture removes
+a ledger row that an earlier adapter wrote for a folded turn, together with its invocations and trace,
+and moves its agent links to the owner. Folding extends the owner prompt's cutoff and duration to the
+end of the work it absorbed. Each prompt takes `repositoryCommit` from the checkout manifest its submit
+recorded. A prompt with no submit receipt keeps a null commit.
+
+A new cost-adapter version (`claude-code/5` folds harness turns) re-indexes each session from scratch on its
+next capture. A Stop hook has 30 seconds, so after upgrading, rebuild the cost store and the ledger once:
+`node packages/ai-execution-telemetry/src/cli.mjs backfill --client claude-code --reset --transcripts <Claude
+projects folder for this checkout> --home ~/.software-factory/telemetry`, then
+`sh scripts/factory/run-node.sh scripts/factory/backfill-model-usage.mjs`.
+
 Canonical usage follows `scripts/factory/provider-usage.mjs`. For OpenAI and Codex, cached input
 is part of input and reasoning is part of output. For Anthropic, input is
 `input_tokens + cache_read_input_tokens + cache_creation_input_tokens`. Cache reads are
@@ -214,7 +232,8 @@ replays this checkout's Claude transcripts, and prints counts only. Add `--dry-r
 
 `npm run factory:capture:health` reports these counts for each provider: the last automatic capture,
 receipts with no indexed prompt, backfill-only rows, links with an empty payload, and aged
-`stop_observed` roots. Two conditions fail the check: a receipt since the watermark with no prompt, and
+`stop_observed` roots. A submit receipt for a folded harness turn counts under `receiptsFolded`, not as a
+receipt with no prompt. Two conditions fail the check: a receipt since the watermark with no prompt, and
 an aged root the sweep has not frozen. A session's newest submit counts as in flight until its Stop
 indexes it. Each Claude hook failure logs a fixed reason, such as `capture-failed:transcript-missing`.
 
