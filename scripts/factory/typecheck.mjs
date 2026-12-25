@@ -38,7 +38,9 @@ try {
       new URL('generated/next-typegen.tsconfig.json', root),
       '{"extends":"../tsconfig.json"}\n',
     )
-    run('node_modules/next/dist/bin/next', ['typegen'], {
+    // The build uses webpack, and next.config.js sets webpack-only options such as
+    // experimental.cssChunking: false, which Turbopack validation rejects.
+    run('node_modules/next/dist/bin/next', ['typegen', '--webpack'], {
       ...process.env,
       FACTORY_TYPEGEN: '1',
     })
