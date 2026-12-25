@@ -66,6 +66,23 @@ test('replaces a Mermaid diagram with its PNG copy, or a link when there is none
   )
 })
 
+test('describes a diagram image with its description, then its title', () => {
+  const figure = (inner: string) =>
+    '<figure class="snap-mermaid" data-mermaid-diagram data-mermaid-key="abc123">' +
+    `<div class="snap-mermaid-rendered"><svg>${inner}<text>A</text></svg></div></figure>`
+  const toPng = (key: string) => `/generated/blog-diagrams/${key}.png`
+
+  expect(
+    feedHtml(
+      figure('<title>Rollout</title><desc>Prepare,\n    then expand.</desc>'),
+      toPng,
+    ),
+  ).toContain('alt="Prepare, then expand."')
+  expect(feedHtml(figure('<title>Rollout</title>'), toPng)).toContain(
+    'alt="Rollout"',
+  )
+})
+
 test('builds an RSS item whose link and guid are the canonical URL', () => {
   const xml = buildRss([
     {

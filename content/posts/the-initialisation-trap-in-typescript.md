@@ -77,6 +77,11 @@ The state transition is easier to reason about when we make the two realities ex
 
 ```mermaid
 flowchart TD
+  accTitle: From the initialising world to the ready world
+  accDescr {
+    When the application starts, the Vue store is created with a raw field, user = null. Until runtime services are ready, the app is in the initialising world. There, showing a loading UI and waiting or deferring composable logic are safe, but redirect logic that needs the user is risky. Once runtime services are ready, the app is in the ready world: RuntimeServicesState is ready, with user: User and services: Services, so payment-sensitive flows can execute.
+  }
+
   A[Application starts] --> B[Vue store is created]
   B --> C[Raw field exists: user = null]
   C --> D{Runtime services ready?}

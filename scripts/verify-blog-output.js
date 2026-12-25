@@ -103,6 +103,14 @@ const validateExportedArticle = (post, articleHtml, baseUrl, postArtifactsBySlug
     addError(`${routePath}: ${diagramCount - renderedDiagramCount} Mermaid diagram(s) have no pre-rendered SVG. Run npm run blog:diagrams after a build.`);
   }
 
+  // Screen readers and the feed's diagram images read accTitle and accDescr (lib/blog/rss.ts).
+  const undescribed = (articleHtml.match(/<div class="snap-mermaid-rendered"><svg[\s\S]*?<\/svg>/g) ?? []).filter(
+    (svg) => !/<title\b[^>]*>[^<]*\S/.test(svg) || !/<desc\b[^>]*>[^<]*\S/.test(svg),
+  ).length;
+  if (undescribed) {
+    addError(`${routePath}: ${undescribed} Mermaid diagram(s) lack accTitle or accDescr. Add both to the diagram source.`);
+  }
+
   validateCanonical(routePath, articleHtml, baseUrl);
   if (!readHtml(articleHtml).withTag('link').some(({ attribs }) => attribs.rel === 'alternate' && attribs.type === 'application/rss+xml' && attribs.href === FEED_ROUTE)) {
     addError(`${routePath}: missing the blog feed link in <head>.`);
