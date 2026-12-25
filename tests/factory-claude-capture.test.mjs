@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { anthropicUsage, cacheRatio, openaiUsage, sumUsage } from '../scripts/factory/provider-usage.mjs';
 import { claudePromptId, indexClaudeSession, parseTranscript } from '../scripts/factory/claude-capture.mjs';
 import { handle } from '../scripts/factory/capture-claude.mjs';
+import { readReceipts } from '../scripts/factory/claude-receipts.mjs';
 import { getPrompt, openLedger, pageInvocations } from '../scripts/factory/evolution-ledger.mjs';
 
 const project = fs.realpathSync(fileURLToPath(new URL('../', import.meta.url)));
@@ -160,6 +161,29 @@ test('O24: a failing Claude hook exits 0 silently and is counted', (t) => {
   assert.equal(result.status, 0);
   assert.equal(result.stdout, '');
   assert.match(fs.readFileSync(path.join(store, 'capture-errors.log'), 'utf8'), /capture-failed:transcript-missing claude-code\n$/);
+});
+
+test('the Claude hook entry runs submit and Stop to completion as its own process', (t) => {
+  // Modules the entry loads lazily must not import the entry itself: its top-level await would never settle.
+  const s = session(t);
+  const run = (event) => spawnSync(process.execPath, [fileURLToPath(new URL('../scripts/factory/capture-claude.mjs', import.meta.url))],
+    { input: JSON.stringify({ session_id: s.id, cwd: project, transcript_path: s.transcriptPath, ...event }), encoding: 'utf8',
+      env: { ...process.env, FACTORY_TELEMETRY_ROOT: s.store, CLAUDE_CONFIG_DIR: path.join(path.dirname(s.store), 'claude') } });
+  for (const event of [{ hook_event_name: 'UserPromptSubmit', prompt_id: 'p1', prompt: 'SYNTHETIC PRIVATE PROMPT' },
+    { hook_event_name: 'Stop', prompt_id: 'p1' }]) {
+    const result = run(event);
+    assert.equal(result.status, 0, event.hook_event_name + ': ' + result.stderr);
+    assert.equal(result.stdout, '');
+    assert.equal(fs.existsSync(path.join(s.store, 'capture-errors.log')), false, event.hook_event_name);
+  }
+  assert.deepEqual(readReceipts(s.store, s.id).map(row => row.event), ['UserPromptSubmit']);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(s.store, 'claude', 'last-index.json'), 'utf8')).event, 'Stop');
+  const db = openLedger(path.join(s.store, 'evolution'), true);
+  try {
+    const row = getPrompt(db, claudePromptId(s.id, 'p1'));
+    assert.equal(row.capture, 'automatic');
+    assert.match(row.repositoryCommit, /^[0-9a-f]{40}$/);
+  } finally { db.close(); }
 });
 
 test('O24: registered Claude hooks are asynchronous, use the launcher and discard stdout', () => {

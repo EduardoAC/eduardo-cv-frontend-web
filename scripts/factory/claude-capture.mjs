@@ -15,7 +15,7 @@ import { parseTranscript, readSubagents, toolCategory } from './claude-transcrip
 import { reconcileTrace } from './trace-accounting.mjs';
 import { batchItem } from './aiet.mjs';
 import { appendAgentTrace } from './codex-agent-trace.mjs';
-import { readReceipts } from './capture-claude.mjs';
+import { readReceipts } from './claude-receipts.mjs';
 import { atomicWrite, privateDirectory } from './execution-store.mjs';
 
 const sha = (value) => createHash('sha256').update(value).digest('hex');

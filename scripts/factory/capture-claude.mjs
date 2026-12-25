@@ -10,21 +10,12 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { countCaptureFailure } from './capture-prompt.mjs';
 import { atomicWrite, privateDirectory } from './execution-store.mjs';
+import { readReceipts, receiptFile } from './claude-receipts.mjs';
+
+export { readReceipts, receiptFile };
 
 const sha = (value) => createHash('sha256').update(value).digest('hex');
 const handled = new Set(['UserPromptSubmit', 'Stop', 'SubagentStop', 'SessionEnd', 'PreCompact']);
-
-export function receiptFile(store, session) {
-  return path.join(store, 'claude', 'receipts', sha(session) + '.jsonl');
-}
-
-export function readReceipts(store, session) {
-  const file = receiptFile(store, session);
-  if (!fs.existsSync(file)) return [];
-  return fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).flatMap(line => {
-    try { return [JSON.parse(line)]; } catch { return []; }
-  });
-}
 
 const failure = (reason, message) => Object.assign(Error(message), { reason });
 
