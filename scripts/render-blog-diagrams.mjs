@@ -81,6 +81,8 @@ const renderTheme = async (browser, origin, colorScheme) => {
         startOnLoad: false,
         securityLevel: 'strict',
         theme: 'base',
+        // Mermaid 12 made the shadowed "neo" look the default; the articles use the flat look.
+        look: 'classic',
         htmlLabels: false,
         flowchart: {
           curve: 'linear',

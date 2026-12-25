@@ -3,11 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "engines": {
-    "node": ">=24.24.0 <25",
+    "node": ">=26.15.0 <27",
     "npm": ">=11.10.0"
   },
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --webpack",
     "predev": "node scripts/generate-site-image-manifest.js && node scripts/generate-blog-manifest.js",
     "prebuild": "node scripts/factory-telemetry.mjs --validate-public && node scripts/factory/archive-projection.mjs --check && node scripts/factory/check-analytics-release.mjs && node scripts/factory/evolution-inventory.mjs --check && node scripts/factory/evolution-projection.mjs --check && node scripts/factory/execution-breakdown-projection.mjs --check && node scripts/generate-site-image-manifest.js && node scripts/generate-blog-manifest.js && node scripts/validate-blog-content.js && node scripts/validate-image-delivery.js && node scripts/validate-speaker-content.js",
     "postbuild": "node scripts/generate-sw.js && node scripts/generate-speaker-redirects.js && node scripts/verify-blog-output.js && npm run speaker:verify",
@@ -63,7 +63,7 @@
     "test:service-worker": "node scripts/factory/run-tests.mjs service-worker",
     "test:speaker": "node scripts/factory/run-tests.mjs speaker",
     "worker:typecheck": "node node_modules/@typescript/native/bin/tsc -p workers/subscription-handler/tsconfig.json --noEmit",
-    "worker:dev": "wrangler dev --config ./workers/subscription-handler/wrangler.toml --env stagee",
+    "worker:dev": "wrangler dev --config ./workers/subscription-handler/wrangler.toml",
     "worker:deploy": "wrangler deploy --config ./workers/subscription-handler/wrangler.toml --env production",
     "generate-csp-hashes": "node scripts/generate-csp-hashes.ts",
     "factory:evolution": "node scripts/factory/evolution-command.mjs",
@@ -79,49 +79,49 @@
     "test:visual": "node scripts/factory/validate.mjs visual"
   },
   "dependencies": {
+    "@react-email/render": "^2.3.1",
     "@sentry/nextjs": "^11.28.0",
-    "@types/marked": "^5.0.2",
     "@types/prismjs": "^1.26.6",
     "gray-matter": "^4.0.3",
-    "marked": "^16.0.0",
-    "mermaid": "^11.17.2",
+    "marked": "^18.3.0",
+    "mermaid": "^12.3.0",
     "next": "^16.5.3",
     "prismjs": "^1.30.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "rehype-parse": "^9.0.1",
     "rehype-stringify": "^10.0.1",
-    "resend": "^4.8.0",
+    "resend": "^6.39.0",
     "sass": "^1.109.0",
     "unified": "^11.0.5",
     "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261210.1",
-    "@playwright/test": "1.58.2",
+    "@playwright/test": "1.65.1",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.15",
     "@types/hast": "^3.0.5",
-    "@types/node": "^25.9.13",
+    "@types/node": "^26.6.10",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@typescript/native": "npm:typescript@7.1.2",
-    "axe-core": "4.11.1",
+    "axe-core": "4.14.1",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.3",
     "eslint-plugin-oxlint": "1.98.0",
-    "htmlparser2": "8.0.2",
-    "jsdom": "28.1.0",
+    "htmlparser2": "12.0.0",
+    "jsdom": "31.0.1",
     "lost-pixel": "^3.22.0",
     "msw": "3.0.12",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
     "oxlint-tsgolint": "7.1.2000",
-    "sax": "1.4.1",
+    "sax": "1.6.1",
     "serve": "^14.2.8",
     "sharp": "^0.35.6",
-    "typescript": "^5.9.3",
+    "typescript": "^6.0.3",
     "vitest": "5.1.2",
     "wrangler": "^4.173.1"
   },
@@ -130,7 +130,7 @@
     "diff": "^4.0.4",
     "esbuild": "^0.28.2",
     "form-data": "^4.0.7",
-    "playwright-core": "1.58.2",
+    "playwright-core": "1.65.1",
     "rollup": "^4.59.0",
     "serve-handler": "^6.1.7",
     "gray-matter": {
@@ -138,6 +138,9 @@
     },
     "sass": {
       "immutable": "^5.2.1"
+    },
+    "html-to-text": {
+      "htmlparser2": "$htmlparser2"
     }
   },
   "allowScripts": {
