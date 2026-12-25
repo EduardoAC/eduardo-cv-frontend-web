@@ -63,7 +63,7 @@
     "test:service-worker": "node scripts/factory/run-tests.mjs service-worker",
     "test:speaker": "node scripts/factory/run-tests.mjs speaker",
     "worker:typecheck": "node node_modules/@typescript/native/bin/tsc -p workers/subscription-handler/tsconfig.json --noEmit",
-    "worker:dev": "wrangler dev --config ./workers/subscription-handler/wrangler.toml --env stagee",
+    "worker:dev": "wrangler dev --config ./workers/subscription-handler/wrangler.toml",
     "worker:deploy": "wrangler deploy --config ./workers/subscription-handler/wrangler.toml --env production",
     "generate-csp-hashes": "node scripts/generate-csp-hashes.ts",
     "factory:evolution": "node scripts/factory/evolution-command.mjs",
