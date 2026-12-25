@@ -1,6 +1,8 @@
 // Claude Code transcripts (JSONL): rows, prompt ownership and per-response native usage.
-// A response belongs to the prompt of the nearest user row with a promptId up its parentUuid chain.
+// A response belongs to the prompt of the nearest user row with a promptId up its parentUuid chain, after harness
+// turns are folded into the owner's prompt (claude-turns.mjs).
 // Streamed rows repeat a message id; the usage with the largest total wins.
+import { foldedPrompt, foldRow, newFold } from './claude-turns.mjs';
 import { markerShown, phaseSignal, skillNodeTags, skillSignal, skillWindowTags } from './signals.mjs';
 
 export function parseRows(text) {
@@ -31,13 +33,15 @@ export function parseClaudeTranscript(text) {
   const rows = parseRows(text);
   const byUuid = new Map(rows.filter((row) => typeof row.uuid === 'string').map((row) => [row.uuid, row]));
   const owner = new Map();
+  const fold = newFold();
   const promptOf = (row) => {
     const trail = [];
     let current = row;
     for (let hops = 0; current && hops < 10_000; hops++) {
       if (owner.has(current.uuid)) { const found = owner.get(current.uuid); trail.forEach((id) => owner.set(id, found)); return found; }
       if (current.type === 'user' && typeof current.promptId === 'string') {
-        trail.forEach((id) => owner.set(id, current.promptId)); owner.set(current.uuid, current.promptId); return current.promptId;
+        const found = foldedPrompt(fold, current.promptId);
+        trail.forEach((id) => owner.set(id, found)); owner.set(current.uuid, found); return found;
       }
       trail.push(current.uuid);
       current = byUuid.get(current.parentUuid);
@@ -54,8 +58,9 @@ export function parseClaudeTranscript(text) {
     session ??= typeof row.sessionId === 'string' ? row.sessionId : null;
     const at = typeof row.timestamp === 'string' && Number.isFinite(Date.parse(row.timestamp)) ? new Date(row.timestamp).toISOString() : null;
     if (row.type === 'user' && typeof row.promptId === 'string') {
-      const prompt = promptFor(row.promptId);
-      if (at && (!prompt.started || at < prompt.started)) prompt.started = at;
+      const folded = foldRow(fold, row);
+      const prompt = promptFor(folded.prompt);
+      if (at && folded.own && (!prompt.started || at < prompt.started)) prompt.started = at;
       continue;
     }
     if (row.type !== 'assistant' || typeof row.message?.id !== 'string') continue;
@@ -68,7 +73,7 @@ export function parseClaudeTranscript(text) {
     if (!known) responses.set(row.message.id, { id: row.message.id, model: row.message.model ?? null, at, usage });
     else if (usage && (!known.usage || usage.total > known.usage.total)) known.usage = usage;
   }
-  return { session, rows, prompts };
+  return { session, rows, prompts, folded: new Map(Object.entries(fold.alias)) };
 }
 
 // Native reasoning: Anthropic reports thinking tokens in output_tokens_details when it reports them at all.
@@ -121,7 +126,9 @@ const instructionAttachments = new Set(['instructions', 'nested_memory']);
 //   spawn: for a subagent file, { prompt, agent, origin } (the prompt it belongs to, its agent node, its brief's origin)
 export function claudeStream({ ids, spawn = null, rules, isTelemetryTool, isTelemetryWork = null, instructionTokens = 0, owned, state = null }) {
   const s = state ?? { ownerTail: {}, lastPrompt: spawn?.prompt ?? null, pending: [], dropThinking: false, compaction: false,
-    open: null, skill: {}, firstSeen: {}, toolNames: {} };
+    open: null, skill: {}, firstSeen: {}, toolNames: {}, fold: newFold() };
+  // A checkpoint written before folding resumes with an empty fold; the adapter version change re-indexes it.
+  s.fold ??= newFold();
   const perToken = rules.bytesPerToken;
   const nodes = [];
   const requests = [];
@@ -148,7 +155,7 @@ export function claudeStream({ ids, spawn = null, rules, isTelemetryTool, isTele
   const promptOf = (row) => {
     if (spawn) return spawn.prompt;
     for (let at = row, hops = 0; at && hops < 10_000; hops++) {
-      if (at.type === 'user' && typeof at.promptId === 'string') return ids.prompt(at.promptId);
+      if (at.type === 'user' && typeof at.promptId === 'string') return ids.prompt(foldedPrompt(s.fold, at.promptId));
       if (s.ownerTail[at.uuid]) return s.ownerTail[at.uuid];
       at = byUuid.get(at.parentUuid) ?? (s.ownerTail[at.parentUuid] ? { uuid: at.parentUuid } : null);
     }
@@ -210,12 +217,14 @@ export function claudeStream({ ids, spawn = null, rules, isTelemetryTool, isTele
       const at = typeof row.timestamp === 'string' && Number.isFinite(Date.parse(row.timestamp)) ? new Date(row.timestamp).toISOString() : null;
       const content = row.message?.content;
       if (row.type === 'user') {
+        // A harness row of the main stream continues the owner's prompt: no prompt node, main agent or window reset.
+        const folded = !spawn && typeof row.promptId === 'string' ? foldRow(s.fold, row) : null;
         const prompt = promptOf(row);
         if (prompt) { s.lastPrompt = prompt; s.ownerTail[row.uuid] = prompt; }
-        if (!spawn && typeof row.promptId === 'string' && prompt) {
+        if (folded?.own && prompt) {
           const workflow = ids.workflow;
           node({ id: workflow, parent: null, kind: 'workflow', client: 'claude-code', provider: 'anthropic', started: at });
-          const text = rules.telemetryWorkPrompts?.length ? ownerText(row) : null;
+          const text = rules.telemetryWorkPrompts?.length && folded.kind === 'owner' ? ownerText(row) : null;
           if (text && !requestedOf(prompt) && rules.telemetryWorkPrompts.some((regex) => regex.test(text))) (s.requested ??= {})[prompt] = true;
           promptNode(prompt, workflow, at);
           node({ id: ids.agent(prompt), parent: prompt, kind: 'agent', tags: { agentType: 'main' }, started: at });

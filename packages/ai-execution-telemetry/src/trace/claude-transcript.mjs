@@ -4,6 +4,7 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { foldedPrompt, foldRow, newFold } from '../adapters/claude-turns.mjs';
 
 const sha = (value) => createHash('sha256').update(value).digest('hex');
 const count = (value) => Number.isSafeInteger(value) && value >= 0 ? value : null;
@@ -44,7 +45,8 @@ export function toolCategory(name) {
 
 // Parse one JSONL transcript. Responses are deduplicated by message ID: a streamed response repeats on
 // several lines, and the line with the largest counters is kept, so a partial line never undercounts.
-// Each response belongs to the prompt reached through its parent chain.
+// Each response belongs to the prompt reached through its parent chain. Harness turns fold into the owner's prompt
+// (see claude-turns.mjs); `folded` maps each folded native promptId to the prompt that took its work.
 export function parseTranscript(text) {
   const rows = [];
   for (const line of text.split('\n')) {
@@ -53,13 +55,15 @@ export function parseTranscript(text) {
   }
   const byUuid = new Map(rows.filter(row => typeof row.uuid === 'string').map(row => [row.uuid, row]));
   const owner = new Map();
+  const fold = newFold();
   const promptOf = (row) => {
     const trail = [];
     let current = row;
     for (let hops = 0; current && hops < 10_000; hops++) {
       if (owner.has(current.uuid)) { const found = owner.get(current.uuid); trail.forEach(id => owner.set(id, found)); return found; }
       if (current.type === 'user' && typeof current.promptId === 'string') {
-        trail.forEach(id => owner.set(id, current.promptId)); owner.set(current.uuid, current.promptId); return current.promptId;
+        const found = foldedPrompt(fold, current.promptId);
+        trail.forEach(id => owner.set(id, found)); owner.set(current.uuid, found); return found;
       }
       trail.push(current.uuid);
       current = byUuid.get(current.parentUuid);
@@ -77,17 +81,21 @@ export function parseTranscript(text) {
     session ??= typeof row.sessionId === 'string' ? row.sessionId : null;
     const at = instant(row.timestamp);
     if (row.type === 'user' && typeof row.promptId === 'string') {
-      const prompt = promptFor(row.promptId);
-      if (at && (!prompt.started || at < prompt.started)) prompt.started = at;
-      if (row.interruptedByCancel) prompt.interrupted = true;
-      if (!row.isMeta && typeof row.message?.content === 'string') prompt.digests.add(sha(row.message.content));
+      const folded = foldRow(fold, row);
+      const prompt = promptFor(folded.prompt);
+      if (at && folded.own && (!prompt.started || at < prompt.started)) prompt.started = at;
+      // Only an interruption of the prompt's own turn interrupts it: cancelling a folded follow-up does not.
+      if (row.interruptedByCancel && folded.own) prompt.interrupted = true;
+      // Only text the owner typed is digested: a harness row's text is not the owner's submission.
+      if (folded.kind === 'owner' && typeof row.message?.content === 'string') prompt.digests.add(sha(row.message.content));
       for (const block of Array.isArray(row.message?.content) ? row.message.content : []) {
         if (block?.type === 'tool_result' && prompt.tools.has(block.tool_use_id)) {
           const tool = prompt.tools.get(block.tool_use_id);
           tool.finished = at; tool.outcome = block.is_error ? 'failed' : 'completed';
         }
       }
-      if (at && (!prompt.last || at > prompt.last)) prompt.last = at;
+      // A folded row's own time does not extend the owner's prompt; the responses it leads to do.
+      if (at && folded.own && (!prompt.last || at > prompt.last)) prompt.last = at;
       continue;
     }
     if (row.type !== 'assistant' || !row.message || typeof row.message.id !== 'string') continue;
@@ -121,7 +129,7 @@ export function parseTranscript(text) {
         agentType: ['Agent', 'Task'].includes(block.name) ? block.input?.subagent_type ?? null : null });
     }
   }
-  return { session, prompts };
+  return { session, prompts, folded: new Map(Object.entries(fold.alias)) };
 }
 
 // Subagent transcripts are agent executions under the prompt that ran them. Their usage is

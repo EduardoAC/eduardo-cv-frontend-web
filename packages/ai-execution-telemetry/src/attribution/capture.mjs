@@ -30,7 +30,9 @@ export function instructionSnapshots(db, { prompts, client, rules, root, history
   return tokens;
 }
 
-export const adapterVersion = 'claude-code/4';
+// claude-code/5 folds harness turns (task notifications, subagent and peer messages, system reminders) into the
+// owner's prompt. A checkpoint written by another adapter version is stale: the session is re-indexed from scratch.
+export const adapterVersion = 'claude-code/5';
 
 export function claudeIds(session) {
   const workflow = `claude-code:${session}`;
@@ -99,7 +101,7 @@ export function captureSession(db, { transcript, rules, root, final = true, rese
   const promptStart = db.prepare("SELECT id, started_at AS started FROM nodes WHERE id = ? AND kind = 'prompt'");
   const getCheckpoint = db.prepare('SELECT * FROM index_checkpoints WHERE source = ?');
   const putCheckpoint = db.prepare(`INSERT INTO index_checkpoints (source, client, path, adapter, byte_offset, size, mtime_ms, head_sha256, updated_at, state)
-    VALUES (?, 'claude-code', ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (source) DO UPDATE SET byte_offset = excluded.byte_offset, size = excluded.size,
+    VALUES (?, 'claude-code', ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (source) DO UPDATE SET adapter = excluded.adapter, byte_offset = excluded.byte_offset, size = excluded.size,
       mtime_ms = excluded.mtime_ms, head_sha256 = excluded.head_sha256, updated_at = excluded.updated_at, state = excluded.state`);
   const exists = db.prepare('SELECT kind, parent_id FROM nodes WHERE id = ?');
   const promptAt = db.prepare(`SELECT id FROM nodes WHERE kind = 'prompt' AND parent_id = ? AND started_at <= ? ORDER BY started_at DESC LIMIT 1`);
@@ -109,10 +111,12 @@ export function captureSession(db, { transcript, rules, root, final = true, rese
   const sources = [{ file: transcript, stream: session, spawn: null, final }, ...subagentFiles(transcript).map((sub) => ({ ...sub, stream: `${session}/${sub.agent}`,
     final: final && sub.finished }))];
   transaction(db, () => {
-    // A checkpoint that cannot be resumed (the file was rewritten) restarts the whole session from scratch.
+    // A checkpoint that cannot be resumed (the file was rewritten, or another adapter version wrote it) restarts the
+    // whole session from scratch.
     const stale = sources.some((source) => {
       const checkpoint = getCheckpoint.get(source.file);
-      return checkpoint && (!checkpoint.state || checkpoint.head_sha256 !== headHash(source.file) || checkpoint.byte_offset > fs.statSync(source.file).size);
+      return checkpoint && (!checkpoint.state || checkpoint.adapter !== adapterVersion || checkpoint.head_sha256 !== headHash(source.file)
+        || checkpoint.byte_offset > fs.statSync(source.file).size);
     });
     if (stale || reset) resetSession(db, session, sources.map((source) => source.file));
     const indexer = createIndexer(db, { now });
