@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { finalizeHistory, openLedger, recordHistory, recordInvocations, recordLive, transaction } from './evolution-ledger.mjs';
 import { codexModelUsage } from './factory-manifest.mjs';
 import { indexClaudeSession } from './claude-capture.mjs';
-import { readReceipts } from './capture-claude.mjs';
+import { readReceipts } from './claude-receipts.mjs';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 

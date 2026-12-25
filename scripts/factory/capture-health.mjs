@@ -82,6 +82,23 @@ export function claudeTurns({ claudeHome, project, since }) {
   return turns;
 }
 
+// Ledger IDs of Claude Code harness turns (task notifications, subagent and peer messages, system reminders) that
+// fold into the owner's prompt, in the one transcript whose session a receipt file names (receipts are filed under
+// the session's digest). Their submit receipts name no prompt row. A transcript that cannot be read folds nothing.
+export function claudeFolded({ claudeHome, project, receiptFile }) {
+  const directory = path.join(claudeHome ?? '', 'projects', project.replace(/[^A-Za-z0-9]/g, '-'));
+  const ids = new Set();
+  if (!claudeHome || !fs.existsSync(directory)) return ids;
+  const name = fs.readdirSync(directory).find((file) => file.endsWith('.jsonl')
+    && createHash('sha256').update(file.slice(0, -6)).digest('hex') + '.jsonl' === receiptFile);
+  if (!name) return ids;
+  try {
+    const { session, folded = new Map() } = parseTranscript(fs.readFileSync(path.join(directory, name), 'utf8'));
+    for (const native of folded.keys()) ids.add(claudePromptId(session, native));
+  } catch { /* Unreadable: its receipts stay counted as receipts without a prompt. */ }
+  return ids;
+}
+
 const providers = ['codex', 'anthropic'];
 
 function readLines(file) {
@@ -101,7 +118,7 @@ function receipts(store) {
       // A completed turn that was never indexed is still caught by the native transcript comparison.
       submits.forEach((row, index) => rows.push({ provider: 'anthropic',
         id: /^[a-f0-9]{64}$/.test(row.ledgerId ?? '') ? row.ledgerId : null, at: Date.parse(row.at),
-        inFlight: index === submits.length - 1 }));
+        inFlight: index === submits.length - 1, file: name }));
     }
   }
   for (const file of canonicalFiles(path.join(store, 'prompts'))) {
@@ -130,10 +147,11 @@ function links(store) {
   return counts;
 }
 
-export function providerHealth({ store, since, now = Date.now(), graceMs = 60_000, db }) {
+export function providerHealth({ store, since, now = Date.now(), graceMs = 60_000, db, folded = () => new Set() }) {
+  // folded(receiptFile) returns the folded ledger IDs of that receipt file's session.
   const report = Object.fromEntries(providers.map((name) => [name, { lastAutomaticCapture: null, automaticRows: 0,
     backfillOnlyRows: 0, receipts: 0, receiptsInFlight: 0, receiptsWithoutPrompt: 0, newReceiptsWithoutPrompt: 0,
-    receiptsWithoutLedgerId: 0,
+    receiptsWithoutLedgerId: 0, receiptsFolded: 0,
     links: 0, emptyLinkPayloads: 0, agedStopObserved: 0 }]));
   const rows = db.prepare(`SELECT id, history IS NOT NULL AS frozen, json_extract(coalesce(live, history), '$.provider') AS provider,
     json_extract(coalesce(live, history), '$.capture') AS capture, json_extract(coalesce(live, history), '$.outcome') AS outcome,
@@ -158,6 +176,8 @@ export function providerHealth({ store, since, now = Date.now(), graceMs = 60_00
     entry.receipts++;
     if (!receipt.id) { entry.receiptsWithoutLedgerId++; continue; }
     if (known.has(receipt.id) || now - receipt.at < graceMs) continue;
+    // A harness turn's submit: its work is in the owner's prompt, so it is not a lost capture.
+    if (receipt.provider === 'anthropic' && folded(receipt.file).has(receipt.id)) { entry.receiptsFolded++; continue; }
     if (receipt.inFlight) { entry.receiptsInFlight++; continue; }
     entry.receiptsWithoutPrompt++;
     if (receipt.at >= since) entry.newReceiptsWithoutPrompt++;
@@ -178,8 +198,13 @@ export function captureHealth({ store, codexHome, claudeHome = null, project, si
   const missing = [];
   let pending = [];
   let byProvider;
+  const foldedBySession = new Map();
+  const folded = (receiptFile) => {
+    if (!foldedBySession.has(receiptFile)) foldedBySession.set(receiptFile, claudeFolded({ claudeHome, project, receiptFile }));
+    return foldedBySession.get(receiptFile);
+  };
   try {
-    byProvider = providerHealth({ store, since, now, graceMs, db });
+    byProvider = providerHealth({ store, since, now, graceMs, db, folded });
     for (const turn of turns) {
       turn.id ??= promptId(turn.session, turn.turn);
       const row = outcome.get(turn.id);

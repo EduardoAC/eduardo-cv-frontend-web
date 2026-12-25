@@ -234,6 +234,25 @@ export function recordInvocations(db, prompt, invocations) {
   }
 }
 
+// A Claude Code harness turn (task notification, subagent or peer message, system reminder) that an earlier
+// adapter indexed as its own prompt now folds into the owner's prompt, which carries its usage. The folded row and
+// its dependent rows are removed only when the owner's row exists and no improvement names the folded prompt; the
+// removal is logged in ledger_changes like any other change. Returns whether a row was removed.
+export function retireFoldedPrompt(db, id, owner) {
+  if (!idPattern.test(id) || !idPattern.test(owner) || id === owner) return false;
+  const row = db.prepare(`SELECT json_extract(coalesce(live, history), '$.provider') AS provider, workflow FROM prompts WHERE id = ?`).get(id);
+  const kept = db.prepare('SELECT workflow FROM prompts WHERE id = ?').get(owner);
+  if (row?.provider !== 'anthropic' || kept?.workflow !== row.workflow) return false;
+  if (db.prepare('SELECT 1 FROM improvement_prompts WHERE prompt = ? LIMIT 1').get(id)) return false;
+  const tables = new Set(db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map((table) => table.name));
+  for (const table of ['prompt_invocations', 'prompt_capabilities', 'prompt_originals', 'prompt_classifications']) {
+    if (tables.has(table)) db.prepare(`DELETE FROM ${table} WHERE prompt = ?`).run(id);
+  }
+  db.prepare('DELETE FROM prompts WHERE id = ?').run(id);
+  db.prepare("INSERT INTO ledger_changes(kind, subject) VALUES ('prompt', ?)").run(id);
+  return true;
+}
+
 export function recordOriginalDigest(db, prompt, sha256) {
   if (!idPattern.test(sha256)) throw Error('Invalid first-submission digest.');
   db.prepare("INSERT OR IGNORE INTO prompt_originals VALUES (?, ?, 'native_submit_envelope')").run(prompt, sha256);

@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { anthropicUsage, cacheRatio, openaiUsage, sumUsage } from '../scripts/factory/provider-usage.mjs';
 import { claudePromptId, indexClaudeSession, parseTranscript } from '../scripts/factory/claude-capture.mjs';
 import { handle } from '../scripts/factory/capture-claude.mjs';
+import { readReceipts } from '../scripts/factory/claude-receipts.mjs';
 import { getPrompt, openLedger, pageInvocations } from '../scripts/factory/evolution-ledger.mjs';
 
 const project = fs.realpathSync(fileURLToPath(new URL('../', import.meta.url)));
@@ -162,6 +163,29 @@ test('O24: a failing Claude hook exits 0 silently and is counted', (t) => {
   assert.match(fs.readFileSync(path.join(store, 'capture-errors.log'), 'utf8'), /capture-failed:transcript-missing claude-code\n$/);
 });
 
+test('the Claude hook entry runs submit and Stop to completion as its own process', (t) => {
+  // Modules the entry loads lazily must not import the entry itself: its top-level await would never settle.
+  const s = session(t);
+  const run = (event) => spawnSync(process.execPath, [fileURLToPath(new URL('../scripts/factory/capture-claude.mjs', import.meta.url))],
+    { input: JSON.stringify({ session_id: s.id, cwd: project, transcript_path: s.transcriptPath, ...event }), encoding: 'utf8',
+      env: { ...process.env, FACTORY_TELEMETRY_ROOT: s.store, CLAUDE_CONFIG_DIR: path.join(path.dirname(s.store), 'claude') } });
+  for (const event of [{ hook_event_name: 'UserPromptSubmit', prompt_id: 'p1', prompt: 'SYNTHETIC PRIVATE PROMPT' },
+    { hook_event_name: 'Stop', prompt_id: 'p1' }]) {
+    const result = run(event);
+    assert.equal(result.status, 0, event.hook_event_name + ': ' + result.stderr);
+    assert.equal(result.stdout, '');
+    assert.equal(fs.existsSync(path.join(s.store, 'capture-errors.log')), false, event.hook_event_name);
+  }
+  assert.deepEqual(readReceipts(s.store, s.id).map(row => row.event), ['UserPromptSubmit']);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(s.store, 'claude', 'last-index.json'), 'utf8')).event, 'Stop');
+  const db = openLedger(path.join(s.store, 'evolution'), true);
+  try {
+    const row = getPrompt(db, claudePromptId(s.id, 'p1'));
+    assert.equal(row.capture, 'automatic');
+    assert.match(row.repositoryCommit, /^[0-9a-f]{40}$/);
+  } finally { db.close(); }
+});
+
 test('O24: registered Claude hooks are asynchronous, use the launcher and discard stdout', () => {
   const settings = JSON.parse(fs.readFileSync(path.join(project, '.claude', 'settings.json'), 'utf8'));
   assert.deepEqual(Object.keys(settings.hooks).sort(), ['PreCompact', 'SessionEnd', 'Stop', 'SubagentStop', 'UserPromptSubmit']);
@@ -211,4 +235,104 @@ test('O22: an unfinished subagent stays open', (t) => {
     const agent = pageInvocations(db, claudePromptId(s.id, 'p1'), 0).invocations.find(row => row.kind === 'agent');
     assert.equal(agent.outcome, 'open');
   } finally { db.close(); }
+});
+
+// The synthetic session, then the owner's second prompt answers, and a background task notification wakes the model
+// under its own promptId h1. The notification's work belongs to p2.
+function harnessSession(t) {
+  const s = session(t);
+  const base = { sessionId: s.id, cwd: project };
+  const usage = (output) => ({ input_tokens: 1, cache_creation_input_tokens: 10, cache_read_input_tokens: 100, output_tokens: output });
+  fs.appendFileSync(s.transcriptPath, [
+    { ...base, type: 'assistant', uuid: 'a4', parentUuid: 'u2', requestId: 'req-3', timestamp: '2026-12-19T10:01:02.000Z',
+      message: { id: 'msg-3', model: 'claude-opus-5-5', usage: usage(5), stop_reason: 'end_turn', content: [] } },
+    { ...base, type: 'user', uuid: 'n1', parentUuid: 'a4', promptId: 'h1', timestamp: '2026-12-19T10:02:00.000Z',
+      origin: { kind: 'task-notification' }, message: { role: 'user', content: '<task-notification> HARNESS TEXT </task-notification>' } },
+    { ...base, type: 'assistant', uuid: 'a5', parentUuid: 'n1', requestId: 'req-4', timestamp: '2026-12-19T10:02:01.000Z',
+      message: { id: 'msg-4', model: 'claude-opus-5-5', usage: usage(7), stop_reason: 'end_turn', content: [] } },
+  ].map(line => JSON.stringify(line)).join('\n') + '\n');
+  return s;
+}
+
+test('a harness turn folds into the owner prompt, and an earlier row for it is retired with its trace and links', async (t) => {
+  const s = harnessSession(t);
+  const owner = claudePromptId(s.id, 'p2');
+  const harness = claudePromptId(s.id, 'h1');
+  indexClaudeSession(s.store, { transcriptPath: s.transcriptPath });
+  // Stand in for an earlier adapter that indexed the notification as its own prompt, with a trace and an agent link.
+  const db = openLedger(path.join(s.store, 'evolution'));
+  try {
+    const { recordInvocations, recordLive } = await import('../scripts/factory/evolution-ledger.mjs');
+    recordLive(db, { ...getPrompt(db, owner), id: harness, capture: 'automatic' });
+    recordInvocations(db, harness, [{ id: sha('tool'), parent: harness, kind: 'tool', capability: 'tools/shell' }]);
+  } finally { db.close(); }
+  fs.mkdirSync(path.join(s.store, 'agent-traces', harness), { recursive: true });
+  fs.writeFileSync(path.join(s.store, 'agent-traces', harness, 'old.json'), '{}');
+  fs.mkdirSync(path.join(s.store, 'links', harness), { recursive: true });
+  fs.writeFileSync(path.join(s.store, 'links', harness, sha('agent') + '.json'),
+    JSON.stringify({ source: 'SubagentStop', provider: 'anthropic', parentPrompt: harness, agent: sha('agent') }));
+  const result = indexClaudeSession(s.store, { transcriptPath: s.transcriptPath });
+  assert.deepEqual([result.prompts, result.retired, result.relinked], [2, 1, 1]);
+  const after = openLedger(path.join(s.store, 'evolution'), true);
+  try {
+    assert.equal(getPrompt(after, harness), null);
+    assert.equal(after.prepare('SELECT count(*) AS n FROM prompt_invocations WHERE prompt = ?').get(harness).n, 0);
+    const prompt = getPrompt(after, owner);
+    assert.equal(prompt.requests, 2, "the notification's response is the owner's second request");
+    assert.equal(prompt.usage.total_tokens, 116 + 118);
+    assert.equal(prompt.cutoff, '2026-12-19T10:02:01.000Z');
+  } finally { after.close(); }
+  assert.equal(fs.existsSync(path.join(s.store, 'agent-traces', harness)), false);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(s.store, 'links', owner, sha('agent') + '.json'), 'utf8')).parentPrompt, owner);
+  assert.equal(fs.existsSync(path.join(s.store, 'links', harness)), false);
+  assert.equal(indexClaudeSession(s.store, { transcriptPath: s.transcriptPath }).retired, 0, 'retirement is idempotent');
+});
+
+test('a Stop that ends a harness turn completes the owner prompt, and each prompt records its checkout commit', async (t) => {
+  const s = harnessSession(t);
+  const options = { store: s.store, project, claudeHome: s.claudeHome, now: () => '2026-12-19T10:01:00.200Z' };
+  const base = { session_id: s.id, transcript_path: s.transcriptPath, cwd: project };
+  await handle({ ...base, hook_event_name: 'UserPromptSubmit', prompt_id: 'p2', prompt: 'SECOND PRIVATE PROMPT' }, options);
+  // The harness also sends a submit for the notification; it names no prompt row of its own.
+  await handle({ ...base, hook_event_name: 'UserPromptSubmit', prompt_id: 'h1', prompt: 'HARNESS TEXT' }, options);
+  await handle({ ...base, hook_event_name: 'Stop', prompt_id: 'h1' }, options);
+  const head = spawnSync('git', ['-C', project, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
+  const read = () => {
+    const db = openLedger(path.join(s.store, 'evolution'), true);
+    try { return { p1: getPrompt(db, claudePromptId(s.id, 'p1')), p2: getPrompt(db, claudePromptId(s.id, 'p2')),
+      h1: getPrompt(db, claudePromptId(s.id, 'h1')) }; } finally { db.close(); }
+  };
+  const { p1, p2, h1 } = read();
+  assert.equal(h1, null);
+  assert.deepEqual([p2.outcome, p2.capture, p2.repositoryCommit], ['completed', 'automatic', head]);
+  assert.equal(p1.repositoryCommit, null, 'a prompt with no submit receipt has no recorded commit');
+  // A backfill reads the session's receipts for the manifest, so the commit survives a reindex.
+  indexClaudeSession(s.store, { transcriptPath: s.transcriptPath, capture: 'backfill' });
+  assert.equal(read().p2.repositoryCommit, head);
+  const { captureHealth } = await import('../scripts/factory/capture-health.mjs');
+  const health = captureHealth({ store: s.store, codexHome: path.join(s.root, 'none'), claudeHome: s.claudeHome,
+    project: '/synthetic', since: Date.parse('2026-12-19T09:00:00Z'), now: Date.parse('2026-12-19T12:00:00Z') });
+  assert.deepEqual([health.healthy, health.providers.anthropic.receiptsFolded, health.providers.anthropic.receiptsWithoutPrompt],
+    [true, 1, 0]);
+});
+
+test('a folded row is kept, with its trace, when the owner row refuses the absorbed work', async (t) => {
+  const s = harnessSession(t);
+  const owner = claudePromptId(s.id, 'p2');
+  const harness = claudePromptId(s.id, 'h1');
+  indexClaudeSession(s.store, { transcriptPath: s.transcriptPath });
+  const db = openLedger(path.join(s.store, 'evolution'));
+  try {
+    const { recordLive } = await import('../scripts/factory/evolution-ledger.mjs');
+    recordLive(db, { ...getPrompt(db, owner), id: harness, capture: 'automatic' });
+    // A stored terminal outcome that the new document cannot replace: the ledger keeps the owner row as it was.
+    db.prepare("UPDATE prompts SET live = json_set(live, '$.outcome', 'interrupted') WHERE id = ?").run(owner);
+  } finally { db.close(); }
+  fs.mkdirSync(path.join(s.store, 'agent-traces', harness), { recursive: true });
+  const result = indexClaudeSession(s.store, { transcriptPath: s.transcriptPath });
+  assert.deepEqual([result.retired, result.relinked], [0, 0]);
+  const after = openLedger(path.join(s.store, 'evolution'), true);
+  try { assert.ok(getPrompt(after, harness), 'the folded turn keeps its usage until the owner row holds it'); }
+  finally { after.close(); }
+  assert.equal(fs.existsSync(path.join(s.store, 'agent-traces', harness)), true);
 });
