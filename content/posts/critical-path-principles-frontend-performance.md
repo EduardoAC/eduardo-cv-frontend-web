@@ -111,22 +111,7 @@ That was the moment when we stopped looking at Brazil and started looking at the
 
 We had been thinking about the cashier as something that loads. When we followed what happens between the moment a customer opens it and the moment they can use it, we found four initialisation phases, one after the other:
 
-```mermaid
-flowchart LR
-  accTitle: The four initialisation phases of the Player Cashier
-  accDescr {
-    The cashier goes through four phases in sequence. It bootstraps inside an iframe or WebView, synchronises with the parent application to obtain the session, market, language and currency, retrieves feature flags, backend data and translations in parallel, and then resolves the payment options and composes the experience. Only then is it ready for the customer.
-  }
-
-  A["1. Bootstrap"] --> B["2. Sync with parent"]
-  B --> C1["3. Feature flags"]
-  B --> C2["3. Backend"]
-  B --> C3["3. Translations"]
-  C1 --> D["4. Resolve and compose"]
-  C2 --> D
-  C3 --> D
-  D --> E["Ready"]
-```
+![The cashier goes through four phases in sequence. It bootstraps inside an iframe or WebView, synchronises with the parent application to obtain the session, market, language and currency, retrieves feature flags, backend data and translations in parallel, and then resolves the payment options and composes the experience. Only then is it ready for the customer.](/images/blog/critical-path-principles-frontend-performance/four-initialisation-phases.webp)
 
 _Figure 3: The four initialisation phases of the Player Cashier._
 
@@ -187,6 +172,10 @@ At the time, we had a single payment option in Brazil for deposits and withdrawa
 
 We chose the second. The check still existed, but it was no longer standing in front of the customer.
 
+![Two startup timelines of the Player Cashier, before and after. Before, the cashier runs bootstrap and sync, then waits in phase three for the feature flags, the backend and the translations, with the feature flags taking up to 15 seconds, and only then composes the page and is ready. After, the feature flag block is crossed out and marked as checked at payment, so phase three ends when the backend answers and the cashier is ready earlier. The timelines are illustrative, not to scale.](/images/blog/critical-path-principles-frontend-performance/remove-it-feature-flags-before-after.webp)
+
+_Figure 5: Removing the feature flag checks from startup._
+
 **We didn't remove safety. We removed waiting for an exception.**
 
 I'd be careful with this one. It worked for us because the backend was still enforcing the rule. If your flag is the only thing preventing a customer from doing something they shouldn't, the wait is justified.
@@ -196,6 +185,10 @@ I'd be careful with this one. It worked for us because the backend was still enf
 Not everything can be removed. The cashier needs to know who the customer is, their balance and their bank accounts, and there's no clever default for somebody's balance.
 
 Those requests started inside the cashier, once it had loaded and synchronised with its parent. But the application around it already knew who the customer was. So we moved the requests there first, where they could start while the cashier was still loading, and later we moved them again, to the moment immediately after login.
+
+![Three startup timelines of the Player Cashier across two lanes: the parent page and the cashier. Before, the requests for the customer, their balance and their bank accounts run inside the cashier in phase three, after bootstrap and sync. Next, the same requests start in the parent page as soon as the deposit page opens and run alongside the cashier's startup, leaving a dashed outline where they used to run, but the cashier still waits for them after loading the translations. Finally, the requests start in the parent page right after login, so the data is there before the cashier needs it. The cashier is ready earlier at each step. The timelines are illustrative, not to scale.](/images/blog/critical-path-principles-frontend-performance/move-it-earlier-account-requests-before-after.webp)
+
+_Figure 6: Starting the customer's requests in the parent page, then right after login._
 
 When that reached all our customers in Poland, in May 2026, the cold start went from 4.6 to 2.4 seconds. The requests themselves never got faster.
 
@@ -210,6 +203,10 @@ The last principle questions something we rarely question when we build single-p
 Think about the first screen of a deposit page. The layout, the labels, the translations and the theme are the same for everybody who shares a market, a language and a route. We knew all three before the customer arrived, and we were still asking an older Android phone to work it out from scratch, every single time.
 
 What if we could prepare that screen before anybody asked for it?
+
+![Two startup timelines of the Player Cashier across three lanes: build time, parent page and cashier. Before, the cashier loads the translations and composes the first screen at runtime, after bootstrap and sync. After, the translations and the first screen are prepared at build time, so the first screen is visible as soon as the deposit page opens while the cashier bootstraps, syncs and takes over, and the cashier is ready earlier. The timelines are illustrative, not to scale.](/images/blog/critical-path-principles-frontend-performance/move-it-out-of-runtime-first-screen-before-after.webp)
+
+_Figure 7: Preparing the translations and the first screen at build time._
 
 That question took us to static site generation, and it deserves an article of its own, so I'll leave it open for now.
 
