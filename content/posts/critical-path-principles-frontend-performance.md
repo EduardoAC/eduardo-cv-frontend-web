@@ -7,7 +7,7 @@ author: "Eduardo Aparicio Cardenes"
 tags: ["Web Performance", "Critical Path", "Frontend Architecture", "Single-Page Applications", "Player Cashier"]
 topic: "Web Performance, Reliability and Edge Security"
 topicSlug: "web-performance-reliability-security"
-image: "/images/blog/critical-path-principles-frontend-performance/hero-critical-path-16-seconds-to-under-3.jpg"
+image: "/images/blog/critical-path-principles-frontend-performance/hero-critical-path-16-seconds-to-under-3.webp"
 imageAlt: "16 seconds to under 3. No rewrite. Eduardo stands beside a payment window that is still loading. A chart of the weekly 90th percentile load time in Brazil falls from 16.8 seconds in July 2025 to 2.4 seconds in July 2026, with SSG fully rolled out on 7 May and API loading moved earlier on 20 May."
 ---
 
@@ -53,7 +53,7 @@ So we moved to Poland, one of our largest markets at the time. More customers, m
 
 So we went to Brazil, and that's where everything changed. Same Player Cashier. Same approach. A completely different customer reality.
 
-![Player Cashier delivery journey: average daily opens were 2.0k in Serbia, 9.3k in Poland and 226k in Brazil. Median, P75 and P90 time until ready were 3.6, 6.0 and 9.0 seconds in Serbia; 4.0, 6.9 and 11.9 seconds in Poland; and 5.6, 9.1 and 16.1 seconds in Brazil.](/images/blog/critical-path-principles-frontend-performance/player-cashier-delivery-journey.png)
+![Player Cashier delivery journey: average daily opens were 2.0k in Serbia, 9.3k in Poland and 226k in Brazil. Median, P75 and P90 time until ready were 3.6, 6.0 and 9.0 seconds in Serbia; 4.0, 6.9 and 11.9 seconds in Poland; and 5.6, 9.1 and 16.1 seconds in Brazil.](/images/blog/critical-path-principles-frontend-performance/player-cashier-delivery-journey.webp)
 
 _Figure 1: Player Cashier latency and scale across different markets._
 
