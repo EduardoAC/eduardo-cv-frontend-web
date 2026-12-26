@@ -1,3 +1,5 @@
+@use '../../styles/utilities/editorial';
+
 .author-page {
   display: grid;
   gap: 1.6rem;
@@ -114,40 +116,7 @@
 
 .author-proof-link,
 .author-focus-link {
-  border-radius: 9999px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.65rem 0.95rem;
-  font-size: 0.95rem;
-  line-height: 1.4;
-  font-weight: 600;
-  text-decoration: none;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
-}
-
-.author-proof-link {
-  border: 1px solid var(--color-border-primary);
-  color: var(--color-text-primary);
-}
-
-.author-focus-link {
-  border: 1px solid var(--color-border-subtle);
-  background: var(--color-surface-subtle);
-  color: var(--color-text-primary);
-}
-
-.author-proof-link:hover,
-.author-focus-link:hover {
-  border-color: var(--color-border-strong);
-  color: var(--color-link-hover);
-  transform: translateY(-1px);
-}
-
-.author-proof-link:focus-visible,
-.author-focus-link:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 3px;
+  @include editorial.control;
 }
 
 .author-focus {

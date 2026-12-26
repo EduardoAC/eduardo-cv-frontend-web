@@ -48,7 +48,7 @@ export default async function FrontendReleaseNotesPage({ params }: PageProps) {
 
   if (!activeVersion) {
     return (
-      <Container variant="default" padding="large">
+      <Container as="main" variant="default" padding="large" className="text-align-left">
         <h1>Release Notes</h1>
         <p>We could not find the changelog for this profile version.</p>
         <Link href="/profile/v2/frontend" className="snap-link snap-read-more">
@@ -59,7 +59,7 @@ export default async function FrontendReleaseNotesPage({ params }: PageProps) {
   }
 
   return (
-    <Container variant="default" padding="large" className="release-notes-page">
+    <Container as="main" variant="default" padding="large" className="release-notes-page text-align-left">
       <header style={{ marginBottom: '2rem' }}>
         <Link
           href={`/profile/${versionId}/frontend`}
@@ -68,7 +68,7 @@ export default async function FrontendReleaseNotesPage({ params }: PageProps) {
           ← Back to {activeVersion.label}
         </Link>
         <h1 style={{ marginTop: '1rem', marginBottom: '0.5rem' }}>
-          {activeVersion.title} — Release Notes
+          {activeVersion.title} – Release Notes
         </h1>
         <p style={{ color: 'var(--color-text-secondary)' }}>
           {activeVersion.heroTagline}

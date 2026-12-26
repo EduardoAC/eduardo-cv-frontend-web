@@ -1,14 +1,11 @@
 @use '../../styles/utilities' as utilities;
+@use '../../styles/utilities/editorial';
 
 .page {
   --coming-soon-accent: #0d6efd;
   --coming-soon-accent-rgb: 13, 110, 253;
-  // Accent text and button fills, tuned per theme to reach AA (4.5:1) on the hero.
+  // Accent text, tuned per theme to reach AA (4.5:1) on the hero.
   --coming-soon-accent-text: light-dark(#0b5ed7, #62a1fe);
-  --coming-soon-action: #0d6efd;
-  --coming-soon-action-hover: #0b5ed7;
-  // The action fills are deep enough in both themes for white button text.
-  --coming-soon-accent-contrast: #ffffff;
   padding-bottom: 4rem;
 }
 
@@ -16,16 +13,12 @@
   --coming-soon-accent: #008c99;
   --coming-soon-accent-rgb: 0, 140, 153;
   --coming-soon-accent-text: light-dark(#00707a, #4dafb8);
-  --coming-soon-action: #00707a;
-  --coming-soon-action-hover: #005f67;
 }
 
 .page[data-variant='build-journal'] {
   --coming-soon-accent: #0d6efd;
   --coming-soon-accent-rgb: 13, 110, 253;
   --coming-soon-accent-text: light-dark(#0b5ed7, #62a1fe);
-  --coming-soon-action: #0d6efd;
-  --coming-soon-action-hover: #0b5ed7;
 }
 
 .heroSection,
@@ -78,7 +71,7 @@
 .title {
   margin: 0;
   max-width: 14ch;
-  color: var(--color-text-primary);
+  color: var(--color-text-heading);
   font-size: clamp(2.5rem, 5vw, 4.1rem);
   line-height: 1.05;
   text-align: left;
@@ -113,40 +106,11 @@
 }
 
 .action {
-  min-width: 180px;
-  border-radius: 0;
-  text-decoration: none;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease,
-    transform 0.2s ease;
-}
-
-.action:hover {
-  transform: translateY(-2px);
+  @include editorial.control;
 }
 
 .primaryAction {
-  border-color: var(--coming-soon-action);
-  background-color: var(--coming-soon-action);
-  color: var(--coming-soon-accent-contrast);
-}
-
-// A solid, darker hover: the old translucent fill let the page show through and lowered contrast.
-.primaryAction:hover {
-  border-color: var(--coming-soon-action-hover);
-  background-color: var(--coming-soon-action-hover);
-  color: var(--coming-soon-accent-contrast);
-}
-
-.secondaryAction {
-  border-color: var(--color-border-primary);
-  color: var(--color-text-primary);
-  background: var(--color-surface-subtle);
-}
-
-.secondaryAction:hover {
-  border-color: rgba(var(--coming-soon-accent-rgb), 0.42);
-  background: rgba(var(--coming-soon-accent-rgb), 0.12);
-  color: var(--color-text-primary);
+  @include editorial.primary-control;
 }
 
 .media {

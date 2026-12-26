@@ -7,6 +7,8 @@ description: Design branded responsive web pages and interfaces using existing t
 
 Read the [project profile](../../context/project.md) and current render. Compare the relevant reviewed revision and identify the imagery, hierarchy and actions that help visitors. Start with actual material and define what they should see and do first. Use [shared editorial styles](../../../styles/utilities/_editorial.scss) for related controls, panels and states.
 
+Every text button and button-styled link uses `editorial.control`, adding `editorial.primary-control` for a group's main action (owner decision, 26 December 2026). Keep its shape, size, colours and states rather than overriding them locally. Selected states such as the current page or an active filter keep the accent pair. Page titles use `--color-text-heading` in both themes. The exception is a title set over a photograph, which keeps its overlay colour.
+
 ## Visual authority
 
 Use the latest explicit owner direction, then confirmed recent approved visual conventions, then shared semantic primitives, then older local patterns. Select section archetypes by visitor purpose. A URL parent alone supplies no design authority. Check the project profile for site-specific references and visual signatures.

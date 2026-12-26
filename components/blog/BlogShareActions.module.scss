@@ -36,7 +36,7 @@
 }
 
 .share-action {
-  @include editorial.action;
+  @include editorial.control;
 }
 
 .share-action svg {

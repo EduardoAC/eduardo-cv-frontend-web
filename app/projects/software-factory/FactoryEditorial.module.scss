@@ -205,10 +205,6 @@ header.heading {
   margin-block-end: 1rem;
 }
 
-.detail {
-  --blog-author-card-cta-text: light-dark(var(--color-accent-contrast), var(--color-text-inverse));
-}
-
 // This class is passed only by Learning articles, not ordinary Blog pages.
 .detail .learningHeader {
   margin-block: 0 design.$section-space;

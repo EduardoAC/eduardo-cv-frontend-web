@@ -85,7 +85,6 @@
 .action,
 .primaryAction {
   @include editorial.control;
-  border-radius: 0.5rem;
   white-space: nowrap;
   text-decoration: none;
   text-align: center;

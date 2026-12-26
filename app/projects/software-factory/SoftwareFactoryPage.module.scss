@@ -500,6 +500,7 @@
 ul.linkList { margin: 0; padding: 0; list-style: none; }
 ul.linkList > li { margin: 0; padding: 0; }
 a.sourceAction { @include design.control; }
+.showMore { @include design.control; margin-block-start: 1rem; }
 
 .filters {
   display: flex;
