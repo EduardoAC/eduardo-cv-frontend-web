@@ -166,6 +166,7 @@ export default function ProjectsPage() {
           <figure className={styles.introPhoto}>
             <Image
               src={projectsHeroImage}
+              preload
               {...getSiteImageDimensions(projectsHeroImage, {
                 width: 720,
                 height: 405,

@@ -31,7 +31,7 @@ const getImageFrameStyle = (post: BlogPostMeta): CSSProperties | undefined => {
   } as CSSProperties;
 };
 
-function BlogListItem({ post }: { post: BlogPostMeta }) {
+function BlogListItem({ post, isFirst }: { post: BlogPostMeta; isFirst: boolean }) {
   const articleHref = `/blog/${post.slug}`;
   const tagLinks = post.tags.map((tag) => ({
     tag,
@@ -48,7 +48,8 @@ function BlogListItem({ post }: { post: BlogPostMeta }) {
               src={cardImage?.src ?? post.image}
               alt={post.imageAlt ?? post.title}
               className={styles['blog-image']}
-              loading="lazy"
+              // The first card is usually on screen when an archive page opens.
+              loading={isFirst ? 'eager' : 'lazy'}
               decoding="async"
               width={cardImage?.width ?? post.imageWidth}
               height={cardImage?.height ?? post.imageHeight}
@@ -121,7 +122,7 @@ export function BlogList({
           {posts.map((post, index) => (
             <Fragment key={post.slug}>
               <li className={styles.blogListItem}>
-                <BlogListItem post={post} />
+                <BlogListItem post={post} isFirst={index === 0} />
               </li>
               {showInlineInterstitial && index === interstitialAfter - 1 && (
                 <li className={styles.blogListItem}>
