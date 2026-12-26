@@ -13,6 +13,8 @@ interface BlogListProps {
   emptyMessage?: string;
   interstitial?: ReactNode;
   interstitialAfter?: number;
+  // Card titles sit one level below the list's own heading; archives use h2, nested lists h3.
+  headingLevel?: 2 | 3;
 }
 
 const getImageContext = (post: BlogPostMeta): BlogResponsiveImageContext | null => post.coverImage?.contexts.card ?? null;
@@ -31,7 +33,8 @@ const getImageFrameStyle = (post: BlogPostMeta): CSSProperties | undefined => {
   } as CSSProperties;
 };
 
-function BlogListItem({ post, isFirst }: { post: BlogPostMeta; isFirst: boolean }) {
+function BlogListItem({ post, isFirst, headingLevel }: { post: BlogPostMeta; isFirst: boolean; headingLevel: 2 | 3 }) {
+  const Heading = headingLevel === 3 ? 'h3' : 'h2';
   const articleHref = `/blog/${post.slug}`;
   const tagLinks = post.tags.map((tag) => ({
     tag,
@@ -62,11 +65,11 @@ function BlogListItem({ post, isFirst }: { post: BlogPostMeta; isFirst: boolean 
 
       <div className={card.body}>
         <header className={card.header}>
-          <h2 className={card.title}>
+          <Heading className={card.title}>
             <Link className={`snap-link ${card.titleLink}`} href={articleHref}>
               {post.title}
             </Link>
-          </h2>
+          </Heading>
 
           <div className={card.meta}>
             <time dateTime={post.date}>
@@ -109,6 +112,7 @@ export function BlogList({
   emptyMessage = 'No posts found.',
   interstitial,
   interstitialAfter = 4,
+  headingLevel = 2,
 }: Readonly<BlogListProps>) {
   const showInlineInterstitial = Boolean(interstitial) && posts.length > interstitialAfter;
   const showFallbackInterstitial = Boolean(interstitial) && posts.length > 0 && !showInlineInterstitial;
@@ -122,7 +126,7 @@ export function BlogList({
           {posts.map((post, index) => (
             <Fragment key={post.slug}>
               <li className={styles.blogListItem}>
-                <BlogListItem post={post} isFirst={index === 0} />
+                <BlogListItem post={post} isFirst={index === 0} headingLevel={headingLevel} />
               </li>
               {showInlineInterstitial && index === interstitialAfter - 1 && (
                 <li className={styles.blogListItem}>
