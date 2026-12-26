@@ -50,7 +50,7 @@ export type SpeakerResource = { title: string } & ({ href: string } | { appearan
 export type Appearance = {
   id: string;
   slug: string;
-  status: 'delivered' | 'presentation' | 'published';
+  status: 'delivered' | 'presentation' | 'published' | 'upcoming';
   format?: 'conference' | 'meetup' | 'podcast' | 'demonstration';
   title: string;
   shortTitle?: string;

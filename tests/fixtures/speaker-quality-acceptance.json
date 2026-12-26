@@ -3,6 +3,8 @@
   "source": [
     ["slides and recording", "PASS"],
     ["no optional media", "PASS"],
+    ["upcoming talk before delivery", "PASS"],
+    ["upcoming talk with a recording", "An upcoming talk needs"],
     ["historical naming", "PASS"],
     ["two events for one work", "PASS"],
     ["distinct talks with identical original titles", "PASS"],

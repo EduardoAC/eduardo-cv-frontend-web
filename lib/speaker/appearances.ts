@@ -47,7 +47,14 @@ export const familyBlogTopics: Partial<Record<string, string>> = {
   'mentoring': 'engineering-leadership',
 };
 
+// The row and byline label: an accepted talk that has not happened yet says so.
 export function appearanceFormat(appearance: Appearance) {
+  const label = formatLabel(appearance);
+  return appearance.status === 'upcoming' ? `Upcoming ${label.toLowerCase()}` : label;
+}
+
+// The archive filter label, shared by delivered and upcoming talks of one format.
+export function formatLabel(appearance: Appearance) {
   if (appearance.status === 'presentation') return 'Dated slide deck';
   switch (appearance.format) {
     case 'conference': return 'Conference talk';

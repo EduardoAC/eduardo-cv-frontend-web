@@ -69,6 +69,13 @@ test('acceptance · content intake reports the affected ID and rejects controlle
   const mutations = {
     'slides and recording': (_, expected) => check(stock, talk.id, expected),
     'no optional media': (all, expected) => check([...all, draft], draft.id, expected),
+    'upcoming talk before delivery': (all, expected) => check([...all, {
+      ...draft, status: 'upcoming', format: 'meetup', sourceUrl: 'https://example.com/acceptance-2027',
+    }], draft.id, expected),
+    'upcoming talk with a recording': (all, expected) => check([...all, {
+      ...draft, status: 'upcoming', format: 'meetup', sourceUrl: 'https://example.com/acceptance-2027',
+      recording: { status: 'available', watchUrl: 'https://example.com/recording' },
+    }], draft.id, expected),
     'historical naming': (_, expected) => check(stock, historical.id, expected),
     'two events for one work': (all, expected) => check(all, event.id, expected),
     'distinct talks with identical original titles': (all, expected) => check([...all, {
