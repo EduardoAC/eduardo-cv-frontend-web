@@ -113,10 +113,10 @@ const metrics = [
 
 // Each article with one clause on why it matters next to the demo.
 const furtherReading = [
-  ['frontend-infrastructure-at-scale-aws-s3-cloudfront-migration', 'Owning the S3 and CloudFront delivery that an edge function depends on.'],
-  ['the-initialisation-trap-in-typescript', 'Modelling the not-ready-yet state honestly, the same problem the build-time stand-ins solve.'],
-  ['from-release-candidates-to-continuous-deployment-player-cashier-journey', 'Shipping a change like the wrapper in small, reversible steps.'],
-  ['outside-in-testing-strategy-building-confidence-for-continuous-deployment', 'Testing at the boundaries, the way the handoff tests check the wrapper.'],
+  ['frontend-infrastructure-at-scale-aws-s3-cloudfront-migration', 'Moving the S3 and CloudFront delivery an edge function relies on, without customer disruption.'],
+  ['the-initialisation-trap-in-typescript', 'Modelling the not-ready state honestly: the problem the build-time stand-ins solve.'],
+  ['from-release-candidates-to-continuous-deployment-player-cashier-journey', 'Shipping changes like the wrapper in small, frequent releases.'],
+  ['outside-in-testing-strategy-building-confidence-for-continuous-deployment', 'Testing from the outside in, the way the handoff tests check the wrapper.'],
 ] as const;
 
 function TalkRow({ talks, lines }: { talks: Appearance[]; lines: string[] }) {
@@ -192,13 +192,13 @@ export default function PrerenderSpaPage() {
         <figure className={styles.heroArt}>
           <Image src={heroImage.src} width={heroImage.width} height={heroImage.height} alt={heroImage.alt}
             sizes="(min-width: 78rem) 1168px, 92vw" preload />
-          <figcaption>The side by side race on the static demo, on slow 4G with the CPU slowed four times. The SSG wrapper’s form is already on screen, still disabled, while the SPA shows its skeleton.</figcaption>
+          <figcaption>The side by side race on the static demo, on slow 4G with the CPU slowed four times. The SSG wrapper’s form is already on screen but still disabled, while the SPA shows its skeleton.</figcaption>
         </figure>
         <div className={styles.intro}>
-          <p>This is prerendering, or static site generation (SSG), for an existing SPA, with no rewrite. One fictional checkout, Prerender Pay, is built six ways in Vue and React, so you can compare its LCP and Core Web Vitals with SSR before you try it on your own app.</p>
-          <p>Prerendering is usually presented as a reason to move to a framework. It doesn’t have to be.</p>
-          <p>The talks come from a real payment journey, where what mattered was the customer’s wait, not the framework. Prerender Pay is the part you can run yourself: the same checkout, six ways, so the comparison doesn’t depend on my slides.</p>
-          <p>Building it taught me the uncomfortable part. Prerendering moves paint, not readiness. The form arrives sooner, but Pay still waits for the same live calls, so the SPA’s own start-up is still where the work is.</p>
+          <p>This is prerendering, or static site generation (SSG), for an existing SPA, with no rewrite. The demo compares the SPA, an SSG wrapper and SSR, in Vue and React, on LCP and the other Core Web Vitals, so you can see the difference before you try it on your own app.</p>
+          <p>Prerendering is usually sold as a reason to move to Nuxt or Next.js. It doesn’t have to be.</p>
+          <p>The talks come from a real payment journey. What mattered there was the customer’s wait, not the framework behind it. Prerender Pay is the part you can run yourself: one fictional checkout, built six ways, so you don’t have to take my slides on trust.</p>
+          <p>Building it taught me the uncomfortable part: prerendering moves paint, not readiness. The form arrives sooner, but Pay still waits for the same live calls. The SPA’s own start-up is still where the work is.</p>
         </div>
       </header>
 
