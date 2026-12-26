@@ -17,7 +17,7 @@ import '../styles/snap-components/snap-components-optimized.css'
 import '../styles/main.scss'
 import './components.scss'
 
-const inter = Inter({ subsets: ['latin'] })
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
 const siteUrl = (process.env.NEXT_PUBLIC_BASE_URL ?? 'https://eduardoac.dev').replace(/\/$/, '')
 
 export const metadata: Metadata = {
@@ -48,7 +48,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className="snap-components-theme"
+      className={`snap-components-theme ${inter.variable}`}
       data-theme-attribute={THEME_ATTRIBUTE}
       data-theme-color-dark={DARK_THEME_COLOR}
       data-theme-color-light={LIGHT_THEME_COLOR}
