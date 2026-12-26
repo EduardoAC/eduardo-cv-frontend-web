@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Breadcrumbs from '@/components/content/Breadcrumbs';
 import { getPostMetaBySlug } from '@/lib/blog/markdown';
+import { getSiteImageDimensions } from '@/lib/images/siteImageData';
 import { formatAppearanceDate, getAppearanceById, talkPath } from '@/lib/speaker/appearances';
 import type { Appearance } from '@/lib/speaker/model';
 import { getResourceAvailability } from '@/lib/speaker/resources';
@@ -14,11 +15,11 @@ const pageHeading = 'Prerender an existing Vue or React SPA without Nuxt or Next
 const pageTitle = 'Prerender an Existing Vue or React SPA Without Nuxt or Next.js | Eduardo Aparicio Cardenes';
 const pageDescription =
   'Add static site generation to an existing Vue or React SPA without Nuxt or Next.js. A runnable demo compares the SPA, an SSG wrapper and SSR, as the customer feels them.';
+// Captured from the side by side race on the static demo, with a slowed network and CPU, metric tiles hidden.
 const heroImage = {
-  src: '/images/code-projects-done-optimized-1280.webp',
-  width: 1280,
-  height: 853,
-  alt: 'Illustration of software projects and engineering work',
+  src: '/images/projects/prerender-spa-race-1280.webp',
+  ...getSiteImageDimensions('/images/projects/prerender-spa-race-1280.webp', { width: 1280, height: 706 }),
+  alt: 'Two Prerender Pay checkouts loading side by side. The Vue SPA still shows grey skeleton blocks, while the Vue SSG wrapper already shows the payment form with its Pay button disabled.',
 };
 
 const repository = 'https://github.com/EduardoAC/prerender-spa-without-nuxt-nextjs';
@@ -39,9 +40,10 @@ export const metadata: Metadata = {
     images: [{ url: heroImage.src, width: heroImage.width, height: heroImage.height, alt: heroImage.alt }],
   },
   twitter: {
-    card: 'summary',
+    card: 'summary_large_image',
     title: pageTitle,
     description: pageDescription,
+    images: [{ url: heroImage.src, alt: heroImage.alt }],
     creator: '@eduardoac',
     site: '@eduardoac',
   },
@@ -181,7 +183,8 @@ export default function PrerenderSpaPage() {
         </div>
         <figure className={styles.heroArt}>
           <Image src={heroImage.src} width={heroImage.width} height={heroImage.height} alt={heroImage.alt}
-            sizes="(min-width: 64rem) 420px, 90vw" preload />
+            sizes="(min-width: 78rem) 1168px, 92vw" preload />
+          <figcaption>The side by side race on the static demo, with a slowed network and CPU. The SSG wrapper’s form is already on screen, still disabled, while the SPA shows its skeleton.</figcaption>
         </figure>
       </header>
 
