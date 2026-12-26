@@ -111,7 +111,7 @@ That was the moment when we stopped looking at Brazil and started looking at the
 
 We had been thinking about the cashier as something that loads. When we followed what happens between the moment a customer opens it and the moment they can use it, we found four initialisation phases, one after the other:
 
-![The cashier goes through four phases in sequence. It bootstraps inside an iframe or WebView, synchronises with the parent application to obtain the session, market, language and currency, retrieves feature flags, backend data and translations in parallel, and then resolves the payment options and composes the experience. Only then is it ready for the customer.](/images/blog/critical-path-principles-frontend-performance/four-initialisation-phases.webp)
+![The cashier goes through four phases in sequence. It bootstraps inside an iframe or WebView, synchronises with the parent application to obtain the session, market, language and currency, retrieves feature flags, backend data and translations in parallel, and then resolves the payment options and composes the experience. Only then is it ready for the customer. image-narrow](/images/blog/critical-path-principles-frontend-performance/four-initialisation-phases.webp)
 
 _Figure 3: The four initialisation phases of the Player Cashier._
 
@@ -172,7 +172,7 @@ At the time, we had a single payment option in Brazil for deposits and withdrawa
 
 We chose the second. The check still existed, but it was no longer standing in front of the customer.
 
-![Two startup timelines of the Player Cashier, before and after. Before, the cashier runs bootstrap and sync, then waits in phase three for the feature flags, the backend and the translations, with the feature flags taking up to 15 seconds, and only then composes the page and is ready. After, the feature flag block is crossed out and marked as checked at payment, so phase three ends when the backend answers and the cashier is ready earlier. The timelines are illustrative, not to scale.](/images/blog/critical-path-principles-frontend-performance/remove-it-feature-flags-before-after.webp)
+![Two startup timelines of the Player Cashier, before and after. Before, the cashier runs bootstrap and sync, then waits in phase three for the feature flags, the backend and the translations, with the feature flags taking up to 15 seconds, and only then composes the page and is ready. After, the feature flag block is crossed out and marked as checked at payment, so phase three ends when the backend answers and the cashier is ready earlier. The timelines are illustrative, not to scale. image-narrow](/images/blog/critical-path-principles-frontend-performance/remove-it-feature-flags-before-after.webp)
 
 _Figure 5: Removing the feature flag checks from startup._
 
@@ -186,7 +186,7 @@ Not everything can be removed. The cashier needs to know who the customer is, th
 
 Those requests started inside the cashier, once it had loaded and synchronised with its parent. But the application around it already knew who the customer was. So we moved the requests there first, where they could start while the cashier was still loading, and later we moved them again, to the moment immediately after login.
 
-![Three startup timelines of the Player Cashier across two lanes: the parent page and the cashier. Before, the requests for the customer, their balance and their bank accounts run inside the cashier in phase three, after bootstrap and sync. Next, the same requests start in the parent page as soon as the deposit page opens and run alongside the cashier's startup, leaving a dashed outline where they used to run, but the cashier still waits for them after loading the translations. Finally, the requests start in the parent page right after login, so the data is there before the cashier needs it. The cashier is ready earlier at each step. The timelines are illustrative, not to scale.](/images/blog/critical-path-principles-frontend-performance/move-it-earlier-account-requests-before-after.webp)
+![Three startup timelines of the Player Cashier across two lanes: the parent page and the cashier. Before, the requests for the customer, their balance and their bank accounts run inside the cashier in phase three, after bootstrap and sync. Next, the same requests start in the parent page as soon as the deposit page opens and run alongside the cashier's startup, leaving a dashed outline where they used to run, but the cashier still waits for them after loading the translations. Finally, the requests start in the parent page right after login, so the data is there before the cashier needs it. The cashier is ready earlier at each step. The timelines are illustrative, not to scale. image-narrow](/images/blog/critical-path-principles-frontend-performance/move-it-earlier-account-requests-before-after.webp)
 
 _Figure 6: Starting the customer's requests in the parent page, then right after login._
 
@@ -204,7 +204,7 @@ Think about the first screen of a deposit page. The layout, the labels, the tran
 
 What if we could prepare that screen before anybody asked for it?
 
-![Two startup timelines of the Player Cashier across three lanes: build time, parent page and cashier. Before, the cashier loads the translations and composes the first screen at runtime, after bootstrap and sync. After, the translations and the first screen are prepared at build time, so the first screen is visible as soon as the deposit page opens while the cashier bootstraps, syncs and takes over, and the cashier is ready earlier. The timelines are illustrative, not to scale.](/images/blog/critical-path-principles-frontend-performance/move-it-out-of-runtime-first-screen-before-after.webp)
+![Two startup timelines of the Player Cashier across three lanes: build time, parent page and cashier. Before, the cashier loads the translations and composes the first screen at runtime, after bootstrap and sync. After, the translations and the first screen are prepared at build time, so the first screen is visible as soon as the deposit page opens while the cashier bootstraps, syncs and takes over, and the cashier is ready earlier. The timelines are illustrative, not to scale. image-narrow](/images/blog/critical-path-principles-frontend-performance/move-it-out-of-runtime-first-screen-before-after.webp)
 
 _Figure 7: Preparing the translations and the first screen at build time._
 
