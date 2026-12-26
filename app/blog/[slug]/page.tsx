@@ -71,7 +71,7 @@ export default async function BlogPostPage({ params }: Readonly<BlogPostPageProp
   const structuredData = metaTags.structuredData;
 
   return (
-    <>
+    <main>
       <script
         type="application/ld+json"
         nonce="structured-data-nonce"
@@ -85,6 +85,6 @@ export default async function BlogPostPage({ params }: Readonly<BlogPostPageProp
         seriesContext={seriesContext}
         canonicalUrl={metaTags.canonical}
       />
-    </>
+    </main>
   );
 } 
