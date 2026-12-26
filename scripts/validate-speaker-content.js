@@ -126,8 +126,13 @@ async function validateAppearance(appearance, { roots, articleSlugs, appearanceI
   const { status, format, title, shortTitle, seo, event, location, premise, sourceUrl, familyKey, workKey, cover, recording, deck, detail, slug } = appearance;
   assert(!['index', 'index.html'].includes(slug), 'Route collides with the speaker index');
   assert((status === 'delivered' || (status === 'presentation' && deck) ||
-    (status === 'published' && format === 'podcast' && sourceUrl && recording?.status === 'available')) &&
+    (status === 'published' && format === 'podcast' && sourceUrl && recording?.status === 'available') ||
+    status === 'upcoming') &&
     isText(title) && isKey(familyKey), 'Expected a delivered appearance or a sourced presentation deck');
+  // An accepted talk that has not happened yet: an official listing and a day, and nothing from the delivery.
+  assert(status !== 'upcoming' || (format && format !== 'podcast' && format !== 'demonstration' && sourceUrl &&
+    appearance.datePrecision === 'day' && !deck && !recording),
+    'An upcoming talk needs a talk format, its event listing and day, and no slides or recording until it is delivered');
   assert(format === undefined || ['conference', 'meetup', 'podcast', 'demonstration'].includes(format), 'Invalid appearance format');
   assert(format !== 'podcast' || status === 'published', 'Podcast releases require published status');
   assert(workKey === undefined || isKey(workKey), 'Invalid work identifier');

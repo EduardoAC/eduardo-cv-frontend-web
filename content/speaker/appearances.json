@@ -1092,6 +1092,10 @@
               {
                 "appearanceId": "cityjs-london-2026",
                 "title": "The CityJS experiment on rendering the first screen in Vue"
+              },
+              {
+                "href": "/projects/prerender-spa-without-nuxt-nextjs",
+                "title": "Rerun the customer’s wait in the SPA vs SSG vs SSR demo"
               }
             ]
           }
@@ -2165,6 +2169,10 @@
         {
           "appearanceId": "halfstack-vienna-2026",
           "title": "Twenty months of payment frontend engineering evolution."
+        },
+        {
+          "href": "/projects/prerender-spa-without-nuxt-nextjs",
+          "title": "Run the SPA vs SSG vs SSR demo of moving work to build time."
         }
       ]
     },
@@ -3423,6 +3431,10 @@
         {
           "appearanceId": "halfstack-vienna-2026",
           "title": "The complete Player Cashier engineering journey."
+        },
+        {
+          "href": "/projects/prerender-spa-without-nuxt-nextjs",
+          "title": "Run the SPA vs SSG vs SSR demo, now in React as well as Vue."
         }
       ]
     },
@@ -6909,6 +6921,31 @@
       "height": 853,
       "alt": "Two members of the Sharon team hold up their devices during the stage demonstration",
       "credit": "Hack The Visual · London, June 2015"
+    }
+  },
+  {
+    "id": "ai-js-monthly-london-january-2027",
+    "slug": "prerender-spa-without-nuxt-nextjs",
+    "title": "Wrapping Your SPA with SSG: Happier Customers, Lower Costs",
+    "event": "AI + JS Monthly London",
+    "status": "upcoming",
+    "format": "meetup",
+    "date": "2027-01-26",
+    "datePrecision": "day",
+    "familyKey": "payment-performance",
+    "sourceUrl": "https://guild.host/presentations/wrapping-your-spa-with-lj89a7",
+    "premise": "Get the performance of static site generation without rewriting your SPA or migrating to Next.js or Nuxt. Keep your current development and delivery model, and let edge delivery serve the first screen.",
+    "detail": {
+      "background": [
+        "At AI + JS Monthly London, I’ll show how to wrap an existing single-page app in static site generation rather than rewrite it or move it to a framework. The SPA keeps its code, its build and its release process, and the CDN serves a prerendered page for each market, locale and journey before the live app takes over.",
+        "Lower costs here means the customer’s cost first: the device time and the waits before the payment form appears and becomes usable. The demo is Prerender Pay, a fictional checkout built as an SPA, as an SSG wrapper and with SSR, in Vue and in React, so you can rerun the comparison yourself."
+      ],
+      "resources": [
+        {
+          "href": "/projects/prerender-spa-without-nuxt-nextjs",
+          "title": "The talk’s demo: one checkout as SPA, SSG wrapper and SSR, in Vue and React"
+        }
+      ]
     }
   }
 ]

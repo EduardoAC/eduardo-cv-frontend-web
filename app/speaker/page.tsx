@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { AUTHOR_NAME, AUTHOR_POSITIONING } from '@/lib/identity';
-import { appearanceFormat, appearances, familyLabels, getAppearanceById, talkPath } from '@/lib/speaker/appearances';
+import { appearanceFormat, appearances, familyLabels, formatLabel, getAppearanceById, talkPath } from '@/lib/speaker/appearances';
 import type { Appearance } from '@/lib/speaker/model';
 import editorial from '@/content/speaker/editorial.json';
 import { BLOG_AUTHOR_PERSON_PATH } from '@/lib/blog/author';
@@ -26,7 +26,7 @@ const topics = Array.from(new Set(speakingAppearances.map(({ familyKey }) => fam
   .map((key) => ({ key, label: familyLabels[key] ?? key.replace(/-/g, ' ') }))
   .sort((a, b) => a.label.localeCompare(b.label, 'en-GB'));
 const formats = Array.from(new Map(speakingAppearances.map((appearance) => [
-  formatKey(appearance), { key: formatKey(appearance), label: appearanceFormat(appearance) },
+  formatKey(appearance), { key: formatKey(appearance), label: formatLabel(appearance) },
 ])).values());
 
 export const metadata = speakerMetadata('/speaker', speakerAuthorTitle('Technical Conference Talks, Recordings and Slides'), speakerDescription,

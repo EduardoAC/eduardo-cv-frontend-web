@@ -37,6 +37,11 @@ const SITE_IMAGE_SPECS = [
     usage: 'home-promo',
   },
   {
+    source: '/images/projects/prerender-spa-race-1280.webp',
+    widths: [400, 640, 960, 1280],
+    usage: 'project-hero',
+  },
+  {
     source: '/images/ideas-content-blog-optimized-1280.webp',
     widths: [300, 400, 640],
     usage: 'home-promo',

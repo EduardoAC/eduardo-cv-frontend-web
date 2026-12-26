@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Card from '@/components/content/Card';
 import Tag from '@/components/content/Tag';
-import { getAppearanceById, talkPath } from '@/lib/speaker/appearances';
+import { formatAppearanceDate, getAppearanceById, talkPath } from '@/lib/speaker/appearances';
 import { getSiteImageDimensions } from '@/lib/images/siteImageData';
 import {
   aboutProjectsLink,
@@ -102,7 +102,10 @@ function ProjectCard({
       <div className={styles.cardBody}>
         <h3 className={styles.cardTitle}>{project.title}</h3>
         <p className={styles.cardSummary}>{project.summary}</p>
-        {talk && <p className={styles.cardSummary}>I shared the workflow at HalfStack London in{' '}
+        {talk && <p className={styles.cardSummary}>
+          {talk.status === 'upcoming'
+            ? `I’ll present the demo at ${talk.event} on ${formatAppearanceDate(talk)} in`
+            : `I shared the workflow at ${talk.event} in`}{' '}
           <Link href={talkPath(talk.slug)} prefetch={false}>{talk.title}</Link>.
         </p>}
         <div className={styles.techList} aria-label={`${project.title} technologies`}>
