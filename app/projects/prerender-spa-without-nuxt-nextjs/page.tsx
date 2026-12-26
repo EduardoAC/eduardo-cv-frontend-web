@@ -196,7 +196,9 @@ export default function PrerenderSpaPage() {
         </figure>
         <div className={styles.intro}>
           <p>This is prerendering, or static site generation (SSG), for an existing SPA, with no rewrite. One fictional checkout, Prerender Pay, is built six ways in Vue and React, so you can compare its LCP and Core Web Vitals with SSR before you try it on your own app.</p>
-          <p>I built the demo because the talks argued for moving work to build time, and a claim about load time is easier to trust when you can rerun it on your own network. Building the same checkout six times showed me what the slides could only state: prerendering moves paint, not readiness. The form arrives sooner, but Pay still waits for the same live calls, so the SPA’s own start-up is still the work.</p>
+          <p>Prerendering is usually presented as a reason to move to a framework. It doesn’t have to be.</p>
+          <p>The talks come from a real payment journey, where what mattered was the customer’s wait, not the framework. Prerender Pay is the part you can run yourself: the same checkout, six ways, so the comparison doesn’t depend on my slides.</p>
+          <p>Building it taught me the uncomfortable part. Prerendering moves paint, not readiness. The form arrives sooner, but Pay still waits for the same live calls, so the SPA’s own start-up is still where the work is.</p>
         </div>
       </header>
 
