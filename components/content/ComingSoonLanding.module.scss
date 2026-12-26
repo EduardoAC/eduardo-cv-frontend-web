@@ -3,6 +3,8 @@
 .page {
   --coming-soon-accent: #0d6efd;
   --coming-soon-accent-rgb: 13, 110, 253;
+  // These accents are mid-tone in both themes, so their button text stays white.
+  --coming-soon-accent-contrast: #ffffff;
   padding-bottom: 4rem;
 }
 
@@ -115,13 +117,13 @@
 .primaryAction {
   border-color: var(--coming-soon-accent);
   background-color: var(--coming-soon-accent);
-  color: var(--color-accent-contrast);
+  color: var(--coming-soon-accent-contrast);
 }
 
 .primaryAction:hover {
   border-color: rgba(var(--coming-soon-accent-rgb), 0.88);
   background-color: rgba(var(--coming-soon-accent-rgb), 0.88);
-  color: var(--color-accent-contrast);
+  color: var(--coming-soon-accent-contrast);
 }
 
 .secondaryAction {
