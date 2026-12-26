@@ -66,6 +66,6 @@ export default function PromptCatalogue({ rows: referenceRows }: { rows: Catalog
       </div>
       <a href={row.json} download aria-label={'Download JSON for ' + row.label}>JSON</a>
     </li>)}</ul>}
-    {visible.length > visibleLimit && <button type="button" onClick={() => setVisibleLimit(limit => limit + 20)}>Show more published prompts</button>}
+    {visible.length > visibleLimit && <button type="button" className={styles.showMore} onClick={() => setVisibleLimit(limit => limit + 20)}>Show more published prompts</button>}
   </>;
 }

@@ -52,9 +52,11 @@
   }
 }
 
+// The site's single button shape. Every text button and button-styled link uses `control`, with
+// `primary-control` added for the main action of a group.
 @mixin action {
   border: 1px solid var(--color-border-subtle);
-  border-radius: 9999px;
+  border-radius: 0.5rem;
   background: transparent;
   color: var(--color-text-primary);
   display: inline-flex;
@@ -71,7 +73,7 @@
   cursor: pointer;
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 
-  &:hover {
+  &:hover:not(:disabled, [aria-disabled='true']) {
     background: var(--color-surface-subtle);
     border-color: var(--color-border-strong);
     color: var(--color-link-hover);
@@ -105,7 +107,7 @@
   border-color: var(--action-border);
   color: var(--action-text);
 
-  &:hover {
+  &:hover:not(:disabled, [aria-disabled='true']) {
     --action-surface: light-dark(
       color-mix(in srgb, var(--color-surface-inverse) 88%, var(--color-page-background)),
       color-mix(in srgb, var(--color-surface-elevated), var(--color-link) 32%)

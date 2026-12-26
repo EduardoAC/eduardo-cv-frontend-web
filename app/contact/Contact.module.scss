@@ -1,3 +1,5 @@
+@use '../../styles/utilities/editorial';
+
 .contact_or_hire_me {
   position: relative;
   width: 100%;
@@ -84,27 +86,12 @@
   box-shadow: 0 0 0 0.2rem var(--color-focus-ring);
 }
 
-.heading_block :global(#contact-form .snap-btn) {
-  width: 100%;
-  padding: 0.75rem 1rem;
-  font-size: 1.1rem;
-  font-weight: 600;
-}
-
 .send {
+  @include editorial.control;
+  @include editorial.primary-control;
   width: 100%;
-  min-height: 2.75rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--color-border-primary);
-  border-radius: 0.45rem;
-  background: var(--color-text-heading);
-  color: var(--color-page-background);
-  font: inherit;
-  font-weight: 650;
-  cursor: pointer;
 
-  &:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 3px; }
-  &:disabled { cursor: wait; }
+  &:disabled { cursor: wait; transform: none; }
 }
 
 .contactStatus:empty { margin: 0; }

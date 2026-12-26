@@ -1,0 +1,6 @@
+@use '../styles/utilities/editorial';
+
+.homeAction {
+  @include editorial.control;
+  @include editorial.primary-control;
+}

@@ -210,10 +210,6 @@
   text-align: center;
 }
 
-.page .action {
-  border-radius: 0.5rem;
-}
-
 .page .primaryAction {
   @include editorial.primary-control;
 }

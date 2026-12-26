@@ -83,13 +83,7 @@ export default function ComingSoonLanding({
                   <Link
                     key={href}
                     href={href}
-                    className={[
-                      'snap-btn',
-                      styles.action,
-                      variant === 'primary' ? styles.primaryAction : styles.secondaryAction,
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
+                    className={variant === 'primary' ? `${styles.action} ${styles.primaryAction}` : styles.action}
                   >
                     {label}
                   </Link>

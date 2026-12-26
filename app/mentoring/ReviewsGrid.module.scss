@@ -128,7 +128,6 @@
 .filters button,
 .reveal button {
   @include editorial.control;
-  border-radius: 0.5rem;
 }
 
 .filters button[aria-pressed='true'] {
