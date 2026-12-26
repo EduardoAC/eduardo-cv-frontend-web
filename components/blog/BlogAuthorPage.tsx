@@ -31,7 +31,7 @@ export default function BlogAuthorPage({ posts, structuredData }: Readonly<BlogA
         }}
       />
 
-      <Container as="section" variant="default" padding="small" className={styles['author-page']}>
+      <Container as="main" variant="default" padding="small" className={styles['author-page']}>
         <Breadcrumbs items={breadcrumbs} className={styles['author-breadcrumbs']} />
 
         <header className={styles['author-hero']}>
@@ -115,7 +115,7 @@ export default function BlogAuthorPage({ posts, structuredData }: Readonly<BlogA
             </p>
           </div>
 
-          <BlogList posts={posts} emptyMessage="No articles have been published yet." />
+          <BlogList posts={posts} emptyMessage="No articles have been published yet." headingLevel={3} />
         </section>
       </Container>
     </>

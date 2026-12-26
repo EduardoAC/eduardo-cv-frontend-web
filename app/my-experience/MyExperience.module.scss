@@ -1,6 +1,5 @@
 .my_experience {
     color: var(--color-text-secondary);
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
     p {
         margin-bottom: 20px;
         font-size: 20px;
@@ -113,6 +112,27 @@
     height: 100%;
     object-fit: contain;
     border-radius: 3px;
+}
+
+// Theme-specific logo pair, following the About growth diagram.
+.logo_container .logoLight {
+    display: var(--logo-light-display, block);
+}
+
+.logo_container .logoDark {
+    display: var(--logo-dark-display, none);
+}
+
+:global(html[data-theme='dark']) .logo_container {
+    --logo-light-display: none;
+    --logo-dark-display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+    :global(html:not([data-theme])) .logo_container {
+        --logo-light-display: none;
+        --logo-dark-display: block;
+    }
 }
 
 .details h4 {

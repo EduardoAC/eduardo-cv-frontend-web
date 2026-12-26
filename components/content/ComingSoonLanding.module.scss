@@ -3,17 +3,29 @@
 .page {
   --coming-soon-accent: #0d6efd;
   --coming-soon-accent-rgb: 13, 110, 253;
+  // Accent text and button fills, tuned per theme to reach AA (4.5:1) on the hero.
+  --coming-soon-accent-text: light-dark(#0b5ed7, #62a1fe);
+  --coming-soon-action: #0d6efd;
+  --coming-soon-action-hover: #0b5ed7;
+  // The action fills are deep enough in both themes for white button text.
+  --coming-soon-accent-contrast: #ffffff;
   padding-bottom: 4rem;
 }
 
 .page[data-variant='forum'] {
   --coming-soon-accent: #008c99;
   --coming-soon-accent-rgb: 0, 140, 153;
+  --coming-soon-accent-text: light-dark(#00707a, #4dafb8);
+  --coming-soon-action: #00707a;
+  --coming-soon-action-hover: #005f67;
 }
 
 .page[data-variant='build-journal'] {
   --coming-soon-accent: #0d6efd;
   --coming-soon-accent-rgb: 13, 110, 253;
+  --coming-soon-accent-text: light-dark(#0b5ed7, #62a1fe);
+  --coming-soon-action: #0d6efd;
+  --coming-soon-action-hover: #0b5ed7;
 }
 
 .heroSection,
@@ -56,7 +68,7 @@
 
 .eyebrow {
   margin: 0 0 0.75rem;
-  color: var(--coming-soon-accent);
+  color: var(--coming-soon-accent-text);
   font-size: 0.85rem;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -113,15 +125,16 @@
 }
 
 .primaryAction {
-  border-color: var(--coming-soon-accent);
-  background-color: var(--coming-soon-accent);
-  color: var(--color-accent-contrast);
+  border-color: var(--coming-soon-action);
+  background-color: var(--coming-soon-action);
+  color: var(--coming-soon-accent-contrast);
 }
 
+// A solid, darker hover: the old translucent fill let the page show through and lowered contrast.
 .primaryAction:hover {
-  border-color: rgba(var(--coming-soon-accent-rgb), 0.88);
-  background-color: rgba(var(--coming-soon-accent-rgb), 0.88);
-  color: var(--color-accent-contrast);
+  border-color: var(--coming-soon-action-hover);
+  background-color: var(--coming-soon-action-hover);
+  color: var(--coming-soon-accent-contrast);
 }
 
 .secondaryAction {

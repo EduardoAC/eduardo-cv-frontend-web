@@ -12,7 +12,7 @@ imageAlt: "Chrome extension workflow showing concurrent tasks and shared state"
 
 ![Managing Concurrency in Chrome Extensions](/images/blog/managing-concurrency-in-chrome-extensions-frontmatter.jpeg)
 
-### Managing Concurrency in Chrome Extensions
+## Managing Concurrency in Chrome Extensions
 
 Picture this: You’re a developer crafting a powerful Chrome extension designed to enhance the browsing experience for thousands of users. Your extension consists of multiple content scripts, each injecting its magic into different tabs, making the web a better place, one tab at a time. Sounds promising, right?
 
@@ -22,7 +22,7 @@ Welcome to the world of concurrency in Chrome extensions. In this post, we will 
 
 So, fasten your seatbelts, and let’s explore how to make your Chrome extension’s multi-tab symphony a harmonious masterpiece.
 
-#### The Problem: Concurrent Resource Requests in Chrome Extensions
+### The Problem: Concurrent Resource Requests in Chrome Extensions
 
 Within the realm of Chrome extensions, a persistent challenge revolves around managing concurrency. Picture this: You have a suite of content scripts, often sharing the same codebase. This shared code can lead to a situation where these scripts simultaneously demand access to a singular resource.
 
@@ -30,28 +30,28 @@ Within the realm of Chrome extensions, a persistent challenge revolves around ma
 
 This challenge becomes especially pronounced when users restore multiple tabs from a previous session or engage in actions that trigger resource requests across all active tabs. The result? A potential chaos of resource requests, if not handled effectively, can lead to race conditions, sluggish performance, or even crashes, all detrimental to the user experience.
 
-#### The solution: Solving Concurrency with Service Worker Locks
+### The solution: Solving Concurrency with Service Worker Locks
 
 When it comes to addressing the challenge of concurrent resource requests within Chrome extensions, there are various approaches at our disposal. However, they all share a common requirement: the need for a lock mechanism that ensures requests from the same resource are queued until the first request is completed.
 
 ![Illustration managing concurrency with locks](/images/blog/managing-concurrency-in-chrome-extensions-markdown-1.jpeg)
 
-##### Why a Lock Mechanism is Essential
+#### Why a Lock Mechanism is Essential
 
 Imagine multiple content scripts racing to access the same resource simultaneously. Without a mechanism to coordinate these requests, chaos can ensue, leading to unpredictable outcomes, slow performance, or even crashes. This is where the lock mechanism comes into play.
 
-##### Understanding the Service Worker’s Role
+#### Understanding the Service Worker’s Role
 
 The foundation of our solution lies in the nature of the service worker itself. Operating as a single thread, it processes tasks sequentially. This single-threaded architecture becomes the perfect backdrop for implementing a lock mechanism.
 
-##### How the Lock Mechanism Works
+#### How the Lock Mechanism Works
 
 In essence, the lock mechanism acts as a guardian of resource requests:
 
 1. **Request Queuing:** When a content script initiates a resource request, it first checks for the lock’s status. If a lock is active (indicating an ongoing request), the new request is patiently queued, patiently awaiting its turn.
 2. **Sequential Processing:** Once the ongoing request is completed and the lock is released, the queued requests are processed in an orderly fashion. This guarantees that resource requests occur one after the other, eliminating the risks associated with concurrent access.
 
-##### The Benefits of This Approach
+#### The Benefits of This Approach
 
 - **Conflict Resolution:** By introducing a lock mechanism, we mitigate the possibility of simultaneous data access, significantly reducing the chances of race conditions, conflicts, and erratic behaviour.
 - **Predictable Behavior:** With requests being processed in a well-defined sequence, you can maintain a consistent and expected behaviour for your extension, even in the face of multiple resource requests.
@@ -60,13 +60,13 @@ It’s important to note that while the lock mechanism is central to managing co
 
 In the following sections, we’ll explore practical examples of implementing this lock mechanism within a real-life Chrome extension and discuss architectural considerations to optimise its use.
 
-#### Introducing the Architecture Solution: Synchronizing Resource Requests
+### Introducing the Architecture Solution: Synchronizing Resource Requests
 
 Now that we’ve established the significance of a lock mechanism in handling concurrency within Chrome extensions, let’s delve into a practical architecture solution that utilises this mechanism. The provided code snippet serves as the foundation for this solution, enabling effective resource request synchronisation.
 
 ```gist:EduardoAC/fde30d1d04086013525f62545cdd24a7```
 
-##### The Building Blocks:
+#### The Building Blocks:
 
 In the code snippet, you’ll notice several functions and data structures that work together to ensure orderly and synchronised access to resources:
 
@@ -77,13 +77,13 @@ In the code snippet, you’ll notice several functions and data structures that 
 - `notifyResourceCompletion(url: string, response: Response)`: Once a resource request is completed, this function notifies other queued requests for the same URL. It resolves their promises with the response, ensuring that they proceed in an orderly fashion. Upon completion, the URL entry is removed from the `PendingRequests` dictionary.
 - `clearPendingRequestQueue()`: In cases where you need to clear the queue of ongoing requests entirely, this function comes in handy. It resets the `PendingRequests` dictionary, ensuring a clean slate.
 
-##### The Benefits:
+#### The Benefits:
 
 - **Synchronisation:** By employing a lock mechanism and promise-based queuing, it ensures that resource requests are processed sequentially, preventing concurrency-related conflicts.
 - **Predictable Behavior:** Content scripts can rely on a consistent and expected behaviour, even when dealing with multiple resource requests for the same URL.
 - **Resource Access Control:** The solution provides a means to control access to specific resources, especially critical when dealing with shared data.
 
-#### Conclusion: Empowering Chrome Extensions with Concurrency Management
+### Conclusion: Empowering Chrome Extensions with Concurrency Management
 
 In this journey through the intricacies of managing concurrency in Chrome extensions, we’ve explored the fundamental challenges that arise when multiple content scripts simultaneously vie for access to the same resources. Our focus has been on providing a robust solution, and we’ve achieved this by implementing a lock mechanism within the service worker, ensuring synchronised and orderly resource access.
 

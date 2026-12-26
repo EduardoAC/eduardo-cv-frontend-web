@@ -102,7 +102,7 @@ export function BlogTopicPage({
               All posts in this topic
             </h2>
           </div>
-          <BlogList posts={posts} emptyMessage="No posts have been assigned to this topic yet." />
+          <BlogList posts={posts} emptyMessage="No posts have been assigned to this topic yet." headingLevel={3} />
         </section>
         {showBottomPagination && (
           <div className={styles['archive-bottom-pagination']}>

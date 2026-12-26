@@ -15,6 +15,12 @@
 .blog-header h1 {
   margin-bottom: 0.9rem;
   text-wrap: balance;
+
+  // Long single-word tag names such as "Internationalization" must fit a 375px screen.
+  @media (max-width: 768px) {
+    font-size: clamp(2rem, 7vw + 0.5rem, var(--font-size-heading1));
+    line-height: 1.15;
+  }
 }
 
 .blog-header p {

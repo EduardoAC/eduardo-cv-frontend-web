@@ -42,13 +42,14 @@ const learningArtifactPath = path.join(generatedDirectory, 'factory-learning.jso
 const imageOutputDirectory = path.join(publicDirectory, 'generated', 'blog-images');
 const wordsPerMinute = 200;
 
+// The largest widths serve 2x screens; getVariantWidths stops at the source width.
 const IMAGE_CONTEXTS = {
   card: {
-    widths: [480, 768, 1200],
+    widths: [480, 768, 1200, 1600, 2200],
     sizes: '(min-width: 1200px) 1100px, 100vw',
   },
   hero: {
-    widths: [768, 1200, 1536],
+    widths: [768, 1200, 1536, 2200],
     sizes: '(min-width: 1400px) 1290px, 100vw',
   },
   related: {

@@ -32,6 +32,8 @@ export default function ContactPage() {
         height={backgroundImageDimensions.height}
         className={styles.wold_wide_map}
         sizes={CONTACT_BACKGROUND_IMAGE_SIZES}
+        // Decorative, but on screen at load: fetch it now without competing with content.
+        loading="eager"
         aria-hidden="true"
       />
       <div className={styles.heading_block}>

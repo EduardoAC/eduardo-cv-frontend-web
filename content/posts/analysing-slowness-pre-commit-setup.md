@@ -16,7 +16,7 @@ I notice after an initial analysis that the current setup was validating all our
 
 Therefore, this article will focus on evaluating the different actions to improve our execution time, hoping that will help you to get better decisions when you plan to set up your static your tools to fail faster.
 
-#### Problem
+## Problem
 
 When we looked into our repository to analyse the root cause of the slowness problem, we observed that our setup was a bit uncommon
 
@@ -44,7 +44,7 @@ At first sight, we can see that these checks are running over all our JavaScript
 
 Consequently, this approach inefficient and can lead to frustration of engineering with the adoption of [git practices](https://deepsource.io/blog/git-best-practices/) like “Commit early, commit often”.
 
-#### Solution
+## Solution
 
 The solution comes by understanding that we can focus our checks in the changes introduced on the commit maintaining the overall styles one commit at the time. This approach will help us to maintain our practices keeping the execution time low.
 
@@ -75,7 +75,7 @@ In order to improve our developer experience, we have followed the suggestions p
 }
 ```
 
-#### Analysis: pre-commit performance enchantment
+## Analysis: pre-commit performance enchantment
 
 Nevertheless, it was great for us to understand how much improvement to overall execution time each enhancement will bring, so we maximise the execution time. Consequently, we break our analysis in the following dimensions:
 
@@ -85,7 +85,7 @@ Nevertheless, it was great for us to understand how much improvement to overall 
 
 Each dimension focus in a different part of the validation process defined above, and we will use a simple scenario to illustrate the reduction in the execution time.
 
-#### Test case: addition of a new
+## Test case: addition of a new
 
 We have defined a simple sample case:
 
@@ -95,9 +95,9 @@ We have defined a simple sample case:
 
 Currently, we are using the object “locationTypes” to allow us to pick which location to display for a particular data point on our shipment timeline. This specific change will bubble up over two levels affecting our experience for one of our pages, so it’s an excellent example to illustrate the impact on overall execution time by how the addition of a constant.
 
-#### Results
+## Results
 
-##### Current pre-commit configuration
+### Current pre-commit configuration
 
 The average execution time for the current “pre-commit” for ten executions is 2 minutes on average. However, we have seen up to 3.5 minutes in worst-case scenarios.
 
@@ -112,7 +112,7 @@ For us to understand how each part affects the execution time, we have run each 
 - Tests suites: ~30 seconds (30% overall execution time)
 - Console output ~20 seconds (25% overall execution time)
 
-#### Verifying staged files (lint-staged)
+## Verifying staged files (lint-staged)
 
 Our objective at this point is to understand how much improvement will bring us by using “lint-staged” to analyse only the files that the developer is committing over our current setup.
 
@@ -147,7 +147,7 @@ Therefore, the experiment will be as follows.
 
 Be aware that the test will keep executing over the whole repository to keep our scope small for each evaluation.
 
-##### Conclusions
+### Conclusions
 
 As a result, we can see a reduction of time by ⅔ of the previous evaluation even we keep running all the test in the repository.
 
@@ -157,7 +157,7 @@ Although the test suites have run faster on the image above they only contribute
 
 These changes will help us maintain our guidelines without affecting the experience.
 
-#### Verifying staged files and related test
+## Verifying staged files and related test
 
 Following our analysis, our next experiment is to evaluate the benefits of executing only the test related to the change as part of the “lint-staged” process.
 
@@ -191,7 +191,7 @@ Therefore, let’s define our final experiment by
 }
 ```
 
-##### Conclusions
+### Conclusions
 
 ![Related test improvement](/images/blog/analysing-slowness-pre-commit-setup-markdown-2.png)
 
@@ -199,7 +199,7 @@ We can see a slight reduction in execution time which may not be as significant 
 
 Consequently, it may be true that the worst-case scenario of this new approach may be slower than running all the tests directly. However, narrow the number of test suites to run will help to reduce the overall execution time for most of our most frequent scenario.
 
-#### Final thoughts
+## Final thoughts
 
 My recommendation is following the solution provided in this article.
 

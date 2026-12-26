@@ -100,10 +100,12 @@ export default async function TalkPage({ params }: Props) {
           </div>
         </header>
         {talk.format === 'demonstration' && talk.cover && <figure className={styles.introPhoto}>
-          <TalkImage image={talk.cover} sizes="(min-width: 1160px) 680px, 90vw" />
+          <TalkImage image={talk.cover} sizes="(min-width: 1160px) 680px, 90vw" preload />
           <figcaption>{talk.cover.credit}</figcaption>
         </figure>}
+        {/* The recording cover opens the page unless a demonstration photo comes first. */}
         {video && <RecordingPanel recording={video} cover={cover} coverCredit={slides ? undefined : cover?.credit}
+          preloadCover={!(talk.format === 'demonstration' && talk.cover)}
           title={talk.title} scope={scope} podcast={talk.format === 'podcast'} />}
         {slides && (
           <SlideViewer

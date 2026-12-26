@@ -83,7 +83,7 @@ Lastly, we examine the “messageHandler” function to ensure that each message
 
 It’s worth mentioning that using integration or unit tests to validate the logic is not mutually exclusive. You can write a unit test to validate the function behaviour and create an integration test for the part of all the different layers to ensure the data flows correctly, as we do for the user journey during our acceptance tests.
 
-### Conclusion
+## Conclusion
 
 In software development, testing is indispensable for validating changes and ensuring the reliability of our systems. While React component testing is well-documented, browser extension testing remains underexplored. Through this series, we will explore the uniqueness of Chrome extension testing and the tools available for you to use in your projects.
 
