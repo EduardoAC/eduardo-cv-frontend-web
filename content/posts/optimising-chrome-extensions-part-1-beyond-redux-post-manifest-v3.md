@@ -14,7 +14,7 @@ The landscape of Chrome extension development underwent a significant shift with
 
 Our initial foray into Chrome extension development was rooted in manifest v2, where we employed a robust React-Redux stack. This setup, bolstered by the [webext-redux](https://github.com/tshaddix/webext-redux) package by Tyler Shaddix, facilitated seamless state management across background scripts and content scripts. The Chrome runtime connect mechanism allowed real-time synchronisation using the subscription pattern, enabling easy usage of Redux across all our scripts.
 
-#### Challenges Encountered
+## Challenges Encountered
 
 However, no architecture is without its challenges. One notable drawback was the duplication of the store in memory across every tab where our extension ran. As our application grew in complexity, this led to potential inefficiencies, particularly considering today’s systems that might run many tabs simultaneously.
 
@@ -29,7 +29,7 @@ While Redux had served us well, its drawbacks in the context of Chrome extension
 - **Increased Message Overhead:** Numerous messages between content and background scripts, especially during data loading from the network, added overhead that could be mitigated.
 - **Redux as a Cache:** In some scenarios, using Redux as a glorified cache became counterproductive as there are better approaches, particularly on extension, to overcome these difficulties.
 
-#### Alternative Paths for Redux Enthusiasts
+## Alternative Paths for Redux Enthusiasts
 
 While our journey led us to part ways with Redux in our Chrome extension, we understand that some developers may still be keen on persisting with this familiar tool. Fear not, for alternatives exist in the post-manifest v3 era, offering compatibility and viable solutions:
 
@@ -40,7 +40,7 @@ Choosing the right path post-manifest v3 depends on your specific needs, prefere
 
 Remember, adaptability is key in the ever-evolving landscape of Chrome extension development.
 
-#### Moving Beyond Redux: Embracing Efficiency
+## Moving Beyond Redux: Embracing Efficiency
 
 In our journey towards adapting to the changes brought by manifest v3, it became evident that the challenges posed by Redux in the Chrome extension context were becoming more pronounced. We recognised the need for a more efficient and streamlined approach to handle state management without the inherent complexities of Redux.
 
@@ -48,9 +48,9 @@ In our journey towards adapting to the changes brought by manifest v3, it became
 
 The imperative to minimise the impact on the end-user experience was at the forefront of our considerations. The duplication of the store in memory across tabs, an inherent characteristic of Redux, emerged as a significant concern. Our quest for alternatives took shape, intending to reduce unnecessary redundancies, ensuring a smoother and more resource-efficient user journey.
 
-#### Exploring efficiency mechanism for caching data on the extension
+## Exploring efficiency mechanism for caching data on the extension
 
-##### Caching Headers
+### Caching Headers
 
 In our pursuit of efficiency, we considered implementing caching headers in responses. However, a significant challenge emerged regarding URL paths. Using URL matching, the cache risked retrieving items from another user’s session, notably when two users shared the same computer.
 
@@ -60,13 +60,13 @@ Furthermore, it’s essential to note that once caching headers are stored, they
 
 As a result, our proposed solution had to be temporarily shelved. This setback underscores the intricate considerations and limitations in optimising our extension’s efficiency, particularly when faced with challenges that, for now, remain insurmountable.
 
-##### Chrome Storage
+### Chrome Storage
 
 Following challenges encountered with the browser cache, we determined that the optimal solution for persisting data between service worker executions was to leverage the Chrome Storage API. This approach enabled asynchronous persistence of the data required for the extension to function. However, our exploration revealed complexities associated with handling concurrency.
 
 For an in-depth understanding of these complexities and how we manage concurrency in Chrome Extensions, please check out our detailed explanation in [Managing Concurrency in Chrome Extensions](/blog/managing-concurrency-in-chrome-extensions). This additional resource delves into the intricacies of ensuring seamless data persistence within the Chrome Storage API.
 
-#### Optimising pub-sub messaging efficiency
+## Optimising pub-sub messaging efficiency
 
 Messaging in Redux necessitates a constant back-and-forth to keep all tabs synchronised, given that the store is shared across them. However, upon a thorough analysis of our system, we identified two main flaws contributing to the high message volume.
 
@@ -76,31 +76,31 @@ Secondly, we revisited how data was requested in Redux, opting for a more holist
 
 This strategic shift aimed to free us from the constraints of duplicated stores across multiple tabs, seamlessly aligning with our overarching goal of optimising the extension’s performance.
 
-#### Benefits of Moving Beyond Redux
+## Benefits of Moving Beyond Redux
 
-##### Simplified Architecture
+### Simplified Architecture
 
 The decision to distance ourselves from Redux brought about a significant simplification of our extension’s architecture. Given the evolving landscape driven by manifest v3, this streamlining process proved especially crucial, which nudged us towards adopting more efficient and streamlined development practices.
 
-##### Empowering Content Scripts with Greater Autonomy
+### Empowering Content Scripts with Greater Autonomy
 
 Rather than constructing our extension around a centralised state for the entire application, we’ve embraced a paradigm where each content script manages its internal state independently. In this approach, we leverage the service worker as both a cache and a sophisticated data processing system, facilitating efficient persistence of network data.
 
 Despite the advancements in our architecture, synchronisation of shared data remains essential. We achieve this by utilising the service worker to broadcast data across all scripts, a mechanism akin to how webext-redux listened for state changes.
 
-#### Future-Proofing Extension Development
+## Future-Proofing Extension Development
 
-##### Adapting to Manifest v3
+### Adapting to Manifest v3
 
 Moving beyond Redux was not merely a reaction to challenges but a proactive response to the transformative changes introduced by Manifest v3. Adapting to this evolving architecture was paramount for ensuring our extension’s continued success and relevance in the dynamic Chrome ecosystem.
 
-##### Continuous Quest for Optimization
+### Continuous Quest for Optimization
 
 The ever-evolving nature of Chrome extension development demands a perpetual quest for optimisation. Our exploration of tailored solutions aligned with this principle, ensuring our tech stack stays agile, responsive, and well-prepared to tackle future changes and challenges.
 
 In the dynamic landscape of Chrome extension development, our strategic shift beyond Redux is a testament to our commitment to efficiency, user satisfaction, and the perpetual pursuit of optimisation.
 
-#### Conclusion: Crafting a Tailored Tech Stack
+## Conclusion: Crafting a Tailored Tech Stack
 
 As Chrome extension developers, adapting to evolving architectures is crucial. While Redux has its merits, manifest v3 prompted a reassessment. By addressing the unique needs of our extension and opting for efficient data and state handling, we’ve developed a more tailored and effective approach beyond Redux’s constraints.
 

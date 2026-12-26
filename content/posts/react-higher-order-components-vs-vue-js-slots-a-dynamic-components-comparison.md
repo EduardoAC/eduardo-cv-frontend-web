@@ -14,7 +14,7 @@ Recently, I faced the interesting challenge of customising the experience of a b
 
 So please fasten your seatbelts and put your tray table in the upright position. This will be an incredible journey you won’t want to miss.
 
-### The challenge
+## The challenge
 
 ![Deposit amount quick select on large devices](/images/blog/react-higher-order-components-vs-vue-js-slots-a-dynamic-components-comparison/deposit-quick-select-large-devices.png)
 
@@ -30,7 +30,7 @@ For this article, we will focus exclusively on the key-value pair and the challe
 
 At first glance, Vue.js and React components seem pretty similar. However, our goal here is to explore in more depth how each library tackles supporting passing a custom component to handle the label customisation, minimising RadioButtonGroup behaviour disruptions and supporting product requirements.
 
-### Design Considerations
+## Design Considerations
 
 To tackle this challenge effectively while minimising disruptions, we made the following key decisions:
 
@@ -41,13 +41,13 @@ To tackle this challenge effectively while minimising disruptions, we made the f
 
 For those interested in best practices, trade-offs, and the reasoning behind these decisions, refer to the Annexe section below.
 
-### The Solution
+## The Solution
 
 When we approach this problem with an open mind, we can see multiple ways to tackle dynamic components and customization in Vue.js and React. This article will explore how each library handles these challenges and compare their approaches.
 
 I’d like to mention that I received valuable support from great colleagues in finding these answers, but they’re not perfect. So, as you go through the solutions, please use your own judgment. If you have any improvements, feel free to leave a comment below; I’d love to hear your thoughts on how they can be improved. 👇
 
-### Solving this with VueJS
+## Solving this with VueJS
 
 VueJS 3 currently support two ways of providing this kind of customisation into the RadioButtonGroup component, both are different towards developer experience and value, so we will explore them to guide a holistic view of the alternatives.
 
@@ -83,11 +83,11 @@ Slots are more idiomatic and more powerful in Vue.js (you can pass anything from
 - Less Explicit: The lack of a clear render mechanism can be confusing to new Vue.js developers.
 - Requires More Setup: You must define the slot in the child and pass the custom content from the parent.
 
-### Solving This with React
+## Solving This with React
 
 React, unlike Vue.js, does not have a built-in slot system. Instead, it relies on **composition through ReactNode**, **render props**, or **higher-order components (HOCs)** to achieve similar levels of customization.
 
-#### Option 1: Using ReactNode as a Prop
+### Option 1: Using ReactNode as a Prop
 
 The simplest way to customise the label is to pass a ReactNode (JSX element) instead of a string.
 
@@ -120,7 +120,7 @@ The `RadioButtonGroup` component accepts a `renderLabel` function as a prop. The
 - More verbose than Vue slots.
 - Requires additional function calls, which can be slightly less performant.
 
-#### Option 3: Using Higher-Order Components (HOCs)
+### Option 3: Using Higher-Order Components (HOCs)
 
 A more advanced pattern in React is to **wrap** the RadioButtonGroup with an HOC that injects label customization logic:
 
@@ -150,7 +150,7 @@ In contrast, React provides more **flexibility** through **JSX, render props, an
 
 **React’s JSX** system, on the other hand, **allows for more direct composition**, meaning you can simply pass **ReactNodes** or **components** directly into the parent component without explicitly defining placeholders like Vue’s slots. The simplicity of this model often means less boilerplate and easier customizations in smaller applications, especially for developers familiar with JSX.
 
-### Final Thoughts
+## Final Thoughts
 
 When compared, **Vue.js** and **React** both offer powerful tools for component customisation, but they approach the task differently.
 
@@ -162,11 +162,11 @@ However, while coding **React’s broader architecture** naturally lead us towar
 
 Over the years, we have seen how the industry has evolved towards **clearer component interfaces,** as seen in modern UI libraries such as Ant Design and Material UI (Check the Annexe 👇 for more details). These libraries favour **composability and customisation** over deeply nested, all-inclusive components. Given the varied nature of web applications and the increasing demand for flexibility, **React’s approach tends to align better with modern UI component architecture trends**.
 
-### Annexe: Design Considerations
+## Annexe: Design Considerations
 
 As we tackle every problem we encounter in our daily lives, we must understand the context to provide effective solutions that consider our system's constraints. Otherwise, we will fix our particular issue but affect other developers and customers along the way.
 
-### Understanding the current architecture
+## Understanding the current architecture
 
 The mindset of DRY (Don’t repeat yourself) components where all the logic is self-contained has fallen out of favour because it presents the challenges towards flexibility, adaptability and maintainability as the component can be used in multiple different contexts, for instance, if RadioButtonGroup is used to display notifications, menus, navigation, etc.
 
@@ -182,7 +182,7 @@ These days, component libraries have moved towards a different philosophy, easy 
 
 As with most engineering decisions, there is no clear winner but rather trade-offs: DRY components will sacrifice flexibility to minimise boilerplate code, while KISS is the way around.
 
-### Scoping your change
+## Scoping your change
 
 While doing our work, we tend to improve things, but this can quickly increase the scope of changes we aim to make, leading to wasted engineering effort, frustration, and disagreement.
 
@@ -190,12 +190,12 @@ Hence, it’s vital to keep yourself grounded, particularly when you enter a new
 
 First, allow yourself to go through the brainstorming as your curiosity, passion and drive should always be encourage but take the time to write them down how things are and how you will do things in a piece of paper or document so you can take a step back when written to break it down in quick win and medium and short term solutions like I am doing on this article, I wanted to compare VueJS vs React but I am writing also about principles and philosophies towards better architect solutions and insights on how to approach this challenges.
 
-### Be mindful of the existing consumers.
+## Be mindful of the existing consumers.
 
 When you are altering any existing behavior, it is tempting to change the component in a way that fixes your issue. Still, you must always think about how other people will adopt the change and the importance of caring for them so always aim to be backwards compatible or minimise disruptions like React does within his ecosystem when function components replaced classes or hooks replaces classes lifecycles and avoid outcome like Angular 1 to 2 fiasco that drive a lot of developers away from a great framework.
 
 However, if you need to make a disruptive change, you must provide a clear path forward with examples, migration guides, and tools to enable them to do so. Expo is an excellent example of tooling for migrating between versions.
 
-### Document your decisions
+## Document your decisions
 
 While we were talking about scoping your change, it’s valuable to document what decisions and why you have taken them to add to your ticket or PR to allow others have the necessary context to provide effective feedback as it happens to you while you are looking into all the potential solutions, scope and context same it will be experience by people that are outside of the work that you have done so it could help them to trim the decision tree and get better perspective on what you achieving with you changes. 

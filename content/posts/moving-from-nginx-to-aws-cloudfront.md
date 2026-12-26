@@ -20,7 +20,7 @@ In this article, I will cover the reasons why this initiative was successful, in
 
 During this article, I will focus on the React ecosystem within Moneyfarm. For more context, check my previous article, [Moneyfarm web app, a brief evolution story](https://drive.google.com/a/moneyfarm.com/open?id=1LsCsgg4GJ0eG3S267_y5t5nCxxWVJBM5JXkuwRMaoPU), to understand better how Moneyfarm was organized on the Frontend side.
 
-#### Background
+## Background
 
 When I joined, the React Frontend ecosystem in Moneyfarm was heading into Micro-frontend architecture to have a set of more manageable applications capable of being deployed independently, allowing developers to release their features without affecting others.
 
@@ -35,7 +35,7 @@ After some analysis and keeping in mind that the company wasn’t planning on do
 - **Nginx setup required**: Since we are running an instance, we need to configure the OS to be able to serve the application assets.
 - **Not Cost-efficient**: The FE router must handle each proxy request for assets in every request to our Web App containers; we are talking around 2.2M requests last month with almost 100GB of data being transferred.
 
-#### Benefits of using CloudFront in Moneyfarm
+## Benefits of using CloudFront in Moneyfarm
 
 For Moneyfarm, this change brought tremendous value to three different areas:
 
@@ -60,7 +60,7 @@ Besides, the use of CDN by itself (Content Delivery Network) presents a few adva
 
 This change makes it more straightforward to manage our frontend ecosystem, allowing us to deliver new features more efficiently, help us to achieve better scaling, and keep a great customer experience with our growing amount of active customers.
 
-#### What does the transition look like?
+## What does the transition look like?
 
 The solution required us to make a progressive change in the right direction without radically changing our frontend architecture. Therefore, we continued using the FE router as the orchestrator of all the routes. Still, this time, we point to each application folder within the S3 bucket to fetch the “index.html”, configured to use our CDN network to retrieve all our static assets instead of going to the docker containers.
 
@@ -72,7 +72,7 @@ As you can see in the image above, we have reduced a significant portion of the 
 
 Through this change, we could observe that we simplified our frontend ecosystem by removing the multiple containers with folders in s3, bringing the benefits mentioned in the previous section and making it more maintainable with less effort and specialized knowledge required to support it.
 
-#### How did we accomplish this transition?
+## How did we accomplish this transition?
 
 The process is relatively straightforward and consists of the following steps:
 
@@ -83,7 +83,7 @@ The process is relatively straightforward and consists of the following steps:
 
 I will skip the three first steps since Amazon provides excellent [documentation](https://docs.aws.amazon.com/index.html?nc2=h_ql_doc_do_v). You can learn how to set up them or any equivalent store provider you pick. Therefore, I would focus only on creating the new pipeline flow.
 
-#### New pipeline structure
+## New pipeline structure
 
 ![Continuous delivery pipeline for CloudFront static asset deployments](/images/blog/moving-from-nginx-to-aws-cloudfront/cloudfront-deployment-pipeline.png)
 
@@ -108,7 +108,7 @@ Finally, we proceed to deploy into staging by injecting into our “index.html�
 
 This section aims to deploy the assets into the production environment only after verifying that they are available and injecting the configuration for production.
 
-#### Conclusion
+## Conclusion
 
 This change greatly benefited Moneyfarm and enabled us to grow more efficiently. As a frontend engineer, I learned that knowing DevOps provides you with great tools to make an impact.
 

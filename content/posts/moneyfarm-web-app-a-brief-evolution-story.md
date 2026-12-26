@@ -32,7 +32,7 @@ Finally, developers decided to start the migration to **ReactJS** at some point 
 
 These three separate apps, one per squad, were capable of deploying and running independently, still sharing part of the functionality through set common libraries, containing from the Routes to the Authentication flow. Indeed an architecture Inspired on the micro-frontends pattern using the FE router as the orchestrator of applications and API calls.
 
-#### The challenges
+## The challenges
 
 Moneyfarm incurred in this technical debt over the years due to different approaches brought at different points of time which those transitions had never managed to completion.
 
@@ -53,7 +53,7 @@ Consequently, this brought us the opportunity to push for a change in order to r
 
 This aligned with what the company had in mind and I must say that I enjoyed being supported on my passion to accomplish this huge task.
 
-#### Moneyfarm at the end of 2019
+## Moneyfarm at the end of 2019
 
 On our efforts last year we have achieved amazing milestones for the frontend ecosystem. A few of those accomplishments:
 

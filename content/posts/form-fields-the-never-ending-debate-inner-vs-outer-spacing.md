@@ -24,7 +24,7 @@ Form field component alternatives, inner or outer spacing
 
 The image doesn’t adhere to exact pixel measurements, but let’s clarify the key dimensions. Assume the label uses a 16px font size with a total height of 32px, including 8px spacing above and below. The subtext/feedback below the input has a 12px font size with 10px spacing on both the top and bottom. The input itself uses a 16px font size with a line height of 24px, along with 16px of vertical padding and a 1px solid border, resulting in a total height of 58px as displayed on the screen.
 
-### Spacing is not just an attribute but a component.
+## Spacing is not just an attribute but a component.
 
 Now that we have the overall context of how the component was initially composed let’s take a step back and think about what defines this component. We can consider the label, input, and subtext/feedback as three separate elements that conform to the text field experience, and no one will argue against this mindset. But what about spacing? Will you consider it part of the component or the form layout?
 
@@ -48,13 +48,13 @@ However, this approach introduces new considerations. For instance, what happens
 
 ![Contact form example showing how helper and error text can change layout height](/images/blog/form-fields-the-never-ending-debate-inner-vs-outer-spacing/contact-form-spacing-layouts.jpeg)
 
-### Inner vs. Outer Spacing Trade-offs
+## Inner vs. Outer Spacing Trade-offs
 
 We have explored the differences between inner and outer spacing and how they impact content. By now, you should have a clear understanding of what each approach entails: inner spacing, also known as padding, and outer spacing, also known as margin.
 
 Let’s dive deeper into the benefits and drawbacks of each approach.
 
-#### Outer Spacing
+### Outer Spacing
 
 **Pros:**
 
@@ -67,7 +67,7 @@ Let’s dive deeper into the benefits and drawbacks of each approach.
 *   Forces the outer container to make decisions based on the component’s nature rather than focusing on organising content.
 *   Requires the outer container to consider each field’s nature and data to make layout decisions, adding complexity to the design.
 
-#### Inner Spacing
+### Inner Spacing
 
 **Pros:**
 
@@ -79,7 +79,7 @@ Let’s dive deeper into the benefits and drawbacks of each approach.
 *   Requires more granular control of the layout flow and stricter criteria on what can be allowed within the component.
 *   Offers less flexibility in complex forms that require heterogeneous spacing for the same field type.
 
-### Conclusion
+## Conclusion
 
 Designing forms and fields within a design system requires careful consideration of spacing, layout, and feedback to create a seamless user experience. Throughout this article, we’ve explored the trade-offs between inner and outer spacing strategies, the importance of maintaining consistency, and the challenges of managing component behaviour in various states.
 

@@ -14,7 +14,7 @@ imageAlt: "Diagram showing language data syncing between a web app and browser e
 
 In previous articles, I went into an efficient implementation of internationalisation using [react-i18next](/blog/using-react-i18next-within-chrome-extension-manifest-v3) for browser extensions and discussed the usage of [event-driven models using messages](/blog/optimizing-chrome-extensions-state-and-communication-in-react), so I assumed you were already familiar with them. If you still need to read those, I encourage you to do so, as they set the groundwork for the content in this article.
 
-### Introduction
+## Introduction
 
 This article explores the implementation of real-time language synchronisation between a web app and a browser extension. The primary objective is to seamlessly share language preferences, with the potential to extend these principles to other information like credentials and user details.
 
@@ -28,7 +28,7 @@ The diagram above highlights our focus on a one-way synchronisation process from
 
 We are going towards a cookie-less world, but cookies remain a powerful tool to keep a state within the browser. If the requirements and complexity grow in maintaining the language as a cookie, we will explore alternative approaches in the future.
 
-### Cookie Implementation in Web App
+## Cookie Implementation in Web App
 
 Now that the scope of the article is clear let’s dive into implementing the cookie logic within the web application. To facilitate real-time language synchronisation, we start the process by creating a client-side cookie for language updates:
 
@@ -58,7 +58,7 @@ Now, let’s proceed to handle cookie notifications and event propagation for re
 
 ```gist:EduardoAC/1261f807ee1889c9c3625155fda08ade```
 
-### Message Handling in Content Scripts
+## Message Handling in Content Scripts
 
 We’ve successfully gone through updating the language and propagating it from our web application to our extension background script, sending an event updating the content script active tabs. Now, what’s left is to listen to these events and update the UI accordingly.
 

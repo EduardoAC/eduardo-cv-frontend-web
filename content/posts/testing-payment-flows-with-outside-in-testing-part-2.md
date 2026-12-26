@@ -252,7 +252,7 @@ This is why the strategy works.
 
 If we review the methodology described at Part 1 for Outside-In Testing Strategy, confidence comes from protecting journeys, not isolated units. In Player Cashier, that means the most valuable tests are the ones that preserve customer truth where the system meets the world.
 
-#### Key takeaways
+### Key takeaways
 
 * Confidence comes from protecting customer journeys, not just isolated units.
 * The Player Cashier testing strategy is shaped by four key boundaries: URL, feature flags, API, and adapters.

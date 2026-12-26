@@ -24,21 +24,21 @@ Consequently, before we discuss some of the different architectures you can use,
 
 Therefore, we explored multiple available solutions compatible with our current stack like `react-i18next`, `react-intl` or `fbt`, but I will focus only `react-i18next`. Feel free to comment if you are interested in an article comparing these packages.
 
-#### Architectural alternatives discarded
+## Architectural alternatives discarded
 
 I want to take some time to briefly explain some architectural alternatives considered before landing in our final architecture so that you could use the trade-offs involved that led us to the final architecture.
 
-#### Chrome.i18n API
+## Chrome.i18n API
 
 As with any architectural choice, we must balance every solution's pros and cons. In our case, we seek on the fly translations without developer involvement. Although Chrome.i18n provides a built-in solution, it will require a new release every time we want to update a copy. Therefore, this solution does not work for us.
 
-#### Setup only react-i18next in content-scripts
+## Setup only react-i18next in content-scripts
 
 For those unfamiliar with content scripts, behave as any other Web app, except for some peculiarities, so we can potentially implement react-i18next. Consequently, It will require just following the library [getting started](https://react.i18next.com/getting-started) steps to be ready to translate your extension.
 
 However, there are some drawbacks that I would like to highlight that make us discard the approach. Firstly, you need to set up CORS headers for any domain in your API request, as the origin will be determined for the user page where the extension runs. If you do so, ensure you have the proper security precautions. Secondly, you need to be aware each new tab or window will initialise your extension content script making separate requests to fetch translations.
 
-#### Final architecture with react-i18next
+## Final architecture with react-i18next
 
 In order to tackle the drawbacks described in the previous section, our final architecture aims to support on-the-fly translations, minimise the number of network requests and provide a great user experience by rendering the extension in the appropriate language.
 

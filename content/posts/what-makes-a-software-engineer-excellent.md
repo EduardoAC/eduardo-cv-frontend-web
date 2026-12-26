@@ -28,13 +28,13 @@ To help you understand, Fetch API was introduced before joining to Beacon, and i
 
 Looking for the root cause of the problem is an excellent exercise for us to challenge ourselves and help us to be more objectives on the decision-making process since our ultimate aim is delivering fast with confidence the features to achieve our business succeed.
 
-#### Become the best version of yourself
+## Become the best version of yourself
 
 Through my professional career, I tried to absorb the best qualities from the great software engineers; I have the pleasure to work with them.
 
 **Disclosure**: This are qualities and skills that I believe it makes you excel as a software engineer from my point of view, and they may be different for you.
 
-#### 1. Be proactive and not reactive
+## 1. Be proactive and not reactive
 
 I failed on multiple occasion to provide constructive discussion that helps us to find better solutions together.
 
@@ -42,13 +42,13 @@ I failed on multiple occasion to provide constructive discussion that helps us t
 
 How am I working to adopt this habit during any discussion? **Preparing myself ahead of time whatever it is possible the topic in question and try to form an objective that I can use to position myself during the session**. Organising your thoughts in advance will give you a solid foundation when you share your point of view, helping to have constructive discussions since you won’t be reacting to other opinions but exchanging ideas and point of view.
 
-#### 2. Think about the problem about all
+## 2. Think about the problem about all
 
 The best decision made comes from understanding what it is the problem that you are trying to solve. As human being, we are great when it comes to problem-solving with well-defined boundaries.
 
 [Sherlock](https://en.wikipedia.org/wiki/Sherlock_(TV_series)) (TV Series) illustrate this quite well and show us how understanding the problem bring clarity and make the solution trivial once it’s understood.
 
-#### 3. BUSINESS SUCCESS COME FIRST
+## 3. BUSINESS SUCCESS COME FIRST
 
 As software engineers, we tend to be passion individuals which an inherent curiosity for discovering and trying new things. However, it’s easy to get drag into improving our skillset over what it will be best for the company you are working for.
 
@@ -56,19 +56,19 @@ A software engineer needs to balance this properly be laser focus on the company
 
 Finally, it’s essential to recognise that any business, in general, will go through cycles during your time on the company, and there is always going to be the opportunity for getting better into specific skills.
 
-#### 4. OBSERVE AND LEARN NEW HABITS
+## 4. OBSERVE AND LEARN NEW HABITS
 
 Frequently, you will find people that proficient that is particularly good on a specific soft skill. Recently, I observed from a colleague during our conversations how he engages all the discussions with a genuine curiosity to understand what the person is sharing. This approach creates a safe environment to communicate my ideas; making our meetings more efficient and take better decisions to the point that I am always looking forward to the next opportunity to talk to them.
 
 So be brave and embrace habit that you fell it will help you to become the best version of yourself.
 
-#### 5. COMMUNICATION IS ALL
+## 5. COMMUNICATION IS ALL
 
 I learnt by hitting the wall many times that you cannot be the best engineer if you don’t communicate effectively. Your ideas are as good as the colleagues you can engage with them.
 
 In most of the companies, you will face situations where you need to discuss and agree in decisions as collective. Consequently, the ugly truth the best pitch will win the race and not the best idea. This is a critical skill to have and need to be leverage early on your professional career if you want to lead and make things better.
 
-#### Conclusion
+## Conclusion
 
 Personally, my life experiences drove to stand by these principles, genuinely are areas that I saw in work colleagues and friend over the years. They live close to my heart today and help me to become better every day.
 

@@ -16,7 +16,7 @@ One of my colleges hold that the right thing to do it’s use our suit to descri
 
 * * *
 
-### Scenario and case
+## Scenario and case
 
 This approach consider each of our suit as an scenario, a _hypothetical story to help the tester work through a complex problem or test system,_ where we build for test a specific piece of functionality in our code like a function, feature, component (React component), etc. _from now on i will use feature even can apply to multiples elements.
 
@@ -48,7 +48,7 @@ the inconveniences I see to this approach are
 *   Could potentially consume more time for small features trying to find all the scenarios to test.
 *   Need adapt mindset in this approach, _sometimes we tend to test what we see but not all domains are easy to model_
 
-### Component and features
+## Component and features
 
 We want to model our component or conceptual piece of logic to achieve our client requirements, **what is component testing?** _Component testing is a method where testing of each component in an application is done separately_.
 
@@ -81,7 +81,7 @@ However this also contains some inconveniences like
 
 ![Comparison of scenario-based tests and component-based tests in TDD](/images/blog/decoding-tdd-choices-scenarios-vs-components-unveiled/scenario-vs-component-testing-comparison.jpeg)
 
-### Conclusions
+## Conclusions
 
 Consequently, each approach have some good strengths and it makes sense to combine then in order to get the highest coverage in your tests. However, I recognise this article was more a personal reflexion of two really valid approach on my code review.
 

@@ -18,7 +18,7 @@ However, revisiting this topic by reading about other bloggers and their posts b
 
 In this article, I’ll share insights on using slugs, path parameters, and query parameters in web applications. These are key concepts in crafting clean, efficient URLs, and knowing when to use each one can significantly improve your frontend development and user experience.
 
-#### Understanding the Basics: URL Paths, Slugs, and Query Parameters
+## Understanding the Basics: URL Paths, Slugs, and Query Parameters
 
 ![Comparison of URL path segments and query parameters in a protected web app](/images/blog/guide-for-url-query-vs-path-parameters-in-protected-web-apps/url-path-vs-query-parameter-breakdown.webp)
 
@@ -30,7 +30,7 @@ When building API endpoints, the **URL path** (or slug) is often used to define 
 
 During my time at Zalando, I was part of the API chapter, where we had great guidelines for best practices in structuring these endpoints. These guidelines, still widely used in the industry, offer practical advice that can be applied to any web application, ensuring clarity and ease of use. They can be found [here](https://opensource.zalando.com/restful-api-guidelines/#urls).
 
-#### Why This Matters for Web Applications
+## Why This Matters for Web Applications
 
 Though much of this applies to APIs, the same principles are relevant for frontend development. **A well-structured URL path is more than just a technical necessity**, Google’s SEO algorithms use these paths to index and rank website content. **If done right, URLs can even give users a preview of the content before they click the link**. This is why search engines reward clean, well-organised URL structures.
 
@@ -38,7 +38,7 @@ But what about internal or credential-protected applications where SEO isn’t a
 
 Moreover, adhering to standard URL practices makes life easier for your development team. If your APIs and frontend follow consistent URL patterns, **your team won’t need to switch mental gears when moving between projects**. This consistency reduces confusion and helps avoid unnecessary complexity.
 
-#### Best Practices for URL Parameters
+## Best Practices for URL Parameters
 
 Adopting industry-standard practices is a smart move when building web applications, whether internal or external. Here are a few key takeaways:
 
@@ -47,7 +47,7 @@ Adopting industry-standard practices is a smart move when building web applicati
 3.  **Keep it simple**: Avoid overcomplicating your URL structures. Overly complex or custom URL formats can confuse users and developers alike, increasing both the cognitive load and the maintenance burden.
 4.  **SEO considerations**: While I won’t go into SEO specifics here, it’s worth noting that a well-structured URL can improve your site’s visibility in search engines. For a more in-depth comparison of URL parameters and slugs, I recommend reading articles like “[URL Parameters vs. URL Slugs: What’s the Difference?](https://angulardive.com/blog/url-parameters-vs-url-slugs-what-s-the-difference/)” by Jose Matos.
 
-#### Final Thoughts
+## Final Thoughts
 
 In conclusion, when building any web application—whether public-facing or internal—stick to standardised industry practices for structuring your URLs. Doing so reduces the cognitive load for both your users and your team and simplifies the adoption of third-party tools that assume standard patterns.
 
