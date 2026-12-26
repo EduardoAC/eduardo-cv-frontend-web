@@ -66,8 +66,9 @@ const element = (tagName: string, properties: Element['properties'], children: E
 const replacement = (node: Element, options: FeedHtmlOptions): Element | null | undefined => {
   if (DROP.has(node.tagName) || node.properties.hidden !== undefined) return null;
   const nodeClasses = classes(node);
-  // Themed images ship a light and a dark copy; CSS shows one. Keep the light copy.
-  if (nodeClasses.includes('snap-blog-image-theme-dark')) return null;
+  // Themed images ship a light and a dark copy, and narrow images a wide and a phone copy;
+  // CSS shows one. Keep the light and the wide copies.
+  if (nodeClasses.includes('snap-blog-image-theme-dark') || nodeClasses.includes('snap-blog-image-layout-narrow')) return null;
 
   if (nodeClasses.includes('snap-code-header')) {
     // Gists label code with a file name, which is worth keeping; a bare language name is not.

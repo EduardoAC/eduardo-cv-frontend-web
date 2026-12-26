@@ -40,6 +40,7 @@ export interface InlineImageMeta {
   title?: string;
   className: string;
   theme?: 'light' | 'dark';
+  layout?: 'wide' | 'narrow';
   width?: number;
   height?: number;
   format?: string;

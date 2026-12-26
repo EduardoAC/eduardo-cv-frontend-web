@@ -29,6 +29,16 @@ test('keeps the light copy of a themed image only', () => {
   expect(html).not.toContain('dark.webp')
 })
 
+test('keeps the wide copy of a narrow image only', () => {
+  const html = feedHtml(
+    '<span class="snap-blog-narrow-image"><img src="/wide.webp" class="snap-blog-image-layout-wide" alt="W">' +
+      '<img src="/wide-narrow.webp" class="snap-blog-image-layout-narrow" alt="N"></span>',
+  )
+
+  expect(html).toContain('wide.webp')
+  expect(html).not.toContain('wide-narrow.webp')
+})
+
 test('turns highlighted code into plain code and keeps a gist file name', () => {
   const block = (label: string) =>
     `<div class="snap-code-block"><div class="snap-code-header"><span class="snap-code-lang">${label}</span>` +

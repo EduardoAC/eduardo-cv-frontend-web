@@ -717,6 +717,28 @@ html[data-theme='dark'] .snap-blog-themed-image > .snap-blog-image-theme-dark {
   }
 }
 
+/* Figures with a phone layout show it below 640px, where the wide one is unreadable.
+   The hidden lazy variant stays unloaded and out of the accessibility tree. */
+.snap-blog-narrow-image {
+  display: block;
+}
+
+.snap-blog-narrow-image > .snap-blog-image-layout-narrow {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .snap-blog-narrow-image > .snap-blog-image-layout-wide {
+    display: none;
+  }
+
+  .snap-blog-narrow-image > .snap-blog-image-layout-narrow {
+    display: block;
+    max-inline-size: min(100%, 28rem);
+    margin-inline: auto;
+  }
+}
+
 /* Responsive adjustments for medium and small images */
 @media (min-width: 1024px) {
   .snap-blog-image-small {
