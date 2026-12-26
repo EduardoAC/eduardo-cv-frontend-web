@@ -12,6 +12,7 @@ interface ExperienceBlockProps {
   description: string;
   website?: string;
   logo?: string;
+  logoDark?: string;
   logoAlt?: string;
   articles?: { title: string; slug: string }[];
   technologies?: string[];
@@ -25,6 +26,7 @@ export default function ExperienceBlock({
   description,
   website,
   logo,
+  logoDark,
   logoAlt,
   articles = [],
   technologies = [],
@@ -39,12 +41,23 @@ export default function ExperienceBlock({
       <div className={styles.content}>
         <div className={styles.logo_container}>
           <Image
+            className={logoDark ? styles.logoLight : undefined}
             src={logo || '/images/defaultImage-optimized-1280.webp'}
             alt={logoAlt ?? company}
             width={60}
             height={60}
             sizes={EXPERIENCE_LOGO_IMAGE_SIZES}
           />
+          {logoDark && (
+            <Image
+              className={styles.logoDark}
+              src={logoDark}
+              alt=""
+              width={60}
+              height={60}
+              sizes={EXPERIENCE_LOGO_IMAGE_SIZES}
+            />
+          )}
         </div>
         <div className={styles.details}>
           <h4>

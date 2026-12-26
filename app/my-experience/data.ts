@@ -6,6 +6,8 @@ interface Experience {
   description: string;
   website?: string;
   logo?: string;
+  // A light-on-dark variant, for logos that disappear on the dark tile.
+  logoDark?: string;
   logoAlt?: string;
   articles?: { title: string; slug: string }[];
   technologies?: string[];
@@ -47,7 +49,8 @@ export const experienceList: Experience[] = [
         endDate: 'Present',
         company: 'The Mentoring Club & ADPList.org',
         position: 'Certified Mentor',
-        logo: '/images/companies/adplist-logo-light.png',
+        logo: '/images/mentor-profile/adplist-logo-light.png',
+        logoDark: '/images/mentor-profile/adplist-logo-dark.png',
         description: `<ul>
 <li>Fostered collaboration and knowledge-sharing among team members.</li>
 <li>Leveraged technical expertise to assist in problem-solving.</li>
