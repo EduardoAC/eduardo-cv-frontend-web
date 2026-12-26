@@ -104,17 +104,6 @@ $body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
   }
 }
 
-.eyebrow {
-  .container & {
-    color: var(--color-text-secondary);
-    font-size: 0.8125rem;
-    font-weight: 700;
-    line-height: 1.5;
-    letter-spacing: 0.075em;
-    text-transform: uppercase;
-  }
-}
-
 .answer {
   .container & {
     @include editorial.archive-lead-type {
@@ -142,6 +131,12 @@ $body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
     font-size: 0.875rem;
     line-height: 1.5;
   }
+}
+
+.intro {
+  display: grid;
+  gap: 0.85rem;
+  padding-block-start: 0.5rem;
 }
 
 .actions {
@@ -278,6 +273,34 @@ $body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
     a { display: block; font-weight: 600; }
     span { display: block; }
   }
+
+  // Below 48rem each row becomes a block, with every cell labelled by its column.
+  @media (max-width: 47.99rem) {
+    min-inline-size: 0;
+
+    thead { @include mixins.visually-hidden; }
+
+    tbody, tr, th, td { display: block; }
+
+    tbody th {
+      padding-block-end: 0.25rem;
+      background: var(--color-surface-subtle);
+      white-space: normal;
+    }
+
+    td {
+      padding-block: 0.6rem;
+      border-block-start: 0;
+
+      &::before {
+        content: attr(data-label);
+        display: block;
+        color: var(--color-text-heading);
+        font-size: 0.8125rem;
+        font-weight: 700;
+      }
+    }
+  }
 }
 
 .visuallyHidden { @include mixins.visually-hidden; }
@@ -313,6 +336,44 @@ $body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
 .metrics {
   @media (min-width: 40rem) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   @media (min-width: 64rem) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.boundary {
+  display: grid;
+  gap: 0.5rem;
+
+  h4 {
+    margin: 0 0 0.4rem;
+    color: var(--color-text-heading);
+    font-size: 1rem;
+  }
+
+  ul {
+    display: grid;
+    gap: 0.3rem;
+    margin: 0;
+    padding-inline-start: 1.25rem;
+  }
+
+  li {
+    color: var(--color-text-secondary);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+}
+
+.boundaryLists {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem $card-gap;
+  margin-block-start: 0.35rem;
+
+  > div {
+    padding-block-start: 0.85rem;
+    border-block-start: 1px solid var(--color-border-subtle);
+  }
+
+  @media (min-width: 40rem) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .verdict {
@@ -374,4 +435,6 @@ $body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
     font-size: $body-size;
     line-height: 1.6;
   }
+
+  span { display: block; }
 }

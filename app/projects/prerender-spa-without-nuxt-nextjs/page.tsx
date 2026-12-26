@@ -72,6 +72,8 @@ const strategies = [
   ] },
 ] as const;
 
+const strategyHeads = ['SPA', 'SSG wrapper around the SPA', 'SSR'];
+
 const companions = [
   ['edge', 'A local stand-in for CloudFront and S3 that runs the same CloudFront Function as production. It picks the prerendered file per market, locale and journey, with the SPA as the fallback.'],
   ['showcase', 'The host app. It races the six checkouts side by side, runs the lab with a slowed CPU and fills in what each option costs.'],
@@ -85,11 +87,18 @@ const customerView = [
   ['Who pays', 'The customer, in serial waits', 'The team: a build per page, and the handoff', 'Infrastructure: a server on every request, and a migration'],
 ] as const;
 
+const boundary = {
+  build: ['Market and locale', 'Journey: deposit or withdrawal', 'Translations and theme', 'Payment method layout'],
+  runtime: ['User session and balance', 'Feature flags and experiment arms', 'Method eligibility', 'Host channel: web, Android or iOS'],
+};
+
+const customerHeads = ['SPA', 'SSG wrapper', 'SSR (Nuxt or Next.js)'];
+
 const wrapperSteps = [
   ['The unchanged SPA', <>Each wrapper holds a byte-identical copy of its SPA’s <code>src/</code>, and CI fails if they drift. Everything the wrapper adds lives next to that copy, so the “no rewrite” claim is a check, not a promise.</>],
-  ['Build-time stand-ins', <>At build time there is no customer, so the wrapper renders neutral stand-ins: no session, no channel, a “checking” state instead of an empty account. If it varies per user or per session, it stays in the SPA.</>],
-  ['The client upgrade', <>In the browser, the wrapper swaps the stand-ins for live values in a fixed order, then mounts the live app over the prerendered page. The form stays disabled until then, so a tap can’t act on build-time data.</>],
+  ['Build-time stand-ins', <>At build time there is no customer, so the wrapper renders neutral stand-ins: no session, no channel, a “checking” state instead of an empty account. The boundary rule above decides what gets a stand-in.</>],
   ['The edge chooses the file', <>A CloudFront Function on viewer request reads the market from the host, the journey from the path and the locale from the query, and serves the matching prerendered page. Anything it doesn’t know gets the SPA.</>],
+  ['The client upgrade', <>In the browser, the wrapper swaps the stand-ins for live values in a fixed order, then mounts the live app over the prerendered page. The form stays disabled until then, so a tap can’t act on build-time data.</>],
 ] as const;
 
 const metrics = [
@@ -102,12 +111,13 @@ const metrics = [
   ['CLS', 'Cumulative Layout Shift: whether the page moves while it loads.'],
 ] as const;
 
+// Each article with one clause on why it matters next to the demo.
 const furtherReading = [
-  'frontend-infrastructure-at-scale-aws-s3-cloudfront-migration',
-  'the-initialisation-trap-in-typescript',
-  'from-release-candidates-to-continuous-deployment-player-cashier-journey',
-  'outside-in-testing-strategy-building-confidence-for-continuous-deployment',
-];
+  ['frontend-infrastructure-at-scale-aws-s3-cloudfront-migration', 'Owning the S3 and CloudFront delivery that an edge function depends on.'],
+  ['the-initialisation-trap-in-typescript', 'Modelling the not-ready-yet state honestly, the same problem the build-time stand-ins solve.'],
+  ['from-release-candidates-to-continuous-deployment-player-cashier-journey', 'Shipping a change like the wrapper in small, reversible steps.'],
+  ['outside-in-testing-strategy-building-confidence-for-continuous-deployment', 'Testing at the boundaries, the way the handoff tests check the wrapper.'],
+] as const;
 
 function TalkRow({ talks, lines }: { talks: Appearance[]; lines: string[] }) {
   const [first] = talks;
@@ -138,9 +148,9 @@ export default function PrerenderSpaPage() {
     const talks = ids.map(getAppearanceById).filter((talk): talk is Appearance => Boolean(talk));
     return talks.length ? [{ talks, lines }] : [];
   });
-  const reading = furtherReading.flatMap((slug) => {
+  const reading = furtherReading.flatMap(([slug, why]) => {
     const post = getPostMetaBySlug(slug);
-    return post ? [post] : [];
+    return post ? [{ post, why }] : [];
   });
   const structuredData = {
     '@context': 'https://schema.org',
@@ -171,10 +181,8 @@ export default function PrerenderSpaPage() {
 
       <header className={styles.hero}>
         <div className={styles.heroCopy}>
-          <p className={styles.eyebrow}>Open-source demo · MIT</p>
           <h1>{pageHeading}</h1>
           <p className={styles.answer}>Wrap the unchanged SPA in a separate build that renders one HTML page per market, locale and journey, serve those pages from the CDN you already have, and hand over to the live app in the browser.</p>
-          <p>This is prerendering, or static site generation (SSG), for an existing SPA: without Nuxt, without Next.js and without a rewrite. I built one fictional checkout, Prerender Pay, six ways in Vue and React, with vite-ssg on the Vue side and CloudFront Functions choosing the page at the edge. You can see what prerendering changes for LCP and the other Core Web Vitals, and how it compares with SSR, before you try it on your own app.</p>
           <div className={styles.actions}>
             <a className={styles.primary} href={repository}>Source code on GitHub</a>
             <a href={staticDemo}>Try the static demo</a>
@@ -184,8 +192,12 @@ export default function PrerenderSpaPage() {
         <figure className={styles.heroArt}>
           <Image src={heroImage.src} width={heroImage.width} height={heroImage.height} alt={heroImage.alt}
             sizes="(min-width: 78rem) 1168px, 92vw" preload />
-          <figcaption>The side by side race on the static demo, with a slowed network and CPU. The SSG wrapper’s form is already on screen, still disabled, while the SPA shows its skeleton.</figcaption>
+          <figcaption>The side by side race on the static demo, on slow 4G with the CPU slowed four times. The SSG wrapper’s form is already on screen, still disabled, while the SPA shows its skeleton.</figcaption>
         </figure>
+        <div className={styles.intro}>
+          <p>This is prerendering, or static site generation (SSG), for an existing SPA, with no rewrite. One fictional checkout, Prerender Pay, is built six ways in Vue and React, so you can compare its LCP and Core Web Vitals with SSR before you try it on your own app.</p>
+          <p>I built the demo because the talks argued for moving work to build time, and a claim about load time is easier to trust when you can rerun it on your own network. Building the same checkout six times showed me what the slides could only state: prerendering moves paint, not readiness. The form arrives sooner, but Pay still waits for the same live calls, so the SPA’s own start-up is still the work.</p>
+        </div>
       </header>
 
       <section className={styles.section} aria-labelledby="talks-title">
@@ -202,11 +214,11 @@ export default function PrerenderSpaPage() {
         <div className={styles.tableFrame} tabIndex={0} role="region" aria-labelledby="six-ways-caption">
           <table className={styles.table}>
             <caption id="six-ways-caption">Framework by rendering strategy, each linked to its folder on GitHub</caption>
-            <thead><tr><th scope="col">Framework</th><th scope="col">SPA</th><th scope="col">SSG wrapper around the SPA</th><th scope="col">SSR</th></tr></thead>
+            <thead><tr><th scope="col">Framework</th>{strategyHeads.map((head) => <th key={head} scope="col">{head}</th>)}</tr></thead>
             <tbody>
               {strategies.map(({ framework, cells }) => <tr key={framework}>
                 <th scope="row">{framework}</th>
-                {cells.map(([name, how]) => <td key={name}><a href={folder(name)}><code>{name}</code></a><span>{how}</span></td>)}
+                {cells.map(([name, how], index) => <td key={name} data-label={strategyHeads[index]}><a href={folder(name)}><code>{name}</code></a><span>{how}</span></td>)}
               </tr>)}
             </tbody>
           </table>
@@ -225,22 +237,36 @@ export default function PrerenderSpaPage() {
         <div className={styles.tableFrame} tabIndex={0} role="region" aria-labelledby="compare-caption">
           <table className={styles.table}>
             <caption id="compare-caption">What the customer sees and who pays, by rendering strategy</caption>
-            <thead><tr><th scope="col"><span className={styles.visuallyHidden}>Moment</span></th><th scope="col">SPA</th><th scope="col">SSG wrapper</th><th scope="col">SSR (Nuxt or Next.js)</th></tr></thead>
+            <thead><tr><th scope="col"><span className={styles.visuallyHidden}>Moment</span></th>{customerHeads.map((head) => <th key={head} scope="col">{head}</th>)}</tr></thead>
             <tbody>
               {customerView.map(([moment, ...cells]) => <tr key={moment}>
                 <th scope="row">{moment}</th>
-                {cells.map((cell) => <td key={cell}>{cell}</td>)}
+                {cells.map((cell, index) => <td key={cell} data-label={customerHeads[index]}>{cell}</td>)}
               </tr>)}
             </tbody>
           </table>
         </div>
-        <p>Prerendering moves paint, not readiness. The SSG wrapper puts the real form on screen first, but the same live calls still decide when Pay works, so the gap between the two is the part to watch. Shorten it the way you would speed up the SPA: fewer bytes, and fewer waits in a row.</p>
+        <p>The SSG wrapper puts the real form on screen first, but the same live calls still decide when Pay works, so the gap between the two is the part to watch. Shorten it the way you would speed up the SPA: fewer bytes, and fewer waits in a row.</p>
+        <div className={styles.boundary}>
+          <h3>Build time or runtime?</h3>
+          <p>If it varies per user or per session, it stays in the SPA.</p>
+          <div className={styles.boundaryLists}>
+            <div>
+              <h4>Known at build time: prerender it</h4>
+              <ul>{boundary.build.map((item) => <li key={item}>{item}</li>)}</ul>
+            </div>
+            <div>
+              <h4>Known only at runtime: keep it live</h4>
+              <ul>{boundary.runtime.map((item) => <li key={item}>{item}</li>)}</ul>
+            </div>
+          </div>
+        </div>
         <p className={styles.verdict}>Every option is valid, and none is free. The SSG wrapper is worth it when the content is predictable per market, locale and journey. In return you accept two places that define the payment UI, stubs for client-only SDKs, and the question “build time or runtime?” on every change.</p>
       </section>
 
       <section className={styles.section} aria-labelledby="wrapper-title">
         <h2 id="wrapper-title">How the wrapper works</h2>
-        <p>The Vue wrapper uses vite-ssg. The React wrapper uses a short prerender script with <code>renderToString</code>. Both follow the same four steps.</p>
+        <p>The Vue wrapper uses vite-ssg. The React wrapper uses a short prerender script with <code>renderToString</code>. Both follow the same four steps, in the order a request meets them.</p>
         <ol className={styles.steps}>
           {wrapperSteps.map(([title, body]) => <li key={title}>
             <h3>{title}</h3>
@@ -251,7 +277,7 @@ export default function PrerenderSpaPage() {
 
       <section className={styles.section} aria-labelledby="measure-title">
         <h2 id="measure-title">What you can measure</h2>
-        <p>The showcase gives you three experiments, each on its own page. The <strong>side by side race</strong> starts all six checkouts at once, for a market, locale, journey and network profile you choose. The <strong>lab run</strong> loads each checkout in its own browser with a slowed CPU and films it. <strong>What it costs</strong> sets the trade-offs against the build reports and your own runs.</p>
+        <p>The showcase gives you three experiments, each on its own page. The <a href={`${staticDemo}#/race`}>side by side race</a> starts the checkouts at once, for a market, locale, journey and network profile you choose. The <a href={`${staticDemo}#/lab`}>lab run</a> loads each checkout with a slowed CPU and films it. <a href={`${staticDemo}#/costs`}>What it costs</a> sets the trade-offs against the build reports and your own runs.</p>
         <dl className={styles.metrics}>
           {metrics.map(([name, meaning]) => <div key={name}><dt>{name}</dt><dd>{meaning}</dd></div>)}
         </dl>
@@ -262,13 +288,16 @@ export default function PrerenderSpaPage() {
         <h2 id="run-title">Run it yourself</h2>
         <p>You need Node 24 and pnpm 12. Run <code>corepack enable pnpm</code> if pnpm is missing.</p>
         <pre className={styles.code}><code>{'pnpm install\npnpm start'}</code></pre>
-        <p><code>pnpm start</code> builds everything, then serves the showcase at <code>http://localhost:8080</code>. To add the same wrapper to your own app, follow the step-by-step guide for <a href={`${folder('vue-ssg')}#add-ssg-to-your-own-vue-spa-step-by-step`}>a Vue SPA</a> or <a href={`${folder('react-ssg')}#add-ssg-to-your-own-react-spa-step-by-step`}>a React SPA</a>.</p>
+        <p><code>pnpm start</code> builds everything, then serves the showcase at <code>http://localhost:8080</code>. The code is MIT licensed. To add the same wrapper to your own app, follow the step-by-step guide for <a href={`${folder('vue-ssg')}#add-ssg-to-your-own-vue-spa-step-by-step`}>a Vue SPA</a> or <a href={`${folder('react-ssg')}#add-ssg-to-your-own-react-spa-step-by-step`}>a React SPA</a>.</p>
       </section>
 
       {reading.length > 0 && <section className={styles.section} aria-labelledby="reading-title">
         <h2 id="reading-title">Further reading</h2>
         <ul className={styles.reading}>
-          {reading.map((post) => <li key={post.slug}><Link href={`/blog/${post.slug}`} prefetch={false}>{post.title}</Link></li>)}
+          {reading.map(({ post, why }) => <li key={post.slug}>
+            <Link href={`/blog/${post.slug}`} prefetch={false}>{post.title}</Link>
+            <span>{why}</span>
+          </li>)}
         </ul>
       </section>}
     </div>
