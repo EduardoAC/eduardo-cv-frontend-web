@@ -7,8 +7,9 @@ import { trackSpeaker, type TalkScope } from '@/lib/speaker/analytics';
 import { useBrowserControls } from './useBrowserControls';
 import styles from './Speaker.module.scss';
 
-export function RecordingPanel({ recording, cover, coverCredit, title, scope, podcast = false }: {
+export function RecordingPanel({ recording, cover, coverCredit, title, scope, podcast = false, preloadCover = false }: {
   recording: AvailableRecording; cover?: SpeakerImage; coverCredit?: string; title: string; scope: TalkScope; podcast?: boolean;
+  preloadCover?: boolean;
 }) {
   const { ready } = useBrowserControls();
   const [loadPlayer, setLoadPlayer] = useState(false);
@@ -41,7 +42,7 @@ export function RecordingPanel({ recording, cover, coverCredit, title, scope, po
             ) : (
               <>
                 {cover && <Image src={cover.src} alt={cover.alt} width={cover.width} height={cover.height}
-                  sizes="(min-width: 1160px) 1060px, 92vw" />}
+                  sizes="(min-width: 1160px) 1060px, 92vw" preload={preloadCover} />}
                 {youtubeId && (
                   <button type="button" className={`${styles.control} ${styles.loadPlayer}`} disabled={!ready} onClick={() => {
                     setLoadPlayer(true);

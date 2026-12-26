@@ -150,6 +150,7 @@ export default function SpeakerPage() {
           <figure className={styles.introPhoto}>
             <Image
               src={introSpeakerImage}
+              preload
               {...getSiteImageDimensions(introSpeakerImage, {
                 width: 720,
                 height: 540,
