@@ -229,7 +229,7 @@ _Figure 8: The weekly P90 time until the Player Cashier was ready in Brazil._
 
 And that happened while the number of weekly deposits kept growing.
 
-The three critical path principles allowed us to improve performance in Brazil without compromising delivery in the other markets, by capturing simple actions such as removing blocking work, moving requests earlier and pre-rendering predictable work in advance.
+The three critical path principles let us improve performance in Brazil without compromising delivery in the other markets: remove blocking work, move requests earlier and pre-render predictable work.
 
 **No rewrite. No pause in delivery. Just a different look at the critical path.**
 
@@ -237,9 +237,7 @@ But what was important wasn't just the improvement. **It was how we got there.**
 
 ## How we got there
 
-Understanding our customer reality had led us to the result we were aiming for.
-
-So, moving forward, think about this: **Measure. Understand. Build. Repeat.**
+Understanding our customer reality led us to that result. The method behind it fits in four words: **Measure. Understand. Build. Repeat.**
 
 ![A loop of four steps. Measure: what the customer is actually experiencing; in Brazil, 16.8 seconds at P90 until the cashier was ready. Understand: the reality behind it; in Brazil, older devices, a slower network and a long critical path. Build: based on that evidence; in Brazil, remove it, move it earlier, move it out of runtime. Repeat: measure again; in Brazil, weekly P90 down to 2.4 seconds, 11 weeks in a row under 3 seconds. A dashed arrow labelled measure again leads from Repeat back to Measure. image-narrow](/images/blog/critical-path-principles-frontend-performance/measure-understand-build-repeat.webp)
 
@@ -250,11 +248,9 @@ _Figure 9: Measure, understand, build, repeat._
 - Build based on that evidence.
 - Then measure again.
 
-Because building isn't only about choosing the right technology.
-
 > Building is about understanding the reality that technology has to operate in.
 
-## Try it with your own application
+## Try it on your own application
 
 Here's a small exercise. Pick one journey in your application, ideally one where the customer already knows what they want to do. Write down every step that happens before they can do it.
 
@@ -272,7 +268,7 @@ To see the third one in action first, try [Prerender Pay](/projects/prerender-sp
 - [Load each one with a slowed CPU](https://eduardoac.github.io/prerender-spa-without-nuxt-nextjs/#/lab) and watch when the form appears and when Pay works.
 - [See what each option costs](https://eduardoac.github.io/prerender-spa-without-nuxt-nextjs/#/costs), and who pays for it.
 
-Watch the gap between seeing the form and being able to pay. We'll come back to it in the next article. And once you've tried the exercise, I'd be curious to know which step surprised you the most.
+Watch the gap between seeing the form and being able to pay. Once you've tried the exercise, I'd be curious to know which step surprised you the most.
 
 ## Final thought
 
@@ -280,6 +276,6 @@ Looking back, the architecture we launched with was not wrong. It allowed us to 
 
 That is what Brazil gave us. We went looking for something broken and we found an application doing reasonable things, one after the other, while somebody waited to pay.
 
-In the next article, I'll go back to the question we left open. If part of your application can be prepared before the customer arrives, how do you decide which part? And if your page appears a second sooner, does that mean your customer can pay a second sooner?
+In the next article, I'll come back to the gap between seeing the form and being able to pay. If part of your application can be prepared before the customer arrives, how do you decide which part? And if your page appears a second sooner, does that mean your customer can pay a second sooner?
 
 *This article is based on [the talk I gave at React Alicante](/speaker/optimising-payment-frontend-critical-path-from-16s-to-under-3s), where you can also watch the recording and explore the slides.*
