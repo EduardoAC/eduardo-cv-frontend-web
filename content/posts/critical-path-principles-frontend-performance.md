@@ -221,9 +221,9 @@ And we did that without rewriting the application or moving it to server-side re
 
 ## What changed in Brazil?
 
-**Together, these three principles allowed us to improve Brazil’s performance without compromising delivery of the other markets.**
+**Together, these three principles allowed us to improve Brazil's performance without compromising delivery of the other markets.**
 
-Over the following year, working along side with the other markets delivery the improvements brough over time allow drastically improve the time for the player cashier to be ready in Brazil went from around 16 seconds at the 90th percentile to under three seconds.
+Over the following year, working alongside the delivery of the other markets, the improvements we brought in over time drastically reduced the time for the Player Cashier to be ready in Brazil, from around 16 seconds at the 90th percentile to under three seconds.
 
 ![A line chart of the weekly 90th percentile time until the Player Cashier was ready in Brazil, on the web, from June 2025 to July 2026. It sits between 15.6 and 17.1 seconds in June, is 16.8 seconds at the starting point in July 2025, drops to 8.6 seconds in September 2025 in the first major step-change, and stays between about 6 and 7 seconds until May 2026. On 7 May 2026, with static site generation fully rolled out, moving work out of runtime, it falls towards 4 seconds, and on 20 May 2026, with the API loading moved earlier, it crosses into the target zone under 3 seconds. It ends at 2.4 seconds, after 11 weeks in a row under 3 seconds. Behind the line, a grey area shows the trend of weekly approved deposits, without a scale, which grows over the same period. image-narrow](/images/blog/critical-path-principles-frontend-performance/result-in-brazil-weekly-p90.webp)
 
@@ -231,7 +231,14 @@ _Figure 8: The weekly P90 time until the Player Cashier was ready in Brazil._
 
 The three critical path principles allowed us to improve performance in Brazil without compromising delivery in the other markets, by capturing simple actions such as removing blocking work, moving requests earlier and pre-rendering predictable work in advance.
 
-Thanks to these efforts, we delivered a great outcome without having to rewrite the application or stop delivering to the other markets.
+But what was important wasn’t just the improvement. **It was how we got there.**
+
+## How we got there
+
+Understanding our customer reality had led us to the result we were aiming for.
+
+So, moving forward, think about this:
+
 
 ## Try it with your own application
 
