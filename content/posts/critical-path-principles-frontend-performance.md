@@ -94,50 +94,58 @@ However, the customer reality measured in Brazil have shown us was showing us th
 1. Many customers where using older devices with low CPU and low Memory
 2. We looked at the network, Round-Trip Time (RTT) was almost twice than Europe and Time To First Byte (TTFB) up to 2.5x slower
 
-That was the moment when we stopped looking at Brazil and started looking at the cost of our own architecture.
+There was the moment with those constraints clear, we started looking at the cost of our own architecture.
 
 ## What does the application need to do before the customer can use it?
-
-We had been thinking about the cashier as something that loads. When we followed what happens between the moment a customer opens it and the moment they can use it, we found four initialisation phases, one after the other:
-
-![The Player Cashier startup as eight numbered steps across five lanes: the parent app, the cashier, the CDN, our APIs and LaunchDarkly, which is external. Phase 1, bootstrap: the parent app opens the iframe or WebView, index.html arrives from the CDN, then main-{hash}.js and css-{hash}.css load in parallel. Phase 2, sync: the cashier asks the parent app for its settings and waits for the session, market, language and currency. Phase 3, retrieve: the feature flags from LaunchDarkly, the customer data from our APIs and the translations from the CDN load in parallel, and the cashier waits for all three. Phase 4, resolve and compose: the cashier sets up and chooses the payment options, loads the form wrapper and every payment option in parallel, waits for all of them and composes the page. Only then is it ready. One line marks the critical path through the slowest step of each group. The diagram is illustrative, not to scale. image-narrow](/images/blog/critical-path-principles-frontend-performance/critical-path-initialisation-sequence.webp)
-
-_Figure 3: The initialisation sequence of the Player Cashier._
-
-Each phase waits for the one before it, so the customer pays for all of them in sequence.
-
-1. **Bootstrap.** The HTML and the JavaScript arrive, and the application starts inside its iframe or WebView.
-2. **Sync with the parent.** The cashier asks the application around it for its context: the session, the market, the language and the currency.
-3. **Retrieve the data.** Feature flags, backend requests and translations, all running side by side.
-4. **Resolve and compose.** We work out which payment options are available, fetch their assets and put the final experience together.
-
-Look at any of those phases on its own in a pull request and you would probably approve it. The iframe needs its context because we isolated it from the page. The flags are there because payment providers have outages. The options are resolved at the end because they depend on everything that came before.
-
-The problem was the compounded effect of processing time and network latency across the whole path.
-
-Imagine five steps that wait for each other, each costing one round trip. With a round trip of 20 milliseconds, a customer pays 100 milliseconds for that sequence. With a round trip of 100 milliseconds, they pay half a second for exactly the same code. And that's before we count what an older phone needs to do with every response.
-
-Running things in parallel helps, but only up to a point, because a group of parallel requests takes as long as its slowest member. In Brazil, we saw the feature flags in phase three take anywhere from 300 milliseconds to 15 seconds to resolve. It didn't matter how quickly the backend and the translations had answered. The customer was still waiting for the flags.
-
-Brazil didn't increase the complexity of our application. It made the cost of that complexity impossible to ignore.
-
-### So, what is the critical path?
 
 If you've worked on web performance before, you've probably come across the critical rendering path, which describes [the steps the browser takes to convert HTML, CSS and JavaScript into pixels](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Critical_rendering_path). It's an excellent way of understanding what happens before the first render.
 
 However, in a single-page application the first render is quite often a loading skeleton, and nobody has ever completed a payment with a loading skeleton. 😅
 
-So throughout this series, when I talk about the critical path, I mean something slightly wider: **everything that stands between the customer and a page they can actually use**. In our case, all four phases were on it.
+So throughout this series, when I talk about the critical path, I mean something slightly wider: **everything that stands between the customer and a page they can actually use**.
+
+So what stood between our customers in Brazil and a usable Player Cashier?
+
+When I investigated it, I found that it wasn't a single load. It was four initialisation phases:
+1. We **bootstrap** the player cashier by rendering the iFrame or WebView.
+2. We **sync with the parent application** to extract the execution context.
+3. We **retrieve the necessary data** from the APIs, feature flags and translations.
+4. We **resolve the payment options** by fetching the assets and composing the final payment experience for the customer.
+
+Each phase waits for the one before it, so the customer pays for all of them in sequence.
+
+![The Player Cashier startup as eight numbered steps across five lanes: the parent app, the cashier, the CDN, our APIs and LaunchDarkly, which is external. Phase 1, bootstrap: the parent app opens the iframe or WebView, index.html arrives from the CDN, then main-{hash}.js and css-{hash}.css load in parallel. Phase 2, sync: the cashier asks the parent app for its settings and waits for the session, market, language and currency. Phase 3, retrieve: the feature flags from LaunchDarkly, the customer data from our APIs and the translations from the CDN load in parallel, and the cashier waits for all three. Phase 4, resolve and compose: the cashier sets up and chooses the payment options, loads the form wrapper and every payment option in parallel, waits for all of them and composes the page. Only then is it ready. One line marks the critical path through the slowest step of each group. The diagram is illustrative, not to scale. image-narrow](/images/blog/critical-path-principles-frontend-performance/critical-path-initialisation-sequence.webp)
+
+_Figure 3: The initialisation sequence of the Player Cashier._
+
+Look at any of those phases on its own in a pull request and you would probably approve it:
+- The iframe needs its context because we isolated it from the page. 
+- The flags are there because payment providers have outages.
+- The options are resolved at the end because they depend on everything that came before.
+
+The problem wasn't any individual initialisation phase but **the compounded effect of processing time and network latency across the whole critical path**.
+
+Now, visually those phases that wait for each other, each costing one round trip.
+- With a round trip of 20 milliseconds, a customer pays 100 milliseconds for that sequence.
+- With a round trip of 100 milliseconds, they pay half a second for exactly the same code. 
+
+And that's before we count what an older phone needs to do with every response.
+
+Running things in parallel helps, but only up to a point, because a group of parallel requests takes as long as its slowest member. 
+
+**Brazil didn't increase the complexity of our application. It made the cost of that complexity impossible to ignore.**
 
 ## The question that led to the principles
 
-At this point we knew where the time was going, and we also knew what we couldn't do about it.
+Knowing the root cause was only half the problem. The other half was what we could and couldn't do about it.
 
-We had launched three markets and we still had three to go. All of them shared the same application, and it kept evolving while customers were using it. Brazil was the exception from a performance point of view, but it was also our largest market, so we couldn't ignore it and we couldn't put everything else on hold for it either.
+We had launched three markets, and we still had three to go. All of them shared the same application, and it kept evolving while customers were using it. Brazil was the exception from a performance point of view, but it was also our largest market, so we couldn't ignore it, and we couldn't put everything else on hold for it either.
 
-How could we improve the performance in Brazil without compromising the delivery of the other markets?
+That left us with one question:
 
-We needed something that would help us decide what to change, one step at a time. That's where the critical path principles came in.
+**How could we improve Brazil's performance without compromising delivery for the other markets?**
+
+We needed a way to decide what to change, one step at a time, without stopping everything else. That's where the critical path principles came in.
 
 ## The critical path principles
 
