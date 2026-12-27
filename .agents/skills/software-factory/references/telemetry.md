@@ -19,6 +19,7 @@ Hooks capture token usage. The model never tallies it.
 - **Price weights:** `.ai-execution-telemetry.json` sets the Anthropic cache-read weight to 0.05 (Opus and Sonnet 5.5). Change it with the serving model.
 - **Other repositories:** `scripts/factory/capture-external.mjs` captures the owner's other repos into `~/.software-factory/external/<repo>/`, never into this ledger, so public analytics stay about this site. Hook it from that repo's git-ignored `.claude/settings.local.json` (`... capture-external.mjs hook`); `backfill <repo>` indexes stored transcripts; `report <repo>` prints prompts, tokens and USD per day.
 - **Health:** `npm run factory:capture:health -- --accept-errors` acknowledges reviewed failure lines, and only when nothing was lost. A Stop with a stale transcript path finds the relocated transcript by session id.
+- **Shared store, older hooks:** live hooks run the main checkout's code against the same private store. Until a branch merges, write nothing there (cards, config, checkpoints) that the main checkout's code rejects; park it and register it after the merge.
 - **Retention:** user `~/.claude/settings.json` keeps transcripts 365 days (`cleanupPeriodDays`) so adapter bumps can re-index them.
 - **Status line (optional, user setting):** `cat ~/.software-factory/telemetry/last-prompt.txt`.
 
