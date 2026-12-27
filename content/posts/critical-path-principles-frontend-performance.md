@@ -82,30 +82,17 @@ So we went back to the data, because from the system's point of view, we thought
 
 - **CDN:** the cache hit rate was above 99.5%.
 - **Assets:** they were immutable and cached.
+- **S3:** in the correct region South America to reduce origin latency
 
-On paper, there was very little to complain about.
-
-And yet, customers were waiting. When we looked at how people in Brazil were opening the cashier, we found that more than one in four of the web loads we captured in Brazil, 26.4%, came from Android 13 or earlier, many of them older devices with low CPU and low memory.
+On paper, our infrastructure in the player cashier there was very little to complain about, and yet, customers were waiting. When we looked at how people in Brazil were opening the cashier, we found that more than one in four of the web loads we captured in Brazil, 26.4%, came from Android 13 or earlier, many of them older devices with low CPU and low memory.
 
 ![Two panels on the customer reality in Brazil. Devices: 26.4% of web loads, more than one in four, ran on Android 13 or earlier, 37.1% on Android 14 or later, 33.2% on iOS and the rest on other systems. Network at the 90th percentile: the round-trip time was 59 milliseconds in Europe and 106 in Brazil, 1.8 times as long, and the time to first byte was 56 to 75 milliseconds in Europe and 190 to 389 in Brazil, at least 2.5 times as long. image-narrow](/images/blog/critical-path-principles-frontend-performance/customer-reality-in-brazil.webp)
 
 _Figure 2: The customer reality in Brazil, by device and network._
 
-Every one of those metrics was answering a question about our system. None of them was answering a question about the person on the other side of the screen. We knew the CDN was healthy. What those dashboards couldn't tell us was which part of the startup was blocking our customers, or how their device and their connection changed the picture.
-
-Knowing that something is slow does not tell you why it is slow.
-
-So instead of jumping into solutions, we tried to ask a better question: what does the customer reality in Brazil tell us?
-
-## The customer reality in Brazil
-
-The first signal was the devices. On the older phones behind that 26.4%, every kilobyte of JavaScript takes longer to parse and every blocking step costs more than it does on the laptop where we wrote the code.
-
-The second signal was the network. The round-trip time at the 90th percentile was 106 milliseconds in Brazil, compared with 59 in Europe, and the time to first byte was at least two and a half times as long.
-
-That's slower, of course, but it's worth pausing for a second here. How do you get from 106 milliseconds to 16 seconds?
-
-You don't, unless you pay for that round trip again and again.
+However, the customer reality measured in Brazil have shown us was showing us the following signals:
+1. Many customers where using older devices with low CPU and low Memory
+2. We looked at the network, Round-Trip Time (RTT) was almost twice than Europe and Time To First Byte (TTFB) up to 2.5x slower
 
 That was the moment when we stopped looking at Brazil and started looking at the cost of our own architecture.
 
