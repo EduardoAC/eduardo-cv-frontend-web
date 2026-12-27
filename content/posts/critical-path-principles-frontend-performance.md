@@ -19,7 +19,7 @@ At what point do you start wondering whether something is broken? At what point 
 
 In July 2025, that was the reality for some of our customers in Brazil. We had just finished rolling out our extracted payment experience when we saw a surge of loads exceeding our 10-second performance budget, which raised some concerns that required further exploration. During that time, Sentry traces and our internal monitoring metrics showed that loading times were higher than expected, reaching up to 16.8 seconds at the 90th percentile for the Player Cashier to be ready.
 
-As I am preparing my talk for 26 January 2027 at JS Monthly, where I tackle the third critical principle in depth, I thought it would be valuable to share some of the history behind the principle, as it expands on [the story I told in twelve minutes at React Alicante](/speaker/optimising-payment-frontend-critical-path-from-16s-to-under-3s).
+I'm preparing a talk for AI + JS Monthly London on 26 January 2027, where I'll cover the third critical path principle in depth. Before that, I wanted to share the history behind the principles, which expands on [the story I told in twelve minutes at React Alicante](/speaker/optimising-payment-frontend-critical-path-from-16s-to-under-3s).
 
 Therefore, I'd like to spend some time reflecting on how I got to the critical path principles, linked to the other content I have written about the Player Cashier on my blog over the past year and a half, because understanding it turned out to be the most valuable part of the work.
 
@@ -82,7 +82,7 @@ So we went back to the data, because from the system's point of view, we thought
 
 - **CDN:** the cache hit rate was above 99.5%.
 - **Assets:** they were immutable and cached.
-- **S3:** in the correct region South America to reduce origin latency
+- **S3:** it was in the South America region, to reduce origin latency.
 
 On paper, our infrastructure in the player cashier there was very little to complain about, and yet, customers were waiting. When we looked at how people in Brazil were opening the cashier, we found that more than one in four of the web loads we captured in Brazil, 26.4%, came from Android 13 or earlier, many of them older devices with low CPU and low memory.
 
@@ -90,11 +90,12 @@ On paper, our infrastructure in the player cashier there was very little to comp
 
 _Figure 2: The customer reality in Brazil, by device and network._
 
-However, the customer reality measured in Brazil have shown us was showing us the following signals:
-1. Many customers where using older devices with low CPU and low Memory
-2. We looked at the network, Round-Trip Time (RTT) was almost twice than Europe and Time To First Byte (TTFB) up to 2.5x slower
+The customer reality we measured in Brazil showed two signals:
 
-There was the moment with those constraints clear, we started looking at the cost of our own architecture.
+1. Many customers were using older devices with low CPU and low memory.
+2. On the network, the round-trip time (RTT) was almost twice as long as in Europe, and the time to first byte (TTFB) was at least 2.5 times as long.
+
+With those constraints clear, we started looking at the cost of our own architecture.
 
 ## What does the application need to do before the customer can use it?
 
@@ -171,7 +172,7 @@ At the time, we had a single payment option in Brazil for deposits and withdrawa
 
 **Do we keep every customer waiting for an exception, or do we trust the backend to validate whether their payment can go ahead when it matters?**
 
-We chose the second. The check still existed, but it was no longer blocking the customer rendering.
+We chose the second. The check still existed, but it was no longer blocking what the customer saw.
 
 ![Two startup timelines of the Player Cashier, before and after. Before, the cashier runs bootstrap and sync, then waits in phase three for the feature flags, the backend and the translations, with the feature flags taking up to 15 seconds, and only then composes the page and is ready. After, the feature flag block is crossed out and marked as checked at payment, so phase three ends when the backend answers and the cashier is ready earlier. The timelines are illustrative, not to scale. image-narrow](/images/blog/critical-path-principles-frontend-performance/remove-it-feature-flags-before-after.webp)
 
@@ -185,7 +186,7 @@ But not every request can be removed. Some data is necessary for the customer to
 
 At first, those requests sat in the initialisation path as part of phase three. Under those conditions, **the network became the bottleneck.**
 
-So the question is: **Can we make them earlier?**
+So the question is: **Can we start them earlier?**
 
 First, we moved them into the parent application. **This allowed the requests to start while the Player Cashier was loading.** That improved the experience, but there was still a synchronisation point. If the customer reached the cashier before the data was ready, they still had to wait.
 
@@ -203,13 +204,13 @@ But does all of this really need to happen at runtime? That's where our last pri
 
 ### If it doesn't need to happen at runtime, move it out of runtime
 
-At that point, the Player Cashier was a single-page application. But much of the initial experience was predictable. We knew the market, the language, and the route before the customer arrived.
+At that point, the Player Cashier was a single-page application. But much of the initial experience was predictable. We knew the market, the language and the route before the customer arrived.
 
 So, instead of doing everything at runtime, **we pre-rendered those predictable parts.**
 
-Then we resolved the experience at the edge based on the market, language, and route, and only fetched the correct pre-rendered assets.
+Then we resolved the experience at the edge based on the market, language and route, and only fetched the correct pre-rendered assets.
 
-The dynamic initialization still continued in parallel, but the predictable work was no longer blocking the customer.
+The dynamic initialisation still continued in parallel, but the predictable work was no longer blocking the customer.
 
 ![Two startup timelines of the Player Cashier across three lanes: build time, parent page and cashier. Before, the cashier loads the translations and composes the first screen at runtime, after bootstrap and sync. After, the translations and the first screen are prepared at build time, so the first screen is visible as soon as the deposit page opens while the cashier bootstraps, syncs and takes over, and the cashier is ready earlier. The timelines are illustrative, not to scale. image-narrow](/images/blog/critical-path-principles-frontend-performance/move-it-out-of-runtime-first-screen-before-after.webp)
 
