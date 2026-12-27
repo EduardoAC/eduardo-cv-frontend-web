@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import styles from './BlogFigureDialog.module.scss';
 
 interface BlogFigureDialogProps {
@@ -69,19 +69,18 @@ export default function BlogFigureDialog({ rootId }: Readonly<BlogFigureDialogPr
         return;
       }
 
-      // The dialog returns focus to this button when it closes, also after a click on the image.
+      // The dialog returns focus to this button when it closes.
       button.focus({ preventScroll: true });
       setFigure(expanded);
       dialog.current.showModal();
       close.current?.focus();
     };
 
+    // Only the icon opens the dialog: a tap on the figure itself must stay free for scrolling.
     const onClick = (event: MouseEvent) => {
-      const target = event.target instanceof Element ? event.target : null;
-      const button = target?.closest<HTMLButtonElement>('.snap-blog-image-expand')
-        ?? target?.closest('.snap-blog-image-layout-wide')?.parentElement?.querySelector<HTMLButtonElement>('.snap-blog-image-expand');
+      const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('.snap-blog-image-expand') : null;
 
-      if (button && event.button === 0) {
+      if (button && root.contains(button)) {
         event.preventDefault();
         open(button);
       }
@@ -129,9 +128,10 @@ export default function BlogFigureDialog({ rootId }: Readonly<BlogFigureDialogPr
             alt={figure.alt}
             width={figure.width}
             height={figure.height}
-            sizes={actualSize ? `${figure.width}px` : 'min(96vw, 120rem)'}
+            sizes={actualSize ? `${figure.width}px` : `(max-width: 639px) ${Math.round(figure.width / 2)}px, min(96vw, 120rem)`}
             decoding="async"
-            style={actualSize ? { inlineSize: figure.width } : undefined}
+            // Phones show the wide figure at half its source width, a readable size to pan.
+            style={{ '--figure-readable-size': `${Math.round(figure.width / 2)}px`, ...(actualSize ? { inlineSize: figure.width } : {}) } as CSSProperties}
           />
         </div>
       )}

@@ -719,12 +719,21 @@ html[data-theme='dark'] .snap-blog-themed-image > .snap-blog-image-theme-dark {
 
 /* Figures with a phone layout show it below 640px, where the wide one is unreadable.
    The hidden lazy variant stays unloaded and out of the accessibility tree.
-   The wide variant is capped at 60rem so diagrams keep a readable height; Expand
-   opens the full source. */
+   The wide variant is capped at 60rem so diagrams keep a readable height, and the
+   phone layout at 28rem. The expand icon sits in the figure's top-right corner. */
 .snap-blog-narrow-image {
+  position: relative;
   display: block;
   max-inline-size: min(100%, 60rem);
   margin-inline: auto;
+}
+
+.snap-blog-narrow-image > .snap-blog-image {
+  margin-block: 0;
+}
+
+.snap-blog-narrow-image > .snap-blog-image-layout-wide {
+  display: block;
 }
 
 .snap-blog-narrow-image > .snap-blog-image-layout-narrow {
@@ -732,15 +741,33 @@ html[data-theme='dark'] .snap-blog-themed-image > .snap-blog-image-theme-dark {
 }
 
 @media (max-width: 639px) {
+  .snap-blog-narrow-image {
+    max-inline-size: min(100%, 28rem);
+  }
+
   .snap-blog-narrow-image > .snap-blog-image-layout-wide {
     display: none;
   }
 
   .snap-blog-narrow-image > .snap-blog-image-layout-narrow {
     display: block;
-    max-inline-size: min(100%, 28rem);
-    margin-inline: auto;
   }
+}
+
+/* The figure's caption sits just under it, whether it is an italic line in the same
+   paragraph, after the line break Markdown keeps there, or the only content of the next one. */
+.snap-markdown-content p:has(> .snap-blog-narrow-image):has(+ p > em:only-child) {
+  margin-block-end: 0.65rem;
+}
+
+.snap-blog-narrow-image + br {
+  display: none;
+}
+
+.snap-blog-narrow-image + em,
+.snap-blog-narrow-image + br + em {
+  display: block;
+  margin-block-start: 0.65rem;
 }
 
 /* Responsive adjustments for medium and small images */

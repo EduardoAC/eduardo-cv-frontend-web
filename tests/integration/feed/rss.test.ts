@@ -33,12 +33,13 @@ test('keeps the wide copy of a narrow image only, without its Expand button', ()
   const html = feedHtml(
     '<span class="snap-blog-narrow-image"><img src="/wide.webp" class="snap-blog-image-layout-wide" alt="W">' +
       '<img src="/wide-narrow.webp" class="snap-blog-image-layout-narrow" alt="N">' +
-      '<button type="button" class="snap-blog-image-expand" data-expand-src="/wide.webp" data-expand-width="2600" data-expand-height="1400">Expand</button></span>',
+      '<button type="button" class="snap-blog-image-expand" aria-label="Expand figure" data-expand-src="/wide.webp" data-expand-width="2600" data-expand-height="1400">' +
+      '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h6v6"/></svg></button></span>',
   )
 
   expect(html).toContain('wide.webp')
   expect(html).not.toContain('wide-narrow.webp')
-  expect(html).not.toMatch(/Expand|data-expand/)
+  expect(html).not.toMatch(/Expand|data-expand|<svg/)
 })
 
 test('turns highlighted code into plain code and keeps a gist file name', () => {

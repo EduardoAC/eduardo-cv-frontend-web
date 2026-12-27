@@ -213,6 +213,9 @@ const THEMED_IMAGE_SIZES = '(min-width: 1024px) 832px, 100vw';
 const NARROW_IMAGE_SIZES = 'min(100vw, 448px)';
 // Matches the 60rem cap on .snap-blog-narrow-image, which holds its wide variant.
 const WIDE_LAYOUT_SIZES = '(min-width: 1024px) 960px, 100vw';
+// Two arrows pointing out to opposite corners.
+const EXPAND_ICON =
+  '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg>';
 
 const getInlineSizes = (sizeHint, fallbackSizes) => {
   if (sizeHint === 'image-small') {
@@ -456,9 +459,9 @@ const renderMarkdownToHtml = async ({ slug, title, rawContent, inlineAssetMap, m
         throw new Error(`Narrow image in ${slug} needs local wide and narrow variants: ${source}, ${narrowSource}`);
       }
 
-      // The wide variant is capped below its source size, so Expand opens the full source in a dialog.
+      // The wide variant is capped below its source size, so the corner icon opens the full source in a dialog.
       const wideAsset = inlineAssetMap.get(source);
-      const expand = `<button type="button" class="snap-blog-image-expand" data-expand-src="${escapeAttribute(source)}" data-expand-width="${wideAsset.width}" data-expand-height="${wideAsset.height}">Expand</button>`;
+      const expand = `<button type="button" class="snap-blog-image-expand" aria-label="Expand figure" data-expand-src="${escapeAttribute(source)}" data-expand-width="${wideAsset.width}" data-expand-height="${wideAsset.height}">${EXPAND_ICON}</button>`;
 
       return `<span class="snap-blog-narrow-image">${renderImage(source, `${className} snap-blog-image-layout-wide`, 'wide')}${renderImage(narrowSource, `${className} snap-blog-image-layout-narrow`, 'narrow')}${expand}</span>`;
     }
