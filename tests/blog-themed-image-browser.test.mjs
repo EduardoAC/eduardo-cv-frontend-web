@@ -275,7 +275,7 @@ test('capped figures open their full source from a corner expand icon', async (t
   const base = await preview(t);
   const browser = await chromium.launch();
   t.after(() => browser.close());
-  const article = base + '/blog/critical-path-principles-frontend-performance';
+  const article = base + '/blog/critical-path-principles-for-web-performance';
   const source = '/images/blog/critical-path-principles-frontend-performance/critical-path-initialisation-sequence.webp';
   // Where the icon sits on its figure, and the gap from the figure to its caption.
   const layout = (page, index) => page.locator('.snap-blog-narrow-image').nth(index).evaluate((figure) => {
@@ -292,7 +292,7 @@ test('capped figures open their full source from a corner expand icon', async (t
   });
 
   await t.test('desktop shows the icon on hover or focus and opens, resizes and closes the source', async () => {
-    const { context, page, problems } = await open(browser, base, { scheme: 'light', url: '/blog/critical-path-principles-frontend-performance' });
+    const { context, page, problems } = await open(browser, base, { scheme: 'light', url: '/blog/critical-path-principles-for-web-performance' });
     t.after(() => context.close());
     const count = await page.locator('.snap-blog-narrow-image').count();
     for (let index = 0; index < count; index += 1) {

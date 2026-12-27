@@ -1,7 +1,7 @@
 ---
-title: "The Critical Path Principles: What Happens Before Your Customer Can Pay?"
-seoTitle: "Critical Path Principles for Faster Single-Page Applications"
-description: "Why a payment application that worked well in two markets took 16 seconds to be ready in a third, and the three principles we used to rethink its critical path."
+title: "The Critical Path Principles for Web Performance: What Happens Before Your Customer Can Pay?"
+seoTitle: "Critical Path Principles for Web Performance in SPAs"
+description: "How we cut the time until a payment SPA was ready in Brazil from 16.8 to 2.4 seconds at P90, without a rewrite, using three principles you can apply."
 date: "2027-01-10"
 author: "Eduardo Aparicio Cardenes"
 tags: ["Web Performance", "Critical Path", "Frontend Architecture", "Single-Page Applications", "Player Cashier"]
