@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -15,7 +16,7 @@ import { codexModelUsage } from '../scripts/factory/factory-manifest.mjs';
 import { estimateRequest, registerRateCard, registerTrackedCards, loadRateCards } from '../scripts/factory/pricing.mjs';
 import { modelCohorts } from '../scripts/factory/analytics-projection.mjs';
 import { belongsToProvider, isRegistered, providerModels } from '../scripts/factory/model-registry.mjs';
-import { captureHealth } from '../scripts/factory/capture-health.mjs';
+import { captureHealth, claudeFolded, claudeProjectDirs } from '../scripts/factory/capture-health.mjs';
 
 const project = fs.realpathSync(fileURLToPath(new URL('../', import.meta.url)));
 const counters = ['input_tokens', 'cached_input_tokens', 'cache_write_input_tokens', 'uncached_input_tokens',
@@ -254,6 +255,28 @@ test('C06b: a Stop whose transcript path went stale finds the relocated transcri
   fs.copyFileSync(s.transcriptPath, path.join(twin, s.id + '.jsonl'));
   await assert.rejects(handle({ session_id: s.id, cwd: project, transcript_path: stale, hook_event_name: 'Stop' }, options),
     (error) => error.reason === 'transcript-missing');
+});
+
+test('C07b: capture health reads Claude worktree transcripts, so their folded harness turns are not losses', (t) => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'factory-health-worktrees-')));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const claudeHome = path.join(root, 'claude');
+  const checkout = path.join(root, 'repo');
+  const slug = (value) => value.replace(/[^A-Za-z0-9]/g, '-');
+  const worktree = path.join(claudeHome, 'projects', slug(path.join(checkout, '.claude', 'worktrees', 'feature-x')));
+  for (const dir of [worktree, path.join(claudeHome, 'projects', slug(checkout)), path.join(claudeHome, 'projects', slug(checkout) + '-other')]) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+  assert.deepEqual(claudeProjectDirs(claudeHome, checkout).map((dir) => path.basename(dir)).sort(),
+    [slug(checkout), path.basename(worktree)].sort(), 'a sibling with the same prefix is not this checkout');
+  const id = '44444444-5555-6666-7777-888888888888';
+  const row = (uuid, parent, promptId, content, extra = {}) => ({ type: 'user', uuid, parentUuid: parent, promptId, sessionId: id,
+    timestamp: '2026-01-01T10:00:00.000Z', message: { role: 'user', content }, ...extra });
+  fs.writeFileSync(path.join(worktree, id + '.jsonl'), [row('u1', null, 'p1', 'owner', { origin: { kind: 'human' } }),
+    row('u2', 'u1', 'p2', '<task-notification>done</task-notification>', { origin: { kind: 'task-notification' } })]
+    .map((value) => JSON.stringify(value)).join('\n') + '\n');
+  const receiptFile = createHash('sha256').update(id).digest('hex') + '.jsonl';
+  assert.deepEqual([...claudeFolded({ claudeHome, project: checkout, receiptFile })], [claudePromptId(id, 'p2')]);
 });
 
 test('C07: capture health reports each provider and fails for an unindexed receipt', async (t) => {
