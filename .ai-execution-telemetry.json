@@ -29,5 +29,9 @@
   ],
   "workPaths": ["(?:^|/)scripts/factory/", "(?:^|/)packages/ai-execution-telemetry/", "(?:^|/)tests/factory-", "(?:^|/)\\.ai-execution-telemetry\\.json$"],
   "gate": { "prompts": 5, "telemetryCalls": 0, "cacheReadPerRequest": 50, "cache_write": 200, "output": 0, "uncached": 0 },
-  "ledger": { "path": "~/.software-factory/telemetry/evolution" }
+  "ledger": { "path": "~/.software-factory/telemetry/evolution" },
+  "weights": {
+    "source": "Claude Opus 5.5 and Sonnet 5.5 list-price ratios to uncached input (cache hits at 0.05x), the models that serve this project; scripts/factory/rate-cards.json prices each model in USD. Weights, not money.",
+    "anthropic": { "uncached": 1, "cache_read": 0.05, "cache_write_5m": 1.25, "cache_write_1h": 2, "output": 5 }
+  }
 }
