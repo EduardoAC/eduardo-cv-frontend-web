@@ -19,6 +19,16 @@ const handled = new Set(['UserPromptSubmit', 'Stop', 'SubagentStop', 'SessionEnd
 
 const failure = (reason, message) => Object.assign(Error(message), { reason });
 
+// A session the desktop app relocated can reach a hook with the transcript path it had before. Its transcript is
+// still the one file named after the session in a project folder of the Claude Code store; any other match is none.
+export function findTranscript(claudeHome, session) {
+  if (!/^[\w-]{1,100}$/.test(session)) return null;
+  const projects = path.join(claudeHome, 'projects');
+  if (!fs.existsSync(projects)) return null;
+  const found = fs.readdirSync(projects).map((dir) => path.join(projects, dir, session + '.jsonl')).filter((file) => fs.existsSync(file));
+  return found.length === 1 ? fs.realpathSync(found[0]) : null;
+}
+
 // The link names the parent prompt and the agent by opaque ledger identity, with the model(s) that served
 // the agent. When the agent is not yet in its transcript nothing is written: an empty link is never stored.
 export function recordAgentLink(store, prompt, agent) {
@@ -43,8 +53,10 @@ export async function handle(event, { store, project, claudeHome, now = () => ne
   try { transcript = fs.realpathSync(event.transcript_path); }
   catch (error) {
     // The first submit of a new session can arrive before Claude Code creates the transcript. The
-    // receipt needs no transcript; indexing waits for Stop. Any other event without one is a loss.
-    if (error.code !== 'ENOENT' || event.hook_event_name !== 'UserPromptSubmit') {
+    // receipt needs no transcript; indexing waits for Stop. Any other event looks the session up by
+    // its id; without a transcript it is a loss.
+    transcript = error.code === 'ENOENT' && event.hook_event_name !== 'UserPromptSubmit' ? findTranscript(claudeHome, event.session_id) : null;
+    if (!transcript && (error.code !== 'ENOENT' || event.hook_event_name !== 'UserPromptSubmit')) {
       throw failure('transcript-missing', 'Transcript unavailable.');
     }
   }

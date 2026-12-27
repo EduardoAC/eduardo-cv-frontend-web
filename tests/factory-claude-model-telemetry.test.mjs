@@ -242,6 +242,20 @@ test('C06: a first submit before the transcript exists is kept; other events log
   await assert.rejects(handle({ ...ghost, hook_event_name: 'Stop' }, options), (error) => error.reason === 'transcript-missing');
 });
 
+test('C06b: a Stop whose transcript path went stale finds the relocated transcript by its session id', async (t) => {
+  const s = session(t);
+  const options = { store: s.store, project, claudeHome: s.claudeHome };
+  const stale = path.join(path.dirname(s.directory), 'moved-away', s.id + '.jsonl');
+  const result = await handle({ session_id: s.id, cwd: project, transcript_path: stale, hook_event_name: 'Stop', prompt_id: 'p1' }, options);
+  assert.ok(result.prompts > 0, 'the session is indexed from its relocated transcript');
+  // Two transcripts with the session's name are ambiguous: the loss is still counted.
+  const twin = path.join(s.claudeHome, 'projects', 'twin');
+  fs.mkdirSync(twin, { recursive: true });
+  fs.copyFileSync(s.transcriptPath, path.join(twin, s.id + '.jsonl'));
+  await assert.rejects(handle({ session_id: s.id, cwd: project, transcript_path: stale, hook_event_name: 'Stop' }, options),
+    (error) => error.reason === 'transcript-missing');
+});
+
 test('C07: capture health reports each provider and fails for an unindexed receipt', async (t) => {
   const s = session(t);
   const options = { store: s.store, project, claudeHome: s.claudeHome };
