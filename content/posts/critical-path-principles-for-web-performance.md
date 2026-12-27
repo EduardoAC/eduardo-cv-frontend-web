@@ -8,7 +8,7 @@ tags: ["Web Performance", "Critical Path", "Frontend Architecture", "Single-Page
 topic: "Web Performance, Reliability and Edge Security"
 topicSlug: "web-performance-reliability-security"
 image: "/images/blog/critical-path-principles-frontend-performance/hero-critical-path-16-seconds-to-under-3.webp"
-imageAlt: "16 seconds to under 3. No rewrite. Eduardo stands beside a payment window that is still loading. A chart of the weekly 90th percentile load time in Brazil falls from 16.8 seconds in July 2025 to 2.4 seconds in July 2026, with SSG fully rolled out on 7 May and API loading moved earlier on 20 May."
+imageAlt: "16 seconds to under 3. No rewrite. Eduardo stands beside a payment window that is still loading. A chart of the weekly 90th percentile time until the payment window was ready in Brazil falls from 16.8 seconds in July 2025 to 2.4 seconds in July 2026, with SSG fully rolled out on 7 May and API loading moved earlier on 20 May."
 ---
 
 You've finally decided to pay for something. You press the button, the payment window opens, and you wait.
