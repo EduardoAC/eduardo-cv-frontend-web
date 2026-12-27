@@ -31,8 +31,9 @@ export function instructionSnapshots(db, { prompts, client, rules, root, history
 }
 
 // claude-code/5 folds harness turns (task notifications, subagent and peer messages, system reminders) into the
-// owner's prompt. A checkpoint written by another adapter version is stale: the session is re-indexed from scratch.
-export const adapterVersion = 'claude-code/5';
+// owner's prompt; claude-code/6 records tool spans and subagent starts. A checkpoint written by another adapter
+// version is stale: the session is re-indexed from scratch.
+export const adapterVersion = 'claude-code/6';
 
 export function claudeIds(session) {
   const workflow = `claude-code:${session}`;
@@ -141,13 +142,14 @@ export function captureSession(db, { transcript, rules, root, final = true, rese
           const agent = ids.subagent(source.agent);
           spawn = { prompt, agent, origin: tool ?? `${prompt}/main`, parent: tool ?? `${prompt}/main` };
         }
+        const first = rows.find((r) => typeof r.timestamp === 'string' && Number.isFinite(Date.parse(r.timestamp)))?.timestamp;
         indexer.nodes([{ id: spawn.agent, parent: spawn.parent, kind: 'agent', client: 'claude-code', provider: 'anthropic',
-          tags: { agentType: source.type ?? 'unknown' } }]);
+          started: first ? new Date(first).toISOString() : null, tags: { agentType: source.type ?? 'unknown' } }]);
       }
       const stream = claudeStream({ ids, spawn, rules, isTelemetryTool, isTelemetryWork, instructionTokens: 0,
         owned: (message) => !!exists.get(ids.request(message)), state: saved?.adapter ?? null });
       stream.feed(rows);
-      const { nodes, requests } = stream.drain({ final: source.final });
+      const { nodes, requests, ends } = stream.drain({ final: source.final });
       indexer.nodes(nodes);
       // The main stream's instruction share comes from the snapshot of each request's prompt; subagents carry none.
       if (!spawn) {
@@ -157,6 +159,7 @@ export function captureSession(db, { transcript, rules, root, final = true, rese
       }
       const engine = saved?.engine ?? newStream(source.stream);
       for (const request of requests) indexer.request(engine, request, options);
+      indexer.ends(ends);
       putCheckpoint.run(source.file, source.file, adapterVersion, end, size, Math.round(stat.mtimeMs), head, now(),
         JSON.stringify({ adapter: stream.state(), engine, spawn }));
       stats.sources++; stats.rows += rows.length; stats.requests += requests.length;

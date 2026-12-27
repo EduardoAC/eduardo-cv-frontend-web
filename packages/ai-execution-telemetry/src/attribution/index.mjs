@@ -33,9 +33,15 @@ export function createIndexer(db, { now = () => new Date().toISOString() } = {})
   const kinds = new Map();
   const parents = new Map();
   const nodeOf = db.prepare('SELECT kind, parent_id FROM nodes WHERE id = ?');
-  const upsertNode = db.prepare(`INSERT INTO nodes (id, parent_id, kind, client, provider, model, started_at, tags) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  const upsertNode = db.prepare(`INSERT INTO nodes (id, parent_id, kind, client, provider, model, started_at, finished_at, tags) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT (id) DO UPDATE SET kind = excluded.kind, parent_id = coalesce(excluded.parent_id, parent_id), tags = excluded.tags,
-      model = coalesce(excluded.model, model), started_at = coalesce(started_at, excluded.started_at)`);
+      model = coalesce(excluded.model, model), started_at = coalesce(started_at, excluded.started_at),
+      finished_at = CASE WHEN finished_at IS NULL OR excluded.finished_at > finished_at THEN coalesce(excluded.finished_at, finished_at) ELSE finished_at END`);
+  // A node finishes at the latest of its own end (a tool's result) and the requests under it. An agent's model is the
+  // model of its first request; each request keeps its own model, so cost by model never depends on it.
+  const finishNode = db.prepare(`UPDATE nodes SET finished_at = ? WHERE id = ? AND (finished_at IS NULL OR finished_at < ?)`);
+  const startNode = db.prepare(`UPDATE nodes SET started_at = ? WHERE id = ? AND (started_at IS NULL OR started_at > ?)`);
+  const agentModel = db.prepare(`UPDATE nodes SET model = ? WHERE id = ? AND kind = 'agent' AND model IS NULL`);
   const fact = db.prepare(`INSERT INTO facts (node_id, measure, unit, value, method, coverage, reason, estimator) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT (node_id, measure) DO UPDATE SET value = excluded.value, method = excluded.method, coverage = excluded.coverage, reason = excluded.reason`);
   const addFact = db.prepare(`INSERT INTO facts (node_id, measure, unit, value, method, coverage, reason, estimator) VALUES (?, ?, ?, ?, ?, ?, ?, 'context/1')
@@ -73,6 +79,14 @@ export function createIndexer(db, { now = () => new Date().toISOString() } = {})
   // Pending aggregate deltas, flushed in one pass.
   const pending = new Map();
   const execution = new Map();
+  const spans = new Map();
+  const models = new Map();
+  const span = (id, at) => {
+    if (!id || !at) return;
+    const known = spans.get(id);
+    if (!known) spans.set(id, { start: at, end: at });
+    else { if (at < known.start) known.start = at; if (at > known.end) known.end = at; }
+  };
   const merge = (map, key, entry) => {
     const known = map.get(key);
     if (!known) { map.set(key, { ...entry, facts: 1 }); return; }
@@ -87,7 +101,7 @@ export function createIndexer(db, { now = () => new Date().toISOString() } = {})
     nodes(list) {
       for (const node of list) {
         upsertNode.run(node.id, node.parent ?? null, node.kind, node.client ?? null, node.provider ?? null, node.model ?? null,
-          node.started ?? null, JSON.stringify(node.tags ?? {}));
+          node.started ?? null, node.finished ?? null, JSON.stringify(node.tags ?? {}));
         kinds.set(node.id, node.kind);
         parents.set(node.id, node.parent ?? null);
       }
@@ -97,6 +111,9 @@ export function createIndexer(db, { now = () => new Date().toISOString() } = {})
       const facts = requestFacts(request);
       for (const f of facts) fact.run(request.id, f.measure, unitOf(f.measure), f.value, 'native', f.coverage, f.reason, null);
       const up = ancestors(request.id);
+      // The request's time extends every node above it; its model names the agent that sent it.
+      if (request.at) for (const node of up) span(node, request.at);
+      if (request.model && request.scope && !models.has(request.scope)) models.set(request.scope, request.model);
       for (const f of facts) for (const node of up) {
         merge(pending, `${request.prompt}\u0000${node}\u0000scope\u0000${f.measure}`,
           { prompt: request.prompt, node, view: 'scope', measure: f.measure, value: f.value, method: 'native', coverage: f.coverage });
@@ -127,8 +144,14 @@ export function createIndexer(db, { now = () => new Date().toISOString() } = {})
       }
       return result;
     },
+    // Tool spans from the adapter: a call starts at its tool_use and ends at its result.
+    ends(list) { for (const e of list) { span(e.id, e.started); span(e.id, e.finished); } },
     flush() {
       const at = now();
+      for (const [id, { start, end }] of spans) { startNode.run(start, id, start); finishNode.run(end, id, end); }
+      for (const [id, model] of models) agentModel.run(model, id);
+      spans.clear();
+      models.clear();
       for (const e of pending.values()) {
         aggregate.run(e.prompt, e.node, e.view, e.measure, unitOf(e.measure), e.value, e.method, e.coverage, e.facts, at);
       }
