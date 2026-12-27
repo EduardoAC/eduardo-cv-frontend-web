@@ -218,6 +218,9 @@
 .topic-subtheme-title {
   margin: 0;
   color: var(--topic-card-title-color);
+  font-size: 1.05rem;
+  line-height: 1.32;
+  text-wrap: balance;
 }
 
 .topic-subtheme-card {

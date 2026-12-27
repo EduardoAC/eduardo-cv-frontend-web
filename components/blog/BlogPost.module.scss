@@ -17,7 +17,7 @@
   --blog-prose-media-gap: 1.9rem;
   --blog-meta-size: 0.9375rem;
   --blog-dek-size: clamp(1.125rem, 1.8vw, 1.25rem);
-  --blog-post-title-size-mobile: clamp(2.2rem, 9vw, 3rem);
+  --blog-post-title-size-mobile: clamp(2.2rem, 9vw, var(--font-size-heading1));
   --blog-post-title-line-height-mobile: 1.05;
   --blog-post-header-gap-mobile: 0.7rem;
   --blog-post-header-margin-bottom-mobile: 1.3rem;
