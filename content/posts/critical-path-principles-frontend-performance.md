@@ -159,57 +159,71 @@ There are three principles, and you can apply them to any step that stands betwe
 
 _Figure 4: The three critical path principles applied to a startup sequence._
 
-They look almost too simple to write down. What I found interesting is what each of them forced us to question.
+**The principles are simple. What's interesting is what they forced us to change in the Player Cashier.**
 
 ### If the customer doesn't need it, remove it
 
-Remember those feature flags? We use them as kill switches, so that we can turn off a payment option when its provider has an outage. That gave us safety, but it also meant that every customer had to wait for those checks before they could continue.
+In payments, we use kill switches behind feature flags, so that we can turn off a payment option when its provider has an outage. That gave us safety, but it came with a cost: every customer had to wait for those checks before they could continue.
 
-At the time, we had a single payment option in Brazil for deposits and withdrawals, with multiple providers behind it as a fallback. So we had a decision to make. Do we keep every customer waiting in case today is the exception, or do we trust the backend to validate whether their payment can go ahead?
+If you look back at Figure 3, the feature flags were part of phase three. **In Brazil, in some cases, resolving them took up to 15 seconds.**
 
-We chose the second. The check still existed, but it was no longer standing in front of the customer.
+At the time, we had a single payment option in Brazil for deposits and withdrawals, with multiple providers behind it as a fallback. That left us with a decision:
+
+**Do we keep every customer waiting for an exception, or do we trust the backend to validate whether their payment can go ahead when it matters?**
+
+We chose the second. The check still existed, but it was no longer blocking the customer rendering.
 
 ![Two startup timelines of the Player Cashier, before and after. Before, the cashier runs bootstrap and sync, then waits in phase three for the feature flags, the backend and the translations, with the feature flags taking up to 15 seconds, and only then composes the page and is ready. After, the feature flag block is crossed out and marked as checked at payment, so phase three ends when the backend answers and the cashier is ready earlier. The timelines are illustrative, not to scale. image-narrow](/images/blog/critical-path-principles-frontend-performance/remove-it-feature-flags-before-after.webp)
 
 _Figure 5: Removing the feature flag checks from startup._
 
-**We didn't remove safety. We removed waiting for an exception.**
+**We didn't remove the safety net. We removed waiting for an exception.**
 
-I'd be careful with this one. It worked for us because the backend was still enforcing the rule. If your flag is the only thing preventing a customer from doing something they shouldn't, the wait is justified.
+But not every request can be removed. Some data is necessary for the customer to use the experience, like their balance and their bank accounts.
 
 ### If the customer needs it, move it earlier
 
-Not everything can be removed. The cashier needs to know who the customer is, their balance and their bank accounts, and there's no clever default for somebody's balance.
+At first, those requests sat in the initialisation path as part of phase three. Under those conditions, **the network became the bottleneck.**
 
-Those requests started inside the cashier, once it had loaded and synchronised with its parent. But the application around it already knew who the customer was. So we moved the requests there first, where they could start while the cashier was still loading, and later we moved them again, to the moment immediately after login.
+So the question is: **Can we make them earlier?**
+
+First, we moved them into the parent application. **This allowed the requests to start while the Player Cashier was loading.** That improved the experience, but there was still a synchronisation point. If the customer reached the cashier before the data was ready, they still had to wait.
+
+To remove that wait, we moved them earlier again, immediately after login, optimising for the **first-time deposit journey**. Now, by the time the customer reached the Player Cashier, **the data could already be there.**
 
 ![Three startup timelines of the Player Cashier across two lanes: the parent page and the cashier. Before, the requests for the customer, their balance and their bank accounts run inside the cashier in phase three, after bootstrap and sync. Next, the same requests start in the parent page as soon as the deposit page opens and run alongside the cashier's startup, leaving a dashed outline where they used to run, but the cashier still waits for them after loading the translations. Finally, the requests start in the parent page right after login, so the data is there before the cashier needs it. The cashier is ready earlier at each step. The timelines are illustrative, not to scale. image-narrow](/images/blog/critical-path-principles-frontend-performance/move-it-earlier-account-requests-before-after.webp)
 
 _Figure 6: Starting the customer's requests in the parent page, then right after login._
 
-When that reached all our customers in Poland, in May 2026, the cold start there went from 4.6 to 2.4 seconds. The requests themselves never got faster.
+When that reached all our customers in Poland, in May 2026, the cold start there went from 4.6 to 2.4 seconds at the [median / P90].
 
 **We didn't make the API faster. We changed when we paid the cost.**
 
-There's a trade-off here too. Some customers will log in and never open the cashier, so you'll be making requests that nobody uses. It's worth asking how many people will need that data, and how fresh it has to be by the time they do.
+But does all of this really need to happen at runtime? That's where our last principle comes in.
 
 ### If it doesn't need to happen at runtime, move it out of runtime
 
-The last principle questions something we rarely question when we build single-page applications. Does all of this need to happen in the browser, in front of the customer?
+At that point, the Player Cashier was a single-page application. But much of the initial experience was predictable. We knew the market, the language, and the route before the customer arrived.
 
-Think about the first screen of a deposit page. The layout, the labels, the translations and the theme are the same for everybody who shares a market, a language and a route. We knew all three before the customer arrived, and we were still asking an older Android phone to work it out from scratch, every single time.
+So, instead of doing everything at runtime, **we pre-rendered those predictable parts.**
 
-What if we could prepare that screen before anybody asked for it?
+Then we resolved the experience at the edge based on the market, language, and route, and only fetched the correct pre-rendered assets.
+
+The dynamic initialization still continued in parallel, but the predictable work was no longer blocking the customer.
 
 ![Two startup timelines of the Player Cashier across three lanes: build time, parent page and cashier. Before, the cashier loads the translations and composes the first screen at runtime, after bootstrap and sync. After, the translations and the first screen are prepared at build time, so the first screen is visible as soon as the deposit page opens while the cashier bootstraps, syncs and takes over, and the cashier is ready earlier. The timelines are illustrative, not to scale. image-narrow](/images/blog/critical-path-principles-frontend-performance/move-it-out-of-runtime-first-screen-before-after.webp)
 
 _Figure 7: Preparing the translations and the first screen at build time, which the next article explores._
 
-That question took us to static site generation, and it deserves an article of its own, so I'll leave it open for now.
+And we did that without rewriting the application or moving it to server-side rendering. 
+
+**We kept the single-page application and wrapped it with static site generation.**
 
 ## What changed in Brazil?
 
-Over the following year, the time until the cashier was ready in Brazil went from around 16 seconds at the 90th percentile to under three seconds.
+**Together, these three principles allowed us to improve Brazil’s performance without compromising delivery of the other markets.**
+
+Over the following year, working along side with the other markets delivery the improvements brough over time allow drastically improve the time for the player cashier to be ready in Brazil went from around 16 seconds at the 90th percentile to under three seconds.
 
 The three critical path principles allowed us to improve performance in Brazil without compromising delivery in the other markets, by capturing simple actions such as removing blocking work, moving requests earlier and pre-rendering predictable work in advance.
 
