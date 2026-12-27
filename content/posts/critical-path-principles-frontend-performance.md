@@ -221,24 +221,37 @@ And we did that without rewriting the application or moving it to server-side re
 
 ## What changed in Brazil?
 
-**Together, these three principles allowed us to improve Brazil's performance without compromising delivery of the other markets.**
-
 Over the following year, working alongside the delivery of the other markets, the improvements we brought in over time drastically reduced the time for the Player Cashier to be ready in Brazil, from around 16 seconds at the 90th percentile to under three seconds.
 
 ![A line chart of the weekly 90th percentile time until the Player Cashier was ready in Brazil, on the web, from June 2025 to July 2026. It sits between 15.6 and 17.1 seconds in June, is 16.8 seconds at the starting point in July 2025, drops to 8.6 seconds in September 2025 in the first major step-change, and stays between about 6 and 7 seconds until May 2026. On 7 May 2026, with static site generation fully rolled out, moving work out of runtime, it falls towards 4 seconds, and on 20 May 2026, with the API loading moved earlier, it crosses into the target zone under 3 seconds. It ends at 2.4 seconds, after 11 weeks in a row under 3 seconds. Behind the line, a grey area shows the trend of weekly approved deposits, without a scale, which grows over the same period. image-narrow](/images/blog/critical-path-principles-frontend-performance/result-in-brazil-weekly-p90.webp)
 
 _Figure 8: The weekly P90 time until the Player Cashier was ready in Brazil._
 
+And that happened while the number of weekly deposits kept growing.
+
 The three critical path principles allowed us to improve performance in Brazil without compromising delivery in the other markets, by capturing simple actions such as removing blocking work, moving requests earlier and pre-rendering predictable work in advance.
 
-But what was important wasn’t just the improvement. **It was how we got there.**
+**No rewrite. No pause in delivery. Just a different look at the critical path.**
 
-## How we got there
+But what was important wasn't just the improvement. **It was how we got there.**
 
 Understanding our customer reality had led us to the result we were aiming for.
 
+## How we got there
+
 So, moving forward, think about this:
 
+**Measure. Understand. Build. Repeat.**
+
+![A loop of four steps. Measure: what the customer is actually experiencing; in Brazil, 16.8 seconds at P90 until the cashier was ready. Understand: the reality behind it; in Brazil, older devices, a slower network and a long critical path. Build: based on that evidence; in Brazil, remove it, move it earlier, move it out of runtime. Repeat: measure again; in Brazil, weekly P90 down to 2.4 seconds, 11 weeks in a row under 3 seconds. A dashed arrow labelled measure again leads from Repeat back to Measure. image-narrow](/images/blog/critical-path-principles-frontend-performance/measure-understand-build-repeat.webp)
+
+_Figure 9: Measure, understand, build, repeat._
+
+Measure what the customer is actually experiencing. Understand the reality behind it. Build based on that evidence. Then measure again.
+
+Because building isn't only about choosing the right technology.
+
+**Building is about understanding the reality that technology has to operate in.**
 
 ## Try it with your own application
 
@@ -257,8 +270,6 @@ You might recognise the three principles in those questions. I'd be curious to k
 Looking back, the architecture we launched with was not wrong. It allowed us to bring one payment experience to several markets and channels, and every step in its startup had been added for a sensible reason. What we hadn't done was to stand at the end of that path, where the customer was, and look at everything they had to wait for.
 
 That is what Brazil gave us. We went looking for something broken and we found an application doing reasonable things, one after the other, while somebody waited to pay.
-
-If I had to fold all of this into one loop, it would be the one I closed the talk with: measure what the customer is actually experiencing, understand the reality behind it, build based on that evidence, and then measure again.
 
 In the next article, I'll go back to the question we left open. If part of your application can be prepared before the customer arrives, how do you decide which part? And if your page appears a second sooner, does that mean your customer can pay a second sooner?
 
