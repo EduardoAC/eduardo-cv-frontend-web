@@ -78,27 +78,34 @@ I couldn't help but ask myself one question:
 
 What did we miss?
 
-So we went back to the data, because from the system's point of view, we thought we were ready. The CDN had a cache hit rate above 99.5%. Our assets were immutable and cached. The backend was responding within its normal times, and the network was stable. On paper, there was very little to complain about.
+So we went back to the data, because from the system's point of view, we thought we were ready:
 
-And yet, customers were waiting. When I interpolate between the percentiles in Figure 1, around 23% of the times somebody opened the cashier in Brazil, it took longer than our ten-second budget. That's an estimate rather than a measurement, but even the most conservative reading of a 16-second P90 tells you that it was at least one in ten.
+- **CDN:** the cache hit rate was above 99.5%.
+- **Assets:** they were immutable and cached.
+- **Backend:** it was responding within its normal times.
+- **Network:** it was stable.
+
+On paper, there was very little to complain about.
+
+And yet, customers were waiting. When we looked at how people in Brazil were opening the cashier, we found that more than one in four of the web loads we captured in Brazil, 26.4%, came from Android 13 or earlier, many of them older devices with low CPU and low memory.
+
+![Two panels on the customer reality in Brazil. Devices: 26.4% of web loads, more than one in four, ran on Android 13 or earlier, 37.1% on Android 14 or later, 33.2% on iOS and the rest on other systems. Network at the 90th percentile: the round-trip time was 59 milliseconds in Europe and 106 in Brazil, 1.8 times as long, and the time to first byte was 56 to 75 milliseconds in Europe and 190 to 389 in Brazil, at least 2.5 times as long. image-narrow](/images/blog/critical-path-principles-frontend-performance/customer-reality-in-brazil.webp)
+
+_Figure 2: The customer reality in Brazil, by device and network._
 
 How can both things be true at the same time?
 
-![Two views of the same application. On the left, the system dashboards show healthy checks for the CDN, cache, backend and network. On the right, a customer's phone in Brazil is still loading after 16.1 seconds at the 90th percentile. image-narrow](/images/blog/critical-path-principles-frontend-performance/what-did-we-miss.webp)
-
-_Figure 2: What our dashboards reported and what customers in Brazil experienced._
-
-Every one of those dashboards was answering a question about our system. None of them was answering a question about the person on the other side of the screen. We knew the CDN was healthy. We didn't know which part of the startup was blocking our customers, or how their device and their connection changed the picture.
+Every one of those dashboards was answering a question about our system. None of them was answering a question about the person on the other side of the screen. We knew the CDN was healthy. What those dashboards couldn't tell us was which part of the startup was blocking our customers, or how their device and their connection changed the picture.
 
 Knowing that something is slow does not tell you why it is slow.
 
-So instead of jumping into solutions, we tried to ask a better question: what is the customer reality in Brazil?
+So instead of jumping into solutions, we tried to ask a better question: what does the customer reality in Brazil tell us?
 
 ## The customer reality in Brazil
 
-The first signal was the devices. More than one in four of the web loads we captured, 26.4%, ran on Android 13 or earlier. Many of those are phones with limited CPU and memory, where every kilobyte of JavaScript takes longer to parse and every blocking step costs more than it does on the laptop where we wrote the code.
+The first signal was the devices. On the older phones behind that 26.4%, every kilobyte of JavaScript takes longer to parse and every blocking step costs more than it does on the laptop where we wrote the code.
 
-The second signal was the network. The round-trip time at the 90th percentile was 106 milliseconds in Brazil, compared with 59 in Europe.
+The second signal was the network. The round-trip time at the 90th percentile was 106 milliseconds in Brazil, compared with 59 in Europe, and the time to first byte was at least two and a half times as long.
 
 That's slower, of course, but it's worth pausing for a second here. How do you get from 106 milliseconds to 16 seconds?
 
