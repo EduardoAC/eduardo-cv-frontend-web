@@ -17,44 +17,43 @@ Five seconds. Ten seconds. Fifteen seconds.
 
 At what point do you start wondering whether something is broken? At what point do you close the window and decide that perhaps you didn't need it that much?
 
-In July 2025, that was the reality for some of our customers in Brazil. We had just finished rolling out our payment application to everybody using the website there, and during the following week it took 16.1 seconds to be ready at the 90th percentile. Our performance budget was ten.
+In July 2025, that was the reality for some of our customers in Brazil. As we had just finished rolling out our extracted payment experience, we saw a surge in our performance budget exceeded the 10 seconds raising some concerns that require further exploration, during that time we saw through sentry traces and our internal monitoring metics that the loading times where higher than expected reach up to 16.8 seconds for the 90th percentile to have the player cashier ready.
 
-What made it particularly uncomfortable is that we hadn't built anything different for Brazil. It was the same application we had already launched in two other markets, following the same approach. It had worked before, so we expected it to work again.
+As I am preparing my talk for January 20th 2027 at JS Monthly where I tackle in depth the third critical principle, I thought it will be valuable to share some of the history behind the principle as it expands on [the story I told in twelve minutes at React Alicante](/speaker/optimising-payment-frontend-critical-path-from-16s-to-under-3s).
 
-When we saw the slowdown, I took the lead on investigating the root cause. Web performance was newer territory for the team, so the goal wasn't only to find out what was slow. It was to support them as best I could, with a shared way of understanding the problem before any of us started fixing it.
+Therefore, I'd like to spend some time reflecting in how I got to the critical path principles linked to the other content created in regards the player cashier in my blog of the past year and a half, because understanding it turned out to be the most valuable part of the work.
 
-This is the first article in a series about what we learnt from that experience, and it expands on [the story I told in twelve minutes at React Alicante](/speaker/optimising-payment-frontend-critical-path-from-16s-to-under-3s). Before we talk about solutions, I'd like to spend some time on the problem itself, because understanding it turned out to be the most valuable part of the work.
+Hence, this is the first article providing the overall introduction following up in React Alicante and how I reached a deeper understanding in the Web performance in the context of large scale projects without compromising in delivery which always it's a difficult balance to achieve
 
 ## How did we get here?
 
 Let me give you a bit of context first.
 
-Imagine you join a new team with a very ambitious goal: extracting the payment experience from the native applications, Android and iOS, and the website into [a separate iframe](/speaker/scaling-a-payment-frontend-20-months-of-engineering-evolution), to strengthen security, reduce coupling and speed up time to market.
+Imagine you join a new team with a very ambitious goal: extracting the payment experience from the native applications, Android and iOS, and the website into a separate iframe, to strengthen security, reduce coupling and speed up time to market.
 
 That was me in March 2025.
 
-The application is called Player Cashier, and it's where customers deposit and withdraw their money. Payments used to be part of every product that needed them. Now they would live in a single project, isolated inside an iframe on the web and [a WebView in the native applications](/blog/when-android-webview-breaks-first-oversized-cookies-redirects-and-a-silent-400).
+The application is called Player Cashier, and it's where customers deposit and withdraw their money. Payments used to be part of every product that needed them. Now they would live in a single project, isolated inside an iframe on the web and a WebView in the native applications.
 
 One project. Four channels: web, mobile web, Android and iOS.
 
-There were three good reasons for doing it:
+There were three good reasons for doing so:
 
-- **Strengthen security.** Payments would live in their own isolated space, away from the third-party scripts and everything else running on the page.
-- **Decoupling.** The payment experience could evolve without depending on every application that hosts it, as long as we [tested the boundaries between them](/blog/outside-in-testing-strategy-building-confidence-for-continuous-deployment).
-- **Speed up time to market.** We could build something once, deliver it to all four channels and, over time, [move from release candidates to continuous deployment](/blog/from-release-candidates-to-continuous-deployment-player-cashier-journey).
+- **Strengthen security:** Payments would live in their own isolated space, away from the third-party scripts like Google Tag Manager, Ads, and everything else running on the page.
+- **Decoupling:** The payment experience could evolve without depending on every application that hosts it, as long as we [tested the boundaries between them](/blog/outside-in-testing-strategy-building-confidence-for-continuous-deployment).
+- **Speed up time to market:** We could build something once, deliver it to all four channels and, over time, evolve into a faster pace by [moving away from the release candidate cycle of web and native into continuous deployment](/blog/from-release-candidates-to-continuous-deployment-player-cashier-journey).
 
 I still believe it was the right decision. But every architectural decision has a cost, and we were about to discover ours.
 
-The technical goal was clear. But payments are local. Every market has its own reality, with different payment options, providers and configuration. So we built market by market.
+When it comes to build the technical goal was clear, but payments are local, every market has its own reality: different payment methods, providers and configuration.
 
-The team had already started with Serbia, our smallest market at the time. Customers were adopting it, the numbers looked healthy, and that gave us the confidence to continue.
+So we built market by market. The team had already built with Serbia when I joined which was our smallest market at the time. When we launched customers started adopting it, the numbers looked healthy, and that gave us the confidence to continue our migration.
 
-So we moved to Poland, one of our largest markets at the time. More customers, more configuration, more complexity. We launched, we optimised, we learned. There were some early signs, but nothing at the time was telling us to stop.
+Then we moved to Poland, one of our largest markets at the time. More customers, more configuration, more complexity. We launched, we optimised, we learned. There were some early signs, but nothing at the time was telling us to stop.
 
 So we went to Brazil, and that's where everything changed. Same Player Cashier. Same approach. A completely different customer reality.
 
 ![Player Cashier delivery journey: average daily opens were 2.0k in Serbia, 9.3k in Poland and 226k in Brazil. Median, P75 and P90 time until ready were 3.6, 6.0 and 9.0 seconds in Serbia; 4.0, 6.9 and 11.9 seconds in Poland; and 5.6, 9.1 and 16.1 seconds in Brazil. image-narrow](/images/blog/critical-path-principles-frontend-performance/player-cashier-delivery-journey.webp)
-
 _Figure 1: Player Cashier latency and scale across different markets._
 
 We saw a surge of customers waiting for the Player Cashier to be ready, exceeding our ten-second performance budget.
@@ -81,7 +80,7 @@ What did we miss?
 
 So we went back to the data, because from the system's point of view, we thought we were ready. The CDN had a cache hit rate above 99.5%. Our assets were immutable and cached. The backend was responding within its normal times, and the network was stable. On paper, there was very little to complain about.
 
-And yet, customers were waiting. When I interpolate between the percentiles in that chart, around 23% of the times somebody opened the cashier in Brazil, it took longer than our ten-second budget. That's an estimate rather than a measurement, but even the most conservative reading of a 16-second P90 tells you that it was at least one in ten.
+And yet, customers were waiting. When I interpolate between the percentiles in Figure 1, around 23% of the times somebody opened the cashier in Brazil, it took longer than our ten-second budget. That's an estimate rather than a measurement, but even the most conservative reading of a 16-second P90 tells you that it was at least one in ten.
 
 How can both things be true at the same time?
 
@@ -190,7 +189,7 @@ Those requests started inside the cashier, once it had loaded and synchronised w
 
 _Figure 6: Starting the customer's requests in the parent page, then right after login._
 
-When that reached all our customers in Poland, in May 2026, the cold start went from 4.6 to 2.4 seconds. The requests themselves never got faster.
+When that reached all our customers in Poland, in May 2026, the cold start there went from 4.6 to 2.4 seconds. The requests themselves never got faster.
 
 **We didn't make the API faster. We changed when we paid the cost.**
 
@@ -206,17 +205,17 @@ What if we could prepare that screen before anybody asked for it?
 
 ![Two startup timelines of the Player Cashier across three lanes: build time, parent page and cashier. Before, the cashier loads the translations and composes the first screen at runtime, after bootstrap and sync. After, the translations and the first screen are prepared at build time, so the first screen is visible as soon as the deposit page opens while the cashier bootstraps, syncs and takes over, and the cashier is ready earlier. The timelines are illustrative, not to scale. image-narrow](/images/blog/critical-path-principles-frontend-performance/move-it-out-of-runtime-first-screen-before-after.webp)
 
-_Figure 7: Preparing the translations and the first screen at build time._
+_Figure 7: Preparing the translations and the first screen at build time, which the next article explores._
 
 That question took us to static site generation, and it deserves an article of its own, so I'll leave it open for now.
 
 ## What changed in Brazil?
 
-Over the following year, the time until the cashier was ready in Brazil went from around 16 seconds at the 90th percentile to under three.
+Over the following year, the time until the cashier was ready in Brazil went from around 16 seconds at the 90th percentile to under three seconds.
 
-That number belongs to all three principles, and to the work of the whole team. We removed blocking work, we started requests earlier and we prepared part of the first screen in advance. We never isolated the effect of every change, so I can't tell you how many of those seconds belong to each of them, and I'd be suspicious of anybody who credits a result like that to a single technique.
+The three critical path principles allowed to improve Brazil performance without compromising the other markets delivery. By capturing simple actions like removing blocking work, moved requests earlier and pre-rendered predictable work in advance.
 
-What I can tell you is that none of it required us to rewrite the application or to stop delivering to the other markets.
+Thanks to these efforts we deliver a great outcome without requiring to rewrite the application or to stop delivering to the other markets.
 
 ## Try it with your own application
 
@@ -235,6 +234,8 @@ You might recognise the three principles in those questions. I'd be curious to k
 Looking back, the architecture we launched with was not wrong. It allowed us to bring one payment experience to several markets and channels, and every step in its startup had been added for a sensible reason. What we hadn't done was to stand at the end of that path, where the customer was, and look at everything they had to wait for.
 
 That is what Brazil gave us. We went looking for something broken and we found an application doing reasonable things, one after the other, while somebody waited to pay.
+
+If I had to fold all of this into one loop, it would be the one I closed the talk with: measure what the customer is actually experiencing, understand the reality behind it, build based on that evidence, and then measure again.
 
 In the next article, I'll go back to the question we left open. If part of your application can be prepared before the customer arrives, how do you decide which part? And if your page appears a second sooner, does that mean your customer can pay a second sooner?
 
