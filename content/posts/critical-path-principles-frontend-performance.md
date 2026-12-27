@@ -17,7 +17,7 @@ Five seconds. Ten seconds. Fifteen seconds.
 
 At what point do you start wondering whether something is broken? At what point do you close the window and decide that perhaps you didn't need it that much?
 
-In July 2025, that was the reality for some of our customers in Brazil. We had just finished rolling out our extracted payment experience when we saw a surge of loads exceeding our 10-second performance budget, which raised some concerns that required further exploration. During that time, Sentry traces and our internal monitoring metrics showed that loading times were higher than expected, reaching up to 16.8 seconds at the 90th percentile for the Player Cashier to be ready.
+In July 2025, that was the reality for some of our customers in Brazil. We had just finished rolling out our extracted payment experience when we saw a surge of loads exceeding our ten-second performance budget, which raised some concerns that required further exploration. During that time, Sentry traces and our internal monitoring metrics showed that loading times were higher than expected, reaching up to 16.8 seconds at the 90th percentile for the Player Cashier to be ready.
 
 I'm preparing a talk for AI + JS Monthly London on 26 January 2027, where I'll cover the third critical path principle in depth. Before that, I wanted to share the history behind the principles, which expands on [the story I told in twelve minutes at React Alicante](/speaker/optimising-payment-frontend-critical-path-from-16s-to-under-3s).
 
@@ -196,7 +196,7 @@ To remove that wait, we moved them earlier again, immediately after login, optim
 
 _Figure 6: Starting the customer's requests in the parent page, then right after login._
 
-When that reached all our customers in Poland, in May 2026, the cold start there went from 4.6 to 2.4 seconds at the [median / P90].
+When that reached all our customers in Poland, in May 2026, the cold start there went from 4.6 to 2.4 seconds at the 90th percentile.
 
 **We didn't make the API faster. We changed when we paid the cost.**
 
@@ -222,7 +222,7 @@ And we did that without rewriting the application or moving it to server-side re
 
 ## What changed in Brazil?
 
-Over the following year, working alongside the delivery of the other markets, the improvements we brought in over time drastically reduced the time for the Player Cashier to be ready in Brazil, from around 16 seconds at the 90th percentile to under three seconds.
+Over the following year, alongside the delivery of the other markets, those improvements cut the time until the Player Cashier was ready in Brazil from 16.8 seconds at the 90th percentile to under three seconds.
 
 ![A line chart of the weekly 90th percentile time until the Player Cashier was ready in Brazil, on the web, from June 2025 to July 2026. It sits between 15.6 and 17.1 seconds in June, is 16.8 seconds at the starting point in July 2025, drops to 8.6 seconds in September 2025 in the first major step-change, and stays between about 6 and 7 seconds until May 2026. On 7 May 2026, with static site generation fully rolled out, moving work out of runtime, it falls towards 4 seconds, and on 20 May 2026, with the API loading moved earlier, it crosses into the target zone under 3 seconds. It ends at 2.4 seconds, after 11 weeks in a row under 3 seconds. Behind the line, a grey area shows the trend of weekly approved deposits, without a scale, which grows over the same period. image-narrow](/images/blog/critical-path-principles-frontend-performance/result-in-brazil-weekly-p90.webp)
 
