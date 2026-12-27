@@ -718,9 +718,13 @@ html[data-theme='dark'] .snap-blog-themed-image > .snap-blog-image-theme-dark {
 }
 
 /* Figures with a phone layout show it below 640px, where the wide one is unreadable.
-   The hidden lazy variant stays unloaded and out of the accessibility tree. */
+   The hidden lazy variant stays unloaded and out of the accessibility tree.
+   The wide variant is capped at 60rem so diagrams keep a readable height; Expand
+   opens the full source. */
 .snap-blog-narrow-image {
   display: block;
+  max-inline-size: min(100%, 60rem);
+  margin-inline: auto;
 }
 
 .snap-blog-narrow-image > .snap-blog-image-layout-narrow {

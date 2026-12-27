@@ -211,6 +211,8 @@ const getImageClassInfo = (altText) => {
 const THEMED_IMAGE_SIZES = '(min-width: 1024px) 832px, 100vw';
 // Matches the 28rem cap on the phone variant of .snap-blog-narrow-image.
 const NARROW_IMAGE_SIZES = 'min(100vw, 448px)';
+// Matches the 60rem cap on .snap-blog-narrow-image, which holds its wide variant.
+const WIDE_LAYOUT_SIZES = '(min-width: 1024px) 960px, 100vw';
 
 const getInlineSizes = (sizeHint, fallbackSizes) => {
   if (sizeHint === 'image-small') {
@@ -419,7 +421,8 @@ const renderMarkdownToHtml = async ({ slug, title, rawContent, inlineAssetMap, m
       const inlineContext = localAsset?.contexts.inline ?? null;
       const themeVariant = theme === 'light' || theme === 'dark';
       const fallbackSizes = themeVariant ? THEMED_IMAGE_SIZES : inlineContext?.sizes ?? IMAGE_CONTEXTS.inline.sizes;
-      const sizes = theme === 'narrow' ? NARROW_IMAGE_SIZES : getInlineSizes(sizeHint, fallbackSizes);
+      const layoutSizes = { narrow: NARROW_IMAGE_SIZES, wide: WIDE_LAYOUT_SIZES }[theme];
+      const sizes = layoutSizes ?? getInlineSizes(sizeHint, fallbackSizes);
 
       inlineImages.push({
         source: imageSource,
@@ -453,7 +456,11 @@ const renderMarkdownToHtml = async ({ slug, title, rawContent, inlineAssetMap, m
         throw new Error(`Narrow image in ${slug} needs local wide and narrow variants: ${source}, ${narrowSource}`);
       }
 
-      return `<span class="snap-blog-narrow-image">${renderImage(source, `${className} snap-blog-image-layout-wide`, 'wide')}${renderImage(narrowSource, `${className} snap-blog-image-layout-narrow`, 'narrow')}</span>`;
+      // The wide variant is capped below its source size, so Expand opens the full source in a dialog.
+      const wideAsset = inlineAssetMap.get(source);
+      const expand = `<button type="button" class="snap-blog-image-expand" data-expand-src="${escapeAttribute(source)}" data-expand-width="${wideAsset.width}" data-expand-height="${wideAsset.height}">Expand</button>`;
+
+      return `<span class="snap-blog-narrow-image">${renderImage(source, `${className} snap-blog-image-layout-wide`, 'wide')}${renderImage(narrowSource, `${className} snap-blog-image-layout-narrow`, 'narrow')}${expand}</span>`;
     }
 
     if (!themed) {

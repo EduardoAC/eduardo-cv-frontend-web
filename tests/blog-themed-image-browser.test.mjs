@@ -270,3 +270,56 @@ test('the Three Cs illustration follows the resolved theme in every scenario', a
     }
   });
 });
+
+test('capped figures open their full source in an Expand dialog on wider screens', async (t) => {
+  const base = await preview(t);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const article = base + '/blog/critical-path-principles-frontend-performance';
+
+  await t.test('figures stay within 960px and Expand opens, resizes and closes the source', async () => {
+    const { context, page, problems } = await open(browser, base, { scheme: 'light', url: '/blog/critical-path-principles-frontend-performance' });
+    t.after(() => context.close());
+    const widths = await page.locator('.snap-blog-narrow-image').evaluateAll((figures) => figures.map((figure) => figure.getBoundingClientRect().width));
+    assert(widths.length > 0 && widths.every((width) => width <= 960.5), `figures capped at 960px: ${widths}`);
+
+    const expand = page.getByRole('button', { name: 'Expand Figure 3' });
+    await expect(expand).toBeVisible();
+    await expand.focus();
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: /^Figure 3: / });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused();
+    const image = dialog.locator('img');
+    await expect(image).toHaveAttribute('src', '/images/blog/critical-path-principles-frontend-performance/critical-path-initialisation-sequence.webp');
+    await expect.poll(() => image.evaluate((node) => node.complete && node.naturalWidth)).toBe(2600);
+    const fitted = (await image.boundingBox()).width;
+    assert(fitted > 960, `expanded figure is wider than the capped one: ${fitted}`);
+
+    const actual = dialog.getByRole('button', { name: 'Actual size' });
+    await actual.click();
+    await expect(actual).toHaveAttribute('aria-pressed', 'true');
+    assert.equal(Math.round((await image.boundingBox()).width), 2600);
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(expand).toBeFocused();
+
+    // The image opens the same dialog, which resets Actual size, and the backdrop closes it.
+    await page.locator('.snap-blog-narrow-image').nth(2).locator('.snap-blog-image-layout-wide').click();
+    await expect(dialog).toBeVisible();
+    await expect(actual).toHaveAttribute('aria-pressed', 'false');
+    await page.mouse.click(4, 4);
+    await expect(dialog).toBeHidden();
+    assert.deepEqual(problems, []);
+  });
+
+  await t.test('phones show the phone layout without Expand', async () => {
+    const context = await browser.newContext({ viewport: { width: 375, height: 812 } });
+    t.after(() => context.close());
+    const page = await context.newPage();
+    await page.goto(article);
+    await expect(page.locator('.snap-blog-image-layout-narrow').first()).toBeVisible();
+    await expect(page.locator('.snap-blog-image-expand').first()).toBeHidden();
+  });
+});

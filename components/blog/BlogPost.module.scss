@@ -1,3 +1,5 @@
+@use '../../styles/utilities/editorial';
+
 .blog-post-page {
   --blog-prose-size: 1.125rem;
   --blog-prose-size-mobile: 1rem;
@@ -193,6 +195,34 @@
 
 .blog-post-content {
   width: 100%;
+}
+
+// Expand belongs to capped figures with a phone layout. It keeps its space but stays
+// hidden until BlogFigureDialog can open it, and leaves phones, which show the phone layout.
+.blog-post-content :global(.snap-blog-image-expand) {
+  @include editorial.control;
+  display: flex;
+  margin: 0.5rem 0 0 auto;
+
+  @media (max-width: 639px) {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
+.blog-post-content:not([data-figure-expand]) :global(.snap-blog-image-expand) {
+  visibility: hidden;
+}
+
+.blog-post-content[data-figure-expand] :global(.snap-blog-image-layout-wide) {
+  cursor: zoom-in;
 }
 
 .blog-post-content :global(.cv-excerpts),
