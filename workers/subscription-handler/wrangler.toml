@@ -5,8 +5,11 @@ compatibility_date = "2024-01-01"
 [env.production]
 name = "subscription-handler"
 vars = { ENVIRONMENT = "production" }
+# A Custom Domain, so Cloudflare creates the DNS record and certificate for the hostname.
+# Wrangler replaces this Worker's whole set of Custom Domains on deploy, and a config with
+# no ordinary routes leaves routes alone. The Worker ignores the path, so a whole host is safe.
 routes = [
-  { pattern = "subscription-handler.eduardoac.dev/subscribe*", zone_name = "eduardoac.dev" }
+  { pattern = "subscription-handler.eduardoac.dev", custom_domain = true }
 ]
 
 [[env.production.kv_namespaces]]
