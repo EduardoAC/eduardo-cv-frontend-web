@@ -256,15 +256,23 @@ Because building isn't only about choosing the right technology.
 
 ## Try it with your own application
 
-I'd like to propose a little exercise. Pick one journey in your application, preferably one where your customers have already made up their minds about what they want to do. Write down every step that happens before they can do it.
+Here's a small exercise. Pick one journey in your application, ideally one where the customer already knows what they want to do. Write down every step that happens before they can do it.
 
 Then go through your list and ask:
 
 - If this step disappeared tomorrow, would the customer notice?
 - What is the earliest moment at which we know enough to start it?
-- Is the answer different for every customer, or is it the same for everybody who visits this page?
+- Does this step give the same result for everybody who visits this page, or a different one for each customer?
 
-You might recognise the three principles in those questions. I'd be curious to know which step surprised you the most.
+You might recognise the three principles in those questions.
+
+To see the third one in action first, try [Prerender Pay](/projects/prerender-spa-without-nuxt-nextjs), a fictional checkout I built in Vue and React. [The static demo](https://eduardoac.github.io/prerender-spa-without-nuxt-nextjs/) runs in your browser, with nothing to install:
+
+- [Race the checkouts side by side](https://eduardoac.github.io/prerender-spa-without-nuxt-nextjs/#/race) for the market, locale, journey and network you choose.
+- [Load each one with a slowed CPU](https://eduardoac.github.io/prerender-spa-without-nuxt-nextjs/#/lab) and watch when the form appears and when Pay works.
+- [See what each option costs](https://eduardoac.github.io/prerender-spa-without-nuxt-nextjs/#/costs), and who pays for it.
+
+Watch the gap between seeing the form and being able to pay. We'll come back to it in the next article. And once you've tried the exercise, I'd be curious to know which step surprised you the most.
 
 ## Final thought
 
