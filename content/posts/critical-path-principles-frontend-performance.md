@@ -110,9 +110,9 @@ That was the moment when we stopped looking at Brazil and started looking at the
 
 We had been thinking about the cashier as something that loads. When we followed what happens between the moment a customer opens it and the moment they can use it, we found four initialisation phases, one after the other:
 
-![The cashier goes through four phases in sequence. It bootstraps inside an iframe or WebView, synchronises with the parent application to obtain the session, market, language and currency, retrieves feature flags, backend data and translations in parallel, and then resolves the payment options and composes the experience. Only then is it ready for the customer. image-narrow](/images/blog/critical-path-principles-frontend-performance/four-initialisation-phases.webp)
+![The Player Cashier startup as eight numbered steps across five lanes: the parent app, the cashier, the CDN, our APIs and LaunchDarkly, which is external. Phase 1, bootstrap: the parent app opens the iframe or WebView, index.html arrives from the CDN, then main-{hash}.js and css-{hash}.css load in parallel. Phase 2, sync: the cashier asks the parent app for its settings and waits for the session, market, language and currency. Phase 3, retrieve: the feature flags from LaunchDarkly, the customer data from our APIs and the translations from the CDN load in parallel, and the cashier waits for all three. Phase 4, resolve and compose: the cashier sets up and chooses the payment options, loads the form wrapper and every payment option in parallel, waits for all of them and composes the page. Only then is it ready. One line marks the critical path through the slowest step of each group. The diagram is illustrative, not to scale. image-narrow](/images/blog/critical-path-principles-frontend-performance/critical-path-initialisation-sequence.webp)
 
-_Figure 3: The four initialisation phases of the Player Cashier._
+_Figure 3: The initialisation sequence of the Player Cashier._
 
 Each phase waits for the one before it, so the customer pays for all of them in sequence.
 
