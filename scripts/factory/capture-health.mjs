@@ -62,12 +62,20 @@ export function nativeTurns({ codexHome, project, since }) {
   return turns;
 }
 
-// Claude Code owner prompts in this checkout's transcripts since the watermark.
+// The Claude Code project folders of this checkout: its own and those of its Claude worktrees (.claude/worktrees/*),
+// whose sessions the hooks capture too. Claude Code names a folder after its path with every other character as '-'.
+export function claudeProjectDirs(claudeHome, project) {
+  const root = path.join(claudeHome ?? '', 'projects');
+  const own = project.replace(/[^A-Za-z0-9]/g, '-');
+  if (!claudeHome || !fs.existsSync(root)) return [];
+  return fs.readdirSync(root).filter((name) => name === own || name.startsWith(own + '--claude-worktrees-'))
+    .map((name) => path.join(root, name));
+}
+
+// Claude Code owner prompts in this checkout's transcripts, its worktrees' included, since the watermark.
 export function claudeTurns({ claudeHome, project, since }) {
-  const directory = path.join(claudeHome ?? '', 'projects', project.replace(/[^A-Za-z0-9]/g, '-'));
-  if (!claudeHome || !fs.existsSync(directory)) return [];
   const turns = [];
-  for (const name of fs.readdirSync(directory)) {
+  for (const directory of claudeProjectDirs(claudeHome, project)) for (const name of fs.readdirSync(directory)) {
     const file = path.join(directory, name);
     if (!name.endsWith('.jsonl') || fs.statSync(file).mtimeMs < since) continue;
     const { session, prompts } = parseTranscript(fs.readFileSync(file, 'utf8'));
@@ -88,11 +96,14 @@ export function claudeTurns({ claudeHome, project, since }) {
 // fold into the owner's prompt, in the one transcript whose session a receipt file names (receipts are filed under
 // the session's digest). Their submit receipts name no prompt row. A transcript that cannot be read folds nothing.
 export function claudeFolded({ claudeHome, project, receiptFile }) {
-  const directory = path.join(claudeHome ?? '', 'projects', project.replace(/[^A-Za-z0-9]/g, '-'));
   const ids = new Set();
-  if (!claudeHome || !fs.existsSync(directory)) return ids;
-  const name = fs.readdirSync(directory).find((file) => file.endsWith('.jsonl')
-    && createHash('sha256').update(file.slice(0, -6)).digest('hex') + '.jsonl' === receiptFile);
+  let directory = null;
+  let name = null;
+  for (const dir of claudeProjectDirs(claudeHome, project)) {
+    name = fs.readdirSync(dir).find((file) => file.endsWith('.jsonl')
+      && createHash('sha256').update(file.slice(0, -6)).digest('hex') + '.jsonl' === receiptFile) ?? null;
+    if (name) { directory = dir; break; }
+  }
   if (!name) return ids;
   try {
     const { session, folded = new Map() } = parseTranscript(fs.readFileSync(path.join(directory, name), 'utf8'));
