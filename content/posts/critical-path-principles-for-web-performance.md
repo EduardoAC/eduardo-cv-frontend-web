@@ -19,7 +19,7 @@ At what point do you start wondering whether something is broken? At what point 
 
 In July 2025, that was the reality for some of our customers in Brazil. We had just finished rolling out our extracted payment experience when we saw a surge of loads exceeding our ten-second performance budget, which raised some concerns that required further exploration. During that time, Sentry traces and our internal monitoring metrics showed that loading times were higher than expected, reaching up to 16.8 seconds at the 90th percentile for the Player Cashier to be ready.
 
-I'm preparing a talk for AI + JS Monthly London on 26 January 2027, where I'll cover the third critical path principle in depth. Before that, I wanted to share the history behind the principles, which expands on [the story I told in twelve minutes at React Alicante](/speaker/optimising-payment-frontend-critical-path-from-16s-to-under-3s).
+I'm preparing a talk for AI + JS Monthly London on 26 January 2027, where I'll cover the third critical path principle in depth. Before that, I wanted to share the history behind the principles, which expands on the story I told in twelve minutes at React Alicante.
 
 Therefore, I'd like to spend some time reflecting on how I got to the critical path principles, linked to the other content I have written about the Player Cashier on my blog over the past year and a half, because understanding it turned out to be the most valuable part of the work.
 

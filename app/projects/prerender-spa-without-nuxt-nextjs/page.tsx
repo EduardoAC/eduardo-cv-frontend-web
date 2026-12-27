@@ -113,6 +113,7 @@ const metrics = [
 
 // Each article with one clause on why it matters next to the demo.
 const furtherReading = [
+  ['critical-path-principles-for-web-performance', 'The three principles behind the demo, and the payment journey that led to them.'],
   ['frontend-infrastructure-at-scale-aws-s3-cloudfront-migration', 'Moving the S3 and CloudFront delivery an edge function relies on, without customer disruption.'],
   ['the-initialisation-trap-in-typescript', 'Modelling the not-ready state honestly: the problem the build-time stand-ins solve.'],
   ['from-release-candidates-to-continuous-deployment-player-cashier-journey', 'Shipping changes like the wrapper in small, frequent releases.'],
