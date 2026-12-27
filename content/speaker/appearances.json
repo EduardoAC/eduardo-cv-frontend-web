@@ -3420,6 +3420,7 @@
       ],
       "conclusion": "The April trial gave us a way to bring the first screen forward while keeping the existing cashier in service. The September lightning talk at React Alicante steps back to show how that work fit into the wider rollout.",
       "relatedArticles": [
+        "critical-path-principles-for-web-performance",
         "the-initialisation-trap-in-typescript",
         "leveraging-metrics-to-communicate-business-value"
       ],
@@ -6940,6 +6941,9 @@
       "background": [
         "At AI + JS Monthly London, I’ll show how to wrap an existing single-page app in static site generation rather than rewrite it or move it to a framework. The SPA keeps its code, its build and its release process, and the CDN serves a prerendered page for each market, locale and journey before the live app takes over.",
         "Lower costs here means the customer’s cost first: the device time and the waits before the payment form appears and becomes usable. The demo is Prerender Pay, a fictional checkout built as an SPA, as an SSG wrapper and with SSR, in Vue and in React, so you can rerun the comparison yourself."
+      ],
+      "relatedArticles": [
+        "critical-path-principles-for-web-performance"
       ],
       "resources": [
         {
