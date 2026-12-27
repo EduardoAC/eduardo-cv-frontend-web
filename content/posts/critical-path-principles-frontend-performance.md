@@ -82,8 +82,6 @@ So we went back to the data, because from the system's point of view, we thought
 
 - **CDN:** the cache hit rate was above 99.5%.
 - **Assets:** they were immutable and cached.
-- **Backend:** it was responding within its normal times.
-- **Network:** it was stable.
 
 On paper, there was very little to complain about.
 
@@ -93,9 +91,7 @@ And yet, customers were waiting. When we looked at how people in Brazil were ope
 
 _Figure 2: The customer reality in Brazil, by device and network._
 
-How can both things be true at the same time?
-
-Every one of those dashboards was answering a question about our system. None of them was answering a question about the person on the other side of the screen. We knew the CDN was healthy. What those dashboards couldn't tell us was which part of the startup was blocking our customers, or how their device and their connection changed the picture.
+Every one of those metrics was answering a question about our system. None of them was answering a question about the person on the other side of the screen. We knew the CDN was healthy. What those dashboards couldn't tell us was which part of the startup was blocking our customers, or how their device and their connection changed the picture.
 
 Knowing that something is slow does not tell you why it is slow.
 
