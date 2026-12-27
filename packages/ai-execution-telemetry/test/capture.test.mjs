@@ -41,6 +41,36 @@ const digest = (home) => {
   } finally { db.close(); }
 };
 
+test('capture records when each node ran and the model that served each agent', (t) => {
+  const dir = temp(t);
+  const home = path.join(dir, 'home');
+  capture(home, writeSession(dir));
+  const db = openStore(home, { readOnly: true });
+  try {
+    const row = (id) => ({ ...db.prepare('SELECT started_at AS started, finished_at AS finished, model FROM nodes WHERE id = ?').get(id) });
+    const at = (s) => `2026-01-01T10:${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}.000Z`;
+    // A tool runs from its tool_use row to the row of its result; the Task tool also spans its subagent.
+    assert.deepEqual(row(ids.tool('tel')), { started: at(1), finished: at(30), model: null });
+    assert.deepEqual(row(ids.tool('task')), { started: at(1), finished: at(30), model: null });
+    // The subagent starts at its first row and ends at its last request, served by its requests' model.
+    assert.deepEqual(row(ids.subagent('sub1')), { started: at(2), finished: at(3), model: 'synthetic-model' });
+    // The main agent, its prompt and the workflow end at their last request.
+    assert.deepEqual(row(`${p1}/main`), { started: at(0), finished: at(31), model: 'synthetic-model' });
+    assert.deepEqual([row(p1).started, row(p1).finished], [at(0), at(31)]);
+    assert.deepEqual([row(p2).started, row(p2).finished], [at(121), at(123)]);
+    assert.equal(row(ids.workflow).finished, at(123));
+    const request = row(ids.request('msg-2'));
+    assert.equal(request.started, request.finished, 'a request is a point in time');
+    // Re-capturing is idempotent: spans never move.
+    const before = db.prepare('SELECT id, started_at, finished_at, model FROM nodes ORDER BY id').all();
+    db.close();
+    capture(home, writeSession(dir));
+    const again = openStore(home, { readOnly: true });
+    try { assert.deepEqual(again.prepare('SELECT id, started_at, finished_at, model FROM nodes ORDER BY id').all(), before); }
+    finally { again.close(); }
+  } finally { if (db.isOpen) db.close(); }
+});
+
 test('capture reconciles each main agent with its native usage, nests the subagent and conserves every prompt', (t) => {
   const dir = temp(t);
   const home = path.join(dir, 'home');

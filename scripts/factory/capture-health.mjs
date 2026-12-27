@@ -6,7 +6,9 @@
 // has not frozen. Receipts since the watermark without a prompt, and unswept aged roots, fail the check.
 // Output contains counts only.
 //
-// Usage: capture-health.mjs [--since <UTC>] [--reconcile] [--accept]
+// Usage: capture-health.mjs [--since <UTC>] [--reconcile] [--accept | --accept-errors]
+// --accept-errors records reviewed failure lines in the watermark. It is refused unless the failure counter is the
+// only failure: every native turn captured, none awaiting reconciliation, no receipt without a prompt.
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -261,8 +263,10 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   const result = captureHealth({ store, codexHome, claudeHome, project, since: Date.parse(sinceText),
     acceptedErrors: watermark?.errorLines ?? 0, reconcile });
   console.log(JSON.stringify({ since: new Date(Date.parse(sinceText)).toISOString(), ...result }, null, 2));
-  if (result.healthy && args.includes('--accept')) {
+  const counterOnly = result.failures.length === 1 && result.failures[0] === 'capture failures recorded since the accepted watermark';
+  if ((result.healthy && args.includes('--accept')) || (counterOnly && args.includes('--accept-errors'))) {
     atomicWrite(watermarkFile, { acceptedAt: new Date().toISOString(), errorLines: errorCount(store) }, true);
-  }
-  if (!result.healthy) process.exitCode = 1;
+    if (!result.healthy) console.error(`Accepted ${result.newCaptureErrors} reviewed capture failure lines; nothing was lost.`);
+  } else if (!result.healthy) process.exitCode = 1;
+  if (args.includes('--accept-errors') && !counterOnly && !result.healthy) console.error('Not accepted: other health failures remain.');
 }

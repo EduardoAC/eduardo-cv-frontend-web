@@ -12,7 +12,7 @@ import { initializeLedgerV1, migrations } from '../scripts/factory/ledger-migrat
 import { reconcileTrace } from '../scripts/factory/trace-accounting.mjs';
 import { dominantModel, NO_RATE_EVIDENCE, withRemainder } from '../scripts/factory/model-usage.mjs';
 import { codexModelUsage } from '../scripts/factory/factory-manifest.mjs';
-import { estimateRequest, registerRateCard, loadRateCards } from '../scripts/factory/pricing.mjs';
+import { estimateRequest, registerRateCard, registerTrackedCards, loadRateCards } from '../scripts/factory/pricing.mjs';
 import { modelCohorts } from '../scripts/factory/analytics-projection.mjs';
 import { belongsToProvider, isRegistered, providerModels } from '../scripts/factory/model-registry.mjs';
 import { captureHealth } from '../scripts/factory/capture-health.mjs';
@@ -242,6 +242,20 @@ test('C06: a first submit before the transcript exists is kept; other events log
   await assert.rejects(handle({ ...ghost, hook_event_name: 'Stop' }, options), (error) => error.reason === 'transcript-missing');
 });
 
+test('C06b: a Stop whose transcript path went stale finds the relocated transcript by its session id', async (t) => {
+  const s = session(t);
+  const options = { store: s.store, project, claudeHome: s.claudeHome };
+  const stale = path.join(path.dirname(s.directory), 'moved-away', s.id + '.jsonl');
+  const result = await handle({ session_id: s.id, cwd: project, transcript_path: stale, hook_event_name: 'Stop', prompt_id: 'p1' }, options);
+  assert.ok(result.prompts > 0, 'the session is indexed from its relocated transcript');
+  // Two transcripts with the session's name are ambiguous: the loss is still counted.
+  const twin = path.join(s.claudeHome, 'projects', 'twin');
+  fs.mkdirSync(twin, { recursive: true });
+  fs.copyFileSync(s.transcriptPath, path.join(twin, s.id + '.jsonl'));
+  await assert.rejects(handle({ session_id: s.id, cwd: project, transcript_path: stale, hook_event_name: 'Stop' }, options),
+    (error) => error.reason === 'transcript-missing');
+});
+
 test('C07: capture health reports each provider and fails for an unindexed receipt', async (t) => {
   const s = session(t);
   const options = { store: s.store, project, claudeHome: s.claudeHome };
@@ -372,6 +386,45 @@ test('C11: the registry is provider scoped and Anthropic cost needs an approved 
   assert.equal(priced.amount, (10 * 1 + 1_000 * 0.1 + 200 * 1.25 + 60 * 5) / 1_000_000);
   assert.equal(estimateRequest({ ...request, cache_write_1h_input_tokens: 50 }, loadRateCards(store), { synthetic: true }), null,
     'one-hour writes need their own rate');
+});
+
+test('C11b: a long-context level prices every token class of a request over its prompt threshold', (t) => {
+  const store = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-pricing-'));
+  t.after(() => fs.rmSync(store, { recursive: true, force: true }));
+  fs.chmodSync(store, 0o700);
+  const card = { provider: 'anthropic', served_model: HAIKU, tier: 'standard', effective_at: '2026-01-01T00:00:00.000Z',
+    observed_at: '2026-01-01T00:00:00.000Z', currency: 'USD', unit: 1_000_000, uncached_input: 1, cached_input: 0.1, output: 5,
+    cache_write_input: 1.25, cache_write_1h_input: 2, multiplier: 1, source_url: 'https://example.com/synthetic', synthetic: true,
+    long_context: { above_input_tokens: 1_000, uncached_input: 10, cached_input: 1, output: 50, cache_write_input: 12.5, cache_write_1h_input: 20 } };
+  registerRateCard(store, card);
+  const cards = loadRateCards(store);
+  const price = (uncached, cached, written, longWrites, output) => estimateRequest({ provider: 'anthropic', served_model: HAIKU, tier: 'standard',
+    observed_at: '2026-12-19T10:00:00.000Z', cache_write_1h_input_tokens: longWrites,
+    usage: { uncached_input_tokens: uncached, cached_input_tokens: cached, cache_write_input_tokens: written, output_tokens: output } }, cards, { synthetic: true });
+  // Prompt length counts uncached input, cache reads and cache writes; at the threshold the base level still applies.
+  const base = price(100, 800, 100, 40, 10);
+  assert.equal(base.amount, (100 * 1 + 800 * 0.1 + 60 * 1.25 + 40 * 2 + 10 * 5) / 1_000_000);
+  assert.equal(base.level, undefined);
+  const long = price(101, 800, 100, 40, 10);
+  assert.equal(long.amount, (101 * 10 + 800 * 1 + 60 * 12.5 + 40 * 20 + 10 * 50) / 1_000_000);
+  assert.equal(long.level, 'long_context');
+  assert.throws(() => registerRateCard(store, { ...card, observed_at: '2026-01-02T00:00:00.000Z', long_context: { above_input_tokens: 0, uncached_input: 1, cached_input: 1, output: 1 } }));
+  assert.throws(() => registerRateCard(store, { ...card, observed_at: '2026-01-02T00:00:00.000Z', long_context: { ...card.long_context, batch: 1 } }));
+});
+
+test('C11c: the tracked rate cards are valid, cover every registered Anthropic model and register idempotently', (t) => {
+  const store = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-pricing-'));
+  t.after(() => fs.rmSync(store, { recursive: true, force: true }));
+  fs.chmodSync(store, 0o700);
+  const first = registerTrackedCards(store);
+  assert.deepEqual(registerTrackedCards(store), first, 'registering again changes nothing');
+  const cards = loadRateCards(store);
+  assert.deepEqual(new Set(cards.map((card) => card.served_model)), providerModels('anthropic'));
+  for (const card of cards) {
+    assert.equal(card.synthetic, false);
+    assert.equal(card.currency, 'USD');
+    assert.ok(card.cache_write_input !== undefined && card.cache_write_1h_input !== undefined, card.served_model);
+  }
 });
 
 test('C12: claudeRecords prices nothing without approved cards', (t) => {

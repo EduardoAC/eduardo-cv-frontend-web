@@ -132,6 +132,8 @@ export function claudeStream({ ids, spawn = null, rules, isTelemetryTool, isTele
   const perToken = rules.bytesPerToken;
   const nodes = [];
   const requests = [];
+  // Tool spans (ids and times only): a call starts at its tool_use row and ends at the row of its result.
+  const ends = [];
   const created = new Set();
   const node = (n) => { if (!created.has(n.id)) { created.add(n.id); nodes.push(n); } };
   const byUuid = new Map();
@@ -243,6 +245,7 @@ export function claudeStream({ ids, spawn = null, rules, isTelemetryTool, isTele
           content.forEach((block, i) => {
             const key = `${row.uuid}#${i}`;
             if (block?.type === 'tool_result') {
+              if (at) ends.push({ id: ids.tool(block.tool_use_id), finished: at });
               const parts = Array.isArray(block.content) ? block.content : [block.content];
               const size = parts.reduce((sum, p) => sum + (p?.type === 'image' ? imageTokens(p, perToken.image) : estimateTokens(p?.text ?? p)), 0);
               added({ key, kind: 'tool_result', origin: ids.tool(block.tool_use_id), tokens: size + blockOverhead,
@@ -305,9 +308,11 @@ export function claudeStream({ ids, spawn = null, rules, isTelemetryTool, isTele
 
   function appendOutput(request, blocks, row, prompt, agent) {
     if (row.message?.stop_reason) request.stop = row.message.stop_reason;
+    const at = typeof row.timestamp === 'string' && Number.isFinite(Date.parse(row.timestamp)) ? new Date(row.timestamp).toISOString() : null;
     blocks.forEach((block, i) => {
       const key = `${row.uuid}#${i}`;
       if (block?.type === 'tool_use') {
+        if (at) ends.push({ id: ids.tool(block.id), started: at });
         request.output.push({ key, kind: 'tool_use', origin: toolNode(block, agent), tokens: est(block.input) + estimateTokens(block.name), entersContext: true });
       } else if (block?.type === 'text') {
         request.output.push({ key, kind: 'text', origin: agent, tokens: est(block.text), entersContext: true });
@@ -335,9 +340,9 @@ export function claudeStream({ ids, spawn = null, rules, isTelemetryTool, isTele
       added: r.added, removed: null, dropThinking: r.dropThinking, compaction: r.compaction, output: r.output,
       instructionTokens: spawn ? 0 : instructionTokens,
     }));
-    for (const r of out) nodes.push({ id: r.id, parent: r.scope, kind: 'request', client: 'claude-code', provider: 'anthropic', model: r.model, started: r.at });
+    for (const r of out) nodes.push({ id: r.id, parent: r.scope, kind: 'request', client: 'claude-code', provider: 'anthropic', model: r.model, started: r.at, finished: r.at });
     s.firstSeen = s.open ? { [s.open.messageId]: 1 } : {};
-    return { nodes: nodes.splice(0), requests: out };
+    return { nodes: nodes.splice(0), requests: out, ends: ends.splice(0) };
   }
 
   return { feed, drain, state: () => s };
