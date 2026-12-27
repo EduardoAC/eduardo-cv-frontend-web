@@ -272,10 +272,12 @@ Watch the gap between seeing the form and being able to pay. Once you've tried t
 
 ## Final thought
 
-Looking back, the architecture we launched with was not wrong. It allowed us to bring one payment experience to several markets and channels, and every step in its startup had been added for a sensible reason. What we hadn't done was to stand at the end of that path, where the customer was, and look at everything they had to wait for.
+Looking back, the architecture we launched with wasn't wrong. It brought one payment experience to several markets and channels. Every step in its startup had been added for a sensible reason. What we hadn't done was to stand at the end of that path, where the customer was, and look at everything they had to wait for.
 
-That is what Brazil gave us. We went looking for something broken and we found an application doing reasonable things, one after the other, while somebody waited to pay.
+That's what Brazil gave us: a view from where the customer stood. We went looking for something broken and we found an application doing reasonable things, one after the other, while somebody waited to pay.
 
-In the next article, I'll come back to the gap between seeing the form and being able to pay. If part of your application can be prepared before the customer arrives, how do you decide which part? And if your page appears a second sooner, does that mean your customer can pay a second sooner?
+There was no shortage of great ideas for fixing it: a new framework, server-side rendering, a rewrite. But the business had its own goals, with three more markets still to launch, and every improvement had to fit alongside that delivery. What got us there wasn't the biggest idea. It was breaking the work down and taking each step through the same loop: measure, understand, build, repeat.
+
+That loop isn't specific to payments or to Brazil. You can apply it to every project you work on, starting with the next step your customer has to wait for.
 
 *This article is based on [the talk I gave at React Alicante](/speaker/optimising-payment-frontend-critical-path-from-16s-to-under-3s), where you can also watch the recording and explore the slides.*
