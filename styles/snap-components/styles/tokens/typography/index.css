@@ -7,9 +7,10 @@
   --font-content: var(--font-family-sans);
 
   /* Font Sizes */
-  --font-size-heading1: 48px;
-  --font-size-heading2: 40px;
-  --font-size-heading3: 32px;
+  /* Page, section and subsection titles scale from 320px phones to their 1440px desktop size. */
+  --font-size-heading1: clamp(2rem, 1.5rem + 1.75vw, 3rem);
+  --font-size-heading2: clamp(1.625rem, 1.3rem + 1.6vw, 2.5rem);
+  --font-size-heading3: clamp(1.375rem, 1.1rem + 1.1vw, 2rem);
   --font-size-heading4: 24px;
   --font-size-heading5: 20px;
   --font-size-heading6: 18px;
@@ -20,12 +21,13 @@
   --font-size-caption: 12px;
 
   /* Line Heights */
-  --line-height-heading1: 56px;
-  --line-height-heading2: 48px;
-  --line-height-heading3: 40px;
-  --line-height-heading4: 32px;
-  --line-height-heading5: 28px;
-  --line-height-heading6: 26px;
+  /* Heading line heights are ratios so a locally resized heading keeps proportional leading. */
+  --line-height-heading1: 1.17;
+  --line-height-heading2: 1.2;
+  --line-height-heading3: 1.25;
+  --line-height-heading4: 1.33;
+  --line-height-heading5: 1.4;
+  --line-height-heading6: 1.44;
   --line-height-subtitle1: 32px;
   --line-height-subtitle2: 24px;
   --line-height-body1: 1.65;

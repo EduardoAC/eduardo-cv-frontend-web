@@ -38,6 +38,8 @@ header.heading {
     font-size: var(--font-size-heading1);
     line-height: var(--line-height-heading1);
     letter-spacing: var(--letter-spacing-tight);
+
+    @media (max-width: 768px) { line-height: 1.15; }
   }
 
   > p { @include editorial.archive-lead-type; }
@@ -175,7 +177,7 @@ header.heading {
 
   > h2, > h3 { color: var(--color-text-heading); text-align: start; }
   > h2 { margin-block: 1.5rem 0.65rem; font-size: design.$section-title; line-height: 1.25; letter-spacing: -0.025em; }
-  > h3 { margin-block: 1.25rem 0.5rem; font-size: design.$card-title; line-height: 1.3; }
+  > h3, > h4 { margin-block: 1.25rem 0.5rem; font-size: design.$card-title; line-height: 1.3; }
   > :where(p, ul, ol, dl) {
     max-inline-size: none;
     margin-block: 0 0.9rem;
