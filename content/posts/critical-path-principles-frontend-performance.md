@@ -17,13 +17,13 @@ Five seconds. Ten seconds. Fifteen seconds.
 
 At what point do you start wondering whether something is broken? At what point do you close the window and decide that perhaps you didn't need it that much?
 
-In July 2025, that was the reality for some of our customers in Brazil. As we had just finished rolling out our extracted payment experience, we saw a surge in our performance budget exceeded the 10 seconds raising some concerns that require further exploration, during that time we saw through sentry traces and our internal monitoring metics that the loading times where higher than expected reach up to 16.8 seconds for the 90th percentile to have the player cashier ready.
+In July 2025, that was the reality for some of our customers in Brazil. We had just finished rolling out our extracted payment experience when we saw a surge of loads exceeding our 10-second performance budget, which raised some concerns that required further exploration. During that time, Sentry traces and our internal monitoring metrics showed that loading times were higher than expected, reaching up to 16.8 seconds at the 90th percentile for the Player Cashier to be ready.
 
-As I am preparing my talk for January 20th 2027 at JS Monthly where I tackle in depth the third critical principle, I thought it will be valuable to share some of the history behind the principle as it expands on [the story I told in twelve minutes at React Alicante](/speaker/optimising-payment-frontend-critical-path-from-16s-to-under-3s).
+As I am preparing my talk for 20 January 2027 at JS Monthly, where I tackle the third critical principle in depth, I thought it would be valuable to share some of the history behind the principle, as it expands on [the story I told in twelve minutes at React Alicante](/speaker/optimising-payment-frontend-critical-path-from-16s-to-under-3s).
 
-Therefore, I'd like to spend some time reflecting in how I got to the critical path principles linked to the other content created in regards the player cashier in my blog of the past year and a half, because understanding it turned out to be the most valuable part of the work.
+Therefore, I'd like to spend some time reflecting on how I got to the critical path principles, linked to the other content I have written about the Player Cashier on my blog over the past year and a half, because understanding it turned out to be the most valuable part of the work.
 
-Hence, this is the first article providing the overall introduction following up in React Alicante and how I reached a deeper understanding in the Web performance in the context of large scale projects without compromising in delivery which always it's a difficult balance to achieve
+Hence, this is the first article, providing the overall introduction as a follow-up to React Alicante and showing how I reached a deeper understanding of web performance in the context of large-scale projects without compromising delivery, which is always a difficult balance to achieve.
 
 ## How did we get here?
 
@@ -41,13 +41,13 @@ There were three good reasons for doing so:
 
 - **Strengthen security:** Payments would live in their own isolated space, away from the third-party scripts like Google Tag Manager, Ads, and everything else running on the page.
 - **Decoupling:** The payment experience could evolve without depending on every application that hosts it, as long as we [tested the boundaries between them](/blog/outside-in-testing-strategy-building-confidence-for-continuous-deployment).
-- **Speed up time to market:** We could build something once, deliver it to all four channels and, over time, evolve into a faster pace by [moving away from the release candidate cycle of web and native into continuous deployment](/blog/from-release-candidates-to-continuous-deployment-player-cashier-journey).
+- **Speed up time to market:** We could build something once, deliver it to all four channels and, over time, evolve at a faster pace by [moving away from the release candidate cycle of web and native into continuous deployment](/blog/from-release-candidates-to-continuous-deployment-player-cashier-journey).
 
 I still believe it was the right decision. But every architectural decision has a cost, and we were about to discover ours.
 
-When it comes to build the technical goal was clear, but payments are local, every market has its own reality: different payment methods, providers and configuration.
+When it came to building it, the technical goal was clear, but payments are local, and every market has its own reality: different payment methods, providers and configuration.
 
-So we built market by market. The team had already built with Serbia when I joined which was our smallest market at the time. When we launched customers started adopting it, the numbers looked healthy, and that gave us the confidence to continue our migration.
+So we built market by market. When I joined, the team had already built it for Serbia, which was our smallest market at the time. When we launched, customers started adopting it, the numbers looked healthy, and that gave us the confidence to continue our migration.
 
 Then we moved to Poland, one of our largest markets at the time. More customers, more configuration, more complexity. We launched, we optimised, we learned. There were some early signs, but nothing at the time was telling us to stop.
 
@@ -151,7 +151,7 @@ We needed something that would help us decide what to change, one step at a time
 
 ## The critical path principles
 
-They're three principles, and you can apply them to any step that stands between your customer and a usable page:
+There are three principles, and you can apply them to any step that stands between your customer and a usable page:
 
 1. **If the customer doesn't need it, remove it.**
 2. **If the customer needs it, move it earlier.**
@@ -213,9 +213,9 @@ That question took us to static site generation, and it deserves an article of i
 
 Over the following year, the time until the cashier was ready in Brazil went from around 16 seconds at the 90th percentile to under three seconds.
 
-The three critical path principles allowed to improve Brazil performance without compromising the other markets delivery. By capturing simple actions like removing blocking work, moved requests earlier and pre-rendered predictable work in advance.
+The three critical path principles allowed us to improve performance in Brazil without compromising delivery in the other markets, by capturing simple actions such as removing blocking work, moving requests earlier and pre-rendering predictable work in advance.
 
-Thanks to these efforts we deliver a great outcome without requiring to rewrite the application or to stop delivering to the other markets.
+Thanks to these efforts, we delivered a great outcome without having to rewrite the application or stop delivering to the other markets.
 
 ## Try it with your own application
 
