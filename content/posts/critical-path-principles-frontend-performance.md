@@ -53,7 +53,7 @@ So we moved to Poland, one of our largest markets at the time. More customers, m
 
 So we went to Brazil, and that's where everything changed. Same Player Cashier. Same approach. A completely different customer reality.
 
-![Player Cashier delivery journey: average daily opens were 2.0k in Serbia, 9.3k in Poland and 226k in Brazil. Median, P75 and P90 time until ready were 3.6, 6.0 and 9.0 seconds in Serbia; 4.0, 6.9 and 11.9 seconds in Poland; and 5.6, 9.1 and 16.1 seconds in Brazil.](/images/blog/critical-path-principles-frontend-performance/player-cashier-delivery-journey.webp)
+![Player Cashier delivery journey: average daily opens were 2.0k in Serbia, 9.3k in Poland and 226k in Brazil. Median, P75 and P90 time until ready were 3.6, 6.0 and 9.0 seconds in Serbia; 4.0, 6.9 and 11.9 seconds in Poland; and 5.6, 9.1 and 16.1 seconds in Brazil. image-narrow](/images/blog/critical-path-principles-frontend-performance/player-cashier-delivery-journey.webp)
 
 _Figure 1: Player Cashier latency and scale across different markets._
 
@@ -85,7 +85,7 @@ And yet, customers were waiting. When I interpolate between the percentiles in t
 
 How can both things be true at the same time?
 
-![Two views of the same application. On the left, the system dashboards show healthy checks for the CDN, cache, backend and network. On the right, a customer's phone in Brazil is still loading after 16.1 seconds at the 90th percentile.](/images/blog/critical-path-principles-frontend-performance/what-did-we-miss.webp)
+![Two views of the same application. On the left, the system dashboards show healthy checks for the CDN, cache, backend and network. On the right, a customer's phone in Brazil is still loading after 16.1 seconds at the 90th percentile. image-narrow](/images/blog/critical-path-principles-frontend-performance/what-did-we-miss.webp)
 
 _Figure 2: What our dashboards reported and what customers in Brazil experienced._
 
@@ -158,7 +158,7 @@ They're three principles, and you can apply them to any step that stands between
 2. **If the customer needs it, move it earlier.**
 3. **If it doesn't need to happen at runtime, move it out of runtime.**
 
-![Three startup timelines. In the first, a step is removed. In the second, a step moves before the moment the customer opens the page. In the third, a step moves to build time. In each one, fewer steps stand between the customer and a ready page.](/images/blog/critical-path-principles-frontend-performance/critical-path-principles.webp)
+![Three startup timelines. In the first, a step is removed. In the second, a step moves before the moment the customer opens the page. In the third, a step moves to build time. In each one, fewer steps stand between the customer and a ready page. image-narrow](/images/blog/critical-path-principles-frontend-performance/critical-path-principles.webp)
 
 _Figure 4: The three critical path principles applied to a startup sequence._
 
