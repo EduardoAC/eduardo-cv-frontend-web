@@ -1,4 +1,5 @@
 import type { TableOfContentsItem } from '@/lib/blog/markdown';
+import BlogFigureDialog from './BlogFigureDialog';
 import BlogPostEnhancer from './BlogPostEnhancer';
 
 interface MarkdownRendererProps {
@@ -86,6 +87,7 @@ export default function MarkdownRenderer({
       {showTableOfContents && toc.length > 0 && <TableOfContents items={toc} collapsible={tocCollapsible} />}
       <div className="snap-markdown-content" dangerouslySetInnerHTML={{ __html: html }} />
       <BlogPostEnhancer rootId={rootId} />
+      <BlogFigureDialog rootId={rootId} />
     </div>
   );
 }

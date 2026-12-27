@@ -14,6 +14,7 @@ const {
   isLocalImagePath,
 } = require('./lib/image-pipeline');
 const { getThemedDarkSource, isThemedImageAlt } = require('./lib/themed-images');
+const { getNarrowSource, isNarrowImageAlt } = require('./lib/narrow-images');
 
 require('prismjs/components/prism-markup');
 require('prismjs/components/prism-clike');
@@ -195,11 +196,12 @@ const renderGists = (html, slug) =>
 
 const getImageClassInfo = (altText) => {
   const matches = String(altText ?? '').match(/\b(image-(?:small|medium|large|center|left|right))\b/g) ?? [];
-  const cleanAltText = String(altText ?? '').replace(/\b(image-(?:small|medium|large|center|left|right|themed))\b/g, '').replace(/\s+/g, ' ').trim();
+  const cleanAltText = String(altText ?? '').replace(/\b(image-(?:small|medium|large|center|left|right|themed|narrow))\b/g, '').replace(/\s+/g, ' ').trim();
 
   return {
     cleanAltText,
     themed: isThemedImageAlt(altText),
+    narrow: isNarrowImageAlt(altText),
     className: ['snap-blog-image', ...matches.map((match) => `snap-blog-${match}`)].join(' ').trim(),
     sizeHint: matches.find((match) => match === 'image-small' || match === 'image-medium' || match === 'image-large'),
   };
@@ -207,6 +209,13 @@ const getImageClassInfo = (altText) => {
 
 // Matches the 52rem cap on .snap-blog-themed-image.
 const THEMED_IMAGE_SIZES = '(min-width: 1024px) 832px, 100vw';
+// Matches the 28rem cap on the phone variant of .snap-blog-narrow-image.
+const NARROW_IMAGE_SIZES = 'min(100vw, 448px)';
+// Matches the 60rem cap on .snap-blog-narrow-image, which holds its wide variant.
+const WIDE_LAYOUT_SIZES = '(min-width: 1024px) 960px, 100vw';
+// Two arrows pointing out to opposite corners.
+const EXPAND_ICON =
+  '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg>';
 
 const getInlineSizes = (sizeHint, fallbackSizes) => {
   if (sizeHint === 'image-small') {
@@ -272,7 +281,11 @@ const ensureResponsiveImageAsset = async (sourcePath, contextNames) => {
 const extractMarkdownImageReferences = (content) => {
   const matches = content.matchAll(/!\[([^\]]*)]\(([^)\s]+)(?:\s+"[^"]*")?\)/g);
   const sources = Array.from(matches, ([, altText, source]) =>
-    isThemedImageAlt(altText) ? [source, getThemedDarkSource(source)] : [source],
+    [
+      source,
+      ...(isThemedImageAlt(altText) ? [getThemedDarkSource(source)] : []),
+      ...(isNarrowImageAlt(altText) ? [getNarrowSource(source)] : []),
+    ],
   ).flat();
 
   return Array.from(new Set(sources.filter(Boolean)));
@@ -402,20 +415,25 @@ const renderMarkdownToHtml = async ({ slug, title, rawContent, inlineAssetMap, m
   renderer.image = ({ href, title: imageTitle, text }) => {
     const source = String(href ?? '').trim();
     if (factoryArticle && !inlineAssetMap.has(source)) throw new Error(`Unregistered local image in ${slug}: ${source}`);
-    const { cleanAltText, className, sizeHint, themed } = getImageClassInfo(text);
+    const { cleanAltText, className, sizeHint, themed, narrow } = getImageClassInfo(text);
     const titleAttribute = imageTitle ? ` title="${escapeAttribute(imageTitle)}"` : '';
 
     const renderImage = (imageSource, imageClassName, theme) => {
+      // `theme` names the variant: light or dark for themed images, wide or narrow for phone layouts.
       const localAsset = inlineAssetMap.get(imageSource) ?? null;
       const inlineContext = localAsset?.contexts.inline ?? null;
-      const sizes = getInlineSizes(sizeHint, theme ? THEMED_IMAGE_SIZES : inlineContext?.sizes ?? IMAGE_CONTEXTS.inline.sizes);
+      const themeVariant = theme === 'light' || theme === 'dark';
+      const fallbackSizes = themeVariant ? THEMED_IMAGE_SIZES : inlineContext?.sizes ?? IMAGE_CONTEXTS.inline.sizes;
+      const layoutSizes = { narrow: NARROW_IMAGE_SIZES, wide: WIDE_LAYOUT_SIZES }[theme];
+      const sizes = layoutSizes ?? getInlineSizes(sizeHint, fallbackSizes);
 
       inlineImages.push({
         source: imageSource,
         alt: cleanAltText,
         title: imageTitle ?? undefined,
         className: imageClassName,
-        ...(theme ? { theme } : {}),
+        ...(themeVariant ? { theme } : {}),
+        ...(theme === 'wide' || theme === 'narrow' ? { layout: theme } : {}),
         width: localAsset?.width,
         height: localAsset?.height,
         format: localAsset?.format,
@@ -428,6 +446,25 @@ const renderMarkdownToHtml = async ({ slug, title, rawContent, inlineAssetMap, m
 
       return `<img src="${escapeAttribute(inlineContext.src)}" alt="${escapeAttribute(cleanAltText)}"${titleAttribute} loading="lazy" decoding="async" class="${escapeAttribute(imageClassName)}" width="${inlineContext.width}" height="${inlineContext.height}" srcset="${escapeAttribute(inlineContext.srcSet)}" sizes="${escapeAttribute(sizes)}" />`;
     };
+
+    if (themed && narrow) {
+      throw new Error(`Image in ${slug} cannot be both themed and narrow: ${source}`);
+    }
+
+    // CSS shows the phone layout below 640px and the wide one above; display:none
+    // keeps the lazy inactive variant unloaded and out of the accessibility tree.
+    if (narrow) {
+      const narrowSource = getNarrowSource(source);
+      if (!inlineAssetMap.has(source) || !inlineAssetMap.has(narrowSource)) {
+        throw new Error(`Narrow image in ${slug} needs local wide and narrow variants: ${source}, ${narrowSource}`);
+      }
+
+      // The wide variant is capped below its source size, so the corner icon opens the full source in a dialog.
+      const wideAsset = inlineAssetMap.get(source);
+      const expand = `<button type="button" class="snap-blog-image-expand" aria-label="Expand figure" data-expand-src="${escapeAttribute(source)}" data-expand-width="${wideAsset.width}" data-expand-height="${wideAsset.height}">${EXPAND_ICON}</button>`;
+
+      return `<span class="snap-blog-narrow-image">${renderImage(source, `${className} snap-blog-image-layout-wide`, 'wide')}${renderImage(narrowSource, `${className} snap-blog-image-layout-narrow`, 'narrow')}${expand}</span>`;
+    }
 
     if (!themed) {
       return renderImage(source, className, undefined);

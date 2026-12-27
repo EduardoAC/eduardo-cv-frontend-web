@@ -195,6 +195,57 @@
   width: 100%;
 }
 
+// The expand icon sits in the top-right corner of a capped figure with a phone layout, over
+// the figure, so it adds no height. Pointer devices show it on hover or keyboard focus; touch
+// devices always show it. It stays hidden until BlogFigureDialog can open it.
+.blog-post-content :global(.snap-blog-image-expand) {
+  position: absolute;
+  inset-block-start: 0.6rem;
+  inset-inline-end: 0.6rem;
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 0.5rem;
+  background: var(--color-surface-elevated);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+  transition: opacity 0.15s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+
+  &:hover {
+    background: var(--color-surface-subtle);
+    border-color: var(--color-border-strong);
+    color: var(--color-link-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .blog-post-content :global(.snap-blog-image-expand) {
+    opacity: 0;
+  }
+
+  .blog-post-content :global(.snap-blog-narrow-image:hover .snap-blog-image-expand),
+  .blog-post-content :global(.snap-blog-narrow-image:focus-within .snap-blog-image-expand) {
+    opacity: 1;
+  }
+}
+
+.blog-post-content:not([data-figure-expand]) :global(.snap-blog-image-expand) {
+  visibility: hidden;
+}
+
 .blog-post-content :global(.cv-excerpts),
 .blog-post-content :global(.cv-comparison) {
   display: grid;

@@ -14,6 +14,7 @@ const {
   resolvePublicFileFromUrl,
 } = require('./lib/blog-maintenance');
 const { getThemedDarkSource, isThemedImageAlt } = require('./lib/themed-images');
+const { getNarrowSource, isNarrowImageAlt } = require('./lib/narrow-images');
 
 const errors = [];
 const warnings = [];
@@ -283,16 +284,19 @@ const validateMarkdownPost = (post, manifestBySlug, postArtifactsBySlug, knownSl
   const localMarkdownImages = extractMarkdownImages(content)
     .filter((imageReference) => Boolean(resolvePublicFileFromUrl(imageReference.src)))
     .flatMap((imageReference) => {
-      if (!isThemedImageAlt(imageReference.alt)) {
-        return [imageReference];
-      }
+      const siblings = [
+        [isThemedImageAlt, getThemedDarkSource],
+        [isNarrowImageAlt, getNarrowSource],
+      ].filter(([applies]) => applies(imageReference.alt));
 
-      try {
-        return [imageReference, { ...imageReference, src: getThemedDarkSource(imageReference.src) }];
-      } catch (error) {
-        addError(`${fileName}: ${error.message}`);
-        return [imageReference];
-      }
+      return [imageReference, ...siblings.flatMap(([, getSource]) => {
+        try {
+          return [{ ...imageReference, src: getSource(imageReference.src) }];
+        } catch (error) {
+          addError(`${fileName}: ${error.message}`);
+          return [];
+        }
+      })];
     });
   const inlineImageMetaBySource = new Map(
     (artifact.inlineImages ?? []).map((imageMeta) => [imageMeta.source, imageMeta]),

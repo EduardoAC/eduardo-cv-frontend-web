@@ -1,0 +1,101 @@
+@use '../../styles/utilities/editorial';
+
+// Follows the speaker slide dialog. On wider screens figures fit the dialog's width and scroll when taller,
+// because fitting a tall diagram to the screen's height would make it no larger than the
+// capped figure in the article. Actual size shows the source pixels. The controls share the
+// header row to leave the figure as much height as possible.
+.dialog {
+  @include editorial.archive-panel;
+  inline-size: min(96vw, 120rem);
+  max-inline-size: none;
+  max-block-size: 94dvh;
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+  margin: auto;
+  color: var(--color-text-primary);
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  &::backdrop {
+    background: var(--color-overlay);
+  }
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+
+  h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.45;
+    color: var(--color-text-heading);
+  }
+}
+
+.control {
+  @include editorial.control;
+  flex: none;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
+.zoomArea {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow: auto;
+  border-radius: 0.5rem;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  &[data-actual-size='true'] img {
+    max-inline-size: none;
+  }
+}
+
+// Phones fill the screen and show the wide figure at a readable size to pan, since fitting
+// it to a phone's width would make it smaller than the phone layout in the article.
+@media (max-width: 639px) {
+  .dialog {
+    inline-size: 100vw;
+    block-size: 100dvh;
+    max-block-size: 100dvh;
+    border-radius: 0;
+    padding: 0.75rem;
+  }
+
+  .header h2 {
+    font-size: 0.95rem;
+  }
+
+  .zoomArea img {
+    inline-size: var(--figure-readable-size);
+    max-inline-size: none;
+  }
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  gap: 0.5rem;
+}
