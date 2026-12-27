@@ -235,23 +235,24 @@ The three critical path principles allowed us to improve performance in Brazil w
 
 But what was important wasn't just the improvement. **It was how we got there.**
 
-Understanding our customer reality had led us to the result we were aiming for.
-
 ## How we got there
 
-So, moving forward, think about this:
+Understanding our customer reality had led us to the result we were aiming for.
 
-**Measure. Understand. Build. Repeat.**
+So, moving forward, think about this: **Measure. Understand. Build. Repeat.**
 
 ![A loop of four steps. Measure: what the customer is actually experiencing; in Brazil, 16.8 seconds at P90 until the cashier was ready. Understand: the reality behind it; in Brazil, older devices, a slower network and a long critical path. Build: based on that evidence; in Brazil, remove it, move it earlier, move it out of runtime. Repeat: measure again; in Brazil, weekly P90 down to 2.4 seconds, 11 weeks in a row under 3 seconds. A dashed arrow labelled measure again leads from Repeat back to Measure. image-narrow](/images/blog/critical-path-principles-frontend-performance/measure-understand-build-repeat.webp)
 
 _Figure 9: Measure, understand, build, repeat._
 
-Measure what the customer is actually experiencing. Understand the reality behind it. Build based on that evidence. Then measure again.
+- Measure what the customer is actually experiencing.
+- Understand the reality behind it.
+- Build based on that evidence.
+- Then measure again.
 
 Because building isn't only about choosing the right technology.
 
-**Building is about understanding the reality that technology has to operate in.**
+> Building is about understanding the reality that technology has to operate in.
 
 ## Try it with your own application
 
