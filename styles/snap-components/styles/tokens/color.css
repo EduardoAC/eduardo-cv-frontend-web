@@ -31,6 +31,12 @@
   --color-link: var(--site-link);
   --color-link-hover: var(--site-link-hover);
   --color-focus-ring: var(--site-focus-ring);
+  /* Selected and current states invert with the theme, as the Resume Full/Short switch and the
+     mentoring testimonial filters do. */
+  --color-selected-surface: var(--site-surface-inverse);
+  --color-selected-surface-hover: var(--site-accent-hover);
+  --color-selected-text: var(--site-text-inverse);
+  --color-data-cached: var(--site-data-cached);
   --color-success: var(--site-success);
   --color-success-bg: var(--site-success-bg);
   --color-success-border: var(--site-success-border);

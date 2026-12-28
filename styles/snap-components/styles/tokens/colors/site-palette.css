@@ -28,10 +28,13 @@
   --site-border-subtle: rgba(15, 23, 42, 0.08);
   --site-border-strong: rgba(15, 23, 42, 0.2);
   --site-border-footer-top: rgba(15, 23, 42, 0.12);
-  --site-accent: #1d4ed8;
-  --site-accent-rgb: 29, 78, 216;
-  --site-accent-hover: #1e40af;
-  --site-accent-contrast: #ffffff;
+  /* The accent follows the inverse surface: selected and current states invert, they never turn blue. */
+  --site-accent: #0f172a;
+  --site-accent-rgb: 15, 23, 42;
+  --site-accent-hover: #2a3243;
+  --site-accent-contrast: #f8fafc;
+  /* Chart-only series colour; hue in the interface means data, never a UI state. */
+  --site-data-cached: #0d9488;
   --site-link: #1f2933;
   --site-link-hover: #0f172a;
   --site-focus-ring: #334155;
@@ -95,10 +98,11 @@
   --site-border-subtle: rgba(255, 255, 255, 0.08);
   --site-border-strong: rgba(255, 255, 255, 0.22);
   --site-border-footer-top: rgba(255, 255, 255, 0.12);
-  --site-accent: #3b82f6;
-  --site-accent-rgb: 59, 130, 246;
-  --site-accent-hover: #60a5fa;
+  --site-accent: #f8fafc;
+  --site-accent-rgb: 248, 250, 252;
+  --site-accent-hover: #e0e2e4;
   --site-accent-contrast: #111827;
+  --site-data-cached: #2ab3a4;
   --site-link: #d5d9de;
   --site-link-hover: #f3f4f6;
   --site-focus-ring: #cbd5e1;
@@ -160,10 +164,11 @@
     --site-border-subtle: rgba(255, 255, 255, 0.08);
     --site-border-strong: rgba(255, 255, 255, 0.22);
     --site-border-footer-top: rgba(255, 255, 255, 0.12);
-    --site-accent: #3b82f6;
-    --site-accent-rgb: 59, 130, 246;
-    --site-accent-hover: #60a5fa;
+    --site-accent: #f8fafc;
+    --site-accent-rgb: 248, 250, 252;
+    --site-accent-hover: #e0e2e4;
     --site-accent-contrast: #111827;
+    --site-data-cached: #2ab3a4;
     --site-link: #d5d9de;
     --site-link-hover: #f3f4f6;
     --site-focus-ring: #cbd5e1;
