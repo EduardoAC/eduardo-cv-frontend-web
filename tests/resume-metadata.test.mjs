@@ -4,6 +4,7 @@ import test from 'node:test';
 
 const html = readFileSync(process.env.RESUME_HTML ?? new URL('../dist/resume.html', import.meta.url), 'utf8');
 const meta = (property) => html.match(new RegExp(`<meta property="${property}" content="([^"]*)"`))?.[1];
+const twitter = (name) => html.match(new RegExp(`<meta name="twitter:${name}" content="([^"]*)"`))?.[1];
 const graphs = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(([, json]) => JSON.parse(json));
 
 const decode = (text) => text.replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'");
@@ -18,6 +19,8 @@ test('names the page Resume in its title, H1 and description, within search snip
   assert.ok(description.length >= 140 && description.length <= 160, `description is ${description.length} characters`);
   assert.equal(decode(meta('og:title')), pageTitle);
   assert.equal(decode(meta('og:description')), description);
+  assert.equal(decode(twitter('title')), pageTitle);
+  assert.equal(decode(twitter('description')), description);
 });
 
 test('gives the resume page an Open Graph profile with a sized, described image', () => {
@@ -26,7 +29,7 @@ test('gives the resume page an Open Graph profile with a sized, described image'
   assert.match(meta('og:image'), /\/images\/eduardo-aparicio-cardenes-software-engineer\.jpg$/);
   assert.equal(meta('og:image:width'), '1200');
   assert.equal(meta('og:image:height'), '630');
-  assert.ok(meta('og:image:alt'));
+  assert.match(decode(meta('og:image:alt')), /^Eduardo Aparicio Cardenes .+ speaker and mentor/);
 });
 
 test('publishes a ProfilePage whose Person lists employers with dated roles and schools', () => {

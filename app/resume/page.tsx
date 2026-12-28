@@ -18,8 +18,8 @@ import styles from './MyExperience.module.scss';
 // The title, H1, URL and nav label all say "Resume", the word people search for alongside the name.
 const title = `Resume | ${AUTHOR_NAME}, Senior Frontend Engineer`;
 const description =
-  `Resume of ${AUTHOR_NAME}: engineering roles since 2008, including Staff and Principal work, ` +
-  'payments at Super, design systems and browser extensions.';
+  `Resume of ${AUTHOR_NAME}: roles since 2008, Staff and Principal work, payments at Super ` +
+  'and design systems, plus talks, articles and mentoring.';
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
 
 export const metadata: Metadata = {
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
       url: '/images/eduardo-aparicio-cardenes-software-engineer.jpg',
       width: 1200,
       height: 630,
-      alt: `${AUTHOR_NAME}, software engineer`,
+      alt: `${AUTHOR_NAME} smiling in a green polo, beside his name and the line "Software engineer, speaker and mentor."`,
     }],
   },
 };
