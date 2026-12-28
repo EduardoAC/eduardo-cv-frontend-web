@@ -27,9 +27,6 @@ export function firstStatement(html: string) {
   return sentence.length > 240 ? `${sentence.slice(0, 237).replace(/\s\S*$/, '')}…` : sentence;
 }
 
-// Each role shows its first articles so the work, not the reading list, leads; the rest are on the blog.
-const FEATURED_ARTICLES = 2;
-
 // A stable anchor for each role, so a link can point at it.
 export function roleId({ company, position }: { company: string; position: string }) {
   return (company || position)
@@ -51,7 +48,6 @@ interface ExperienceBlockProps {
   logo?: string;
   logoDark?: string;
   logoAlt?: string;
-  articles?: { title: string; slug: string }[];
   technologies?: string[];
 }
 
@@ -65,13 +61,11 @@ export default function ExperienceBlock({
   href,
   logo,
   logoDark,
-  articles = [],
   technologies = [],
 }: ExperienceBlockProps) {
   const current = endDate === 'Present';
   const id = roleId({ company, position });
   const title = withSlashBreaks(company || position);
-  const moreArticles = articles.length - FEATURED_ARTICLES;
   return (
     <article className={styles.experience_block} id={id} aria-labelledby={`${id}-title`} data-current={current || undefined}>
       <p className={styles.date_range}>
@@ -119,34 +113,10 @@ export default function ExperienceBlock({
         {description && <p className={styles.outcome}>{firstStatement(description)}</p>}
         <div className={styles.full_detail}>
           <div className={styles.description} dangerouslySetInnerHTML={{ __html: announceNewTabLinks(description) }}></div>
-          {(technologies.length > 0 || articles.length > 0) && (
-            <div className={styles.role_meta}>
-              {technologies.length > 0 && (
-                <div className={styles.related}>
-                  <p className={styles.related_label}>Technologies</p>
-                  <p>{technologies.join(', ')}</p>
-                </div>
-              )}
-              {articles.length > 0 && (
-                <div className={styles.related}>
-                  <p className={styles.related_label}>Articles</p>
-                  <ul>
-                    {articles.slice(0, FEATURED_ARTICLES).map((article) => (
-                      <li key={article.slug}>
-                        <Link href={`/blog/${article.slug}`}>{article.title}</Link>
-                      </li>
-                    ))}
-                  </ul>
-                  {moreArticles > 0 && (
-                    <p className={styles.more_articles}>
-                      <Link href="/blog">
-                        {moreArticles} more {moreArticles === 1 ? 'article' : 'articles'} on the blog
-                      </Link>
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
+          {technologies.length > 0 && (
+            <p className={styles.technologies}>
+              <span className={styles.technologies_label}>Technologies</span> {technologies.join(', ')}
+            </p>
           )}
         </div>
       </div>

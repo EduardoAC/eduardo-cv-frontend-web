@@ -11,7 +11,6 @@ interface Experience {
   // A light-on-dark variant, for logos that disappear on the dark tile.
   logoDark?: string;
   logoAlt?: string;
-  articles?: { title: string; slug: string }[];
   technologies?: string[];
   // Degrees and university projects, listed under Education rather than in the work timeline.
   education?: boolean;
@@ -36,16 +35,6 @@ export const experienceList: Experience[] = [
 <li>Helped evolve frontend delivery on AWS infrastructure, including S3, CloudFront, Terraform, progressive rollout, hosted zones, and operational runbooks.</li>
 <li>Improved reliability across high-risk payment journeys, including Android WebView redirects, oversized cookies, CloudFront cache-poisoning protection, and runtime initialisation safety.</li>
 </ul>`,
-        articles: [
-            { title: 'Migrating from Release Candidates to Continuous Deployment: The Player Cashier Journey', slug: 'from-release-candidates-to-continuous-deployment-player-cashier-journey' },
-            { title: 'Frontend Infrastructure at Scale: Migrating AWS S3 and CloudFront Without Customer Disruption', slug: 'frontend-infrastructure-at-scale-aws-s3-cloudfront-migration' },
-            { title: 'The Initialisation Trap in TypeScript: When Your Types Describe a World Your Users Are Not In Yet', slug: 'the-initialisation-trap-in-typescript' },
-            { title: 'Testing Payment Flows with Outside-In Testing: A Practical Integration Testing Case Study - Part 2', slug: 'testing-payment-flows-with-outside-in-testing-part-2' },
-            { title: 'Outside-In Testing Strategy: Building Confidence for Continuous Deployment - Part 1', slug: 'outside-in-testing-strategy-building-confidence-for-continuous-deployment' },
-            { title: 'When Android WebView breaks first: oversized cookies, redirects, and a silent 400', slug: 'when-android-webview-breaks-first-oversized-cookies-redirects-and-a-silent-400' },
-            { title: "Mitigating Cache Poisoning in AWS CloudFront: A Frontend Engineer's Guide", slug: 'mitigating-cache-poisoning-in-aws-cloudfront' },
-            { title: 'React Higher-Order Components vs Vue.js Slots: A Dynamic Components Comparison', slug: 'react-higher-order-components-vs-vue-js-slots-a-dynamic-components-comparison' },
-        ],
         technologies: ['Vue.js', 'TypeScript', 'Vite', 'AWS infrastructure', 'Vitest & MSW.js'],
     },
     {
@@ -61,9 +50,6 @@ export const experienceList: Experience[] = [
 <li>Leveraged technical expertise to assist in problem-solving.</li>
 <li>Contributed to the overall success and growth of each team member in a motivating career environment.</li>
 </ul>`,
-        articles: [
-            { title: 'Strategic Mentorship: Maximising Impact with New Joiners', slug: 'strategic-mentorship-maximising-impact-with-new-joiners' },
-        ],
         technologies: [],
     },
     {
@@ -77,11 +63,6 @@ export const experienceList: Experience[] = [
 <li>Provided specialised expertise to solve unsolvable problems from the existing engineering team.</li>
 <li>Mentored and sponsored technical initiatives.</li>
 </ul>`,
-        articles: [
-            { title: 'Form Fields the Never-ending Debate Inner vs Outer Spacing', slug: 'form-fields-the-never-ending-debate-inner-vs-outer-spacing' },
-            { title: 'Guide for URL Query vs Path Parameters in Protected Web Apps', slug: 'guide-for-url-query-vs-path-parameters-in-protected-web-apps' },
-            { title: 'Leveraging Metrics to Communicate Business Value', slug: 'leveraging-metrics-to-communicate-business-value' },
-        ],
         technologies: ['React', 'React Native', 'TypeScript', 'TanStack', 'Vite', 'Cypress', 'TanStack Query', 'NextJS'],
     },
     {
@@ -100,13 +81,6 @@ export const experienceList: Experience[] = [
 <li>Led the successful incorporation of TypeScript across five projects, impacting hundreds of components.</li>
 <li>Developed and maintained an affiliation script with over 100 million monthly clicks, ensuring cross-browser compatibility, including legacy support for IE8 across multiple regions.</li>
 </ul>`,
-        articles: [
-            { title: 'Managing Concurrency in Chrome Extensions', slug: 'managing-concurrency-in-chrome-extensions' },
-            { title: 'Optimising Chrome Extensions: Beyond Redux, Post-Manifest v3', slug: 'optimising-chrome-extensions-part-1-beyond-redux-post-manifest-v3' },
-            { title: 'Optimising Chrome Extensions: Part 2- Managing your state and communication in React', slug: 'optimizing-chrome-extensions-state-and-communication-in-react' },
-            { title: 'Using React-i18next within Chrome extension', slug: 'using-react-i18next-within-chrome-extension-manifest-v3' },
-            { title: 'Real-time Language Sync Between Web Applications and Browser Extensions', slug: 'real-time-language-sync-between-web-applications-and-browser-extensions' },
-        ],
         technologies: ['Vanilla JS', 'React', 'Redux', 'Chrome extension', 'TypeScript', 'Jest', 'Cypress', 'TanStack Query', 'NextJS'],
     },
     {
@@ -120,7 +94,6 @@ export const experienceList: Experience[] = [
 <li>Collaborated with stakeholders to align technical efforts with business objectives.</li>
 <li>Achieved successful delivery, driving revenue growth and user satisfaction.</li>
 </ul>`,
-        articles: [],
         technologies: ['React', 'Redux', 'TypeScript', 'React Testing Library', 'Cypress'],
     },
     {
@@ -140,10 +113,6 @@ export const experienceList: Experience[] = [
 <li>Delivered best practices for API design</li>
 <li>Built and mentored in contract testing through swagger contracts</li>
 </ul>`,
-        articles: [
-            { title: 'Moving from Nginx to AWS CloudFront', slug: 'moving-from-nginx-to-aws-cloudfront' },
-            { title: 'Managing JWT Token Expiration', slug: 'managing-jwt-token-expiration' },
-        ],
         technologies: ['React', 'Redux', 'TypeScript', 'Angular 1', 'Angular 2', 'Jest', 'Cypress'],
     },
     {
@@ -158,7 +127,6 @@ export const experienceList: Experience[] = [
 <li>CEP - Led the development of the first UI platform for CEP (Courier, Express and Parcel Services) to enable straightforward setup of warehouses, carriers and management of steering cases</li>
 <li>Built CI/CD on Jenkins using Groovy, equivalent today to Jenkins X</li>
 </ul>`,
-        articles: [],
         technologies: ['React', 'Redux', 'TypeScript', 'Ant Design', 'Material UI', 'Groovy'],
     },
     {
@@ -173,7 +141,6 @@ export const experienceList: Experience[] = [
 <li>Collaborated with designers to build a design system, facilitating fast integration and customizable UI.</li>
 <li>Mentored the team on unit testing and acceptance testing using Jasmine and SinonJS.</li>
 </ul>`,
-        articles: [],
         technologies: ['BackboneJS', 'React', 'Redux', 'Jasmine', 'SinonJS', 'Tailor Design system'],
     },
     {
@@ -183,7 +150,6 @@ export const experienceList: Experience[] = [
         position: 'Freelance Web Developer',
         logo: '',
         description: '',
-        articles: [],
         technologies: [],
     },
     {
@@ -206,7 +172,6 @@ export const experienceList: Experience[] = [
         + "where a large range of tasks from develop templates and view to "
         + "parse the model skeleton to parse the response from our Drupal API "
         + "to our Laravel frontend models.</p>",
-        articles: [],
         technologies: ['SEO', 'Frontend', 'Backend', 'Drupal', 'Laravel', 'HTML', 'CSS', 'JavaScript'],
     },
     {
@@ -231,7 +196,6 @@ export const experienceList: Experience[] = [
         + 'what filters they want to see. Basically high configurable filter '
         + 'system based in the questions, types and data that you have in your '
         + 'Q-app.</p>',
-        articles: [],
         technologies: ['PHP', 'Threads', 'APC', 'Memcache', 'Semaphore', 'JavaScript', 'Frontend', 'Backend'],
     },
     {
@@ -246,7 +210,6 @@ export const experienceList: Experience[] = [
         + 'Games and Virtual Reality is currently providing training and quality '
         + 'in video games, animation, physics simulation and virtual reality, '
         + 'both technological and methodological aspects of implementation.</p>',
-        articles: [],
         technologies: ['Computer Graphics', 'Games', 'Virtual Reality', 'Animation', 'Physics Simulation'],
     },
     {
@@ -273,7 +236,6 @@ export const experienceList: Experience[] = [
         + 'HTML, CSS, JAVASCRIPT and PHP technologies including javascript '
         + 'and symfony plugins to allow with a backend management that '
         + 'allow a basic CMS. The support I provided was 6 months for changes.</p>',
-        articles: [],
         technologies: ['Symfony 1.0', 'Symfony 1.4', 'HTML', 'CSS', 'JavaScript', 'PHP', 'CMS'],
     },
     {
@@ -290,7 +252,6 @@ export const experienceList: Experience[] = [
         + 'measurements of range sensor (laser) whose measurements have high '
         + 'accuracy within its operating range giving a negligible level of '
         + 'noise, which favors dimension of the problem.</p>',
-        articles: [],
         technologies: ['Robotics', 'ICP Algorithm', 'Laser Sensors', 'Odometry', 'Error Reduction'],
     },
     {
@@ -308,7 +269,6 @@ export const experienceList: Experience[] = [
         + '<p>We compiled using Cross compiling in Code Warrior for decoder '
         + 'devices provided from ONO, project that still currently in our homes '
         + 'today when we contract our paid television.</p>',
-        articles: [],
         technologies: ['C++', 'Eclipse', 'Cross-compiling', 'Code Warrior', 'Graphical Interfaces'],
     },
     {
@@ -326,7 +286,6 @@ export const experienceList: Experience[] = [
         + 'here please enter in the '
         // The study plan page has gone and no archived copy exists, so its name stays as plain text.
         + 'ULPGC university plan</p>',
-        articles: [],
         technologies: ['Robotics', 'Programming', 'Software Engineering'],
     },
 ];
