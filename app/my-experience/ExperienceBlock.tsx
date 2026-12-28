@@ -31,18 +31,20 @@ export default function ExperienceBlock({
   articles = [],
   technologies = [],
 }: ExperienceBlockProps) {
+  const current = endDate === 'Present';
+  const title = company || position;
   return (
-    <div className={styles.experience_block}>
+    <div className={styles.experience_block} data-current={current || undefined}>
       <div className={styles.timeline_dot}></div>
       <div className={styles.date_range}>
         <span>{endDate}</span>
         <span>{startDate}</span>
       </div>
       <div className={styles.content}>
-        <div className={styles.logo_container}>
+        {logo && <div className={styles.logo_container}>
           <Image
             className={logoDark ? styles.logoLight : undefined}
-            src={logo || '/images/defaultImage-optimized-1280.webp'}
+            src={logo}
             alt={logoAlt ?? company}
             width={60}
             height={60}
@@ -58,18 +60,18 @@ export default function ExperienceBlock({
               sizes={EXPERIENCE_LOGO_IMAGE_SIZES}
             />
           )}
-        </div>
+        </div>}
         <div className={styles.details}>
           <h4>
             {website ? (
               <a href={website} target="_blank" rel="nofollow noopener noreferrer">
-                {company}
+                {title}
               </a>
             ) : (
-              company
+              title
             )}
           </h4>
-          <h5 dangerouslySetInnerHTML={{ __html: position }}></h5>
+          {company && <h5 dangerouslySetInnerHTML={{ __html: position }}></h5>}
           <div dangerouslySetInnerHTML={{ __html: description }}></div>
           {technologies.length > 0 && (
             <div className={styles.technologies}>
