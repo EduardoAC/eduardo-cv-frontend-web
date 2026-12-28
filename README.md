@@ -94,7 +94,7 @@ If you want to run visual regression tests on a new machine, install Playwright 
 npx playwright install
 ```
 
-Lost Pixel is opt-in. Run `npm run test:visual` against an existing export. No validation profile or CI workflow runs it until two known issues are fixed and the baseline is re-approved:
+Lost Pixel is opt-in. Run `npm run test:visual` against an existing export. It skips in AI agent sessions (Claude Code, Codex) unless `FACTORY_ALLOW_LOST_PIXEL=1` is set. No validation profile or CI workflow runs it until two known issues are fixed and the baseline is re-approved:
 
 - The baseline is stale. Main reports 56 differences, and 4 `projects` references are missing because the shots still use the old `my-projects` name.
 - Captures are not deterministic. Shooting the same export twice changed 19 of 60 screenshots. Make the captures stable before you regenerate or approve any baseline.

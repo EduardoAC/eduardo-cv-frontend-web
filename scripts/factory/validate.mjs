@@ -10,6 +10,7 @@ import {
 import { relative } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
+import { lostPixelSkipNotice, skipsLostPixel } from './agent-session.mjs'
 import { testGroup } from './test-groups.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
@@ -422,6 +423,11 @@ async function main() {
       script('test:browser', env),
     ])
   } else if (mode === 'visual' && args.length === 0) {
+    if (skipsLostPixel()) {
+      status = 'skipped'
+      console.log(`[validation] ${lostPixelSkipNotice}`)
+      return
+    }
     await visual()
   } else {
     throw new Error(
