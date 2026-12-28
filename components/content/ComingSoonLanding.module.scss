@@ -2,23 +2,11 @@
 @use '../../styles/utilities/editorial';
 
 .page {
-  --coming-soon-accent: #0d6efd;
-  --coming-soon-accent-rgb: 13, 110, 253;
-  // Accent text, tuned per theme to reach AA (4.5:1) on the hero.
-  --coming-soon-accent-text: light-dark(#0b5ed7, #62a1fe);
+  // Neutral like the rest of the site: the heading ink draws rules and markers, and the eyebrow uses
+  // the secondary text colour, which meets AA on the hero pattern in both themes.
+  --coming-soon-accent: var(--color-text-heading);
+  --coming-soon-accent-text: var(--color-text-secondary);
   padding-bottom: 4rem;
-}
-
-.page[data-variant='forum'] {
-  --coming-soon-accent: #008c99;
-  --coming-soon-accent-rgb: 0, 140, 153;
-  --coming-soon-accent-text: light-dark(#00707a, #4dafb8);
-}
-
-.page[data-variant='build-journal'] {
-  --coming-soon-accent: #0d6efd;
-  --coming-soon-accent-rgb: 13, 110, 253;
-  --coming-soon-accent-text: light-dark(#0b5ed7, #62a1fe);
 }
 
 .heroSection,
@@ -31,8 +19,8 @@
   @include utilities.gradient-pattern;
   position: relative;
   overflow: hidden;
-  border-top: 1px solid rgba(var(--coming-soon-accent-rgb), 0.18);
-  border-bottom: 1px solid rgba(var(--coming-soon-accent-rgb), 0.22);
+  border-top: 1px solid color-mix(in srgb, var(--coming-soon-accent) 18%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--coming-soon-accent) 22%, transparent);
 }
 
 .heroSection::before {
@@ -41,7 +29,7 @@
   inset: 0;
   background: linear-gradient(
     135deg,
-    rgba(var(--coming-soon-accent-rgb), 0.18),
+    color-mix(in srgb, var(--coming-soon-accent) 18%, transparent),
     rgba(0, 0, 0, 0.08) 32%,
     rgba(0, 0, 0, 0.22) 100%
   );
@@ -167,7 +155,7 @@
 
 .linksSection {
   background-color: rgba(0, 0, 0, 0.18);
-  border-top: 1px solid rgba(var(--coming-soon-accent-rgb), 0.14);
+  border-top: 1px solid color-mix(in srgb, var(--coming-soon-accent) 14%, transparent);
 }
 
 .sectionHeader {
@@ -198,7 +186,7 @@
 .highlightItem,
 .helpfulItem {
   padding-top: 1.15rem;
-  border-top: 3px solid rgba(var(--coming-soon-accent-rgb), 0.55);
+  border-top: 3px solid color-mix(in srgb, var(--coming-soon-accent) 55%, transparent);
 
   h3 {
     margin: 0;
@@ -222,7 +210,8 @@
 }
 
 .helpfulLink:hover {
-  color: var(--coming-soon-accent);
+  color: var(--color-link-hover);
+  text-decoration: underline;
 }
 
 @media (min-width: 768px) {
