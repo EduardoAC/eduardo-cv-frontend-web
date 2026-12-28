@@ -4,6 +4,8 @@ export interface Experience {
   company: string;
   position: string;
   description: string;
+  // The Short view: two or three plain-text outcomes taken from the role's own description.
+  highlights?: string[];
   website?: string;
   // An internal page about the role, linked from its title in place of the external website.
   href?: string;
@@ -37,6 +39,11 @@ export const experienceList: Experience[] = [
 <li>Helped evolve frontend delivery on AWS infrastructure, including S3, CloudFront, Terraform, progressive rollout, hosted zones, and operational runbooks.</li>
 <li>Improved reliability across high-risk payment journeys, including Android WebView redirects, oversized cookies, CloudFront cache-poisoning protection, and runtime initialisation safety.</li>
 </ul>`,
+        highlights: [
+            'Led frontend delivery for Player Cashier, the embedded payment UI behind deposits and withdrawals across web, native apps, WebViews and mobile web.',
+            'Led the Checkout.com card payments integration for Romania, enabling an estimated €260K/month cost saving.',
+            'Drove the move from release candidates to continuous deployment with feature flags, validation gates and rollout automation.',
+        ],
         technologies: ['Vue.js', 'TypeScript', 'Vite', 'AWS infrastructure', 'Vitest & MSW.js'],
     },
     {
@@ -53,6 +60,10 @@ export const experienceList: Experience[] = [
 <li>Leveraged technical expertise to assist in problem-solving.</li>
 <li>Contributed to the overall success and growth of each team member in a motivating career environment.</li>
 </ul>`,
+        highlights: [
+            'Mentor engineers on career growth and technical problems through The Mentoring Club and ADPList.',
+            'Ranked by ADPList among its top 10 front-end mentors worldwide for January to March 2026.',
+        ],
         technologies: [],
     },
     {
@@ -66,6 +77,10 @@ export const experienceList: Experience[] = [
 <li>Provided specialised expertise to solve unsolvable problems from the existing engineering team.</li>
 <li>Mentored and sponsored technical initiatives.</li>
 </ul>`,
+        highlights: [
+            'Led the Design System transformation to increase adoption and time to market.',
+            'Provided specialised expertise to solve problems the existing engineering team could not.',
+        ],
         technologies: ['React', 'React Native', 'TypeScript', 'TanStack', 'Vite', 'Cypress', 'TanStack Query', 'NextJS'],
     },
     {
@@ -84,6 +99,11 @@ export const experienceList: Experience[] = [
 <li>Led the successful incorporation of TypeScript across five projects, impacting hundreds of components.</li>
 <li>Developed and maintained an affiliation script with over 100 million monthly clicks, ensuring cross-browser compatibility, including legacy support for IE8 across multiple regions.</li>
 </ul>`,
+        highlights: [
+            'Led the frontend team through a transition period and set its quarterly roadmap with product and stakeholders.',
+            'Re-architected a critical Chrome extension from Redux to an event-driven model, with a bloom filter to cut payload size and requests.',
+            'Maintained an affiliation script with over 100 million monthly clicks, and brought TypeScript to five projects.',
+        ],
         technologies: ['Vanilla JS', 'React', 'Redux', 'Chrome extension', 'TypeScript', 'Jest', 'Cypress', 'TanStack Query', 'NextJS'],
     },
     {
@@ -97,6 +117,10 @@ export const experienceList: Experience[] = [
 <li>Collaborated with stakeholders to align technical efforts with business objectives.</li>
 <li>Achieved successful delivery, driving revenue growth and user satisfaction.</li>
 </ul>`,
+        highlights: [
+            "Developed Beacon's payment solution, overseeing the frontend and managing a remote team in India.",
+            'Delivered it successfully, driving revenue growth and user satisfaction.',
+        ],
         technologies: ['React', 'Redux', 'TypeScript', 'React Testing Library', 'Cypress'],
     },
     {
@@ -116,6 +140,11 @@ export const experienceList: Experience[] = [
 <li>Delivered best practices for API design</li>
 <li>Built and mentored in contract testing through swagger contracts</li>
 </ul>`,
+        highlights: [
+            'Led frontend architecture within a team of seven engineers.',
+            'Migrated legacy Groovy pages to React and moved hosting from Nginx to AWS CloudFront.',
+            'Contributed to the API gateway that opened the platform to third-party integrations.',
+        ],
         technologies: ['React', 'Redux', 'TypeScript', 'Angular 1', 'Angular 2', 'Jest', 'Cypress'],
     },
     {
@@ -130,6 +159,11 @@ export const experienceList: Experience[] = [
 <li>CEP - Led the development of the first UI platform for CEP (Courier, Express and Parcel Services) to enable straightforward setup of warehouses, carriers and management of steering cases</li>
 <li>Built CI/CD on Jenkins using Groovy, equivalent today to Jenkins X</li>
 </ul>`,
+        highlights: [
+            'Responsible for a team of five engineers working on career.zalando.com.',
+            'Led the frontend of Zonar, the internal platform behind 30K performance evaluations every cycle.',
+            'Led the first UI platform for courier, express and parcel services, from warehouse and carrier setup to steering cases.',
+        ],
         technologies: ['React', 'Redux', 'TypeScript', 'Ant Design', 'Material UI', 'Groovy'],
     },
     {
@@ -144,16 +178,32 @@ export const experienceList: Experience[] = [
 <li>Collaborated with designers to build a design system, facilitating fast integration and customizable UI.</li>
 <li>Mentored the team on unit testing and acceptance testing using Jasmine and SinonJS.</li>
 </ul>`,
+        highlights: [
+            'Helped build OSP, a white-label grocery platform, and delivered its MVP with Morrisons as the first customer.',
+            'Built a design system with designers for fast integration and customisable UI.',
+        ],
         technologies: ['BackboneJS', 'React', 'Redux', 'Jasmine', 'SinonJS', 'Tailor Design system'],
     },
     {
-        startDate: 'December 2015',
-        endDate: 'February 2016',
-        company: '',
-        position: 'Freelance Web Developer',
-        logo: '',
-        description: '',
-        technologies: [],
+        // The owner's own company, run alongside Time Inc UK and then full time until Ocado.
+        startDate: 'October 2014',
+        endDate: 'March 2016',
+        company: 'Dream Maker Factory',
+        position: 'Founder',
+        href: '/projects#dream-maker-factory',
+        logo: '/images/companies/dream-maker-factory.webp',
+        description: `<ul>
+<li>Founded Dream Maker Factory in London, my own company for turning new business ideas into products, first alongside my role at Time Inc UK and then full time.</li>
+<li>Built and ran <a href="/projects#tuocio">TuOcio.org</a>, an event platform that helped organisers manage promotion, discovery and attendance.</li>
+<li>Launched EventBuddy, now Emotour, in Oxford in 2014: a mobile product for discovering local events.</li>
+<li>Started a second venture to bring high-potential talent to the UK and help them find the job they wanted.</li>
+<li>None of the products reached enough revenue to sustain the company, so in March 2016 I returned to product engineering at Ocado.</li>
+</ul>`,
+        highlights: [
+            'Founded my own company in London and built its products, including the TuOcio.org event platform and EventBuddy, now Emotour.',
+            'None of the products reached enough revenue to sustain the company, so in 2016 I returned to product engineering.',
+        ],
+        technologies: ['HTML', 'JavaScript', 'Product development', 'User research'],
     },
     {
         startDate: 'August 2014',
@@ -175,6 +225,10 @@ export const experienceList: Experience[] = [
         + "where a large range of tasks from develop templates and view to "
         + "parse the model skeleton to parse the response from our Drupal API "
         + "to our Laravel frontend models.</p>",
+        highlights: [
+            'Led most of the redesign of housetohome.co.uk, a site with over 15 million pageviews a month, and improved its SEO.',
+            'Played a full-stack role building theroomedit.com, a responsive product connecting a Drupal API to Laravel frontend models.',
+        ],
         technologies: ['SEO', 'Frontend', 'Backend', 'Drupal', 'Laravel', 'HTML', 'CSS', 'JavaScript'],
     },
     {
@@ -199,6 +253,10 @@ export const experienceList: Experience[] = [
         + 'what filters they want to see. Basically high configurable filter '
         + 'system based in the questions, types and data that you have in your '
         + 'Q-app.</p>',
+        highlights: [
+            'Built the PHP backend of Q-apps, a platform that collects, processes and shows business-intelligence data in real time.',
+            'Built its configurable JavaScript results filters, driven by the questions, types and data of each Q-app.',
+        ],
         technologies: ['PHP', 'Threads', 'APC', 'Memcache', 'Semaphore', 'JavaScript', 'Frontend', 'Backend'],
     },
     {
@@ -239,6 +297,9 @@ export const experienceList: Experience[] = [
         + 'HTML, CSS, JAVASCRIPT and PHP technologies including javascript '
         + 'and symfony plugins to allow with a backend management that '
         + 'allow a basic CMS. The support I provided was 6 months for changes.</p>',
+        highlights: [
+            'Built two complete websites in Symfony, Gestalt Canarias and Monica Vieira, each with a basic CMS and six months of support.',
+        ],
         technologies: ['Symfony 1.0', 'Symfony 1.4', 'HTML', 'CSS', 'JavaScript', 'PHP', 'CMS'],
     },
     {
@@ -272,6 +333,9 @@ export const experienceList: Experience[] = [
         + '<p>We compiled using Cross compiling in Code Warrior for decoder '
         + 'devices provided from ONO, project that still currently in our homes '
         + 'today when we contract our paid television.</p>',
+        highlights: [
+            "Developed in C++ the TV guide grid for ONO's new set-top box platform, cross-compiled for its decoders.",
+        ],
         technologies: ['C++', 'Eclipse', 'Cross-compiling', 'Code Warrior', 'Graphical Interfaces'],
     },
     {
