@@ -8,11 +8,13 @@ import {
   reconcileLegacyTestimonials,
 } from '../lib/mentoring/testimonials.ts';
 import {
+  adplistCommunityStatistics,
   bookingEvidence,
   earlierMentoringClubLetter,
   featuredMentoringStory,
   impactEvidence,
   mentoringExcellenceLetter,
+  mentoringSessionsTotal,
 } from '../lib/mentoring/evidence.ts';
 
 const readJson = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url)));
@@ -211,4 +213,12 @@ test('keeps the two recordings distinct and the featured story source-backed', (
   const episode = readJson('../content/speaker/appearances.json').find(record => record.id === 'can-ai-take-this');
   assert(readFileSync(new URL('../lib/mentoring/evidence.ts', import.meta.url), 'utf8')
     .includes(`recording: '/speaker/${episode.slug}#recording'`));
+});
+
+test('totals mentoring sessions from the dated ADPList statistics and the latest Mentoring Club letter', () => {
+  assert.equal(adplistCommunityStatistics.platform, 'adplist');
+  assert.equal(adplistCommunityStatistics.sessionsCompleted, 51);
+  assert.equal(adplistCommunityStatistics.checkedOn, '2026-12-28');
+  assert.equal(new URL(adplistCommunityStatistics.source).hostname, 'adplist.org');
+  assert.equal(mentoringSessionsTotal, 86);
 });

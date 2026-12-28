@@ -50,6 +50,20 @@ export const mentoringExcellenceLetter = {
   badges: ['Certified Mentor', 'Outstanding Mentor'],
 } as const;
 
+// Read from the public ADPList profile's community statistics; the owner confirmed the count.
+export const adplistCommunityStatistics = {
+  status: 'verified',
+  platform: 'adplist',
+  source: 'https://adplist.org/mentors/eduardo-dev',
+  checkedOn: '2026-12-28',
+  sessionsCompleted: 51,
+  mentoringMinutes: 2295,
+} as const;
+
+// Sessions across platforms: completed on ADPList, plus those in the latest Mentoring Club letter.
+export const mentoringSessionsTotal =
+  adplistCommunityStatistics.sessionsCompleted + mentoringExcellenceLetter.sessionsConducted;
+
 export const featuredMentoringStory = {
   guestOf: 'Vishakha Motwani',
   programme: 'The Unfiltered Engineer',
