@@ -204,6 +204,16 @@
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
   }
+
+  // The credential link sits under its label rather than above the figure.
+  .metricSource {
+    order: 1;
+    margin-block-start: 0.15rem;
+    font-size: 0.8rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.4;
+  }
 }
 
 .section {
@@ -294,22 +304,57 @@
   border-block-end: 1px solid var(--color-border-subtle);
 
   h2 { font-size: clamp(1.18rem, 1.06rem + 0.55vw, 1.55rem); }
-  .recognitionBadges { color: var(--color-text-primary); font-weight: 650; }
 }
 
-.recognitionCopy,
-.recognitionEvidence {
+.recognitionCopy {
   display: grid;
-  justify-items: start;
-  gap: 0.35rem;
+  gap: 0.85rem;
 }
 
-.recognitionCopy p { max-inline-size: 66ch; }
+// Achievement titles read as one record, separated like the impact figures above.
+.achievements {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 
-.recognitionEvidence {
-  grid-column: 2;
+  li {
+    color: var(--color-text-primary);
+    font-size: clamp(1rem, 0.96rem + 0.25vw, 1.12rem);
+    font-weight: 650;
+    line-height: 1.35;
+  }
 
-  .action { white-space: normal; }
+  li:not(:last-child)::after {
+    content: '';
+    display: inline-block;
+    inline-size: 1px;
+    block-size: 1em;
+    margin-inline: 0.85rem;
+    background: var(--color-border-primary);
+    vertical-align: -0.12em;
+  }
+
+  // Stack on narrow screens so no separator is stranded at the end of a wrapped line.
+  @media (max-width: 39.999rem) {
+    flex-direction: column;
+    li:not(:last-child)::after { display: none; }
+  }
+}
+
+.credentials {
+  summary { @include editorial.tag-disclosure-summary; font-size: 0.875rem; }
+
+  ul {
+    display: grid;
+    gap: 0.3rem;
+    margin: 0.65rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9rem;
+  }
 }
 
 .recording {
@@ -398,12 +443,13 @@
   img { display: block; inline-size: 100%; block-size: auto; }
 }
 
-@media (max-width: 32.999rem) {
-  .metrics div:last-child { grid-column: 1 / -1; }
+@media (max-width: 47.999rem) {
+  .metrics { row-gap: 1.5rem; }
+  .metrics div:nth-child(even) { border-inline-start: 1px solid var(--color-border-subtle); }
 }
 
-@media (min-width: 33rem) {
-  .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (min-width: 48rem) {
+  .metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .metrics div + div { border-inline-start: 1px solid var(--color-border-subtle); }
 }
 
@@ -430,13 +476,6 @@
 }
 
 @media (min-width: 54rem) {
-  .recognition {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: baseline;
-  }
-
-  .recognitionEvidence { grid-column: 3; }
-
   .hero:has(.heroMedia) { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
   .hero h1 { font-size: clamp(3.6rem, 5vw, 4.12rem); }
   .heroMedia { justify-self: end; }

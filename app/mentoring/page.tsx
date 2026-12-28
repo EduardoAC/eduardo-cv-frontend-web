@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { BLOG_AUTHOR_PERSON_PATH } from '@/lib/blog/author';
 import { getSiteImageDimensions, getSiteImageEntry } from '@/lib/images/siteImageData';
-import { adplistCommunityStatistics, bookingEvidence, earlierMentoringClubLetter, featuredMentoringStory, mentoringExcellenceLetter, mentoringSessionsTotal } from '@/lib/mentoring/evidence';
+import {
+  adplistCommunityStatistics, bookingEvidence, featuredMentoringStory, mentoringExcellenceLetter, mentoringRankings, mentoringSessionsTotal, topMentorRanking,
+} from '@/lib/mentoring/evidence';
 import {
   approvedMedia, approachSteps, helpTopics, mentoringArticles, mentoringRecording, platformNames, type MentorImage,
 } from './data';
@@ -44,6 +46,17 @@ const pageSchema = {
   description,
   mainEntity: { '@id': siteUrl + BLOG_AUTHOR_PERSON_PATH },
 };
+
+// The highest tiers lead the achievements; every ranking stays one click away in the credential list.
+const headlineTiers = [10, 50] as const;
+const timesHeld = (count: number) => count === 1 ? '' : count === 2 ? ', twice' : `, ${count} times`;
+const achievements = [
+  ...headlineTiers.map(tier => {
+    const held = mentoringRankings.filter(entry => entry.tier === tier);
+    return held.length ? `Top ${tier} ${held[0].area} mentor${timesHeld(held.length)}` : '';
+  }).filter(Boolean),
+  ...[...mentoringExcellenceLetter.badges].reverse(),
+];
 
 const bookingImage = approvedMedia.booking;
 const bookingSrcSet = getSiteImageEntry(bookingImage.src)?.variants
@@ -93,10 +106,16 @@ export default function MentorProfilePage() {
           <div><dt><MentorIcon name="sessions" />Sessions conducted</dt><dd>{mentoringSessionsTotal}<span className={styles.footnoteMark} aria-hidden="true">*</span></dd></div>
           <div><dt><MentorIcon name="star" />Average feedback</dt><dd>{letter.averageFeedback.value.toFixed(1)} / {letter.averageFeedback.scale.toFixed(1)}</dd></div>
           <div><dt><MentorIcon name="calendar" />Mentor since</dt><dd><time dateTime={letter.mentorSince}>Oct 2023</time></dd></div>
+          <div>
+            <dt><MentorIcon name="trophy" />{topMentorRanking.area} mentors</dt>
+            <dd>Top {topMentorRanking.tier}</dd>
+            <dd className={styles.metricSource}>
+              <a href={topMentorRanking.copy} aria-label={`View the Top ${topMentorRanking.tier} ${topMentorRanking.area} mentor credential`}>View credential</a>
+            </dd>
+          </div>
         </dl>
         <p className={styles.supporting}>
-          <span aria-hidden="true">* </span>Sessions on ADPList as of <time dateTime={adplistCommunityStatistics.checkedOn}>28 December 2026</time> and
-          on The Mentoring Club as of <time dateTime={letter.issuedOn}>20 July 2025</time>. The count keeps growing.
+          <span aria-hidden="true">* </span>Last updated on <time dateTime={adplistCommunityStatistics.checkedOn}>28 December 2026</time>. I update this number as new mentoring cycles complete.
         </p>
       </section>
 
@@ -211,13 +230,19 @@ export default function MentorProfilePage() {
       <aside className={styles.recognition} aria-labelledby="recognition-title">
         <MentorIcon name="award" />
         <div className={styles.recognitionCopy}>
-          <h2 id="recognition-title">Mentoring recognition</h2>
-          <p className={styles.recognitionBadges}>{letter.badges.join(' · ')}</p>
-          <p>Recognised for mentoring by The Mentoring Club. Mentor since <time dateTime={letter.mentorSince}>4 October 2023</time>, as documented in the confirmation letter dated <time dateTime={earlierMentoringClubLetter.issuedOn}>20 April 2025</time>.</p>
-        </div>
-        <div className={styles.recognitionEvidence}>
-          <a className={styles.action} href={letter.file}>View {letter.description}</a>
-          <p className={styles.supporting}>PDF · <time dateTime={letter.issuedOn}>20 July 2025</time></p>
+          <h2 id="recognition-title">Mentoring achievements</h2>
+          <ul className={styles.achievements} role="list">
+            {achievements.map(title => <li key={title}>{title}</li>)}
+          </ul>
+          <details className={styles.credentials}>
+            <summary>See every credential</summary>
+            <ul role="list">
+              {mentoringRankings.map(({ tier, area, period, copy }) => (
+                <li key={copy}><a href={copy}>Top {tier} {area} mentor, {period.label}</a></li>
+              ))}
+              <li><a href={letter.file}>{letter.badges.join(' and ')}, {letter.description} (PDF)</a></li>
+            </ul>
+          </details>
         </div>
       </aside>
 

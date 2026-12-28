@@ -14,13 +14,53 @@ type ImpactEvidence = {
   source: string;
 };
 
+type MentorRanking = {
+  tier: 10 | 50 | 100;
+  area: 'Front-end';
+  period: { start: string; end: string; label: string };
+  certificateId: string;
+  source: string;
+  copy: string;
+};
+
+const ranking = (tier: MentorRanking['tier'], id: string, start: string, end: string, label: string): MentorRanking => ({
+  tier,
+  area: 'Front-end',
+  period: { start, end, label },
+  certificateId: id + '-front-end-772a2c',
+  source: 'https://adplist.org/community-certifications/' + id + '-front-end-772a2c',
+  copy: '/assets/mentoring-credentials/adplist-' + id + '-front-end.webp',
+});
+
+// ADPList's quarterly rankings of the highest-impact mentors in each area, newest first.
+// Periods and IDs were read from each certificate on 28 December 2026. The local copies are the
+// unmodified certificate images, kept so each credential stays verifiable if the platform page changes.
+export const mentoringRankings: readonly MentorRanking[] = [
+  ranking(50, 'top50-jun-2026', '2026-04', '2026-06', 'April to June 2026'),
+  ranking(10, 'top10-mar-2026', '2026-01', '2026-03', 'January to March 2026'),
+  ranking(50, 'top50-dec-2025', '2025-10', '2025-12', 'October to December 2025'),
+  ranking(100, 'top100-sep-2025', '2025-07', '2025-09', 'July to September 2025'),
+  ranking(100, 'top100-jun-2025', '2025-04', '2025-06', 'April to June 2025'),
+];
+
+export const topMentorRanking = mentoringRankings.reduce((best, entry) => entry.tier < best.tier ? entry : best);
+
 export const impactEvidence: Readonly<Record<ImpactMetric, ImpactEvidence>> = {
   minutes: { status: 'pending', needs: 'Documented completed minutes with platform and date scope' },
   'distinct-mentees': { status: 'pending', needs: 'Deduplicated participant count' },
   countries: { status: 'pending', needs: 'Documented aggregate count of countries' },
   'weekly-slots': { status: 'pending', needs: 'Current owner-confirmed schedule of offered slots' },
   rating: { status: 'pending', needs: 'Platform, period, scale and response count' },
-  'adplist-recognition': { status: 'pending', needs: 'Award with date, category and geographic scope' },
+  'adplist-recognition': {
+    status: 'verified',
+    value: 'Top ' + topMentorRanking.tier,
+    unit: 'quarterly ranking tier',
+    definition: 'ADPList ranks the highest-impact mentors in each area of expertise every quarter, based on verified mentorship activity',
+    scope: topMentorRanking.area + ', worldwide, ' + topMentorRanking.period.label,
+    asOf: topMentorRanking.period.end,
+    checkedOn: '2026-12-28',
+    source: topMentorRanking.source,
+  },
 };
 
 // The owner supplied this confirmation as an image for evidence review.
