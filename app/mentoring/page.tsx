@@ -47,16 +47,54 @@ const pageSchema = {
   mainEntity: { '@id': siteUrl + BLOG_AUTHOR_PERSON_PATH },
 };
 
-// The highest tiers lead the achievements; every ranking stays one click away in the credential list.
+// The highest tiers lead the achievements, each badge linking to the credential that proves it;
+// every ranking stays one click away in the credential list.
+type Achievement = {
+  title: string;
+  badge: { src: string; shape: 'medal' | 'tile'; stacked?: boolean };
+  proof: { label: string; href: string; description: string }[];
+};
+
+const badgeArt = '/assets/mentoring-credentials/badges/';
 const headlineTiers = [10, 50] as const;
 const timesHeld = (count: number) => count === 1 ? '' : count === 2 ? ', twice' : `, ${count} times`;
-const achievements = [
-  ...headlineTiers.map(tier => {
+const shortMonth = (yearMonth: string) => new Date(yearMonth + '-01T00:00:00Z')
+  .toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' });
+const shortPeriod = ({ start, end }: { start: string; end: string }) => `${shortMonth(start)} to ${shortMonth(end)} ${end.slice(0, 4)}`;
+const letterBadgeArt: Record<string, string> = {
+  'Outstanding Mentor': 'mentoring-club-outstanding-mentor.webp',
+  'Certified Mentor': 'mentoring-club-certified-mentor.webp',
+};
+
+const achievements: Achievement[] = [
+  ...headlineTiers.flatMap(tier => {
     const held = mentoringRankings.filter(entry => entry.tier === tier);
-    return held.length ? `Top ${tier} ${held[0].area} mentor${timesHeld(held.length)}` : '';
-  }).filter(Boolean),
-  ...[...mentoringExcellenceLetter.badges].reverse(),
+    if (!held.length) return [];
+    const title = `Top ${tier} ${held[0].area} mentor${timesHeld(held.length)}`;
+    return [{
+      title,
+      badge: { src: `${badgeArt}adplist-top-${tier}.svg`, shape: 'medal' as const, stacked: held.length > 1 },
+      proof: held.map(({ period, copy, area }) => ({
+        label: shortPeriod(period),
+        href: copy,
+        description: `View the Top ${tier} ${area} mentor credential, ${period.label}`,
+      })),
+    }];
+  }),
+  ...[...mentoringExcellenceLetter.badges].reverse().map(title => ({
+    title,
+    badge: { src: badgeArt + letterBadgeArt[title], shape: 'tile' as const },
+    proof: [{
+      label: 'Excellence letter (PDF)',
+      href: mentoringExcellenceLetter.file,
+      description: `View the ${mentoringExcellenceLetter.description} confirming the ${title} badge (PDF)`,
+    }],
+  })),
 ];
+
+// Keep words such as "Front-end" whole when a badge title wraps.
+const keepHyphenatedWords = (title: string) => title.split(/(\S+-\S+)/).map((part, index) =>
+  index % 2 ? <span className={styles.nowrap} key={part}>{part}</span> : part);
 
 const bookingImage = approvedMedia.booking;
 const bookingSrcSet = getSiteImageEntry(bookingImage.src)?.variants
@@ -222,28 +260,40 @@ export default function MentorProfilePage() {
           {legacyArchive.length} reviews from engineers I’ve mentored on {platformNames.adplist} and {platformNames['mentoring-club']}, in their own words. Newer reviews appear on my <a href={adplistProfile}>{platformNames.adplist} profile</a>.
         </p>
         <ReviewsGrid reviews={legacyArchive} />
-        <p className={styles.supporting}>
+        <p className={`${styles.supporting} ${styles.reviewSource}`}>
           Reviews and photos were first published on <a href="https://adplist.org">ADPList.org</a> and The Mentoring Club, and remain their authors’ own. To have one removed, <a href="/contact">get in touch</a>.
         </p>
       </section>
 
       <aside className={styles.recognition} aria-labelledby="recognition-title">
-        <MentorIcon name="award" />
-        <div className={styles.recognitionCopy}>
-          <h2 id="recognition-title">Mentoring achievements</h2>
-          <ul className={styles.achievements} role="list">
-            {achievements.map(title => <li key={title}>{title}</li>)}
+        <h2 id="recognition-title">Mentoring achievements</h2>
+        <ul className={styles.achievements} role="list">
+          {achievements.map(({ title, badge, proof }) => (
+            <li key={title}>
+              <span className={`${styles.badge} ${badge.shape === 'tile' ? styles.badgeTile : styles.badgeMedal}`} data-stacked={badge.stacked || undefined}>
+                {badge.stacked && (
+                  // eslint-disable-next-line @next/next/no-img-element -- Static badge art at a fixed size.
+                  <img className={styles.badgeEcho} src={badge.src} alt="" width={160} height={161} loading="lazy" decoding="async" />
+                )}
+                {/* eslint-disable-next-line @next/next/no-img-element -- Static badge art at a fixed size. */}
+                <img src={badge.src} alt="" width={badge.shape === 'tile' ? 264 : 160} height={badge.shape === 'tile' ? 264 : 161} loading="lazy" decoding="async" />
+              </span>
+              <p className={styles.achievementTitle}>{keepHyphenatedWords(title)}</p>
+              <p className={styles.achievementProof}>
+                {proof.map(({ label, href, description }) => <a key={href} href={href} aria-label={description}>{label}</a>)}
+              </p>
+            </li>
+          ))}
+        </ul>
+        <details className={styles.credentials}>
+          <summary>See every credential</summary>
+          <ul role="list">
+            {mentoringRankings.map(({ tier, area, period, copy }) => (
+              <li key={copy}><a href={copy}>Top {tier} {area} mentor, {period.label}</a></li>
+            ))}
+            <li><a href={letter.file}>{letter.badges.join(' and ')}, {letter.description} (PDF)</a></li>
           </ul>
-          <details className={styles.credentials}>
-            <summary>See every credential</summary>
-            <ul role="list">
-              {mentoringRankings.map(({ tier, area, period, copy }) => (
-                <li key={copy}><a href={copy}>Top {tier} {area} mentor, {period.label}</a></li>
-              ))}
-              <li><a href={letter.file}>{letter.badges.join(' and ')}, {letter.description} (PDF)</a></li>
-            </ul>
-          </details>
-        </div>
+        </details>
       </aside>
 
       <section id="booking" tabIndex={-1} className={styles.booking} aria-labelledby="booking-title">

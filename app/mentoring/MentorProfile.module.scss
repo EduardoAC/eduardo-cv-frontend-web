@@ -223,6 +223,8 @@
   border-block-end: 1px solid var(--color-border-subtle);
 
   > p { max-inline-size: 66ch; }
+  // The review source note runs the full width of the section, at the owner's request.
+  > .reviewSource { max-inline-size: none; }
 }
 
 .storyCard,
@@ -297,51 +299,100 @@
 
 .recognition {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: 0.85rem 1rem;
+  gap: clamp(1rem, 2.4vw, 1.5rem);
   padding-block: clamp(1.4rem, 3vw, 2.25rem);
   border-block-end: 1px solid var(--color-border-subtle);
 
   h2 { font-size: clamp(1.18rem, 1.06rem + 0.55vw, 1.55rem); }
 }
 
-.recognitionCopy {
-  display: grid;
-  gap: 0.85rem;
-}
-
-// Achievement titles read as one record, separated like the impact figures above.
+// A shelf of badges: each one names the achievement and links to the credential that proves it.
+// Hairline dividers between columns echo the impact figures rather than boxing each badge.
 .achievements {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 0;
   margin: 0;
   padding: 0;
   list-style: none;
 
+  @media (min-width: 46rem) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
   li {
-    color: var(--color-text-primary);
-    font-size: clamp(1rem, 0.96rem + 0.25vw, 1.12rem);
-    font-weight: 650;
-    line-height: 1.35;
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    justify-items: center;
+    align-content: start;
+    gap: 0.4rem;
+    padding-inline: clamp(0.5rem, 1.6vw, 1.25rem);
+    text-align: center;
   }
 
-  li:not(:last-child)::after {
-    content: '';
-    display: inline-block;
-    inline-size: 1px;
-    block-size: 1em;
-    margin-inline: 0.85rem;
-    background: var(--color-border-primary);
-    vertical-align: -0.12em;
-  }
+  li + li { border-inline-start: 1px solid var(--color-border-subtle); }
 
-  // Stack on narrow screens so no separator is stranded at the end of a wrapped line.
-  @media (max-width: 39.999rem) {
-    flex-direction: column;
-    li:not(:last-child)::after { display: none; }
+  @media (max-width: 45.999rem) {
+    li:nth-child(odd) { border-inline-start: 0; }
   }
+}
+
+.badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  block-size: clamp(4.75rem, 3.9rem + 2.6vw, 6rem);
+  aspect-ratio: 1;
+  margin-block-end: 0.35rem;
+
+  img {
+    position: relative;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+}
+
+// The Mentoring Club badges are square tiles; inset and round them so they sit level with the medals.
+.badgeTile img {
+  inline-size: 80%;
+  block-size: 80%;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 18%;
+}
+
+// Held twice: a second medal sits behind the first, so the badge itself says "twice".
+.badgeMedal[data-stacked] {
+  img:not(.badgeEcho) { translate: 16% 0; }
+
+  .badgeEcho {
+    position: absolute;
+    inset: 0;
+    translate: -22% -3%;
+    scale: 0.88;
+    opacity: 0.7;
+    filter: saturate(0.75);
+  }
+}
+
+.achievementTitle,
+.achievementProof { text-align: center; }
+
+.achievementTitle {
+  max-inline-size: 22ch;
+
+  .nowrap { color: inherit; white-space: nowrap; }
+
+  color: var(--color-text-heading);
+  font-size: clamp(0.98rem, 0.94rem + 0.22vw, 1.1rem);
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.achievementProof {
+  display: grid;
+  gap: 0.1rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
 }
 
 .credentials {

@@ -1,0 +1,10 @@
+{
+  "checkedOn": "2026-12-28",
+  "note": "Badge art shown on /mentoring beside each achievement. The ADPList medals are unmodified copies; the Mentoring Club tiles were extracted from the Mentoring Excellence Letter PDF and resized to 264 px WebP.",
+  "files": {
+    "adplist-top-10.svg": { "source": "https://adplist.org/illustrations/achievements/top_10.svg", "sha256": "563878189ff54974da8f3ada95dacc466296b5c9de39c0a068a4a6b57497972a" },
+    "adplist-top-50.svg": { "source": "https://adplist.org/illustrations/achievements/top_50.svg", "sha256": "fbf6eb181bd00e8db5f528e4c177074a4cae2e0bed2329cfc2ded0aa46b39ed4" },
+    "mentoring-club-outstanding-mentor.webp": { "source": "/assets/eduardo-aparicio-cardenes-mentoring-excellence-letter.pdf", "sha256": "a3079a81c56deb0ef5319ce64f29eb87980dbcbc56f7da1ca486ef99fb70df2e" },
+    "mentoring-club-certified-mentor.webp": { "source": "/assets/eduardo-aparicio-cardenes-mentoring-excellence-letter.pdf", "sha256": "aa836ef2875f1a0cfc63f80f8fa080065d5929e990dcd2138ae3ecedffdc0add" }
+  }
+}
