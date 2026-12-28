@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { BLOG_AUTHOR_PERSON_PATH } from '@/lib/blog/author';
 import { getSiteImageDimensions, getSiteImageEntry } from '@/lib/images/siteImageData';
-import { bookingEvidence, earlierMentoringClubLetter, featuredMentoringStory, mentoringExcellenceLetter } from '@/lib/mentoring/evidence';
+import { adplistCommunityStatistics, bookingEvidence, earlierMentoringClubLetter, featuredMentoringStory, mentoringExcellenceLetter, mentoringSessionsTotal } from '@/lib/mentoring/evidence';
 import {
   approvedMedia, approachSteps, helpTopics, mentoringArticles, mentoringRecording, platformNames, type MentorImage,
 } from './data';
@@ -88,10 +88,14 @@ export default function MentorProfilePage() {
       <section id="mentoring-impact" className={styles.impact} aria-labelledby="impact-title">
         <div>
           <h2 id="impact-title">Mentoring impact</h2>
-          <p className={styles.supporting}>The Mentoring Club · <time dateTime={letter.issuedOn}>20 July 2025</time></p>
+          <p className={styles.supporting}>
+            Sessions on ADPList as of <time dateTime={adplistCommunityStatistics.checkedOn}>28 December 2026</time>, with
+            the figures from The Mentoring Club · <time dateTime={letter.issuedOn}>20 July 2025</time>
+          </p>
         </div>
         <dl className={styles.metrics}>
-          <div><dt><MentorIcon name="sessions" />Sessions conducted</dt><dd>{letter.sessionsConducted}</dd></div>
+          <div><dt><MentorIcon name="sessions" />Sessions on ADPList and The Mentoring Club</dt><dd>{mentoringSessionsTotal}</dd></div>
+          <div><dt><MentorIcon name="sessions" />Sessions on The Mentoring Club</dt><dd>{letter.sessionsConducted}</dd></div>
           <div><dt><MentorIcon name="star" />Average feedback</dt><dd>{letter.averageFeedback.value.toFixed(1)} / {letter.averageFeedback.scale.toFixed(1)}</dd></div>
           <div><dt><MentorIcon name="calendar" />Mentor since</dt><dd><time dateTime={letter.mentorSince}>Oct 2023</time></dd></div>
         </dl>

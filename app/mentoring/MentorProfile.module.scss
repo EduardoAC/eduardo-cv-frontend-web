@@ -389,12 +389,9 @@
   img { display: block; inline-size: 100%; block-size: auto; }
 }
 
-@media (max-width: 32.999rem) {
-  .metrics div:last-child { grid-column: 1 / -1; }
-}
-
-@media (min-width: 33rem) {
-  .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+// Four figures: two by two until there is room for one row.
+@media (min-width: 48rem) {
+  .metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .metrics div + div { border-inline-start: 1px solid var(--color-border-subtle); }
 }
 
