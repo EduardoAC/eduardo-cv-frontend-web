@@ -10,13 +10,33 @@ import CountUp from './CountUp';
 import ExperienceBlock, { announceNewTabLinks, roleId } from './ExperienceBlock';
 import ViewSwitch from './ViewSwitch';
 import { experienceList } from './data';
+import { EXPERIENCE_PATH, experienceStructuredData } from './structuredData';
 import styles from './MyExperience.module.scss';
 
+const title = `My Work Experience | ${AUTHOR_NAME}`;
+const description = 'My engineering work across payments, frontend platforms and software architecture, including Staff and Principal roles.';
+const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
+
 export const metadata: Metadata = {
-  title: `My Work Experience | ${AUTHOR_NAME}`,
-  alternates: { canonical: '/my-experience' },
-  description: 'My engineering work across payments, frontend platforms and software architecture, including Staff and Principal roles.',
+  title,
+  alternates: { canonical: EXPERIENCE_PATH },
+  description,
+  openGraph: {
+    type: 'profile',
+    url: EXPERIENCE_PATH,
+    title,
+    description,
+    images: [{
+      url: '/images/eduardo-aparicio-cardenes-software-engineer.jpg',
+      width: 1200,
+      height: 630,
+      alt: `${AUTHOR_NAME}, software engineer`,
+    }],
+  },
 };
+
+// Employers with their roles and dates, and schools, for search engines and link previews.
+const structuredData = experienceStructuredData(experienceList, description, baseUrl);
 
 const work = experienceList.filter((entry) => !entry.education);
 const studies = experienceList.filter((entry) => entry.education);
@@ -31,6 +51,10 @@ const complementaryWork = [
 export default function MyExperiencePage() {
   return (
     <main className={styles.my_experience} data-view="full" aria-labelledby="experience-title">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
+      />
       <div className={styles.frame}>
         <div className={styles.layout}>
           <header className={styles.intro}>

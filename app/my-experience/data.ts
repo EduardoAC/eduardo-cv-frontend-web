@@ -1,4 +1,4 @@
-interface Experience {
+export interface Experience {
   startDate: string;
   endDate: string;
   company: string;
@@ -14,6 +14,8 @@ interface Experience {
   technologies?: string[];
   // Degrees and university projects, listed under Education rather than in the work timeline.
   education?: boolean;
+  // Work held alongside employment, such as mentoring: on the timeline, but not an employer.
+  alongside?: boolean;
 }
 
 export const experienceList: Experience[] = [
@@ -42,6 +44,7 @@ export const experienceList: Experience[] = [
         endDate: 'Present',
         company: 'The Mentoring Club & ADPList.org',
         href: '/mentoring',
+        alongside: true,
         position: 'Certified Mentor',
         logo: '/images/mentor-profile/adplist-logo-light.png',
         logoDark: '/images/mentor-profile/adplist-logo-dark.png',
