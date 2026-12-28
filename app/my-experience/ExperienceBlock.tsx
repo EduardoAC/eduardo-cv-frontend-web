@@ -4,6 +4,13 @@ import Link from 'next/link';
 import Tag from '@/components/content/Tag';
 import styles from './MyExperience.module.scss';
 
+// Stored descriptions open external links in a new tab; say so to assistive technology.
+const NEW_TAB_LINK = /(<a\b[^>]*target="_blank"[^>]*>)([\s\S]*?)<\/a>/g;
+
+function announceNewTabLinks(html: string) {
+  return html.replace(NEW_TAB_LINK, `$1$2<span class="${styles.visually_hidden}"> (opens in a new tab)</span></a>`);
+}
+
 interface ExperienceBlockProps {
   startDate: string;
   endDate: string;
@@ -62,17 +69,18 @@ export default function ExperienceBlock({
           )}
         </div>}
         <div className={styles.details}>
-          <h4>
+          <h2 className={styles.role_title}>
             {website ? (
               <a href={website} target="_blank" rel="nofollow noopener noreferrer">
                 {title}
+                <span className={styles.visually_hidden}> (opens in a new tab)</span>
               </a>
             ) : (
               title
             )}
-          </h4>
-          {company && <h5 dangerouslySetInnerHTML={{ __html: position }}></h5>}
-          <div dangerouslySetInnerHTML={{ __html: description }}></div>
+          </h2>
+          {company && <p className={styles.position} dangerouslySetInnerHTML={{ __html: announceNewTabLinks(position) }}></p>}
+          <div dangerouslySetInnerHTML={{ __html: announceNewTabLinks(description) }}></div>
           {technologies.length > 0 && (
             <div className={styles.technologies}>
               <strong>Technologies:</strong>

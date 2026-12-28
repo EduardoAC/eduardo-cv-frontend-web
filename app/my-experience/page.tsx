@@ -16,9 +16,9 @@ export const metadata: Metadata = {
 export default function MyExperiencePage() {
   const awsTalk = getAppearanceById('aws-ug-uk-2026');
   return (
-    <article className={styles.my_experience}>
+    <main className={styles.my_experience} aria-labelledby="experience-title">
       <Container variant="default" padding="large" className="introduction">
-        <h1 className='heading1'>My Work Experience</h1>
+        <h1 className='heading1' id="experience-title">My Work Experience</h1>
         <p>
           I’ve worked in software engineering since 2008. At Super I led frontend delivery
           for payments across web and native apps. My earlier Staff and Principal roles covered
@@ -48,6 +48,6 @@ export default function MyExperiencePage() {
           <Link href="/contact">get in touch</Link>.
         </p>
       </Container>
-    </article>
+    </main>
   );
 }
