@@ -89,8 +89,9 @@ export default function TestimonialsArchive({ items }: { items: readonly Item[] 
             <span id="testimonial-platform-label" className={styles.filterLabel}>Platform</span>
             <div className={styles.filters}>
               {[null, ...platforms].map(key => (
-                <button type="button" aria-pressed={platform === key} key={key ?? 'all'} onClick={() => selectPlatform(key)}>
-                  {key ? platformNames[key] : 'All platforms'} <span className={styles.optionCount}>{platformCount(key)}</span>
+                <button type="button" aria-pressed={platform === key} key={key ?? 'all'} onClick={() => selectPlatform(key)}
+                  data-empty={platformCount(key) === 0 || undefined}>
+                  {key ? platformNames[key] : 'All'} <span className={styles.optionCount}>{platformCount(key)}</span>
                 </button>
               ))}
             </div>
@@ -99,8 +100,9 @@ export default function TestimonialsArchive({ items }: { items: readonly Item[] 
             <span id="testimonial-year-label" className={styles.filterLabel}>Year</span>
             <div className={styles.filters}>
               {[null, ...years].map(key => (
-                <button type="button" aria-pressed={year === key} key={key ?? 'all'} onClick={() => selectYear(key)}>
-                  {key ?? 'All years'} <span className={styles.optionCount}>{yearCount(key)}</span>
+                <button type="button" aria-pressed={year === key} key={key ?? 'all'} onClick={() => selectYear(key)}
+                  data-empty={yearCount(key) === 0 || undefined}>
+                  {key ?? 'All'} <span className={styles.optionCount}>{yearCount(key)}</span>
                 </button>
               ))}
             </div>

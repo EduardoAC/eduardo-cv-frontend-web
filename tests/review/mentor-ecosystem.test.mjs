@@ -222,8 +222,10 @@ test('mentor metadata, indexability and contextual resource paths agree in serve
 test('mentor events are explicit, scoped to consent and contain bounded data', async t => {
   const { page, requests } = await browserPreview(t);
   await served(page, route);
-  await expect(page.getByRole('button', { name: /^All platforms \d+$/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: /^All years \d+$/ })).toBeVisible();
+  for (const group of ['Platform', 'Year']) {
+    const all = page.getByRole('group', { name: group, exact: true }).getByRole('button', { name: /^All \d+$/ });
+    await expect(all).toHaveAttribute('aria-pressed', 'true');
+  }
   await page.locator('#top a[href="#booking"]').click();
   await page.locator('#top a[href="#testimonials"]').click();
   await page.getByRole('button', { name: /^Mentoring Club \d+$/ }).click();

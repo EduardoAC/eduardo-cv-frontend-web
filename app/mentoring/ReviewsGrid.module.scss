@@ -79,7 +79,6 @@
 
 .source,
 .tags,
-.filters,
 .reveal {
   display: flex;
   flex-wrap: wrap;
@@ -131,6 +130,7 @@
 /* Label and options share a row on wider screens so both filters read as one aligned set. */
 .filterGroup {
   display: grid;
+  justify-items: start;
   gap: 0.4rem;
 
   @media (min-width: 43rem) {
@@ -147,11 +147,12 @@
 
 .optionCount {
   font-size: 0.8125rem;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: inherit;
-  opacity: 0.75;
+  opacity: 0.7;
 
-  [aria-pressed='true'] > & { opacity: 1; }
+  [aria-pressed='true'] > & { opacity: 0.8; }
 }
 
 .summary {
@@ -181,21 +182,65 @@
   }
 }
 
-.filters button,
 .reveal button {
   @include editorial.control;
 }
 
-.filters button[aria-pressed='true'] {
-  @include editorial.active-tag;
-  background: var(--snap-tag-bg);
-  color: var(--snap-tag-color);
-  border-color: var(--snap-tag-border);
+// Each filter is one tray of options, matching the Full/Short switch on My Experience: grays at
+// rest, and the chosen option inverted (near-black on light, near-white on dark).
+.filters {
+  justify-self: start;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  max-inline-size: 100%;
+  padding: 0.2rem;
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 0.6rem;
 
-  &:hover {
-    background: var(--snap-tag-bg-hover);
-    color: var(--snap-tag-color-hover);
-    border-color: var(--snap-tag-border-hover);
+  button {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    min-block-size: 2.75rem;
+    padding: 0.25rem 0.85rem;
+    background: transparent;
+    border: 0;
+    border-radius: 0.45rem;
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 2.25rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    &:hover { color: var(--color-text-heading); }
+
+    // An option with no reviews alongside the other filter stays available but recedes.
+    &[data-empty]:not([aria-pressed='true']) { opacity: 0.55; }
+
+    &[aria-pressed='true'] {
+      background: var(--color-surface-inverse);
+      color: var(--color-text-inverse);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-focus-ring);
+      outline-offset: 2px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    button { transition: none; }
+  }
+
+  // Keeps each tray on one line on phones.
+  @media (max-width: 30rem) {
+    gap: 0.1rem;
+
+    button { gap: 0.3rem; padding-inline: 0.45rem; font-size: 0.875rem; }
   }
 }
 
