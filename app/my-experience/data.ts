@@ -244,13 +244,23 @@ export const experienceList: Experience[] = [
         technologies: ['Computer Graphics', 'Games', 'Virtual Reality', 'Animation', 'Physics Simulation'],
     },
     {
-        startDate: 'September 2011',
+        startDate: 'May 2011',
         endDate: 'December 2011',
         company: 'Canarias 7 Digital',
         position: 'Junior Web developer',
         logo: '/images/companies/canarias-7-digital.png',
+        // Two consecutive contracts, May to September and September to December 2011.
         description: '<p>Contract to develop '
-        + '<a href="http://monicavieira.com/" rel="nofollow noopener noreferrer" target="_blank">Monica Vieira</a>. '
+        + '<a href="https://gestaltcanarias.es/" rel="nofollow noopener noreferrer" target="_blank">Gestalt Canarias website</a>. '
+        + 'I started my professional career as a web developer '
+        + 'creating full sites in Symfony 1.0 and 1.4 where I was responsible to '
+        + 'deliver a full website based on a design provided by the company. '
+        + 'For this task, I got involved with HTML, CSS, JAVASCRIPT and PHP '
+        + 'technologies including javascript and symfony plugins to allow '
+        + 'a really basic CMS that they still using today The support I '
+        + 'provided was 6 months for changes.</p>'
+        + '<p>Contract to develop '
+        + '<a href="https://monicavieira.com/" rel="nofollow noopener noreferrer" target="_blank">Monica Vieira</a>. '
         + 'My second contract for Canarias 7 Digital to develop a new website. '
         + 'I created this one using Symfony 1.4 based in a new design provided from Canarias 7 Digital. '
         + 'As my previous contract with them, I implemented a full website using '
@@ -258,31 +268,13 @@ export const experienceList: Experience[] = [
         + 'and symfony plugins to allow with a backend management that '
         + 'allow a basic CMS. The support I provided was 6 months for changes.</p>',
         articles: [],
-        technologies: ['Symfony 1.4', 'HTML', 'CSS', 'JavaScript', 'PHP', 'CMS'],
-    },
-    {
-        startDate: 'May 2011',
-        endDate: 'September 2011',
-        company: 'Canarias 7 Digital',
-        position: 'Junior Web developer',
-        logo: '/images/companies/canarias-7-digital.png',
-        description: '<p>Contract to develop '
-        + '<a href="http://www.gestaltcanarias.es/" rel="nofollow noopener noreferrer" target="_blank">Gestalt Canarias website</a>. '
-        + 'I started my professional career as a web developer '
-        + 'creating full sites in Symfony 1.0 and 1.4 where I was responsible to '
-        + 'deliver a full website based on a design provided by the company. '
-        + 'For this task, I got involved with HTML, CSS, JAVASCRIPT and PHP '
-        + 'technologies including javascript and symfony plugins to allow '
-        + 'a really basic CMS that they still using today The support I '
-        + 'provided was 6 months for changes.</p>',
-        articles: [],
         technologies: ['Symfony 1.0', 'Symfony 1.4', 'HTML', 'CSS', 'JavaScript', 'PHP', 'CMS'],
     },
     {
         startDate: 'June 2009',
         endDate: 'April 2011',
         company: 'University of Las Palmas de Gran Canaria',
-        position: '<a href="http://berlioz.dis.ulpgc.es/roc-siani/publicaciones-principal/pdfs/memoria-pfc-eduardo-aparicio-cardenes-jul-2011.pdf" rel="nofollow noopener noreferrer" target="_blank">Odometry error reduction in a mobile robot using scan matching algorithms based in laser sensor range</a>',
+        position: '<a href="https://web.archive.org/web/20130622173028/http://berlioz.dis.ulpgc.es/roc-siani/publicaciones-principal/pdfs/memoria-pfc-eduardo-aparicio-cardenes-jul-2011.pdf" rel="nofollow noopener noreferrer" target="_blank">Odometry error reduction in a mobile robot using scan matching algorithms based in laser sensor range</a>',
         logo: '/images/companies/ulpgc.png',
         description: '<p>The MbICP is a variant of the ICP algorithm (Iterative '
         + 'Closest Point). This method has aim to correct the error caused by '
@@ -323,8 +315,9 @@ export const experienceList: Experience[] = [
         + 'skills to be ready to become a Software architect. From the beginning, '
         + 'I studied every signature with a big passion to be ready for a good '
         + 'professional career. If you want to know more about what I studied '
-        + 'here please enter in the <a href="http://www.eii.ulpgc.es/tb_university_ex/?q=ingenier%C3%ADa-inform%C3%A1tica-ii" rel="nofollow noopener noreferrer" target="_blank">'
-        + 'ULPGC university plan</a></p>',
+        + 'here please enter in the '
+        // The study plan page has gone and no archived copy exists, so its name stays as plain text.
+        + 'ULPGC university plan</p>',
         articles: [],
         technologies: ['Robotics', 'Programming', 'Software Engineering'],
     },
