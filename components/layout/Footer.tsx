@@ -28,7 +28,7 @@ const defaultSections: FooterSection[] = [
         label: 'About me'
       },
       {
-        href: '/my-experience',
+        href: '/resume',
         label: 'Professional experience'
       },
       {

@@ -56,7 +56,7 @@ test('About export keeps its identity, metadata, public routes and private bound
     const pathnameLinks = [...html.matchAll(/<a[^>]+href="(\/[^"#?]*)"/g)].map((match) => match[1]);
     for (const path of [
       '/projects',
-      '/my-experience',
+      '/resume',
       '/mentoring',
       '/blog/what-makes-a-software-engineer-excellent',
       '/blog/channeling-failure-into-success-mentoring-lessons-for-engineers',

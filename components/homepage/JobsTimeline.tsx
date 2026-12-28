@@ -17,7 +17,7 @@ export default function JobsTimeline() {
           <div className="snap-col snap-col-md-7">
             <p>
               Finally I created to have a deeper idea what it&apos;s{' '}
-              <Link href="/my-experience">my work experience</Link>, I collected
+              <Link href="/resume">my work experience</Link>, I collected
               all job timeline.
             </p>
             <p>

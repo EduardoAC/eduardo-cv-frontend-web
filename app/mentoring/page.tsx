@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { BLOG_AUTHOR_PERSON_PATH } from '@/lib/blog/author';
 import { getSiteImageDimensions, getSiteImageEntry } from '@/lib/images/siteImageData';
-import { bookingEvidence, earlierMentoringClubLetter, featuredMentoringStory, mentoringExcellenceLetter } from '@/lib/mentoring/evidence';
+import { adplistCommunityStatistics, bookingEvidence, earlierMentoringClubLetter, featuredMentoringStory, mentoringExcellenceLetter, mentoringSessionsTotal } from '@/lib/mentoring/evidence';
 import {
   approvedMedia, approachSteps, helpTopics, mentoringArticles, mentoringRecording, platformNames, type MentorImage,
 } from './data';
@@ -76,7 +76,7 @@ export default function MentorProfilePage() {
             <TrackedMentorLink className={styles.primaryAction} href="#booking" action={{ name: 'mentor_booking_section_click' }}>Explore mentoring options</TrackedMentorLink>
             <TrackedMentorLink className={styles.action} href="#testimonials" action={{ name: 'mentor_testimonials_click' }}>Read mentee feedback</TrackedMentorLink>
           </div>
-          <p className={styles.supporting}>I’m Eduardo, a product engineer offering one-to-one mentorship. My background includes <a href="/my-experience">Staff and Principal experience</a> in frontend platforms.</p>
+          <p className={styles.supporting}>I’m Eduardo, a product engineer offering one-to-one mentorship. My background includes <a href="/resume">Staff and Principal experience</a> in frontend platforms.</p>
         </div>
         {approvedMedia.hero && (
           <figure className={styles.heroMedia}>
@@ -88,14 +88,16 @@ export default function MentorProfilePage() {
       <section id="mentoring-impact" className={styles.impact} aria-labelledby="impact-title">
         <div>
           <h2 id="impact-title">Mentoring impact</h2>
-          <p className={styles.supporting}>The Mentoring Club · <time dateTime={letter.issuedOn}>20 July 2025</time></p>
         </div>
         <dl className={styles.metrics}>
-          <div><dt><MentorIcon name="sessions" />Sessions conducted</dt><dd>{letter.sessionsConducted}</dd></div>
+          <div><dt><MentorIcon name="sessions" />Sessions conducted</dt><dd>{mentoringSessionsTotal}<span className={styles.footnoteMark} aria-hidden="true">*</span></dd></div>
           <div><dt><MentorIcon name="star" />Average feedback</dt><dd>{letter.averageFeedback.value.toFixed(1)} / {letter.averageFeedback.scale.toFixed(1)}</dd></div>
           <div><dt><MentorIcon name="calendar" />Mentor since</dt><dd><time dateTime={letter.mentorSince}>Oct 2023</time></dd></div>
         </dl>
-        <p className={styles.supporting}>The July 2025 letter does not state the number of feedback responses.</p>
+        <p className={styles.supporting}>
+          <span aria-hidden="true">* </span>Sessions on ADPList as of <time dateTime={adplistCommunityStatistics.checkedOn}>28 December 2026</time> and
+          on The Mentoring Club as of <time dateTime={letter.issuedOn}>20 July 2025</time>. The count keeps growing.
+        </p>
       </section>
 
       <section id="featured-story" className={styles.section} aria-labelledby="story-title">

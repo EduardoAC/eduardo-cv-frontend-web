@@ -185,6 +185,15 @@
 
   .icon { position: absolute; inset-block-start: 0; inset-inline: calc(50% - 0.75rem) auto; }
   dt { color: var(--color-text-secondary); font-size: 0.875rem; }
+
+  // Points to the footnote that dates the session count.
+  .footnoteMark {
+    margin-inline-start: 0.05em;
+    color: var(--color-text-secondary);
+    font-size: 0.55em;
+    vertical-align: super;
+    line-height: 0;
+  }
   dd {
     order: -1;
     margin: 0;

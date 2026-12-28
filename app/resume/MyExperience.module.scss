@@ -1,0 +1,647 @@
+@use '../../styles/utilities' as utilities;
+@use '../../styles/utilities/editorial';
+
+// My Experience follows the Speaking page frame: an introduction, then every role in a timeline
+// that uses the full width of the frame.
+.my_experience {
+    --experience-gutter: clamp(1.125rem, 5vw, 2rem);
+    --date-column: 10.5rem;
+    --rail: calc(var(--date-column) + 1.5rem);
+    // Spacing scale: a new section always opens clearly wider than the gap between two roles.
+    --space-role: clamp(2.25rem, 4vw, 3rem);
+    --space-section: clamp(3rem, 5vw, 4.5rem);
+
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+    // The site body justifies text; this page reads better ragged, especially on phones.
+    text-align: start;
+
+    :where(h1, h2, h3, p, ul, ol) {
+        margin: 0;
+    }
+
+    h1, h2, h3 {
+        color: var(--color-text-heading);
+        letter-spacing: -0.035em;
+        line-height: 1.15;
+        text-wrap: pretty;
+        text-align: start;
+    }
+
+    h2 {
+        font-size: clamp(1.65rem, 1.38rem + 1.15vw, 2.6rem);
+    }
+
+    a {
+        color: var(--color-link);
+        text-underline-offset: 0.2em;
+
+        &:hover {
+            color: var(--color-link-hover);
+        }
+    }
+
+    :where(a, summary):focus-visible {
+        outline: 2px solid var(--color-focus-ring);
+        outline-offset: 3px;
+        border-radius: 4px;
+    }
+}
+
+.frame,
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-section);
+}
+
+.frame {
+    inline-size: min(calc(100% - 2 * var(--experience-gutter)), 86rem);
+    margin-inline: auto;
+    padding-block: clamp(1.25rem, 2.5vw, 2rem) clamp(2.5rem, 6vw, 5rem);
+}
+
+// Introduction, matching the Speaking header.
+.intro {
+    display: grid;
+    gap: 0.85rem;
+    min-inline-size: 0;
+
+    h1 {
+        font-size: clamp(2.25rem, 1.5rem + 2.5vw, 3.65rem);
+    }
+}
+
+.byline {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem 0.65rem;
+    font-size: clamp(0.85rem, 0.78rem + 0.35vw, 1rem);
+    line-height: 1.45;
+
+    p:first-child {
+        color: var(--color-text-heading);
+        font-weight: 700;
+    }
+}
+
+.intro_copy {
+    max-inline-size: 68ch;
+    font-size: clamp(0.95rem, 0.88rem + 0.3vw, 1.0625rem);
+    line-height: 1.65;
+
+    p + p {
+        margin-block-start: 0.75rem;
+    }
+}
+
+.my_experience .lead {
+    color: var(--color-text-heading);
+    font-weight: 600;
+    font-size: clamp(1.05rem, 0.95rem + 0.45vw, 1.3rem);
+    line-height: 1.45;
+}
+
+// Complementary work: speaking, writing and mentoring as three boxes beside the résumé rather
+// than inside it. Each box is a link to the page that holds that work.
+.complementary {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    margin-block-start: 0.75rem;
+
+    .my_experience & h2 {
+        color: var(--color-text-secondary);
+        font-size: 0.95rem;
+        font-weight: 600;
+        letter-spacing: 0;
+    }
+
+    ul {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.75rem;
+        padding: 0;
+        list-style: none;
+    }
+}
+
+.complementary_box {
+    @include editorial.archive-panel;
+    display: grid;
+    align-content: start;
+    gap: 0.2rem;
+    block-size: 100%;
+    padding: 1rem 1.1rem 1.05rem;
+    border-radius: 0.85rem;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    transition: border-color 0.15s ease;
+
+    &:hover {
+        border-color: var(--color-accent);
+
+        .complementary_page {
+            text-decoration: underline;
+        }
+    }
+}
+
+.complementary_page {
+    color: var(--color-link);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-underline-offset: 0.2em;
+}
+
+.complementary_count {
+    color: var(--color-text-heading);
+    font-size: clamp(2rem, 1.6rem + 1.4vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+}
+
+.complementary_label {
+    font-size: 0.9rem;
+    line-height: 1.35;
+}
+
+// Full / Short switch: one choice for the whole page.
+// The Experience heading shares its row with the switch that changes the roles below it.
+.view_switch {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.2rem;
+    background: var(--color-surface-subtle);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 0.6rem;
+
+    button {
+        min-block-size: 2.75rem;
+        padding: 0.25rem 0.9rem;
+        background: transparent;
+        border: 0;
+        border-radius: 0.45rem;
+        color: var(--color-text-secondary);
+        font: inherit;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+
+        &:hover {
+            color: var(--color-text-heading);
+        }
+
+        &[aria-pressed='true'] {
+            background: var(--color-surface-inverse);
+            color: var(--color-text-inverse);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--color-focus-ring);
+            outline-offset: 2px;
+        }
+    }
+}
+
+.view_switch_label {
+    padding-inline: 0.6rem 0.35rem;
+    color: var(--color-text-secondary);
+    font-size: 0.85rem;
+}
+
+// Short view: the first statement of each role replaces its full detail.
+.outcome {
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+.my_experience[data-view='full'] .outcome,
+.my_experience[data-view='short'] :is(.full_detail, .study_description) {
+    display: none;
+}
+
+.my_experience[data-view='short'] {
+    .experience_block {
+        padding-block-end: 1.75rem;
+    }
+
+    .role_head {
+        margin-block-end: 0.4rem;
+    }
+}
+
+// Experience timeline
+.experience,
+.education {
+    display: grid;
+    gap: clamp(1.25rem, 2.5vw, 1.75rem);
+    min-inline-size: 0;
+}
+
+.timeline {
+    position: relative;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    inset-block: 0.5rem 1rem;
+    inset-inline-start: var(--rail);
+    inline-size: 2px;
+    background-color: var(--color-border-primary);
+}
+
+.experience_block {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--date-column) 3rem minmax(0, 1fr);
+    padding-block-end: var(--space-role);
+
+    &:last-child {
+        padding-block-end: 0;
+    }
+}
+
+.date_range {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.4rem;
+    padding-block-start: 0.15rem;
+
+    span:not(.visually_hidden) {
+        padding: 0.2rem 0.55rem;
+        border-radius: 4px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+
+    // The accent marks current roles only; past end dates use the strong neutral.
+    span:first-child {
+        background-color: var(--color-surface-inverse);
+        color: var(--color-text-inverse);
+    }
+
+    span:last-child {
+        background-color: var(--color-surface-subtle-strong);
+        color: var(--color-text-primary);
+    }
+}
+
+.experience_block[data-current] .date_range span:first-child {
+    background-color: var(--color-accent);
+    color: var(--color-accent-contrast);
+}
+
+.timeline_dot {
+    position: absolute;
+    inset-block-start: 0.55rem;
+    inset-inline-start: calc(var(--rail) + 1px);
+    inline-size: 14px;
+    block-size: 14px;
+    background-color: var(--color-page-background);
+    border: 2px solid var(--color-border-strong);
+    border-radius: 50%;
+    transform: translateX(-50%);
+}
+
+.experience_block[data-current] .timeline_dot {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+}
+
+.details {
+    grid-column: 3;
+    min-inline-size: 0;
+}
+
+.role_head {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    margin-block-end: 0.75rem;
+}
+
+.logo_container {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 52px;
+    block-size: 52px;
+    overflow: hidden;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-primary);
+    border-radius: 10px;
+
+    img {
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: contain;
+    }
+}
+
+.logo_empty {
+    background-color: var(--color-surface-subtle-strong);
+}
+
+// Theme-specific logo pair, following the About growth diagram.
+.logo_container .logoLight {
+    display: var(--logo-light-display, block);
+}
+
+.logo_container .logoDark {
+    display: var(--logo-dark-display, none);
+}
+
+:global(html[data-theme='dark']) .logo_container {
+    --logo-light-display: none;
+    --logo-dark-display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+    :global(html:not([data-theme])) .logo_container {
+        --logo-light-display: none;
+        --logo-dark-display: block;
+    }
+}
+
+.my_experience .role_title {
+    font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+
+    // Title links look like links: a quiet underline that strengthens on hover.
+    a {
+        color: inherit;
+        text-decoration-line: underline;
+        text-decoration-thickness: 1px;
+        text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+        text-underline-offset: 0.2em;
+
+        &:hover {
+            text-decoration-color: currentColor;
+        }
+    }
+
+    // Links that leave the site carry the same arrow as the footer's external links.
+    a[target='_blank']::after {
+        content: '\2197' / '';
+        margin-inline-start: 0.25em;
+        color: var(--color-text-secondary);
+        font-size: 0.75em;
+        font-weight: 400;
+    }
+
+    // The thesis opens a PDF; say so before the reader follows it.
+    a[href$='.pdf']::after {
+        content: 'PDF \2197' / 'PDF';
+        margin-inline-start: 0.4em;
+        padding: 0.05em 0.35em;
+        border: 1px solid var(--color-border-primary);
+        border-radius: 4px;
+        color: var(--color-text-secondary);
+        font-size: 0.6em;
+        font-weight: 600;
+        letter-spacing: 0;
+        vertical-align: 0.2em;
+        white-space: nowrap;
+    }
+}
+
+.position {
+    margin-block-start: 0.15rem;
+    font-size: 1.02rem;
+    line-height: 1.4;
+}
+
+.description {
+    font-size: 1rem;
+    line-height: 1.7;
+
+    :where(ul) {
+        padding-inline-start: 1.2rem;
+    }
+
+    li + li {
+        margin-block-start: 0.6rem;
+    }
+
+    p + p {
+        margin-block-start: 0.65rem;
+    }
+}
+
+// Technologies close each role in one line, so short roles keep no empty column beside them.
+.technologies {
+    margin-block-start: 0.85rem;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+.technologies_label {
+    margin-inline-end: 0.35rem;
+    color: var(--color-text-heading);
+    font-weight: 600;
+}
+
+// Education: its own section, laid out like the roles but without the rail.
+.studies {
+    display: grid;
+    gap: var(--space-role);
+    padding: 0;
+    list-style: none;
+}
+
+.study {
+    display: grid;
+    grid-template-columns: var(--date-column) 3rem minmax(0, 1fr);
+}
+
+.study_description {
+    overflow-wrap: break-word;
+}
+
+// The page closes on the invitation card that Speaking and Mentoring use.
+.invitation {
+    @include editorial.archive-panel;
+    display: grid;
+    gap: 0.7rem;
+    padding: clamp(1rem, 2.6vw, 2rem);
+
+    h2 {
+        font-size: clamp(1.38rem, 1.16rem + 0.8vw, 1.95rem);
+        font-weight: var(--font-weight-bold);
+    }
+}
+
+.invitation_copy {
+    max-inline-size: 68ch;
+    font-size: 0.94rem;
+    line-height: 1.55;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.85rem;
+    margin-block-start: 0.35rem;
+    font-size: 0.875rem;
+}
+
+.my_experience .primary_action {
+    @include editorial.control;
+    @include editorial.primary-control;
+    white-space: nowrap;
+}
+
+.my_experience .text_action {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    font-weight: 650;
+}
+
+.visually_hidden {
+    @include utilities.visually-hidden;
+}
+
+@media (min-width: 54rem) {
+    .byline {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: baseline;
+
+        p + p::before {
+            content: '·';
+            margin-inline-end: 0.65rem;
+            color: var(--color-text-secondary);
+        }
+    }
+}
+
+// Wide screens: complementary work sits beside the introduction, where the space is free.
+@media (min-width: 70rem) {
+    .intro {
+        grid-template-columns: minmax(0, 1fr) minmax(20rem, 28rem);
+        column-gap: clamp(3rem, 5vw, 6rem);
+
+        > :not(.complementary) {
+            grid-column: 1;
+        }
+    }
+
+    // Wide screens: the boxes stack in the column beside the introduction, so it has no empty side.
+    .complementary {
+        grid-column: 2;
+        grid-row: 1 / span 4;
+        align-self: center;
+        margin-block-start: 0;
+
+        ul {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .complementary_box {
+        grid-template-columns: 4.5rem 1fr;
+        grid-template-areas: 'count page' 'count label';
+        align-items: center;
+        column-gap: 1rem;
+        padding-block: 0.85rem;
+    }
+
+    .complementary_page {
+        grid-area: page;
+        align-self: end;
+    }
+
+    .complementary_count {
+        grid-area: count;
+        grid-row: 1 / span 2;
+    }
+
+    .complementary_label {
+        grid-area: label;
+        align-self: start;
+    }
+}
+
+// Phones: dates sit above each role and the rail moves to the left edge. A tighter introduction
+// brings the first role onto the first screen.
+@media (max-width: 47.99rem) {
+    .my_experience {
+        --date-column: 0px;
+        --rail: 0.55rem;
+        --space-section: 2rem;
+    }
+
+    .intro {
+        gap: 0.6rem;
+
+        h1 {
+            font-size: 2rem;
+        }
+    }
+
+    .intro_copy {
+        line-height: 1.55;
+
+        p + p {
+            margin-block-start: 0.6rem;
+        }
+    }
+
+    .view_switch_label {
+        padding-inline: 0.4rem 0.15rem;
+    }
+
+    .complementary ul {
+        gap: 0.5rem;
+    }
+
+    .complementary_box {
+        padding: 0.75rem 0.8rem;
+    }
+
+    .complementary_count {
+        font-size: 1.85rem;
+    }
+
+    .complementary_page,
+    .complementary_label {
+        font-size: 0.85rem;
+    }
+
+    .view_switch button {
+        padding-inline: 0.6rem;
+    }
+
+    .experience_block,
+    .study {
+        grid-template-columns: 1.6rem minmax(0, 1fr);
+    }
+
+    .date_range {
+        grid-column: 2;
+        flex-direction: row;
+        justify-content: flex-start;
+        margin-block-end: 0.6rem;
+    }
+
+    .details {
+        grid-column: 2;
+    }
+
+    .logo_container {
+        inline-size: 44px;
+        block-size: 44px;
+    }
+}
