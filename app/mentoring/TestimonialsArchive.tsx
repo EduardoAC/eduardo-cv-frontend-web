@@ -7,7 +7,9 @@ import { platformNames } from './data';
 import styles from './ReviewsGrid.module.scss';
 
 type Item = { anchor: string; platform: TestimonialPlatform; year: string | null; content: ReactNode };
-type Selection = { hash: string | null; platform: TestimonialPlatform | null; year: string | null; limit: number };
+// `from` and `to` are inclusive years; null leaves that end of the range open.
+type Range = { from: string | null; to: string | null };
+type Selection = Range & { hash: string | null; platform: TestimonialPlatform | null; limit: number };
 const batchSize = 6;
 
 function subscribe(onChange: () => void) {
@@ -30,24 +32,26 @@ function track(name: MentorAction['name'], value: string) {
 
 export default function TestimonialsArchive({ items }: { items: readonly Item[] }) {
   const hash = useSyncExternalStore(subscribe, browserHash, serverHash);
-  const [selection, setSelection] = useState<Selection>({ hash: null, platform: null, year: null, limit: batchSize });
+  const [selection, setSelection] = useState<Selection>({ hash: null, platform: null, from: null, to: null, limit: batchSize });
   const targetIndex = items.findIndex(item => item.anchor === hash);
   const targetLimit = Math.max(batchSize, Math.ceil((targetIndex + 1) / batchSize) * batchSize);
   // A permalink always opens on the full archive, revealed far enough to include its card.
-  const current = selection.hash === hash ? selection : { hash, platform: null, year: null, limit: targetLimit };
+  const current = selection.hash === hash ? selection : { hash, platform: null, from: null, to: null, limit: targetLimit };
   if (current !== selection) setSelection(current);
-  const { platform, year, limit } = current;
+  const { platform, from, to, limit } = current;
   const enhanced = hash !== null;
 
-  const matches = (item: Item, by: { platform: Selection['platform']; year: Selection['year'] }) =>
-    (!by.platform || item.platform === by.platform) && (!by.year || item.year === by.year);
-  const matching = items.filter(item => matches(item, { platform, year }));
+  const years = [...new Set(items.flatMap(item => item.year ?? []))].sort();
+  const [first, last] = [years[0], years[years.length - 1]];
+  const inRange = (item: Item) => (!from && !to) || (item.year !== null
+    && (!from || item.year >= from) && (!to || item.year <= to));
+  const matches = (item: Item, by: Selection['platform']) => (!by || item.platform === by) && inRange(item);
+  const matching = items.filter(item => matches(item, platform));
   const visible = new Set((enhanced ? matching.slice(0, limit) : matching).map(item => item.anchor));
   const platforms = [...new Set(items.map(item => item.platform))];
-  const years = [...new Set(items.flatMap(item => item.year ?? []))].sort().reverse();
-  // Each option counts what it would show alongside the other filter.
-  const platformCount = (key: Selection['platform']) => items.filter(item => matches(item, { platform: key, year })).length;
-  const yearCount = (key: Selection['year']) => items.filter(item => matches(item, { platform, year: key })).length;
+  // Each platform option counts what it would show within the chosen years.
+  const platformCount = (key: Selection['platform']) => items.filter(item => matches(item, key)).length;
+  const filtered = Boolean(platform || from || to);
 
   useEffect(() => {
     if (!hash || targetIndex < 0) return;
@@ -55,7 +59,7 @@ export default function TestimonialsArchive({ items }: { items: readonly Item[] 
   }, [hash, targetIndex]);
 
   function update(next: Partial<Selection>) {
-    setSelection({ hash, platform, year, limit: batchSize, ...next });
+    setSelection({ hash, platform, from, to, limit: batchSize, ...next });
   }
 
   function selectPlatform(key: Selection['platform']) {
@@ -64,10 +68,14 @@ export default function TestimonialsArchive({ items }: { items: readonly Item[] 
     update({ platform: key });
   }
 
-  function selectYear(key: Selection['year']) {
-    if (key === year) return;
-    track('mentor_testimonial_year_filter', key ?? 'all');
-    update({ year: key });
+  // Picking the first or last year reopens that end. Moving one end past the other carries it along.
+  function selectYears(end: keyof Range, value: string) {
+    const next = { from, to, [end]: value === (end === 'from' ? first : last) ? null : value };
+    if (end === 'from' && next.from && next.to && next.to < next.from) next.to = next.from;
+    if (end === 'to' && next.from && next.to && next.from > next.to) next.from = next.to;
+    if (next.from === from && next.to === to) return;
+    track('mentor_testimonial_year_filter', next.from || next.to ? value : 'all');
+    update(next);
   }
 
   function reveal(method: 'more' | 'all') {
@@ -79,7 +87,8 @@ export default function TestimonialsArchive({ items }: { items: readonly Item[] 
 
   const status = matching.length
     ? `Showing ${visible.size} of ${matching.length} ${matching.length === 1 ? 'testimonial' : 'testimonials'}`
-    : `No testimonials from ${platform ? platformNames[platform] : 'any platform'} in ${year}.`;
+    : `No testimonials from ${platform ? platformNames[platform] : 'any platform'} `
+      + (from === to ? `in ${from ?? first}.` : `between ${from ?? first} and ${to ?? last}.`);
 
   return (
     <>
@@ -96,21 +105,22 @@ export default function TestimonialsArchive({ items }: { items: readonly Item[] 
               ))}
             </div>
           </div>
-          <div className={styles.filterGroup} role="group" aria-labelledby="testimonial-year-label">
-            <span id="testimonial-year-label" className={styles.filterLabel}>Year</span>
-            <div className={styles.filters}>
-              {[null, ...years].map(key => (
-                <button type="button" aria-pressed={year === key} key={key ?? 'all'} onClick={() => selectYear(key)}
-                  data-empty={yearCount(key) === 0 || undefined}>
-                  {key ?? 'All'} <span className={styles.optionCount}>{yearCount(key)}</span>
-                </button>
-              ))}
+          <div className={styles.filterGroup} role="group" aria-labelledby="testimonial-years-label">
+            <span id="testimonial-years-label" className={styles.filterLabel}>Years</span>
+            <div className={styles.range}>
+              <select aria-label="From year" value={from ?? first} onChange={event => selectYears('from', event.target.value)}>
+                {years.map(key => <option key={key} value={key}>{key}</option>)}
+              </select>
+              <span aria-hidden="true">to</span>
+              <select aria-label="To year" value={to ?? last} onChange={event => selectYears('to', event.target.value)}>
+                {years.map(key => <option key={key} value={key}>{key}</option>)}
+              </select>
             </div>
           </div>
           <div className={styles.summary}>
             <p className={styles.count} role="status">{status}</p>
-            {(platform || year) && (
-              <button type="button" className={styles.clear} onClick={() => update({ platform: null, year: null })}>
+            {filtered && (
+              <button type="button" className={styles.clear} onClick={() => update({ platform: null, from: null, to: null })}>
                 Clear filters
               </button>
             )}

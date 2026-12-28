@@ -123,26 +123,65 @@
   white-space: nowrap;
 }
 .controls {
-  display: grid;
-  gap: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.75rem;
 }
 
-/* Label and options share a row on wider screens so both filters read as one aligned set. */
+/* Each label sits beside its control so the filters share one row wherever they fit. */
 .filterGroup {
-  display: grid;
-  justify-items: start;
-  gap: 0.4rem;
-
-  @media (min-width: 43rem) {
-    grid-template-columns: 5.5rem minmax(0, 1fr);
-    align-items: center;
-  }
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
 }
 
 .filterLabel {
   font-size: 0.9rem;
   font-weight: 600;
   color: var(--color-text-heading);
+}
+
+/* On phones the platform names label themselves, which keeps the tray on one line. */
+@media (max-width: 30rem) {
+  .filterGroup:first-child .filterLabel {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+// The year range shares the tray's height, gray surface and inverted focus with the platform filter.
+.range {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+
+  select {
+    min-block-size: calc(3.15rem + 2px);
+    padding-inline: 0.7rem 0.4rem;
+    background: var(--color-surface-subtle);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 0.6rem;
+    color: var(--color-text-heading);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+
+    &:hover { border-color: var(--color-border-strong); }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-focus-ring);
+      outline-offset: 2px;
+    }
+  }
 }
 
 .optionCount {
@@ -161,6 +200,10 @@
   align-items: center;
   gap: 0.25rem 0.75rem;
   min-block-size: 2.75rem;
+  margin-inline-start: auto;
+
+  // Below the filters on phones, the count reads from the left edge like the rest of the text.
+  @media (max-width: 43rem) { margin-inline-start: 0; flex-basis: 100%; }
 }
 
 .count { font-size: 0.875rem; }

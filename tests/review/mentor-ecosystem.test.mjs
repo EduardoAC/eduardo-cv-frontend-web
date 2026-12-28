@@ -222,10 +222,11 @@ test('mentor metadata, indexability and contextual resource paths agree in serve
 test('mentor events are explicit, scoped to consent and contain bounded data', async t => {
   const { page, requests } = await browserPreview(t);
   await served(page, route);
-  for (const group of ['Platform', 'Year']) {
-    const all = page.getByRole('group', { name: group, exact: true }).getByRole('button', { name: /^All \d+$/ });
-    await expect(all).toHaveAttribute('aria-pressed', 'true');
-  }
+  await expect(page.getByRole('group', { name: 'Platform', exact: true }).getByRole('button', { name: /^All \d+$/ }))
+    .toHaveAttribute('aria-pressed', 'true');
+  const years = page.getByRole('group', { name: 'Years', exact: true });
+  await expect(years.getByRole('combobox', { name: 'From year' })).toHaveValue('2023');
+  await expect(years.getByRole('combobox', { name: 'To year' })).toHaveValue('2026');
   await page.locator('#top a[href="#booking"]').click();
   await page.locator('#top a[href="#testimonials"]').click();
   await page.getByRole('button', { name: /^Mentoring Club \d+$/ }).click();
@@ -249,7 +250,8 @@ test('mentor events are explicit, scoped to consent and contain bounded data', a
   const mentoringClub = page.getByRole('button', { name: /^Mentoring Club \d+$/ });
   await mentoringClub.click();
   await mentoringClub.click();
-  await page.getByRole('button', { name: /^2024 \d+$/ }).click();
+  await page.getByRole('combobox', { name: 'From year' }).selectOption('2024');
+  await expect(page.locator('#testimonials [role="status"]')).toHaveText('Showing 6 of 12 testimonials');
   await page.evaluate(() => { location.hash = 'testimonial-mentoring-club-16'; });
   await expect(page.locator('#testimonial-mentoring-club-16')).toBeFocused();
   await page.locator('#top a[href="#testimonials"]').click();
