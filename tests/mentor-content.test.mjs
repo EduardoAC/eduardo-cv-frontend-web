@@ -13,6 +13,7 @@ import {
   earlierMentoringClubLetter,
   featuredMentoringStory,
   impactEvidence,
+  mentoringRankings,
   mentoringExcellenceLetter,
   mentoringSessionsTotal,
 } from '../lib/mentoring/evidence.ts';
@@ -190,7 +191,16 @@ test('keeps historical letter evidence distinct from proposed metrics, booking a
   assert.deepEqual(letter.badges, ['Certified Mentor', 'Outstanding Mentor']);
   assert.equal(readFileSync(publicAsset(letter.file), { encoding: 'latin1' }).slice(0, 5), '%PDF-');
   assert.equal(Object.keys(impactEvidence).length, 6);
-  assert(Object.values(impactEvidence).every(record => record.status === 'pending' && !('value' in record)));
+  const { 'adplist-recognition': recognition, ...proposed } = impactEvidence;
+  assert(Object.values(proposed).every(record => record.status === 'pending' && !('value' in record)));
+  assert.deepEqual([recognition.status, recognition.value, recognition.source],
+    ['verified', 'Top 10', 'https://adplist.org/community-certifications/top10-mar-2026-front-end-772a2c']);
+  assert.deepEqual(mentoringRankings.map(entry => [entry.tier, entry.period.start]),
+    [[50, '2026-04'], [10, '2026-01'], [50, '2025-10'], [100, '2025-07'], [100, '2025-04']]);
+  for (const entry of mentoringRankings) {
+    assert.equal(entry.source, 'https://adplist.org/community-certifications/' + entry.certificateId);
+    assert.equal(readFileSync(publicAsset(entry.copy), { encoding: 'latin1' }).slice(8, 12), 'WEBP');
+  }
   assert(Object.values(bookingEvidence).every(record => record.status === 'unknown' && new URL(record.href).protocol === 'https:'));
 
   const episode = readJson('../content/speaker/appearances.json').find(record => record.id === 'can-ai-take-this');
