@@ -162,7 +162,7 @@ test('preserved text cannot compensate for stripped required media', () => {
 
 test('scopes historical metrics and separates certificate and current booking evidence', () => {
   const impact = id('mentoring-impact');
-  const recognition = id('recognition-title').parent.parent;
+  const recognition = id('recognition-title').parent;
   const credential = '/assets/mentoring-credentials/adplist-top10-mar-2026-front-end.webp';
   assert.deepEqual(findAll(impact, 'dd').map(text), ['86*', '5.0 / 5.0', 'Oct 2023', 'Top 10', 'View credential']);
   assert.deepEqual(findAll(impact, 'dt').map(text), ['Sessions conducted', 'Average feedback', 'Mentor since', 'Front-end mentors']);
@@ -170,8 +170,24 @@ test('scopes historical metrics and separates certificate and current booking ev
   assert.match(text(impact), /\* Last updated on 28 December 2026\. I update this number as new mentoring cycles complete\./);
   assert.deepEqual(findAll(impact, 'a').map(link => link.attribs.href), [credential]);
   assert.equal(text(id('recognition-title')), 'Mentoring achievements');
-  assert.deepEqual(findAll(find(recognition, 'ul'), 'li').map(text),
+  const achievements = findAll(find(recognition, 'ul'), 'li');
+  assert.deepEqual(achievements.map(item => text(find(item, 'p'))),
     ['Top 10 Front-end mentor', 'Top 50 Front-end mentor, twice', 'Outstanding Mentor', 'Certified Mentor']);
+  // Every achievement shows its badge and links straight to the credential that proves it.
+  assert.deepEqual(achievements.map(item => findAll(item, 'img').map(img => [img.attribs.src.split('/').pop(), img.attribs.alt])), [
+    [['adplist-top-10.svg', '']],
+    [['adplist-top-50.svg', ''], ['adplist-top-50.svg', '']],
+    [['mentoring-club-outstanding-mentor.webp', '']],
+    [['mentoring-club-certified-mentor.webp', '']],
+  ]);
+  const proof = achievements.map(item => findAll(item, 'a').map(link => [text(link), link.attribs.href]));
+  assert.deepEqual(proof[0], [['Jan to Mar 2026', credential]]);
+  assert.deepEqual(proof[1].map(([label]) => label), ['Apr to Jun 2026', 'Oct to Dec 2025']);
+  for (const [label, href] of [...proof[2], ...proof[3]]) {
+    assert.equal(label, 'Excellence letter (PDF)');
+    assert.ok(href.endsWith('mentoring-excellence-letter.pdf'));
+  }
+  assert.match(findAll(achievements[0], 'a')[0].attribs['aria-label'], /Top 10 Front-end mentor credential, January to March 2026/);
   assert.doesNotMatch(text(recognition), /ADPList|Mentoring Club|sessions|5\.0|2023/);
   const credentials = findAll(find(recognition, 'details'), 'a').map(link => [text(link), link.attribs.href]);
   assert.equal(credentials.length, 6);
