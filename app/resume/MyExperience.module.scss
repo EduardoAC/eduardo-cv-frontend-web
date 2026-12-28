@@ -139,7 +139,7 @@
     transition: border-color 0.15s ease;
 
     &:hover {
-        border-color: var(--color-accent);
+        border-color: var(--color-border-strong);
 
         .complementary_page {
             text-decoration: underline;
@@ -290,7 +290,7 @@ ul.highlights {
         font-variant-numeric: tabular-nums;
     }
 
-    // The accent marks current roles only; past end dates use the strong neutral.
+    // End dates, "Present" included, use the inverse pair; the filled timeline dot marks the current role.
     span:first-child {
         background-color: var(--color-surface-inverse);
         color: var(--color-text-inverse);
@@ -300,11 +300,6 @@ ul.highlights {
         background-color: var(--color-surface-subtle-strong);
         color: var(--color-text-primary);
     }
-}
-
-.experience_block[data-current] .date_range span:first-child {
-    background-color: var(--color-accent);
-    color: var(--color-accent-contrast);
 }
 
 .timeline_dot {
@@ -323,8 +318,8 @@ ul.highlights {
 }
 
 .experience_block[data-current] .timeline_dot {
-    background-color: var(--color-accent);
-    border-color: var(--color-accent);
+    background-color: var(--color-selected-surface);
+    border-color: var(--color-selected-surface);
 }
 
 .details {

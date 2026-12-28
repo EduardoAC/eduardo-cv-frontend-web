@@ -81,7 +81,7 @@
 
 .heading_block :global(.snap-form-control:focus) {
   outline: 0;
-  border-color: var(--color-accent);
+  border-color: var(--color-border-strong);
   background-color: var(--color-surface);
   box-shadow: 0 0 0 0.2rem var(--color-focus-ring);
 }

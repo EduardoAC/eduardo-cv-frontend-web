@@ -5,12 +5,13 @@
   box-shadow: var(--shadow-soft);
 }
 
+// A selected tag inverts with the theme, like the mentoring filters and the Resume Full/Short switch.
 @mixin active-tag {
-  --snap-tag-bg: var(--color-accent);
-  --snap-tag-border: var(--color-accent);
-  --snap-tag-color: light-dark(var(--color-accent-contrast), var(--color-text-inverse));
-  --snap-tag-bg-hover: var(--color-accent-hover);
-  --snap-tag-border-hover: var(--color-accent-hover);
+  --snap-tag-bg: var(--color-selected-surface);
+  --snap-tag-border: var(--color-selected-surface);
+  --snap-tag-color: var(--color-selected-text);
+  --snap-tag-bg-hover: var(--color-selected-surface-hover);
+  --snap-tag-border-hover: var(--color-selected-surface-hover);
   --snap-tag-color-hover: var(--snap-tag-color);
 }
 
