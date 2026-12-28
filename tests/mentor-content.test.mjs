@@ -50,14 +50,14 @@ test('mentor media uses local dimensioned originals with recorded provenance', a
 
 test('reconciles the frozen archive exactly, with stable unique anchors and original attribution', () => {
   const records = reconcile();
-  assert.equal(records.length, 24);
-  assert.equal(new Set(records.map(record => record.id)).size, 24);
+  assert.equal(records.length, 37);
+  assert.equal(new Set(records.map(record => record.id)).size, 37);
   assert.equal(records.filter(record => !record.text && record.rating).length, 2);
   assert.equal(records.filter(record => record.languages?.join('/') === 'en/es').length, 1);
 
   for (const [platform, reviews] of Object.entries(archive)) {
     const group = records.filter(record => record.source.platform === platform);
-    assert.equal(group.length, platform === 'adplist' ? 8 : 16);
+    assert.equal(group.length, platform === 'adplist' ? 21 : 16);
     reviews.forEach((source, index) => {
       const record = group[index];
       assert.equal(record.id, legacyRecords.find(entry => entry.sha256 === legacyReviewDigest(source)).id);
@@ -78,7 +78,7 @@ test('reconciles the frozen archive exactly, with stable unique anchors and orig
   const byAnchor = new Map(before.map(record => [record.anchor, record]));
   for (const record of after) assert.deepEqual(record, byAnchor.get(record.anchor));
   assert.deepEqual(projectTestimonials(records), []);
-  assert.equal(before.length, 24);
+  assert.equal(before.length, 37);
 });
 
 test('rejects missing records, changed quotes and duplicated identifiers or source records', () => {
@@ -138,7 +138,8 @@ test('approved portraits are local, dimensioned assets and the archive otherwise
     assert.throws(() => reconcile(archive, legacyRecords, photo(src)), /Invalid local testimonial portrait/);
   }
   assert.throws(() => reconcile(archive, legacyRecords, { missing: fixture }), /no matching testimonial/);
-  assert.deepEqual(projectTestimonials(reconcile(archive, legacyRecords, photo(fixture.src)), 'existing-archive')[0].author.portrait, fixture);
+  assert.deepEqual(projectTestimonials(reconcile(archive, legacyRecords, photo(fixture.src)), 'existing-archive')
+    .find(record => record.id === id).author.portrait, fixture);
   for (const { src, width, height } of [fixture, ...Object.values(approvedPortraits)]) {
     const actual = await sharp(readFileSync(publicAsset(src))).metadata();
     assert.equal(actual.width, width, src);
@@ -156,9 +157,13 @@ test('reuses each original profile photo only on its legacy archive record', () 
   const byId = new Map(avatars.map(record => [record.id, record.author]));
   for (const record of records) {
     const { legacyAvatar, portrait } = record.author;
-    assert.equal(byId.get(record.id).legacyAvatar, portrait || legacyAvatar === providerDefaults ? undefined : legacyAvatar);
+    const placeholder = legacyAvatar === providerDefaults || legacyAvatar?.startsWith('https://via.placeholder.com/');
+    assert.equal(byId.get(record.id).legacyAvatar, portrait || placeholder ? undefined : legacyAvatar);
   }
-  assert.equal(new Set(avatars.flatMap(({ author }) => author.legacyAvatar ?? [])).size, 16);
+  // 27 distinct photos: Diego Colina's two ADPList reviews share one, and placeholders show initials.
+  assert.equal(new Set(avatars.flatMap(({ author }) => author.legacyAvatar ?? [])).size, 27);
+  assert.equal(byId.get('adplist-16').legacyAvatar, undefined, 'ADPList placeholder photo shows initials');
+  assert.match(byId.get('adplist-12').legacyAvatar, /^https:\/\/adplist-bucket\.s3\.us-east-2\.amazonaws\.com\//);
   const [record] = records;
   const project = changes => projectTestimonials([{ ...record, publication: 'approved', ...changes }], 'existing-archive')[0].author;
   for (const legacyAvatar of [

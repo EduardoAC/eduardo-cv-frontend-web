@@ -125,7 +125,7 @@ test('publishes every testimonial with its original photo, an approved portrait 
   const archive = findAll(section, 'li').filter(card => card.attribs.id?.startsWith('testimonial-'));
   assert.equal(archive.length, anchors.length, 'All archived testimonials are public');
   assert.ok(!page.elements.some(node => 'data-testimonial-preview' in node.attribs));
-  assert.match(text(find(section, 'p')), /^24 reviews from engineers I’ve mentored on ADPList and Mentoring Club/);
+  assert.match(text(find(section, 'p')), /^37 reviews from engineers I’ve mentored on ADPList and Mentoring Club/);
 
   const displayedIds = archive.filter(card => find(card, 'img')?.attribs.src.startsWith('/'))
     .map(card => card.attribs.id.slice('testimonial-'.length));
@@ -141,8 +141,8 @@ test('publishes every testimonial with its original photo, an approved portrait 
     assert.equal(img.attribs.referrerpolicy, 'no-referrer');
     assert.equal(img.attribs.loading, 'lazy');
   }
-  assert(!archive.some(card => findAll(card, 'img').some(img => img.attribs.src.includes('defaultMentor'))));
-  assert.equal(archive.filter(card => find(card, 'img')).length, 21, '8 ADPList and 13 Mentoring Club photos');
+  assert(!archive.some(card => findAll(card, 'img').some(img => /defaultMentor|placeholder/.test(img.attribs.src))));
+  assert.equal(archive.filter(card => find(card, 'img')).length, 33, '20 ADPList and 13 Mentoring Club photos');
   const [first] = legacyRecords;
   assert.throws(() => verifyPortraitCoverage([first.id], []), /coverage must match approvals/);
 });

@@ -26,7 +26,9 @@ const recordings = ['/speaker/software-engineering-mentorship-career-progression
 const mentoringProfile = 'https://adplist.org/mentors/eduardo-dev';
 const otherHosts = new Set(['o4509820055126016.ingest.de.sentry.io']);
 // The archive references the reviewers' original platform photos, approved by the owner on 28 December 2026.
-const reviewerPhotoHosts = new Set(['adplist-bucket.s3.amazonaws.com', 'mentoring-club-mentors.s3.eu-central-1.amazonaws.com']);
+const reviewerPhotoHosts = new Set([
+  'adplist-bucket.s3.amazonaws.com', 'adplist-bucket.s3.us-east-2.amazonaws.com', 'mentoring-club-mentors.s3.eu-central-1.amazonaws.com',
+]);
 const allowedHost = host => otherHosts.has(host) || reviewerPhotoHosts.has(host);
 async function browserPreview(t, options = {}) {
   const browser = await chromium.launch();
@@ -65,7 +67,7 @@ test('archive retains deep links and falls back to initials when a photo is unav
     await expect(review.locator('header')).toContainText('MA');
     // With JavaScript the failed photo is removed; without it the initials stay visible behind it.
     if (javaScriptEnabled) await expect(review.locator('img')).toHaveCount(0);
-    assert.equal(await page.locator('#testimonials li[id^="testimonial-"]').count(), 24);
+    assert.equal(await page.locator('#testimonials li[id^="testimonial-"]').count(), 37);
     assert([...requests.external].every(allowedHost));
   }
 });
@@ -149,7 +151,7 @@ test('testimonial text keeps its card type scale in both themes', async t => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     await page.getByRole('button', { name: 'Show all testimonials' }).click();
     const cards = page.locator('#testimonials li[id^="testimonial-"]');
-    await expect(cards.filter({ visible: true })).toHaveCount(24);
+    await expect(cards.filter({ visible: true })).toHaveCount(37);
 
     for (const width of [1440, 375]) {
       await page.setViewportSize({ width, height: 900 });
