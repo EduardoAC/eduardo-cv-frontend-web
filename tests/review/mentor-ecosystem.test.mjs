@@ -25,6 +25,9 @@ const articleRoutes = [
 const recordings = ['/speaker/software-engineering-mentorship-career-progression-and-burnout', '/speaker/software-engineering-responsibility-and-accountability-in-the-age-of-ai'];
 const mentoringProfile = 'https://adplist.org/mentors/eduardo-dev';
 const otherHosts = new Set(['o4509820055126016.ingest.de.sentry.io']);
+// The archive references the reviewers' original platform photos, approved by the owner on 28 December 2026.
+const reviewerPhotoHosts = new Set(['adplist-bucket.s3.amazonaws.com', 'mentoring-club-mentors.s3.eu-central-1.amazonaws.com']);
+const allowedHost = host => otherHosts.has(host) || reviewerPhotoHosts.has(host);
 async function browserPreview(t, options = {}) {
   const browser = await chromium.launch();
   t.after(() => browser.close());
@@ -53,16 +56,17 @@ async function browserPreview(t, options = {}) {
   return { page: await context.newPage(), requests };
 }
 
-test('local archive retains deep links and stays legible without remote photos or JavaScript', async t => {
+test('archive retains deep links and falls back to initials when a photo is unavailable, with or without JavaScript', async t => {
   for (const [colorScheme, javaScriptEnabled] of [['light', true], ['dark', false]]) {
     const { page, requests } = await browserPreview(t, { colorScheme, javaScriptEnabled, viewport: { width: 768, height: 900 } });
     await served(page, route + '#testimonial-mentoring-club-16');
     const review = page.locator('#testimonial-mentoring-club-16');
     await expect(review).toBeVisible();
     await expect(review.locator('header')).toContainText('MA');
-    await expect(review.locator('img')).toHaveCount(0);
+    // With JavaScript the failed photo is removed; without it the initials stay visible behind it.
+    if (javaScriptEnabled) await expect(review.locator('img')).toHaveCount(0);
     assert.equal(await page.locator('#testimonials li[id^="testimonial-"]').count(), 24);
-    assert([...requests.external].every(host => otherHosts.has(host)));
+    assert([...requests.external].every(allowedHost));
   }
 });
 
@@ -218,10 +222,11 @@ test('mentor metadata, indexability and contextual resource paths agree in serve
 test('mentor events are explicit, scoped to consent and contain bounded data', async t => {
   const { page, requests } = await browserPreview(t);
   await served(page, route);
-  await expect(page.getByRole('button', { name: 'All testimonials', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^All platforms \d+$/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^All years \d+$/ })).toBeVisible();
   await page.locator('#top a[href="#booking"]').click();
   await page.locator('#top a[href="#testimonials"]').click();
-  await page.getByRole('button', { name: 'Career growth', exact: true }).click();
+  await page.getByRole('button', { name: /^Mentoring Club \d+$/ }).click();
   assert.equal(requests.analytics, 0);
   assert.equal(await page.evaluate(() => typeof window.mentorTestEvents), 'undefined');
 
@@ -239,9 +244,10 @@ test('mentor events are explicit, scoped to consent and contain bounded data', a
 
   await page.locator('#top a[href="#booking"]').click();
   await page.locator('#top a[href="#testimonials"]').click();
-  const career = page.getByRole('button', { name: 'Career growth', exact: true });
-  await career.click();
-  await career.click();
+  const mentoringClub = page.getByRole('button', { name: /^Mentoring Club \d+$/ });
+  await mentoringClub.click();
+  await mentoringClub.click();
+  await page.getByRole('button', { name: /^2024 \d+$/ }).click();
   await page.evaluate(() => { location.hash = 'testimonial-mentoring-club-16'; });
   await expect(page.locator('#testimonial-mentoring-club-16')).toBeFocused();
   await page.locator('#top a[href="#testimonials"]').click();
@@ -250,14 +256,16 @@ test('mentor events are explicit, scoped to consent and contain bounded data', a
   await page.getByRole('link', { name: 'Open recording: Mentorship at Scale', exact: true }).click();
   await page.getByRole('link', { name: 'Watch our conversation', exact: true }).click();
   for (const href of [...articleRoutes, mentoringProfile, '/contact']) {
-    await page.locator('main a[href="' + href + '"]').click();
+    // The ADPList profile is also linked from the testimonials intro; the booking action carries the event.
+    await page.locator((href === mentoringProfile ? '#booking' : 'main') + ' a[href="' + href + '"]').click();
   }
 
   const actual = await page.evaluate(() => window.mentorTestEvents.filter(args => args[0] === 'event'));
   const expected = [
     ['mentor_booking_section_click', {}],
     ['mentor_testimonials_click', {}],
-    ['mentor_testimonial_filter', { category: 'career-growth' }],
+    ['mentor_testimonial_platform_filter', { platform: 'mentoring_club' }],
+    ['mentor_testimonial_year_filter', { year: '2024' }],
     ['mentor_testimonials_click', {}],
     ['mentor_testimonial_reveal', { reveal_method: 'more' }],
     ['mentor_testimonial_reveal', { reveal_method: 'all' }],
@@ -275,7 +283,7 @@ test('mentor events are explicit, scoped to consent and contain bounded data', a
   await preferences.getByRole('button', { name: 'Turn analytics off', exact: true }).click();
   await page.locator('#top a[href="#booking"]').click();
   assert.deepEqual(await page.evaluate(() => window.mentorTestEvents.filter(args => args[0] === 'event')), actual);
-  assert.deepEqual([...requests.external].filter(host => !otherHosts.has(host)), []);
+  assert.deepEqual([...requests.external].filter(host => !allowedHost(host)), []);
 });
 
 test('global privacy control keeps the mentor analytics provider off', async t => {

@@ -123,7 +123,63 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+.controls {
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* Label and options share a row on wider screens so both filters read as one aligned set. */
+.filterGroup {
+  display: grid;
+  gap: 0.4rem;
+
+  @media (min-width: 43rem) {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    align-items: center;
+  }
+}
+
+.filterLabel {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text-heading);
+}
+
+.optionCount {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  opacity: 0.75;
+
+  [aria-pressed='true'] > & { opacity: 1; }
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  min-block-size: 2.75rem;
+}
+
 .count { font-size: 0.875rem; }
+
+.clear {
+  min-block-size: 2.75rem;
+  padding-inline: 0.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-link);
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 3px;
+  }
+}
 
 .filters button,
 .reveal button {

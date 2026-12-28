@@ -172,9 +172,9 @@ Node 24.14.0 ran the checks. The isolated production export attempt failed on Go
 
 ## Experiment 001 · Mentoring route and publication boundary
 
-The canonical page is now `/mentoring`. Cloudflare Pages owns the permanent redirects from `/mentor-profile`, its slash form and its HTML form. Historic testimonial fragments retain their IDs on the target. The public feedback section sends visitors to ADPList until republication permission is recorded.
+The canonical page is now `/mentoring`. Cloudflare Pages owns the permanent redirects from `/mentor-profile`, its slash form and its HTML form. Historic testimonial fragments retain their IDs on the target.
 
-For private local review, build with `MENTOR_TESTIMONIAL_PREVIEW=1` and serve on loopback. The preview carries noindex and retains the 24 original records and their attribution and filters. The default export excludes the records. The earlier permission to reference original photos applied to the old archive. The new route uses initials unless an approved local portrait is available. Never publish the private preview export.
+`MENTOR_TESTIMONIAL_PREVIEW=1` now only previews the pending featured quote, with noindex. Never publish that preview export.
 
 ADPList offers an official single-review or all-reviews embed. Obtain the owner’s generated code before rating its markup, keyboard access, mobile and dark appearance, network behaviour and size. Keep the native outbound link until that evaluation and publication decision are complete. The 45-minute listing exists. Check availability on the platform. The April and July Mentoring Club documents remain separate evidence snapshots.
 
@@ -187,3 +187,7 @@ Experiment 001 accepted product commit `38e8ec4` with all ten mandatory local ga
 ### Production recheck after the 4 December 2026 cache purge
 
 Two ordinary response rounds at Cloudflare LHR returned a direct 301 for all three legacy paths, the current featured story at `/mentoring`, and current mentoring links on eight referring pages. A live no-JavaScript browser retained a legacy testimonial fragment through the redirect and refresh. This verifies the sampled edge only. The sitemap follow-up omits `lastmod` for mentoring until a significant content-change date is tracked, and the native release check rejects any build-time date on that entry. Recheck the served sitemap after the follow-up deploys.
+
+## 28 December · public testimonial archive
+
+The owner approved republishing the archive on `/mentoring`. All 24 records render publicly with their permanent anchors, referencing each record's original platform photo lazily with no referrer. Filters are Platform and Year, each option showing the count it would give alongside the other filter, with Clear filters, a live count, and Show more / Show all in batches of six. A permalink resets the filters and reveals its card. Analytics replaces the category filter event with bounded `mentor_testimonial_platform_filter` and `mentor_testimonial_year_filter`; extend the year list when a newer testimonial arrives. On that date all eight ADPList photos loaded, and all eight Mentoring Club photo URLs returned 404 with no Wayback copy, so those cards show initials until an approved local portrait is added through `approvedPortraits`.

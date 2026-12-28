@@ -4,6 +4,7 @@ import test from 'node:test';
 import { DomUtils } from 'htmlparser2';
 import exportedHtml from '../scripts/lib/exported-html.js';
 import { verifyMentorComposition } from './lib/mentor-presentation.mjs';
+import { reconcileLegacyTestimonials } from '../lib/mentoring/testimonials.ts';
 
 const defaultExport = new URL('../dist/mentoring.html', import.meta.url);
 const page = exportedHtml.readHtml(readFileSync(process.env.MENTOR_HTML ?? defaultExport, 'utf8'));
@@ -117,23 +118,31 @@ test('renders authorised local responsive visuals and actionable no-JS recording
   assert(articles.every(card => text(find(card, 'a')) === 'Read article'));
 });
 
-test('isolates the archive and shows only approved local portraits in the preview', () => {
+test('publishes every testimonial with its original photo, an approved portrait or initials', () => {
   const section = id('testimonials');
   const anchors = legacyRecords.map(record => 'testimonial-' + record.id);
   assert(anchors.every(anchor => page.idCounts.get(anchor) === 1));
   const archive = findAll(section, 'li').filter(card => card.attribs.id?.startsWith('testimonial-'));
-  const preview = page.elements.some(node => 'data-testimonial-preview' in node.attribs);
-  if (!preview) {
-    assert.equal(archive.length, 0);
-    assert.ok(findAll(section, 'a').some(link => text(link) === 'Read mentee reviews on ADPList'));
-    return;
-  }
+  assert.equal(archive.length, anchors.length, 'All archived testimonials are public');
+  assert.ok(!page.elements.some(node => 'data-testimonial-preview' in node.attribs));
+  assert.match(text(find(section, 'p')), /^24 reviews from engineers I’ve mentored on ADPList and Mentoring Club/);
 
-  assert.equal(archive.length, anchors.length);
   const displayedIds = archive.filter(card => find(card, 'img')?.attribs.src.startsWith('/'))
     .map(card => card.attribs.id.slice('testimonial-'.length));
   verifyPortraitCoverage(Object.keys(approvedPortraits), displayedIds);
-  assert(archive.every(card => findAll(card, 'img').every(img => img.attribs.src.startsWith('/'))));
+  // Each photo is the record's own original platform photo; provider defaults show initials instead.
+  const originals = new Map(reconcileLegacyTestimonials(Object.fromEntries(['adplist', 'mentoring-club'].map(platform =>
+    [platform, JSON.parse(readFileSync(new URL(`../app/mentoring/${platform}-reviews.json`, import.meta.url)))])),
+  legacyRecords, approvedPortraits).map(record => ['testimonial-' + record.id, record.author.legacyAvatar]));
+  for (const card of archive) {
+    const img = find(card, 'img');
+    if (!img || img.attribs.src.startsWith('/')) continue;
+    assert.equal(img.attribs.src, originals.get(card.attribs.id), 'Original photo for ' + card.attribs.id);
+    assert.equal(img.attribs.referrerpolicy, 'no-referrer');
+    assert.equal(img.attribs.loading, 'lazy');
+  }
+  assert(!archive.some(card => findAll(card, 'img').some(img => img.attribs.src.includes('defaultMentor'))));
+  assert.equal(archive.filter(card => find(card, 'img')).length, 21, '8 ADPList and 13 Mentoring Club photos');
   const [first] = legacyRecords;
   assert.throws(() => verifyPortraitCoverage([first.id], []), /coverage must match approvals/);
 });
