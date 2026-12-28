@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { AUTHOR_NAME, AUTHOR_POSITIONING } from '@/lib/identity';
 import { EXPERIENCE_LOGO_IMAGE_SIZES } from '@/lib/images/siteSizes';
 import ExperienceBlock, { announceNewTabLinks, roleId } from './ExperienceBlock';
-import JumpToRole from './JumpToRole';
 import ViewSwitch from './ViewSwitch';
 import { experienceList } from './data';
 import styles from './MyExperience.module.scss';
@@ -15,7 +14,6 @@ export const metadata: Metadata = {
   description: 'My engineering work across payments, frontend platforms and software architecture, including Staff and Principal roles.',
 };
 
-const year = (date: string) => (date === 'Present' ? 'now' : date.match(/\d{4}/)?.[0] ?? date);
 const work = experienceList.filter((entry) => !entry.education);
 const studies = experienceList.filter((entry) => entry.education);
 
@@ -47,14 +45,6 @@ export default function MyExperiencePage() {
             </div>
           </header>
 
-          <JumpToRole
-            roles={work.map((entry) => ({
-              id: roleId(entry),
-              years: `${year(entry.startDate)}–${year(entry.endDate)}`,
-              name: entry.company || entry.position,
-            }))}
-          />
-
           <section className={styles.experience} aria-labelledby="experience-heading">
             <h2 id="experience-heading">Experience</h2>
             <div className={styles.timeline}>
@@ -64,25 +54,36 @@ export default function MyExperiencePage() {
             </div>
           </section>
 
+          {/* Education uses the same rows as the roles, without the rail, so the two read as separate records. */}
           <section className={styles.education} id="education" aria-labelledby="education-heading">
             <h2 id="education-heading">Education</h2>
-            <ul className={styles.studies}>
+            <ol className={styles.studies}>
               {studies.map((entry) => (
                 <li key={`${entry.company}-${entry.startDate}`} className={styles.study}>
-                  {entry.logo && (
-                    <div className={styles.logo_container}>
-                      <Image src={entry.logo} alt="" width={52} height={52} sizes={EXPERIENCE_LOGO_IMAGE_SIZES} />
+                  <p className={styles.date_range}>
+                    <span>{entry.endDate}</span>
+                    <span className={styles.visually_hidden}> from </span>
+                    <span>{entry.startDate}</span>
+                  </p>
+                  <div className={styles.details}>
+                    <div className={styles.role_head}>
+                      {entry.logo ? (
+                        <div className={styles.logo_container}>
+                          <Image src={entry.logo} alt="" width={52} height={52} sizes={EXPERIENCE_LOGO_IMAGE_SIZES} />
+                        </div>
+                      ) : (
+                        <div className={`${styles.logo_container} ${styles.logo_empty}`} aria-hidden="true"></div>
+                      )}
+                      <div>
+                        <h3 className={styles.role_title} dangerouslySetInnerHTML={{ __html: announceNewTabLinks(entry.position) }}></h3>
+                        <p className={styles.position}>{entry.company}</p>
+                      </div>
                     </div>
-                  )}
-                  <div>
-                    <p className={styles.study_years}>{year(entry.startDate)}–{year(entry.endDate)}</p>
-                    <h3 dangerouslySetInnerHTML={{ __html: announceNewTabLinks(entry.position) }}></h3>
-                    <p className={styles.study_place}>{entry.company}</p>
-                    <div className={styles.study_description} dangerouslySetInnerHTML={{ __html: announceNewTabLinks(entry.description) }}></div>
+                    <div className={`${styles.description} ${styles.study_description}`} dangerouslySetInnerHTML={{ __html: announceNewTabLinks(entry.description) }}></div>
                   </div>
                 </li>
               ))}
-            </ul>
+            </ol>
           </section>
         </div>
 

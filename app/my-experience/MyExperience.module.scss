@@ -1,8 +1,8 @@
 @use '../../styles/utilities' as utilities;
 @use '../../styles/utilities/editorial';
 
-// My Experience follows the Speaking page frame: the story and timeline on the left,
-// with a "Jump to a role" index beside them on wide screens.
+// My Experience follows the Speaking page frame: an introduction, then every role in a timeline
+// that uses the full width of the frame.
 .my_experience {
     --experience-gutter: clamp(1.125rem, 5vw, 2rem);
     --date-column: 10.5rem;
@@ -158,70 +158,6 @@
     }
 }
 
-// Jump to a role
-.jump {
-    align-self: start;
-    min-inline-size: 0;
-
-    details {
-        @include editorial.archive-panel;
-        padding: 0.85rem 1rem;
-    }
-
-    summary {
-        color: var(--color-text-heading);
-        font-weight: 600;
-        cursor: pointer;
-    }
-
-    details[open] summary {
-        margin-block-end: 0.6rem;
-    }
-
-    ol {
-        list-style: none;
-        padding: 0;
-    }
-
-    ol a {
-        display: grid;
-        grid-template-columns: 5.6rem minmax(0, 1fr);
-        column-gap: 0.6rem;
-        margin-inline: -0.5rem;
-        padding: 0.3rem 0.5rem;
-        border-radius: 0.5rem;
-        color: var(--color-text-secondary);
-        font-size: 0.93rem;
-        line-height: 1.35;
-        text-decoration: none;
-
-        &:hover,
-        &[aria-current] {
-            background: var(--color-surface-subtle-strong);
-            color: var(--color-text-heading);
-        }
-    }
-}
-
-.jump_years {
-    color: var(--color-text-muted);
-    font-size: 0.85rem;
-    font-variant-numeric: tabular-nums;
-}
-
-.jump_name {
-    color: var(--color-text-heading);
-    font-weight: 600;
-}
-
-.my_experience .jump_education {
-    display: block;
-    margin-block-start: 0.5rem;
-    padding-block-start: 0.6rem;
-    border-block-start: 1px solid var(--color-border-subtle);
-    font-size: 0.9rem;
-}
-
 // Experience timeline
 .experience,
 .education {
@@ -302,6 +238,10 @@
 .experience_block[data-current] .timeline_dot {
     background-color: var(--color-accent);
     border-color: var(--color-accent);
+}
+
+.role_meta {
+    min-inline-size: 0;
 }
 
 .details {
@@ -421,51 +361,21 @@
     color: var(--color-text-muted);
 }
 
-// Education: its own section, kept apart from the work timeline.
+// Education: its own section, laid out like the roles but without the rail.
 .studies {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
-    list-style: none;
+    gap: 2.25rem;
     padding: 0;
+    list-style: none;
 }
 
 .study {
-    @include editorial.archive-panel;
-    display: flex;
-    max-inline-size: calc(72ch + 5rem);
-    gap: 1rem;
-    align-items: flex-start;
-    padding: 1.1rem;
-    min-inline-size: 0;
-
-    h3 {
-        font-size: 1.05rem;
-        line-height: 1.35;
-        letter-spacing: -0.01em;
-        overflow-wrap: anywhere;
-
-        a {
-            color: inherit;
-        }
-    }
-}
-
-.study_years {
-    margin-block-end: 0.2rem;
-    color: var(--color-text-muted);
-    font-size: 0.85rem;
-    font-variant-numeric: tabular-nums;
-}
-
-.study_place {
-    margin-block-start: 0.15rem;
+    display: grid;
+    grid-template-columns: var(--date-column) 3rem minmax(0, 1fr);
 }
 
 .study_description {
-    margin-block-start: 0.6rem;
-    font-size: 0.95rem;
-    line-height: 1.6;
+    overflow-wrap: break-word;
 }
 
 // The page closes on the invitation card that Speaking and Mentoring use.
@@ -528,36 +438,25 @@
     }
 }
 
-// Wide screens: the index sits beside the introduction, timeline and education, and follows the reader.
+// Wide screens: Technologies, Articles and Talks sit beside each role's description.
 @media (min-width: 70rem) {
-    // The index follows the reader only within this grid, so it stops before the invitation card.
-    .layout {
-        grid-template-columns: minmax(0, 1fr) 19rem;
-        column-gap: clamp(2.5rem, 4vw, 5rem);
+    .details {
+        max-inline-size: none;
     }
 
-    .intro,
-    .experience,
-    .education {
-        grid-column: 1;
+    .full_detail {
+        display: grid;
+        grid-template-columns: minmax(0, 44rem) minmax(12rem, 17rem);
+        column-gap: clamp(2rem, 4vw, 4rem);
+        align-items: start;
     }
 
-    .jump {
-        grid-column: 2;
-        grid-row: 1 / span 3;
-        position: sticky;
-        inset-block-start: 1.5rem;
-        max-block-size: calc(100vh - 3rem);
-        overflow: auto;
+    .role_meta > .related:first-child {
+        margin-block-start: 0.2rem;
+    }
 
-        summary {
-            list-style: none;
-            pointer-events: none;
-
-            &::-webkit-details-marker {
-                display: none;
-            }
-        }
+    .study .details {
+        max-inline-size: 44rem;
     }
 }
 
@@ -568,7 +467,8 @@
         --rail: 0.55rem;
     }
 
-    .experience_block {
+    .experience_block,
+    .study {
         grid-template-columns: 1.6rem minmax(0, 1fr);
     }
 

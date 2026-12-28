@@ -29,7 +29,7 @@ export function firstStatement(html: string) {
   return sentence.length > 240 ? `${sentence.slice(0, 237).replace(/\s\S*$/, '')}…` : sentence;
 }
 
-// A stable anchor for each role, used by the "Jump to a role" index.
+// A stable anchor for each role, so a link can point at it.
 export function roleId({ company, position }: { company: string; position: string }) {
   return (company || position)
     .normalize('NFD')
@@ -120,39 +120,43 @@ export default function ExperienceBlock({
         {description && <p className={styles.outcome}>{firstStatement(description)}</p>}
         <div className={styles.full_detail}>
           <div className={styles.description} dangerouslySetInnerHTML={{ __html: announceNewTabLinks(description) }}></div>
-          {technologies.length > 0 && (
-            <div className={styles.related}>
-              <p className={styles.related_label}>Technologies</p>
-              <div className={styles.tech_icons}>
-                {technologies.map((tech) => (
-                  <Tag key={tech}>{tech}</Tag>
-                ))}
-              </div>
-            </div>
-          )}
-          {articles.length > 0 && (
-            <div className={styles.related}>
-              <p className={styles.related_label}>Articles</p>
-              <ul>
-                {articles.map((article) => (
-                  <li key={article.slug}>
-                    <Link href={`/blog/${article.slug}`}>{article.title}</Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {relatedTalks.length > 0 && (
-            <div className={styles.related}>
-              <p className={styles.related_label}>Talks</p>
-              <ul>
-                {relatedTalks.map((talk) => (
-                  <li key={talk.id}>
-                    <Link href={talkPath(talk.slug)} prefetch={false}>{talk.title}</Link>
-                    {talk.event && <span className={styles.talk_event}>, {talk.event}</span>}
-                  </li>
-                ))}
-              </ul>
+          {(technologies.length > 0 || articles.length > 0 || relatedTalks.length > 0) && (
+            <div className={styles.role_meta}>
+              {technologies.length > 0 && (
+                <div className={styles.related}>
+                  <p className={styles.related_label}>Technologies</p>
+                  <div className={styles.tech_icons}>
+                    {technologies.map((tech) => (
+                      <Tag key={tech}>{tech}</Tag>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {articles.length > 0 && (
+                <div className={styles.related}>
+                  <p className={styles.related_label}>Articles</p>
+                  <ul>
+                    {articles.map((article) => (
+                      <li key={article.slug}>
+                        <Link href={`/blog/${article.slug}`}>{article.title}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {relatedTalks.length > 0 && (
+                <div className={styles.related}>
+                  <p className={styles.related_label}>Talks</p>
+                  <ul>
+                    {relatedTalks.map((talk) => (
+                      <li key={talk.id}>
+                        <Link href={talkPath(talk.slug)} prefetch={false}>{talk.title}</Link>
+                        {talk.event && <span className={styles.talk_event}>, {talk.event}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           )}
         </div>
