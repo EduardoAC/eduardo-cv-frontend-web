@@ -213,24 +213,32 @@
     font-size: 0.85rem;
 }
 
-// Short view: the first statement of each role replaces its full detail.
-.outcome {
+// Short view: two or three highlights per role replace its full description; technologies stay.
+.highlights {
     font-size: 1rem;
     line-height: 1.6;
 }
 
-.my_experience[data-view='full'] .outcome,
+ul.highlights {
+    padding-inline-start: 1.2rem;
+
+    li + li {
+        margin-block-start: 0.4rem;
+    }
+}
+
+.my_experience[data-view='full'] .highlights,
 .my_experience[data-view='short'] :is(.full_detail, .study_description) {
     display: none;
 }
 
 .my_experience[data-view='short'] {
-    .experience_block {
-        padding-block-end: 1.75rem;
+    .technologies {
+        margin-block-start: 0.6rem;
     }
 
     .role_head {
-        margin-block-end: 0.4rem;
+        margin-block-end: 0.5rem;
     }
 }
 
@@ -309,6 +317,9 @@
     border: 2px solid var(--color-border-strong);
     border-radius: 50%;
     transform: translateX(-50%);
+    // Above the scroll-drawn line, which the timeline paints after its roles.
+    z-index: 1;
+    transition: transform 0.2s ease;
 }
 
 .experience_block[data-current] .timeline_dot {
@@ -449,6 +460,142 @@
     margin-inline-end: 0.35rem;
     color: var(--color-text-heading);
     font-weight: 600;
+}
+
+// Motion: the timeline draws itself as the reader moves through it.
+// The first role arrives with the page: its dot, dates, logo and text in one short sequence.
+// Later roles reveal as they scroll into view, the line fills down the rail to the middle of the
+// screen, and each dot it passes fills in. Browsers without scroll-driven animations keep the
+// static timeline; reduced motion and print get the finished page.
+@keyframes role-dot-in {
+    from {
+        transform: translateX(-50%) scale(0);
+    }
+}
+
+@keyframes role-dates-in {
+    from {
+        opacity: 0;
+        transform: translateX(0.75rem);
+    }
+}
+
+@keyframes role-logo-in {
+    from {
+        opacity: 0;
+        transform: scale(0.55) rotate(-10deg);
+    }
+}
+
+@keyframes role-text-in {
+    from {
+        opacity: 0;
+        transform: translateX(-1.25rem);
+    }
+}
+
+@keyframes rail-fill {
+    from {
+        transform: scaleY(0);
+    }
+
+    to {
+        transform: scaleY(1);
+    }
+}
+
+@keyframes dot-reached {
+    to {
+        background-color: var(--color-text-heading);
+        border-color: var(--color-text-heading);
+    }
+}
+
+$spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .experience_block:first-child {
+        .timeline_dot {
+            animation: role-dot-in 0.45s $spring 0.1s both;
+        }
+
+        .date_range {
+            animation: role-dates-in 0.5s ease-out 0.15s both;
+        }
+
+        .logo_container {
+            animation: role-logo-in 0.55s $spring 0.25s both;
+        }
+
+        :is(.role_head > :not(.logo_container), .details > :not(.role_head)) {
+            animation: role-text-in 0.6s ease-out 0.35s both;
+        }
+    }
+
+    @media (hover: hover) {
+        .experience_block:hover .timeline_dot {
+            transform: translateX(-50%) scale(1.35);
+        }
+    }
+
+    @supports (animation-timeline: view()) {
+        .timeline::after {
+            content: '';
+            position: absolute;
+            inset-block: 0.5rem 1rem;
+            inset-inline-start: var(--rail);
+            inline-size: 2px;
+            background-color: var(--color-text-heading);
+            transform-origin: top;
+            animation: rail-fill linear both;
+            animation-timeline: view();
+            // The fill ends at the middle of the screen: empty when the rail's top reaches it,
+            // full when its bottom does.
+            animation-range: cover 50vh cover calc(100% - 50vh);
+        }
+
+        .experience_block:not(:first-child) {
+            :is(.timeline_dot, .date_range, .logo_container, .role_head > :not(.logo_container), .details > :not(.role_head)) {
+                animation-duration: auto;
+                animation-fill-mode: both;
+                animation-timeline: view();
+            }
+
+            .timeline_dot {
+                animation-name: role-dot-in;
+                animation-timing-function: $spring;
+                animation-range: cover 0% cover 18vh;
+            }
+
+            .date_range {
+                animation-name: role-dates-in;
+                animation-timing-function: ease-out;
+                animation-range: cover 0% cover 22vh;
+            }
+
+            .logo_container {
+                animation-name: role-logo-in;
+                animation-timing-function: $spring;
+                animation-range: cover 2vh cover 22vh;
+            }
+
+            :is(.role_head > :not(.logo_container), .details > :not(.role_head)) {
+                animation-name: role-text-in;
+                animation-timing-function: ease-out;
+                animation-range: cover 4vh cover 26vh;
+            }
+        }
+
+        // Past roles fill in as the line reaches them; current roles already carry the accent.
+        .experience_block:not([data-current]) .timeline_dot {
+            animation-name: role-dot-in, dot-reached;
+            animation-duration: auto;
+            animation-timing-function: $spring, linear;
+            animation-fill-mode: both;
+            animation-timeline: view();
+            animation-range: cover 0% cover 18vh, cover 50vh cover calc(50vh + 14px);
+        }
+    }
 }
 
 // Education: its own section, laid out like the roles but without the rail.

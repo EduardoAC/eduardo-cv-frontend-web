@@ -15,7 +15,7 @@ export function announceNewTabLinks(html: string) {
   return html.replace(NEW_TAB_LINK, `$1$2<span class="${styles.visually_hidden}"> (opens in a new tab)</span></a>`);
 }
 
-// The short view shows the first statement of each role description, in the owner's own words.
+// Roles without curated highlights fall back to the first statement of their own description.
 export function firstStatement(html: string) {
   const first = html.match(/<li>([\s\S]*?)<\/li>/)?.[1] ?? html;
   const text = first
@@ -43,6 +43,7 @@ interface ExperienceBlockProps {
   company: string;
   position: string;
   description: string;
+  highlights?: string[];
   website?: string;
   href?: string;
   logo?: string;
@@ -57,6 +58,7 @@ export default function ExperienceBlock({
   company,
   position,
   description,
+  highlights,
   website,
   href,
   logo,
@@ -110,15 +112,22 @@ export default function ExperienceBlock({
             {company && <p className={styles.position} dangerouslySetInnerHTML={{ __html: announceNewTabLinks(position) }}></p>}
           </div>
         </div>
-        {description && <p className={styles.outcome}>{firstStatement(description)}</p>}
-        <div className={styles.full_detail}>
-          <div className={styles.description} dangerouslySetInnerHTML={{ __html: announceNewTabLinks(description) }}></div>
-          {technologies.length > 0 && (
-            <p className={styles.technologies}>
-              <span className={styles.technologies_label}>Technologies</span> {technologies.join(', ')}
-            </p>
-          )}
-        </div>
+        {/* Short view: the role's highlights. Full view: its whole description. */}
+        {highlights?.length ? (
+          <ul className={styles.highlights}>
+            {highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}
+          </ul>
+        ) : (
+          description && <p className={styles.highlights}>{firstStatement(description)}</p>
+        )}
+        {description && (
+          <div className={`${styles.description} ${styles.full_detail}`} dangerouslySetInnerHTML={{ __html: announceNewTabLinks(description) }}></div>
+        )}
+        {technologies.length > 0 && (
+          <p className={styles.technologies}>
+            <span className={styles.technologies_label}>Technologies</span> {technologies.join(', ')}
+          </p>
+        )}
       </div>
     </article>
   );
