@@ -72,7 +72,7 @@ const renderTheme = async (browser, origin, colorScheme) => {
       const themeStyle = getComputedStyle(content.firstElementChild);
       const readThemeColor = (property, fallback) => themeStyle.getPropertyValue(property).trim() || fallback;
       const diagramBackground = readThemeColor('--snap-mermaid-background', readThemeColor('--color-surface-elevated', '#ffffff'));
-      const lineColor = readThemeColor('--snap-mermaid-line', readThemeColor('--color-accent', '#1d4ed8'));
+      const lineColor = readThemeColor('--snap-mermaid-line', readThemeColor('--color-text-secondary', '#334155'));
       const nodeBackground = readThemeColor('--snap-mermaid-node-background', readThemeColor('--color-surface', '#ffffff'));
       const nodeTextColor = readThemeColor('--snap-mermaid-node-text', readThemeColor('--color-text-primary', '#111827'));
       const nodeBorderColor = readThemeColor('--snap-mermaid-node-border', readThemeColor('--color-border-strong', lineColor));
