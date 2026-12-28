@@ -15,8 +15,11 @@ import { experienceList } from './data';
 import { EXPERIENCE_PATH, experienceStructuredData } from './structuredData';
 import styles from './MyExperience.module.scss';
 
-const title = `My Work Experience | ${AUTHOR_NAME}`;
-const description = 'My engineering work across payments, frontend platforms and software architecture, including Staff and Principal roles.';
+// The title, H1, URL and nav label all say "Resume", the word people search for alongside the name.
+const title = `Resume | ${AUTHOR_NAME}, Senior Frontend Engineer`;
+const description =
+  `Resume of ${AUTHOR_NAME}: engineering roles since 2008, including Staff and Principal work, ` +
+  'payments at Super, design systems and browser extensions.';
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
 
 export const metadata: Metadata = {
@@ -46,7 +49,7 @@ const invitationIllustration = existsSync(join(process.cwd(), 'public', INVITATI
   : null;
 
 // Employers with their roles and dates, and schools, for search engines and link previews.
-const structuredData = experienceStructuredData(experienceList, description, baseUrl);
+const structuredData = experienceStructuredData(experienceList, { name: title, description }, baseUrl);
 
 const work = experienceList.filter((entry) => !entry.education);
 const studies = experienceList.filter((entry) => entry.education);
@@ -68,7 +71,7 @@ export default function MyExperiencePage() {
       <div className={styles.frame}>
         <div className={styles.layout}>
           <header className={styles.intro}>
-            <h1 id="experience-title">My Work Experience</h1>
+            <h1 id="experience-title">Resume</h1>
             <div className={styles.byline}>
               <p>{AUTHOR_NAME}</p>
               <p>{AUTHOR_POSITIONING}</p>

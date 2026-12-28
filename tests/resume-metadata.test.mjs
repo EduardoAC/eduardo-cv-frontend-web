@@ -6,6 +6,20 @@ const html = readFileSync(process.env.RESUME_HTML ?? new URL('../dist/resume.htm
 const meta = (property) => html.match(new RegExp(`<meta property="${property}" content="([^"]*)"`))?.[1];
 const graphs = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(([, json]) => JSON.parse(json));
 
+const decode = (text) => text.replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'");
+const pageTitle = decode(html.match(/<title>([^<]*)<\/title>/)[1]);
+const description = decode(html.match(/<meta name="description" content="([^"]*)"/)[1]);
+
+test('names the page Resume in its title, H1 and description, within search snippet lengths', () => {
+  assert.match(pageTitle, /^Resume \| Eduardo Aparicio Cardenes, /);
+  assert.ok(pageTitle.length <= 60, `title is ${pageTitle.length} characters`);
+  assert.match(html, /<h1 id="experience-title">Resume<\/h1>/);
+  assert.match(description, /^Resume of Eduardo Aparicio Cardenes: /);
+  assert.ok(description.length >= 140 && description.length <= 160, `description is ${description.length} characters`);
+  assert.equal(decode(meta('og:title')), pageTitle);
+  assert.equal(decode(meta('og:description')), description);
+});
+
 test('gives the resume page an Open Graph profile with a sized, described image', () => {
   assert.equal(meta('og:type'), 'profile');
   assert.match(meta('og:url'), /\/resume$/);
@@ -20,6 +34,8 @@ test('publishes a ProfilePage whose Person lists employers with dated roles and 
   const [profile] = graphs[0]['@graph'];
   assert.equal(profile['@type'], 'ProfilePage');
   assert.match(profile['@id'], /\/resume#profile$/);
+  assert.equal(profile.name, pageTitle);
+  assert.equal(profile.description, description);
 
   const person = profile.mainEntity;
   assert.match(person['@id'], /\/blog\/author\/eduardo-aparicio-cardenes#person$/);
