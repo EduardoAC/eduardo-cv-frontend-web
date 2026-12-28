@@ -130,23 +130,19 @@ test('Mentor resolved styles match equivalent Speaking roles in light and dark t
       });
       const expectedFilter = await filter.evaluate(element => {
         const probe = document.createElement('span');
+        // Selected filters use the site's inverse selected pair, like the Resume Full/Short switch.
         Object.assign(probe.style, {
           position: 'absolute',
-          backgroundColor: 'var(--snap-tag-bg)',
-          color: 'var(--snap-tag-color)',
-          border: '1px solid var(--snap-tag-border)',
+          backgroundColor: 'var(--color-selected-surface)',
+          color: 'var(--color-selected-text)',
         });
         element.append(probe);
         const computed = getComputedStyle(probe);
-        const result = {
-          backgroundColor: computed.backgroundColor,
-          color: computed.color,
-          borderColor: computed.borderTopColor,
-        };
+        const result = { backgroundColor: computed.backgroundColor, color: computed.color };
         probe.remove();
         return result;
       });
-      sameStyle(`${theme} selected filter token`, filterColours, expectedFilter, ['backgroundColor', 'color', 'borderColor']);
+      sameStyle(`${theme} selected filter token`, filterColours, expectedFilter, ['backgroundColor', 'color']);
       assert.ok(contrastRatio(filterColours.color, filterColours.backgroundColor) >= 4.5,
         `${theme} selected filter contrast must meet 4.5:1`);
 
