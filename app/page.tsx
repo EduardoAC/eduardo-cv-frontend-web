@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { AUTHOR_EXPERIENCE, AUTHOR_NAME } from '@/lib/identity'
+import { AUTHOR_EXPERIENCE, AUTHOR_NAME, AUTHOR_ROLE } from '@/lib/identity'
 import { getBlogAuthorPerson } from '@/lib/blog/author'
 import { createStructuredDataGraph } from '@/lib/blog/breadcrumbs'
 import Introduction from '@/components/homepage/Introduction'
@@ -15,7 +15,7 @@ const baseUrl = (
 ).replace(/\/$/, '')
 
 export async function generateMetadata(): Promise<Metadata> {
-  const title = `${AUTHOR_NAME} | Senior Software Engineer`;
+  const title = `${AUTHOR_NAME} | ${AUTHOR_ROLE}`;
   const description = `Hands-on product engineer with ${AUTHOR_EXPERIENCE}, including Staff and Principal roles. Building scalable platforms that deliver business impact.`;
 
   return {

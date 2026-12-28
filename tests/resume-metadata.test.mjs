@@ -12,7 +12,7 @@ const pageTitle = decode(html.match(/<title>([^<]*)<\/title>/)[1]);
 const description = decode(html.match(/<meta name="description" content="([^"]*)"/)[1]);
 
 test('names the page Resume in its title, H1 and description, within search snippet lengths', () => {
-  assert.match(pageTitle, /^Resume \| Eduardo Aparicio Cardenes, /);
+  assert.equal(pageTitle, 'Resume | Eduardo Aparicio Cardenes, Senior Software Engineer');
   assert.ok(pageTitle.length <= 60, `title is ${pageTitle.length} characters`);
   assert.match(html, /<h1 id="experience-title">Resume<\/h1>/);
   assert.match(description, /^Resume of Eduardo Aparicio Cardenes: /);
