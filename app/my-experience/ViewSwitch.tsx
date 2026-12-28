@@ -46,7 +46,10 @@ export default function ViewSwitch() {
   }, [view]);
 
   return (
-    <div ref={groupRef} className={styles.view_switch} role="group" aria-label="Experience detail">
+    <div ref={groupRef} className={styles.view_switch} role="group" aria-labelledby="view-switch-label">
+      <span id="view-switch-label" className={styles.view_switch_label}>
+        Detail
+      </span>
       {VIEWS.map(({ view: option, label }) => (
         <button key={option} type="button" aria-pressed={view === option} onClick={() => chooseView(option)}>
           {label}

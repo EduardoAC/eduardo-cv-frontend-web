@@ -28,7 +28,6 @@ export default function MyExperiencePage() {
               <p>{AUTHOR_NAME}</p>
               <p>{AUTHOR_POSITIONING}</p>
             </div>
-            <ViewSwitch />
             <div className={styles.intro_copy}>
               <p className={styles.lead}>
                 Building scalable software, solving complex engineering challenges and sharing what I learn along the way.
@@ -46,7 +45,11 @@ export default function MyExperiencePage() {
           </header>
 
           <section className={styles.experience} aria-labelledby="experience-heading">
-            <h2 id="experience-heading">Experience</h2>
+            {/* The switch sits with what it changes: the roles and Education below. */}
+            <div className={styles.section_head}>
+              <h2 id="experience-heading">Experience</h2>
+              <ViewSwitch />
+            </div>
             <div className={styles.timeline}>
               {work.map((entry) => (
                 <ExperienceBlock key={roleId(entry)} {...entry} />

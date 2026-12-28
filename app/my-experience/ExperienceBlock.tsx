@@ -65,7 +65,6 @@ export default function ExperienceBlock({
   href,
   logo,
   logoDark,
-  logoAlt,
   articles = [],
   technologies = [],
 }: ExperienceBlockProps) {
@@ -88,7 +87,8 @@ export default function ExperienceBlock({
               <Image
                 className={logoDark ? styles.logoLight : undefined}
                 src={logo}
-                alt={logoAlt ?? company}
+                // The role heading beside the logo already names the company.
+                alt=""
                 width={52}
                 height={52}
                 sizes={EXPERIENCE_LOGO_IMAGE_SIZES}

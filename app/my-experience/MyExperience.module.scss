@@ -103,9 +103,18 @@
 }
 
 // Full / Short switch: one choice for the whole page.
+// The Experience heading shares its row with the switch that changes the roles below it.
+.section_head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+}
+
 .view_switch {
     display: inline-flex;
-    justify-self: start;
+    align-items: center;
     gap: 0.25rem;
     padding: 0.2rem;
     background: var(--color-surface-subtle);
@@ -113,7 +122,7 @@
     border-radius: 0.6rem;
 
     button {
-        min-block-size: 2.25rem;
+        min-block-size: 2.75rem;
         padding: 0.25rem 0.9rem;
         background: transparent;
         border: 0;
@@ -138,6 +147,12 @@
             outline-offset: 2px;
         }
     }
+}
+
+.view_switch_label {
+    padding-inline: 0.6rem 0.35rem;
+    color: var(--color-text-secondary);
+    font-size: 0.85rem;
 }
 
 // Short view: the first statement of each role replaces its full detail.
@@ -485,11 +500,43 @@
     }
 }
 
-// Phones: dates sit above each role and the rail moves to the left edge.
+// Phones: dates sit above each role and the rail moves to the left edge. A tighter introduction
+// brings the first role onto the first screen.
 @media (max-width: 47.99rem) {
     .my_experience {
         --date-column: 0px;
         --rail: 0.55rem;
+        --space-section: 2rem;
+    }
+
+    .intro {
+        gap: 0.6rem;
+
+        h1 {
+            font-size: 2rem;
+        }
+    }
+
+    .intro_copy {
+        line-height: 1.55;
+
+        p + p {
+            margin-block-start: 0.6rem;
+        }
+    }
+
+    // Heading and switch share one row on phones too.
+    .section_head {
+        flex-wrap: nowrap;
+        gap: 0.5rem;
+    }
+
+    .view_switch_label {
+        padding-inline: 0.4rem 0.15rem;
+    }
+
+    .view_switch button {
+        padding-inline: 0.6rem;
     }
 
     .experience_block,
