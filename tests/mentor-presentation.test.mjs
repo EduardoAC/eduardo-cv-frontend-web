@@ -149,11 +149,10 @@ test('preserved text cannot compensate for stripped required media', () => {
 test('scopes historical metrics and separates certificate and current booking evidence', () => {
   const impact = id('mentoring-impact');
   const recognition = id('recognition-title').parent.parent;
-  assert.deepEqual(findAll(impact, 'dd').map(text), ['86', '35', '5.0 / 5.0', 'Oct 2023']);
-  assert.deepEqual(findAll(impact, 'dt').map(text).slice(0, 2), ['Sessions on ADPList and The Mentoring Club', 'Sessions on The Mentoring Club']);
-  assert.equal(findAll(impact, 'svg').length, 4);
-  assert.match(text(impact), /Sessions on ADPList as of 28 December 2026/);
-  assert.match(text(impact), /The Mentoring Club · 20 July 2025/);
+  assert.deepEqual(findAll(impact, 'dd').map(text), ['86*', '5.0 / 5.0', 'Oct 2023']);
+  assert.equal(text(findAll(impact, 'dt')[0]), 'Sessions conducted');
+  assert.equal(findAll(impact, 'svg').length, 3);
+  assert.match(text(impact), /\* Sessions on ADPList as of 28 December 2026 and\s+on The Mentoring Club as of 20 July 2025\. The count keeps growing\./);
   assert.ok(!find(impact, 'a'));
   assert.match(text(recognition), /Certified Mentor · Outstanding Mentor/);
   assert.match(text(recognition), /confirmation letter dated 20 April 2025/);

@@ -88,18 +88,16 @@ export default function MentorProfilePage() {
       <section id="mentoring-impact" className={styles.impact} aria-labelledby="impact-title">
         <div>
           <h2 id="impact-title">Mentoring impact</h2>
-          <p className={styles.supporting}>
-            Sessions on ADPList as of <time dateTime={adplistCommunityStatistics.checkedOn}>28 December 2026</time>, with
-            the figures from The Mentoring Club · <time dateTime={letter.issuedOn}>20 July 2025</time>
-          </p>
         </div>
         <dl className={styles.metrics}>
-          <div><dt><MentorIcon name="sessions" />Sessions on ADPList and The Mentoring Club</dt><dd>{mentoringSessionsTotal}</dd></div>
-          <div><dt><MentorIcon name="sessions" />Sessions on The Mentoring Club</dt><dd>{letter.sessionsConducted}</dd></div>
+          <div><dt><MentorIcon name="sessions" />Sessions conducted</dt><dd>{mentoringSessionsTotal}<span className={styles.footnoteMark} aria-hidden="true">*</span></dd></div>
           <div><dt><MentorIcon name="star" />Average feedback</dt><dd>{letter.averageFeedback.value.toFixed(1)} / {letter.averageFeedback.scale.toFixed(1)}</dd></div>
           <div><dt><MentorIcon name="calendar" />Mentor since</dt><dd><time dateTime={letter.mentorSince}>Oct 2023</time></dd></div>
         </dl>
-        <p className={styles.supporting}>The July 2025 letter does not state the number of feedback responses.</p>
+        <p className={styles.supporting}>
+          <span aria-hidden="true">* </span>Sessions on ADPList as of <time dateTime={adplistCommunityStatistics.checkedOn}>28 December 2026</time> and
+          on The Mentoring Club as of <time dateTime={letter.issuedOn}>20 July 2025</time>. The count keeps growing.
+        </p>
       </section>
 
       <section id="featured-story" className={styles.section} aria-labelledby="story-title">

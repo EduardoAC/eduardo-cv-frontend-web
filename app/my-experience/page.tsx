@@ -25,7 +25,7 @@ const studies = experienceList.filter((entry) => entry.education);
 const complementaryWork = [
   { page: 'Speaking', count: appearances.filter(({ format }) => format !== 'demonstration').length, label: 'talks, meetups and podcasts', href: '/speaker' },
   { page: 'Blog', count: getPostsByPrimaryBlogAuthor().length, label: 'articles published', href: '/blog' },
-  { page: 'Mentoring', count: mentoringSessionsTotal, label: 'sessions on ADPList and The Mentoring Club', href: '/mentoring' },
+  { page: 'Mentoring', count: mentoringSessionsTotal, label: 'mentoring sessions', href: '/mentoring' },
 ];
 
 export default function MyExperiencePage() {
