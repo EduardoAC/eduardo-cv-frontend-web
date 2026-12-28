@@ -38,5 +38,26 @@
     {"id": "mentoring-club-15", "platform": "mentoring-club", "sha256": "34bdd3e3d66880066931927d27827240c6660453eb8ee5d0cf71002bfbe6d5ec", "publication": "legacy-only", "categories": []},
     {"id": "mentoring-club-16", "platform": "mentoring-club", "sha256": "3692cb06210359c27e3619f4dc16e74794eedb7b7dd97a724e9b2a29cfc463a7", "publication": "legacy-only", "categories": []}
   ],
-  "approvedPortraits": {}
+  "approvedPortraits": {
+    "adplist-09": {"src": "/images/mentoring/testimonials/adplist/adplist-09.webp", "width": 160, "height": 160},
+    "adplist-10": {"src": "/images/mentoring/testimonials/adplist/adplist-10.webp", "width": 160, "height": 160},
+    "adplist-11": {"src": "/images/mentoring/testimonials/adplist/adplist-11.webp", "width": 160, "height": 160},
+    "adplist-12": {"src": "/images/mentoring/testimonials/adplist/adplist-12.webp", "width": 160, "height": 160},
+    "adplist-13": {"src": "/images/mentoring/testimonials/adplist/adplist-13.webp", "width": 160, "height": 160},
+    "adplist-14": {"src": "/images/mentoring/testimonials/adplist/adplist-14.webp", "width": 160, "height": 160},
+    "adplist-15": {"src": "/images/mentoring/testimonials/adplist/adplist-15.webp", "width": 160, "height": 160},
+    "adplist-17": {"src": "/images/mentoring/testimonials/adplist/adplist-17.webp", "width": 160, "height": 160},
+    "adplist-18": {"src": "/images/mentoring/testimonials/adplist/adplist-18.webp", "width": 160, "height": 160},
+    "adplist-19": {"src": "/images/mentoring/testimonials/adplist/adplist-19.webp", "width": 160, "height": 160},
+    "adplist-20": {"src": "/images/mentoring/testimonials/adplist/adplist-20.webp", "width": 160, "height": 160},
+    "adplist-21": {"src": "/images/mentoring/testimonials/adplist/adplist-21.webp", "width": 160, "height": 160},
+    "adplist-01": {"src": "/images/mentoring/testimonials/adplist/adplist-01.webp", "width": 160, "height": 160},
+    "adplist-02": {"src": "/images/mentoring/testimonials/adplist/adplist-02.webp", "width": 160, "height": 160},
+    "adplist-03": {"src": "/images/mentoring/testimonials/adplist/adplist-03.webp", "width": 160, "height": 160},
+    "adplist-04": {"src": "/images/mentoring/testimonials/adplist/adplist-04.webp", "width": 160, "height": 160},
+    "adplist-05": {"src": "/images/mentoring/testimonials/adplist/adplist-05.webp", "width": 160, "height": 160},
+    "adplist-06": {"src": "/images/mentoring/testimonials/adplist/adplist-06.webp", "width": 160, "height": 160},
+    "adplist-07": {"src": "/images/mentoring/testimonials/adplist/adplist-07.webp", "width": 160, "height": 160},
+    "adplist-08": {"src": "/images/mentoring/testimonials/adplist/adplist-08.webp", "width": 160, "height": 160}
+  }
 }

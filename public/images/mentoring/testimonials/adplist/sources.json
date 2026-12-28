@@ -1,0 +1,189 @@
+{
+  "platform": "ADPList",
+  "site": "https://adplist.org",
+  "profile": "https://adplist.org/mentors/eduardo-dev",
+  "retrievedOn": "2026-12-28",
+  "processing": "Square crop around the photo's most prominent area, resized to 160x160 WebP at quality 82, from the original file below.",
+  "portraits": [
+    {
+      "id": "adplist-09",
+      "reviewer": "Satya Prakash",
+      "review": "2026-12-08",
+      "original": "https://adplist-bucket.s3.amazonaws.com/media/profile_photos/2f6ae3a041b14068b320179604f440a5g4Mj6.webp",
+      "originalSize": "512x512",
+      "originalSha256": "c145609a10a378fe13cf7ba4506458c7a5c2cadcf1ec43e3bb80b92e79647af8",
+      "local": "/images/mentoring/testimonials/adplist/adplist-09.webp"
+    },
+    {
+      "id": "adplist-10",
+      "reviewer": "Kashyap Vellaluru",
+      "review": "2026-12-07",
+      "original": "https://adplist-bucket.s3.amazonaws.com/media/profile_photos/ddcd9a5bd87446149bef2b7d47ec73fcndz5a.webp",
+      "originalSize": "912x883",
+      "originalSha256": "5f06b72e9065bea1bd228265e20fa6fa7d1308da1b0f74524e09f38f2a7b2783",
+      "local": "/images/mentoring/testimonials/adplist/adplist-10.webp"
+    },
+    {
+      "id": "adplist-11",
+      "reviewer": "Michaela",
+      "review": "2026-12-03",
+      "original": "https://adplist-bucket.s3.amazonaws.com/media/profile_photos/c79b4c591ec74bc081a854628de6276ak2aKk.webp",
+      "originalSize": "800x800",
+      "originalSha256": "7357a5211653489e153bdcb8c9155820bfcd47b8389f71de74bb3e8b4dcbe32a",
+      "local": "/images/mentoring/testimonials/adplist/adplist-11.webp"
+    },
+    {
+      "id": "adplist-12",
+      "reviewer": "Roel Leenders",
+      "review": "2026-12-01",
+      "original": "https://adplist-bucket.s3.us-east-2.amazonaws.com/media/profile_photos/d12ac81fdb217d5177a00919f13a5369-1795174002238.webp",
+      "originalSize": "800x731",
+      "originalSha256": "aee929225087241cc2467c0905008c8a17a6200d542c46e4d30298959c2c6b52",
+      "local": "/images/mentoring/testimonials/adplist/adplist-12.webp"
+    },
+    {
+      "id": "adplist-13",
+      "reviewer": "Krishna Maurya",
+      "review": "2026-11-03",
+      "original": "https://adplist-bucket.s3.amazonaws.com/media/profile_photos/634733e482c24f1e81cbab28df3e19f59QK0e.webp",
+      "originalSize": "512x512",
+      "originalSha256": "8eb53d89358864ba0fc5746197a85312ecaa5a61c137fa025296b5dd9c1430f7",
+      "local": "/images/mentoring/testimonials/adplist/adplist-13.webp"
+    },
+    {
+      "id": "adplist-14",
+      "reviewer": "Daniel Drake",
+      "review": "2026-03-17",
+      "original": "https://adplist-bucket.s3.amazonaws.com/media/profile_photos/6c06f7e456de480abc8ab7c4f48576244RCSn.webp",
+      "originalSize": "384x384",
+      "originalSha256": "f8433c517eb4f26288b14bb08227db8da1fee907848b46183d95849767afb723",
+      "local": "/images/mentoring/testimonials/adplist/adplist-14.webp"
+    },
+    {
+      "id": "adplist-15",
+      "reviewer": "Vishakha Motwani",
+      "review": "2026-01-13",
+      "original": "https://adplist-bucket.s3.us-east-2.amazonaws.com/media/profile_photos/abcdb72cdfbde63984d0af3b0e37cf64-1765477010462.webp",
+      "originalSize": "800x700",
+      "originalSha256": "7a3af019e7960047ae17be7d24159fedb30559f70735f3b07e94f775ba35945a",
+      "local": "/images/mentoring/testimonials/adplist/adplist-15.webp"
+    },
+    {
+      "id": "adplist-17",
+      "reviewer": "nids k",
+      "review": "2026-01-12",
+      "original": "https://adplist-bucket.s3.amazonaws.com/media/profile_photos/73c79e02a1f64d5b93ea7a00b8b2786fzj3VO.webp",
+      "originalSize": "384x384",
+      "originalSha256": "32b432fd891aa6dae7bf2aa5ba48324c17116a11c9c298e5e7a4b58c779a7b76",
+      "local": "/images/mentoring/testimonials/adplist/adplist-17.webp"
+    },
+    {
+      "id": "adplist-18",
+      "reviewer": "Billal Patel",
+      "review": "2025-11-18",
+      "original": "https://adplist-bucket.s3.amazonaws.com/media/profile_photos/2a80e514d14c4fc49d90f2c6fd74a1e2JBrtx.webp",
+      "originalSize": "384x384",
+      "originalSha256": "68802cc14c7e080a615066ee10584ca205c18743202150ee31b1593472d134c9",
+      "local": "/images/mentoring/testimonials/adplist/adplist-18.webp"
+    },
+    {
+      "id": "adplist-19",
+      "reviewer": "Khushboo Goyal",
+      "review": "2025-09-18",
+      "original": "https://adplist-bucket.s3.amazonaws.com/media/profile_photos/f2ae691477e045b8a3cd72add863228fMyHNa.webp",
+      "originalSize": "1080x2340",
+      "originalSha256": "c88a3582dbe94bb53334d9f77bdde9328ffd91941592b926073d41c7227a16b2",
+      "local": "/images/mentoring/testimonials/adplist/adplist-19.webp"
+    },
+    {
+      "id": "adplist-20",
+      "reviewer": "Javier Rojo",
+      "review": "2025-09-03",
+      "original": "https://adplist-bucket.s3.amazonaws.com/media/profile_photos/7c10c7aa5b9b42f0a997506d270120af67VAq.webp",
+      "originalSize": "800x800",
+      "originalSha256": "ba4c45b927e95319741003d48f39d6893b7a095533327b5aa6edecd281c3674f",
+      "local": "/images/mentoring/testimonials/adplist/adplist-20.webp"
+    },
+    {
+      "id": "adplist-21",
+      "reviewer": "Diego Colina",
+      "review": "2025-09-01",
+      "original": "https://adplist-bucket.s3.amazonaws.com/media/profile_photos/4c5945b9580240b79f11c2a0ae97c912FxTgB.webp",
+      "originalSize": "200x200",
+      "originalSha256": "5574fe0bba4614dd4d8bfc0a5fa07ae8afaccf5eafb9670c0ef46e8b7616ca38",
+      "local": "/images/mentoring/testimonials/adplist/adplist-21.webp"
+    },
+    {
+      "id": "adplist-01",
+      "reviewer": "Diego Colina",
+      "review": "2025-07-14",
+      "original": "https://adplist-bucket.s3.amazonaws.com/media/profile_photos/4c5945b9580240b79f11c2a0ae97c912FxTgB.webp",
+      "originalSize": "200x200",
+      "originalSha256": "5574fe0bba4614dd4d8bfc0a5fa07ae8afaccf5eafb9670c0ef46e8b7616ca38",
+      "local": "/images/mentoring/testimonials/adplist/adplist-01.webp"
+    },
+    {
+      "id": "adplist-02",
+      "reviewer": "Jessica Manturano",
+      "review": "2025-05-26",
+      "original": "https://adplist-bucket.s3.amazonaws.com/media/profile_photos/da0ad9d255704d1aa1d9d07507c5f2fd1Xd9z.webp",
+      "originalSize": "2448x3264",
+      "originalSha256": "07076c9e7def4aac4c7685512d46dfd4678ab72b2b9b4fe4577bf7313e1f8b95",
+      "local": "/images/mentoring/testimonials/adplist/adplist-02.webp"
+    },
+    {
+      "id": "adplist-03",
+      "reviewer": "Raquel Lores",
+      "review": "2025-05-26",
+      "original": "https://adplist-bucket.s3.amazonaws.com/media/profile_photos/78d82a5f14ca4408a4226134843bc3d7OcSNn.webp",
+      "originalSize": "384x384",
+      "originalSha256": "1c0ed84be66dc7169906fdfdb09489b17004f392aca8c4a5795a00156ee56718",
+      "local": "/images/mentoring/testimonials/adplist/adplist-03.webp"
+    },
+    {
+      "id": "adplist-04",
+      "reviewer": "alaa hamed",
+      "review": "2025-04-28",
+      "original": "https://adplist-bucket.s3.amazonaws.com/media/profile_photos/86bfe504b98242458d5c73b541a34ba89bg66.webp",
+      "originalSize": "384x384",
+      "originalSha256": "467d02b759dd6afc9e1ba6413363c5e0831578e11e3674ab64af4f09d598c91f",
+      "local": "/images/mentoring/testimonials/adplist/adplist-04.webp"
+    },
+    {
+      "id": "adplist-05",
+      "reviewer": "Dina Reda",
+      "review": "2025-04-09",
+      "original": "https://adplist-bucket.s3.amazonaws.com/media/profile_photos/49699fce124a44b6933b2345524a4fc0N7fV5.webp",
+      "originalSize": "2736x3648",
+      "originalSha256": "a6a0f2f3ac2cd829089fffaf3d6b099dc9b9e5b2e19a779a4f65ed3080f8b1a9",
+      "local": "/images/mentoring/testimonials/adplist/adplist-05.webp"
+    },
+    {
+      "id": "adplist-06",
+      "reviewer": "Morco",
+      "review": "2025-02-17",
+      "original": "https://adplist-bucket.s3.amazonaws.com/media/profile_photos/142dfce9028c467182cb362afd4dbe39VR22H.webp",
+      "originalSize": "2000x2000",
+      "originalSha256": "212215eba3694af8a249e9e2627f99da2c78f9b161de2c40367fe4da9b10ba78",
+      "local": "/images/mentoring/testimonials/adplist/adplist-06.webp"
+    },
+    {
+      "id": "adplist-07",
+      "reviewer": "Olabayoji Oladepo",
+      "review": "2025-02-03",
+      "original": "https://adplist-bucket.s3.amazonaws.com/media/profile_photos/0729c690d8054175a04f77e7c96059eeByGgr.webp",
+      "originalSize": "384x384",
+      "originalSha256": "0ed50309d71dd16b21aee39edf807e0a369192b325de63171d9a43885f4965d9",
+      "local": "/images/mentoring/testimonials/adplist/adplist-07.webp"
+    },
+    {
+      "id": "adplist-08",
+      "reviewer": "Leandro Oliveira",
+      "review": "2025-01-24",
+      "original": "https://adplist-bucket.s3.amazonaws.com/media/profile_photos/40f9d6ad7cce4c6eae259c9466493becbgJ7r.webp",
+      "originalSize": "1280x1920",
+      "originalSha256": "869aff445ddb03ccc553e4a1fe3a3d10700145ddc0f0b10d4b6fc73f99453608",
+      "local": "/images/mentoring/testimonials/adplist/adplist-08.webp"
+    }
+  ]
+}

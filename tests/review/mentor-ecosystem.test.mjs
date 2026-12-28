@@ -25,10 +25,8 @@ const articleRoutes = [
 const recordings = ['/speaker/software-engineering-mentorship-career-progression-and-burnout', '/speaker/software-engineering-responsibility-and-accountability-in-the-age-of-ai'];
 const mentoringProfile = 'https://adplist.org/mentors/eduardo-dev';
 const otherHosts = new Set(['o4509820055126016.ingest.de.sentry.io']);
-// The archive references the reviewers' original platform photos, approved by the owner on 28 December 2026.
-const reviewerPhotoHosts = new Set([
-  'adplist-bucket.s3.amazonaws.com', 'adplist-bucket.s3.us-east-2.amazonaws.com', 'mentoring-club-mentors.s3.eu-central-1.amazonaws.com',
-]);
+// ADPList photos are local copies; only the lost Mentoring Club originals are still referenced remotely.
+const reviewerPhotoHosts = new Set(['mentoring-club-mentors.s3.eu-central-1.amazonaws.com']);
 const allowedHost = host => otherHosts.has(host) || reviewerPhotoHosts.has(host);
 async function browserPreview(t, options = {}) {
   const browser = await chromium.launch();
@@ -258,8 +256,8 @@ test('mentor events are explicit, scoped to consent and contain bounded data', a
   await page.getByRole('link', { name: 'Open recording: Mentorship at Scale', exact: true }).click();
   await page.getByRole('link', { name: 'Watch our conversation', exact: true }).click();
   for (const href of [...articleRoutes, mentoringProfile, '/contact']) {
-    // The ADPList profile is also linked from the testimonials intro; the booking action carries the event.
-    await page.locator((href === mentoringProfile ? '#booking' : 'main') + ' a[href="' + href + '"]').click();
+    // The testimonials section also links the ADPList profile and contact page; the booking actions carry the events.
+    await page.locator((href === mentoringProfile || href === '/contact' ? '#booking' : 'main') + ' a[href="' + href + '"]').click();
   }
 
   const actual = await page.evaluate(() => window.mentorTestEvents.filter(args => args[0] === 'event'));

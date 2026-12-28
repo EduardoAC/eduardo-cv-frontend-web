@@ -142,7 +142,12 @@ test('publishes every testimonial with its original photo, an approved portrait 
     assert.equal(img.attribs.loading, 'lazy');
   }
   assert(!archive.some(card => findAll(card, 'img').some(img => /defaultMentor|placeholder/.test(img.attribs.src))));
-  assert.equal(archive.filter(card => find(card, 'img')).length, 33, '20 ADPList and 13 Mentoring Club photos');
+  assert.equal(archive.filter(card => find(card, 'img')).length, 33, '20 local ADPList and 13 Mentoring Club photos');
+  assert(!archive.flatMap(card => findAll(card, 'img')).some(img => img.attribs.src.includes('adplist-bucket')),
+    'ADPList photos are served from local copies');
+  const credit = findAll(section, 'p').at(-1);
+  assert.match(text(credit), /^Reviews and photos were first published on ADPList\.org and The Mentoring Club/);
+  assert.deepEqual(findAll(credit, 'a').map(link => link.attribs.href), ['https://adplist.org', '/contact']);
   const [first] = legacyRecords;
   assert.throws(() => verifyPortraitCoverage([first.id], []), /coverage must match approvals/);
 });

@@ -203,6 +203,9 @@ export default function MentorProfilePage() {
           {legacyArchive.length} reviews from engineers I’ve mentored on {platformNames.adplist} and {platformNames['mentoring-club']}, in their own words. Newer reviews appear on my <a href={adplistProfile}>{platformNames.adplist} profile</a>.
         </p>
         <ReviewsGrid reviews={legacyArchive} />
+        <p className={styles.supporting}>
+          Reviews and photos were first published on <a href="https://adplist.org">ADPList.org</a> and The Mentoring Club, and remain their authors’ own. To have one removed, <a href="/contact">get in touch</a>.
+        </p>
       </section>
 
       <aside className={styles.recognition} aria-labelledby="recognition-title">
