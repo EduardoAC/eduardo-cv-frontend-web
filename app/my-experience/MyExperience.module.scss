@@ -1,78 +1,226 @@
 @use '../../styles/utilities' as utilities;
 @use '../../styles/utilities/editorial';
 
+// My Experience follows the Speaking page frame: the story and timeline on the left,
+// with a "Jump to a role" index beside them on wide screens.
 .my_experience {
+    --experience-gutter: clamp(1.125rem, 5vw, 2rem);
+    --date-column: 10.5rem;
+    --rail: calc(var(--date-column) + 1.5rem);
+
     color: var(--color-text-secondary);
+    line-height: 1.6;
     // The site body justifies text; this page reads better ragged, especially on phones.
     text-align: start;
-    h1 {
-        text-align: center;
-        color: var(--color-text-heading);
-        margin: 30px auto;
+
+    :where(h1, h2, h3, p, ul, ol) {
+        margin: 0;
     }
-    // The centred title keeps its composition; the copy beneath it reads left-aligned at a comfortable measure.
-    :global(.introduction) {
-        p {
-            max-width: 68ch;
-            margin: 0 auto 1.25rem;
-            font-size: var(--font-size-body1);
-            line-height: var(--line-height-body1);
-            color: var(--color-text-secondary);
+
+    h1, h2, h3 {
+        color: var(--color-text-heading);
+        letter-spacing: -0.035em;
+        line-height: 1.15;
+        text-wrap: pretty;
+        text-align: start;
+    }
+
+    h2 {
+        font-size: clamp(1.65rem, 1.38rem + 1.15vw, 2.6rem);
+    }
+
+    a {
+        color: var(--color-link);
+        text-underline-offset: 0.2em;
+
+        &:hover {
+            color: var(--color-link-hover);
         }
-        a {
-            color: var(--color-text-secondary);
+    }
+
+    :where(a, summary):focus-visible {
+        outline: 2px solid var(--color-focus-ring);
+        outline-offset: 3px;
+        border-radius: 4px;
+    }
+}
+
+.frame,
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 3.5rem);
+}
+
+.frame {
+    inline-size: min(calc(100% - 2 * var(--experience-gutter)), 86rem);
+    margin-inline: auto;
+    padding-block: clamp(1.25rem, 2.5vw, 2rem) clamp(2.5rem, 6vw, 5rem);
+}
+
+// Introduction, matching the Speaking header.
+.intro {
+    display: grid;
+    gap: 0.85rem;
+    min-inline-size: 0;
+
+    h1 {
+        font-size: clamp(2.25rem, 1.5rem + 2.5vw, 3.65rem);
+    }
+}
+
+.byline {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem 0.65rem;
+    font-size: clamp(0.85rem, 0.78rem + 0.35vw, 1rem);
+    line-height: 1.45;
+
+    p:first-child {
+        color: var(--color-text-heading);
+        font-weight: 700;
+    }
+}
+
+.intro_copy {
+    max-inline-size: 68ch;
+    font-size: clamp(0.95rem, 0.88rem + 0.3vw, 1.0625rem);
+    line-height: 1.65;
+
+    p + p {
+        margin-block-start: 0.75rem;
+    }
+}
+
+.my_experience .lead {
+    color: var(--color-text-heading);
+    font-weight: 600;
+    font-size: clamp(1.05rem, 0.95rem + 0.45vw, 1.3rem);
+    line-height: 1.45;
+}
+
+// Jump to a role
+.jump {
+    align-self: start;
+    min-inline-size: 0;
+
+    details {
+        @include editorial.archive-panel;
+        padding: 0.85rem 1rem;
+    }
+
+    summary {
+        color: var(--color-text-heading);
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    details[open] summary {
+        margin-block-end: 0.6rem;
+    }
+
+    ol {
+        list-style: none;
+        padding: 0;
+    }
+
+    ol a {
+        display: grid;
+        grid-template-columns: 5.6rem minmax(0, 1fr);
+        column-gap: 0.6rem;
+        margin-inline: -0.5rem;
+        padding: 0.3rem 0.5rem;
+        border-radius: 0.5rem;
+        color: var(--color-text-secondary);
+        font-size: 0.93rem;
+        line-height: 1.35;
+        text-decoration: none;
+
+        &:hover,
+        &[aria-current] {
+            background: var(--color-surface-subtle-strong);
+            color: var(--color-text-heading);
         }
     }
 }
 
+.jump_years {
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.jump_name {
+    color: var(--color-text-heading);
+    font-weight: 600;
+}
+
+.my_experience .jump_education {
+    display: block;
+    margin-block-start: 0.5rem;
+    padding-block-start: 0.6rem;
+    border-block-start: 1px solid var(--color-border-subtle);
+    font-size: 0.9rem;
+}
+
+// Experience timeline
+.experience,
+.education {
+    display: grid;
+    gap: clamp(1.25rem, 2.5vw, 1.75rem);
+    min-inline-size: 0;
+}
+
 .timeline {
     position: relative;
-    max-width: 900px;
-    margin: 0 auto;
 }
 
 .timeline::before {
     content: '';
     position: absolute;
-    left: 20px;
-    top: 0;
-    bottom: 0;
-    width: 2px;
+    inset-block: 0.5rem 1rem;
+    inset-inline-start: var(--rail);
+    inline-size: 2px;
     background-color: var(--color-border-primary);
 }
 
 .experience_block {
     position: relative;
-    margin-bottom: 3rem;
-    padding-left: 45px;
-    opacity: 0;
-    animation: fadeIn 0.6s ease-out forwards;
-    transition: all 0.3s ease;
-}
+    display: grid;
+    grid-template-columns: var(--date-column) 3rem minmax(0, 1fr);
+    padding-block-end: 2.75rem;
 
-.experience_block:last-child {
-    margin-bottom: 0;
+    &:last-child {
+        padding-block-end: 0;
+    }
 }
 
 .date_range {
-    margin-bottom: 10px;
-}
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.4rem;
+    padding-block-start: 0.15rem;
 
-.date_range span {
-    display: inline-block;
-    white-space: nowrap;
-    padding: 5px 9px;
-    margin-right: 8px;
-    color: var(--color-accent-contrast);
-    font-weight: bold;
-    border-radius: 4px;
-    font-size: 0.9rem;
-}
+    span:not(.visually_hidden) {
+        padding: 0.2rem 0.55rem;
+        border-radius: 4px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
 
-// The accent marks current roles only; past end dates use the strong neutral.
-.date_range span:first-child {
-    background-color: var(--color-surface-inverse);
-    color: var(--color-text-inverse);
+    // The accent marks current roles only; past end dates use the strong neutral.
+    span:first-child {
+        background-color: var(--color-surface-inverse);
+        color: var(--color-text-inverse);
+    }
+
+    span:last-child {
+        background-color: var(--color-surface-subtle-strong);
+        color: var(--color-text-primary);
+    }
 }
 
 .experience_block[data-current] .date_range span:first-child {
@@ -80,23 +228,16 @@
     color: var(--color-accent-contrast);
 }
 
-.date_range span:last-child {
-    background-color: var(--color-surface-subtle-strong);
-    color: var(--color-text-primary);
-}
-
 .timeline_dot {
     position: absolute;
-    top: 5px;
-    left: 21px;
-    width: 16px;
-    height: 16px;
+    inset-block-start: 0.55rem;
+    inset-inline-start: calc(var(--rail) + 1px);
+    inline-size: 14px;
+    block-size: 14px;
     background-color: var(--color-page-background);
     border: 2px solid var(--color-border-strong);
     border-radius: 50%;
     transform: translateX(-50%);
-    z-index: 1;
-    transition: transform 0.3s ease, background-color 0.3s ease;
 }
 
 .experience_block[data-current] .timeline_dot {
@@ -104,26 +245,39 @@
     border-color: var(--color-accent);
 }
 
-.logo_container {
-    width: 60px;
-    height: 60px;
-    background-color: var(--color-surface);
-    border-radius: 8px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border: 1px solid var(--color-border-primary);
-    float: left;
-    margin-right: 15px;
-    margin-bottom: 5px;
-    overflow: hidden;
+.details {
+    grid-column: 3;
+    min-inline-size: 0;
+    max-inline-size: 72ch;
 }
 
-.logo_container img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    border-radius: 3px;
+.role_head {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    margin-block-end: 0.75rem;
+}
+
+.logo_container {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 52px;
+    block-size: 52px;
+    overflow: hidden;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-primary);
+    border-radius: 10px;
+
+    img {
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: contain;
+    }
+}
+
+.logo_empty {
+    background-color: var(--color-surface-subtle-strong);
 }
 
 // Theme-specific logo pair, following the About growth diagram.
@@ -147,158 +301,231 @@
     }
 }
 
-// Each role is a section of the page: company names are h2, styled at the former h4 size.
-.details .role_title {
-    color: var(--color-text-heading);
-    // Steps down on phones so long company names fit beside the logo.
-    font-size: clamp(1.3rem, 1.1rem + 1vw, 1.6rem);
-    line-height: 1.33;
-    margin-top: 0;
-    margin-bottom: 0.25rem;
+.my_experience .role_title {
+    font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem);
     font-weight: var(--font-weight-semibold);
-    transition: color 0.3s ease;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+
+    a {
+        color: inherit;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
 }
 
-.details .role_title a {
-    color: inherit;
-    text-decoration: none;
-}
-
-.details .position {
-    color: var(--color-text-secondary);
-    font-size: 1.1rem;
+.position {
+    margin-block-start: 0.15rem;
+    font-size: 1.02rem;
     line-height: 1.4;
-    margin-top: 0;
-    margin-bottom: 1rem;
-    font-weight: normal;
 }
 
-.details p,
-.details div {
-    color: var(--color-text-secondary);
-    line-height: 1.7;
+.description,
+.related {
     font-size: 1rem;
-    overflow: hidden;
+    line-height: 1.7;
+
+    :where(ul) {
+        padding-inline-start: 1.2rem;
+    }
+
+    li + li {
+        margin-block-start: 0.35rem;
+    }
+
+    p + p {
+        margin-block-start: 0.65rem;
+    }
 }
 
-.details a {
-    color: var(--color-link);
+.related {
+    margin-block-start: 1rem;
 }
 
-.details .talk_event {
+.related_label {
+    margin-block-end: 0.35rem;
+    color: var(--color-text-heading);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.tech_icons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.talk_event {
     color: var(--color-text-muted);
 }
 
-// The page closes on the invitation panel that Speaking and Mentoring use.
-.closing {
+// Education: its own section, kept apart from the work timeline.
+.studies {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    list-style: none;
+    padding: 0;
+}
+
+.study {
     @include editorial.archive-panel;
-    max-width: 68ch;
-    margin: clamp(1rem, 3vw, 2rem) auto 0;
+    display: flex;
+    max-inline-size: calc(72ch + 5rem);
+    gap: 1rem;
+    align-items: flex-start;
+    padding: 1.1rem;
+    min-inline-size: 0;
+
+    h3 {
+        font-size: 1.05rem;
+        line-height: 1.35;
+        letter-spacing: -0.01em;
+        overflow-wrap: anywhere;
+
+        a {
+            color: inherit;
+        }
+    }
+}
+
+.study_years {
+    margin-block-end: 0.2rem;
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.study_place {
+    margin-block-start: 0.15rem;
+}
+
+.study_description {
+    margin-block-start: 0.6rem;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+// The page closes on the invitation card that Speaking and Mentoring use.
+.invitation {
+    @include editorial.archive-panel;
+    display: grid;
+    gap: 0.7rem;
+    margin-block-start: clamp(0.5rem, 2vw, 1.5rem);
     padding: clamp(1rem, 2.6vw, 2rem);
 
     h2 {
-        margin: 0 0 0.6rem;
-        color: var(--color-text-heading);
         font-size: clamp(1.38rem, 1.16rem + 0.8vw, 1.95rem);
         font-weight: var(--font-weight-bold);
     }
+}
 
-    p {
-        margin: 0;
-        font-size: var(--font-size-body1);
-        line-height: var(--line-height-body1);
-        color: var(--color-text-secondary);
-    }
+.invitation_copy {
+    max-inline-size: 68ch;
+    font-size: 0.94rem;
+    line-height: 1.55;
+}
 
-    a {
-        color: var(--color-link);
-    }
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.85rem;
+    margin-block-start: 0.35rem;
+    font-size: 0.875rem;
+}
+
+.my_experience .primary_action {
+    @include editorial.control;
+    @include editorial.primary-control;
+    white-space: nowrap;
+}
+
+.my_experience .text_action {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    font-weight: 650;
 }
 
 .visually_hidden {
     @include utilities.visually-hidden;
 }
 
-/* Enhancements for Interactivity and Animation */
+@media (min-width: 54rem) {
+    .byline {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: baseline;
 
-.experience_block:hover .timeline_dot {
-    transform: translateX(-50%) scale(1.3);
-    border-color: var(--color-text-secondary);
-}
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(30px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
+        p + p::before {
+            content: '·';
+            margin-inline-end: 0.65rem;
+            color: var(--color-text-secondary);
+        }
     }
 }
 
-/* Add staggered delay for each block */
-.experience_block:nth-child(1) { animation-delay: 0.1s; }
-.experience_block:nth-child(2) { animation-delay: 0.2s; }
-.experience_block:nth-child(3) { animation-delay: 0.3s; }
-.experience_block:nth-child(4) { animation-delay: 0.4s; }
-.experience_block:nth-child(5) { animation-delay: 0.5s; }
-.experience_block:nth-child(6) { animation-delay: 0.6s; }
-.experience_block:nth-child(7) { animation-delay: 0.7s; }
-.experience_block:nth-child(8) { animation-delay: 0.8s; }
+// Wide screens: the index sits beside the introduction, timeline and education, and follows the reader.
+@media (min-width: 70rem) {
+    // The index follows the reader only within this grid, so it stops before the invitation card.
+    .layout {
+        grid-template-columns: minmax(0, 1fr) 19rem;
+        column-gap: clamp(2.5rem, 4vw, 5rem);
+    }
 
-/* Tablet and Desktop */
-@media (min-width: 768px) {
-    // The date column never narrows below its longest pill ("November 2020") plus its padding.
-    .timeline::before {
-        left: max(10.5rem, 20%);
+    .intro,
+    .experience,
+    .education {
+        grid-column: 1;
+    }
+
+    .jump {
+        grid-column: 2;
+        grid-row: 1 / span 3;
+        position: sticky;
+        inset-block-start: 1.5rem;
+        max-block-size: calc(100vh - 3rem);
+        overflow: auto;
+
+        summary {
+            list-style: none;
+            pointer-events: none;
+
+            &::-webkit-details-marker {
+                display: none;
+            }
+        }
+    }
+}
+
+// Phones: dates sit above each role and the rail moves to the left edge.
+@media (max-width: 47.99rem) {
+    .my_experience {
+        --date-column: 0px;
+        --rail: 0.55rem;
     }
 
     .experience_block {
-        display: grid;
-        grid-template-columns: max(10.5rem, 20%) 1fr;
-        padding-left: 0;
+        grid-template-columns: 1.6rem minmax(0, 1fr);
     }
 
     .date_range {
-        text-align: right;
-        padding-right: 40px;
-        margin-bottom: 0;
+        grid-column: 2;
+        flex-direction: row-reverse;
+        justify-content: flex-end;
+        margin-block-end: 0.6rem;
     }
 
-    .date_range span {
-        display: block;
-        margin-right: 0;
-        margin-bottom: 8px;
+    .details {
+        grid-column: 2;
     }
 
-    .timeline_dot {
-        left: calc(max(10.5rem, 20%) + 1px);
-    }
-
-    .content {
-        padding-left: 40px;
-    }
-
-    @keyframes fadeIn {
-        from {
-            opacity: 0;
-            transform: translateX(-30px);
-        }
-        to {
-            opacity: 1;
-            transform: translateX(0);
-        }
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .experience_block {
-        opacity: 1;
-        animation: none;
-    }
-
-    .timeline_dot {
-        transition: none;
+    .logo_container {
+        inline-size: 44px;
+        block-size: 44px;
     }
 }

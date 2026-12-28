@@ -15,6 +15,8 @@ interface Experience {
   // Speaking appearance ids, listed under the role in date order as stored.
   talks?: string[];
   technologies?: string[];
+  // Degrees and university projects, listed under Education rather than in the work timeline.
+  education?: boolean;
 }
 
 export const experienceList: Experience[] = [
@@ -251,6 +253,7 @@ export const experienceList: Experience[] = [
         startDate: 'October 2011',
         endDate: 'July 2012',
         company: 'Rey Juan Carlos University',
+        education: true,
         position: 'Master in Computer graphics, games and virtual reality',
         logo: '/images/companies/rey-juan-carlos-university.png',
         description:
@@ -292,6 +295,7 @@ export const experienceList: Experience[] = [
         startDate: 'June 2009',
         endDate: 'April 2011',
         company: 'University of Las Palmas de Gran Canaria',
+        education: true,
         position: '<a href="https://web.archive.org/web/20130622173028/http://berlioz.dis.ulpgc.es/roc-siani/publicaciones-principal/pdfs/memoria-pfc-eduardo-aparicio-cardenes-jul-2011.pdf" rel="nofollow noopener noreferrer" target="_blank">Odometry error reduction in a mobile robot using scan matching algorithms based in laser sensor range</a>',
         logo: '/images/companies/ulpgc.png',
         description: '<p>The MbICP is a variant of the ICP algorithm (Iterative '
@@ -326,6 +330,7 @@ export const experienceList: Experience[] = [
         startDate: 'October 2003',
         endDate: 'July 2008',
         company: 'University of Las Palmas de Gran Canaria',
+        education: true,
         position: 'Software Engineer',
         logo: '/images/companies/ulpgc.png',
         description: '<p>I developed as a Software Engineer with knowledge in '
