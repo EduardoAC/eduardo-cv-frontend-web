@@ -5,6 +5,7 @@ import { AUTHOR_NAME, AUTHOR_POSITIONING } from '@/lib/identity';
 import { EXPERIENCE_LOGO_IMAGE_SIZES } from '@/lib/images/siteSizes';
 import ExperienceBlock, { announceNewTabLinks, roleId } from './ExperienceBlock';
 import JumpToRole from './JumpToRole';
+import ViewSwitch from './ViewSwitch';
 import { experienceList } from './data';
 import styles from './MyExperience.module.scss';
 
@@ -20,7 +21,7 @@ const studies = experienceList.filter((entry) => entry.education);
 
 export default function MyExperiencePage() {
   return (
-    <main className={styles.my_experience} aria-labelledby="experience-title">
+    <main className={styles.my_experience} data-view="full" aria-labelledby="experience-title">
       <div className={styles.frame}>
         <div className={styles.layout}>
           <header className={styles.intro}>
@@ -29,6 +30,7 @@ export default function MyExperiencePage() {
               <p>{AUTHOR_NAME}</p>
               <p>{AUTHOR_POSITIONING}</p>
             </div>
+            <ViewSwitch />
             <div className={styles.intro_copy}>
               <p className={styles.lead}>
                 Building scalable software, solving complex engineering challenges and sharing what I learn along the way.

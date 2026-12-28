@@ -99,6 +99,65 @@
     line-height: 1.45;
 }
 
+// Full / Short switch: one choice for the whole page.
+.view_switch {
+    display: inline-flex;
+    justify-self: start;
+    gap: 0.25rem;
+    padding: 0.2rem;
+    background: var(--color-surface-subtle);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 0.6rem;
+
+    button {
+        min-block-size: 2.25rem;
+        padding: 0.25rem 0.9rem;
+        background: transparent;
+        border: 0;
+        border-radius: 0.45rem;
+        color: var(--color-text-secondary);
+        font: inherit;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+
+        &:hover {
+            color: var(--color-text-heading);
+        }
+
+        &[aria-pressed='true'] {
+            background: var(--color-surface-inverse);
+            color: var(--color-text-inverse);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--color-focus-ring);
+            outline-offset: 2px;
+        }
+    }
+}
+
+// Short view: the first statement of each role replaces its full detail.
+.outcome {
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+.my_experience[data-view='full'] .outcome,
+.my_experience[data-view='short'] :is(.full_detail, .study_description) {
+    display: none;
+}
+
+.my_experience[data-view='short'] {
+    .experience_block {
+        padding-block-end: 1.75rem;
+    }
+
+    .role_head {
+        margin-block-end: 0.4rem;
+    }
+}
+
 // Jump to a role
 .jump {
     align-self: start;

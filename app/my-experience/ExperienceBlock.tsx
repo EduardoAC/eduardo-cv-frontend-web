@@ -17,6 +17,18 @@ export function announceNewTabLinks(html: string) {
   return html.replace(NEW_TAB_LINK, `$1$2<span class="${styles.visually_hidden}"> (opens in a new tab)</span></a>`);
 }
 
+// The short view shows the first statement of each role description, in the owner's own words.
+export function firstStatement(html: string) {
+  const first = html.match(/<li>([\s\S]*?)<\/li>/)?.[1] ?? html;
+  const text = first
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/\s+([.,;:!?])/g, '$1')
+    .trim();
+  const sentence = text.match(/^[\s\S]*?[.!?](?=\s|$)/)?.[0] ?? text;
+  return sentence.length > 240 ? `${sentence.slice(0, 237).replace(/\s\S*$/, '')}…` : sentence;
+}
+
 // A stable anchor for each role, used by the "Jump to a role" index.
 export function roleId({ company, position }: { company: string; position: string }) {
   return (company || position)
@@ -105,42 +117,45 @@ export default function ExperienceBlock({
             {company && <p className={styles.position} dangerouslySetInnerHTML={{ __html: announceNewTabLinks(position) }}></p>}
           </div>
         </div>
-        <div className={styles.description} dangerouslySetInnerHTML={{ __html: announceNewTabLinks(description) }}></div>
-        {technologies.length > 0 && (
-          <div className={styles.related}>
-            <p className={styles.related_label}>Technologies</p>
-            <div className={styles.tech_icons}>
-              {technologies.map((tech) => (
-                <Tag key={tech}>{tech}</Tag>
-              ))}
+        {description && <p className={styles.outcome}>{firstStatement(description)}</p>}
+        <div className={styles.full_detail}>
+          <div className={styles.description} dangerouslySetInnerHTML={{ __html: announceNewTabLinks(description) }}></div>
+          {technologies.length > 0 && (
+            <div className={styles.related}>
+              <p className={styles.related_label}>Technologies</p>
+              <div className={styles.tech_icons}>
+                {technologies.map((tech) => (
+                  <Tag key={tech}>{tech}</Tag>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
-        {articles.length > 0 && (
-          <div className={styles.related}>
-            <p className={styles.related_label}>Articles</p>
-            <ul>
-              {articles.map((article) => (
-                <li key={article.slug}>
-                  <Link href={`/blog/${article.slug}`}>{article.title}</Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {relatedTalks.length > 0 && (
-          <div className={styles.related}>
-            <p className={styles.related_label}>Talks</p>
-            <ul>
-              {relatedTalks.map((talk) => (
-                <li key={talk.id}>
-                  <Link href={talkPath(talk.slug)} prefetch={false}>{talk.title}</Link>
-                  {talk.event && <span className={styles.talk_event}>, {talk.event}</span>}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+          )}
+          {articles.length > 0 && (
+            <div className={styles.related}>
+              <p className={styles.related_label}>Articles</p>
+              <ul>
+                {articles.map((article) => (
+                  <li key={article.slug}>
+                    <Link href={`/blog/${article.slug}`}>{article.title}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {relatedTalks.length > 0 && (
+            <div className={styles.related}>
+              <p className={styles.related_label}>Talks</p>
+              <ul>
+                {relatedTalks.map((talk) => (
+                  <li key={talk.id}>
+                    <Link href={talkPath(talk.slug)} prefetch={false}>{talk.title}</Link>
+                    {talk.event && <span className={styles.talk_event}>, {talk.event}</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
       </div>
     </article>
   );
