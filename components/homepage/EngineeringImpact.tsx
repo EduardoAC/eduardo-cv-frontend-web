@@ -103,7 +103,7 @@ export default function EngineeringImpact() {
           </div>
 
           <Link
-            href="/my-experience"
+            href="/resume"
             prefetch={false}
             className={styles.primaryAction}
           >

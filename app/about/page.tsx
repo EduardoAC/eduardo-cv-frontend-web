@@ -231,7 +231,7 @@ export default function AboutPage() {
           <p className={styles.relatedLinks}>
             <Link href="/projects">Explore my projects</Link>
             <span aria-hidden="true">·</span>
-            <Link href="/my-experience">My professional journey</Link>
+            <Link href="/resume">My professional journey</Link>
           </p>
         </div>
       </section>

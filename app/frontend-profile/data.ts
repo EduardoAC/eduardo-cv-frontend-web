@@ -130,7 +130,7 @@ const frontendProfileVersionsList: FrontendProfileVersion[] = [
     ],
     experienceLink: {
       label: 'Explore the early career timeline',
-      url: '/my-experience',
+      url: '/resume',
       description: 'Deep dive into the responsive retrofits and editorial transformations I led between 2012 and 2016.',
     },
   },
@@ -236,7 +236,7 @@ const frontendProfileVersionsList: FrontendProfileVersion[] = [
     ],
     experienceLink: {
       label: 'See the modern platform highlights',
-      url: '/my-experience',
+      url: '/resume',
       description: 'Read how design systems, developer experience and performance initiatives matured across recent roles.',
     },
   },

@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-const html = readFileSync(process.env.EXPERIENCE_HTML ?? new URL('../dist/my-experience.html', import.meta.url), 'utf8');
+const html = readFileSync(process.env.RESUME_HTML ?? new URL('../dist/resume.html', import.meta.url), 'utf8');
 const meta = (property) => html.match(new RegExp(`<meta property="${property}" content="([^"]*)"`))?.[1];
 const graphs = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(([, json]) => JSON.parse(json));
 
-test('gives My Experience an Open Graph profile with a sized, described image', () => {
+test('gives the resume page an Open Graph profile with a sized, described image', () => {
   assert.equal(meta('og:type'), 'profile');
-  assert.match(meta('og:url'), /\/my-experience$/);
+  assert.match(meta('og:url'), /\/resume$/);
   assert.match(meta('og:image'), /\/images\/eduardo-aparicio-cardenes-software-engineer\.jpg$/);
   assert.equal(meta('og:image:width'), '1200');
   assert.equal(meta('og:image:height'), '630');
@@ -19,7 +19,7 @@ test('publishes a ProfilePage whose Person lists employers with dated roles and 
   assert.equal(graphs.length, 1);
   const [profile] = graphs[0]['@graph'];
   assert.equal(profile['@type'], 'ProfilePage');
-  assert.match(profile['@id'], /\/my-experience#profile$/);
+  assert.match(profile['@id'], /\/resume#profile$/);
 
   const person = profile.mainEntity;
   assert.match(person['@id'], /\/blog\/author\/eduardo-aparicio-cardenes#person$/);

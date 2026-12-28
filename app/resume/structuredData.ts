@@ -3,7 +3,7 @@ import { createStructuredDataGraph, getAbsoluteSiteUrl } from '@/lib/blog/breadc
 import { AUTHOR_NAME } from '@/lib/identity';
 import type { Experience } from './data';
 
-export const EXPERIENCE_PATH = '/my-experience';
+export const EXPERIENCE_PATH = '/resume';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 

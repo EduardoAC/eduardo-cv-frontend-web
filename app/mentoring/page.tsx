@@ -76,7 +76,7 @@ export default function MentorProfilePage() {
             <TrackedMentorLink className={styles.primaryAction} href="#booking" action={{ name: 'mentor_booking_section_click' }}>Explore mentoring options</TrackedMentorLink>
             <TrackedMentorLink className={styles.action} href="#testimonials" action={{ name: 'mentor_testimonials_click' }}>Read mentee feedback</TrackedMentorLink>
           </div>
-          <p className={styles.supporting}>I’m Eduardo, a product engineer offering one-to-one mentorship. My background includes <a href="/my-experience">Staff and Principal experience</a> in frontend platforms.</p>
+          <p className={styles.supporting}>I’m Eduardo, a product engineer offering one-to-one mentorship. My background includes <a href="/resume">Staff and Principal experience</a> in frontend platforms.</p>
         </div>
         {approvedMedia.hero && (
           <figure className={styles.heroMedia}>

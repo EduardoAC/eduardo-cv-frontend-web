@@ -26,7 +26,7 @@ const staticRoutes: Array<{
   { path: '/about', priority: 0.8 },
   { path: '/speaker', priority: 0.7 },
   { path: '/projects', priority: 0.8 },
-  { path: '/my-experience', priority: 0.8 },
+  { path: '/resume', priority: 0.8 },
   { path: '/contact', priority: 0.8 },
   { path: '/profile/v2/frontend', priority: 0.7 },
   { path: '/software-architect-profile', priority: 0.7 },

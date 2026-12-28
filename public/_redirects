@@ -8,6 +8,10 @@
 /homepage / 301
 /blogBusiness /blog 301
 /my-projects /projects 301
+/my-experience /resume 301
+/my-experience/ /resume 301
+/cv /resume 301
+/cv/ /resume 301
 /frontend-profile /profile/v2/frontend 301
 /frontend-profile/ /profile/v2/frontend 301
 /frontend-profile.html /profile/v2/frontend 301

@@ -19,7 +19,7 @@ const sitemap = readFileSync(join(root, 'sitemap.xml'), 'utf8');
 const referringRoutes = [
   { route: '/', within: 'main' },
   { route: '/about', within: 'main' },
-  { route: '/my-experience' },
+  { route: '/resume' },
   { route: '/speaker' },
   { route: '/speaker/software-engineering-responsibility-and-accountability-in-the-age-of-ai', within: 'main', href: destination + '#approach' },
   { route: '/speaker/software-engineering-mentorship-career-progression-and-burnout', within: 'main' },
