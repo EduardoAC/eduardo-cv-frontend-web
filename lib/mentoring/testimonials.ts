@@ -67,7 +67,7 @@ const categoryValues = new Set<string>(testimonialCategories);
 const platformValues = new Set<string>(legacyPlatforms);
 const publicationValues = new Set<string>(['legacy-only', 'approved', 'pending', 'withdrawn']);
 const legacyAvatarPatterns: Record<LegacyPlatform, RegExp> = {
-  adplist: /^https:\/\/adplist-bucket\.s3\.amazonaws\.com\/media\/profile_photos\/[a-z0-9_-]+\.(?:jpe?g|png|webp|avif)$/i,
+  adplist: /^https:\/\/adplist-bucket\.s3\.(?:us-east-2\.)?amazonaws\.com\/media\/profile_photos\/[a-z0-9_-]+\.(?:jpe?g|png|webp|avif)$/i,
   'mentoring-club': /^https:\/\/mentoring-club-mentors\.s3\.eu-central-1\.amazonaws\.com\/profilepics\/medium\/[a-z0-9_-]+\.(?:jpe?g|png|webp|avif)$/i,
 };
 

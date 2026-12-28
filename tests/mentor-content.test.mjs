@@ -50,14 +50,14 @@ test('mentor media uses local dimensioned originals with recorded provenance', a
 
 test('reconciles the frozen archive exactly, with stable unique anchors and original attribution', () => {
   const records = reconcile();
-  assert.equal(records.length, 24);
-  assert.equal(new Set(records.map(record => record.id)).size, 24);
+  assert.equal(records.length, 37);
+  assert.equal(new Set(records.map(record => record.id)).size, 37);
   assert.equal(records.filter(record => !record.text && record.rating).length, 2);
   assert.equal(records.filter(record => record.languages?.join('/') === 'en/es').length, 1);
 
   for (const [platform, reviews] of Object.entries(archive)) {
     const group = records.filter(record => record.source.platform === platform);
-    assert.equal(group.length, platform === 'adplist' ? 8 : 16);
+    assert.equal(group.length, platform === 'adplist' ? 21 : 16);
     reviews.forEach((source, index) => {
       const record = group[index];
       assert.equal(record.id, legacyRecords.find(entry => entry.sha256 === legacyReviewDigest(source)).id);
@@ -78,7 +78,7 @@ test('reconciles the frozen archive exactly, with stable unique anchors and orig
   const byAnchor = new Map(before.map(record => [record.anchor, record]));
   for (const record of after) assert.deepEqual(record, byAnchor.get(record.anchor));
   assert.deepEqual(projectTestimonials(records), []);
-  assert.equal(before.length, 24);
+  assert.equal(before.length, 37);
 });
 
 test('rejects missing records, changed quotes and duplicated identifiers or source records', () => {
@@ -138,7 +138,8 @@ test('approved portraits are local, dimensioned assets and the archive otherwise
     assert.throws(() => reconcile(archive, legacyRecords, photo(src)), /Invalid local testimonial portrait/);
   }
   assert.throws(() => reconcile(archive, legacyRecords, { missing: fixture }), /no matching testimonial/);
-  assert.deepEqual(projectTestimonials(reconcile(archive, legacyRecords, photo(fixture.src)), 'existing-archive')[0].author.portrait, fixture);
+  assert.deepEqual(projectTestimonials(reconcile(archive, legacyRecords, photo(fixture.src)), 'existing-archive')
+    .find(record => record.id === id).author.portrait, fixture);
   for (const { src, width, height } of [fixture, ...Object.values(approvedPortraits)]) {
     const actual = await sharp(readFileSync(publicAsset(src))).metadata();
     assert.equal(actual.width, width, src);
@@ -156,9 +157,15 @@ test('reuses each original profile photo only on its legacy archive record', () 
   const byId = new Map(avatars.map(record => [record.id, record.author]));
   for (const record of records) {
     const { legacyAvatar, portrait } = record.author;
-    assert.equal(byId.get(record.id).legacyAvatar, portrait || legacyAvatar === providerDefaults ? undefined : legacyAvatar);
+    const placeholder = legacyAvatar === providerDefaults || legacyAvatar?.startsWith('https://via.placeholder.com/');
+    assert.equal(byId.get(record.id).legacyAvatar, portrait || placeholder ? undefined : legacyAvatar);
   }
-  assert.equal(new Set(avatars.flatMap(({ author }) => author.legacyAvatar ?? [])).size, 16);
+  // ADPList photos are served from local copies; only the Mentoring Club originals remain remote references.
+  assert.equal(new Set(avatars.flatMap(({ author }) => author.legacyAvatar ?? [])).size, 8);
+  assert(avatars.every(({ author }) => !author.legacyAvatar?.includes('adplist')));
+  assert.equal(byId.get('adplist-16').legacyAvatar, undefined, 'ADPList placeholder photo shows initials');
+  assert.equal(byId.get('adplist-16').portrait, undefined);
+  assert.equal(byId.get('adplist-12').portrait.src, '/images/mentoring/testimonials/adplist/adplist-12.webp');
   const [record] = records;
   const project = changes => projectTestimonials([{ ...record, publication: 'approved', ...changes }], 'existing-archive')[0].author;
   for (const legacyAvatar of [
@@ -221,4 +228,21 @@ test('totals mentoring sessions from the dated ADPList statistics and the latest
   assert.equal(adplistCommunityStatistics.checkedOn, '2026-12-28');
   assert.equal(new URL(adplistCommunityStatistics.source).hostname, 'adplist.org');
   assert.equal(mentoringSessionsTotal, 86);
+});
+
+test('keeps a local, credited copy of every ADPList reviewer photo', () => {
+  const folder = '../public/images/mentoring/testimonials/adplist/';
+  const { platform, site, retrievedOn, portraits } = readJson(folder + 'sources.json');
+  assert.deepEqual([platform, site, retrievedOn], ['ADPList', 'https://adplist.org', '2026-12-28']);
+  const withPhotos = archive.adplist.filter(review => review.image.includes('/profile_photos/'));
+  assert.equal(portraits.length, withPhotos.length);
+  for (const { id, original, local, originalSha256 } of portraits) {
+    assert.deepEqual(approvedPortraits[id], { src: local, width: 160, height: 160 }, id);
+    assert(withPhotos.some(review => review.image === original), 'Unknown original for ' + id);
+    assert.match(originalSha256, /^[a-f0-9]{64}$/);
+  }
+  const notice = readFileSync(new URL(folder + 'ATTRIBUTION.md', import.meta.url), 'utf8');
+  for (const phrase of ['https://adplist.org', 'belongs to the mentee', 'claims no ownership', '/contact']) {
+    assert(notice.includes(phrase), 'Attribution notice mentions ' + phrase);
+  }
 });

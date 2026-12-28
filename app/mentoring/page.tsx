@@ -10,11 +10,11 @@ import styles from './MentorProfile.module.scss';
 import { MentorIcon } from './MentorIcon';
 import ReviewsGrid from './ReviewsGrid';
 import { TrackedMentorLink } from './TrackedMentorLink';
-import { legacyArchive, testimonialAnchors } from './testimonials';
+import { legacyArchive } from './testimonials';
 
 const path = '/mentoring';
-const archivePreview = process.env.MENTOR_TESTIMONIAL_PREVIEW === '1';
-const featuredQuotePreview = archivePreview || process.env.NODE_ENV === 'development';
+const quotePreview = process.env.MENTOR_TESTIMONIAL_PREVIEW === '1';
+const featuredQuotePreview = quotePreview || process.env.NODE_ENV === 'development';
 const siteUrl = (process.env.NEXT_PUBLIC_BASE_URL ?? 'https://eduardoac.dev').replace(/\/$/, '');
 const title = 'Software Engineering Mentor & Career Mentoring | Eduardo Aparicio Cardenes';
 const platforms = (['adplist', 'mentoring-club'] as const).filter(id => bookingEvidence[id].status === 'active');
@@ -199,20 +199,13 @@ export default function MentorProfilePage() {
 
       <section id="testimonials" tabIndex={-1} className={styles.section} aria-labelledby="testimonials-title">
         <h2 id="testimonials-title">What mentees say</h2>
-        {archivePreview ? (
-          <div data-testimonial-preview>
-            <p className={styles.supporting}>Local archive preview</p>
-            <ReviewsGrid reviews={legacyArchive} />
-          </div>
-        ) : (
-          <>
-            <p>
-              {testimonialAnchors.map(anchor => <span key={anchor} id={anchor} />)}
-              Read feedback from engineers I’ve worked with on ADPList.
-            </p>
-            <a className={`${styles.action} ${styles.feedbackAction}`} href={adplistProfile}>Read mentee reviews on ADPList</a>
-          </>
-        )}
+        <p>
+          {legacyArchive.length} reviews from engineers I’ve mentored on {platformNames.adplist} and {platformNames['mentoring-club']}, in their own words. Newer reviews appear on my <a href={adplistProfile}>{platformNames.adplist} profile</a>.
+        </p>
+        <ReviewsGrid reviews={legacyArchive} />
+        <p className={styles.supporting}>
+          Reviews and photos were first published on <a href="https://adplist.org">ADPList.org</a> and The Mentoring Club, and remain their authors’ own. To have one removed, <a href="/contact">get in touch</a>.
+        </p>
       </section>
 
       <aside className={styles.recognition} aria-labelledby="recognition-title">

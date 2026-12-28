@@ -1,5 +1,109 @@
 [
   {
+    "name": "Satya Prakash",
+    "title": "Co-Founder & CTO, Xamine.ai",
+    "image": "https://adplist-bucket.s3.amazonaws.com/media/profile_photos/2f6ae3a041b14068b320179604f440a5g4Mj6.webp",
+    "date": "December 08, 2026",
+    "text": "Eduardo’s mentorship gave me immediate clarity on both my resume positioning and Staff-level interview delivery. His practical frameworks for audience-tailored storytelling and structured architectural communication helped me turn dense technical experience into clear business impact. Incredibly thoughtful, direct, and high-signal sessions.",
+    "badges": ["Amazing communicator", "Very motivational", "Amazing problem solver", "Technically competent", "+3"]
+  },
+  {
+    "name": "Kashyap Vellaluru",
+    "title": "Software Engineer, University of Illinois Chicago",
+    "image": "https://adplist-bucket.s3.amazonaws.com/media/profile_photos/ddcd9a5bd87446149bef2b7d47ec73fcndz5a.webp",
+    "date": "December 07, 2026",
+    "text": "Mr. Eduardo gave some very insightful tips on so many aspects. He was very collaborative and supportive during our session. I think he is one of the best mentors on ADPList.",
+    "badges": ["Amazing communicator", "Very motivational", "Amazing problem solver", "Technically competent", "+4"]
+  },
+  {
+    "name": "Michaela",
+    "title": "Frontend Engineer",
+    "image": "https://adplist-bucket.s3.amazonaws.com/media/profile_photos/c79b4c591ec74bc081a854628de6276ak2aKk.webp",
+    "date": "December 03, 2026",
+    "text": "Eduardo was super practical and helpful. It really felt like he clearly wanted to see me succeed, and I left with real next steps. I was really grateful for the session.",
+    "badges": ["Amazing communicator", "Very motivational", "Amazing problem solver", "Technically competent", "+5"]
+  },
+  {
+    "name": "Roel Leenders",
+    "title": "Product Engineer, Scripe",
+    "image": "https://adplist-bucket.s3.us-east-2.amazonaws.com/media/profile_photos/d12ac81fdb217d5177a00919f13a5369-1795174002238.webp",
+    "date": "December 01, 2026",
+    "text": "It was great to talk to Eduardo. He was very generous in sharing his knowledge and expertise. It was also pleasant to discuss the current state of the industry and software engineering. Highly recommend!",
+    "badges": ["Amazing communicator", "Very motivational", "Amazing problem solver", "Technically competent", "+5"]
+  },
+  {
+    "name": "Krishna Maurya",
+    "title": "Frontend Developer, Kosh",
+    "image": "https://adplist-bucket.s3.amazonaws.com/media/profile_photos/634733e482c24f1e81cbab28df3e19f59QK0e.webp",
+    "date": "November 03, 2026",
+    "text": "I had an incredible session with my mentor! Their amazing communication and deep subject knowledge were evident as they provided insightful examples on improving my resume. They motivated me to enhance my skills in line with market demands and offered effective problem-solving strategies. Though my overall experience met expectations, I highly recommend booking with this",
+    "badges": ["Amazing communicator", "Very motivational", "Amazing problem solver", "Technically competent", "+4"]
+  },
+  {
+    "name": "Daniel Drake",
+    "title": "VP Engineering, Endless Access",
+    "image": "https://adplist-bucket.s3.amazonaws.com/media/profile_photos/6c06f7e456de480abc8ab7c4f48576244RCSn.webp",
+    "date": "March 17, 2026",
+    "text": "Got some great advice on automated testing from Eduardo who is clearly very experienced in this field, both in terms of technical experience and also thought leadership.",
+    "badges": ["Technically competent", "Very motivational", "Amazing communicator", "Amazing problem solver", "+2"]
+  },
+  {
+    "name": "Vishakha Motwani",
+    "title": "Senior Software Engineer (Frontend), BILL",
+    "image": "https://adplist-bucket.s3.us-east-2.amazonaws.com/media/profile_photos/abcdb72cdfbde63984d0af3b0e37cf64-1765477010462.webp",
+    "date": "January 13, 2026",
+    "text": "[Update] I had another session for a mock interview, and I genuinely appreciate that he had a very well organised session ready for me to go, his feedback was very precise which I was able to focus on in my real interview. Not only did he give the things to improve on but he also mentioned what I did well, and that boosted my confidence a lot to be able to appear for my following interv I appreciate that Eduardo was transparent and kind. He was great in explaining and asking relevant questions.",
+    "badges": ["Amazing communicator", "Very motivational", "Amazing problem solver", "Technically competent", "+5"]
+  },
+  {
+    "name": "Gina",
+    "title": "Senior Software Engineer, Patchwork",
+    "image": "https://via.placeholder.com/250?text=",
+    "date": "February 02, 2026",
+    "text": "Eduardo is a great mentor, he's patient, knowledgeable and explains things very clearly. The sessions are well structured within your chosen topic. Would highly recommend.",
+    "badges": ["Technically competent", "Very motivational", "Amazing communicator", "Amazing problem solver", "+2"]
+  },
+  {
+    "name": "nids k",
+    "title": "Senior Engineer, NIT",
+    "image": "https://adplist-bucket.s3.amazonaws.com/media/profile_photos/73c79e02a1f64d5b93ea7a00b8b2786fzj3VO.webp",
+    "date": "January 12, 2026",
+    "text": "The session was valuable. He is a very focused and insightful person who guided me with clarity and motivated me to make the right decisions(with patience) in my career. His approach inspired confidence, and I truly appreciate the direction he provided. I would be glad to have more sessions with him again and again.",
+    "badges": ["Technically competent", "Very motivational", "Amazing communicator", "Amazing problem solver", "+4"]
+  },
+  {
+    "name": "Billal Patel",
+    "title": "SDET, Bark.com",
+    "image": "https://adplist-bucket.s3.amazonaws.com/media/profile_photos/2a80e514d14c4fc49d90f2c6fd74a1e2JBrtx.webp",
+    "date": "November 18, 2025",
+    "text": "What a great mentor Eduardo is. Usually we discuss system design concepts but in this session, we took a tangent as he helped me with an upcoming workshop. Even then, he elevated my knowledge and understanding so much that I am so grateful for the session.",
+    "badges": ["Technically competent", "Very motivational", "Amazing communicator", "Amazing problem solver", "+2"]
+  },
+  {
+    "name": "Khushboo Goyal",
+    "title": "Full stack engineer, Getyourguide",
+    "image": "https://adplist-bucket.s3.amazonaws.com/media/profile_photos/f2ae691477e045b8a3cd72add863228fMyHNa.webp",
+    "date": "September 18, 2025",
+    "text": "I had an outstanding experience with Eduardo as my mentor. His amazing communication skills and deep subject knowledge helped me understand what to expect during interviews and how to respond effectively. Eduardo's empathetic nature and motivational approach made the process enjoyable and insightful. I highly recommend him to anyone looking for guidance—book a",
+    "badges": ["Technically competent", "Very motivational", "Amazing communicator", "Amazing problem solver", "+5"]
+  },
+  {
+    "name": "Javier Rojo",
+    "title": "Senior Backend Engineer, -",
+    "image": "https://adplist-bucket.s3.amazonaws.com/media/profile_photos/7c10c7aa5b9b42f0a997506d270120af67VAq.webp",
+    "date": "September 03, 2025",
+    "text": "Eduardo inspires confidence. I had a very good session, during which I learned the importance of stopping, taking a deep breath, and strategically adjusting my course. He knows how to listen and suggests very concrete baby steps that make me feel like I can take control of my present and future of my career.",
+    "badges": ["Technically competent", "Very motivational", "Amazing communicator", "Amazing problem solver", "+4"]
+  },
+  {
+    "name": "Diego Colina",
+    "title": "Senior Software Analyst, Paprika Software (ERP)",
+    "image": "https://adplist-bucket.s3.amazonaws.com/media/profile_photos/4c5945b9580240b79f11c2a0ae97c912FxTgB.webp",
+    "date": "September 01, 2025",
+    "text": "As usual Eduardo insight and feedback is great.",
+    "badges": ["Amazing problem solver", "Technically competent", "+5"]
+  },
+  {
     "name": "Diego Colina",
     "title": "Senior Software Analyst, Paprika Software (ERP)",
     "image": "https://adplist-bucket.s3.amazonaws.com/media/profile_photos/4c5945b9580240b79f11c2a0ae97c912FxTgB.webp",
@@ -63,4 +167,4 @@
     "text": "Eduardo helped me gain insights into career path possibilities. Based on his experience, he was honest about the benefits, trade-offs, and risks. I realized he is a real mentor and thoughtful person when he sent me a detailed note about everything we discussed, along with some extra materials. Furthermore he asked me if I wanted to continue to be a mentee.",
     "badges": ["Technically competent", "Moderately motivational", "Amazing communicator", "Amazing problem solver", "+5"]
   }
-] 
+]

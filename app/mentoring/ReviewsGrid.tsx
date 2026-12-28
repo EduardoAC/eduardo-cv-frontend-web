@@ -58,6 +58,9 @@ export default function ReviewsGrid({ reviews }: { reviews: readonly PublicTesti
   const ordered = [...reviews].sort((left, right) =>
     (right.date?.iso ?? '').localeCompare(left.date?.iso ?? '') || left.id.localeCompare(right.id));
   return <TestimonialsArchive items={ordered.map(review => ({
-    anchor: review.anchor, categories: review.categories, content: <ReviewCard review={review} />,
+    anchor: review.anchor,
+    platform: review.source.platform,
+    year: review.date?.iso.slice(0, 4) ?? null,
+    content: <ReviewCard review={review} />,
   }))} />;
 }

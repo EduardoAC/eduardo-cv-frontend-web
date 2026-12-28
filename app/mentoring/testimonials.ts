@@ -9,10 +9,5 @@ const records = reconcileLegacyTestimonials(
   catalogue.approvedPortraits,
 );
 
-// The new route does not inherit the old surface’s photo clearance.
-export const legacyArchive = projectTestimonials(
-  records.map(({ author: { name, role, portrait }, ...record }) => ({ ...record, author: { name, role, portrait } })),
-  'existing-archive',
-);
-
-export const testimonialAnchors = legacyArchive.map(record => record.anchor);
+// On 28 December 2026 the owner approved republishing the archive on /mentoring with the original reviewer photos.
+export const legacyArchive = projectTestimonials(records, 'existing-archive');

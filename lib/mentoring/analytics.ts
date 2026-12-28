@@ -4,10 +4,9 @@ const events = {
   mentor_booking_section_click: null,
   mentor_testimonials_click: null,
   mentor_contact_click: null,
-  mentor_testimonial_filter: {
-    key: 'category',
-    values: ['all', 'career-growth', 'technical-skills', 'interviews', 'engineering-leadership', 'personal-growth'],
-  },
+  mentor_testimonial_platform_filter: { key: 'platform', values: ['all', 'adplist', 'mentoring_club'] },
+  // Years are bounded to the archive's range; extend the list when a newer testimonial is added.
+  mentor_testimonial_year_filter: { key: 'year', values: ['all', '2023', '2024', '2025', '2026'] },
   mentor_testimonial_reveal: { key: 'reveal_method', values: ['more', 'all'] },
   mentor_recording_click: { key: 'resource_id', values: ['unfiltered_engineer', 'mentorship_at_scale'] },
   mentor_article_click: { key: 'resource_id', values: ['strategic_mentorship', 'channeling_failure'] },
