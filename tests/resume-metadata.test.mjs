@@ -54,3 +54,17 @@ test('publishes a ProfilePage whose Person lists employers with dated roles and 
   assert.deepEqual(person.alumniOf.map(({ name }) => name), ['Rey Juan Carlos University', 'University of Las Palmas de Gran Canaria']);
   assert.ok(person.alumniOf.every(({ '@type': type }) => type === 'EducationalOrganization'));
 });
+
+test('shows the welcome illustration in the closing invitation card, sized, decorative and lazy', () => {
+  const card = html.match(/<section class="[^"]*invitation[^"]*" aria-labelledby="experience-invitation">[\s\S]*?<\/section>/)?.[0];
+  assert.ok(card, 'The closing invitation card is on the page');
+  const img = card.match(/<img [^>]*>/)?.[0];
+  assert.ok(img, 'The card shows an illustration, like Speaking and Mentoring');
+  assert.match(img, /alt=""/);
+  assert.match(img, /width="432"/);
+  assert.match(img, /height="432"/);
+  assert.match(img, /loading="lazy"/);
+  assert.match(img, /\/images\/experience\/eduardo-experience-welcome-432\.webp/);
+  assert.match(img, /\/images\/experience\/eduardo-experience-welcome-864\.webp/);
+  assert.doesNotMatch(html, /<link rel="preload" as="image"[^>]*eduardo-experience-welcome/);
+});

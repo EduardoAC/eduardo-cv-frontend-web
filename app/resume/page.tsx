@@ -1,8 +1,7 @@
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import experienceMedia from '@/content/experience/media.json';
 import { getPostsByPrimaryBlogAuthor } from '@/lib/blog/author';
 import { AUTHOR_NAME, AUTHOR_POSITIONING, AUTHOR_ROLE } from '@/lib/identity';
 import { mentoringSessionsTotal } from '@/lib/mentoring/evidence';
@@ -40,13 +39,9 @@ export const metadata: Metadata = {
   },
 };
 
-// The closing card's illustration, in the style of the Speaking and Mentoring ones: a 432px square,
-// transparent WebP. The card shows it once the owner-supplied file is in public/, and lays out
-// without it until then.
-const INVITATION_ILLUSTRATION = '/images/resume/eduardo-resume-welcome.webp';
-const invitationIllustration = existsSync(join(process.cwd(), 'public', INVITATION_ILLUSTRATION))
-  ? { width: 432, height: 432 }
-  : null;
+// The owner-approved welcome illustration for the closing invitation card, like Speaking and Mentoring.
+// The site image loader serves its 432px file at standard density and its 864px file on sharper screens.
+const welcomeImage = experienceMedia.welcome;
 
 // Employers with their roles and dates, and schools, for search engines and link previews.
 const structuredData = experienceStructuredData(experienceList, { name: title, description }, baseUrl);
@@ -152,7 +147,7 @@ export default function MyExperiencePage() {
         </div>
 
         <section
-          className={`${styles.invitation} ${invitationIllustration ? styles.invitation_illustrated : ''}`}
+          className={`${styles.invitation} ${styles.invitation_illustrated}`}
           aria-labelledby="experience-invitation"
         >
           <h2 id="experience-invitation">Tell me about your company or project</h2>
@@ -169,17 +164,15 @@ export default function MyExperiencePage() {
             <Link className={styles.text_action} href="/speaker#speaker-invitation">Invite me to speak</Link>
             <Link className={styles.text_action} href="/mentoring">Mentoring</Link>
           </div>
-          {invitationIllustration && (
-            <div className={styles.invitation_portrait}>
-              <Image
-                src={INVITATION_ILLUSTRATION}
-                width={invitationIllustration.width}
-                height={invitationIllustration.height}
-                alt=""
-                sizes="(min-width: 43rem) 216px, 68px"
-              />
-            </div>
-          )}
+          <div className={styles.invitation_portrait}>
+            <Image
+              src={welcomeImage.src}
+              width={welcomeImage.width}
+              height={welcomeImage.height}
+              alt={welcomeImage.alt}
+              sizes="(min-width: 43rem) 216px, 68px"
+            />
+          </div>
         </section>
       </div>
     </main>
