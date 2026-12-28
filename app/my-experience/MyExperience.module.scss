@@ -351,14 +351,9 @@
     font-weight: 600;
 }
 
-.tech_icons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-}
-
-.talk_event {
-    color: var(--color-text-muted);
+.more_articles {
+    margin-block-start: 0.4rem;
+    font-size: 0.9rem;
 }
 
 // Education: its own section, laid out like the roles but without the rail.

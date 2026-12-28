@@ -12,8 +12,6 @@ interface Experience {
   logoDark?: string;
   logoAlt?: string;
   articles?: { title: string; slug: string }[];
-  // Speaking appearance ids, listed under the role in date order as stored.
-  talks?: string[];
   technologies?: string[];
   // Degrees and university projects, listed under Education rather than in the work timeline.
   education?: boolean;
@@ -48,17 +46,6 @@ export const experienceList: Experience[] = [
             { title: "Mitigating Cache Poisoning in AWS CloudFront: A Frontend Engineer's Guide", slug: 'mitigating-cache-poisoning-in-aws-cloudfront' },
             { title: 'React Higher-Order Components vs Vue.js Slots: A Dynamic Components Comparison', slug: 'react-higher-order-components-vs-vue-js-slots-a-dynamic-components-comparison' },
         ],
-        talks: [
-            'aws-ug-uk-2026',
-            'halfstack-vienna-2026',
-            'react-alicante-2026',
-            'jsmonthly-london-july-2026',
-            'cityjs-london-2026',
-            'building-payment-confidence-2026-02-26',
-            'moving-fast-with-confidence-2026-02-20',
-            'halfstack-london-2025',
-            'cityjs-jsmonthly-april-2025',
-        ],
         technologies: ['Vue.js', 'TypeScript', 'Vite', 'AWS infrastructure', 'Vitest & MSW.js'],
     },
     {
@@ -77,7 +64,6 @@ export const experienceList: Experience[] = [
         articles: [
             { title: 'Strategic Mentorship: Maximising Impact with New Joiners', slug: 'strategic-mentorship-maximising-impact-with-new-joiners' },
         ],
-        talks: ['mentorship-at-scale'],
         technologies: [],
     },
     {
@@ -96,7 +82,6 @@ export const experienceList: Experience[] = [
             { title: 'Guide for URL Query vs Path Parameters in Protected Web Apps', slug: 'guide-for-url-query-vs-path-parameters-in-protected-web-apps' },
             { title: 'Leveraging Metrics to Communicate Business Value', slug: 'leveraging-metrics-to-communicate-business-value' },
         ],
-        talks: ['jsmonthly-london-october-2024'],
         technologies: ['React', 'React Native', 'TypeScript', 'TanStack', 'Vite', 'Cypress', 'TanStack Query', 'NextJS'],
     },
     {

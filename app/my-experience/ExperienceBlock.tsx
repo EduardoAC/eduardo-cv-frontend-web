@@ -1,8 +1,6 @@
 import Image from 'next/image';
 import { EXPERIENCE_LOGO_IMAGE_SIZES } from '@/lib/images/siteSizes';
 import Link from 'next/link';
-import Tag from '@/components/content/Tag';
-import { getAppearanceById, talkPath } from '@/lib/speaker/appearances';
 import styles from './MyExperience.module.scss';
 
 // Stored descriptions open external links in a new tab; say so to assistive technology.
@@ -29,6 +27,9 @@ export function firstStatement(html: string) {
   return sentence.length > 240 ? `${sentence.slice(0, 237).replace(/\s\S*$/, '')}…` : sentence;
 }
 
+// Each role shows its first articles so the work, not the reading list, leads; the rest are on the blog.
+const FEATURED_ARTICLES = 2;
+
 // A stable anchor for each role, so a link can point at it.
 export function roleId({ company, position }: { company: string; position: string }) {
   return (company || position)
@@ -51,7 +52,6 @@ interface ExperienceBlockProps {
   logoDark?: string;
   logoAlt?: string;
   articles?: { title: string; slug: string }[];
-  talks?: string[];
   technologies?: string[];
 }
 
@@ -67,13 +67,12 @@ export default function ExperienceBlock({
   logoDark,
   logoAlt,
   articles = [],
-  talks = [],
   technologies = [],
 }: ExperienceBlockProps) {
   const current = endDate === 'Present';
   const id = roleId({ company, position });
   const title = withSlashBreaks(company || position);
-  const relatedTalks = talks.flatMap((talkId) => getAppearanceById(talkId) ?? []);
+  const moreArticles = articles.length - FEATURED_ARTICLES;
   return (
     <article className={styles.experience_block} id={id} aria-labelledby={`${id}-title`} data-current={current || undefined}>
       <p className={styles.date_range}>
@@ -120,41 +119,31 @@ export default function ExperienceBlock({
         {description && <p className={styles.outcome}>{firstStatement(description)}</p>}
         <div className={styles.full_detail}>
           <div className={styles.description} dangerouslySetInnerHTML={{ __html: announceNewTabLinks(description) }}></div>
-          {(technologies.length > 0 || articles.length > 0 || relatedTalks.length > 0) && (
+          {(technologies.length > 0 || articles.length > 0) && (
             <div className={styles.role_meta}>
               {technologies.length > 0 && (
                 <div className={styles.related}>
                   <p className={styles.related_label}>Technologies</p>
-                  <div className={styles.tech_icons}>
-                    {technologies.map((tech) => (
-                      <Tag key={tech}>{tech}</Tag>
-                    ))}
-                  </div>
+                  <p>{technologies.join(', ')}</p>
                 </div>
               )}
               {articles.length > 0 && (
                 <div className={styles.related}>
                   <p className={styles.related_label}>Articles</p>
                   <ul>
-                    {articles.map((article) => (
+                    {articles.slice(0, FEATURED_ARTICLES).map((article) => (
                       <li key={article.slug}>
                         <Link href={`/blog/${article.slug}`}>{article.title}</Link>
                       </li>
                     ))}
                   </ul>
-                </div>
-              )}
-              {relatedTalks.length > 0 && (
-                <div className={styles.related}>
-                  <p className={styles.related_label}>Talks</p>
-                  <ul>
-                    {relatedTalks.map((talk) => (
-                      <li key={talk.id}>
-                        <Link href={talkPath(talk.slug)} prefetch={false}>{talk.title}</Link>
-                        {talk.event && <span className={styles.talk_event}>, {talk.event}</span>}
-                      </li>
-                    ))}
-                  </ul>
+                  {moreArticles > 0 && (
+                    <p className={styles.more_articles}>
+                      <Link href="/blog">
+                        {moreArticles} more {moreArticles === 1 ? 'article' : 'articles'} on the blog
+                      </Link>
+                    </p>
+                  )}
                 </div>
               )}
             </div>
