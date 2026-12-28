@@ -317,7 +317,8 @@
 
 }
 
-.cached { background: var(--color-accent); }
+// Chart series: teal is the data colour for cached input and never marks a UI state.
+.cached { background: var(--color-data-cached); }
 .uncached { background: var(--color-warning); }
 .output { background: var(--color-text-primary); }
 .contextBar { background: var(--color-text-secondary); }

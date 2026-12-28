@@ -281,7 +281,8 @@
 .snap-mermaid {
   --snap-mermaid-background: var(--color-surface-elevated);
   --snap-mermaid-border: var(--snap-markdown-border);
-  --snap-mermaid-line: var(--color-accent);
+  /* Diagram edges are structure, not data, so they use the secondary ink rather than a hue. */
+  --snap-mermaid-line: var(--color-text-secondary);
   --snap-mermaid-node-background: var(--color-surface);
   --snap-mermaid-node-border: var(--color-border-strong);
   --snap-mermaid-node-text: var(--color-text-primary);
@@ -601,8 +602,8 @@
   box-shadow: var(--shadow-soft);
 }
 .snap-callout-note {
-  background: rgba(var(--color-accent-rgb), 0.12);
-  border-color: rgba(var(--color-accent-rgb), 0.32);
+  background: var(--color-blockquote-bg);
+  border-color: var(--color-border-primary);
 }
 .snap-callout-warning {
   background: var(--color-warning-bg);

@@ -28,7 +28,7 @@ The [pre-change 22-role matrix](/private/tmp/mentor-colour-alignment-2026-12-04/
 | Selected testimonial filter | Locally repeated accent declarations | `editorial.active-tag` | `#1d4ed8` with white / `#3b82f6` with `#111827`; hover `#1e40af` / `#60a5fa` |
 | Ratings and topic tags | Neutral theme tokens | Kept neutral | No equivalent Speaking rating or pill-tag component exists; these remain on shared neutral foreground/surface tokens |
 
-The source tokens resolve in both themes without Mentor-specific palette overrides. The selected filter intentionally remains blue because it now uses the existing selected-state token. No hexadecimal, `rgb()` or `rgba()` colour literals remain in the Mentor component styles.
+The source tokens resolve in both themes without Mentor-specific palette overrides. The selected filter originally remained blue because it used the existing selected-state token. Superseded on 28 December 2026: the owner moved UI states off blue site-wide, and selected filters now use the inverse `--color-selected-*` pair. No hexadecimal, `rgb()` or `rgba()` colour literals remain in the Mentor component styles.
 
 ## Component reuse and correction
 
@@ -59,4 +59,4 @@ The execution exposed no provider token counters, reasoning-token counters, tool
 
 ## Remaining notes
 
-Ratings and testimonial tags have no direct Speaking component equivalent, so their neutral shared theme tokens remain. Blue is retained only where an established accent state calls for it. There are no other colour-specific defects in the changed Mentor surfaces.
+Ratings and testimonial tags have no direct Speaking component equivalent, so their neutral shared theme tokens remain. Since 28 December 2026 no UI state uses blue; hue is reserved for chart series. There are no other colour-specific defects in the changed Mentor surfaces.

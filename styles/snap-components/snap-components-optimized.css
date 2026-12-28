@@ -130,15 +130,15 @@
 }
 
 .snap-btn-primary {
-  color: var(--color-accent-contrast);
-  background-color: var(--color-accent);
-  border-color: var(--color-accent);
+  color: var(--color-selected-text);
+  background-color: var(--color-selected-surface);
+  border-color: var(--color-selected-surface);
   box-shadow: var(--shadow-soft);
 }
 
 .snap-btn-primary:hover {
-  background-color: var(--color-accent-hover);
-  border-color: var(--color-accent-hover);
+  background-color: var(--color-selected-surface-hover);
+  border-color: var(--color-selected-surface-hover);
 }
 
 /* Alert styles */
@@ -185,7 +185,7 @@
 .snap-form-control:focus {
   color: var(--color-text-primary);
   background-color: var(--color-surface);
-  border-color: var(--color-accent);
+  border-color: var(--color-border-strong);
   outline: 0;
   box-shadow: 0 0 0 0.25rem var(--color-focus-ring);
 }

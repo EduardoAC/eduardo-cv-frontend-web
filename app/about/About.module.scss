@@ -2,7 +2,6 @@
   --story-gutter: clamp(1.125rem, 5.6vw, 2rem);
   --story-frame: 71rem;
   --story-gap: clamp(1.75rem, 4.4vw, 4rem);
-  --story-accent: light-dark(var(--color-accent), var(--color-accent-hover));
   --story-surface: light-dark(
     color-mix(in srgb, var(--color-page-background-alt), var(--color-page-background) 15%),
     color-mix(in srgb, var(--color-page-background-alt), #222 45%)
@@ -44,13 +43,13 @@
     color: var(--color-text-secondary);
   }
 
+  // Links keep the site's gray link colour and underline; the story adds only its offset.
   a {
-    color: var(--story-accent);
     text-underline-offset: 0.18em;
   }
 
   :where(a, summary):focus-visible {
-    outline: 2px solid var(--story-accent);
+    outline: 2px solid var(--color-focus-ring);
     outline-offset: 4px;
     border-radius: 2px;
   }
@@ -108,7 +107,7 @@
 }
 
 .story .kicker {
-  color: var(--story-accent);
+  color: var(--color-text-secondary);
   font-size: 0.75rem;
   font-weight: var(--font-weight-bold);
   letter-spacing: 0.085em;
@@ -144,7 +143,7 @@
 
 .story .pullQuote {
   padding-inline-start: clamp(1rem, 1.8vw, 1.55rem);
-  border-inline-start: 3px solid var(--story-accent);
+  border-inline-start: 3px solid var(--color-text-heading);
   color: var(--color-text-heading);
   font-size: clamp(1.3rem, 1.11rem + 0.65vw, 1.75rem);
   font-weight: var(--font-weight-semibold);
@@ -250,7 +249,7 @@
   max-inline-size: 100%;
   margin-inline: auto;
   padding: 0.625rem 0.75rem;
-  color: var(--story-accent);
+  color: var(--color-link);
   font-size: 0.875rem;
   line-height: 1.5;
   cursor: pointer;
@@ -297,12 +296,12 @@
       inline-size: 0.625rem;
       block-size: 0.625rem;
       border-radius: 50%;
-      background: var(--story-accent);
+      background: var(--color-text-heading);
     }
   }
 
   .period {
-    color: var(--story-accent);
+    color: var(--color-text-secondary);
     font-size: 0.8rem;
     font-weight: var(--font-weight-bold);
     letter-spacing: 0.04em;

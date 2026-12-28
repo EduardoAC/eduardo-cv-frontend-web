@@ -9,9 +9,7 @@
 }
 
 .hero {
-  background:
-    radial-gradient(circle at top right, rgba(var(--color-accent-rgb), 0.16), transparent 38%),
-    linear-gradient(135deg, var(--color-surface-elevated), var(--color-page-background-alt));
+  background: linear-gradient(135deg, var(--color-surface-elevated), var(--color-page-background-alt));
   border-bottom: 1px solid var(--color-border-subtle);
 }
 
@@ -225,10 +223,11 @@
   }
 }
 
+// The current version is marked in grays: a stronger surface and the heading ink as its border.
 .version_link__active {
-  border-color: rgba(var(--color-accent-rgb), 0.34);
-  background: rgba(var(--color-accent-rgb), 0.14);
-  color: var(--color-text-primary);
+  border-color: var(--color-text-heading);
+  background: var(--color-surface-subtle-strong);
+  color: var(--color-text-heading);
 }
 
 .version_link_number {
@@ -284,28 +283,6 @@
 .tech_showcase {
   position: relative;
   overflow: hidden;
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: -40% -40% auto auto;
-    width: 320px;
-    height: 320px;
-    background: radial-gradient(circle at center, rgba(74, 144, 226, 0.25), transparent 65%);
-    opacity: 0.9;
-    pointer-events: none;
-  }
-
-  &::after {
-    content: '';
-    position: absolute;
-    inset: auto auto -45% -35%;
-    width: 300px;
-    height: 300px;
-    background: radial-gradient(circle at center, rgba(168, 85, 247, 0.2), transparent 70%);
-    opacity: 0.8;
-    pointer-events: none;
-  }
 }
 
 .tech_showcase_header {
@@ -333,7 +310,8 @@
   gap: 10px;
   padding: 12px 20px;
   border-radius: 999px;
-  background: linear-gradient(135deg, rgba(74, 144, 226, 0.35), rgba(168, 85, 247, 0.35));
+  background: var(--color-surface-subtle-strong);
+  border: 1px solid var(--color-border-primary);
   color: var(--color-text-primary);
   text-decoration: none;
   font-weight: 600;
@@ -387,7 +365,7 @@
   justify-content: center;
   align-items: center;
   font-size: 1.1rem;
-  background: linear-gradient(135deg, rgba(74, 144, 226, 0.25), rgba(168, 85, 247, 0.25));
+  background: var(--color-surface-subtle-strong);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
@@ -425,7 +403,7 @@
   }
 
   &:hover {
-    background: rgba(var(--color-accent-rgb), 0.16);
+    background: var(--color-surface-subtle-strong);
     transform: translateY(-2px);
     box-shadow: var(--shadow-medium);
   }

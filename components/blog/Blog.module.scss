@@ -142,17 +142,17 @@
   justify-content: flex-start;
 }
 
-// The current page is a selected state, so it keeps the accent pair used by selected filters.
+// The current page is a selected state, so it uses the inverse pair of selected filters.
 .archive-pagination-current {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-accent-contrast);
+  background: var(--color-selected-surface);
+  border-color: var(--color-selected-surface);
+  color: var(--color-selected-text);
   cursor: default;
 
   &:hover {
-    background: var(--color-accent);
-    border-color: var(--color-accent);
-    color: var(--color-accent-contrast);
+    background: var(--color-selected-surface);
+    border-color: var(--color-selected-surface);
+    color: var(--color-selected-text);
     transform: none;
   }
 }

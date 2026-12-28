@@ -7,7 +7,7 @@ description: Design branded responsive web pages and interfaces using existing t
 
 Read the [project profile](../../context/project.md) and current render. Compare the relevant reviewed revision and identify the imagery, hierarchy and actions that help visitors. Start with actual material and define what they should see and do first. Use [shared editorial styles](../../../styles/utilities/_editorial.scss) for related controls, panels and states.
 
-Every text button and button-styled link uses `editorial.control`, adding `editorial.primary-control` for a group's main action (owner decision, 26 December 2026). Keep its shape, size, colours and states rather than overriding them locally. Selected states such as the current page or an active filter keep the accent pair. Page titles use `--color-text-heading` in both themes. The exception is a title set over a photograph, which keeps its overlay colour.
+Every text button and button-styled link uses `editorial.control`, adding `editorial.primary-control` for a group's main action (owner decision, 26 December 2026). Keep its shape, size, colours and states rather than overriding them locally. UI colour is neutral (owner decision, 28 December 2026): selected and current states such as the current page, an active filter or the current role use `--color-selected-surface` and `--color-selected-text`, which invert with the theme like the mentoring filters and the Resume Full/Short switch. Hover strengthens the gray (`--color-text-heading`, `--color-border-strong`) and focus uses `--color-focus-ring`. Hue belongs to chart series through `--color-data-*` tokens; never use `--color-accent` or a blue literal, which `tests/theme-colour.test.mjs` rejects. Page titles use `--color-text-heading` in both themes. The exception is a title set over a photograph, which keeps its overlay colour.
 
 ## Visual authority
 
@@ -27,7 +27,7 @@ For a composition that depends on media, name its required visual slots in the a
 
 Keep metadata order predictable and action labels readable when controls reflow. Match the style of adjacent controls, distinguish the primary action and preserve touch targets. For a task-specific call to action, compare both the visible label and its destination in the exported page. An intact link can still lose the intended journey when the label becomes generic. Use native links for destinations and buttons for actions. Verify rendered heading weight and body typography, keyboard focus, wrapping and reduced motion in both themes. Use visual-regression for evidence. Seek owner review of substantial composition changes.
 
-For primary actions and selected filters, pair foreground and background tokens for each theme. Check contrast in the rendered normal and selected states. A passing light-theme state does not establish dark-theme contrast when the accent token changes.
+For primary actions and selected filters, pair foreground and background tokens for each theme. Check contrast in the rendered normal and selected states. A passing light-theme state does not establish dark-theme contrast, because the selected pair inverts. Validate a new data colour with the dataviz palette validator in both themes.
 
 For discovery reviews, connect the visible reason to watch or read with the [SEO discovery method](../web-quality/references/discovery.md), keeping engagement measurements consent-aware.
 

@@ -6,7 +6,7 @@
   --topic-card-body-color: var(--color-text-secondary);
   --topic-card-link-color: var(--color-link);
   --topic-card-link-hover-color: var(--color-link-hover);
-  --topic-card-top-accent-color: var(--color-accent);
+  --topic-card-top-accent-color: var(--color-text-heading);
   --topic-card-count-bg: var(--color-surface-subtle);
   --topic-card-count-border: var(--color-border-subtle);
   --topic-card-count-color: var(--color-text-primary);
@@ -19,7 +19,7 @@
     var(--color-surface-elevated) 100%
   );
   --snap-card-border: var(--color-border-subtle);
-  --snap-card-border-hover: var(--color-accent);
+  --snap-card-border-hover: var(--color-border-strong);
   --snap-card-shadow: var(--shadow-soft);
   --snap-card-shadow-hover: var(--shadow-medium);
   height: 100%;

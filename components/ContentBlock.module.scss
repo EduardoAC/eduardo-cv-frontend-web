@@ -124,13 +124,13 @@
         display: inline-block;
         padding: 5px 9px;
         margin-right: 8px;
-        color: var(--color-accent-contrast);
+        color: var(--color-selected-text);
         font-weight: bold;
         border-radius: 4px;
         font-size: 0.9rem;
 
         &:first-child {
-          background-color: var(--color-accent);
+          background-color: var(--color-selected-surface);
         }
 
         &:last-child {

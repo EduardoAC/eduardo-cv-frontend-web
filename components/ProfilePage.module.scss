@@ -74,16 +74,13 @@
   // Role-specific variations
   &[data-role="frontend"] {
     --profile-color: var(--color-text-secondary);
-    --profile-accent: #4a90e2;
   }
 
   &[data-role="backend"] {
     --profile-color: var(--color-text-secondary);
-    --profile-accent: #50c878;
   }
 
   &[data-role="software-architect"] {
     --profile-color: var(--color-text-secondary);
-    --profile-accent: #9b59b6;
   }
 }

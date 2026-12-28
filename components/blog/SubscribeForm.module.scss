@@ -2,9 +2,7 @@
 @use '../../styles/utilities/editorial';
 
 .subscribeForm {
-  background:
-    radial-gradient(circle at top right, rgba(var(--color-accent-rgb), 0.18), transparent 42%),
-    linear-gradient(180deg, var(--color-surface-elevated), var(--color-surface));
+  background: linear-gradient(180deg, var(--color-surface-elevated), var(--color-surface));
   border-radius: 16px;
   padding: clamp(1.25rem, 2vw, 1.75rem);
   margin: 1rem 0;
@@ -75,7 +73,7 @@
 
   &:focus-visible {
     outline: none;
-    border-color: var(--color-accent);
+    border-color: var(--color-border-strong);
     box-shadow: 0 0 0 3px var(--color-focus-ring);
   }
 
