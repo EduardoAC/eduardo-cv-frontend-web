@@ -147,7 +147,7 @@ export default function MyExperiencePage() {
         </div>
 
         <section
-          className={`${styles.invitation} ${styles.invitation_illustrated}`}
+          className={styles.invitation}
           aria-labelledby="experience-invitation"
         >
           <h2 id="experience-invitation">Tell me about your company or project</h2>
