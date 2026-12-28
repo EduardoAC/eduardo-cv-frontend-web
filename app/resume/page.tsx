@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -34,6 +36,14 @@ export const metadata: Metadata = {
     }],
   },
 };
+
+// The closing card's illustration, in the style of the Speaking and Mentoring ones: a 432px square,
+// transparent WebP. The card shows it once the owner-supplied file is in public/, and lays out
+// without it until then.
+const INVITATION_ILLUSTRATION = '/images/resume/eduardo-resume-welcome.webp';
+const invitationIllustration = existsSync(join(process.cwd(), 'public', INVITATION_ILLUSTRATION))
+  ? { width: 432, height: 432 }
+  : null;
 
 // Employers with their roles and dates, and schools, for search engines and link previews.
 const structuredData = experienceStructuredData(experienceList, description, baseUrl);
@@ -138,7 +148,10 @@ export default function MyExperiencePage() {
           </section>
         </div>
 
-        <section className={styles.invitation} aria-labelledby="experience-invitation">
+        <section
+          className={`${styles.invitation} ${invitationIllustration ? styles.invitation_illustrated : ''}`}
+          aria-labelledby="experience-invitation"
+        >
           <h2 id="experience-invitation">Tell me about your company or project</h2>
           <div className={styles.invitation_copy}>
             <p>
@@ -153,6 +166,17 @@ export default function MyExperiencePage() {
             <Link className={styles.text_action} href="/speaker#speaker-invitation">Invite me to speak</Link>
             <Link className={styles.text_action} href="/mentoring">Mentoring</Link>
           </div>
+          {invitationIllustration && (
+            <div className={styles.invitation_portrait}>
+              <Image
+                src={INVITATION_ILLUSTRATION}
+                width={invitationIllustration.width}
+                height={invitationIllustration.height}
+                alt=""
+                sizes="(min-width: 43rem) 216px, 68px"
+              />
+            </div>
+          )}
         </section>
       </div>
     </main>

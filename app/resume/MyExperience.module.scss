@@ -481,6 +481,55 @@
     }
 }
 
+// With its illustration, the card follows the Speaking invitation: a small portrait beside the
+// heading on phones, and a column beside heading, copy and actions on wider screens.
+.invitation_illustrated {
+    grid-template:
+        'heading portrait' auto
+        'copy copy' auto
+        'actions actions' auto / minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.85rem;
+
+    h2 {
+        grid-area: heading;
+    }
+
+    .invitation_copy {
+        grid-area: copy;
+    }
+
+    .actions {
+        grid-area: actions;
+    }
+}
+
+.invitation_portrait {
+    grid-area: portrait;
+    justify-self: end;
+    inline-size: clamp(3.25rem, 15vw, 4.25rem);
+
+    img {
+        display: block;
+        inline-size: 100%;
+        block-size: auto;
+    }
+}
+
+@media (min-width: 43rem) {
+    .invitation_illustrated {
+        grid-template:
+            'heading portrait' auto
+            'copy portrait' auto
+            'actions portrait' auto / minmax(0, 1fr) clamp(9rem, 17vw, 13.5rem);
+        column-gap: 1.25rem;
+    }
+
+    .invitation_portrait {
+        inline-size: 100%;
+    }
+}
+
 .invitation_copy {
     max-inline-size: 68ch;
     font-size: 0.94rem;
