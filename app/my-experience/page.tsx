@@ -1,8 +1,12 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import { getPostsByPrimaryBlogAuthor } from '@/lib/blog/author';
 import { AUTHOR_NAME, AUTHOR_POSITIONING } from '@/lib/identity';
+import { mentoringExcellenceLetter } from '@/lib/mentoring/evidence';
+import { appearances } from '@/lib/speaker/appearances';
 import { EXPERIENCE_LOGO_IMAGE_SIZES } from '@/lib/images/siteSizes';
+import CountUp from './CountUp';
 import ExperienceBlock, { announceNewTabLinks, roleId } from './ExperienceBlock';
 import ViewSwitch from './ViewSwitch';
 import { experienceList } from './data';
@@ -16,6 +20,13 @@ export const metadata: Metadata = {
 
 const work = experienceList.filter((entry) => !entry.education);
 const studies = experienceList.filter((entry) => entry.education);
+
+// Work beside the roles, counted from the same records as Speaking, the blog and Mentoring.
+const complementaryWork = [
+  { page: 'Speaking', count: appearances.filter(({ format }) => format !== 'demonstration').length, label: 'talks, meetups and podcasts', href: '/speaker' },
+  { page: 'Blog', count: getPostsByPrimaryBlogAuthor().length, label: 'articles published', href: '/blog' },
+  { page: 'Mentoring', count: mentoringExcellenceLetter.sessionsConducted, label: 'mentoring sessions', href: '/mentoring' },
+];
 
 export default function MyExperiencePage() {
   return (
@@ -42,14 +53,27 @@ export default function MyExperiencePage() {
                 projects I have been involved in.
               </p>
             </div>
+            <section className={styles.complementary} aria-labelledby="complementary-heading">
+              <h2 id="complementary-heading">Complementary work</h2>
+              <ul>
+                {complementaryWork.map(({ page, count, label, href }) => (
+                  <li key={href}>
+                    <Link href={href} className={styles.complementary_box}>
+                      <span className={styles.complementary_page}>{page}</span>
+                      <CountUp value={count} />
+                      <span className={styles.complementary_label}>{label}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
           </header>
 
           <section className={styles.experience} aria-labelledby="experience-heading">
-            {/* The switch sits with what it changes: the roles and Education below. */}
-            <div className={styles.section_head}>
-              <h2 id="experience-heading">Experience</h2>
-              <ViewSwitch />
-            </div>
+            {/* The switch opens the section on the left, where phones and wide screens both find it
+                before the roles and Education it changes. */}
+            <ViewSwitch />
+            <h2 id="experience-heading">Experience</h2>
             <div className={styles.timeline}>
               {work.map((entry) => (
                 <ExperienceBlock key={roleId(entry)} {...entry} />
