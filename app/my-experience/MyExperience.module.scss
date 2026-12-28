@@ -1,4 +1,5 @@
 @use '../../styles/utilities' as utilities;
+@use '../../styles/utilities/editorial';
 
 .my_experience {
     color: var(--color-text-secondary);
@@ -9,13 +10,8 @@
         color: var(--color-text-heading);
         margin: 30px auto;
     }
-    :global(.conclusion) h2 {
-        text-align: center;
-        color: var(--color-text-heading);
-        margin: 30px auto;
-    }
     // The centred title keeps its composition; the copy beneath it reads left-aligned at a comfortable measure.
-    :global(.introduction), :global(.conclusion) {
+    :global(.introduction) {
         p {
             max-width: 68ch;
             margin: 0 auto 1.25rem;
@@ -154,7 +150,8 @@
 // Each role is a section of the page: company names are h2, styled at the former h4 size.
 .details .role_title {
     color: var(--color-text-heading);
-    font-size: 1.6rem;
+    // Steps down on phones so long company names fit beside the logo.
+    font-size: clamp(1.3rem, 1.1rem + 1vw, 1.6rem);
     line-height: 1.33;
     margin-top: 0;
     margin-bottom: 0.25rem;
@@ -186,6 +183,36 @@
 
 .details a {
     color: var(--color-link);
+}
+
+.details .talk_event {
+    color: var(--color-text-muted);
+}
+
+// The page closes on the invitation panel that Speaking and Mentoring use.
+.closing {
+    @include editorial.archive-panel;
+    max-width: 68ch;
+    margin: clamp(1rem, 3vw, 2rem) auto 0;
+    padding: clamp(1rem, 2.6vw, 2rem);
+
+    h2 {
+        margin: 0 0 0.6rem;
+        color: var(--color-text-heading);
+        font-size: clamp(1.38rem, 1.16rem + 0.8vw, 1.95rem);
+        font-weight: var(--font-weight-bold);
+    }
+
+    p {
+        margin: 0;
+        font-size: var(--font-size-body1);
+        line-height: var(--line-height-body1);
+        color: var(--color-text-secondary);
+    }
+
+    a {
+        color: var(--color-link);
+    }
 }
 
 .visually_hidden {

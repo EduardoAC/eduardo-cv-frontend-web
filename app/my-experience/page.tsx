@@ -40,13 +40,15 @@ export default function MyExperiencePage() {
           </div>
         </Container>
       </section>
-      <Container variant="default" padding="large" className="conclusion">
-        <h2>What&apos;s Next?</h2>
-        <p>
-          I&apos;m always looking for new challenges and opportunities to grow. If you
-          think I could be a good fit for your team or project, please{' '}
-          <Link href="/contact">get in touch</Link>.
-        </p>
+      <Container variant="default" padding="large">
+        <section className={styles.closing} aria-labelledby="experience-next">
+          <h2 id="experience-next">What&apos;s Next?</h2>
+          <p>
+            I&apos;m always looking for new challenges and opportunities to grow. If you
+            think I could be a good fit for your team or project, please{' '}
+            <Link href="/contact">get in touch</Link>.
+          </p>
+        </section>
       </Container>
     </main>
   );
