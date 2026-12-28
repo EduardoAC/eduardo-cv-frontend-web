@@ -16,6 +16,7 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { setTimeout as delay } from 'node:timers/promises'
 
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
@@ -54,7 +55,11 @@ function checkout(t) {
     mkdirSync(join(root, directory), { recursive: true })
   }
   copyFileSync(entry, join(root, 'scripts/factory/validate.mjs'))
-  for (const name of ['test-groups.mjs', 'run-tests.mjs']) {
+  for (const name of [
+    'test-groups.mjs',
+    'run-tests.mjs',
+    'agent-session.mjs',
+  ]) {
     copyFileSync(
       new URL(`../scripts/factory/${name}`, import.meta.url),
       join(root, 'scripts/factory', name),
@@ -564,12 +569,61 @@ test('local full validation completes without the opt-in visual gate', (t) => {
   assert.ok(!fixture.calls().includes('lost-pixel'))
 })
 
-test('the opt-in visual check rejects the wrong preview without rebuilding', (t) => {
-  const fixture = checkout(t)
-  const result = fixture.run('validate:visual')
-  assertIncomplete(result, 1)
-  assert.match(result.stderr, /Visual preview bound port 30001/)
-  assert.deepEqual(fixture.calls(), ['serve'])
+// The suite itself can run inside an agent session, so each case sets every agent variable.
+const noAgent = {
+  CLAUDECODE: '',
+  CODEX_THREAD_ID: '',
+  AI_AGENT: '',
+  FACTORY_ALLOW_LOST_PIXEL: '',
+}
+
+for (const [session, env] of [
+  ['outside an agent session', noAgent],
+  [
+    'in an agent session the owner opted in',
+    { ...noAgent, CLAUDECODE: '1', FACTORY_ALLOW_LOST_PIXEL: '1' },
+  ],
+]) {
+  test(`the opt-in visual check ${session} rejects the wrong preview without rebuilding`, (t) => {
+    const fixture = checkout(t)
+    const result = fixture.run('validate:visual', [], env)
+    assertIncomplete(result, 1)
+    assert.match(result.stderr, /Visual preview bound port 30001/)
+    assert.deepEqual(fixture.calls(), ['serve'])
+  })
+}
+
+for (const agent of ['CLAUDECODE', 'CODEX_THREAD_ID', 'AI_AGENT']) {
+  test(`an AI agent session (${agent}) skips the visual check before starting a preview`, (t) => {
+    const fixture = checkout(t)
+    const result = fixture.run('validate:visual', [], {
+      ...noAgent,
+      [agent]: '1',
+    })
+    assert.equal(result.status, 0, result.stdout + result.stderr)
+    assert.match(result.stdout, /Skipped Lost Pixel in an AI agent session/)
+    assert.doesNotMatch(result.stdout, complete)
+    assert.deepEqual(fixture.calls(), [])
+    assert.equal(latest(fixture).status, 'skipped')
+  })
+}
+
+test('the Lost Pixel script skips in an AI agent session without launching it', () => {
+  const result = spawnSync(
+    process.execPath,
+    [
+      fileURLToPath(
+        new URL('../scripts/factory/lost-pixel.mjs', import.meta.url),
+      ),
+    ],
+    {
+      env: { ...process.env, ...noAgent, CLAUDECODE: '1' },
+      encoding: 'utf8',
+      timeout: 10000,
+    },
+  )
+  assert.equal(result.status, 0, result.stdout + result.stderr)
+  assert.match(result.stdout, /\[lost-pixel\] Skipped Lost Pixel/)
 })
 
 test(

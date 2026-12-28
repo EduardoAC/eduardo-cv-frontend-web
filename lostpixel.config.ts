@@ -10,7 +10,7 @@ export const config: CustomProjectConfig = {
   configureBrowser: () => ({
     colorScheme: 'dark',
   }),
-  beforeScreenshot: async (page) => {
+  beforeScreenshot: async (page, { shotName }) => {
     await page.evaluate(() => {
       const themePreference = 'dark';
       const root = document.documentElement;
@@ -21,6 +21,16 @@ export const config: CustomProjectConfig = {
       root.classList.remove('light-theme');
       root.style.colorScheme = themePreference;
     });
+
+    // The resume closes on a lazily loaded illustration that a full-page shot never scrolls to, so load
+    // every image on that page before the shot.
+    if (shotName?.startsWith('my-experience')) {
+      await page.evaluate(async () => {
+        const images = [...document.images];
+        for (const image of images) image.loading = 'eager';
+        await Promise.all(images.map((image) => image.decode().catch(() => undefined)));
+      });
+    }
   },
   pageShots: {
     breakpoints: [375, 768, 1440, 1920],
@@ -29,7 +39,7 @@ export const config: CustomProjectConfig = {
       { path: '/about', name: 'about' },
       { path: '/contact', name: 'contact' },
       { path: '/projects', name: 'projects' },
-      { path: '/my-experience', name: 'my-experience' },
+      { path: '/resume', name: 'my-experience' },
       { path: '/frontend-profile', name: 'frontend-profile' },
       { path: '/backend-profile', name: 'backend-profile' },
       { path: '/mentor-profile', name: 'mentor-profile' },

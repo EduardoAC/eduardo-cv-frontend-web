@@ -1,6 +1,5 @@
 import { getBlogAuthorPerson } from '@/lib/blog/author';
 import { createStructuredDataGraph, getAbsoluteSiteUrl } from '@/lib/blog/breadcrumbs';
-import { AUTHOR_NAME } from '@/lib/identity';
 import type { Experience } from './data';
 
 export const EXPERIENCE_PATH = '/resume';
@@ -36,7 +35,12 @@ function employeeRole(entry: Experience) {
   };
 }
 
-export function experienceStructuredData(entries: Experience[], description: string, baseUrl?: string) {
+// The ProfilePage takes the page's own title and description, so the graph never drifts from the metadata.
+export function experienceStructuredData(
+  entries: Experience[],
+  { name, description }: { name: string; description: string },
+  baseUrl?: string,
+) {
   const url = getAbsoluteSiteUrl(EXPERIENCE_PATH, baseUrl);
   const employers = entries.filter(({ company, education, alongside }) => company && !education && !alongside);
   const schools = entries
@@ -48,7 +52,7 @@ export function experienceStructuredData(entries: Experience[], description: str
       '@type': 'ProfilePage',
       '@id': `${url}#profile`,
       url,
-      name: `My Work Experience | ${AUTHOR_NAME}`,
+      name,
       description,
       inLanguage: 'en',
       mainEntity: {

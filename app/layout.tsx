@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter } from 'next/font/google'
-import { AUTHOR_NAME, AUTHOR_EXPERIENCE } from '../lib/identity'
+import { AUTHOR_NAME, AUTHOR_EXPERIENCE, AUTHOR_ROLE } from '../lib/identity'
 import { BLOG_FEED_PATH, BLOG_FEED_TITLE } from '../lib/blog/feed'
 import { GoogleAnalytics } from '../components/layout/GoogleAnalytics'
 import { Navbar } from '../components/layout/navbar'
@@ -21,7 +21,7 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
 const siteUrl = (process.env.NEXT_PUBLIC_BASE_URL ?? 'https://eduardoac.dev').replace(/\/$/, '')
 
 export const metadata: Metadata = {
-  title: `${AUTHOR_NAME} | Senior Product Engineer`,
+  title: `${AUTHOR_NAME} | ${AUTHOR_ROLE}`,
   description: `Hands-on product engineer with ${AUTHOR_EXPERIENCE} in software engineering, including Staff and Principal roles in frontend architecture, payments and delivery.`,
   metadataBase: new URL(siteUrl),
   icons: {

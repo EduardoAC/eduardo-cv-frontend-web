@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import experienceMedia from '@/content/experience/media.json';
 import { getPostsByPrimaryBlogAuthor } from '@/lib/blog/author';
-import { AUTHOR_NAME, AUTHOR_POSITIONING } from '@/lib/identity';
+import { AUTHOR_NAME, AUTHOR_POSITIONING, AUTHOR_ROLE } from '@/lib/identity';
 import { mentoringSessionsTotal } from '@/lib/mentoring/evidence';
 import { appearances } from '@/lib/speaker/appearances';
 import { EXPERIENCE_LOGO_IMAGE_SIZES } from '@/lib/images/siteSizes';
@@ -13,8 +14,11 @@ import { experienceList } from './data';
 import { EXPERIENCE_PATH, experienceStructuredData } from './structuredData';
 import styles from './MyExperience.module.scss';
 
-const title = `My Work Experience | ${AUTHOR_NAME}`;
-const description = 'My engineering work across payments, frontend platforms and software architecture, including Staff and Principal roles.';
+// The title, H1, URL and nav label all say "Resume", the word people search for alongside the name.
+const title = `Resume | ${AUTHOR_NAME}, ${AUTHOR_ROLE}`;
+const description =
+  `Resume of ${AUTHOR_NAME}: roles since 2008, Staff and Principal work, payments at Super ` +
+  'and design systems, plus talks, articles and mentoring.';
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
 
 export const metadata: Metadata = {
@@ -30,13 +34,17 @@ export const metadata: Metadata = {
       url: '/images/eduardo-aparicio-cardenes-software-engineer.jpg',
       width: 1200,
       height: 630,
-      alt: `${AUTHOR_NAME}, software engineer`,
+      alt: `${AUTHOR_NAME} smiling in a green polo, beside his name and the line "Software engineer, speaker and mentor."`,
     }],
   },
 };
 
+// The owner-approved welcome illustration for the closing invitation card, like Speaking and Mentoring.
+// The site image loader serves its 432px file at standard density and its 864px file on sharper screens.
+const welcomeImage = experienceMedia.welcome;
+
 // Employers with their roles and dates, and schools, for search engines and link previews.
-const structuredData = experienceStructuredData(experienceList, description, baseUrl);
+const structuredData = experienceStructuredData(experienceList, { name: title, description }, baseUrl);
 
 const work = experienceList.filter((entry) => !entry.education);
 const studies = experienceList.filter((entry) => entry.education);
@@ -58,7 +66,7 @@ export default function MyExperiencePage() {
       <div className={styles.frame}>
         <div className={styles.layout}>
           <header className={styles.intro}>
-            <h1 id="experience-title">My Work Experience</h1>
+            <h1 id="experience-title">Resume</h1>
             <div className={styles.byline}>
               <p>{AUTHOR_NAME}</p>
               <p>{AUTHOR_POSITIONING}</p>
@@ -138,7 +146,10 @@ export default function MyExperiencePage() {
           </section>
         </div>
 
-        <section className={styles.invitation} aria-labelledby="experience-invitation">
+        <section
+          className={styles.invitation}
+          aria-labelledby="experience-invitation"
+        >
           <h2 id="experience-invitation">Tell me about your company or project</h2>
           <div className={styles.invitation_copy}>
             <p>
@@ -152,6 +163,15 @@ export default function MyExperiencePage() {
             </Link>
             <Link className={styles.text_action} href="/speaker#speaker-invitation">Invite me to speak</Link>
             <Link className={styles.text_action} href="/mentoring">Mentoring</Link>
+          </div>
+          <div className={styles.invitation_portrait}>
+            <Image
+              src={welcomeImage.src}
+              width={welcomeImage.width}
+              height={welcomeImage.height}
+              alt={welcomeImage.alt}
+              sizes="(min-width: 43rem) 216px, 68px"
+            />
           </div>
         </section>
       </div>
