@@ -17,7 +17,7 @@ Think about the last time you waited for a page to load. What was it waiting for
 
 Most of the time, we never find out. We see a spinner or a loading skeleton and assume the page is doing something important. And most of the time, it is. But is it doing something **you** need, right now, before you can do what you came to do?
 
-In [the first article of this series](/blog/critical-path-principles-for-web-performance), I told the story of how the Player Cashier took up to 16.8 seconds at the 90th percentile to be ready in Brazil, and how understanding our customer reality led us to three critical path principles:
+In the first article [The Critical Path Principles for Web Performance](/blog/critical-path-principles-for-web-performance) of this series, I shared the story of how the Player Cashier took up to 16.8 seconds at the 90th percentile to be ready in Brazil, and how understanding our customer reality led us to three critical path principles without compromising delivery to the other markets, as a reminder our principles are:
 
 1. **If the customer doesn't need it, remove it.**
 2. **If the customer needs it, move it earlier.**
@@ -27,21 +27,23 @@ In this article, I'd like to go deeper into the first one. It sounds like the mo
 
 ## Why start with removing?
 
-The other two principles change **when** we pay a cost. Moving a request earlier still makes the request. Moving work out of runtime still does the work, only somewhere else.
+The other two principles change **when** and **where** we pay a cost. Moving a request earlier still makes the request. Moving work out of runtime still does the work, only somewhere else.
 
 Removing is the only principle that makes the cost disappear.
 
-It is also the cheapest one to apply. There's no new infrastructure, no build pipeline and no change in architecture. Quite often, it's a few lines of code.
+In most cases, it is also the cheapest one to apply. There's no new infrastructure, no build pipeline and no change in architecture. Quite often, it's a few lines of code.
 
 So why don't we do it more often?
 
 Because nobody adds a step to the critical path by accident. Each one has an owner, a reason and, quite often, an incident behind it. Removing it means somebody has to say: *'We don't need this here anymore'*, and accept the consequences if they are wrong.
 
+Over time in any codebase, complexity and tech debt will grow making common to find these scenarios over time and life cycle of any project, particularly in the era of AI where code is produce at an staggering rate.
+
 ## What does the customer actually need?
 
-Before removing anything, we needed a clear definition of what "need" means.
+Before removing anything, we need to put ourselves in the customer shoes and understand what the customer journey in depth so we can have a clear definition of what "need" means.
 
-When a customer opens the Player Cashier, they have already decided to make a deposit. **What they need is a form they can use.**
+When a customer opens the Player Cashier, they have already decided to make a deposit. **What they need is a form they can use,** but to it might be other contrains like eligibility, the new A/B experiment for color buttons, user previous saved cards, etc. 
 
 Everything else we run at startup is still important. Analytics tell us how customers use the product, experiments help us decide what to build next, and safety checks protect customers when something goes wrong. Removing a step from the critical path doesn't mean removing what it does. It means finding a different path for it, one where the customer doesn't have to wait.
 
