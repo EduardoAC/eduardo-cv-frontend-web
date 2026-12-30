@@ -43,9 +43,9 @@ Over time in any codebase, complexity and tech debt will grow making common to f
 
 Before removing anything, we need to put ourselves in the customer shoes and understand what the customer journey in depth so we can have a clear definition of what "need" means.
 
-When a customer opens the Player Cashier, they have already decided to make a deposit. **What they need is a form they can use,** but to it might be other contrains like eligibility, the new A/B experiment for color buttons, user previous saved cards, etc. 
+When a customer opens the Player Cashier, they have already decided to make a deposit. **What they need is a form they can use,** but to it might be other constrains like eligibility, the new A/B experiment for color buttons, user previous saved cards, etc. 
 
-Everything else we run at startup is still important. Analytics tell us how customers use the product, experiments help us decide what to build next, and safety checks protect customers when something goes wrong. Removing a step from the critical path doesn't mean removing what it does. It means finding a different path for it, one where the customer doesn't have to wait.
+Everything, we run at startup is still important. Analytics tell us how customers use the product, experiments help us decide what to build next, and safety checks protect customers when something goes wrong. Removing a step from the critical path doesn't mean removing what it does. It means finding a different path for it, one where the customer doesn't have to wait.
 
 And the only way to find that path is the same loop I described in the first article: **measure, understand, build, repeat.** We measured what the customer was waiting for, we understood why each step was there, and only then did we decide where it should run.
 
