@@ -17,7 +17,7 @@ Think about the last time you waited for a page to load. What was it waiting for
 
 Most of the time, we never find out. We see a spinner or a loading skeleton and assume the page is doing something important. And most of the time, it is. But is it doing something **you** need, right now, before you can do what you came to do?
 
-In the first article [The Critical Path Principles for Web Performance](/blog/critical-path-principles-for-web-performance) of this series, I shared the story of how the Player Cashier took up to 16.8 seconds at the 90th percentile to be ready in Brazil, and how understanding our customer reality led us to three critical path principles without compromising delivery to the other markets, as a reminder our principles are:
+In the first article, [The Critical Path Principles for Web Performance](/blog/critical-path-principles-for-web-performance) of this series, I shared the story of how the Player Cashier took up to 16.8 seconds at the 90th percentile to be ready in Brazil, and how understanding our customer reality led us to three critical path principles without compromising delivery to the other markets, as a reminder our principles are:
 
 1. **If the customer doesn't need it, remove it.**
 2. **If the customer needs it, move it earlier.**
@@ -62,17 +62,22 @@ That question changes the conversation. We are no longer arguing about whether s
 
 ## The step nobody questioned
 
-If you look back at [the initialisation sequence from the first article](/blog/critical-path-principles-for-web-performance#what-does-the-application-need-to-do-before-the-customer-can-use-it), phase three waited for three things in parallel: the customer data from our APIs, the translations from the CDN and the feature flags from LaunchDarkly.
+If you look back at [the initialisation sequence from the first article](/blog/critical-path-principles-for-web-performance#what-does-the-application-need-to-do-before-the-customer-can-use-it), phase three waited for three things in parallel: 
+- the customer data from our APIs
+- the translations from the CDN / s3 origin
+- the feature flags from LaunchDarkly.
 
 ![The Player Cashier startup as eight numbered steps across five lanes, with every step faded except the feature flags from LaunchDarkly in phase three and the cashier waiting for all three requests. A note beside the flags reads: every customer waited for the flags, up to 15 seconds in Brazil. The diagram is illustrative, not to scale. image-narrow](/images/blog/remove-blocking-work-for-critical-path-in-spas-web-performance/remove-it-feature-flags-in-startup.webp)
 
 _Figure 1: The feature flags in the initialisation sequence of the Player Cashier._
 
-In payments, we use kill switches behind feature flags to disable payment options during provider outages. That gave us confidence, but it came with a cost: we needed those checks to complete before the customer could continue. As the diagram shows, the feature flags were part of phase three, and in Brazil, resolving them took up to 15 seconds. Additionally, Brazil had a single payment option, with multiple payment providers as a fallback.
+As mentioned before in payments, we use kill switches behind feature flags to disable payment options during provider outages. That gave us safety, but it came with a cost: we needed those checks to complete before the customer could continue.
 
-But it was a safety net for very extreme circumstances, and the same payment was also validated at the payment level. So the protection was already there, at the moment the customer paid.
+As the diagram shows, the feature flags were part of phase three, and in Brazil, resolving them took up to 15 seconds. Additionally, Brazil had a single payment option, with multiple payment providers as a fallback.
 
-Next to them sat our experiments, which also depended on a third-party SDK to decide which variant each customer would see.
+However, we needed to consider this kill switches safety net only was relevant in very extreme circumstances, and in many cases we could keep providing service even if a provider outage appears by routing traffic to other providers.
+
+Next to them sat our experiments, which also depended on a third-party SDK to decide which variant each customer would see, but they had a downside at the time even internal we were routing the traffic through Europe at the time slowing down the API response.
 
 Both made sense. Both had been approved in a pull request. And because phase three ran its requests in parallel, they didn't look like a problem on their own.
 
@@ -80,7 +85,9 @@ But remember: **a group of parallel requests takes as long as its slowest member
 
 Most of the time, the flags answered in a fraction of a second. But for as long as they took, every customer waited, including those for whom every payment option was working perfectly.
 
-We were checking, on every single load, for something that only happened in very extreme circumstances. **We were making every customer wait for an exception.**
+Consequently, we needed to make a decision: **Do we make customers wait, on every single load, for an exception, or do we trust backend to check for payment availability?**
+
+So, let's dive in the impact analysis of removing such a check.
 
 ## What happens if it isn't there?
 
@@ -88,17 +95,29 @@ When you want to remove a step, the most useful question isn't *'Why is it there
 
 The useful question is: **'What happens if it isn't there?'**
 
-For the kill switches in Brazil, the answer depended on our context. With a single payment option for deposits and withdrawals, and multiple providers behind it, if one provider had an outage, the payment could still go through another one. And in the rare case where the option really couldn't be used, the payment level would still validate it and stop the payment from going ahead.
+For the kill switches in Brazil, the answer depended on our context. We had one payment method for deposits and withdrawals, with three providers behind it. If one provider went down, the payment could still go through another.
+
+So a payment was only blocked if all three providers were down at the same moment. With independent providers, the chance of that is:
+
+**P(all down) = (1 − A)<sup>N</sup>**
+
+A is each provider's availability and N is the number of providers. Our providers' SLAs were at least four nines, 99.99%. Assuming traffic is spread evenly, one provider fails about 1 in every 10,000 payments. Three together fail about 1 in every trillion:
+
+**(1 − 0.9999)<sup>3</sup> = 10<sup>−12</sup>**
+
+That takes us from four nines to twelve nines, 99.9999999999% availability. Brazil handled hundreds of millions of payments a year, so we would expect one blocked payment every few thousand years.
+
+This only holds if the providers fail independently. A shared dependency, like the same bank rails, would break it. Even so, the kill switch guarded against a failure that would almost never happen, and every customer paid for it on every page load.
+
+And even when all provider are doing API request for the payment level would still validate it and stop the payment from going ahead showing the error to the customer of "try again later/something went wrong".
 
 So the customer was still protected. The only thing the runtime check added was telling them a little earlier, in an edge case, at the cost of making every customer wait on every load.
 
-For the experiments, the answer was simpler. [TBC: confirm what was running in Brazil at the time, for example whether any experiment was active there, or whether every Brazil customer was already in control.]
+For the experiments, the answer was simpler. We were not running any experiments in Brazil at the time. Every customer there waited for the experiment check, and it always came back with the same answer: nothing to change. We were paying the cost of a safety net that held nothing.
 
-That left us with a decision to make:
+Therefore, we decided to remove those blockers from the critical path initialisation journey for all Brazilian customers allowing us to improve the overall performance.
 
-**Do we keep waiting for an exception, or do we trust the backend to check for payment availability?**
-
-We chose the second.
+Let's look closely at what we removed.
 
 ## What we removed
 
