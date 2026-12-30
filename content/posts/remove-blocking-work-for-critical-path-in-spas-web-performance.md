@@ -138,7 +138,7 @@ _Figure 2: Removing the feature flag checks from startup._
 
 **We didn't remove the safety net. We removed waiting for an exception.**
 
-We also took the opportunity to retire experiments that had already finished. A finished experiment still has a gate in the code, and every gate is one more thing the application has to resolve before it knows what to show. [TBC: confirm whether this happened at the same time, or later, as part of the prerendering work.]
+We also retired experiments that had already finished. A finished experiment still leaves a gate in the code, and every gate is one more thing the application must resolve before it knows what to show.
 
 ## What did it change?
 
