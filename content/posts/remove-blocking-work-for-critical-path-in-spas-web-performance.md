@@ -121,10 +121,14 @@ Let's look closely at what we removed.
 
 ## What we removed
 
-In July 2025, for Brazil, we replaced the feature flag and experimentation SDKs with local defaults.
+In July 2025, we replaced the feature flag and experimentation SDKs in Brazil with local defaults.
 
-- **Feature flags** became local values, shipped with the application. No network call, no waiting.
+- **Feature flags** became local values, shipped with the application. No network call, no waiting.<sup>1</sup>
 - **Experiments** became a local mock that always returned the control variant.
+
+The startup sequence kept the same steps, and the flags step still ran. It just finished straight away, because there was nothing left to wait for.
+
+<sup>1</sup> To replace feature flags, we moved to production deployments of feature branches. Each version became its own separate bundle, rather than both versions living in one codebase behind a flag. A/B tests then chose which bundle to serve, not which code path to run. I wrote about this in [From release candidates to continuous deployment](/blog/from-release-candidates-to-continuous-deployment-player-cashier-journey).
 
 The startup sequence still had the same steps. The flags step still ran. It just finished immediately, because there was nothing left to wait for.
 
