@@ -1,7 +1,7 @@
 ---
-title: "If the Customer Doesn't Need It, Remove It: Blocking Work on the Critical Path"
-seoTitle: "Remove Blocking Work From the Critical Path in SPAs"
-description: "Feature flag checks made every customer in Brazil wait up to 15 seconds to pay. How we removed that wait from the critical path and kept the safety net."
+title: "If the Customer Doesn't Need It, Remove It: Blocking Work and Web Performance"
+seoTitle: "Remove Blocking Work for Web Performance in SPAs"
+description: "Feature flag checks made every customer in Brazil wait up to 15 seconds to pay. A web performance lesson on removing blocking work and keeping the safety net."
 date: "2027-01-17"
 author: "Eduardo Aparicio Cardenes"
 tags: ["Web Performance", "Critical Path", "Feature Flags", "Single-Page Applications", "Player Cashier"]
@@ -9,7 +9,7 @@ topic: "Web Performance, Reliability and Edge Security"
 topicSlug: "web-performance-reliability-security"
 series: "The Critical Path"
 seriesOrder: 2
-image: "/images/blog/remove-blocking-work-from-the-critical-path/hero-if-the-customer-doesnt-need-it-remove-it.webp"
+image: "/images/blog/remove-blocking-work-for-critical-path-in-spas-web-performance/hero-if-the-customer-doesnt-need-it-remove-it.webp"
 imageAlt: "If the customer doesn't need it, remove it. Eduardo stands beside a payment window that is stuck on the feature flags step. Two startup timelines of the Player Cashier in Brazil: before, every customer waits up to 15 seconds for the feature flags before the page can be composed; after, the flags are checked at payment, off the path, and the cashier is ready sooner."
 ---
 
@@ -57,7 +57,7 @@ That question changes the conversation. We are no longer arguing about whether s
 
 If you look back at [the initialisation sequence from the first article](/blog/critical-path-principles-for-web-performance#what-does-the-application-need-to-do-before-the-customer-can-use-it), phase three waited for three things in parallel: the customer data from our APIs, the translations from the CDN and the feature flags from LaunchDarkly.
 
-![The Player Cashier startup as eight numbered steps across five lanes, with every step faded except the feature flags from LaunchDarkly in phase three and the cashier waiting for all three requests. A note beside the flags reads: every customer waited for the flags, up to 15 seconds in Brazil. The diagram is illustrative, not to scale. image-narrow](/images/blog/remove-blocking-work-from-the-critical-path/remove-it-feature-flags-in-startup.webp)
+![The Player Cashier startup as eight numbered steps across five lanes, with every step faded except the feature flags from LaunchDarkly in phase three and the cashier waiting for all three requests. A note beside the flags reads: every customer waited for the flags, up to 15 seconds in Brazil. The diagram is illustrative, not to scale. image-narrow](/images/blog/remove-blocking-work-for-critical-path-in-spas-web-performance/remove-it-feature-flags-in-startup.webp)
 
 _Figure 1: The feature flags in the initialisation sequence of the Player Cashier._
 
@@ -114,7 +114,7 @@ We also took the opportunity to retire experiments that had already finished. A 
 
 Removing the flag and experiment wait moved **load time**: the time until the Player Cashier was ready to use.
 
-![A line chart of the weekly 90th percentile time until the Player Cashier was ready in Brazil, on the web, from the week of 7 July 2025 to the week of 27 October 2025. It starts at 16.8 seconds in July 2025, eases to 13.3 seconds by the end of August, drops to 8.6 seconds in the first week of September in the first major step-change, and stays between about 7 and 8 seconds until the end of October. A shaded band marks the target zone under 3 seconds. image-narrow](/images/blog/remove-blocking-work-from-the-critical-path/brazil-weekly-p90-july-to-october-2025.webp)
+![A line chart of the weekly 90th percentile time until the Player Cashier was ready in Brazil, on the web, from the week of 7 July 2025 to the week of 27 October 2025. It starts at 16.8 seconds in July 2025, eases to 13.3 seconds by the end of August, drops to 8.6 seconds in the first week of September in the first major step-change, and stays between about 7 and 8 seconds until the end of October. A shaded band marks the target zone under 3 seconds. image-narrow](/images/blog/remove-blocking-work-for-critical-path-in-spas-web-performance/brazil-weekly-p90-july-to-october-2025.webp)
 
 _Figure 3: The weekly P90 time until the Player Cashier was ready in Brazil, July to October 2025._
 
