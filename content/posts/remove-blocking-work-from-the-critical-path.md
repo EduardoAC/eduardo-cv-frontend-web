@@ -1,0 +1,181 @@
+---
+title: "If the Customer Doesn't Need It, Remove It: Blocking Work on the Critical Path"
+seoTitle: "Remove Blocking Work From the Critical Path in SPAs"
+description: "Feature flag checks made every customer in Brazil wait up to 15 seconds to pay. How we removed that wait from the critical path and kept the safety net."
+date: "2027-01-17"
+author: "Eduardo Aparicio Cardenes"
+tags: ["Web Performance", "Critical Path", "Feature Flags", "Single-Page Applications", "Player Cashier"]
+topic: "Web Performance, Reliability and Edge Security"
+topicSlug: "web-performance-reliability-security"
+series: "The Critical Path"
+seriesOrder: 2
+image: "/images/blog/remove-blocking-work-from-the-critical-path/hero-if-the-customer-doesnt-need-it-remove-it.webp"
+imageAlt: "If the customer doesn't need it, remove it. Eduardo stands beside a payment window that is stuck on the feature flags step. Two startup timelines of the Player Cashier in Brazil: before, every customer waits up to 15 seconds for the feature flags before the page can be composed; after, the flags are checked at payment, off the path, and the cashier is ready sooner."
+---
+
+Think about the last time you waited for a page to load. What was it waiting for?
+
+Most of the time, we never find out. We see a spinner or a loading skeleton and assume the page is doing something important. And most of the time, it is. But is it doing something **you** need, right now, before you can do what you came to do?
+
+In [the first article of this series](/blog/critical-path-principles-for-web-performance), I told the story of how the Player Cashier took up to 16.8 seconds at the 90th percentile to be ready in Brazil, and how understanding our customer reality led us to three critical path principles:
+
+1. **If the customer doesn't need it, remove it.**
+2. **If the customer needs it, move it earlier.**
+3. **If it doesn't need to happen at runtime, move it out of runtime.**
+
+In this article, I'd like to go deeper into the first one. It sounds like the most obvious of the three, and in some ways it is. But it was also the hardest conversation to have, because every step we wanted to remove was there for a good reason.
+
+## Why start with removing?
+
+The other two principles change **when** we pay a cost. Moving a request earlier still makes the request. Moving work out of runtime still does the work, only somewhere else.
+
+Removing is the only principle that makes the cost disappear.
+
+It is also the cheapest one to apply. There's no new infrastructure, no build pipeline and no change in architecture. Quite often, it's a few lines of code.
+
+So why don't we do it more often?
+
+Because nobody adds a step to the critical path by accident. Each one has an owner, a reason and, quite often, an incident behind it. Removing it means somebody has to say: *'We don't need this here anymore'*, and accept the consequences if they are wrong.
+
+## What does the customer actually need?
+
+Before removing anything, we needed a clear definition of what "need" means.
+
+When a customer opens the Player Cashier, they have already decided to make a deposit. **What they need is a form they can use.**
+
+Everything else we run at startup is still important. Analytics tell us how customers use the product, experiments help us decide what to build next, and safety checks protect customers when something goes wrong. Removing a step from the critical path doesn't mean removing what it does. It means finding a different path for it, one where the customer doesn't have to wait.
+
+And the only way to find that path is the same loop I described in the first article: **measure, understand, build, repeat.** We measured what the customer was waiting for, we understood why each step was there, and only then did we decide where it should run.
+
+So the question I started asking myself about every step in the initialisation sequence was slightly different from *'Do we need this?'*:
+
+**Why does the customer need to wait for this when it isn't helping them make a payment?**
+
+That question changes the conversation. We are no longer arguing about whether something has value. It does. We are asking whether it should block the customer, or whether it can do its job somewhere else.
+
+## The step nobody questioned
+
+If you look back at [the initialisation sequence from the first article](/blog/critical-path-principles-for-web-performance#what-does-the-application-need-to-do-before-the-customer-can-use-it), phase three waited for three things in parallel: the customer data from our APIs, the translations from the CDN and the feature flags from LaunchDarkly.
+
+![The Player Cashier startup as eight numbered steps across five lanes, with every step faded except the feature flags from LaunchDarkly in phase three and the cashier waiting for all three requests. A note beside the flags reads: every customer waited for the flags, up to 15 seconds in Brazil. The diagram is illustrative, not to scale. image-narrow](/images/blog/remove-blocking-work-from-the-critical-path/remove-it-feature-flags-in-startup.webp)
+
+_Figure 1: The feature flags in the initialisation sequence of the Player Cashier._
+
+In payments, we use kill switches behind feature flags to disable payment options during provider outages. That gave us confidence, but it came with a cost: we needed those checks to complete before the customer could continue. As the diagram shows, the feature flags were part of phase three, and in Brazil, resolving them took up to 15 seconds. Additionally, Brazil had a single payment option, with multiple payment providers as a fallback.
+
+But it was a safety net for very extreme circumstances, and the same payment was also validated at the payment level. So the protection was already there, at the moment the customer paid.
+
+Next to them sat our experiments, which also depended on a third-party SDK to decide which variant each customer would see.
+
+Both made sense. Both had been approved in a pull request. And because phase three ran its requests in parallel, they didn't look like a problem on their own.
+
+But remember: **a group of parallel requests takes as long as its slowest member.**
+
+Most of the time, the flags answered in a fraction of a second. But for as long as they took, every customer waited, including those for whom every payment option was working perfectly.
+
+We were checking, on every single load, for something that only happened in very extreme circumstances. **We were making every customer wait for an exception.**
+
+## What happens if it isn't there?
+
+When you want to remove a step, the most useful question isn't *'Why is it there?'*. Somebody always has a good answer to that one.
+
+The useful question is: **'What happens if it isn't there?'**
+
+For the kill switches in Brazil, the answer depended on our context. With a single payment option for deposits and withdrawals, and multiple providers behind it, if one provider had an outage, the payment could still go through another one. And in the rare case where the option really couldn't be used, the payment level would still validate it and stop the payment from going ahead.
+
+So the customer was still protected. The only thing the runtime check added was telling them a little earlier, in an edge case, at the cost of making every customer wait on every load.
+
+For the experiments, the answer was simpler. [TBC: confirm what was running in Brazil at the time, for example whether any experiment was active there, or whether every Brazil customer was already in control.]
+
+That left us with a decision to make:
+
+**Do we keep waiting for an exception, or do we trust the backend to check for payment availability?**
+
+We chose the second.
+
+## What we removed
+
+In July 2025, for Brazil, we replaced the feature flag and experimentation SDKs with local defaults.
+
+- **Feature flags** became local values, shipped with the application. No network call, no waiting.
+- **Experiments** became a local mock that always returned the control variant.
+
+The startup sequence still had the same steps. The flags step still ran. It just finished immediately, because there was nothing left to wait for.
+
+![Two startup timelines of the Player Cashier, before and after. Before, the cashier runs bootstrap and sync, then waits in phase three for the feature flags, the backend and the translations, with the feature flags taking up to 15 seconds, and only then composes the page and is ready. After, the feature flag block is crossed out and marked as checked at payment, so phase three ends when the backend answers and the cashier is ready earlier. The timelines are illustrative, not to scale. image-narrow](/images/blog/critical-path-principles-frontend-performance/remove-it-feature-flags-before-after.webp)
+
+_Figure 2: Removing the feature flag checks from startup._
+
+**We didn't remove the safety net. We removed waiting for an exception.**
+
+We also took the opportunity to retire experiments that had already finished. A finished experiment still has a gate in the code, and every gate is one more thing the application has to resolve before it knows what to show. [TBC: confirm whether this happened at the same time, or later, as part of the prerendering work.]
+
+## What did it change?
+
+Removing the flag and experiment wait moved **load time**: the time until the Player Cashier was ready to use.
+
+![A line chart of the weekly 90th percentile time until the Player Cashier was ready in Brazil, on the web, from the week of 7 July 2025 to the week of 27 October 2025. It starts at 16.8 seconds in July 2025, eases to 13.3 seconds by the end of August, drops to 8.6 seconds in the first week of September in the first major step-change, and stays between about 7 and 8 seconds until the end of October. A shaded band marks the target zone under 3 seconds. image-narrow](/images/blog/remove-blocking-work-from-the-critical-path/brazil-weekly-p90-july-to-october-2025.webp)
+
+_Figure 3: The weekly P90 time until the Player Cashier was ready in Brazil, July to October 2025._
+
+[TBC: this is the paragraph I need your help with. The chart shows the first major step-change in September 2025, from 16.8 to 8.6 seconds at P90, but the flags were replaced in July 2025. Which of these is true?
+- The change was released in July but reached all Brazil customers in September.
+- Other changes landed in September as well, and the drop is a combination of them.
+- Something else explains the gap.
+Once we know, this paragraph should say how much of the drop we can credit to removing the flags, and nothing more.]
+
+That last point matters to me. Over the following year, several changes improved the Player Cashier in Brazil, and each one moved a different metric. When we report a result, **we credit each change only for the metric it was meant to move.** Removing the flag wait shortened the path to a usable form. It didn't make the first paint any faster, and I won't claim that it did.
+
+## What did it cost us?
+
+No change on the critical path is free, and I'd be telling you half the story if I didn't mention what we gave up.
+
+- **We lost the instant kill switch in Brazil.** Turning off a payment option there now needs [TBC: a configuration change and a release / another mechanism].
+- **We lost experiments in Brazil.** Every customer saw the control variant, so we couldn't test new ideas in our largest market until we found a way to bring them back without blocking startup.
+- **Brazil behaved differently from the other markets.** One codebase, one pipeline, but one market with its own rules. That's one more thing every engineer has to remember when they change the startup.
+
+For us, at that point, the trade was worth it. The customers in Brazil were paying for the flags on every single load, while the payment-level validation still protected them in the rare cases the kill switch was meant for.
+
+And removing the wait doesn't have to be the end of the story for the kill switch. Technically, we could eventually hand it over to the third principle: render the payment option twice at build time, once available and once disabled, and compose the right one when we bundle the application. The customer would still see a disabled option in those edge cases, without waiting for anything at runtime. But that's a conversation for a later article in this series.
+
+[Optional, your call: in the December deck, you mention that Brazil started reading remote flags again in late September 2026, with a new wait of up to 10 seconds. It would make a strong, honest closing for this section ("removing something once doesn't mean it stays removed"), but only if you're comfortable sharing it publicly.]
+
+## How do you find what your customers don't need?
+
+You won't find these steps by looking at your code. Every step looks reasonable in the code. You find them by looking at the path from the customer's point of view.
+
+This is what worked for us:
+
+1. **Write down every step the application waits for before the customer can use the page.** Not every request, only the ones something waits for.
+2. **For each step, write down who needs it and when.** Does the customer need it before they can act, or does the business need it at some point during the session?
+3. **Ask what happens if it isn't there.** Is there another place in the system that already covers it, like the backend validating a payment?
+4. **Look at the tail, not the median.** A step that answers in 100 milliseconds for most customers and 15 seconds for some is one of the most expensive steps on your path, and the median will hide it from you.
+5. **Look outside your own systems.** Third-party SDKs for flags, experiments, analytics or consent often sit on the critical path, and you don't control their latency.
+
+The steps you find usually fall into one of three groups:
+
+- **Not needed at all.** Remove them.
+- **Needed, but not before the customer can act.** Stop waiting for them. Let them run alongside, or move them to the moment they matter.
+- **Needed before the customer can act.** Keep them, and look at the next two principles.
+
+## Try it with your own application
+
+Here's a small exercise. Open the network panel in your browser, throttle it to a slow connection and load one of your most important pages. Then look at every request that finishes before the page becomes usable.
+
+For each one, ask:
+
+- Does the customer need this before they can do what they came to do?
+- What would happen if it wasn't there?
+- Is it ours, or does it depend on somebody else's server?
+
+I'd be curious to know how many you can cross out.
+
+## Final thought
+
+Looking back, removing the flag wait wasn't a technical challenge. The code change was small. The difficult part was agreeing that a safety mechanism, built for a good reason, didn't need to block every customer to keep them safe.
+
+**The fastest step on the critical path is the one that doesn't run.**
+
+But not everything can be removed. The customer's balance and their bank accounts aren't optional: without them, there's no payment. In the next article, I'll look at the second principle. If the customer needs it, how early can we start it?
+
+*This article is part of a series based on [the talk I gave at React Alicante](/speaker/optimising-payment-frontend-critical-path-from-16s-to-under-3s), where you can also watch the recording and explore the slides.*
