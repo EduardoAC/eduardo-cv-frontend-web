@@ -71,7 +71,7 @@ test('About export keeps its identity, metadata, public routes and private bound
   await t.test('ABOUT-012: own canonical URL, Open Graph identity and sitemap entry', async () => {
     assert.ok(html.includes(`<link rel="canonical" href="${canonical}"`));
     assert.ok(html.includes(`<meta property="og:url" content="${canonical}"`));
-    assert.match(html, /<title>The Story of Eduardo Aparicio Cardenes<\/title>/);
+    assert.match(html, /<title>My Story \| Eduardo Aparicio Cardenes<\/title>/);
     assert.doesNotMatch(html, /name="robots"[^>]+noindex/);
     assert.doesNotMatch(html, /name="viewport"[^>]+(?:maximum-scale=1(?:,|")|user-scalable=no)/);
     assert.ok((await readFile(join(exportDir, 'sitemap.xml'), 'utf8')).includes(`<loc>${canonical}</loc>`));
