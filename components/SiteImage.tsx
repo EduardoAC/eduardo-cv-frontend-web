@@ -6,7 +6,7 @@ import type { ImageProps } from 'next/image';
 // adds every client module that a server module imports to the page's chunks,
 // whether or not it renders. That would ship the loader and manifest again.
 import { getImageProps } from 'next/dist/shared/lib/image-external-get-image-props';
-import { preload as preloadResource } from 'react-dom';
+import EagerImage from '@/components/EagerImage';
 import { getSiteImageEntry } from '@/lib/images/siteImageData';
 import siteLoader from '@/lib/images/siteLoader';
 
@@ -44,7 +44,7 @@ const listVariants = <T extends ResponsiveAttributes>(image: T, src: ImageProps[
   return single;
 };
 
-// The <img> attributes next/image would render, resolved at build time. The
+// The img attributes next/image would render, resolved at build time. The
 // server build loads that module without Next's loaderFile alias, so the site
 // loader is passed explicitly; otherwise src would point at /_next/image.
 export const getSiteImageProps = (props: ImageProps) =>
@@ -58,17 +58,9 @@ export const getSiteImageProps = (props: ImageProps) =>
 export default function SiteImage(props: ImageProps) {
   const image = getSiteImageProps(props);
 
-  if (props.preload || props.priority) {
-    // The same hint next/image adds to <head> for a preloaded image.
-    preloadResource(image.src, {
-      as: 'image',
-      imageSrcSet: image.srcSet,
-      imageSizes: image.sizes,
-      crossOrigin: image.crossOrigin,
-      referrerPolicy: image.referrerPolicy,
-      fetchPriority: image.fetchPriority,
-    });
-  }
+  // next/image also called ReactDOM.preload for a preloaded image. The HTML
+  // renderer already preloads every eager image in <head>; see EagerImage.
+  if (image.loading !== 'lazy') return <EagerImage {...image} alt={image.alt} />;
 
   // eslint-disable-next-line @next/next/no-img-element -- next/image attributes, resolved at build time.
   return <img {...image} alt={image.alt} />;
