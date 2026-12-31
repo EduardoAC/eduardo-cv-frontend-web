@@ -1,35 +1,22 @@
+import { DARK_THEME_COLOR, LIGHT_THEME_COLOR, THEME_ATTRIBUTE, THEME_STORAGE_KEY } from './theme';
+
 // Runs inline in <head>, before first paint, so an explicit light or dark
 // preference never flashes the system theme. Inline, it costs no request and
-// blocks no parsing. It reads its settings from <html> data attributes.
-export const THEME_INIT_SCRIPT = `(function () {
-  var root = document.documentElement;
-  var storageKey = root.getAttribute('data-theme-storage-key') || 'eduardoac-theme-preference';
-  var themeAttribute = root.getAttribute('data-theme-attribute') || 'data-theme';
-  var darkThemeColor = root.getAttribute('data-theme-color-dark') || '#303030';
-  var lightThemeColor = root.getAttribute('data-theme-color-light') || '#f3f5f7';
-  var storedPreference = null;
-  try {
-    storedPreference = window.localStorage.getItem(storageKey);
-  } catch (error) {
-    return;
-  }
-  if (storedPreference === 'system') {
-    try {
-      window.localStorage.removeItem(storageKey);
-    } catch (error) {}
-    return;
-  }
-  if (storedPreference !== 'dark' && storedPreference !== 'light') return;
-  root.setAttribute(themeAttribute, storedPreference);
-  root.classList.toggle('dark-theme', storedPreference === 'dark');
-  root.classList.toggle('light-theme', storedPreference === 'light');
-  root.style.colorScheme = storedPreference;
-  var meta = document.head.querySelector('meta[name="theme-color"][data-explicit-theme-color]');
-  if (!meta) {
-    meta = document.createElement('meta');
-    document.head.appendChild(meta);
-  }
-  meta.setAttribute('name', 'theme-color');
-  meta.setAttribute('content', storedPreference === 'dark' ? darkThemeColor : lightThemeColor);
-  meta.setAttribute('data-explicit-theme-color', 'true');
-})();`
+// blocks no parsing. React also serializes it into every page's RSC payload,
+// so it is kept compact: the logic matches applyThemePreference in ./theme.
+const text = (value: string) => JSON.stringify(value);
+
+export const THEME_INIT_SCRIPT = [
+  '(function(){var r=document.documentElement,k=' + text(THEME_STORAGE_KEY) + ',p=null;',
+  'try{p=localStorage.getItem(k)}catch(e){return}',
+  'if(p==="system"){try{localStorage.removeItem(k)}catch(e){}return}',
+  'if(p!=="dark"&&p!=="light")return;',
+  'r.setAttribute(' + text(THEME_ATTRIBUTE) + ',p);',
+  'r.classList.toggle("dark-theme",p==="dark");r.classList.toggle("light-theme",p==="light");',
+  'r.style.colorScheme=p;',
+  'var h=document.head,m=h.querySelector(\'meta[name="theme-color"][data-explicit-theme-color]\');',
+  'if(!m){m=document.createElement("meta");h.appendChild(m)}',
+  'm.setAttribute("name","theme-color");',
+  'm.setAttribute("content",p==="dark"?' + text(DARK_THEME_COLOR) + ':' + text(LIGHT_THEME_COLOR) + ');',
+  'm.setAttribute("data-explicit-theme-color","true")})()',
+].join('');

@@ -8,8 +8,6 @@ import { Footer } from '../components/layout/Footer'
 import {
   DARK_THEME_COLOR,
   LIGHT_THEME_COLOR,
-  THEME_ATTRIBUTE,
-  THEME_STORAGE_KEY,
 } from '../lib/theme'
 import { THEME_INIT_SCRIPT } from '../lib/theme-init-script'
 import '../styles/snap-components/snap-components-optimized.css'
@@ -48,10 +46,6 @@ export default function RootLayout({
     <html
       lang="en"
       className={`snap-components-theme ${inter.variable}`}
-      data-theme-attribute={THEME_ATTRIBUTE}
-      data-theme-color-dark={DARK_THEME_COLOR}
-      data-theme-color-light={LIGHT_THEME_COLOR}
-      data-theme-storage-key={THEME_STORAGE_KEY}
       suppressHydrationWarning
     >
       <head>
