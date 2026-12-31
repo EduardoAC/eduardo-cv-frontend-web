@@ -189,17 +189,44 @@ The steps you find usually fall into one of three groups:
 - **Needed, but not before the customer can act.** Stop waiting for them. Let them run alongside, or move them to the moment they matter.
 - **Needed before the customer can act.** Keep them, and look at the next two principles.
 
-## Try it on your own application
+## Try it on your own: what is your application waiting for?
 
-Here's a small exercise. Open the network panel in your browser, throttle it to a slow connection and load one of your most important pages. Then look at every request that finishes before the page becomes usable.
+Every step in our startup looked reasonable in the code, so reading the code didn't help us much. What helped was watching the application start, and then taking pieces away to see what happened.
 
-For each one, ask:
+You can do the same with your own application in an afternoon.
 
-- Does the customer need this before they can do what they came to do?
-- What would happen if it wasn't there?
-- Is it ours, or does it depend on somebody else's server?
+### 1. Find every wait
 
-I'd be curious to know how many you can cross out.
+Search your startup code for the places where it stops and waits: every `await`, every `Promise.all`, every `ready()` or `waitForInitialization()`, every loading state that hides the page. Those are the steps your customer pays for.
+
+Put a [performance mark](https://developer.mozilla.org/en-US/docs/Web/API/Performance/mark) before and after each one and send the timings with your real user data. Then look at the 90th percentile, not the median. Our flags answered in a fraction of a second for most customers, and in up to 15 seconds for some. The median would have hidden that from us.
+
+### 2. Break it on purpose
+
+Open your application in Chrome, go to the network panel and [block one request at a time](https://developer.chrome.com/docs/devtools/network-request-blocking): the feature flags, the experiments, the analytics, the chat widget, anything that isn't yours. Then reload.
+
+There are three possible answers, and each one tells you something:
+
+- **The page works, and it's faster.** The customer never needed it. You've found something to remove or defer.
+- **The page works, but something is missing.** Is that something the customer needs before they can act, or could it arrive a moment later?
+- **The page never loads.** Your customer depends on that server to use your page at all. Even if it's needed, it deserves a timeout and a default.
+
+This is the question *'What happens if it isn't there?'*, answered by your application instead of by a meeting.
+
+### 3. Look at what you download but never run
+
+Open the [Coverage panel](https://developer.chrome.com/docs/devtools/coverage), reload and do only what the customer came to do. It shows you how much of each file was used. Code that loads at startup and never runs is the easiest thing to remove: the customer pays for it, and nothing depends on it.
+
+### 4. Decide where each step belongs
+
+You'll end up with a list of steps and what you learnt about each one. For every step, there are only a few places it can go:
+
+- **Nowhere.** Nobody needs it anymore. Delete it, and the code behind it.
+- **Later.** It matters, but not before the customer can act. Stop waiting for it, and let it run alongside or at the moment it's needed.
+- **At build time.** The answer rarely changes, so decide it once.
+- **Where it is.** The customer can't act without it. Keep it, and look at the next two principles.
+
+I'd be curious to know which step surprised you the most, and how many you could take away.
 
 ## Final thought
 
