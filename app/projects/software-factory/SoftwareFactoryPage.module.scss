@@ -1,10 +1,11 @@
 @use '../../../styles/utilities/editorial';
 @use '../../../styles/utilities/mixins';
 @use './factory-design' as design;
+@use '../../../styles/utilities/breakpoints' as bp;
 
 .page {
-  --editorial-gutter: clamp(1.125rem, 5vw, 2rem);
-  inline-size: min(calc(100% - 2 * var(--editorial-gutter)), 73rem);
+  --editorial-gutter: var(--page-gutter);
+  inline-size: min(calc(100% - 2 * var(--editorial-gutter)), var(--page-frame));
   margin-inline: auto;
   padding-block: clamp(1.5rem, 4vw, 3.5rem) clamp(3rem, 6vw, 5rem);
   color: var(--color-text-primary);
@@ -257,7 +258,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@include bp.down(md) {
   .breadcrumb { font-size: 0.8125rem; }
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

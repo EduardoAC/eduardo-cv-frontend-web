@@ -1,3 +1,4 @@
+@use '../styles/utilities/breakpoints' as bp;
 .content_block {
   margin: 10px 0;
 
@@ -18,7 +19,7 @@
     margin: 0 0 15px 0;
   }
 
-  @media (min-width: 768px) {
+  @include bp.up(md) {
     h2 {
       text-align: left;
     }
@@ -241,7 +242,7 @@
 }
 
 // Responsive design for experience variant
-@media (min-width: 768px) {
+@include bp.up(md) {
   .content_block[data-variant="experience"] {
     display: grid;
     grid-template-columns: 20% 1fr;

@@ -1,4 +1,5 @@
 @use '../../styles/utilities/editorial';
+@use '../../styles/utilities/breakpoints' as bp;
 
 .blog-post-page {
   --blog-prose-size: 1.125rem;
@@ -432,7 +433,7 @@
   line-height: 1.65;
 }
 
-@media (max-width: 768px) {
+@include bp.down(md) {
   .blog-post-header {
     margin-bottom: var(--blog-post-header-margin-bottom-mobile);
   }

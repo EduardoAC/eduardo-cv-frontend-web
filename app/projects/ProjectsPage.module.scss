@@ -1,9 +1,10 @@
 @use '../../styles/utilities/editorial';
+@use '../../styles/utilities/breakpoints' as bp;
 
 .page {
-  --projects-gutter: clamp(1.125rem, 5vw, 2rem);
+  --projects-gutter: var(--page-gutter);
 
-  inline-size: min(calc(100% - 2 * var(--projects-gutter)), 73rem);
+  inline-size: min(calc(100% - 2 * var(--projects-gutter)), var(--page-frame));
   margin-inline: auto;
   padding-block-end: clamp(2.5rem, 6vw, 5rem);
   color: var(--color-text-primary);
@@ -488,7 +489,7 @@
   margin-top: 1.2rem;
 }
 
-@media (min-width: 768px) {
+@include bp.up(md) {
   .supportingGrid,
   .hackathonGrid,
   .writingGrid {
@@ -502,7 +503,7 @@
 
 @media (min-width: 64rem) {
   .heroLayout {
-    grid-template-columns: minmax(0, 1fr) min(48%, 35rem);
+    @include editorial.page-split;
     align-items: end;
   }
 
@@ -511,7 +512,7 @@
   }
 }
 
-@media (min-width: 992px) {
+@include bp.up(lg) {
   .featuredGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

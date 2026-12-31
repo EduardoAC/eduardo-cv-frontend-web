@@ -1,5 +1,6 @@
 @use '../../styles/utilities' as utilities;
 @use '../../styles/utilities/editorial';
+@use '../../styles/utilities/breakpoints' as bp;
 
 .page {
   // Neutral like the rest of the site: the heading ink draws rules and markers, and the eyebrow uses
@@ -211,7 +212,7 @@
   text-decoration: underline;
 }
 
-@media (min-width: 768px) {
+@include bp.up(md) {
   .highlightGrid,
   .helpfulGrid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -219,9 +220,8 @@
   }
 }
 
-@media (min-width: 992px) {
+@include bp.up(lg) {
   .heroInner {
-    grid-template-columns: minmax(0, 1.15fr) minmax(360px, 0.95fr);
-    gap: 3rem;
+    @include editorial.page-split;
   }
 }

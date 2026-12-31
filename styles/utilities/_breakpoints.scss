@@ -1,0 +1,22 @@
+@use 'sass:map';
+
+// The site's breakpoints. A component switches layout at one of these widths, so every component
+// changes at the same point: `up` applies from the width, `down` below it, never both at once.
+$breakpoints: (
+  sm: 40rem,
+  md: 48rem,
+  lg: 62rem,
+  xl: 75rem,
+);
+
+@mixin up($name) {
+  @media (min-width: map.get($breakpoints, $name)) {
+    @content;
+  }
+}
+
+@mixin down($name) {
+  @media (max-width: (map.get($breakpoints, $name) - 0.01rem)) {
+    @content;
+  }
+}

@@ -1,105 +1,30 @@
 // Container Component Styles
-// Unified container system to replace snap-container duplication
+// Every variant uses the shared page frame (--page-gutter, --page-frame) so content edges match
+// the Speaking, Mentoring and Projects frames.
 
 .container {
-  width: 100%;
+  box-sizing: border-box;
   margin-right: auto;
   margin-left: auto;
-  box-sizing: border-box;
 }
 
-// Container variants
-.container--default {
-  padding-right: 15px;
-  padding-left: 15px;
-  
-  @media (min-width: 576px) {
-    max-width: 540px;
-  }
-  
-  @media (min-width: 768px) {
-    max-width: 720px;
-  }
-  
-  @media (min-width: 992px) {
-    max-width: 960px;
-  }
-  
-  @media (min-width: 1200px) {
-    max-width: 1140px;
-  }
+.container--default,
+.container--wide {
+  width: min(calc(100% - 2 * var(--page-gutter)), var(--page-frame));
 }
 
 .container--narrow {
-  padding-right: 15px;
-  padding-left: 15px;
-  
-  @media (min-width: 576px) {
-    max-width: 480px;
-  }
-  
-  @media (min-width: 768px) {
-    max-width: 640px;
-  }
-  
-  @media (min-width: 992px) {
-    max-width: 800px;
-  }
-  
-  @media (min-width: 1200px) {
-    max-width: 960px;
-  }
-}
-
-.container--wide {
-  padding-right: 15px;
-  padding-left: 15px;
-  
-  @media (min-width: 576px) {
-    max-width: 600px;
-  }
-  
-  @media (min-width: 768px) {
-    max-width: 800px;
-  }
-  
-  @media (min-width: 992px) {
-    max-width: 1120px;
-  }
-  
-  @media (min-width: 1200px) {
-    max-width: 1320px;
-  }
+  width: min(calc(100% - 2 * var(--page-gutter)), 48rem);
 }
 
 .container--full {
-  padding-right: 15px;
-  padding-left: 15px;
-  
-  @media (min-width: 576px) {
-    max-width: 100%;
-  }
-  
-  @media (min-width: 768px) {
-    max-width: 100%;
-  }
-  
-  @media (min-width: 992px) {
-    max-width: 100%;
-  }
-  
-  @media (min-width: 1200px) {
-    max-width: 100%;
-  }
+  width: calc(100% - 2 * var(--page-gutter));
 }
 
 .container--fluid {
   width: 100%;
-  padding-right: 15px;
-  padding-left: 15px;
-  margin-right: auto;
-  margin-left: auto;
-  max-width: none;
+  padding-right: var(--page-gutter);
+  padding-left: var(--page-gutter);
 }
 
 // Padding variants
@@ -121,4 +46,4 @@
 .padding--large {
   padding-top: 4rem;
   padding-bottom: 4rem;
-} 
+}

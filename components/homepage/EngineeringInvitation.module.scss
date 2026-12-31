@@ -1,5 +1,6 @@
 @use '../../styles/utilities' as utilities;
 @use '../../styles/utilities/editorial';
+@use '../../styles/utilities/breakpoints' as bp;
 
 .section {
   @include utilities.gradient-pattern;
@@ -220,7 +221,7 @@
   line-height: 1;
 }
 
-@media (min-width: 48rem) {
+@include bp.up(md) {
   .profileList {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

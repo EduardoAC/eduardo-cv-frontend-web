@@ -1,3 +1,4 @@
+@use '../../styles/utilities/breakpoints' as bp;
 // Topic card anatomy shared by the blog topic hub and Software Factory section cards.
 // Feature grids own section and grid layout; this module owns only the card itself.
 
@@ -147,7 +148,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@include bp.down(md) {
   .card {
     gap: 0.65rem;
     padding: 0.9rem;

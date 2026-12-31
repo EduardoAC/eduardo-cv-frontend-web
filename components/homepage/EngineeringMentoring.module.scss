@@ -1,5 +1,6 @@
 @use '../../styles/utilities' as utilities;
 @use '../../styles/utilities/editorial';
+@use '../../styles/utilities/breakpoints' as bp;
 
 .section {
   @include utilities.gradient-pattern;
@@ -84,11 +85,9 @@
   }
 }
 
-@media (min-width: 48rem) {
+@include bp.up(md) {
   .layout {
-    grid-template-columns:
-      minmax(0, 1.2fr)
-      minmax(0, 0.8fr);
+    @include editorial.page-split;
 
     grid-template-areas: 'content media';
   }

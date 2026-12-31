@@ -1,10 +1,11 @@
 @use '../../styles/utilities' as utilities;
 @use '../../styles/utilities/editorial';
+@use '../../styles/utilities/breakpoints' as bp;
 
 // My Experience follows the Speaking page frame: an introduction, then every role in a timeline
 // that uses the full width of the frame.
 .my_experience {
-    --experience-gutter: clamp(1.125rem, 5vw, 2rem);
+    --experience-gutter: var(--page-gutter);
     --date-column: 10.5rem;
     --rail: calc(var(--date-column) + 1.5rem);
     // Spacing scale: a new section always opens clearly wider than the gap between two roles.
@@ -53,7 +54,7 @@
 }
 
 .frame {
-    inline-size: min(calc(100% - 2 * var(--experience-gutter)), 86rem);
+    inline-size: min(calc(100% - 2 * var(--experience-gutter)), var(--page-frame-wide));
     margin-inline: auto;
     padding-block: clamp(1.25rem, 2.5vw, 2rem) clamp(2.5rem, 6vw, 5rem);
 }
@@ -760,7 +761,7 @@ $spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
 // Phones: dates sit above each role and the rail moves to the left edge. A tighter introduction
 // brings the first role onto the first screen.
-@media (max-width: 47.99rem) {
+@include bp.down(md) {
     .my_experience {
         --date-column: 0px;
         --rail: 0.55rem;

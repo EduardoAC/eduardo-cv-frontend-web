@@ -44,9 +44,9 @@ $control-radius: 0.5rem;
 }
 
 @mixin container {
-  --factory-gutter: clamp(1.125rem, 5vw, 2rem);
+  --factory-gutter: var(--page-gutter);
   box-sizing: border-box;
-  inline-size: min(calc(100% - 2 * var(--factory-gutter)), 73rem);
+  inline-size: min(calc(100% - 2 * var(--factory-gutter)), var(--page-frame));
   max-inline-size: none;
   min-inline-size: 0;
   margin-inline: auto;

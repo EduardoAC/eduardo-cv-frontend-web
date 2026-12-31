@@ -1,3 +1,4 @@
+@use '../../styles/utilities/breakpoints' as bp;
 // Editorial card anatomy shared by the blog archive and Software Factory reference cards.
 // Feature lists own layout, media and tags; this module owns only the card itself.
 
@@ -99,7 +100,7 @@
   width: fit-content;
 }
 
-@media (max-width: 768px) {
+@include bp.down(md) {
   .typography {
     --blog-card-summary-size: var(--font-size-card-body);
   }

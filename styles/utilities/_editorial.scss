@@ -121,6 +121,23 @@
 }
 
 
+// The shared page frame (tokens in snap-components spacing).
+@mixin page-frame($max: var(--page-frame)) {
+  inline-size: min(calc(100% - 2 * var(--page-gutter)), #{$max});
+  margin-inline: auto;
+}
+
+// Text beside an image, from the width where both fit. Pass $media-first when the image sits on
+// the left, so the text column keeps its three fifths.
+@mixin page-split($media-first: false) {
+  @if $media-first {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  } @else {
+    grid-template-columns: var(--page-split-columns);
+  }
+  column-gap: var(--page-split-gap);
+}
+
 // The site's type scale (tokens in snap-components typography). A page uses these for its title,
 // section and subsection headings, hero lead and metadata, so every route shares one hierarchy.
 @mixin page-title {

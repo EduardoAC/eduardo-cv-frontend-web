@@ -1,7 +1,8 @@
 @use '../../styles/utilities/editorial';
+@use '../../styles/utilities/breakpoints' as bp;
 
 .speaker {
-  --speaker-gutter: clamp(1.125rem, 5vw, 2rem);
+  --speaker-gutter: var(--page-gutter);
   --speaker-rule: var(--color-border-subtle);
 
   color: var(--color-text-primary);
@@ -58,7 +59,7 @@
 }
 
 .frame {
-  inline-size: min(calc(100% - 2 * var(--speaker-gutter)), 73rem);
+  inline-size: min(calc(100% - 2 * var(--speaker-gutter)), var(--page-frame));
   margin-inline: auto;
   padding-block-end: clamp(2.5rem, 6vw, 5rem);
 }
@@ -143,9 +144,12 @@
 
 @media (min-width: 54rem) {
   .intro {
-    grid-template-columns:
-      minmax(0, 1fr)
-      clamp(16rem, 32vw, 25rem);
+    @include editorial.page-split;
+  }
+
+  // The photo keeps its 25rem size and sits on the right edge of its two-fifths column.
+  .introPhoto {
+    justify-self: end;
   }
 
   .introByline {
@@ -520,12 +524,10 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--detail-section-gap);
-  max-inline-size: 66.25rem;
   padding-block-start: clamp(1rem, 2.2vw, 1.75rem);
 
   :is(.sectionHeading, .context, .resources) h2 {
     font-size: var(--font-size-heading3); line-height: var(--line-height-heading3); font-weight: var(--font-weight-section);
-    line-height: 1.3;
   }
 
   :is(.playbook, .takeaways, .resources, .notes) li { font: inherit; }
@@ -548,7 +550,7 @@
     line-height: var(--line-height-heading3);
     overflow-wrap: anywhere;
 
-    @media (min-width: 48rem) {
+    @include bp.up(md) {
       font-size: var(--font-size-heading2);
       line-height: var(--line-height-heading2);
     }
@@ -880,7 +882,7 @@
   }
 }
 
-@media (min-width: 48rem) {
+@include bp.up(md) {
   .featureLead:has(.featureArt) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr); }
   .selectedTalks > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -889,7 +891,7 @@
   .selectedTalks > ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-@media (max-width: 47.99rem) {
+@include bp.down(md) {
   .featureLead, .selectedTalk {
     padding: 0;
 

@@ -1,8 +1,9 @@
 @use '../../styles/utilities/editorial';
+@use '../../styles/utilities/breakpoints' as bp;
 
 .story {
-  --story-gutter: clamp(1.125rem, 5.6vw, 2rem);
-  --story-frame: 71rem;
+  --story-gutter: var(--page-gutter);
+  --story-frame: var(--page-frame);
   --story-gap: clamp(1.75rem, 4.4vw, 4rem);
   --story-surface: light-dark(
     color-mix(in srgb, var(--color-page-background-alt), var(--color-page-background) 15%),
@@ -343,14 +344,17 @@
   }
 }
 
-@media (min-width: 40rem) {
+@include bp.up(sm) {
   .timeline {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 54rem) {
-  .hero,
+  .hero {
+    @include editorial.page-split;
+  }
+
   .paths {
     grid-template-columns: minmax(0, 0.47fr) minmax(0, 0.53fr);
   }

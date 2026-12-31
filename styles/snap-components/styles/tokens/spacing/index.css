@@ -6,4 +6,16 @@
     --spacing-lg: 24px;
     --spacing-xl: 32px;
     --spacing-xxl: 40px;
+
+    /* Page frame: every page and the shared Container use one gutter and maximum width, so
+       headings and text start at the same edge on every route. Resume fills wide screens
+       (owner rule, 28 December 2026). */
+    --page-gutter: clamp(1.125rem, 5vw, 2rem);
+    --page-frame: 73rem;
+    --page-frame-wide: 86rem;
+
+    /* Text beside an image: the text column takes three fifths so it keeps a reading width,
+       and the image takes two fifths. */
+    --page-split-columns: minmax(0, 3fr) minmax(0, 2fr);
+    --page-split-gap: clamp(1.5rem, 4vw, 3rem);
 }

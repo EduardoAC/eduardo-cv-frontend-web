@@ -1,3 +1,4 @@
+@use '../styles/utilities/breakpoints' as bp;
 // Unified Profile Page Styles
 // Consolidates styles from frontend, backend, and software architect profile pages
 
@@ -59,7 +60,7 @@
   }
 
   // Responsive design
-  @media (min-width: 768px) {
+  @include bp.up(md) {
     h2 {
       text-align: left;
     }

@@ -1,5 +1,6 @@
 @use '../../styles/utilities' as utilities;
 @use '../../styles/utilities/editorial';
+@use '../../styles/utilities/breakpoints' as bp;
 
 .section {
   @include utilities.section-base-enhanced;
@@ -72,10 +73,8 @@
   }
 }
 
-@media (min-width: 48rem) {
+@include bp.up(md) {
   .layout {
-    grid-template-columns:
-      minmax(0, 1.15fr)
-      minmax(0, 1fr);
+    @include editorial.page-split;
   }
 }
