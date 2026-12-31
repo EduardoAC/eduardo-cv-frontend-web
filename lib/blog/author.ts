@@ -185,7 +185,7 @@ export const getBlogAuthorStructuredData = (baseUrl: string = DEFAULT_BASE_URL) 
     '@type': 'ProfilePage',
     '@id': `${author.url}#profile`,
     url: author.url,
-    name: `Blog author | ${author.name}`,
+    name: `Technical author | ${author.name}`,
     description: author.description,
     mainEntity: getBlogAuthorPerson(baseUrl),
   };
