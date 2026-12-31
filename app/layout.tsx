@@ -10,9 +10,9 @@ import {
   DARK_THEME_COLOR,
   LIGHT_THEME_COLOR,
   THEME_ATTRIBUTE,
-  THEME_INIT_SCRIPT_SRC,
   THEME_STORAGE_KEY,
 } from '../lib/theme'
+import { THEME_INIT_SCRIPT } from '../lib/theme-init-script'
 import '../styles/snap-components/snap-components-optimized.css'
 import '../styles/main.scss'
 import './components.scss'
@@ -56,10 +56,8 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        <link rel="preload" href={THEME_INIT_SCRIPT_SRC} as="script" />
-        {/* Theme overrides must run before hydration to avoid flashing an explicit user preference. */}
-        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
-        <script src={THEME_INIT_SCRIPT_SRC}></script>
+        {/* Theme overrides must run before first paint to avoid flashing an explicit user preference. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         {/* A literal tag: a page's own metadata.alternates would replace metadata.alternates.types. */}
         <link rel="alternate" type="application/rss+xml" title={BLOG_FEED_TITLE} href={BLOG_FEED_PATH} />
       </head>

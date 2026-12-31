@@ -6,7 +6,6 @@ export const THEME_ATTRIBUTE = 'data-theme'
 export const DEFAULT_THEME_PREFERENCE: ThemePreference = 'system'
 export const DARK_THEME_COLOR = '#303030'
 export const LIGHT_THEME_COLOR = '#f3f5f7'
-export const THEME_INIT_SCRIPT_SRC = '/theme-init.js'
 export const THEME_CHANGE_EVENT = 'eduardoac:theme-change'
 const EXPLICIT_THEME_META_SELECTOR = 'meta[name="theme-color"][data-explicit-theme-color]'
 

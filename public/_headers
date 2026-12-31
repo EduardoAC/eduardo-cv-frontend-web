@@ -4,9 +4,6 @@
   Cloudflare-CDN-Cache-Control: no-store
   Service-Worker-Allowed: /
 
-/theme-init.js
-  Cache-Control: public, max-age=0, must-revalidate
-
 /*.html
   Cache-Control: public, max-age=0, must-revalidate
 
