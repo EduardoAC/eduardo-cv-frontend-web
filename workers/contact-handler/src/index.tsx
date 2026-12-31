@@ -1,6 +1,7 @@
 import type { ExecutionContext } from '@cloudflare/workers-types';
 import {
   createSuccessResponse,
+  handlePreflight,
   isAllowedRequestOrigin,
   requireConfig,
   unavailable,
@@ -19,6 +20,9 @@ const isValidContactFields = (body: ContactRequest) =>
 
 export default {
   async fetch(request: Request, env: Env, _ctx: ExecutionContext): Promise<Response> {
+    const preflight = handlePreflight(request, env?.ALLOWED_ORIGIN);
+    if (preflight) return preflight;
+
     const origin = request.headers.get('Origin') || '';
     const configError = requireConfig(
       {

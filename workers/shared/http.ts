@@ -70,6 +70,20 @@ export function requireConfig(values: Record<string, unknown>, origin: string, i
   return unavailable(origin, isAllowedOrigin);
 }
 
+/**
+ * Answers the browser's CORS preflight. Call it before the configuration check: a preflight
+ * that fails is reported by the browser as a CORS error, which hides the Worker's real answer.
+ * It needs no secret and sends nothing.
+ */
+export function handlePreflight(request: Request, allowedOrigin?: string): Response | null {
+  if (request.method !== 'OPTIONS') return null;
+  const origin = request.headers.get('Origin') || '';
+  return new Response(null, {
+    status: 200,
+    headers: { ...createCorsHeaders(origin, isAllowedRequestOrigin(origin, allowedOrigin)), 'Access-Control-Max-Age': '86400' },
+  });
+}
+
 type RequestCheck = { isValid: true; origin: string; isAllowedOrigin: boolean } | { isValid: false; response: Response };
 
 export function validateRequest(request: Request, allowedOrigin: string): RequestCheck {
@@ -81,15 +95,8 @@ export function validateRequest(request: Request, allowedOrigin: string): Reques
   });
 
   if (request.method === 'GET') return notAllowed(403);
-  if (request.method === 'OPTIONS') {
-    return {
-      isValid: false,
-      response: new Response(null, {
-        status: 200,
-        headers: { ...createCorsHeaders(origin, isAllowedOrigin), 'Access-Control-Max-Age': '86400' },
-      }),
-    };
-  }
+  const preflight = handlePreflight(request, allowedOrigin);
+  if (preflight) return { isValid: false, response: preflight };
   if (request.method !== 'POST') return notAllowed(405);
   if (!isAllowedOrigin) return notAllowed(403);
   return { isValid: true, origin, isAllowedOrigin };
