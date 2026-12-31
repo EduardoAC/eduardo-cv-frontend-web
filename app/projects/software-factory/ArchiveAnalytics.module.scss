@@ -1,4 +1,5 @@
 @use 'factory-design' as design;
+@use '../../../styles/utilities/breakpoints' as bp;
 
 .summary {
   display: grid;
@@ -94,7 +95,7 @@
 // Same height as the plot plus its date row, so switching to an empty cohort does not move the content below.
 .plotEmpty { display: grid; place-items: center; block-size: calc(clamp(7.5rem, 20vw, 11rem) + 0.5rem + 1.2rem); margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-meta); }
 .statusSlot { min-block-size: calc(0.95rem * 1.5 * 2); }
-@media (max-width: 800px) { .statusSlot { min-block-size: calc(0.95rem * 1.5 * 3); } }
+@include bp.down(md) { .statusSlot { min-block-size: calc(0.95rem * 1.5 * 3); } }
 .visuallyHidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 // Status text starts clear of the filters above it.
 .trend .controls + p { margin-block-start: 1rem; }
@@ -188,7 +189,7 @@
   .plotEmpty { block-size: calc(clamp(7.5rem, 20vw, 11rem) + 0.5rem + 1.2rem); }
   .datasetStatus { min-block-size: 4rem; }
 
-  @media (max-width: 800px) { .datasetStatus { min-block-size: 6.5rem; } }
+  @include bp.down(md) { .datasetStatus { min-block-size: 6.5rem; } }
 }
 
 .datasetTrend .table {

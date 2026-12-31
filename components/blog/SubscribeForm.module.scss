@@ -1,5 +1,6 @@
 @use '../../styles/utilities' as utilities;
 @use '../../styles/utilities/editorial';
+@use '../../styles/utilities/breakpoints' as bp;
 
 .subscribeForm {
   background: linear-gradient(180deg, var(--color-surface-elevated), var(--color-surface));
@@ -45,7 +46,7 @@
   max-width: 100%;
   margin: 0;
 
-  @media (max-width: 600px) {
+  @include bp.down(sm) {
     flex-direction: column;
   }
 }

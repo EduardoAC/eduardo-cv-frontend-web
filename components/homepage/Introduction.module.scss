@@ -1,5 +1,6 @@
 @use '../../styles/utilities' as utilities;
 @use '../../styles/utilities/editorial';
+@use '../../styles/utilities/breakpoints' as bp;
 
 .introduction {
   position: relative;
@@ -95,7 +96,7 @@
     text-wrap: pretty;
   }
 
-  @media (min-width: 481px) {
+  @include bp.up(sm) {
     > img {
       object-position: center 55%;
     }
@@ -110,7 +111,7 @@
 .mobileHide {
   display: none !important;
 
-  @media (min-width: 601px) {
+  @include bp.up(sm) {
     display: revert !important;
   }
 }

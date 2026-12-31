@@ -1,4 +1,5 @@
 @use '../../styles/utilities/editorial';
+@use '../../styles/utilities/breakpoints' as bp;
 
 .archive {
   display: grid;
@@ -144,7 +145,7 @@
 }
 
 /* On phones the platform names label themselves, which keeps the tray on one line. */
-@media (max-width: 30rem) {
+@include bp.down(sm) {
   .filterGroup:first-child .filterLabel {
     position: absolute;
     inline-size: 1px;
@@ -204,7 +205,7 @@
   margin-inline-start: auto;
 
   // Below the filters on phones, the count reads from the left edge like the rest of the text.
-  @media (max-width: 43rem) { margin-inline-start: 0; flex-basis: 100%; }
+  @include bp.down(md) { margin-inline-start: 0; flex-basis: 100%; }
 }
 
 .count { font-size: var(--font-size-meta); }
@@ -281,7 +282,7 @@
   }
 
   // Keeps each tray on one line on phones.
-  @media (max-width: 30rem) {
+  @include bp.down(sm) {
     gap: 0.1rem;
 
     button { gap: 0.3rem; padding-inline: 0.45rem; font-size: var(--font-size-meta); }
@@ -290,6 +291,6 @@
 
 .reveal { justify-content: center; }
 
-@media (min-width: 43rem) {
+@include bp.up(md) {
   .archive { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

@@ -496,7 +496,7 @@
   }
 }
 
-@media (min-width: 64rem) {
+@include bp.up(lg) {
   .heroLayout {
     @include editorial.page-split;
     align-items: end;
@@ -529,7 +529,7 @@
   }
 }
 
-@media (min-width: 1280px) {
+@include bp.up(xl) {
   .featuredGrid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

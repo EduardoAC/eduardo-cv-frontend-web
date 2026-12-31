@@ -1,5 +1,6 @@
 @use './factory-design' as design;
 @use '../../../styles/utilities/editorial';
+@use '../../../styles/utilities/breakpoints' as bp;
 
 .panel {
   @include design.panel;
@@ -83,7 +84,7 @@ summary.row {
 .nested { margin-inline-start: 1.25rem; border-inline-start: 2px solid var(--color-border-subtle); }
 .nested > .row, .nested > details > .row, .nested > .metadata, .nested > details > .metadata { padding-inline-start: 0.75rem; }
 
-@media (max-width: 375px) {
+@include bp.down(sm) {
   .row { grid-template-columns: 1fr; }
   .nested { margin-inline-start: 0.6rem; }
   .counters { justify-content: start; text-align: start; }

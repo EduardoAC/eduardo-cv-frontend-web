@@ -152,7 +152,7 @@
   }
 }
 
-@media (min-width: 36rem) {
+@include bp.up(sm) {
   .destinations {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -169,7 +169,7 @@
   }
 }
 
-@media (min-width: 64rem) {
+@include bp.up(lg) {
   .destinations {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

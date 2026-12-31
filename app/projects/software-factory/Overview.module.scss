@@ -329,13 +329,13 @@ a.textAction {
   .directory { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (min-width: 1024px) {
+@include bp.up(lg) {
   .directory { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .analytics { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: start; }
   .overview .lessonCards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-@media (max-width: 540px) {
+@include bp.down(sm) {
   .compare { grid-template-columns: minmax(0, 1fr); }
 }
 

@@ -311,7 +311,7 @@
   padding: 0;
   list-style: none;
 
-  @media (min-width: 46rem) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @include bp.up(md) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
   li {
     display: grid;
@@ -325,7 +325,7 @@
 
   li + li { border-inline-start: 1px solid var(--color-border-subtle); }
 
-  @media (max-width: 45.999rem) {
+  @include bp.down(md) {
     li:nth-child(odd) { border-inline-start: 0; }
   }
 }
@@ -501,13 +501,13 @@
   .metrics div + div { border-inline-start: 1px solid var(--color-border-subtle); }
 }
 
-@media (min-width: 37rem) {
+@include bp.up(sm) {
   .helpGrid,
   .approachGrid,
   .articleGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (min-width: 43rem) {
+@include bp.up(md) {
   .booking {
     grid-template: 'copy illustration' auto / minmax(0, 1fr) clamp(9rem, 18vw, 252px);
     column-gap: clamp(1.25rem, 2.5vw, 2rem);
@@ -523,7 +523,7 @@
   .bookingMedia { max-inline-size: 252px; }
 }
 
-@media (min-width: 54rem) {
+@include bp.up(lg) {
   .hero:has(.heroMedia) { @include editorial.page-split; }
   .heroMedia { justify-self: end; }
   .storyCard { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; }

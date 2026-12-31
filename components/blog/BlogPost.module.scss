@@ -265,7 +265,7 @@
 }
 
 .blog-post-content :global(.cv-excerpts) {
-  @media (max-width: 56rem) {
+  @include bp.down(lg) {
     grid-template-columns: 1fr;
   }
 
@@ -288,7 +288,7 @@
 }
 
 .blog-post-content :global(.cv-comparison) {
-  @media (max-width: 45rem) {
+  @include bp.down(md) {
     grid-template-columns: 1fr;
     max-width: 25rem;
     margin-inline: auto;

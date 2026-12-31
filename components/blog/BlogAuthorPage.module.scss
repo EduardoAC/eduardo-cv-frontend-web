@@ -131,7 +131,7 @@
   gap: 1rem;
 }
 
-@media (max-width: 900px) {
+@include bp.down(lg) {
   .author-hero {
     grid-template-columns: 1fr;
   }

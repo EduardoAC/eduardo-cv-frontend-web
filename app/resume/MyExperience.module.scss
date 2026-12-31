@@ -641,7 +641,7 @@ $spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 }
 
-@media (min-width: 43rem) {
+@include bp.up(md) {
     .invitation {
         grid-template:
             'heading portrait' auto
@@ -699,7 +699,7 @@ $spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     @include utilities.visually-hidden;
 }
 
-@media (min-width: 54rem) {
+@include bp.up(lg) {
     .byline {
         flex-direction: row;
         flex-wrap: wrap;
@@ -714,7 +714,7 @@ $spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 // Wide screens: complementary work sits beside the introduction, where the space is free.
-@media (min-width: 70rem) {
+@include bp.up(xl) {
     .intro {
         grid-template-columns: minmax(0, 1fr) minmax(20rem, 28rem);
         column-gap: clamp(3rem, 5vw, 6rem);

@@ -296,7 +296,7 @@
   }
 }
 
-@media (min-width: 1180px) {
+@include bp.up(xl) {
   .topic-hub-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
