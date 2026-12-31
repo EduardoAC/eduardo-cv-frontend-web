@@ -1,9 +1,26 @@
+const fs = require('fs');
+const path = require('path');
+
 const speakerAppearances = require('../../content/speaker/appearances.json');
 const mentoringMedia = require('../../content/mentoring/media.json');
 const experienceMedia = require('../../content/experience/media.json');
 
 const siteImageVariantOptions = { outputSubdirectory: 'generated/site-images', variantName: 'site' };
 const speakerCoverWidths = [400, 640, 960, 1280];
+// Resume logos render in a 52 px tile; read them from the resume data so a new
+// employer logo gets its variants without a second list.
+const resumeLogoSources = [...new Set(Array.from(
+  fs.readFileSync(path.join(__dirname, '../../app/resume/data.ts'), 'utf8').matchAll(/\blogo(?:Dark)?: '([^']+)'/g),
+  (match) => match[1],
+))];
+const projectCardSources = [
+  '/images/SharonLogo-optimized-1280.webp',
+  '/images/eventBuddyLogo-optimized-1280.webp',
+  '/images/dreammakerfactory-optimized-1280.webp',
+  '/images/TuOcioPorfolio-optimized-1280.webp',
+  '/images/TrainersWoD-optimized-1280.webp',
+  '/images/proyectoAdoptame-optimized-1280.webp',
+];
 const speakerCoverImages = ({ deck, cover, recording }) => ({
   opening: deck?.slides[0]?.preview,
   cover,
@@ -34,6 +51,18 @@ const SITE_IMAGE_SPECS = [
     widths: [80, 120, 160, 245, 340, 432],
     usage: 'speaker-invitation',
   },
+  {
+    source: '/images/speaker/eduardo-aparicio-cardenes-react-alicante-2026.webp',
+    widths: [400, 540, 720],
+    usage: 'speaker-intro',
+  },
+  {
+    source: '/images/projects/eduardo-aparicio-cardenes-projects-hero-image.webp',
+    widths: [400, 640, 768, 960, 1120],
+    usage: 'projects-hero',
+  },
+  ...projectCardSources.map((source) => ({ source, widths: [360, 540, 640, 768, 960], usage: 'project-card' })),
+  ...resumeLogoSources.map((source) => ({ source, widths: [60, 120, 180], usage: 'resume-logo' })),
   {
     source: '/images/introduction-image-1280-optimized-1280.webp',
     widths: [640, 768, 960, 1200, 1280],

@@ -131,7 +131,7 @@ Lost Pixel is opt-in. Run `npm run test:visual` against an existing export. It s
 - Archive and tag routes are generated from shared logic in `lib/blog/archive.ts`. The current rules are `8` posts per archive page and a minimum of `2` posts before a tag gets its own archive.
 - Blog pages emit canonical URLs, Open Graph and Twitter metadata, JSON-LD, reading time, table-of-contents data, and related post links.
 - `app/sitemap.ts`, `app/robots.ts`, and `app/manifest.ts` keep discoverability assets inside the application build.
-- `postbuild` generates the service worker and speaking redirects, then verifies the exported blog and speaking routes. See the [speaking publishing contract](docs/speaker-quality-contract.md) for checks and the dry-run migration workflow.
+- `postbuild` generates the service worker and speaking redirects, then verifies the exported blog and speaking routes. It also fails when a local image over 20 KB is served at every `srcset` width, which means its source is missing from `scripts/lib/site-image-config.js` and phones would download the desktop file. See the [speaking publishing contract](docs/speaker-quality-contract.md) for checks and the dry-run migration workflow.
 - Sentry and Google Analytics are already wired into the application shell.
 
 ## Deployment
