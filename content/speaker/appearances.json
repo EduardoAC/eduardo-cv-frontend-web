@@ -2159,6 +2159,7 @@
       "conclusion": "Build for the devices, connections and customer journeys the system actually has to support. Measure again before deciding what to change next.",
       "relatedArticles": [
         "critical-path-principles-for-web-performance",
+        "remove-blocking-work-for-critical-path-in-spas-web-performance",
         "when-android-webview-breaks-first-oversized-cookies-redirects-and-a-silent-400"
       ],
       "introduction": "In Brazil, customers were waiting around 16 seconds at P90 before they could use our payment iframe. At React Alicante, I shared how we investigated that experience, challenged the application's startup dependencies and progressively moved work away from the customer’s critical path.",
