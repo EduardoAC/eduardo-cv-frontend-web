@@ -45,6 +45,9 @@ jobs:
       - name: Run ESLint compatibility rules
         run: npm run lint:compat
 
+      - name: Check unused files, exports and dependencies
+        run: npm run knip
+
       - name: Typecheck the Workers
         run: npm run worker:typecheck
 

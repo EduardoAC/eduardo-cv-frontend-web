@@ -251,6 +251,7 @@ const runFast = (checks = []) =>
   together([
     script('format:check'),
     script('lint:native'),
+    script('knip'),
     ...checks.map((name) => script(name)),
   ])
 
@@ -326,6 +327,7 @@ async function full(deploy) {
       script('format:check'),
       script('lint:native'),
       script('lint:compat'),
+      script('knip'),
       script('worker:typecheck'),
       script('test:service-worker'),
       script('test:factory'),

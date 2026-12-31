@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "next dev --webpack",
+    "prepare": "git rev-parse --git-dir >/dev/null 2>&1 && git config core.hooksPath .githooks || true",
     "predev": "node scripts/generate-site-image-manifest.js && node scripts/generate-blog-manifest.js",
     "prebuild": "node scripts/factory-telemetry.mjs --validate-public && node scripts/factory/archive-projection.mjs --check && node scripts/factory/check-analytics-release.mjs && node scripts/factory/evolution-inventory.mjs --check && node scripts/factory/evolution-projection.mjs --check && node scripts/factory/execution-breakdown-projection.mjs --check && node scripts/generate-site-image-manifest.js && node scripts/generate-blog-manifest.js && node scripts/validate-blog-content.js && node scripts/validate-image-delivery.js && node scripts/validate-speaker-content.js",
     "postbuild": "node scripts/generate-sw.js && node scripts/generate-speaker-redirects.js && node scripts/verify-blog-output.js && npm run speaker:verify",
