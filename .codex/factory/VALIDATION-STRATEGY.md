@@ -24,6 +24,8 @@ Run `npm run format:check` for managed factory configuration. Keep the checked p
 
 Use `lint:native` for fast feedback and `lint` for both passes. Oxlint covers app, scripts, tests and Workers; allow only `node:test` registration calls as known-safe floating promises. Compare effective ESLint rules and options before and after a lint migration, including configured component aliases such as Next Image. Keep framework and React compatibility rules and check a deliberate violation for each changed risk, including type-aware rules.
 
+Run `npm run knip` for unused files, exports and dependencies. Add a `knip.jsonc` entry only for a file no plugin can see, such as an owner-run CLI, a file read from disk or one served by URL, and say why beside it. Remove or keep a reported file by owner decision; never add an entry or ignore rule just to clear a finding. Knip reads across files, so it runs without its cache.
+
 Run both native TypeScript projects for canonical type checking. Keep Worker sources outside the app project and let Next own the ignored declaration it generates. CI can use the app command after its own successful build. Retain the JavaScript compiler API while Next.js or ESLint require it. Measure preparation separately and replay project-specific type errors.
 
 ## Test runner selection
