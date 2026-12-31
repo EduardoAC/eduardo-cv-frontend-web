@@ -214,14 +214,6 @@
   }
 }
 
-.externalIndicator {
-  flex-shrink: 0;
-
-  color: var(--color-text-secondary);
-  font-size: 0.875rem;
-  line-height: 1;
-}
-
 @include bp.up(md) {
   .profileList {
     grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -314,14 +314,6 @@ a:hover {
   text-decoration: underline;
 }
 
-.footer .footer-external-icon {
-  flex-shrink: 0;
-
-  color: inherit;
-  font-size: 0.75rem;
-  line-height: 1;
-}
-
 /* Footer keyboard accessibility */
 
 .footer .footer-author:focus-visible,
