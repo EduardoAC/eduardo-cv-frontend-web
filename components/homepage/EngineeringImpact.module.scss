@@ -30,9 +30,7 @@
   h2 {
     margin: 0;
     color: var(--color-text-heading);
-    font-size: clamp(1.65rem, 1.38rem + 1.2vw, 2.6rem);
-    line-height: 1.17;
-    letter-spacing: -0.035em;
+    @include editorial.section-title;
     text-align: start;
     text-wrap: balance;
   }
@@ -41,7 +39,7 @@
     margin: 0;
     padding: 0;
     color: var(--color-text-secondary);
-    font-size: clamp(1rem, 0.96rem + 0.31vw, 1.125rem);
+    font-size: var(--font-size-body1);
     line-height: 1.6;
     text-align: start;
     text-indent: 0;
@@ -57,7 +55,7 @@
     padding: 0;
 
     color: var(--color-text-heading);
-    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+    font-size: var(--font-size-body1);
     font-weight: var(--font-weight-semibold);
     line-height: 1.5;
 
@@ -147,7 +145,7 @@
     padding: 0;
 
     color: var(--color-text-secondary);
-    font-size: 0.9375rem;
+    font-size: 1rem;
     line-height: 1.55;
 
     text-align: start;

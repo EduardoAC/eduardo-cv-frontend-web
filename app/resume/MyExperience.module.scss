@@ -22,14 +22,11 @@
 
     h1, h2, h3 {
         color: var(--color-text-heading);
-        letter-spacing: -0.035em;
-        line-height: 1.15;
-        text-wrap: pretty;
         text-align: start;
     }
 
     h2 {
-        font-size: clamp(1.65rem, 1.38rem + 1.15vw, 2.6rem);
+        @include editorial.section-title;
     }
 
     a {
@@ -68,7 +65,7 @@
     min-inline-size: 0;
 
     h1 {
-        font-size: clamp(2.25rem, 1.5rem + 2.5vw, 3.65rem);
+        @include editorial.page-title;
     }
 }
 
@@ -76,7 +73,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.15rem 0.65rem;
-    font-size: clamp(0.85rem, 0.78rem + 0.35vw, 1rem);
+    font-size: var(--font-size-card-body);
     line-height: 1.45;
 
     p:first-child {
@@ -87,8 +84,8 @@
 
 .intro_copy {
     max-inline-size: 68ch;
-    font-size: clamp(0.95rem, 0.88rem + 0.3vw, 1.0625rem);
-    line-height: 1.65;
+    font-size: var(--font-size-body1);
+    line-height: var(--line-height-body1);
 
     p + p {
         margin-block-start: 0.75rem;
@@ -96,10 +93,7 @@
 }
 
 .my_experience .lead {
-    color: var(--color-text-heading);
-    font-weight: 600;
-    font-size: clamp(1.05rem, 0.95rem + 0.45vw, 1.3rem);
-    line-height: 1.45;
+    @include editorial.lead;
 }
 
 // Complementary work: speaking, writing and mentoring as three boxes beside the résumé rather
@@ -112,7 +106,7 @@
 
     .my_experience & h2 {
         color: var(--color-text-secondary);
-        font-size: 0.95rem;
+        font-size: 1rem;
         font-weight: 600;
         letter-spacing: 0;
     }
@@ -149,7 +143,7 @@
 
 .complementary_page {
     color: var(--color-link);
-    font-size: 0.9rem;
+    font-size: 0.875rem;
     font-weight: 600;
     text-underline-offset: 0.2em;
 }
@@ -163,7 +157,7 @@
 }
 
 .complementary_label {
-    font-size: 0.9rem;
+    font-size: 0.875rem;
     line-height: 1.35;
 }
 
@@ -187,7 +181,7 @@
         border-radius: 0.45rem;
         color: var(--color-text-secondary);
         font: inherit;
-        font-size: 0.9rem;
+        font-size: 0.875rem;
         font-weight: 600;
         cursor: pointer;
 
@@ -210,7 +204,7 @@
 .view_switch_label {
     padding-inline: 0.6rem 0.35rem;
     color: var(--color-text-secondary);
-    font-size: 0.85rem;
+    font-size: 0.875rem;
 }
 
 // Short view: two or three highlights per role replace its full description; technologies stay.
@@ -284,7 +278,7 @@ ul.highlights {
     span:not(.visually_hidden) {
         padding: 0.2rem 0.55rem;
         border-radius: 4px;
-        font-size: 0.85rem;
+        font-size: 0.875rem;
         font-weight: 700;
         white-space: nowrap;
         font-variant-numeric: tabular-nums;
@@ -378,10 +372,10 @@ ul.highlights {
 }
 
 .my_experience .role_title {
-    font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem);
+    font-size: var(--font-size-heading3); line-height: var(--line-height-heading3); font-weight: var(--font-weight-section);
     font-weight: var(--font-weight-semibold);
     line-height: 1.3;
-    letter-spacing: -0.01em;
+    letter-spacing: var(--letter-spacing-heading);
 
     // Title links look like links: a quiet underline that strengthens on hover.
     a {
@@ -423,7 +417,7 @@ ul.highlights {
 
 .position {
     margin-block-start: 0.15rem;
-    font-size: 1.02rem;
+    font-size: 1rem;
     line-height: 1.4;
 }
 
@@ -447,7 +441,7 @@ ul.highlights {
 // Technologies close each role in one line, so short roles keep no empty column beside them.
 .technologies {
     margin-block-start: 0.85rem;
-    font-size: 0.95rem;
+    font-size: 1rem;
     line-height: 1.6;
 }
 
@@ -624,7 +618,7 @@ $spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
     h2 {
         grid-area: heading;
-        font-size: clamp(1.38rem, 1.16rem + 0.8vw, 1.95rem);
+        font-size: var(--font-size-heading3); line-height: var(--line-height-heading3); font-weight: var(--font-weight-section);
         font-weight: var(--font-weight-bold);
     }
 
@@ -664,7 +658,7 @@ $spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 .invitation_copy {
     grid-area: copy;
     max-inline-size: 68ch;
-    font-size: 0.94rem;
+    font-size: 1rem;
     line-height: 1.55;
 
     p {
@@ -775,10 +769,6 @@ $spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
     .intro {
         gap: 0.6rem;
-
-        h1 {
-            font-size: 2rem;
-        }
     }
 
     .intro_copy {
@@ -807,7 +797,7 @@ $spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
     .complementary_page,
     .complementary_label {
-        font-size: 0.85rem;
+        font-size: 0.875rem;
     }
 
     .view_switch button {

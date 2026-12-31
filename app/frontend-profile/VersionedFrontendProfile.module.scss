@@ -53,10 +53,8 @@
 
   .hero_title {
     margin: 0;
-    font-size: clamp(2.6rem, 6vw, 3.4rem);
-    line-height: 1.05;
+    @include editorial.page-title;
     color: var(--color-text-heading);
-    letter-spacing: -0.01em;
   }
 
   @media (max-width: 959px) {
@@ -69,7 +67,7 @@
   align-self: flex-start;
   padding: 6px 16px;
   border-radius: 999px;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   background: var(--color-surface-subtle-strong);
@@ -96,7 +94,7 @@
 
 .hero_release {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 1rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--color-text-secondary);
@@ -179,7 +177,7 @@
 }
 
 .version_panel_label {
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-text-secondary);
@@ -237,12 +235,12 @@
 }
 
 .version_link_label {
-  font-size: 0.95rem;
+  font-size: 1rem;
   color: inherit;
 }
 
 .version_link_release {
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   color: inherit;
   opacity: 0.7;
 }
@@ -295,7 +293,7 @@
     margin: 0;
     color: var(--color-text-primary);
     font-weight: 700;
-    letter-spacing: -0.01em;
+    letter-spacing: var(--letter-spacing-heading);
   }
 
   p {
@@ -352,7 +350,7 @@
     align-items: center;
     gap: 12px;
     color: var(--color-text-primary);
-    font-size: 1.05rem;
+    font-size: 1rem;
     letter-spacing: 0.02em;
   }
 }
@@ -372,7 +370,7 @@
 .tech_group_intro {
   margin: 0;
   color: var(--color-text-secondary);
-  font-size: 0.95rem;
+  font-size: 1rem;
 }
 
 .tech_badge_grid {
@@ -392,7 +390,7 @@
   border-radius: 999px;
   background: var(--color-surface-subtle-strong);
   color: var(--color-text-primary);
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   line-height: 1.2;
   text-decoration: none;
   transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;

@@ -2,10 +2,11 @@
 // Feature lists own layout, media and tags; this module owns only the card itself.
 
 .typography {
-  --blog-card-title-size: clamp(1.6rem, 2.8vw, 2rem);
-  --blog-card-summary-size: 1.0625rem;
-  --blog-card-summary-line-height: 1.7;
-  --blog-card-meta-size: 0.9375rem;
+  // Card titles sit one step below a section heading, so a list reads as items of its section.
+  --blog-card-title-size: var(--font-size-heading3);
+  --blog-card-summary-size: var(--font-size-body1);
+  --blog-card-summary-line-height: var(--line-height-body1);
+  --blog-card-meta-size: var(--font-size-meta);
 }
 
 .card {
@@ -39,8 +40,10 @@
   margin: 0;
   color: var(--color-text-primary);
   font-size: var(--blog-card-title-size);
-  line-height: 1.12;
-  text-wrap: pretty;
+  font-weight: var(--font-weight-section);
+  line-height: var(--line-height-heading3);
+  letter-spacing: var(--letter-spacing-heading);
+  text-wrap: balance;
 }
 
 .titleLink {
@@ -90,7 +93,7 @@
 
 .readMore {
   color: var(--color-link);
-  font-size: 0.95rem;
+  font-size: 1rem;
   line-height: 1.5;
   font-weight: 600;
   width: fit-content;
@@ -98,8 +101,6 @@
 
 @media (max-width: 768px) {
   .typography {
-    --blog-card-title-size: 1.45rem;
-    --blog-card-summary-size: 1rem;
-    --blog-card-meta-size: 0.875rem;
+    --blog-card-summary-size: var(--font-size-card-body);
   }
 }

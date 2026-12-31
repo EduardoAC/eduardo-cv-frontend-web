@@ -10,7 +10,7 @@
 
   table {
     width: 100%;
-    font-size: 0.9375rem;
+    font-size: 1rem;
     line-height: 1.55;
     color: var(--color-text-primary);
   }
@@ -54,7 +54,7 @@
   min-inline-size: 0;
   padding: clamp(0.85rem, 2.4vw, 1.6rem);
   color: var(--color-text-primary);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1.5;
 
   > div { margin: 0; }
@@ -100,6 +100,6 @@
 
 .catalogueStatus {
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   color: var(--color-text-secondary);
 }

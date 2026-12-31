@@ -28,8 +28,8 @@
   gap: 0.8rem;
   align-items: center;
 
-  h3 { font-size: 1.09rem; }
-  p { margin-block-start: 0.15rem; font-size: 0.9rem; line-height: 1.4; }
+  h3 { font-size: 1.125rem; }
+  p { margin-block-start: 0.15rem; font-size: 0.875rem; line-height: 1.4; }
 }
 
 .avatar {
@@ -137,7 +137,7 @@
 }
 
 .filterLabel {
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--color-text-heading);
 }
@@ -160,7 +160,7 @@
   align-items: center;
   gap: 0.45rem;
   color: var(--color-text-secondary);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
 
   select {
     min-block-size: calc(3.15rem + 2px);
@@ -170,7 +170,7 @@
     border-radius: 0.6rem;
     color: var(--color-text-heading);
     font: inherit;
-    font-size: 0.9rem;
+    font-size: 0.875rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
@@ -253,7 +253,7 @@
     border-radius: 0.45rem;
     color: var(--color-text-secondary);
     font: inherit;
-    font-size: 0.9rem;
+    font-size: 0.875rem;
     font-weight: 600;
     line-height: 2.25rem;
     cursor: pointer;

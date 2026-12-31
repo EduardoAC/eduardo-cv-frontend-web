@@ -11,7 +11,7 @@
   text-align: start;
 
   :is(h1, h2, h3) {
-    letter-spacing: -0.035em;
+    letter-spacing: var(--letter-spacing-heading);
     line-height: 1.15;
     text-align: start;
   }
@@ -38,7 +38,7 @@
 }
 
 .page :where(p) {
-  font-size: clamp(0.98rem, 0.22vw + 0.94rem, 1.06rem);
+  font-size: 1rem;
   line-height: 1.7;
   letter-spacing: 0;
   font-family: inherit;
@@ -90,7 +90,7 @@
 .eyebrow {
   margin: 0;
   color: var(--color-text-secondary);
-  font-size: 0.76rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.085em;
   text-transform: uppercase;
@@ -126,25 +126,21 @@
   margin: 0;
   color: var(--color-text-heading);
   max-inline-size: 100%;
-  font-size: clamp(2rem, 1.4rem + 2vw, 3rem);
-  text-wrap: balance;
+  @include editorial.page-title;
 }
 
 .subtitle {
   max-inline-size: 61ch;
   margin: 0;
-  color: var(--color-text-heading);
-  font-size: clamp(1.05rem, 0.98rem + 0.25vw, 1.2rem);
-  font-weight: 500;
-  line-height: 1.6;
+  @include editorial.lead;
 }
 
 .lead {
   max-inline-size: 66ch;
   margin: 0;
   color: var(--color-text-secondary);
-  font-size: clamp(1rem, 0.94rem + 0.25vw, 1.125rem);
-  line-height: 1.65;
+  font-size: var(--font-size-body1);
+  line-height: var(--line-height-body1);
 }
 
 .heroActions,
@@ -183,7 +179,7 @@
 .jumpNavIntro {
   margin: 0;
   color: var(--color-text-secondary);
-  font-size: 0.92rem;
+  font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.4;
 }
@@ -228,7 +224,7 @@
 .sectionTitle {
   margin: 0;
   color: var(--color-text-heading);
-  font-size: clamp(1.65rem, 1.38rem + 1.15vw, 2.6rem);
+  @include editorial.section-title;
 }
 
 .sectionIntro {
@@ -378,14 +374,14 @@
 .cardTitle {
   margin: 0;
   color: var(--color-text-heading);
-  font-size: clamp(1.22rem, 1.04rem + 0.62vw, 1.65rem);
+  font-size: var(--font-size-heading3); line-height: var(--line-height-heading3); font-weight: var(--font-weight-section);
   text-wrap: pretty;
 }
 
 .cardSummary {
   margin: 0;
   color: var(--color-text-secondary);
-  font-size: clamp(0.95rem, 0.9rem + 0.25vw, 1.02rem);
+  font-size: 1rem;
   line-height: 1.6;
 }
 
@@ -412,7 +408,7 @@
 
 .writingLink {
   color: var(--color-text-heading);
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 700;
   line-height: 1.35;
   text-decoration: underline;
@@ -477,7 +473,7 @@
 .ctaTitle {
   margin: 0;
   color: var(--color-text-heading);
-  font-size: clamp(1.65rem, 1.38rem + 1.15vw, 2.6rem);
+  @include editorial.section-title;
 }
 
 .ctaBody {

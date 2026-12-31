@@ -1,3 +1,5 @@
+@use '../../styles/utilities/editorial';
+
 .story {
   --story-gutter: clamp(1.125rem, 5.6vw, 2rem);
   --story-frame: 71rem;
@@ -9,8 +11,8 @@
 
   background: var(--color-page-background);
   color: var(--color-text-primary);
-  font-size: clamp(1.0625rem, 0.99rem + 0.18vw, 1.125rem);
-  line-height: 1.68;
+  font-size: var(--font-size-body1);
+  line-height: var(--line-height-body1);
   text-align: start;
 
   :where(h1, h2, h3, p, figure) {
@@ -26,17 +28,17 @@
   h2,
   h3 {
     color: var(--color-text-heading);
-    letter-spacing: -0.035em;
+    letter-spacing: var(--letter-spacing-heading);
     line-height: 1.13;
   }
 
   h1 {
     max-inline-size: 15ch;
-    font-size: clamp(2rem, 1.75rem + 2vw, 3.625rem);
+    @include editorial.page-title;
   }
 
   h2 {
-    font-size: clamp(1.78125rem, 1.47rem + 0.95vw, 2.5rem);
+    @include editorial.section-title;
   }
 
   p {
@@ -101,9 +103,7 @@
 
 .story .lead {
   margin-block: clamp(1rem, 2.1vw, 1.45rem) 1.15rem;
-  color: var(--color-text-heading);
-  font-size: clamp(1.23rem, 1.1rem + 0.75vw, 1.75rem);
-  line-height: 1.32;
+  @include editorial.lead;
 }
 
 .story .kicker {
@@ -148,7 +148,7 @@
   font-size: clamp(1.3rem, 1.11rem + 0.65vw, 1.75rem);
   font-weight: var(--font-weight-semibold);
   line-height: 1.42;
-  letter-spacing: -0.017em;
+  letter-spacing: var(--letter-spacing-heading);
 }
 
 .paired {
@@ -175,7 +175,7 @@
 
   h2 {
     margin-block-end: 0.5rem;
-    font-size: clamp(1.375rem, 1.23rem + 0.4vw, 1.625rem);
+    @include editorial.subsection-title;
     text-align: center;
   }
 }
@@ -199,7 +199,7 @@
   .nin {
     align-self: end;
     color: var(--color-text-heading);
-    font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.25rem);
+    font-size: var(--font-size-body1);
   }
 
   p {
@@ -302,14 +302,14 @@
 
   .period {
     color: var(--color-text-secondary);
-    font-size: 0.8rem;
+    font-size: 0.8125rem;
     font-weight: var(--font-weight-bold);
     letter-spacing: 0.04em;
     text-transform: uppercase;
   }
 
   h3 {
-    font-size: clamp(1.12rem, 1rem + 0.35vw, 1.35rem);
+    font-size: var(--font-size-heading3); line-height: var(--line-height-heading3); font-weight: var(--font-weight-section);
     margin-block: 0.45rem 0.55rem;
   }
 }

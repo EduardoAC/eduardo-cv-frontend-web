@@ -39,18 +39,13 @@
 
 .author-card-eyebrow {
   margin: 0;
-  color: var(--color-text-muted);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  @include editorial.label;
 }
 
 .author-card-name {
   margin: 0;
   color: var(--color-text-heading);
-  font-size: clamp(1.35rem, 2vw, 1.6rem);
-  line-height: 1.2;
+  @include editorial.subsection-title;
 }
 
 .author-card-role,
@@ -60,7 +55,7 @@
 }
 
 .author-card-role {
-  font-size: 0.96rem;
+  font-size: var(--font-size-card-body);
   font-weight: 600;
 }
 

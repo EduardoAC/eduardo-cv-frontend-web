@@ -18,22 +18,19 @@
 
   h1, h2, h3, h4 {
     color: var(--color-text-heading);
-    letter-spacing: -0.035em;
-    line-height: 1.15;
-    text-wrap: pretty;
     text-align: start;
   }
 
   h1 {
-    font-size: clamp(2.25rem, 1.65rem + 3.2vw, 4.65rem);
+    @include editorial.page-title;
   }
 
   h2 {
-    font-size: clamp(1.65rem, 1.38rem + 1.15vw, 2.6rem);
+    @include editorial.section-title;
   }
 
   h3 {
-    font-size: clamp(1.22rem, 1.04rem + 0.62vw, 1.65rem);
+    @include editorial.subsection-title;
   }
 
   p {
@@ -82,7 +79,6 @@
 
 .introIdentity {
   h1 {
-    font-size: clamp(2.25rem, 1.5rem + 2.5vw, 3.65rem);
     margin-block-end: 0.5rem;
   }
 }
@@ -91,7 +87,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.15rem 0.65rem;
-  font-size: clamp(0.85rem, 0.78rem + 0.35vw, 1rem);
+  font-size: var(--font-size-card-body);
   line-height: 1.45;
 
   p:first-child {
@@ -106,8 +102,8 @@
 
 .introCopy {
   min-inline-size: 0;
-  font-size: clamp(0.9rem, 0.85rem + 0.25vw, 1rem);
-  line-height: 1.6;
+  font-size: var(--font-size-body1);
+  line-height: var(--line-height-body1);
 
   p + p {
     margin-block-start: 0.65rem;
@@ -120,10 +116,7 @@
 }
 
 .speaker .introLead {
-  color: var(--color-text-heading);
-  font-weight: 600;
-  font-size: clamp(1rem, 0.9rem + 0.35vw, 1.15rem);
-  line-height: 1.5;
+  @include editorial.lead;
 }
 
 .introPhoto {
@@ -142,7 +135,7 @@
 
   figcaption {
     color: var(--color-text-secondary);
-    font-size: 0.82rem;
+    font-size: 0.8125rem;
     line-height: 1.4;
     margin-block-start: 0.5rem;
   }
@@ -185,7 +178,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.65rem 0.9rem;
-  font-size: 0.95rem;
+  font-size: 1rem;
 }
 
 .textLink {
@@ -237,7 +230,7 @@
   display: grid;
   gap: 0.42rem;
   align-content: start;
-  font-size: clamp(0.9rem, 0.85rem + 0.25vw, 1.02rem);
+  font-size: 1rem;
   line-height: 1.5;
 
   h2, h3 {
@@ -252,8 +245,8 @@
     }
   }
 
-  h2 { font-size: clamp(1.15rem, 0.98rem + 0.85vw, 1.75rem); }
-  h3 { font-size: clamp(1.05rem, 0.96rem + 0.3vw, 1.25rem); }
+  h2 { font-size: var(--font-size-heading3); line-height: var(--line-height-heading3); font-weight: var(--font-weight-section); }
+  h3 { font-size: var(--font-size-body1); }
 }
 
 .previewActions {
@@ -270,7 +263,7 @@
 
   figcaption {
     color: var(--color-text-secondary);
-    font-size: 0.77rem;
+    font-size: 0.8125rem;
     margin-block-start: 0.35rem;
   }
 }
@@ -309,7 +302,7 @@
 .selectedTalks {
   margin-block-start: clamp(1.2rem, 3vw, 2rem);
 
-  h2 { font-size: clamp(1.3rem, 1rem + 1vw, 1.8rem); }
+  h2 { @include editorial.subsection-title; }
 
   > ul {
     display: grid;
@@ -343,7 +336,7 @@
 .credit {
   margin-block-start: 0.5rem;
   color: var(--color-text-secondary);
-  font-size: 0.82rem;
+  font-size: 0.8125rem;
 }
 
 .eventLine {
@@ -351,7 +344,7 @@
   gap: 0.1rem;
   line-height: 1.35;
   color: var(--color-text-secondary);
-  font-size: 0.84rem;
+  font-size: 0.8125rem;
 
   span {
     color: var(--color-text-heading);
@@ -386,7 +379,7 @@
 .filterField {
   display: grid;
   gap: 0.25rem;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   font-weight: 600;
   min-inline-size: 0;
 }
@@ -402,7 +395,7 @@
 
   &:disabled { opacity: 0.65; cursor: default; }
 }
-.filterStatus { font-size: 0.85rem; }
+.filterStatus { font-size: 0.875rem; }
 
 .resourceAvailability {
   display: flex;
@@ -416,7 +409,7 @@
     align-items: center;
     gap: 0.55rem;
     color: var(--color-text-secondary);
-    font-size: 0.85rem;
+    font-size: 0.875rem;
     line-height: 1.4;
   }
 
@@ -456,13 +449,13 @@
   h4 { font-size: 1rem; line-height: 1.35; }
   h4 a { color: inherit; }
 }
-.archiveDate > p + p { font-size: 0.8rem; }
+.archiveDate > p + p { font-size: 0.8125rem; }
 .archiveResources {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.3rem 0.85rem;
-  font-size: 0.86rem;
+  font-size: 0.875rem;
   &:empty { display: none; }
 }
 
@@ -488,7 +481,7 @@
 
   h2 {
     grid-area: heading;
-    font-size: clamp(1.38rem, 1.16rem + 0.8vw, 1.95rem);
+    font-size: var(--font-size-heading3); line-height: var(--line-height-heading3); font-weight: var(--font-weight-section);
     font-weight: var(--font-weight-bold);
   }
 }
@@ -503,7 +496,7 @@
 
 .invitationCopy {
   grid-area: copy;
-  font-size: 0.94rem;
+  font-size: 1rem;
   line-height: 1.55;
 
   p + p { margin-block-start: 0.65rem; }
@@ -531,7 +524,7 @@
   padding-block-start: clamp(1rem, 2.2vw, 1.75rem);
 
   :is(.sectionHeading, .context, .resources) h2 {
-    font-size: clamp(1.15rem, 1.02rem + 0.55vw, 1.55rem);
+    font-size: var(--font-size-heading3); line-height: var(--line-height-heading3); font-weight: var(--font-weight-section);
     line-height: 1.3;
   }
 
@@ -547,17 +540,25 @@
 
   .actions { gap: 0.45rem; }
 
+  // Talk pages lead with the recording, so the official title takes the subsection size on phones
+  // and the section size on wider screens, leaving the media above the fold
+  // (tests/speaker-browser.test.mjs).
   h1 {
-    font-size: clamp(1.35rem, 1.05rem + 1.2vw, 2.1rem);
-    line-height: 1.2;
+    font-size: var(--font-size-heading3);
+    line-height: var(--line-height-heading3);
     overflow-wrap: anywhere;
+
+    @media (min-width: 48rem) {
+      font-size: var(--font-size-heading2);
+      line-height: var(--line-height-heading2);
+    }
   }
 }
 
-.talkByline > p + p { font-size: 0.82rem; }
+.talkByline > p + p { font-size: 0.8125rem; }
 
 .talkPremise {
-  font-size: clamp(0.94rem, 0.9rem + 0.25vw, 1.06rem);
+  font-size: 1rem;
   line-height: 1.55;
 }
 
@@ -574,7 +575,7 @@
   margin-block-end: var(--detail-content-gap);
 
   a {
-    font-size: 0.88rem;
+    font-size: 0.875rem;
   }
 }
 
@@ -619,7 +620,7 @@
   display: grid;
   align-items: start;
   gap: 1rem clamp(1.25rem, 3vw, 2.25rem);
-  font-size: 0.96rem;
+  font-size: 1rem;
   line-height: 1.55;
 
   section h2 {
@@ -664,7 +665,7 @@
   gap: 0.95rem;
   padding-block-start: var(--detail-content-gap);
   border-block-start: 1px solid var(--speaker-rule);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   line-height: 1.5;
 }
 
@@ -716,9 +717,9 @@
   figcaption {
     display: grid;
     gap: 0.3rem;
-    font-size: 0.92rem;
+    font-size: 0.875rem;
 
-    h3 { font-size: clamp(1.02rem, 0.93rem + 0.35vw, 1.25rem); }
+    h3 { font-size: var(--font-size-body1); }
   }
 }
 
@@ -789,7 +790,7 @@
 
 .fileLabel {
   color: inherit;
-  font-size: 0.76rem;
+  font-size: 0.8125rem;
   font-weight: 500;
 }
 
@@ -833,7 +834,7 @@
   margin-block-start: 0.85rem;
   padding-block: 0.15rem;
   border-block: 1px solid var(--speaker-rule);
-  font-size: 0.92rem;
+  font-size: 0.875rem;
 
   summary {
     @include editorial.tag-disclosure-summary;
@@ -857,7 +858,7 @@
   }
 
   li + li { border-block-start: 1px solid var(--speaker-rule); }
-  li h3 { font-size: 1.03rem; }
+  li h3 { font-size: 1rem; }
   li p { margin-block-start: 0.25rem; }
 }
 

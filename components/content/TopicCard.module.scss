@@ -43,14 +43,14 @@
 }
 
 .card p {
-  font-size: 0.94rem;
+  font-size: 1rem;
   line-height: 1.5;
   margin-bottom: 0;
   color: var(--topic-card-body-color);
 }
 
 .card a {
-  font-size: 0.92rem;
+  font-size: 0.875rem;
   line-height: 1.35;
   color: var(--topic-card-link-color);
 }
@@ -80,7 +80,7 @@
 .title {
   margin: 0;
   color: var(--topic-card-title-color);
-  font-size: 1.05rem;
+  font-size: 1rem;
   line-height: 1.32;
   text-wrap: balance;
 }

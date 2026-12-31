@@ -50,7 +50,7 @@
 .eyebrow {
   margin: 0 0 0.75rem;
   color: var(--coming-soon-accent-text);
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -60,17 +60,14 @@
   margin: 0;
   max-width: 14ch;
   color: var(--color-text-heading);
-  font-size: clamp(2.5rem, 5vw, 4.1rem);
-  line-height: 1.05;
+  @include editorial.page-title;
   text-align: left;
 }
 
 .lead {
   margin: 1.25rem 0 0;
   max-width: 34rem;
-  color: var(--color-text-primary);
-  font-size: clamp(1.1rem, 2vw, 1.35rem);
-  line-height: 1.65;
+  @include editorial.lead;
   text-align: left;
 }
 
@@ -143,7 +140,7 @@
 .statusEyebrow {
   margin: 0 0 0.5rem;
   color: var(--coming-soon-accent);
-  font-size: 0.82rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -163,8 +160,8 @@
 
   h2 {
     margin: 0;
-    color: var(--color-text-primary);
-    font-size: clamp(1.9rem, 3vw, 2.4rem);
+    color: var(--color-text-heading);
+    @include editorial.section-title;
     text-align: left;
   }
 

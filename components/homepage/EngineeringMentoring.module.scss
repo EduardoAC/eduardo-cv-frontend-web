@@ -31,9 +31,7 @@
     margin: 0;
 
     color: var(--color-text-heading);
-    font-size: clamp(1.65rem, 1.38rem + 1.2vw, 2.6rem);
-    line-height: 1.17;
-    letter-spacing: -0.035em;
+    @include editorial.section-title;
 
     text-align: start;
     text-wrap: balance;
@@ -44,7 +42,7 @@
     padding: 0;
 
     color: var(--color-text-secondary);
-    font-size: clamp(1rem, 0.96rem + 0.31vw, 1.125rem);
+    font-size: var(--font-size-body1);
     line-height: 1.6;
 
     text-align: start;

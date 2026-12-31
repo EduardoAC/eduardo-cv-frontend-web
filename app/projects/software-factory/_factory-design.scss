@@ -1,11 +1,11 @@
 // Factory-local composition of the site's existing editorial design primitives.
 @use '../../../styles/utilities/editorial';
 
-// Detail titles never exceed the 3rem Blog archive heading used by the hub pages.
-$page-title: clamp(2.125rem, 1.65rem + 2vw, 3rem);
-$section-title: clamp(1.5rem, 1.25rem + 1vw, 2.125rem);
-$card-title: clamp(1.2rem, 1.1rem + 0.4vw, 1.4rem);
-$body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+// Factory titles and text use the site's shared type scale.
+$page-title: var(--font-size-heading1);
+$section-title: var(--font-size-heading2);
+$card-title: var(--font-size-heading3);
+$body-size: var(--font-size-body1);
 $body-line: 1.65;
 $card-gap: clamp(1rem, 1.8vw, 1.5rem);
 // Card and section tokens match the Mentoring page's cards and section rhythm.

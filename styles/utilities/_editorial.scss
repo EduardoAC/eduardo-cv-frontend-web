@@ -121,10 +121,61 @@
 }
 
 
+// The site's type scale (tokens in snap-components typography). A page uses these for its title,
+// section and subsection headings, hero lead and metadata, so every route shares one hierarchy.
+@mixin page-title {
+  font-size: var(--font-size-heading1);
+  line-height: var(--line-height-heading1);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-heading);
+  text-wrap: balance;
+}
+
+@mixin section-title {
+  font-size: var(--font-size-heading2);
+  line-height: var(--line-height-heading2);
+  font-weight: var(--font-weight-section);
+  letter-spacing: var(--letter-spacing-heading);
+  text-wrap: balance;
+}
+
+@mixin subsection-title {
+  font-size: var(--font-size-heading3);
+  line-height: var(--line-height-heading3);
+  font-weight: var(--font-weight-section);
+  letter-spacing: var(--letter-spacing-heading);
+  text-wrap: balance;
+}
+
+// The opening paragraph under a page title.
+@mixin lead {
+  color: var(--color-text-heading);
+  font-size: var(--font-size-lead);
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+// Dates, reading times, captions and other details beside the main text.
+@mixin meta {
+  font-size: var(--font-size-meta);
+  line-height: 1.5;
+}
+
+// A short sentence-case label above a heading. Use it only when it adds information the heading
+// does not carry, such as a status or the kind of item.
+@mixin label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-meta);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0;
+  line-height: 1.4;
+  text-transform: none;
+}
+
 @mixin archive-lead-type {
   color: var(--color-text-secondary);
-  font-size: 1.0625rem;
-  line-height: 1.7;
+  font-size: var(--font-size-body1);
+  line-height: var(--line-height-body1);
   // Caller declarations belong before the nested media rule.
   @content;
 

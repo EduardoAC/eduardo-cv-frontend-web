@@ -7,10 +7,15 @@
   --font-content: var(--font-family-sans);
 
   /* Font Sizes */
-  /* Page, section and subsection titles scale from 320px phones to their 1440px desktop size. */
+  /* One scale for every page: 18px body, 21px lead, 24px subsection, 36px section and 48px page
+     title at 1440px, scaling down from 320px phones (14, 18, 20, 26 and 32px). Use these tokens or
+     the matching editorial mixins instead of a page's own clamp(). */
   --font-size-heading1: clamp(2rem, 1.5rem + 1.75vw, 3rem);
-  --font-size-heading2: clamp(1.625rem, 1.3rem + 1.6vw, 2.5rem);
-  --font-size-heading3: clamp(1.375rem, 1.1rem + 1.1vw, 2rem);
+  --font-size-heading2: clamp(1.625rem, 1.3rem + 1.06vw, 2.25rem);
+  --font-size-heading3: clamp(1.25rem, 1.18rem + 0.36vw, 1.5rem);
+  --font-size-lead: clamp(1.125rem, 1.07rem + 0.28vw, 1.3125rem);
+  --font-size-card-body: 1rem;
+  --font-size-meta: 0.875rem;
   --font-size-heading4: 24px;
   --font-size-heading5: 20px;
   --font-size-heading6: 18px;
@@ -37,10 +42,13 @@
   /* Font Weights */
   --font-weight-regular: 400;
   --font-weight-semibold: 600;
+  --font-weight-section: 650;
   --font-weight-bold: 700;
 
   /* Letter Spacing */
   --letter-spacing-normal: 0;
   --letter-spacing-tight: -0.5px;
+  /* Headings tighten in proportion to their size, so a page title and a card title match. */
+  --letter-spacing-heading: -0.02em;
   --letter-spacing-wide: 0.5px;
 }

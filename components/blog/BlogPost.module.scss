@@ -1,3 +1,5 @@
+@use '../../styles/utilities/editorial';
+
 .blog-post-page {
   --blog-prose-size: 1.125rem;
   --blog-prose-size-mobile: 1rem;
@@ -16,7 +18,7 @@
   --blog-prose-toc-size: 0.95rem;
   --blog-prose-media-gap: 1.9rem;
   --blog-meta-size: 0.9375rem;
-  --blog-dek-size: clamp(1.125rem, 1.8vw, 1.25rem);
+  --blog-dek-size: var(--font-size-lead);
   --blog-post-title-size-mobile: clamp(2.2rem, 9vw, var(--font-size-heading1));
   --blog-post-title-line-height-mobile: 1.05;
   --blog-post-header-gap-mobile: 0.7rem;
@@ -328,23 +330,30 @@
   gap: 2rem;
 }
 
-.related-posts-header {
-  margin: 0 auto;
-}
-
+// Every closing section (share, author, related talks and posts) starts with a left-aligned
+// subsection heading, so the end of an article reads as one sequence.
 .related-posts-title {
   margin: 0;
   color: var(--color-text-heading);
+  @include editorial.subsection-title;
 }
 
 .related-posts {
   display: grid;
   gap: 1rem;
-}
 
-.related-posts-title {
-  font-size: 1.35rem;
-  line-height: 1.2;
+  > ul {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding-inline-start: 1.25rem;
+  }
+
+  > ul li {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-body1);
+    line-height: 1.6;
+  }
 }
 
 .related-posts-grid {
@@ -443,7 +452,7 @@
   }
 
   .blog-post-dek {
-    font-size: 1.0625rem;
+    font-size: 1.125rem;
     line-height: 1.55;
   }
 
