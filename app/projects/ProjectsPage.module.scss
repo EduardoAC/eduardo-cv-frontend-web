@@ -294,10 +294,12 @@
   --snap-tag-color: var(--color-text-heading);
 }
 
+// Status tags are neutral (hue is reserved for chart series): Live reads strongest, In Progress
+// sits on a plain surface, and Historic is the quietest.
 .statusTagLive {
-  --snap-tag-bg: var(--color-success-bg);
-  --snap-tag-border: var(--color-success-border);
-  --snap-tag-color: var(--color-success);
+  --snap-tag-bg: var(--color-surface-subtle-strong);
+  --snap-tag-border: var(--color-border-strong);
+  --snap-tag-color: var(--color-text-heading);
 }
 
 .statusTagOss {
@@ -307,9 +309,9 @@
 }
 
 .statusTagInProgress {
-  --snap-tag-bg: var(--color-warning-bg);
-  --snap-tag-border: var(--color-warning-border);
-  --snap-tag-color: var(--color-warning);
+  --snap-tag-bg: var(--color-surface-subtle);
+  --snap-tag-border: var(--color-border-primary);
+  --snap-tag-color: var(--color-text-primary);
 }
 
 .statusTagHistoric {
