@@ -44,7 +44,7 @@ jobs:
     - name: Run ESLint compatibility rules
       run: npm run lint:compat
 
-    - name: Typecheck subscription Worker
+    - name: Typecheck the Workers
       run: npm run worker:typecheck
 
     - name: Test service workers
@@ -63,18 +63,18 @@ jobs:
       run: npm --ignore-scripts=false run build
       env:
         SPEAKER_BASE_REF: HEAD^1
-        NEXT_PUBLIC_EMAIL_WORKER_URL: https://email-worker.example.test/
+        NEXT_PUBLIC_CONTACT_ENDPOINT: https://contact-worker.example.test/
 
     - name: Check speaking enquiry with the configured Worker
       run: npm run test:browser -- --test-name-pattern='organisers can open'
       env:
-        SPEAKER_EXPECTED_EMAIL_WORKER_URL: https://email-worker.example.test/
+        SPEAKER_EXPECTED_EMAIL_WORKER_URL: https://contact-worker.example.test/
 
     - name: Build the pull request export
       run: npm --ignore-scripts=false run build
       env:
         SPEAKER_BASE_REF: HEAD^1
-        NEXT_PUBLIC_EMAIL_WORKER_URL: ''
+        NEXT_PUBLIC_CONTACT_ENDPOINT: ''
 
     - name: Typecheck application and generated route types
       run: npm run typecheck:app
@@ -83,7 +83,7 @@ jobs:
       run: npm run test:browser
       env:
         SPEAKER_BASE_REF: HEAD^1
-        SPEAKER_EXPECTED_EMAIL_WORKER_URL: https://subscription-handler.eduardoac.dev/subscribe
+        SPEAKER_EXPECTED_EMAIL_WORKER_URL: https://contact-handler.eduardoac.dev/contact
         SPEAKER_SCREENSHOT_DIR: ${{ runner.temp }}/speaker-screenshots
 
     - name: Test export and integration contracts

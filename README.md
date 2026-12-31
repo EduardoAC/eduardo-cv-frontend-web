@@ -103,7 +103,8 @@ Lost Pixel is opt-in. Run `npm run test:visual` against an existing export. It s
 
 - `NEXT_PUBLIC_BASE_URL`: overrides the canonical host used for metadata, sitemap, and robots output. If omitted, the production domain is used.
 - `NEXT_PUBLIC_SUBSCRIPTION_ENDPOINT`: preferred browser-side endpoint for the newsletter form.
-- `NEXT_PUBLIC_EMAIL_WORKER_URL`: legacy fallback still supported by the frontend.
+- `NEXT_PUBLIC_EMAIL_WORKER_URL`: legacy fallback for the newsletter form.
+- `NEXT_PUBLIC_CONTACT_ENDPOINT`: browser-side endpoint for the contact form. If omitted, the production contact Worker is used.
 
 ## Project Structure
 
@@ -148,13 +149,14 @@ Deployment is currently handled through [`.github/workflows/deploy-cloudflare.ym
 7. installs Chromium and runs the browser and export test groups
 8. runs `npm run generate-csp-hashes`
 9. deploys `./dist` to Cloudflare Pages
-10. deploys the subscription worker with Wrangler
+10. deploys the subscription and contact workers with Wrangler
 
 Environment details that matter:
 
 - `NEXT_PUBLIC_BASE_URL` should match the deployed host so canonical URLs, Open Graph URLs, and `sitemap.xml` stay correct.
 - The frontend newsletter flow prefers `NEXT_PUBLIC_SUBSCRIPTION_ENDPOINT`, with `NEXT_PUBLIC_EMAIL_WORKER_URL` still supported as a fallback.
-- The subscription worker expects `RESEND_API_KEY`, `FROM_EMAIL`, `TO_EMAIL`, `ALLOWED_ORIGIN`, `EMAIL_KV`, and `AUDIENCE_ID`.
+- The subscription worker (newsletter) expects `RESEND_API_KEY`, `FROM_EMAIL`, `ALLOWED_ORIGIN`, `EMAIL_KV`, and `AUDIENCE_ID`.
+- The contact worker expects the `CONTACT_EMAIL` binding, `EMAIL_KV`, and the `CONTACT_FROM_EMAIL` and `TO_EMAIL` secrets, set in the Cloudflare dashboard. See `workers/contact-handler/README.md`.
 
 Because production is a static export, caching is mainly a Cloudflare concern rather than a Next.js server concern. Hashed assets under `/_next/static/` and generated blog images are suitable for aggressive caching, while HTML routes, `sitemap.xml`, `robots.txt`, and `manifest.webmanifest` need normal revalidation. `service-worker.js` is a cache-retirement script and must use `no-store` so browser or edge TTL settings cannot delay its installation.
 

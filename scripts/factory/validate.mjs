@@ -333,10 +333,10 @@ async function full(deploy) {
     ])
 
     if (!deploy) {
-      const worker = 'https://email-worker.example.test/'
+      const worker = 'https://contact-worker.example.test/'
       await script(
         'build',
-        { SPEAKER_BASE_REF, NEXT_PUBLIC_EMAIL_WORKER_URL: worker },
+        { SPEAKER_BASE_REF, NEXT_PUBLIC_CONTACT_ENDPOINT: worker },
         ['--ignore-scripts=false'],
       )
       await script(
@@ -349,7 +349,7 @@ async function full(deploy) {
 
     const buildEnv = deploy
       ? { SPEAKER_BASE_REF }
-      : { SPEAKER_BASE_REF, NEXT_PUBLIC_EMAIL_WORKER_URL: '' }
+      : { SPEAKER_BASE_REF, NEXT_PUBLIC_CONTACT_ENDPOINT: '' }
     await script('build', buildEnv, ['--ignore-scripts=false'])
     // The successful build just generated the manifests and the route type inputs.
     await script('typecheck:app', buildEnv)
@@ -361,7 +361,7 @@ async function full(deploy) {
           : {
               SPEAKER_BASE_REF,
               SPEAKER_EXPECTED_EMAIL_WORKER_URL:
-                'https://subscription-handler.eduardoac.dev/subscribe',
+                'https://contact-handler.eduardoac.dev/contact',
             },
       ),
       script('test:integration:node', { SPEAKER_BASE_REF }),

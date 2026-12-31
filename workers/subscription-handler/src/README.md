@@ -1,49 +1,39 @@
 # Subscription Handler Worker
 
-This Cloudflare Worker handles email subscriptions and contact form submissions with proper validation, rate limiting, and CORS support.
+This Cloudflare Worker handles newsletter sign-ups: the welcome email and the Resend audience. Contact form messages go to `workers/contact-handler`, which holds its own secrets, so neither Worker can break or read the other's configuration.
 
 ## File Structure
 
 ```
 src/
 ├── index.tsx                 # Main worker entry point
-├── contracts.ts              # Shared public API response contract
 ├── types.ts                  # TypeScript type definitions
-├── utils.ts                  # Utility functions
-├── validators/               # Validation logic
+├── utils.ts                  # HTML escaping
+├── validators/
 │   ├── index.ts             # Validator exports
-│   ├── environment.ts       # Environment validation
-│   └── request.ts          # Request validation
-├── services/                # Business logic services
+│   └── environment.ts       # The newsletter's own configuration only
+├── services/
 │   ├── index.ts            # Service exports
-│   ├── rate-limiting.ts    # Rate limiting logic
-│   ├── contact-email.ts    # Contact messages through the send_email binding
-│   ├── contact-ticket.ts   # Contact references and repeat detection
-│   └── email.tsx           # Newsletter welcome email through Resend
-├── utils/                  # Utility modules
-│   └── response.ts        # Response creation utilities
-└── emails/                 # Email templates
-    ├── contact-template.tsx
+│   ├── email.tsx           # Newsletter welcome email through Resend
+│   └── subscriptions.ts    # Resend audience
+└── emails/
     └── subscriber-template.tsx
+../../shared/                # CORS, origin and body checks, rate limit, response contract
 ```
 
 ## Architecture
 
 ### Validators (`/validators`)
-- **environment.ts**: Validates all required environment variables
-- **request.ts**: Validates HTTP method, origin, and request body
+- **environment.ts**: Checks only the newsletter's settings, so a missing contact secret cannot block sign-ups
+- Method, origin and body checks come from `workers/shared/http.ts`
 
 ### Services (`/services`)
-- **rate-limiting.ts**: Handles rate limiting logic using Cloudflare KV
-- **contact-email.ts**: Sends contact messages through Cloudflare's `send_email` binding (`CONTACT_EMAIL`), from `CONTACT_FROM_EMAIL` to `TO_EMAIL`, with the visitor as Reply-To. No third party relays them.
-- **contact-ticket.ts**: Gives each contact message an internal reference such as `C-7KQ2M9XA`, shown only in the email subject and body, never to the visitor. KV keeps SHA-256 hashes (never addresses or messages) for 7 days: the same message from the same sender gets the normal success response and is not sent again, and further messages from one sender carry a count such as `[3 from sender in 7 days]` in the subject.
 - **email.tsx**: Builds and sends the newsletter welcome email through the Resend API
-
-### Utils (`/utils`)
-- **response.ts**: Provides standardized response creation functions
+- **subscriptions.ts**: Adds and removes subscribers in the Resend audience
+- The per-IP rate limit comes from `workers/shared/rate-limit.ts` and is shared with contact-handler
 
 ### Public Contract
-- `contracts.ts`: Shared browser/worker response types and public error codes
+- `workers/shared/contracts.ts`: Browser and Worker response types and public error codes
 
 ### Main Handler (`index.tsx`)
 The main handler orchestrates the flow:
@@ -67,9 +57,6 @@ The main handler orchestrates the flow:
 Required environment variables:
 - `ALLOWED_ORIGIN`: Allowed origin for CORS
 - `EMAIL_KV`: Cloudflare KV namespace for rate limiting
-- `CONTACT_EMAIL`: `send_email` binding declared in `wrangler.toml`. On the Workers Free plan Cloudflare only delivers it to verified Email Routing destination addresses
-- `CONTACT_FROM_EMAIL`: Secret. The address on the domain the form sends as. Not published anywhere
-- `TO_EMAIL`: Secret. The verified destination that receives contact messages
 - `RESEND_API_KEY`: Resend API key for newsletter welcome emails
 - `FROM_EMAIL`: Newsletter sender address
 - `AUDIENCE_ID`: Resend audience for subscribers
@@ -79,6 +66,7 @@ Required environment variables:
 - Browser-facing production endpoint: `https://subscription-handler.eduardoac.dev/subscribe`
 - Frontend config should use `NEXT_PUBLIC_SUBSCRIPTION_ENDPOINT`
 - `NEXT_PUBLIC_EMAIL_WORKER_URL` can remain temporarily as a fallback during rollout only
+- The contact form posts to contact-handler instead (`NEXT_PUBLIC_CONTACT_ENDPOINT`)
 
 ## Usage
 
@@ -86,10 +74,8 @@ The worker accepts POST requests with JSON body containing:
 - `name`: Sender name
 - `email`: Sender email
 - `message`: Message content
-- `kind`: `contact` or `subscription`
-- `topic`: Optional contact topic, `speaking` or `general`. The worker builds the subject from it, for example `Speaking enquiry from Ada`; a client-sent `subject` is never forwarded
-- `website`: Honeypot. People never see this field, so a contact request with a value gets the normal success response and sends nothing
+- `kind`: `subscription`
 
-Requests without `kind` fall back to the legacy subscriber detection.
+Requests without `kind` fall back to the legacy subscriber detection. Anything that is not a sign-up, such as a contact message, gets a 400 and sends nothing.
 
 All worker-generated failures return a public-safe JSON response with a stable `code` and `message`, and must not expose provider, infrastructure, or configuration details.

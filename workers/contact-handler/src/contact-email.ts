@@ -1,15 +1,14 @@
 import { render } from '@react-email/render';
-import { SUBSCRIPTION_ERROR_CODES } from '../contracts';
-import { ContactEmail } from '../emails/contact-template';
-import { EmailRequest, Env } from '../types';
-import { createErrorResponse } from '../utils/response';
+import { unavailable } from '../../shared/http';
 import type { ContactTicket } from './contact-ticket';
+import { ContactEmail } from './emails/contact-template';
+import type { ContactRequest, Env } from './types';
 
 const SENDER_NAME = 'Website contact form';
 
 const singleLine = (value: string) => value.replace(/[\p{Cc}\s]+/gu, ' ').trim();
 
-export function createContactSubject(body: EmailRequest, ticket: ContactTicket): string {
+export function createContactSubject(body: ContactRequest, ticket: ContactTicket): string {
   const name = singleLine(body.name).slice(0, 100);
   const kind = body.topic === 'speaking' ? 'Speaking enquiry' : 'Website contact';
   const repeat = ticket.senderCount > 1 ? ` [${ticket.senderCount} from sender in 7 days]` : '';
@@ -20,7 +19,7 @@ export function createContactSubject(body: EmailRequest, ticket: ContactTicket):
 // reach verified Email Routing destinations, so the form cannot be used to email anyone else.
 // Both addresses come from Worker secrets and never appear in this public repository.
 export async function sendContactEmail(
-  body: EmailRequest,
+  body: ContactRequest,
   ticket: ContactTicket,
   env: Env,
   origin: string,
@@ -48,15 +47,6 @@ export async function sendContactEmail(
     // Log the service code only: the message may echo visitor details.
     const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : 'UNKNOWN';
     console.error('Contact email failed:', code);
-    return {
-      success: false,
-      response: createErrorResponse(
-        SUBSCRIPTION_ERROR_CODES.UNAVAILABLE,
-        'The request could not be completed right now. Please try again in a moment.',
-        500,
-        origin,
-        isAllowedOrigin,
-      ),
-    };
+    return { success: false, response: unavailable(origin, isAllowedOrigin) };
   }
 }

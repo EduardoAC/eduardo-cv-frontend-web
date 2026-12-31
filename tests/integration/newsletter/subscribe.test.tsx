@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, expect, test, vi } from 'vitest'
-import type { SubscriptionApiResponse } from '@/workers/subscription-handler/src/contracts'
+import type { SubscriptionApiResponse } from '@/workers/shared/contracts'
 
 const endpoint = 'https://subscription.example.test/subscribe'
 const server = setupServer()

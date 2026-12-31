@@ -111,6 +111,7 @@ content/posts/.medium-migration-process.md
 
 # workers
 workers/subscription-handler/.wrangler
+workers/contact-handler/.wrangler
 # Sentry Config File
 .env.sentry-build-plugin
 

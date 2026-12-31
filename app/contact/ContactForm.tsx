@@ -1,10 +1,11 @@
 'use client';
 
 import { useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
-import type { SubscriptionApiResponse } from '@/workers/subscription-handler/src/contracts';
+import type { SubscriptionApiResponse } from '@/workers/shared/contracts';
 import styles from './Contact.module.scss';
 
-const endpoint = process.env.NEXT_PUBLIC_EMAIL_WORKER_URL?.trim() || 'https://subscription-handler.eduardoac.dev/subscribe';
+// The contact form has its own Worker; newsletter sign-ups use subscription-handler.
+const endpoint = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT?.trim() || 'https://contact-handler.eduardoac.dev/contact';
 const defaultError = 'Your message could not be sent. Try again or contact me on LinkedIn.';
 const isSpeaking = () => new URLSearchParams(window.location.search).get('subject') === 'speaking';
 const serverSubject = () => false;

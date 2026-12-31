@@ -12,20 +12,10 @@ routes = [
   { pattern = "subscription-handler.eduardoac.dev", custom_domain = true }
 ]
 
-# Contact form mail goes through Cloudflare's own send_email binding, not a third party.
-# On the Workers Free plan it only delivers to verified Email Routing destinations. The sender
-# (CONTACT_FROM_EMAIL) and the recipient (TO_EMAIL) are secrets, so neither address appears in
-# this public file.
-[[env.production.send_email]]
-name = "CONTACT_EMAIL"
-
 [[env.production.kv_namespaces]]
 binding = "EMAIL_KV"
 id = "0c3bb7d68a3b4959a2b3482a92cb766c"
 preview_id = "015cde3a803a40a78cd525d6a7ed0d27"
-
-[[send_email]]
-name = "CONTACT_EMAIL"
 
 # KV namespace for rate limiting
 [[kv_namespaces]]
@@ -37,15 +27,13 @@ preview_id = "015cde3a803a40a78cd525d6a7ed0d27"
 enabled = true
 
 # Environment variables (these will be set via wrangler secret)
-# RESEND_API_KEY     newsletter welcome emails only
-# FROM_EMAIL         newsletter sender only
-# TO_EMAIL           verified Email Routing destination that receives contact messages
-# CONTACT_FROM_EMAIL address on the domain the contact form sends as
+# RESEND_API_KEY  newsletter welcome emails
+# FROM_EMAIL      newsletter sender
 # ALLOWED_ORIGIN
 # AUDIENCE_ID
+# Contact form mail is sent by workers/contact-handler, which holds its own secrets.
 
 # [vars]
 # RESEND_API_KEY = "example.com"
 # FROM_EMAIL = "example_user"
-# TO_EMAIL = ""
 # ALLOWED_ORIGIN = ""

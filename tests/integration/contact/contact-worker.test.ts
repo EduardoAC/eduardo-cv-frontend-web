@@ -4,9 +4,9 @@ import type {
   ExecutionContext,
 } from '@cloudflare/workers-types'
 import { afterEach, expect, test, vi } from 'vitest'
-import worker from '@/workers/subscription-handler/src/index'
-import type { Env } from '@/workers/subscription-handler/src/types'
-import type { SubscriptionApiResponse } from '@/workers/subscription-handler/src/contracts'
+import worker from '@/workers/contact-handler/src/index'
+import type { Env } from '@/workers/contact-handler/src/types'
+import type { SubscriptionApiResponse } from '@/workers/shared/contracts'
 
 const origin = 'https://eduardoac.dev'
 const inbox = 'owner@example.test'
@@ -20,11 +20,8 @@ function createEnv(send: Send) {
   const kv = new Map<string, string>()
   const env = {
     ALLOWED_ORIGIN: origin,
-    RESEND_API_KEY: 'unused-in-contact-tests',
-    FROM_EMAIL: 'newsletter@example.test',
     TO_EMAIL: inbox,
     CONTACT_FROM_EMAIL: sender,
-    AUDIENCE_ID: 'unused',
     EMAIL_KV: {
       get: async (key: string) => kv.get(key) ?? null,
       put: async (key: string, value: string) => void kv.set(key, value),
@@ -37,7 +34,7 @@ function createEnv(send: Send) {
 let ip = 0
 function contact(body: Record<string, unknown>) {
   ip += 1
-  return new Request('https://subscription-handler.eduardoac.dev/subscribe', {
+  return new Request('https://contact-handler.eduardoac.dev/contact', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -216,7 +213,18 @@ test('rejects an unknown topic before sending', async () => {
   expect(send).not.toHaveBeenCalled()
 })
 
-test.each(['CONTACT_EMAIL', 'CONTACT_FROM_EMAIL'])(
+test('refuses newsletter sign-ups, which belong to subscription-handler', async () => {
+  const send = ok()
+  const { status } = await call(
+    contact({ kind: 'subscription' }),
+    createEnv(send).env,
+  )
+
+  expect(status).toBe(400)
+  expect(send).not.toHaveBeenCalled()
+})
+
+test.each(['CONTACT_EMAIL', 'CONTACT_FROM_EMAIL', 'TO_EMAIL'])(
   'refuses to start without %s',
   async (missing) => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
