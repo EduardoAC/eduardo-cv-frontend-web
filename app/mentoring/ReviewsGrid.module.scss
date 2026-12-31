@@ -211,20 +211,7 @@
 .count { font-size: var(--font-size-meta); }
 
 .clear {
-  min-block-size: 2.75rem;
-  padding-inline: 0.25rem;
-  border: 0;
-  background: transparent;
-  color: var(--color-link);
-  font: inherit;
-  font-size: var(--font-size-meta);
-  text-decoration: underline;
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: 2px solid var(--color-link);
-    outline-offset: 3px;
-  }
+  @include editorial.text-action;
 }
 
 .reveal button {
