@@ -71,7 +71,7 @@ export const Navbar = () => {
           className={styles.navbarBrand}
           aria-label={`${AUTHOR_NAME} homepage`}
         >
-          <span className={`${styles.navbarBrandText} hidden-sm`}>{AUTHOR_NAME}</span>
+          <span className={styles.navbarBrandText}>{AUTHOR_NAME}</span>
         </Link>
         <div className={styles.navbarDesktopControls}>
           <ul className={styles.navbarNavDesktop}>{links(false)}</ul>
