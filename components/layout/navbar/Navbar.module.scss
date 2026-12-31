@@ -75,7 +75,7 @@
 .navLink {
   color: var(--color-text-secondary); /* Lighter grey for links */
   text-decoration: none;
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   transition: color 0.2s, background-color 0.2s;
 }
 
@@ -91,7 +91,7 @@
   display: block;
   background: transparent;
   border: 1px solid var(--color-border-subtle);
-  border-radius: 9999px;
+  border-radius: var(--radius-pill);
   box-shadow: var(--shadow-soft);
   cursor: pointer;
   padding: 0.7rem;
@@ -172,7 +172,7 @@
   padding-bottom: 1.5rem;
   border-bottom: 1px solid var(--color-border-subtle);
   margin-bottom: 1.5rem;
-  font-size: 1.2rem;
+  font-size: var(--font-size-body1);
   text-decoration: none;
   background: none;
   border-top: none;
@@ -202,8 +202,8 @@
 .mobileSidebar .navLink {
   display: block;
   padding: 0.75rem 1rem;
-  border-radius: 4px;
-  font-size: 1.2rem;
+  border-radius: var(--radius-xs);
+  font-size: var(--font-size-body1);
 }
 
 .mobileSidebar .navLink:hover {
