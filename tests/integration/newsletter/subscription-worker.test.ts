@@ -1,13 +1,10 @@
 // @vitest-environment node
-import type {
-  EmailMessageBuilder,
-  ExecutionContext,
-} from '@cloudflare/workers-types'
+import type { ExecutionContext } from '@cloudflare/workers-types'
 import { afterEach, expect, test, vi } from 'vitest'
 // vi.mock below is hoisted above this import, so the Worker loads the mocked Resend.
 import worker from '@/workers/subscription-handler/src/index'
 import type { Env } from '@/workers/subscription-handler/src/types'
-import type { SubscriptionApiResponse } from '@/workers/subscription-handler/src/contracts'
+import type { SubscriptionApiResponse } from '@/workers/shared/contracts'
 
 const resend = vi.hoisted(() => ({
   send: vi.fn(async (_email: Record<string, unknown>) => ({
@@ -29,47 +26,45 @@ vi.mock('resend', () => ({
 
 const origin = 'https://eduardoac.dev'
 
+// Only the newsletter's settings: no contact binding or contact secrets, as in production.
 function createEnv() {
   const kv = new Map<string, string>()
-  const contactSend = vi.fn(async (_message: EmailMessageBuilder) => ({
-    messageId: 'never',
-  }))
   const env = {
     ALLOWED_ORIGIN: origin,
     RESEND_API_KEY: 'resend-key',
     FROM_EMAIL: 'newsletter@example.test',
-    TO_EMAIL: 'owner@example.test',
-    CONTACT_FROM_EMAIL: 'form@example.test',
     AUDIENCE_ID: 'audience-1',
     EMAIL_KV: {
       get: async (key: string) => kv.get(key) ?? null,
       put: async (key: string, value: string) => void kv.set(key, value),
     },
-    CONTACT_EMAIL: { send: contactSend },
   } as unknown as Env
-  return { env, kv, contactSend }
+  return { env, kv }
 }
+
+const post = (body: Record<string, unknown>) =>
+  new Request('https://subscription-handler.eduardoac.dev/subscribe', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Origin: origin,
+      'cf-connecting-ip': '198.51.100.7',
+    },
+    body: JSON.stringify(body),
+  })
 
 afterEach(() => {
   vi.clearAllMocks()
 })
 
-test('newsletter sign-ups still send the welcome email and join the audience through Resend', async () => {
-  const { env, kv, contactSend } = createEnv()
+test('newsletter sign-ups send the welcome email and join the audience through Resend, without any contact settings', async () => {
+  const { env, kv } = createEnv()
   const response = await worker.fetch(
-    new Request('https://subscription-handler.eduardoac.dev/subscribe', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Origin: origin,
-        'cf-connecting-ip': '198.51.100.7',
-      },
-      body: JSON.stringify({
-        kind: 'subscription',
-        name: 'Grace Hopper',
-        email: 'grace@example.test',
-        message: 'Subscribe me',
-      }),
+    post({
+      kind: 'subscription',
+      name: 'Grace Hopper',
+      email: 'grace@example.test',
+      message: 'Subscribe me',
     }),
     env,
     {} as ExecutionContext,
@@ -95,7 +90,27 @@ test('newsletter sign-ups still send the welcome email and join the audience thr
     unsubscribed: false,
     audienceId: 'audience-1',
   })
-  // The contact path is not involved: no Cloudflare send, no contact references.
-  expect(contactSend).not.toHaveBeenCalled()
   expect([...kv.keys()].some((key) => key.startsWith('contact:'))).toBe(false)
+})
+
+test('refuses contact messages, which belong to contact-handler, and sends nothing', async () => {
+  const { env } = createEnv()
+  const response = await worker.fetch(
+    post({
+      kind: 'contact',
+      name: 'Ada Lovelace',
+      email: 'ada@example.test',
+      message: 'Hello',
+    }),
+    env,
+    {} as ExecutionContext,
+  )
+
+  expect(response.status).toBe(400)
+  expect(await response.json()).toMatchObject({
+    success: false,
+    code: 'UNAVAILABLE',
+  })
+  expect(resend.send).not.toHaveBeenCalled()
+  expect(resend.createContact).not.toHaveBeenCalled()
 })

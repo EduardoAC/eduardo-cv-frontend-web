@@ -490,15 +490,20 @@ writeFileSync('dist/types/validator.ts', 'export {}\\n')
       include: ['next-env.d.ts', 'app.ts', 'dist/types/**/*.ts'],
     }),
   )
-  mkdirSync(join(fixture.root, 'workers/subscription-handler/src'), {
-    recursive: true,
-  })
+  // worker:typecheck checks both Workers; the contact one stays a clean stub here.
+  for (const name of ['subscription-handler', 'contact-handler']) {
+    mkdirSync(join(fixture.root, `workers/${name}/src`), { recursive: true })
+    writeFileSync(
+      join(fixture.root, `workers/${name}/tsconfig.json`),
+      JSON.stringify({
+        compilerOptions: { strict: true, types: [], lib: ['ES2020'] },
+        include: ['src/**/*'],
+      }),
+    )
+  }
   writeFileSync(
-    join(fixture.root, 'workers/subscription-handler/tsconfig.json'),
-    JSON.stringify({
-      compilerOptions: { strict: true, types: [], lib: ['ES2020'] },
-      include: ['src/**/*'],
-    }),
+    join(fixture.root, 'workers/contact-handler/src/index.ts'),
+    'export const good = 1\n',
   )
   const app = join(fixture.root, 'app.ts')
   const worker = join(fixture.root, 'workers/subscription-handler/src/index.ts')
