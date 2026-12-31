@@ -9,7 +9,7 @@ export interface ContainerProps extends React.HTMLAttributes<HTMLElement> {
   as?: keyof HTMLElementTagNameMap;
 }
 
-export const Container: React.FC<ContainerProps> = ({
+const Container: React.FC<ContainerProps> = ({
   variant = 'default',
   padding = 'medium',
   className = '',

@@ -119,9 +119,6 @@ export const getBlogTopics = (): BlogTopicDefinition[] => topicDefinitions;
 export const getBlogTopicBySlug = (topicSlug: string): BlogTopicDefinition | null =>
   topicDefinitions.find((topic) => topic.slug === topicSlug) ?? null;
 
-export const isKnownTopicSlug = (topicSlug: string): boolean =>
-  topicDefinitions.some((topic) => topic.slug === topicSlug);
-
 export const getResolvedTopicName = (post: Pick<BlogPostMeta, 'topic' | 'topicSlug'>): string => {
   if (post.topicSlug) {
     return getBlogTopicBySlug(post.topicSlug)?.name ?? post.topic ?? post.topicSlug;

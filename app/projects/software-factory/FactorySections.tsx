@@ -36,28 +36,6 @@ export function FactoryNavigation({ active, items }: {
   </div>;
 }
 
-export function FactoryHeader({ section, title, description }: {
-  section: string; title: string; description?: string;
-}) {
-  const sectionLabel = navigation.find(([, key]) => key === section)?.[0];
-  const items: FactoryBreadcrumbItem[] = [
-    { label: 'Projects', href: '/projects' },
-    { label: 'Software Factory', href: factoryPath },
-  ];
-  if (section && sectionLabel && sectionLabel !== title) {
-    items.push({ label: sectionLabel, href: factoryPath + '/' + section });
-  }
-  if (section || title !== 'Software Factory') items.push({ label: title });
-
-  return <>
-    <FactoryNavigation active={section} items={items} />
-    <header className={styles.subpageHeader}>
-      <h1>{title}</h1>
-      {description && <p className={styles.lead}>{description}</p>}
-    </header>
-  </>;
-}
-
 export function SourceLink({ source }: { source: string }) {
   return <a className={styles.sourceAction} href={sourceUrl(source)}>View the repository definition</a>;
 }

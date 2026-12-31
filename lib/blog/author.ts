@@ -117,9 +117,6 @@ export const getCanonicalBlogAuthorName = (author: string): string =>
 export const getAbsoluteBlogAssetUrl = (assetPath: string, baseUrl: string = DEFAULT_BASE_URL): string =>
   assetPath.startsWith('http') ? assetPath : `${normalizeBaseUrl(baseUrl)}${assetPath}`;
 
-export const getBlogPostUrl = (slug: string, baseUrl: string = DEFAULT_BASE_URL): string =>
-  `${normalizeBaseUrl(baseUrl)}/blog/${slug}`;
-
 export const getBlogAuthorUrl = (baseUrl: string = DEFAULT_BASE_URL): string =>
   `${normalizeBaseUrl(baseUrl)}${BLOG_AUTHOR_PATH}`;
 
