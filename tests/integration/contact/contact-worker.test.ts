@@ -238,3 +238,26 @@ test.each(['CONTACT_EMAIL', 'CONTACT_FROM_EMAIL', 'TO_EMAIL'])(
     expect(body).toMatchObject({ success: false, code: 'UNAVAILABLE' })
   },
 )
+
+test('answers the CORS preflight even when a secret is missing, so the form shows its own error', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  const env = { ...createEnv(ok()).env, TO_EMAIL: undefined } as unknown as Env
+  const preflight = await worker.fetch(
+    new Request('https://contact-handler.eduardoac.dev/contact', {
+      method: 'OPTIONS',
+      headers: {
+        Origin: origin,
+        'Access-Control-Request-Method': 'POST',
+        'Access-Control-Request-Headers': 'content-type',
+      },
+    }),
+    env,
+    {} as ExecutionContext,
+  )
+  expect(preflight.status).toBe(200)
+  expect(preflight.headers.get('Access-Control-Allow-Origin')).toBe(origin)
+
+  const response = await worker.fetch(contact({}), env, {} as ExecutionContext)
+  expect(response.status).toBe(500)
+  expect(response.headers.get('Access-Control-Allow-Origin')).toBe(origin)
+})

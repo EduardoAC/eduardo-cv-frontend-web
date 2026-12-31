@@ -2,6 +2,7 @@ import { ExecutionContext } from '@cloudflare/workers-types';
 import { CreateEmailOptions } from 'resend';
 import {
   createSuccessResponse,
+  handlePreflight,
   isAllowedRequestOrigin,
   unavailable,
   validateRequest,
@@ -22,6 +23,9 @@ export default {
     env: Env,
     _ctx: ExecutionContext,
   ): Promise<Response> {
+    const preflight = handlePreflight(request, env?.ALLOWED_ORIGIN);
+    if (preflight) return preflight;
+
     const origin = request.headers.get('Origin') || '';
 
     // Validate environment variables
