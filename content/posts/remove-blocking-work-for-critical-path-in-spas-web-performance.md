@@ -121,7 +121,7 @@ Let's look closely at what we removed.
 
 ## What we removed
 
-In July 2025, we replaced the feature flag and experimentation SDKs in Brazil with local defaults.
+At the end of August 2025, we replaced the feature flag and experimentation SDKs in Brazil with local defaults.
 
 - **Feature flags** became local values, shipped with the application. No network call, no waiting.<sup>1</sup>
 - **Experiments** became a local mock that always returned the control variant.
@@ -144,15 +144,15 @@ We also retired experiments that had already finished. A finished experiment sti
 
 Removing the flag and experiment wait moved **load time**: the time until the Player Cashier was ready to use.
 
-![A line chart of the weekly 90th percentile time until the Player Cashier was ready in Brazil, on the web, from the week of 7 July 2025 to the week of 27 October 2025. It starts at 16.8 seconds in July 2025, eases to 13.3 seconds by the end of August, drops to 8.6 seconds in the first week of September in the first major step-change, and stays between about 7 and 8 seconds until the end of October. A shaded band marks the target zone under 3 seconds. image-narrow](/images/blog/remove-blocking-work-for-critical-path-in-spas-web-performance/brazil-weekly-p90-july-to-october-2025.webp)
+![A line chart of the weekly 90th percentile time until the Player Cashier was ready in Brazil, on the web, from the week of 7 July 2025 to the week of 27 October 2025. It starts at 16.8 seconds in July 2025, eases to 13.3 seconds by the end of August, where a dashed line marks the release that removed the feature flag and experiment checks, drops to 8.6 seconds in the first week of September in the first major step-change, and stays between about 7 and 8 seconds until the end of October. A shaded band marks the target zone under 3 seconds. image-narrow](/images/blog/remove-blocking-work-for-critical-path-in-spas-web-performance/brazil-weekly-p90-july-to-october-2025.webp)
 
 _Figure 3: The weekly P90 time until the Player Cashier was ready in Brazil, July to October 2025._
 
-[TBC: this is the paragraph I need your help with. The chart shows the first major step-change in September 2025, from 16.8 to 8.6 seconds at P90, but the flags were replaced in July 2025. Which of these is true?
-- The change was released in July but reached all Brazil customers in September.
-- Other changes landed in September as well, and the drop is a combination of them.
-- Something else explains the gap.
-Once we know, this paragraph should say how much of the drop we can credit to removing the flags, and nothing more.]
+During the initial investigation we gather the necessary understanding and start applying this first action as soon as possible. However, additional time required was focus on aligning with business making sure they were onboard first and the rest of the team later as it will change the ways of working moving forward and finally go through QA and validation. Therefore we released the change at the end of August, marked by the dashed line in Figure 3.
+
+In the last week of August, the Player Cashier took 13.3 seconds to be ready at P90. A week later, it took 8.6 seconds, and it stayed between 7 and 8 seconds until the end of October. That's 4.7 seconds, about a third of the wait, from removing a step the customer never needed.
+
+We can't fully explain the slower decline before it, from 16.8 to 13.3 seconds, so we don't credit it to removing the flags.
 
 That last point matters to me. Over the following year, several changes improved the Player Cashier in Brazil, and each one moved a different metric. When we report a result, **we credit each change only for the metric it was meant to move.** Removing the flag wait shortened the path to a usable form. It didn't make the first paint any faster, and I won't claim that it did.
 
