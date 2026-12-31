@@ -41,21 +41,21 @@
 }
 
 /* Responsive visibility utilities */
-@media (max-width: 480px) {
+@media (max-width: 39.99rem) {
   .visible-xs { display: block !important; }
   .hidden-xs { display: none !important; }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 47.99rem) {
   .visible-sm { display: block !important; }
   .hidden-sm { display: none !important; }
 }
 
-@media (min-width: 991px) {
+@media (min-width: 62rem) {
   .visible-lg { display: block !important; }
   .hidden-lg { display: none !important; }
   .hidden-lg-than-sm { display: none !important; }
 }
-@media (min-width: 1023px) {
+@media (min-width: 62rem) {
   .hidden-bigger-lg { display: none !important; }
 }

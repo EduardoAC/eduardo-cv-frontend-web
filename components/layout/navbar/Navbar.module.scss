@@ -1,3 +1,5 @@
+@use '../../../styles/utilities/breakpoints' as bp;
+
 /*
   Mobile-First Sidebar Navigation Styles
   This is a plain CSS Module file.
@@ -64,7 +66,7 @@
   gap: 1.5rem; /* Space between items */
 }
 
-@media (min-width: 1024px) {
+@include bp.up(lg) {
   .navbarNavDesktop {
     display: flex;
   }
@@ -106,7 +108,7 @@
   outline-offset: 3px;
 }
 
-@media (min-width: 1024px) {
+@include bp.up(lg) {
   .navbarToggle {
     display: none;
   }
@@ -228,7 +230,7 @@
 /* --- Media Queries --- */
 
 /* Hide mobile elements on desktop */
-@media (min-width: 1024px) {
+@include bp.up(lg) {
   .navbarToggle, .mobileSidebar, .mobileSidebar[open] {
     display: none;
   }

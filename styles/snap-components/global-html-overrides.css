@@ -372,7 +372,7 @@ a:hover {
 
 /* Footer responsive layout: large mobile */
 
-@media (min-width: 30rem) {
+@media (min-width: 40rem) {
   .footer .footer-navigation {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -401,7 +401,7 @@ a:hover {
 
 /* Footer responsive layout: desktop */
 
-@media (min-width: 64rem) {
+@media (min-width: 62rem) {
   .footer .footer-grid {
     grid-template-columns:
       minmax(0, 1.2fr)

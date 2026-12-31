@@ -756,7 +756,7 @@ html[data-theme='dark'] .snap-blog-themed-image > .snap-blog-image-theme-dark {
   display: none;
 }
 
-@media (max-width: 639px) {
+@media (max-width: 39.99rem) {
   .snap-blog-narrow-image {
     max-inline-size: min(100%, 28rem);
   }
@@ -787,7 +787,7 @@ html[data-theme='dark'] .snap-blog-themed-image > .snap-blog-image-theme-dark {
 }
 
 /* Responsive adjustments for medium and small images */
-@media (min-width: 1024px) {
+@media (min-width: 62rem) {
   .snap-blog-image-small {
     max-width: 180px;
   }
@@ -855,7 +855,7 @@ html[data-theme='dark'] .snap-blog-themed-image > .snap-blog-image-theme-dark {
   line-height: 1.6;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 47.99rem) {
   .snap-markdown-article {
     --snap-prose-font-size: var(--blog-prose-size-mobile, 1rem);
     --snap-prose-line-height: 1.68;

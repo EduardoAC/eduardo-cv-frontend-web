@@ -41,7 +41,7 @@
   display: block;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 48rem) {
   .snap-blog-image-small {
     max-width: 300px;
   }
@@ -68,7 +68,7 @@
 }
 
 /* Small breakpoint (>=576px) - Only used classes */
-@media (min-width: 576px) {
+@media (min-width: 40rem) {
   .snap-col-sm-4 { flex: 0 0 auto; width: 33.333333%; }
   .snap-col-sm-6 { flex: 0 0 auto; width: 50%; }
 
@@ -77,7 +77,7 @@
 }
 
 /* Medium breakpoint (>=768px) - Only used classes */
-@media (min-width: 768px) {
+@media (min-width: 48rem) {
   .snap-col-md-4 { flex: 0 0 auto; width: 33.333333%; }
   .snap-col-md-5 { flex: 0 0 auto; width: 41.666667%; }
   .snap-col-md-7 { flex: 0 0 auto; width: 58.333333%; }
@@ -88,7 +88,7 @@
 }
 
 /* Large breakpoint (>=992px) - Only used classes */
-@media (min-width: 992px) {
+@media (min-width: 62rem) {
   .snap-col-lg-4 { flex: 0 0 auto; width: 33.333333%; }
   .snap-col-lg-8 { flex: 0 0 auto; width: 66.666667%; }
 }

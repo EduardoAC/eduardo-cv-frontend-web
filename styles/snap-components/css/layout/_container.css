@@ -15,25 +15,25 @@
   margin-left: auto;
 }
 
-@media (min-width: 576px) {
+@media (min-width: 40rem) {
   .snap-container {
     max-width: var(--snap-container-max-width-sm);
   }
 }
 
-@media (min-width: 768px) {
+@media (min-width: 48rem) {
   .snap-container {
     max-width: var(--snap-container-max-width-md);
   }
 }
 
-@media (min-width: 992px) {
+@media (min-width: 62rem) {
   .snap-container {
     max-width: var(--snap-container-max-width-lg);
   }
 }
 
-@media (min-width: 1200px) {
+@media (min-width: 75rem) {
   .snap-container {
     max-width: var(--snap-container-max-width-xl);
   }
