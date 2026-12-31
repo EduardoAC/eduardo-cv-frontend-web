@@ -17,7 +17,7 @@
   --snap-prose-code-line-height: 1.6;
   --snap-prose-code-padding: 0 16px;
   --snap-prose-inline-code-size: 0.95em;
-  --snap-prose-toc-size: 1rem;
+  --snap-prose-toc-size: var(--font-size-card-body);
   --snap-prose-toc-padding: 1.5rem;
   --snap-prose-media-gap: 1.75rem;
   --snap-prose-quote-gap: 1.25rem;
@@ -212,7 +212,7 @@
 .snap-markdown-content .snap-media-gallery-item figcaption {
   margin-top: 0.75rem;
   color: var(--color-text-secondary);
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
   line-height: 1.6;
   text-align: center;
 }
@@ -532,7 +532,7 @@
 
 .snap-toc-summary-count {
   color: var(--color-text-secondary);
-  font-size: 0.95rem;
+  font-size: var(--font-size-meta);
   line-height: 1.4;
 }
 
@@ -672,7 +672,7 @@
 
 .snap-gist-source {
   margin: 0.75rem 0 0;
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
 }
 
 .snap-blog-image {
@@ -806,7 +806,7 @@ html[data-theme='dark'] .snap-blog-themed-image > .snap-blog-image-theme-dark {
 /* Blog Meta, Description, Tags, Read More */
 .snap-meta {
   color: var(--color-text-primary);
-  font-size: 0.95rem;
+  font-size: var(--font-size-meta);
   margin-bottom: 0.5rem;
 }
 .snap-read-more {
@@ -858,7 +858,7 @@ html[data-theme='dark'] .snap-blog-themed-image > .snap-blog-image-theme-dark {
 .snap-markdown-article figcaption {
   margin-top: 0.75rem;
   color: var(--color-text-secondary);
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
   line-height: 1.6;
 }
 
@@ -867,8 +867,8 @@ html[data-theme='dark'] .snap-blog-themed-image > .snap-blog-image-theme-dark {
     --snap-prose-font-size: var(--blog-prose-size-mobile, 1rem);
     --snap-prose-line-height: 1.68;
     --snap-prose-heading-top-gap: 2.2rem;
-    --snap-prose-h4-size: 1.125rem;
-    --snap-prose-toc-size: 0.9rem;
+    --snap-prose-h4-size: var(--font-size-body1);
+    --snap-prose-toc-size: var(--font-size-meta);
   }
 
   .snap-markdown-content th,

@@ -4,7 +4,7 @@
   background: var(--snap-tag-bg, var(--color-surface-subtle));
   color: var(--snap-tag-color, var(--color-text-secondary));
   border: 1px solid var(--snap-tag-border, var(--color-border-subtle));
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
   padding: var(--spacing-xs) var(--spacing-md);
   border-radius: 9999px;
   font-weight: 600;
