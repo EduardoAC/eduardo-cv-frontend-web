@@ -7,7 +7,7 @@ author: "Eduardo Aparicio Cardenes"
 tags: ["Web Performance", "Critical Path", "Feature Flags", "Single-Page Applications", "Player Cashier"]
 topic: "Web Performance, Reliability and Edge Security"
 topicSlug: "web-performance-reliability-security"
-series: "The Critical Path"
+series: "Faster Without a Rewrite: Critical Path Principles for Web Performance"
 seriesOrder: 2
 image: "/images/blog/remove-blocking-work-for-critical-path-in-spas-web-performance/hero-if-the-customer-doesnt-need-it-remove-it.webp"
 imageAlt: "If the customer doesn't need it, remove it. Eduardo stands beside a payment window that is stuck on the feature flags step. Two startup timelines of the Player Cashier in Brazil: before, every customer waits up to 15 seconds for the feature flags before the page can be composed; after, the flags are checked at payment, off the path, and the cashier is ready sooner."
