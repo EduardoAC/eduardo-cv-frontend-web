@@ -22,45 +22,6 @@
   }
 }
 
-// Page typography mixin for consistent page-level typography
-@mixin page-typography {
-  p {
-    margin-bottom: 20px;
-    font-size: var(--font-size-body1);
-    text-align: justify;
-    text-indent: 0px;
-    color: var(--color-text-secondary);
-  }
-
-  h1 {
-    text-align: center;
-    color: var(--color-text-heading);
-    margin: 30px auto;
-  }
-
-  h2 {
-    text-align: center;
-    color: var(--color-text-heading);
-    margin: 30px auto;
-  }
-
-  .introduction,
-  .conclusion {
-    p {
-      color: var(--color-text-secondary);
-    }
-    a {
-      color: var(--color-text-secondary);
-    }
-  }
-
-  @include bp.up(lg) {
-    p {
-      font-size: 20px;
-    }
-  }
-}
-
 // Enhanced section base mixin with common patterns
 @mixin section-base-enhanced {
   @include section-base;

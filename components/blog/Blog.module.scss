@@ -175,6 +175,7 @@
 
 .topic-hub-header h2,
 .topic-subthemes-header h2,
+.topic-subthemes > h2,
 .topic-posts-header h2 {
   // Panel titles share the subsection scale and weight with the rest of the site.
   @include editorial.subsection-title;

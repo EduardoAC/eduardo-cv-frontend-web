@@ -95,15 +95,11 @@
   border-block-start: 1px solid
     var(--invitation-border-color);
 
+  // The heading over the profile links reads as a label.
   h3 {
+    @include editorial.label;
     margin: 0;
     padding: 0;
-
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-card-body);
-    font-weight: var(--font-weight-semibold);
-
-    line-height: 1.5;
     text-align: center;
   }
 }

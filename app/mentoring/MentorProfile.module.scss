@@ -473,13 +473,7 @@
 }
 
 .bookingTextAction {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-block-size: 2.75rem;
-  font-size: var(--font-size-meta);
-  font-weight: 650;
-  text-decoration: underline;
+  @include editorial.text-action;
 }
 
 .bookingMedia {

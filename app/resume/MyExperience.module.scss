@@ -105,11 +105,9 @@
     gap: 0.75rem;
     margin-block-start: 0.75rem;
 
+    // The heading over the counts is a label, so it takes the shared label style.
     .my_experience & h2 {
-        color: var(--color-text-secondary);
-        font-size: var(--font-size-card-body);
-        font-weight: 600;
-        letter-spacing: 0;
+        @include editorial.label;
     }
 
     ul {
@@ -689,10 +687,7 @@ $spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .my_experience .text_action {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: 2.75rem;
-    font-weight: 650;
+    @include editorial.text-action;
 }
 
 .visually_hidden {

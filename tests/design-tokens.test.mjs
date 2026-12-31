@@ -22,11 +22,13 @@ const namedWidths = breakpointWidths(read('styles/utilities/_breakpoints.scss'))
 
 // Sizes that are not text on the type scale, each with its reason.
 const allowedSizes = new Map([
+  ['styles/snap-components/css/components/_markdown.css 1rem', 'default code size, which articles override'],
+  ['styles/snap-components/css/components/_markdown.css 16px', 'Mermaid diagram labels are sized inside the SVG'],
+  ['styles/snap-components/css/components/_markdown.css 1.125rem', 'callout icon glyph'],
   ['app/about/About.module.scss clamp(4rem, 2.8rem + 4vw, 5.75rem)', 'the kanji is a display mark, not text'],
   ['app/frontend-profile/VersionedFrontendProfile.module.scss 1.1rem', 'icon glyph'],
   ['components/layout/theme/ThemeToggle.module.scss 1.2rem', 'icon glyph'],
   ['components/layout/navbar/Navbar.module.scss 28px', 'close icon glyph'],
-  ['styles/utilities/_mixins.scss 20px', 'legacy page-typography mixin with no callers'],
   ['components/blog/BlogPost.module.scss 0.95rem', 'monospace code sets its own size against the prose'],
 ]);
 
@@ -74,6 +76,16 @@ test('plain CSS switches layout only at the widths the breakpoint mixins produce
           .map(width => `${path}:${index + 1} ${width}`)
       : []));
   assert.deepEqual(offenders, [], 'Use a width from styles/utilities/_breakpoints.scss: the value for min-width, 0.01rem less for max-width');
+});
+
+test('plain CSS sets font sizes from the type tokens', () => {
+  const offenders = plainCss.filter(path => !path.includes('/tokens/')).flatMap(path => read(path)
+    .split('\n')
+    .flatMap((line, index) => {
+      const value = rawFontSize(line);
+      return value && !allowedSizes.has(`${path} ${value}`) ? [`${path}:${index + 1} ${value}`] : [];
+    }));
+  assert.deepEqual(offenders, [], 'Use a --font-size-* token, or add a reasoned exception');
 });
 
 test('stylesheets set font sizes from the type tokens', () => {

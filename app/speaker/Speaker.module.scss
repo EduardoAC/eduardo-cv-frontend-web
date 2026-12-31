@@ -183,10 +183,7 @@
 }
 
 .secondaryAction {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-block-size: 2.75rem;
+  @include editorial.text-action;
 }
 
 .speaker .control {
@@ -362,15 +359,7 @@
   margin-block: 1rem 0.35rem;
 
   select {
-    max-inline-size: 100%;
-    min-block-size: 2.75rem;
-    padding-inline: 0.5rem;
-    border: 1px solid var(--color-border-primary);
-    border-radius: var(--radius-sm);
-    background: var(--color-surface-blog-archive);
-    color: var(--color-text-primary);
-    font: inherit;
-    font-size: var(--font-size-meta);
+    @include editorial.field;
   }
 }
 .filterField {
@@ -381,14 +370,7 @@
   min-inline-size: 0;
 }
 .resetFilter {
-  min-block-size: 2.75rem;
-  padding-inline: 0.5rem;
-  border: 0;
-  background: transparent;
-  color: var(--color-link);
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
+  @include editorial.text-action;
 
   &:disabled { opacity: 0.65; cursor: default; }
 }
@@ -773,16 +755,8 @@
   }
 
   select {
-    max-inline-size: 100%;
-    min-inline-size: 0;
+    @include editorial.field;
     flex: 1;
-    min-block-size: 2.75rem;
-    padding-inline: 0.75rem;
-    border: 1px solid var(--color-border-primary);
-    border-radius: var(--radius-sm);
-    background: var(--color-surface-blog-archive);
-    color: var(--color-text-primary);
-    font: inherit;
   }
 }
 
@@ -910,7 +884,6 @@
 
   .resetFilter {
     justify-self: start;
-    padding-inline: 0;
   }
 
   .slideNavigation {

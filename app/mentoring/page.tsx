@@ -316,7 +316,7 @@ export default function MentorProfilePage() {
               )}
               <TrackedMentorLink className={platforms.length || profileConfirmed ? styles.bookingTextAction : styles.primaryAction}
                 href="/contact" action={{ name: 'mentor_contact_click' }}>Contact me</TrackedMentorLink>
-              <a className={styles.bookingTextAction} href="#top">Back to top <span aria-hidden="true">↑</span></a>
+              <a className={styles.bookingTextAction} href="#top">Back to top</a>
             </div>
           </div>
         </div>
