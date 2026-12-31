@@ -407,8 +407,9 @@ const renderMarkdownToHtml = async ({ slug, title, rawContent, inlineAssetMap, m
     return `<a href="${escapeAttribute(resolvedHref)}"${titleAttribute}${externalAttributes} class="snap-link">${linkText}</a>`;
   };
 
-  renderer.blockquote = function ({ text, tokens }) {
-    const quote = factoryArticle ? this.parser.parse(tokens) : text;
+  renderer.blockquote = function ({ tokens }) {
+    // Every article parses the quote's Markdown, so links and emphasis render and callouts are detected.
+    const quote = this.parser.parse(tokens);
     return `<blockquote class="snap-blockquote">${quote}</blockquote>`;
   };
 
