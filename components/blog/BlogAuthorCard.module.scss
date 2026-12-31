@@ -4,7 +4,7 @@
 .author-card {
   background: var(--color-surface-blog-archive);
   border: 1px solid var(--color-border-subtle);
-  border-radius: 1.1rem;
+  border-radius: var(--radius-md);
   padding: clamp(1.15rem, 2.5vw, 1.5rem);
   box-shadow: var(--shadow-soft);
   width: 100%;
@@ -27,7 +27,7 @@
   aspect-ratio: 1;
   display: block;
   object-fit: cover;
-  border-radius: 1rem;
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-border-subtle);
   background: var(--color-surface-subtle-strong);
 }

@@ -63,7 +63,6 @@ export default function EngineeringMentoring() {
               data-seo-cta="true"
             >
               Discover my approach to mentoring
-              <span aria-hidden="true">→</span>
             </Link>
           </div>
 

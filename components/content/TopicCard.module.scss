@@ -70,7 +70,7 @@
   align-items: center;
   padding: 0.25rem 0.6rem;
   border: 1px solid var(--topic-card-count-border);
-  border-radius: 9999px;
+  border-radius: var(--radius-pill);
   background: var(--topic-card-count-bg);
   color: var(--topic-card-count-color);
   font-size: 0.75rem;

@@ -2,7 +2,7 @@
 // Unified card system to replace duplicated card patterns
 
 .card {
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   transition: all 0.2s ease-in-out;
   box-sizing: border-box;
 }

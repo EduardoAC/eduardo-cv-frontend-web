@@ -98,11 +98,11 @@
   display: block;
   inline-size: 100%;
   block-size: auto;
-  border-radius: 0.85rem;
+  border-radius: var(--radius-md);
 }
 
 .storyMedia img,
-.recordingMedia img { border-radius: 0.45rem; }
+.recordingMedia img { border-radius: var(--radius-sm); }
 .recordingCredit { margin-block-start: 0.45rem; color: var(--color-text-secondary); font-size: 0.8125rem; }
 
 .heroMedia {
@@ -116,7 +116,7 @@
 .preview {
   position: relative;
   display: block;
-  border-radius: 0.45rem;
+  border-radius: var(--radius-sm);
 
   &:hover,
   &:focus-visible { box-shadow: 0 0 0 2px var(--color-border-strong); }
@@ -424,7 +424,7 @@
 
   li {
     padding: 0.18rem 0.52rem;
-    border-radius: 999rem;
+    border-radius: var(--radius-pill);
     background: var(--color-surface-subtle);
   }
 }

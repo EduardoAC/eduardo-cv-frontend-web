@@ -198,7 +198,7 @@ a.textAction {
   block-size: 1rem;
   margin-block: 1rem;
   background: var(--color-surface-subtle);
-  border-radius: 0.25rem;
+  border-radius: var(--radius-xs);
   overflow: hidden;
   span:nth-child(1) { background: var(--cached); }
   span:nth-child(2) { background: var(--uncached); }
@@ -212,7 +212,7 @@ a.textAction {
   font-size: 1rem;
   line-height: 1.55;
   > div { display: flex; gap: 0.5rem; justify-content: space-between; }
-  dt::before { content: ''; display: inline-block; inline-size: 0.6rem; block-size: 0.6rem; margin-inline-end: 0.5rem; border-radius: 0.125rem; background: var(--segment); }
+  dt::before { content: ''; display: inline-block; inline-size: 0.6rem; block-size: 0.6rem; margin-inline-end: 0.5rem; border-radius: var(--radius-xs); background: var(--segment); }
   > div:nth-child(1) { --segment: var(--cached); }
   > div:nth-child(2) { --segment: var(--uncached); }
   > div:nth-child(3) { --segment: var(--output); }
@@ -246,7 +246,7 @@ a.textAction {
   grid-column: 1 / -1;
   block-size: 0.3rem;
   background: var(--color-surface-subtle-strong);
-  border-radius: 0.2rem;
+  border-radius: var(--radius-xs);
   span { height: 100%; display: block; border-radius: inherit; background: var(--color-link); }
 }
 
@@ -255,7 +255,7 @@ a.textAction {
   inline-size: 100%;
   block-size: auto;
   border: 1px solid var(--color-border-subtle);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
 }
 
 .story { position: relative; }
@@ -273,7 +273,7 @@ a.textAction {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.85rem;
 
-  > div { padding: 0.85rem; background: var(--color-surface-subtle); border-radius: 0.75rem; }
+  > div { padding: 0.85rem; background: var(--color-surface-subtle); border-radius: var(--radius-md); }
   h4 { margin-block: 0 0.5rem; font-size: design.$card-title; line-height: 1.3; }
   ul { padding-inline-start: 1.15rem; margin: 0; }
   li { font-size: 1rem; line-height: 1.5; }

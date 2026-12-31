@@ -15,7 +15,7 @@
 .author-focus {
   background: var(--color-surface-blog-archive);
   border: 1px solid var(--color-border-subtle);
-  border-radius: 1.1rem;
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-soft);
 }
 
@@ -37,7 +37,7 @@
   aspect-ratio: 1;
   display: block;
   object-fit: cover;
-  border-radius: 1rem;
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-border-subtle);
   background: var(--color-surface-subtle-strong);
 }
@@ -98,7 +98,7 @@
   left: 0;
   width: 0.4rem;
   height: 0.4rem;
-  border-radius: 9999px;
+  border-radius: var(--radius-pill);
   background: var(--color-text-heading);
 }
 

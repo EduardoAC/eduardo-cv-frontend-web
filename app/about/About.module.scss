@@ -54,7 +54,7 @@
   :where(a, summary):focus-visible {
     outline: 2px solid var(--color-focus-ring);
     outline-offset: 4px;
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
   }
 
   figcaption {
@@ -68,7 +68,7 @@
     display: block;
     inline-size: 100%;
     block-size: auto;
-    border-radius: 0.5rem;
+    border-radius: var(--radius-sm);
   }
 }
 
@@ -129,7 +129,7 @@
 
 .story .quotePanel {
   padding: clamp(1.3rem, 2.4vw, 2rem);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   background: var(--story-surface);
 
   figcaption {

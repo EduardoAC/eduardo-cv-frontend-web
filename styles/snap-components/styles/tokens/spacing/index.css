@@ -18,4 +18,12 @@
        and the image takes two fifths. */
     --page-split-columns: minmax(0, 3fr) minmax(0, 2fr);
     --page-split-gap: clamp(1.5rem, 4vw, 3rem);
+
+  /* Corner radius steps: xs for tags and code, sm for controls and small panels, md for cards,
+     lg for hero media, pill for chips. Circles keep 50%. */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.5rem;
+  --radius-pill: 999px;
 }

@@ -19,6 +19,7 @@
 }
 
 .content {
+  @include editorial.pattern-copy-surface;
   grid-area: content;
 
   display: flex;
@@ -81,7 +82,7 @@
     block-size: auto;
     margin: 0;
 
-    border-radius: 0.375rem;
+    border-radius: var(--radius-sm);
   }
 }
 

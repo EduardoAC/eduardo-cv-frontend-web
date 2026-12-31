@@ -15,7 +15,7 @@
   }
 
   img {
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     box-shadow: var(--shadow-soft);
     margin-bottom: 8px;
   }
@@ -100,6 +100,6 @@
 @mixin responsive-image {
   max-width: 100%;
   height: auto;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   box-shadow: var(--shadow-soft);
 }

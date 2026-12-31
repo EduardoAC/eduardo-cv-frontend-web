@@ -162,7 +162,7 @@
 .topic-subthemes {
   background: var(--color-surface-blog-archive);
   border: 1px solid var(--color-border-subtle);
-  border-radius: 1rem;
+  border-radius: var(--radius-md);
   padding: 1.25rem;
   box-shadow: var(--shadow-soft);
 }
@@ -227,7 +227,7 @@
 .topic-subtheme-card {
   background: var(--color-surface-elevated);
   border: 1px solid var(--color-border-subtle);
-  border-radius: 0.9rem;
+  border-radius: var(--radius-md);
   padding: 1rem;
 }
 

@@ -83,7 +83,7 @@
   padding: clamp(1rem, 1.5vw, 1.25rem);
 
   border: 1px solid var(--knowledge-card-border);
-  border-radius: 0.25rem;
+  border-radius: var(--radius-xs);
   box-shadow: none;
 
   h3 {
@@ -139,7 +139,7 @@
     block-size: auto;
     margin: 0;
 
-    border-radius: 0.375rem;
+    border-radius: var(--radius-sm);
   }
 
   figcaption {

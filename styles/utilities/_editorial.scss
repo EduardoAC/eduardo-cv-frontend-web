@@ -1,7 +1,7 @@
 @mixin archive-panel {
   background: var(--color-surface-blog-archive);
   border: 1px solid var(--color-border-subtle);
-  border-radius: 1rem;
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-soft);
 }
 
@@ -43,7 +43,7 @@
     width: 1rem;
     height: 1rem;
     border: 1px solid var(--color-border-primary);
-    border-radius: 9999px;
+    border-radius: var(--radius-pill);
     font-size: 0.75rem;
     line-height: 1;
   }
@@ -57,7 +57,7 @@
 // `primary-control` added for the main action of a group.
 @mixin action {
   border: 1px solid var(--color-border-subtle);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-text-primary);
   display: inline-flex;
@@ -200,4 +200,12 @@
     font-size: 1rem;
     line-height: 1.65;
   }
+}
+
+// Prose that sits on the gingham pattern gets a theme surface, so the pattern stays decoration at
+// the edges and never sits behind body text.
+@mixin pattern-copy-surface {
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-page-background) 92%, transparent);
 }

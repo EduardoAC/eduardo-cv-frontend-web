@@ -48,7 +48,6 @@ export default function Projects() {
               className={styles.primaryAction}
             >
               Explore my projects
-              <span aria-hidden="true">→</span>
             </Link>
           </div>
 

@@ -108,7 +108,6 @@ export default function EngineeringImpact() {
             className={styles.primaryAction}
           >
             Explore my professional experience
-            <span aria-hidden="true">→</span>
           </Link>
         </div>
       </Container>

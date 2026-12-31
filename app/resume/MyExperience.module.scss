@@ -42,7 +42,7 @@
     :where(a, summary):focus-visible {
         outline: 2px solid var(--color-focus-ring);
         outline-offset: 3px;
-        border-radius: 4px;
+        border-radius: var(--radius-xs);
     }
 }
 
@@ -128,7 +128,7 @@
     gap: 0.2rem;
     block-size: 100%;
     padding: 1rem 1.1rem 1.05rem;
-    border-radius: 0.85rem;
+    border-radius: var(--radius-md);
     color: var(--color-text-secondary);
     text-decoration: none;
     transition: border-color 0.15s ease;
@@ -172,14 +172,15 @@
     padding: 0.2rem;
     background: var(--color-surface-subtle);
     border: 1px solid var(--color-border-subtle);
-    border-radius: 0.6rem;
+    // Concentric corners: the track's radius is the button radius plus its padding.
+    border-radius: calc(var(--radius-sm) + 0.2rem);
 
     button {
         min-block-size: 2.75rem;
         padding: 0.25rem 0.9rem;
         background: transparent;
         border: 0;
-        border-radius: 0.45rem;
+        border-radius: var(--radius-sm);
         color: var(--color-text-secondary);
         font: inherit;
         font-size: 0.875rem;
@@ -278,7 +279,7 @@ ul.highlights {
 
     span:not(.visually_hidden) {
         padding: 0.2rem 0.55rem;
-        border-radius: 4px;
+        border-radius: var(--radius-xs);
         font-size: 0.875rem;
         font-weight: 700;
         white-space: nowrap;
@@ -338,7 +339,7 @@ ul.highlights {
     overflow: hidden;
     background-color: var(--color-surface);
     border: 1px solid var(--color-border-primary);
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
 
     img {
         inline-size: 100%;
@@ -406,7 +407,7 @@ ul.highlights {
         margin-inline-start: 0.4em;
         padding: 0.05em 0.35em;
         border: 1px solid var(--color-border-primary);
-        border-radius: 4px;
+        border-radius: var(--radius-xs);
         color: var(--color-text-secondary);
         font-size: 0.6em;
         font-weight: 600;

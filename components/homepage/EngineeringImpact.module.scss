@@ -22,6 +22,7 @@
 }
 
 .content {
+  @include editorial.pattern-copy-surface;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -99,7 +100,7 @@
   padding: clamp(1rem, 1.5vw, 1.375rem);
 
   border: 1px solid var(--impact-card-border);
-  border-radius: 0.25rem;
+  border-radius: var(--radius-xs);
   box-shadow: none;
 
   .category {

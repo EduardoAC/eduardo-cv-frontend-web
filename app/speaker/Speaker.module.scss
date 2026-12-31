@@ -131,7 +131,7 @@
     block-size: auto;
     aspect-ratio: 4 / 3;
     object-fit: cover;
-    border-radius: 0.5rem;
+    border-radius: var(--radius-sm);
   }
 
   figcaption {
@@ -267,7 +267,7 @@
 .previewArtwork {
   position: relative;
   display: block;
-  border-radius: 0.45rem;
+  border-radius: var(--radius-sm);
   background: var(--color-surface-subtle);
 
   img {
@@ -365,7 +365,7 @@
     min-block-size: 2.75rem;
     padding-inline: 0.5rem;
     border: 1px solid var(--color-border-primary);
-    border-radius: 0.5rem;
+    border-radius: var(--radius-sm);
     background: var(--color-surface-blog-archive);
     color: var(--color-text-primary);
     font: inherit;
@@ -581,7 +581,7 @@
   aspect-ratio: 16 / 9;
   background: var(--color-surface-blog-archive);
   border: 1px solid var(--speaker-rule);
-  border-radius: 0.55rem;
+  border-radius: var(--radius-sm);
 
   img, iframe {
     display: block;
@@ -686,7 +686,7 @@
     padding: 0.45rem;
     margin-block-start: 0.3rem;
     border: 1px solid var(--color-border-primary);
-    border-radius: 0.3rem;
+    border-radius: var(--radius-xs);
     background: var(--color-surface-blog-archive);
     color: var(--color-text-heading);
     font: inherit;
@@ -724,7 +724,7 @@
   padding: clamp(0.2rem, 0.55vw, 0.45rem);
   background: var(--color-surface-blog-archive);
   border: 1px solid var(--color-border-strong);
-  border-radius: 0.55rem;
+  border-radius: var(--radius-sm);
   overflow: hidden;
   touch-action: pan-y pinch-zoom;
 
@@ -735,7 +735,7 @@
     min-inline-size: 0;
     min-block-size: 0;
     object-fit: contain;
-    border-radius: 0.2rem;
+    border-radius: var(--radius-xs);
   }
 }
 
@@ -775,7 +775,7 @@
     min-block-size: 2.75rem;
     padding-inline: 0.75rem;
     border: 1px solid var(--color-border-primary);
-    border-radius: 0.5rem;
+    border-radius: var(--radius-sm);
     background: var(--color-surface-blog-archive);
     color: var(--color-text-primary);
     font: inherit;
@@ -887,7 +887,7 @@
   .featureLead, .selectedTalk {
     padding: 0;
 
-    .previewArtwork { border-radius: 1rem 1rem 0 0; }
+    .previewArtwork { border-radius: var(--radius-md) var(--radius-md) 0 0; }
     .previewCopy { padding: 0.25rem 0.85rem 0.85rem; }
   }
 

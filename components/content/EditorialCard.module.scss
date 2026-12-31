@@ -13,7 +13,7 @@
 .card {
   --snap-card-bg: var(--color-surface-blog-archive);
   text-align: left;
-  border-radius: 1rem;
+  border-radius: var(--radius-md);
   padding: clamp(1.25rem, 2vw, 1.6rem);
   display: grid;
   gap: 1rem;
