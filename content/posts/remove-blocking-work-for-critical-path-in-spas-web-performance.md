@@ -168,15 +168,20 @@ The kill switch could go further, with the third principle. Render the payment o
 
 ## How do you find what your customers don't need?
 
-You may or may not find these areas to clean up by just looking at your codes some times, as it's likely every step looks reasonable in the code. You find them by looking at the path from the customer's point of view.
+You may or may not find these areas to clean up by just looking at your code, as it's likely every step looks reasonable there. If one doesn't, you have an easy win, because chances are you've spotted technical debt.
 
-This is what worked for us:
+If that's not the case, or your system is as complex as ours, I encourage you to follow the loop I mentioned before: **measure, understand, build, repeat.**
 
-1. **Write down every step the application waits for before the customer can use the page.** Not every request, only the ones something waits for.
-2. **For each step, write down who needs it and when.** Does the customer need it before they can act, or does the business need it at some point during the session?
-3. **Ask what happens if it isn't there.** Is there another place in the system that already covers it, like the backend validating a payment?
-4. **Look at the tail, not the median.** A step that answers in 100 milliseconds for most customers and 15 seconds for some is one of the most expensive steps on your path, and the median will hide it from you.
-5. **Look outside your own systems.** Third-party SDKs for flags, experiments, analytics or consent often sit on the critical path, and you don't control their latency.
+Especially, focus your measurements on the customer's journey, from the customer's point of view, and measure what is causing the extra slowdown.
+
+This is what worked for me:
+
+1. **Start by running the application as close to production as you can in your validation environment**, then measure the core elements that slow down the experience with Sentry and the browser profiler, and use breakpoints to understand the order they run in, under the CPU and network conditions your real user monitoring identified for your customers.
+2. **Write down every step the application waits for before the customer can use the page**, then cross out the requests nothing waits for, because only the ones something waits for are on the critical path.
+3. **For each step, write down who needs it and when**, then decide whether the customer needs it before they can act, or the business needs it at some point during the session.
+4. **Ask what happens if it isn't there**, then check whether another place in the system already covers it, like the backend validating a payment.
+5. **Look at the tail, not the median**, then read the P90 of each step in your monitoring, because a step that answers in 100 milliseconds for most customers and 15 seconds for some is one of the most expensive steps on your path, and the median will hide it from you.
+6. **Look outside your own systems**, then list the third-party SDKs for flags, experiments, analytics or consent that sit on the critical path, because you don't control their latency.
 
 The steps you find usually fall into one of three groups:
 
