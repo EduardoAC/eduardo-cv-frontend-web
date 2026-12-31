@@ -247,6 +247,13 @@
   padding: var(--snap-prose-code-padding);
 }
 
+/* Code blocks scroll sideways on small screens, so keyboard users can focus them to scroll
+   (WCAG 2.1.1). The block clips its overflow, so the ring sits inside the edge. */
+.snap-code-block pre:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -2px;
+}
+
 .snap-code-header {
   display: flex;
   justify-content: space-between;

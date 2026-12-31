@@ -46,7 +46,7 @@ test('turns highlighted code into plain code and keeps a gist file name', () => 
   const block = (label: string) =>
     `<div class="snap-code-block"><div class="snap-code-header"><span class="snap-code-lang">${label}</span>` +
     '<button class="snap-code-copy" type="button">Copy</button></div>' +
-    '<pre><code class="language-typescript"><span class="token keyword">const</span> a <span class="token operator">=</span> 1 > 0</code></pre></div>'
+    '<pre tabindex="0"><code class="language-typescript"><span class="token keyword">const</span> a <span class="token operator">=</span> 1 > 0</code></pre></div>'
 
   const gist = feedHtml(block('handler.ts'))
   expect(gist).toContain('<p><code>handler.ts</code></p>')

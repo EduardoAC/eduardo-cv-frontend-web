@@ -108,6 +108,8 @@ const cleanProperties = (node: Element, postUrl: string) => {
   delete node.properties.srcSet;
   delete node.properties.sizes;
   delete node.properties.style;
+  // Feed readers have their own keyboard handling; the site's focusable code blocks don't apply.
+  delete node.properties.tabIndex;
   for (const prop of Object.keys(node.properties)) if (prop.startsWith('data')) delete node.properties[prop];
   // Only a code block's language class means anything outside the site.
   const language = node.tagName === 'code' ? classes(node).filter((name) => name.startsWith('language-')) : [];
