@@ -1,0 +1,35 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  // Module-level helpers that are exported but only used in their own file are
+  // harmless. Report exports that nothing uses at all.
+  "ignoreExportsUsedInFile": true,
+  // Poppler system tools for speaker deck export (.agents/context/speaker.md).
+  "ignoreBinaries": ["pdfinfo", "pdftoppm"],
+  "workspaces": {
+    ".": {
+      // Plugins already cover Next routes, package scripts, Node, Vitest and
+      // Playwright tests, Wrangler mains and tool configs. These are the entry
+      // points no plugin can see.
+      "entry": [
+        // Owner-run Factory CLIs, documented in content/factory/README.md and
+        // the software-factory telemetry reference.
+        "scripts/factory/backfill-model-usage.mjs",
+        "scripts/factory/codex-stop-latency.mjs",
+        "scripts/factory/project-experiment.mjs",
+        "scripts/factory/register-hooks.mjs",
+        // Read from disk by scripts/generate-sw.js.
+        "service-worker/service-worker.template.js",
+        // Served from public/ and loaded by URL (lib/theme.ts).
+        "public/theme-init.js",
+        // Declarations TypeScript resolves for side-effect style imports
+        // (allowArbitraryExtensions with noUncheckedSideEffectImports).
+        "{app,styles}/**/*.d.{scss,css}.ts",
+        // Folder entry of `@use './utilities'` in styles/main.scss.
+        "styles/utilities/_index.scss",
+      ],
+    },
+    "packages/ai-execution-telemetry": {
+      "entry": ["scripts/*.mjs"],
+    },
+  },
+}
