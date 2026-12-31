@@ -189,7 +189,7 @@ The legacy hostname now redirects to `https://eduardoac.dev` and is no longer de
 | `npm run blog:verify` | Verifies the built blog output in `dist/` |
 | `npm run blog:report` | Prints benchmark and size information for the blog export |
 | `npm run analyze` | Builds with bundle analysis enabled |
-| `npm run lighthouse` | Runs a Lighthouse JSON report against `http://localhost:3000` |
+| `npm run lighthouse` | Runs a Lighthouse JSON report against `http://localhost:3000`. Install the CLI globally first with `npm install -g lighthouse` |
 | `npm run lighthouse:html` | Runs a Lighthouse HTML report against `http://localhost:3000` |
 | `npm run lost-pixel` | Runs visual regression tests against a local preview |
 | `npm run lost-pixel:update` | Updates Lost Pixel baselines |

@@ -3,8 +3,9 @@
   // Module-level helpers that are exported but only used in their own file are
   // harmless. Report exports that nothing uses at all.
   "ignoreExportsUsedInFile": true,
-  // Poppler system tools for speaker deck export (.agents/context/speaker.md).
-  "ignoreBinaries": ["pdfinfo", "pdftoppm"],
+  // Poppler system tools for speaker deck export (.agents/context/speaker.md), and
+  // Lighthouse, a global install for the lighthouse scripts (README.md).
+  "ignoreBinaries": ["pdfinfo", "pdftoppm", "lighthouse"],
   "workspaces": {
     ".": {
       // Plugins already cover Next routes, package scripts, Node, Vitest and
@@ -17,6 +18,9 @@
         "scripts/factory/codex-stop-latency.mjs",
         "scripts/factory/project-experiment.mjs",
         "scripts/factory/register-hooks.mjs",
+        "scripts/factory/verify-ledger-parity.mjs",
+        // Regenerates the frontend profile card images in public/images/frontend.
+        "scripts/generate-frontend-profile-cards.js",
         // Read from disk by scripts/generate-sw.js.
         "service-worker/service-worker.template.js",
         // Served from public/ and loaded by URL (lib/theme.ts).
