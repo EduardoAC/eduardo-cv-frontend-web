@@ -18,6 +18,8 @@ export interface ProfilePageProps {
   strengths: Strength[];
   linkedInUrl?: string;
   wrapperClassName?: string;
+  /** False when the profile is embedded in a page that already provides the main landmark. */
+  isMainLandmark?: boolean;
 }
 
 export function generateMetadata(props: ProfilePageProps, canonical: string, index = true): Metadata {
@@ -42,11 +44,12 @@ export default function ProfilePage({
   strengths,
   linkedInUrl = 'https://www.linkedin.com/in/eacardenes',
   wrapperClassName = '',
+  isMainLandmark = true,
 }: ProfilePageProps) {
   const containerClassName = [styles.profile_page, wrapperClassName].filter(Boolean).join(' ');
 
   return (
-    <Container variant="default" padding="medium" className={containerClassName} data-role={role}>
+    <Container as={isMainLandmark ? 'main' : 'div'} variant="default" padding="medium" className={containerClassName} data-role={role}>
       {title && (<h1>{title}</h1>)}
       <section className={styles.introduction}>
         {introduction.map((paragraph, index) => (

@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function ContactPage() {
   return (
-    <div className={styles.contact_or_hire_me}>
+    <main className={styles.contact_or_hire_me}>
       <Image
         src={backgroundImageSrc}
         alt=""
@@ -45,6 +45,6 @@ export default function ContactPage() {
         </p>
         <ContactForm />
       </div>
-    </div>
+    </main>
   );
 }
