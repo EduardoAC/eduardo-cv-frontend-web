@@ -4,7 +4,11 @@
   padding-block: 0.75rem;
   font-size: var(--font-size-meta);
 
-  summary { cursor: pointer; text-decoration: underline; }
+  summary {
+    @include editorial.link-target;
+    cursor: pointer;
+    text-decoration: underline;
+  }
   p { margin: 0.5rem 0; max-inline-size: 58ch; }
   p:empty { margin: 0; }
   button {

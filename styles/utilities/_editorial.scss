@@ -18,6 +18,7 @@
 
 // A link or disclosure that stands on its own, outside running text, keeps the 24 px minimum target
 // of WCAG 2.2 (2.5.8). The padding grows a single line to 24 px and adds nothing to taller text.
+// It needs a block or inline-block box: an inline link is only as tall as its font, whatever its line height.
 @mixin link-target {
   box-sizing: border-box;
   min-block-size: 1.5rem;

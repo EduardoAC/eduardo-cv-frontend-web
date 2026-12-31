@@ -434,3 +434,9 @@ $body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
 
   span { display: block; }
 }
+
+// Each companion folder name is a standalone link.
+.companions dt a {
+  @include editorial.link-target;
+  display: inline-block;
+}

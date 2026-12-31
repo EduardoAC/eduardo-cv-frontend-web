@@ -36,6 +36,7 @@
 }
 
 .archive-inline-link {
+  @include editorial.link-target;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;

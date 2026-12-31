@@ -542,3 +542,9 @@
 }
 
 .feedbackAction { justify-self: start; }
+
+// The credential link sits alone under its metric.
+.metricSource a {
+  @include editorial.link-target;
+  display: inline-block;
+}
