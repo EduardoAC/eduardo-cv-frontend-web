@@ -158,7 +158,7 @@ Environment details that matter:
 - The subscription worker (newsletter) expects `RESEND_API_KEY`, `FROM_EMAIL`, `ALLOWED_ORIGIN`, `EMAIL_KV`, and `AUDIENCE_ID`.
 - The contact worker expects the `CONTACT_EMAIL` binding, `EMAIL_KV`, and the `CONTACT_FROM_EMAIL` and `TO_EMAIL` secrets, set in the Cloudflare dashboard. See `workers/contact-handler/README.md`.
 
-Because production is a static export, caching is mainly a Cloudflare concern rather than a Next.js server concern. Hashed assets under `/_next/static/` and generated blog images are suitable for aggressive caching, while HTML routes, `sitemap.xml`, `robots.txt`, and `manifest.webmanifest` need normal revalidation. `service-worker.js` is a cache-retirement script and must use `no-store` so browser or edge TTL settings cannot delay its installation.
+Because production is a static export, caching is mainly a Cloudflare concern rather than a Next.js server concern. Hashed assets under `/_next/static/` and generated blog images are suitable for aggressive caching, while HTML routes, `sitemap.xml`, `robots.txt`, and `manifest.webmanifest` need normal revalidation. `service-worker.js` is a cache-retirement script and must use `no-store` so browser or edge TTL settings cannot delay its installation. Pages no longer register it: a browser checks an existing registration for updates when it navigates, which installs the retirement script for visitors who still have an old worker, and new visitors skip the registration request.
 
 The legacy hostname now redirects to `https://eduardoac.dev` and is no longer deployed from the normal CI workflow. If the old-domain service worker retirement route is needed again, `workers/legacy-site-redirect/` contains the preserved Worker source and deployment notes.
 

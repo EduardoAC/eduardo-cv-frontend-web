@@ -5,7 +5,6 @@ import { BLOG_FEED_PATH, BLOG_FEED_TITLE } from '../lib/blog/feed'
 import { GoogleAnalytics } from '../components/layout/GoogleAnalytics'
 import { Navbar } from '../components/layout/navbar'
 import { Footer } from '../components/layout/Footer'
-import ServiceWorkerRegistration from '../components/layout/ServiceWorkerRegistration'
 import {
   DARK_THEME_COLOR,
   LIGHT_THEME_COLOR,
@@ -66,7 +65,6 @@ export default function RootLayout({
         <div className="wrap" id="main-content" tabIndex={-1}>{children}</div>
         <Footer />
         <GoogleAnalytics />
-        <ServiceWorkerRegistration />
       </body>
     </html>
   )
