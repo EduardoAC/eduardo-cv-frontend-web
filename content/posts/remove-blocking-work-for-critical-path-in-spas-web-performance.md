@@ -256,13 +256,13 @@ Different companies, different steps and their own way of measuring, so I wouldn
 
 ## Final thought
 
-Looking back, removing the flags wasn't a technical challenge. The code change was small. What took the time was the conversation. 
+Looking back, removing the flags wasn't a technical challenge. The code change was small. What took the time was the conversation.
 
-First, showing the business that a kill switch guarding against an outage of all three providers, which would almost never happen, didn't need to stand between every customer and their payment. I created what it's called an operational level agreement(OLA) with business to align expectations how fast we should react within these extreme circumstances.
+First, showing the business that a kill switch guarding against an outage of all three providers, which would almost never happen, didn't need to stand between every customer and their payment. I created what's called an operational level agreement (OLA) with the business to align expectations on how fast we should react in these extreme circumstances.
 
 Then, agreeing as a team to swap an instant switch for a 15-minute one, which only worked because we had already [moved to continuous delivery](/blog/from-release-candidates-to-continuous-deployment-player-cashier-journey).
 
-That's why I keep coming back to the loop from the first article [The Critical Path Principles for Web Performance](/blog/critical-path-principles-for-web-performance): **measure, understand, build, repeat.** Measuring showed us the wait. Understanding showed us it was a wait for an exception. Only then did removing it become an easy decision, and one we could defend.
+That's why I keep coming back to the loop from the first article, [The Critical Path Principles for Web Performance](/blog/critical-path-principles-for-web-performance): **measure, understand, build, repeat.** Measuring showed us the wait. Understanding showed us it was a wait for an exception. Only then did removing it become an easy decision, and one we could defend.
 
 **The fastest step on the critical path is the one that doesn't run.**
 
