@@ -228,6 +228,38 @@ You'll end up with a list of steps and what you learnt about each one. For every
 
 I'd be curious to know which step surprised you the most, and how many you could take away.
 
+## Are other companies doing the same?
+
+You might be thinking: *'Who is this Eduardo, suggesting something this crazy?'* And you'd be absolutely right to ask. I'm just one more individual contributor, adding my grain of sand to the developer community.
+
+So don't take my word for it. Look at how other big tech companies have approached the same problem, and how each of them handled it in its own way. **If the customer doesn't need it, remove it** can take very different shapes, depending on the problem you're trying to solve.
+
+**Lyft removed requests.** Their Android driver app made network requests at launch that were no longer required, and blocked on a check for a feature most drivers didn't need at that moment. They removed the first, moved the second to the background and cached data that rarely changed. The app was ready [21% sooner, and driver sessions increased by 5%](https://eng.lyft.com/mobile-performance-lyft-68d0e5185024).
+
+![The Lyft driver app launch, before and after, across three lanes: the driver app, the device and the Lyft backend. Before, the app launches and waits for every backend request, calls that were no longer needed, the home screen data, a check for whether the shortcut is on and the landing page, before it shows the home screen. Nothing is cached between sessions. After, the calls that were no longer needed are removed, the landing page comes from a cache on the device, the home screen data is the only request left on the path, and the shortcut check runs in the background after launch. Ready 21% sooner, 3.7 seconds on average, and 5% more driver sessions, from an Android experiment covering all changes together. Illustrative, not to scale. image-narrow](/images/blog/remove-blocking-work-for-critical-path-in-spas-web-performance/lyft-driver-app-launch-before-after.webp)
+
+_Figure 4: What the Lyft driver app waited for at launch, before and after._
+
+**Facebook removed code people would never run.** When they [rebuilt facebook.com](https://engineering.fb.com/2020/05/08/web/facebook-redesign/), an A/B test meant downloading both versions of a component, even though each person would only ever see one. So the code declares both options, and the server checks the experiment when the page is requested and sends only the version that person needs. It works because the answer stays the same for a person between visits.
+
+![Facebook's experiment-driven dependencies, before and after, across the browser and the server. Before, the browser requests the page, the server sends JavaScript with both NewComposer and OldComposer to everyone, and the browser checks the experiment before it renders the composer. After, the server checks the experiment for this person when the page is requested and sends only NewComposer, while OldComposer stays on the server, so the browser downloads one version and renders it. It works because the answer stays the same between visits. Illustrative, not to scale. image-narrow](/images/blog/remove-blocking-work-for-critical-path-in-spas-web-performance/facebook-importcond-send-only-the-version-needed.webp)
+
+_Figure 5: Sending only the version each person needs, based on Meta's description of the new facebook.com._
+
+**Netflix removed a framework from the browser.** Their logged-out homepage had very little to interact with, so they kept React on the server and replaced it in the browser with a little plain JavaScript. That was more than 200 kB less, and [Time to Interactive dropped by over 50%](https://medium.com/dev-channel/a-netflix-web-performance-case-study-c0bcde26a9d9).
+
+![The Netflix logged-out homepage, before and after, across the browser and the server. Before, the server renders the page with React, the browser shows the HTML, downloads about 300 kB of JavaScript and runs React and its libraries before the page is interactive. After, the server still renders with React, but React and its libraries are no longer sent to the browser. The browser shows the HTML, downloads a little plain JavaScript and is interactive, then prefetches the sign-up page in the background. Time to Interactive dropped by over 50%, with over 200 kB less JavaScript. Illustrative, not to scale. image-narrow](/images/blog/remove-blocking-work-for-critical-path-in-spas-web-performance/netflix-logged-out-homepage-before-after.webp)
+
+_Figure 6: The Netflix logged-out homepage without React in the browser._
+
+**Wikipedia removed code nobody used.** They looked for code in their startup file that never ran in practice, and trimmed the rest. The file went [from 36.2 to 27.2 KB](https://phabricator.wikimedia.org/phame/post/view/175/wikipedia_s_javascript_initialisation_on_a_budget/), which saves around 4.3 TB of bandwidth every day.
+
+![The startup file every Wikipedia page loads, before and after. On every page view, the browser opens the page, downloads the startup file and then loads what the page needs. Before, the 36.2 KB file contains the modules the site uses, code nobody used, 248 modules for the Wikidata client and long version IDs. After, the 27.2 KB file has the code nobody used removed, 42 modules for the Wikidata client and shorter version IDs. 9 KB less on every page view, around 4.3 TB of bandwidth a day. Illustrative, not to scale. image-narrow](/images/blog/remove-blocking-work-for-critical-path-in-spas-web-performance/wikipedia-startup-file-before-after.webp)
+
+_Figure 7: What Wikipedia removed from the startup file every page loads._
+
+Different companies, different steps and their own way of measuring, so I wouldn't expect the same numbers in your application. But the question was the same as ours: does the customer have to wait for this, here?
+
 ## Final thought
 
 Looking back, removing the flag wait wasn't a technical challenge. The code change was small. The difficult part was agreeing that a safety mechanism, built for a good reason, didn't need to block every customer to keep them safe.
