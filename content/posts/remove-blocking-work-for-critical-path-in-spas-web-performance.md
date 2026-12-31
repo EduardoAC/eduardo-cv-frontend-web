@@ -62,10 +62,10 @@ That question changes the conversation. We are no longer arguing about whether s
 
 ## The step nobody questioned
 
-If you look back at [the initialisation sequence from the first article](/blog/critical-path-principles-for-web-performance#what-does-the-application-need-to-do-before-the-customer-can-use-it), phase three waited for three things in parallel: 
+If you look back at [the initialisation sequence from the first article](/blog/critical-path-principles-for-web-performance#what-does-the-application-need-to-do-before-the-customer-can-use-it), phase three waited for three things in parallel:
 - the customer data from our APIs
 - the translations from the CDN
-- the feature flags from LaunchDarkly.
+- the feature flags from LaunchDarkly
 
 ![The Player Cashier startup as eight numbered steps across five lanes, with every step faded except the feature flags from LaunchDarkly in phase three and the cashier waiting for all three requests. A note beside the flags reads: every customer waited for the flags, up to 15 seconds in Brazil. The diagram is illustrative, not to scale. image-narrow](/images/blog/remove-blocking-work-for-critical-path-in-spas-web-performance/remove-it-feature-flags-in-startup.webp)
 
@@ -75,7 +75,7 @@ As I mentioned in the first article, in payments we use kill switches behind fea
 
 As the diagram shows, the feature flags were part of phase three, and in Brazil, resolving them took up to 15 seconds.
 
-Next to them sat our experiments, which also depended on a third-party SDK to decide which variant each customer would see, but they had a downside at the time even internal we were routing the traffic through Europe at the time slowing down the API response.
+Next to them sat our experiments, which also depended on a third-party SDK to decide which variant each customer would see, but they had a downside at the time: even though it was internal, we were routing the traffic through Europe, which slowed down the API response.
 
 Both made sense. Both had been approved in a pull request. And because phase three ran its requests in parallel, they didn't look like a problem on their own.
 
@@ -183,12 +183,6 @@ This is what worked for me:
 5. **Look at the tail, not the median**, then read the P90 and P99 of each step in your monitoring, because a step that answers in 100 milliseconds for most customers and 15 seconds for some is one of the most expensive steps on your path, and the median will hide it from you. Don't add the step percentiles together, though: slow steps hit different sessions, so they don't sum to the P90 of the whole load.
 6. **Look outside your own systems**, then list the third-party SDKs for flags, experiments, analytics or consent that sit on the critical path, because you don't control their latency.
 
-The steps you find usually fall into one of three groups:
-
-- **Not needed at all.** Remove them.
-- **Needed, but not before the customer can act.** Stop waiting for them. Let them run alongside, or move them to the moment they matter.
-- **Needed before the customer can act.** Keep them, and look at the next two principles.
-
 ## Try it on your own: what is your application waiting for?
 
 Every step in our startup looked reasonable in the code, so reading the code didn't help us much. What helped was watching the application start, and then taking pieces away to see what happened.
@@ -199,7 +193,7 @@ You can do the same with your own application in an afternoon.
 
 Search your startup code for the places where it stops and waits: every `await`, every `Promise.all`, every `ready()` or `waitForInitialization()`, every loading state that hides the page. Those are the steps your customer pays for.
 
-Put a [performance mark](https://developer.mozilla.org/en-US/docs/Web/API/Performance/mark) before and after each one and send the timings with your real user data. Then look at the 90th percentile, not the median. Our flags answered in a fraction of a second for most customers, and in up to 15 seconds for some. The median would have hidden that from us.
+Put a [performance mark](https://developer.mozilla.org/en-US/docs/Web/API/Performance/mark) before and after each one and send the timings with your real user data. Then look at the 90th and 99th percentiles, not the median. Our flags answered in a fraction of a second for most customers, and in up to 15 seconds for some. The median would have hidden that from us.
 
 ### 2. Break it on purpose
 
