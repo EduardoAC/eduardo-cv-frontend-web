@@ -150,7 +150,7 @@ _Figure 3: The weekly P90 time until the Player Cashier was ready in Brazil, Jul
 
 In the last week of August, the Player Cashier took 13.3 seconds to be ready at P90. A week later, it took 8.6 seconds, and it stayed between 7 and 8 seconds until the end of October. That's 4.7 seconds, about a third of the wait.
 
-We deploy continuously, so other changes went out that week too, and we can't isolate this one perfectly. But the drop came the week of the release, it was the largest of the period, and it held for two months, so we credit most of it to removing two steps the customer never needed. We don't credit the slower decline before it, from 16.8 to 13.3 seconds, to removing the flags, because we can't explain it as clearly.
+We ship all the time, so other changes went out that week too, and we can't isolate this one perfectly. But the drop came the week of the release, it was the largest of the period, and it held for two months, so we credit most of it to removing two steps the customer never needed. We don't credit the slower decline before it, from 16.8 to 13.3 seconds, to removing the flags, because we can't explain it as clearly.
 
 That last point matters to me. Over the following year, several changes improved the Player Cashier in Brazil, and each one moved a different metric. When we report a result, **we credit each change only for the metric it was meant to move.** Removing the flag wait shortened the path to a usable form. It didn't make the first paint any faster, and I won't claim that it did.
 
@@ -158,15 +158,13 @@ That last point matters to me. Over the following year, several changes improved
 
 No change on the critical path is free, and I'd be telling you half the story if I didn't mention what we gave up.
 
-- **We lost the instant kill switch in Brazil.** Turning off a payment option there now needs [TBC: a configuration change and a release / another mechanism].
-- **We lost experiments in Brazil.** Every customer saw the control variant, so we couldn't test new ideas in our largest market until we found a way to bring them back without blocking startup.
+- **We disabled LaunchDarkly in Brazil, and lost the instant kill switch.** Turning off a payment option now needed a configuration change, a pull request, a merge and a release, instead of flipping a flag. Because we had already reached continuous delivery, the whole flow took about 15 minutes.
+- **We disabled the experimentation platform SDK in Brazil.** It was one more async moving part to load, and it added latency before the page could render. We lost the A/B testing automation that came with the platform, but not experimentation: we could still put a variant in front of customers through feature branch production deployments<sup>1</sup>.
 - **Brazil behaved differently from the other markets.** One codebase, one pipeline, but one market with its own rules. That's one more thing every engineer has to remember when they change the startup.
 
-For us, at that point, the trade was worth it. The customers in Brazil were paying for the flags on every single load, while the payment-level validation still protected them in the rare cases the kill switch was meant for.
+For us, at that point, the trade was worth it. We swapped an instant switch for a 15-minute one, to guard against an outage of all three providers that would almost never happen, and every customer in Brazil stopped waiting for the flags. The payment-level validation still protected them in the rare cases the kill switch was meant for.
 
-And removing the wait doesn't have to be the end of the story for the kill switch. Technically, we could eventually hand it over to the third principle: render the payment option twice at build time, once available and once disabled, and let the edge serve the right one, the same way it already chooses the pre-rendered pages for each market and language. The customer would still see a disabled option in those edge cases, without waiting for anything at runtime. But that's a conversation for a later article in this series.
-
-[Optional, your call: in the December deck, you mention that Brazil started reading remote flags again in late September 2026, with a new wait of up to 10 seconds. It would make a strong, honest closing for this section ("removing something once doesn't mean it stays removed"), but only if you're comfortable sharing it publicly.]
+The kill switch could go further, with the third principle. Render the payment option twice at build time, enabled and disabled, and let the edge serve the right one, as it already does for each market and language. No runtime wait at all. That's for a later article.
 
 ## How do you find what your customers don't need?
 
