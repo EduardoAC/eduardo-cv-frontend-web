@@ -1,4 +1,4 @@
-import { CapabilityDatasetEvidence } from '../../AnalyticsDatasetViews';
+import { CapabilityDatasetEvidence } from '../../CapabilityDatasetViews';
 import { ArchiveCapability } from '../../ArchiveAnalytics';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -10,7 +10,8 @@ import { publicBreakdowns } from '@/lib/factory/public-breakdowns';
 import { promptExecutions } from '@/lib/factory/prompt-records';
 import CapabilityHistory from '../../CapabilityHistory';
 import CostHistory from '../../CostHistory';
-import { EditorialProse, EditorialRecord, EvidenceSection } from '../../FactoryEditorial';
+import { EditorialRecord } from '../../FactoryEditorial';
+import { EditorialProse, EvidenceSection } from '../../EditorialProse';
 import { EntityLink, SourceLink, factoryMetadata } from '../../FactorySections';
 import styles from '../../SoftwareFactoryPage.module.scss';
 

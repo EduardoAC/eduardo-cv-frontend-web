@@ -6,6 +6,11 @@
 
 .container { @include design.container; }
 
+// Inside this container, factory trails show links at the surrounding text
+// weight, not the shared 500. That came from the container's font reset
+// winning by stylesheet order; it is stated here so the order no longer decides.
+.container nav[aria-label='Breadcrumb'] :is(a, span) { font-weight: inherit; }
+
 header.heading, header.recordHeading {
   display: grid;
   gap: 0.85rem;

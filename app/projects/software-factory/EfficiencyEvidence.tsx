@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import published from '@/content/factory/telemetry-v1.0.0.json';
 import { caseStudyPath, feature, formatAmount } from '@/lib/factory/evolution';
-import { EditorialProse } from './FactoryEditorial';
+import { EditorialProse } from './EditorialProse';
 import styles from './SoftwareFactoryPage.module.scss';
 
 type Comparison = {

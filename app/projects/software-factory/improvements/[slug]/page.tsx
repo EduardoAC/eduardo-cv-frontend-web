@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { improvementEditorial } from '@/content/factory/improvements';
 import { analyticsPath, caseStudyPath, improvementLink, improvementPath, improvements, inventoryVersion } from '@/lib/factory/evolution';
-import { EditorialRecord, EditorialProse, formatEditorialDate } from '../../FactoryEditorial';
+import { EditorialRecord, formatEditorialDate } from '../../FactoryEditorial';
+import { EditorialProse } from '../../EditorialProse';
 import { RelatedEntities, SourceLink, factoryMetadata } from '../../FactorySections';
 import styles from '../../FactoryEditorial.module.scss';
 

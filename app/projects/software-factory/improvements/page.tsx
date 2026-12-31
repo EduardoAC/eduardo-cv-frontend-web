@@ -1,6 +1,7 @@
 import { improvementLink, improvementPath, improvements } from '@/lib/factory/evolution';
 import { improvementEditorial } from '@/content/factory/improvements';
-import { EditorialArchive, EditorialCard, EditorialCards, EditorialProse } from '../FactoryEditorial';
+import { EditorialArchive, EditorialCard, EditorialCards } from '../FactoryEditorial';
+import { EditorialProse } from '../EditorialProse';
 import EfficiencyEvidence from '../EfficiencyEvidence';
 import { RelatedEntities, factoryMetadata } from '../FactorySections';
 import styles from '../FactoryEditorial.module.scss';

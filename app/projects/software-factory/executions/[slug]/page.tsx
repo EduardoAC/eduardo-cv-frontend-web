@@ -1,4 +1,4 @@
-import { ApprovedPromptDataset } from '../../AnalyticsDatasetViews';
+import { ApprovedPromptDataset } from '../../PromptDatasetView';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { analyticsPath, caseStudyPath, entities, entityPath, executionJsonPath, executionPath, executionTitle, formatAmount,
@@ -7,7 +7,8 @@ import { promptExecutions } from '@/lib/factory/prompt-records';
 import { publicBreakdowns } from '@/lib/factory/public-breakdowns';
 import ExecutionBreakdown from '../../ExecutionBreakdown';
 import { publicPromptReport } from '@/scripts/factory/prompt-breakdown.mjs';
-import { EditorialProse, EditorialRecord, EvidenceSection } from '../../FactoryEditorial';
+import { EditorialRecord } from '../../FactoryEditorial';
+import { EditorialProse, EvidenceSection } from '../../EditorialProse';
 import { factoryMetadata } from '../../FactorySections';
 import ScrollableTable from '../../ScrollableTable';
 import styles from '../../SoftwareFactoryPage.module.scss';

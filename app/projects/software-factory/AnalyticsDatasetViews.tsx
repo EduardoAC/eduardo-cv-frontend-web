@@ -1,113 +1,14 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { EvidenceSection, EditorialProse } from './FactoryEditorial';
+import { EvidenceSection, EditorialProse } from './EditorialProse';
 import AnalyticsDatasetChart, { amount, count } from './AnalyticsDatasetChart';
-import { asRow, finite, publicSlug, rows, strings, text, useAnalyticsDataset, type JsonRow } from '@/lib/factory/analytics-datasets';
+import { asRow, finite, publicSlug, rows, text, type JsonRow } from '@/lib/factory/analytics-datasets';
 import styles from './ArchiveAnalytics.module.scss';
-import overview from './Overview.module.scss';
+import { type CapabilityKind, estimatedCost, RecordLink, Metrics, Dataset, Coverage } from './DatasetViewParts';
 
-const factoryPath = '/projects/software-factory';
 // Savings and payback require verified investment and recurring savings; never imply a zero.
 const evidenced = (value: unknown, unit: string) => finite(value) === null ? 'Not established' : amount(value, unit);
-type CapabilityKind = 'agents' | 'skills' | 'tools';
-// A value under its own label needs no unit name when it is missing.
-const labelled = (value: unknown, unit: string) => finite(value) === null ? 'Unavailable' : amount(value, unit);
-// Mid-sentence cost text: "Estimated cost unavailable" rather than a capitalised bare value.
-const estimatedCost = (value: unknown, currency: unknown) => finite(value) === null ? 'Estimated cost unavailable'
-  : 'Estimated cost ' + amount(value, text(currency, ''));
-
-function RecordLink({ kind, slug, children }: { kind: CapabilityKind | 'executions' | 'improvements'; slug: unknown; children?: ReactNode }) {
-  const safe = publicSlug(slug);
-  if (!safe) return children ?? null;
-  return <a href={factoryPath + '/' + kind + '/' + safe}>{children ?? safe}</a>;
-}
-
-function Metrics({ pairs }: { pairs: [string, ReactNode][] }) {
-  return <dl className={styles.summary}>
-    {pairs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-  </dl>;
-}
-
-function Dataset({ file, label, fallback, children }: {
-  file: string; label?: string; fallback?: ReactNode; children: (payload: JsonRow, coverage: JsonRow, metadata: JsonRow) => ReactNode;
-}) {
-  const state = useAnalyticsDataset(file);
-  if (state.status === 'ready') return children(state.payload, state.coverage, state.metadata);
-  if (fallback !== undefined) return <>{fallback}
-    {label && state.status === 'unavailable' && <p role="status">{label} data unavailable. Showing the reference archive.</p>}</>;
-  if (!label) return null;
-  return <p role="status">{state.status === 'loading' ? 'Loading ' + label.toLowerCase() + '…' : label + ' data unavailable.'}</p>;
-}
-
-function Coverage({ value }: { value: unknown }) {
-  const row = asRow(value);
-  return <p className={styles.note}>{amount(row.measuredCount)} of {amount(row.eligibleCount)} eligible observations measured.
-    {typeof row.provisionalCount === 'number' && row.provisionalCount > 0 && <> {count(row.provisionalCount, 'provisional observation')}.</>}</p>;
-}
-
-function PromptRefs({ refs }: { refs: unknown }) {
-  const slugs = strings(refs);
-  if (!slugs.length) return <p>No published prompt details in this cohort.</p>;
-  return <ul>{slugs.map(slug => <li key={slug}><RecordLink kind="executions" slug={slug} /></li>)}</ul>;
-}
-
-export function OverviewAverage({ children }: { children: ReactNode }) {
-  return <Dataset file="overview/average-tokens.json" fallback={children}>{payload =>
-    <section className={overview.panel} aria-labelledby="average-tokens-per-measured-prompt">
-      <h3 id="average-tokens-per-measured-prompt">Average tokens per measured prompt</h3>
-      <p>{amount(payload.totalMeasuredPromptCount)} of {amount(payload.totalTrackedPromptCount)} tracked prompts have measured tokens.</p>
-      <AnalyticsDatasetChart payload={payload} embedded />
-      <details className={styles.disclosure}><summary>Earlier published token series</summary>{children}</details>
-    </section>}
-  </Dataset>;
-}
-
-export function OverviewEvolution({ children }: { children: ReactNode }) {
-  return <Dataset file="overview/original-evolution-consumption.json" fallback={children}>{payload => {
-    const total = Number(payload.total);
-    const parts = rows(payload.slices).map(row => ({ name: text(row.label), value: Number(row.value) }));
-    if (typeof payload.unallocated === 'number' && payload.unallocated > 0) parts.push({ name: 'Unallocated', value: payload.unallocated });
-    const reconciles = total > 0 && parts.every(row => Number.isFinite(row.value) && row.value >= 0)
-      && Math.abs(parts.reduce((sum, part) => sum + part.value, 0) - total) < 0.000001;
-    if (!reconciles) return children;
-    const unit = text(payload.unit, 'tokens');
-    return <article className={overview.panel}>
-      <h3>Original Evolution consumption</h3>
-      <p>{text(payload.scope)} · {amount(payload.total, unit)}.
-        {typeof payload.sourceCutoffUtc === 'string' && <> Published scope through <time dateTime={payload.sourceCutoffUtc}>
-          {payload.sourceCutoffUtc.slice(0, 10)}</time> UTC.</>}</p>
-      {/* One slice dominated the former pie chart, so the parts are listed with their values only. */}
-      <dl className={overview.legend + ' ' + overview.plainLegend}>{parts.map(({ name, value }) => <div key={name}><dt>{name}</dt><dd>{amount(value, unit)}</dd></div>)}</dl>
-      {typeof payload.unallocated === 'number' && <p className={styles.note}>{amount(payload.unallocated)} unallocated {unit}</p>}
-      <Coverage value={payload.coverage} />
-      <Dataset file="overview/original-evolution-agents.json" label="Original Evolution agent evidence">
-        {agents => <EditorialProse><h4>Agent evidence</h4>
-          {/* Summary entries stay lean: name and key figures. Unknown values, costs and caveats live on the
-              agent's own page, and a caveat shared by every entry is stated once. */}
-          {(finite(agents.orchestration) !== null || finite(agents.unallocated) !== null) && <p>
-            {finite(agents.orchestration) !== null && <>Direct orchestration {amount(agents.orchestration, unit)}. </>}
-            {finite(agents.unallocated) !== null && <>Unallocated {amount(agents.unallocated, unit)}.</>}</p>}
-          <ul>{rows(agents.agents).map(row => {
-            const tokens = finite(asRow(row.measuredUsage).totalTokens);
-            return <li key={text(row.slug)}><RecordLink kind="agents" slug={row.slug}>{text(row.name)}</RecordLink>
-              {' · '}{count(row.invocationCount, 'invocation')}{tokens !== null && <> · {amount(tokens, 'tokens')}</>}</li>;
-          })}</ul>
-          {Array.from(new Set(rows(agents.agents).map(row => text(row.attributionBasis, '')).filter(Boolean)))
-            .map(basis => <p key={basis} className={styles.note}>{basis}.</p>)}</EditorialProse>}
-      </Dataset>
-      <Dataset file="overview/original-evolution-prompts.json" label="Original Evolution prompt evidence">
-        {prompts => <EditorialProse><h4>Prompt evidence</h4>
-          <p>{amount(prompts.measuredPromptCount)} of {amount(prompts.trackedPromptCount)} measured.</p>
-          <p>Reconciled scope {amount(asRow(prompts.reconciliation).totalTokens, unit)}.</p>
-          <PromptRefs refs={prompts.approvedPromptRefs} />
-        </EditorialProse>}
-      </Dataset>
-      <details className={styles.disclosure}><summary>Reference Evolution and reviewer streams</summary>{children}</details>
-    </article>;
-  }}</Dataset>;
-}
-
 export function ArchiveDatasetMetrics({ children }: { children: ReactNode }) {
   return <Dataset file="analytics/measured-archive.json" fallback={children}>{(payload, coverage, metadata) => {
     const usage = asRow(payload.usage);
@@ -130,14 +31,12 @@ export function ArchiveDatasetMetrics({ children }: { children: ReactNode }) {
     <details className={styles.disclosure}><summary>Reference archive</summary>{children}</details>
   </>; }}</Dataset>;
 }
-
 export function HistoricalDataset({ children }: { children: ReactNode }) {
   return <Dataset file="analytics/historical-consumption.json" label="Historical consumption" fallback={children}>
     {payload => <><AnalyticsDatasetChart payload={payload} historical />
       <details className={styles.disclosure}><summary>Reference archive and delegate activity</summary>{children}</details></>}
   </Dataset>;
 }
-
 function CapabilityCohorts({ payload }: { payload: JsonRow }) {
   const [kind, setKind] = useState<CapabilityKind>('agents');
   const entries = rows(payload[kind]);
@@ -154,12 +53,10 @@ function CapabilityCohorts({ payload }: { payload: JsonRow }) {
     <p>Invocation totals can overlap across capabilities. {finite(payload.unallocated) === null ? 'Unallocated cost unavailable' : 'Unallocated cost ' + amount(payload.unallocated)}.</p>
   </div>;
 }
-
 const dimensionLabels: Record<string, string> = { category: 'Category', complexity: 'Complexity', contentType: 'Content type',
   domain: 'Domain', intent: 'Intent', model: 'Model', outcome: 'Outcome', version: 'Execution version', workflow: 'Workflow' };
 const dimensionLabel = (key: string) => dimensionLabels[key] ?? key;
 const sentence = (value: string) => value ? value[0].toUpperCase() + value.slice(1) : value;
-
 function CategoryCohorts({ payload, cutoffUtc }: { payload: JsonRow; cutoffUtc: string }) {
   const [dimension, setDimension] = useState('');
   const [category, setCategory] = useState('');
@@ -195,10 +92,8 @@ function CategoryCohorts({ payload, cutoffUtc }: { payload: JsonRow; cutoffUtc: 
     {dimensions.length === 0 && <p>Classification measurements are unavailable for this cohort.</p>}
   </EditorialProse>;
 }
-
 // Long numbers inside published text ("13440 cached input tokens") get thousands separators.
 const readable = (value: unknown) => text(value).replace(/\d{4,}/g, digits => Number(digits).toLocaleString('en-GB'));
-
 // Matched cases side by side: one column per case, one row per measure, so the cases can be compared directly.
 function Comparisons({ payload }: { payload: JsonRow }) {
   const comparisons = rows(payload.comparisons);
@@ -224,10 +119,8 @@ function Comparisons({ payload }: { payload: JsonRow }) {
     </table>
   </div>;
 }
-
 const share = (value: unknown) => finite(value) === null ? 'Unavailable' : (100 * Number(value)).toFixed(1) + '%';
 const periodLabels: Record<string, string> = { before: 'Before', 'step-day': 'Step day', after: 'After' };
-
 function Table({ label, caption, head, children }: { label: string; caption: string; head: string[]; children: ReactNode }) {
   return <div className={styles.tableRegion} role="region" tabIndex={0} aria-label={label}>
     <table className={`${styles.table} ${styles.tokenTable}`}>
@@ -237,7 +130,6 @@ function Table({ label, caption, head, children }: { label: string; caption: str
     </table>
   </div>;
 }
-
 // Token attribution from the public telemetry export: native totals per client with calibration and confidence
 // stated beside them, the costliest origins, the self-cost trend around a step and cost by workflow.
 function TokenAttribution({ payload }: { payload: JsonRow }) {
@@ -316,7 +208,6 @@ function TokenAttribution({ payload }: { payload: JsonRow }) {
     </>}
   </EditorialProse>;
 }
-
 export function AnalyticsEvidenceDatasets() {
   return <>
     <Dataset file="analytics/capability-breakdown.json">{payload =>
@@ -359,156 +250,4 @@ export function AnalyticsEvidenceDatasets() {
       </EvidenceSection>}
     </Dataset>
   </>;
-}
-
-export function CapabilityDatasetStats({ kind, slug, children }: { kind: CapabilityKind; slug: string; children: ReactNode }) {
-  return <Dataset file={kind + '/index.json'} fallback={children}>{payload => {
-    const entry = rows(payload.capabilities).find(row => row.slug === slug);
-    if (!entry) return children;
-    const observed = finite(entry.invocationCount);
-    // Directory cards stay lean: how often the capability ran and, when measured, its tokens. Prompts, version,
-    // cost and coverage belong to the capability's own page.
-    if (observed === 0) return <>Configured, with no recorded invocations in this period.</>;
-    const tokens = finite(asRow(entry.observedUsage).totalTokens);
-    return <>{count(entry.invocationCount, 'invocation')}{tokens !== null && <> · {amount(tokens, 'tokens')}</>}</>;
-  }}</Dataset>;
-}
-
-export function CapabilityDatasetEvidence({ kind, slug }: { kind: CapabilityKind; slug: string }) {
-  const path = kind + '/' + slug + '/';
-  const linkedKinds: CapabilityKind[] = ['agents', 'skills', 'tools'];
-  return <>
-    <Dataset file={path + 'overview.json'}>{payload =>
-      <EvidenceSection id="dataset-measured-activity" title="Recorded activity">
-        <Metrics pairs={[
-          ['Distinct prompts', amount(payload.distinctPromptCount)], ['Invocations', amount(payload.invocationCount)],
-          ['Observed tokens', amount(asRow(payload.usage).totalTokens)], ['Recorded duration', labelled(payload.duration, 'ms')],
-          ['Direct orchestration invocations', amount(payload.directInvocationCount)],
-          ['Context footprint', labelled(payload.contextBytes, 'bytes')], ['Estimated cost', amount(payload.estimatedCost, text(payload.currency, ''))],
-          ...(kind === 'tools' ? [
-            ['Failed invocations', amount(payload.failureCount)], ['Retries', amount(payload.retryCount)],
-          ] as [string, ReactNode][] : []),
-        ]} />
-        <Coverage value={payload.coverage} />
-        <EditorialProse><h3>Version history</h3>{rows(payload.versions).length
-          ? <ul>{rows(payload.versions).map((row, index) => <li key={index}>{text(row.version)}</li>)}</ul>
-          : <p>No observed versions in this cohort.</p>}
-          <h3>Published prompts</h3><PromptRefs refs={payload.approvedPromptRefs} /></EditorialProse>
-      </EvidenceSection>}
-    </Dataset>
-    {(['activity', 'cost'] as const).map(measure => {
-      const label = measure === 'cost' ? 'Consumption over time' : 'Activity over time';
-      return <EvidenceSection key={measure} id={'dataset-' + measure + '-history'} title={label}>
-        <Dataset file={path + measure + '.json'} label={label}>{payload => <>
-          {measure === 'cost' && /unavailable|unknown/i.test(text(payload.costMethod)) && <p className={styles.note}>Cost unavailable.</p>}
-          <AnalyticsDatasetChart payload={payload} capability={measure} />
-        </>}</Dataset>
-      </EvidenceSection>;
-    })}
-    {linkedKinds.filter(related => related !== kind).map(related =>
-      <Dataset key={related} file={path + related + '.json'}>{payload =>
-        <EvidenceSection id={'dataset-related-' + related} title={'Observed ' + related}>
-          <EditorialProse>{rows(payload.relationships).length > 0
-            ? <ul>{rows(payload.relationships).map(row =>
-              <li key={[row.slug, row.relationshipBasis, row.direction].join(':')}><RecordLink kind={related} slug={row.slug}>{text(row.name)}</RecordLink>
-                {' · '}{count(row.invocationCount, 'invocation')} · {count(row.distinctPromptCount, 'distinct prompt')}
-                {' · '}{text(row.relationshipBasis)}
-                {row.direction === 'outbound' ? ' from this capability' : row.direction === 'inbound' ? ' to this capability' : ''}
-                {' · '}{amount(row.duration, 'ms')}
-                {' · '}{text(row.firstUseBucket)} to {text(row.lastUseBucket)} UTC · {text(row.attributionBasis)}
-                {' · '}{estimatedCost(row.estimatedCost, row.currency)}
-                {row.observedUsage !== undefined && <>{' · '}{amount(asRow(row.observedUsage).totalTokens, 'tokens')}
-                  {' · '}{amount(asRow(row.coverage).measuredCount)} measured invocations</>}</li>)}</ul>
-            : <p>No cross-capability invocation evidence in this snapshot.</p>}</EditorialProse>
-        </EvidenceSection>}
-      </Dataset>)}
-  </>;
-}
-
-function InvocationList({ value, kind }: { value: unknown; kind: 'skills' | 'tools' }) {
-  const entries = rows(value);
-  if (!entries.length) return <p>No recorded {kind} in this scope.</p>;
-  return <ul>{entries.map((row, index) =>
-    <li key={text(row.slug, String(index))}><RecordLink kind={kind} slug={row.slug}>{text(row.name)}</RecordLink>
-      {' · '}{count(row.invocationCount, 'invocation')}{row.duration != null && ' · ' + amount(row.duration, 'ms')}
-      {' · '}{amount(row.contextBytes, 'bytes context')} · Exclusive {estimatedCost(row.estimatedCost, row.currency).replace('Estimated', 'estimated')}</li>)}</ul>;
-}
-
-function AgentList({ entries, parent, ancestors = [] }: { entries: JsonRow[]; parent: string | null; ancestors?: string[] }) {
-  const children = entries.filter(row => (row.parent ?? null) === parent && typeof row.id === 'string' && !ancestors.includes(row.id));
-  if (!children.length) return null;
-  return <ul>{children.map(row => {
-    const id = text(row.id);
-    return <li key={id}>
-      <RecordLink kind="agents" slug={row.slug}>{text(row.name)}</RecordLink>
-      {' · '}{amount(row.exclusiveTokens)} exclusive tokens · {amount(row.inclusiveTokens)} inclusive tokens
-      <p>Version {text(row.version)} · Model {text(row.model)} · {text(row.outcome)} · {amount(row.duration, 'ms')}
-        {' · '}{count(row.invocationCount, 'invocation')}
-        {' · '}Exclusive cost {amount(row.exclusiveEstimatedCost ?? row.estimatedCost, text(row.currency, ''))}
-        {' · '}Inclusive cost {amount(row.inclusiveEstimatedCost, text(row.currency, ''))}</p>
-      <InvocationList value={row.skills} kind="skills" /><InvocationList value={row.tools} kind="tools" />
-      <AgentList entries={entries} parent={id} ancestors={[...ancestors, id]} />
-    </li>;
-  })}</ul>;
-}
-
-export function ApprovedPromptDataset({ slug }: { slug: string }) {
-  return <Dataset file={'prompts/' + slug + '/detail.json'}>{(payload, _coverage, metadata) => {
-    const disclosure = asRow(payload.originalPromptDisclosure);
-    const direct = asRow(payload.directInvocations);
-    const reconciled = asRow(payload.reconciliation);
-    const usage = asRow(payload.usage);
-    const orchestrator = asRow(payload.orchestrator);
-    const agents = rows(payload.agentExecutions);
-    const input = finite(usage.inputTokens);
-    const cached = finite(usage.cachedInputTokens);
-    const cacheRatio = input !== null && input > 0 && cached !== null && cached <= input ? 100 * cached / input : null;
-    return <>
-      <EvidenceSection id="dataset-workflow" title="Workflow evidence">
-        <EditorialProse><p>Published workflow snapshot through <time dateTime={text(metadata.cutoffUtc, '')}>{text(metadata.cutoffUtc)}</time>.
-          {' '}The reference receipt has its own native cutoff in Scope and coverage.</p></EditorialProse>
-        <Metrics pairs={[
-          ['Workflow', text(payload.workflow)], ['Workflow version', text(payload.workflowVersion)],
-          ['Orchestrator', text(orchestrator.provider) + ' · ' + text(orchestrator.model)],
-          ['Recorded outcome', text(payload.outcome)], ['Duration', labelled(payload.duration, 'ms')],
-          ['Total tokens', amount(usage.totalTokens)], ['Cached input tokens', amount(usage.cachedInputTokens)],
-          ['Uncached input tokens', amount(usage.uncachedInputTokens)], ['Output tokens', amount(usage.outputTokens)],
-          ['Reasoning tokens within output', amount(usage.reasoningTokens)],
-          ['Cache ratio', cacheRatio === null ? 'Unavailable' : amount(cacheRatio) + '%'],
-        ]} />
-        <Coverage value={payload.coverage} />
-        {typeof payload.approvedStartedAt === 'string' && <p>Original execution <time dateTime={payload.approvedStartedAt}>{payload.approvedStartedAt}</time>.</p>}
-      </EvidenceSection>
-      <EvidenceSection id="dataset-original-prompt" title="Original first-run prompt">
-        {disclosure.status === 'approved' && typeof disclosure.originalFirstRunTextIfApproved === 'string'
-          && /^[a-f0-9]{64}$/.test(text(disclosure.approvedContentDigestIfApproved, ''))
-          ? <pre className={styles.literalPrompt}>{disclosure.originalFirstRunTextIfApproved}</pre>
-          : <EditorialProse><p>The original first-run prompt is unavailable for public disclosure.</p></EditorialProse>}
-      </EvidenceSection>
-      <EvidenceSection id="dataset-direct-invocations" title="Direct orchestration">
-        <EditorialProse><InvocationList value={direct.skills} kind="skills" /><InvocationList value={direct.tools} kind="tools" /></EditorialProse>
-      </EvidenceSection>
-      <EvidenceSection id="dataset-agents" title="Delegated agents">
-        <EditorialProse><p>Inclusive totals can overlap child executions. Exclusive totals count separately attributed requests.</p>
-          {agents.length > 0 ? <AgentList entries={agents} parent={null} /> : <p>No individually recorded delegates.</p>}</EditorialProse>
-      </EvidenceSection>
-      <EvidenceSection id="dataset-skill-summary" title="Skill summary">
-        <EditorialProse><InvocationList value={payload.skillsSummary} kind="skills" /></EditorialProse>
-      </EvidenceSection>
-      <EvidenceSection id="dataset-tool-summary" title="Tool summary">
-        <EditorialProse><InvocationList value={payload.toolsSummary} kind="tools" /></EditorialProse>
-      </EvidenceSection>
-      <EvidenceSection id="dataset-reconciliation" title="Token and cost reconciliation">
-        <EditorialProse><p>{amount(reconciled.totalTokens)} observed tokens · {amount(reconciled.exclusiveTokens)} exclusively attributed tokens ·
-          {' '}{amount(reconciled.unallocatedTokens)} unallocated tokens.</p>
-          <dl><dt>Estimated API-equivalent cost</dt><dd>{amount(reconciled.estimatedCost, text(reconciled.currency, ''))}</dd>
-            <dt>Exclusively attributed cost</dt><dd>{amount(reconciled.exclusiveEstimatedCost, text(reconciled.currency, ''))}</dd>
-            <dt>Unallocated cost</dt><dd>{amount(reconciled.unallocatedEstimatedCost, text(reconciled.currency, ''))}</dd>
-            <dt>Cost method</dt><dd>{text(reconciled.costMethod)}</dd>
-          </dl>
-          {strings(payload.improvementRefs).length > 0 && <ul>{strings(payload.improvementRefs).map(reference =>
-            <li key={reference}><RecordLink kind="improvements" slug={reference} /></li>)}</ul>}</EditorialProse>
-      </EvidenceSection>
-    </>;
-  }}</Dataset>;
 }

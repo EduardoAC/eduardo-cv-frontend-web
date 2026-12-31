@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import evidence from '@/content/factory/evolution-evidence-v1.json';
-import { EditorialProse } from '../FactoryEditorial';
+import { EditorialProse } from '../EditorialProse';
 import layout from './Analytics.module.scss';
 
 const number = new Intl.NumberFormat('en-GB');

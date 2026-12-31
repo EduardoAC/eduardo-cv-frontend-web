@@ -105,12 +105,6 @@ export function EditorialCard({ title, href, date, summary, readingTime, image, 
   </li>;
 }
 
-export function EditorialProse({ children, variant = 'full' }: {
-  children: ReactNode; variant?: 'full' | 'reading';
-}) {
-  return <div className={`${styles.prose} ${variant === 'reading' ? styles.reading : ''}`}>{children}</div>;
-}
-
 export function EditorialRecord({ section, title, lead, meta, children }: {
   section: Exclude<FactorySection, ''>; title: string; lead: string; meta?: ReactNode; children: ReactNode;
 }) {
@@ -132,11 +126,4 @@ export function EditorialRecord({ section, title, lead, meta, children }: {
       {children}
     </article>
   </main>;
-}
-
-export function EvidenceSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return <section className={styles.evidence} aria-labelledby={id}>
-    <EditorialProse><h2 id={id}>{title}</h2></EditorialProse>
-    {children}
-  </section>;
 }

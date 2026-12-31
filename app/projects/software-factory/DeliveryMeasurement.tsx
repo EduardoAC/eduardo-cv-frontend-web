@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { entityPath, feature, formatAmount } from '@/lib/factory/evolution';
 import { featuredPrompts, featuredRootComposition } from '@/lib/factory/featured-delivery';
-import { EditorialProse } from './FactoryEditorial';
+import { EditorialProse } from './EditorialProse';
 import styles from './SoftwareFactoryPage.module.scss';
 
 export default function DeliveryMeasurement() {

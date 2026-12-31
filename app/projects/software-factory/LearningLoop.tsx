@@ -1,4 +1,4 @@
-import { EditorialProse } from './FactoryEditorial';
+import { EditorialProse } from './EditorialProse';
 import styles from './Overview.module.scss';
 
 const steps = [

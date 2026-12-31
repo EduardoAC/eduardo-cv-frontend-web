@@ -179,6 +179,15 @@
   }
 }
 
+// In the overview panel the status text uses the panel's body text. This came
+// from stylesheet order until the dataset views were split per route; it is
+// now stated, so the order no longer decides it.
+.datasetTrend.embedded .datasetStatus p {
+  margin-block: 0 0.85rem;
+  font-size: var(--font-size-card-body);
+  line-height: 1.65;
+}
+
 .datasetTrend .chartDates { min-block-size: 1.2rem; }
 
 // An empty dataset chart moves its first status line into the plot; the empty block absorbs that line so the

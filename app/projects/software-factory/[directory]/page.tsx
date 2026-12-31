@@ -1,4 +1,4 @@
-import { CapabilityDatasetStats } from '../AnalyticsDatasetViews';
+import { CapabilityDatasetStats } from '../CapabilityDatasetViews';
 import { archiveCapabilities, archiveTotals } from '@/lib/factory/archive';
 import { notFound } from 'next/navigation';
 import { entities, entityId, entityKinds, entityPath } from '@/lib/factory/evolution';
