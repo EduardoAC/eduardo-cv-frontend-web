@@ -58,6 +58,11 @@ const helpfulLinks = [
 export default function HowDoIBuildItPage() {
   return (
     <ComingSoonLanding
+      breadcrumbs={[
+        { label: 'Home', href: '/' },
+        { label: 'Projects', href: '/projects' },
+        { label: 'How I build my interactive CV' },
+      ]}
       variant="build-journal"
       eyebrow="Coming soon"
       title="How I build my interactive CV"

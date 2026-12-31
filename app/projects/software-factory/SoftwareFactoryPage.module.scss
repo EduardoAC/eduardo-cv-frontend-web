@@ -38,75 +38,10 @@
   }
 }
 
+// Factory pages use the shared breadcrumb; this only places it above the section tabs.
 .breadcrumb {
-  display: block;
   min-inline-size: 0;
   margin: 0;
-  padding: 0;
-  background: transparent;
-  color: var(--color-text-muted);
-  font-size: 0.875rem;
-  line-height: 1.5;
-  text-align: start;
-
-  > ol {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: flex-start;
-    gap: 0.25rem 0.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    background: transparent;
-  }
-
-  > ol > li {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    min-inline-size: 0;
-    margin: 0;
-    padding: 0;
-    background: transparent;
-    border: 0;
-    color: inherit;
-    font: inherit;
-    list-style: none;
-    overflow-wrap: anywhere;
-  }
-
-  > ol > li + li::before {
-    content: '›' / '';
-    flex: none;
-    color: var(--color-text-muted);
-  }
-
-  > ol > li > a,
-  > ol > li > span {
-    display: inline;
-    min-inline-size: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    text-transform: none;
-    letter-spacing: normal;
-    text-decoration: none;
-  }
-
-  > ol > li > a:hover {
-    color: var(--color-link-hover);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-
-  > ol > li > span[aria-current='page'] {
-    color: var(--color-text-heading);
-    font-weight: 600;
-  }
 }
 
 .hero { padding-block-end: clamp(1.75rem, 4vw, 3rem); }
@@ -126,11 +61,7 @@
 }
 
 .eyebrow {
-  color: var(--color-text-secondary);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.085em;
-  text-transform: uppercase;
+  @include editorial.label;
 }
 
 .page .lead {
@@ -259,7 +190,6 @@
 }
 
 @include bp.down(md) {
-  .breadcrumb { font-size: 0.8125rem; }
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 

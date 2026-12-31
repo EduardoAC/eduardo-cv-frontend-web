@@ -64,11 +64,7 @@
 .hero:not(:has(.heroMedia)) .heroCopy { max-inline-size: 47rem; }
 
 .eyebrow {
-  color: var(--color-text-secondary);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.085em;
-  text-transform: uppercase;
+  @include editorial.label;
 }
 
 .supporting,

@@ -16,6 +16,7 @@ async function lookup({ params }: Props) {
   const post = learningArticles.find((article) => article.slug === slug);
   if (!post) notFound();
   const breadcrumbs = [
+    { label: 'Home', href: '/' },
     { label: 'Projects', href: '/projects' },
     { label: 'Software Factory', href: factoryPath },
     { label: 'Learning', href: factoryPath + '/learning' },

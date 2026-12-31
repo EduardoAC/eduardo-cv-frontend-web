@@ -65,14 +65,11 @@
 }
 
 .version_badge {
+  @include editorial.label;
   align-self: flex-start;
   padding: 6px 16px;
   border-radius: 999px;
-  font-size: 0.8125rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   background: var(--color-surface-subtle-strong);
-  color: var(--color-text-primary);
 }
 
 .hero_tagline {
@@ -94,11 +91,8 @@
 }
 
 .hero_release {
+  @include editorial.label;
   margin: 0;
-  font-size: 1rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-text-secondary);
 }
 
 .hero_summary {
@@ -178,10 +172,7 @@
 }
 
 .version_panel_label {
-  font-size: 0.875rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-text-secondary);
+  @include editorial.label;
 }
 
 .version_switcher {

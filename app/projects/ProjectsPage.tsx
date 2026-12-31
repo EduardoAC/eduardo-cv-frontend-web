@@ -142,7 +142,6 @@ export default function ProjectsPage() {
       <section className={styles.heroSection} aria-labelledby="projects-title">
         <div className={styles.heroLayout}>
           <div className={styles.heroContent}>
-            <p className={styles.eyebrow}>Curated engineering work</p>
             <h1 id="projects-title" className={styles.title}>
               Projects, Open Source and Hackathons
             </h1>

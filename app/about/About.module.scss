@@ -108,12 +108,7 @@
 }
 
 .story .kicker {
-  color: var(--color-text-secondary);
-  font-size: 0.75rem;
-  font-weight: var(--font-weight-bold);
-  letter-spacing: 0.085em;
-  line-height: 1.45;
-  text-transform: uppercase;
+  @include editorial.label;
 }
 
 .prose {
@@ -302,11 +297,7 @@
   }
 
   .period {
-    color: var(--color-text-secondary);
-    font-size: 0.8125rem;
-    font-weight: var(--font-weight-bold);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    @include editorial.label;
   }
 
   h3 {

@@ -49,12 +49,8 @@
 }
 
 .eyebrow {
+  @include editorial.label;
   margin: 0 0 0.75rem;
-  color: var(--coming-soon-accent-text);
-  font-size: 0.875rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 .title {
@@ -139,12 +135,8 @@
 }
 
 .statusEyebrow {
+  @include editorial.label;
   margin: 0 0 0.5rem;
-  color: var(--coming-soon-accent);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .highlightsSection {
@@ -224,4 +216,8 @@
   .heroInner {
     @include editorial.page-split;
   }
+}
+
+.breadcrumbs {
+  margin-block-end: 1.5rem;
 }

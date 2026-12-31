@@ -497,10 +497,9 @@
 
 .snap-toc-title {
   margin: 0 0 0.75rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: var(--font-size-meta);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.4;
   color: var(--color-text-secondary);
 }
 
