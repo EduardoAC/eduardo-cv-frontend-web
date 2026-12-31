@@ -193,6 +193,8 @@ header.heading {
   dd { margin: 0 0 0.75rem; }
   :where(a) { font-size: inherit; line-height: inherit; }
   a:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 3px; }
+  // A list item that is only a link is a standalone target.
+  li > a:only-child { @include editorial.link-target; display: inline-block; }
   > :first-child { margin-block-start: 0; }
   > :last-child { margin-block-end: 0; }
 }

@@ -187,7 +187,7 @@ test('scopes historical metrics and separates certificate and current booking ev
     assert.equal(label, 'Excellence letter (PDF)');
     assert.ok(href.endsWith('mentoring-excellence-letter.pdf'));
   }
-  assert.match(findAll(achievements[0], 'a')[0].attribs['aria-label'], /Top 10 Front-end mentor credential, January to March 2026/);
+  assert.match(findAll(achievements[0], 'a')[0].attribs['aria-label'], /^Jan to Mar 2026, Top 10 Front-end mentor credential$/);
   assert.doesNotMatch(text(recognition), /ADPList|Mentoring Club|sessions|5\.0|2023/);
   const credentials = findAll(find(recognition, 'details'), 'a').map(link => [text(link), link.attribs.href]);
   assert.equal(credentials.length, 6);

@@ -182,10 +182,10 @@ const renderCodeBlock = ({ text, lang, displayLabel, context }) => {
       ? Prism.highlight(text, Prism.languages[prismLanguage], prismLanguage)
       : escapeHtml(text);
 
-    return `<div class="snap-code-block">${header}<pre><code class="language-${escapeAttribute(prismLanguage)}">${highlighted}</code></pre></div>`;
+    return `<div class="snap-code-block">${header}<pre tabindex="0"><code class="language-${escapeAttribute(prismLanguage)}">${highlighted}</code></pre></div>`;
   } catch (error) {
     console.warn(`Failed to highlight ${context} code block (${label}):`, error);
-    return `<div class="snap-code-block">${header}<pre><code class="language-text">${escapeHtml(text)}</code></pre></div>`;
+    return `<div class="snap-code-block">${header}<pre tabindex="0"><code class="language-text">${escapeHtml(text)}</code></pre></div>`;
   }
 };
 

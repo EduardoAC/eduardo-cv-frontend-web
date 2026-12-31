@@ -941,3 +941,11 @@
     }
   }
 }
+
+// Talk titles in the archive and slide image links stand alone, so they take the 24 px target.
+// An inline box is only as tall as its font, so they become inline blocks.
+.archiveEntry h4 a,
+.notes li > a {
+  @include editorial.link-target;
+  display: inline-block;
+}

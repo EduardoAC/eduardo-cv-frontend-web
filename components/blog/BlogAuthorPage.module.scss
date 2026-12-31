@@ -75,6 +75,15 @@
   max-width: 64ch;
 }
 
+// Links inside the summary sentences need more than colour to stand out from the text (WCAG 1.4.1).
+// The hover rule repeats it because .snap-link:hover removes the underline.
+.author-summary a,
+.author-summary a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.15em;
+}
+
 .author-highlights {
   list-style: none;
   padding: 0;
