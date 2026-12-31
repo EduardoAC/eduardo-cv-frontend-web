@@ -8,13 +8,14 @@
   display: flex;
   justify-content: center; /* Center on mobile */
   align-items: center;
-  padding: 2rem;
+  // The map runs full bleed; the form card sits on the shared page frame.
+  padding-block: 2rem;
+  padding-inline: max(var(--page-gutter), (100% - var(--page-frame)) / 2);
 }
 
 @include bp.up(lg) {
   .contact_or_hire_me {
     justify-content: flex-end; /* Align form to the right on desktop */
-    padding-right: 5rem;
   }
 }
 
@@ -93,6 +94,6 @@
 }
 
 @include bp.down(sm) {
-  .contact_or_hire_me { padding: 1rem; }
+  .contact_or_hire_me { padding-block: 1rem; }
   .heading_block { padding: clamp(1rem, 5vw, 1.75rem); }
 }
