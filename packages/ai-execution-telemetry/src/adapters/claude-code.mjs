@@ -5,15 +5,6 @@
 import { foldedPrompt, foldRow, newFold } from './claude-turns.mjs';
 import { markerShown, phaseSignal, skillNodeTags, skillSignal, skillWindowTags } from './signals.mjs';
 
-export function parseRows(text) {
-  const rows = [];
-  for (const line of text.split('\n')) {
-    if (!line.trim()) continue;
-    try { rows.push(JSON.parse(line)); } catch { /* a partial last line is read next time */ }
-  }
-  return rows;
-}
-
 const count = (value) => Number.isSafeInteger(value) && value >= 0 ? value : null;
 
 // Native Anthropic usage as token classes. input = uncached + cache_read + cache_write.
@@ -27,53 +18,6 @@ export function anthropicUsage(raw) {
   const write5m = count(raw?.cache_creation?.ephemeral_5m_input_tokens);
   return { input: uncached + cacheRead + cacheWrite, uncached, cacheRead, cacheWrite, output,
     write1h: write1h ?? 0, ttlReported: write1h !== null || write5m !== null, total: uncached + cacheRead + cacheWrite + output };
-}
-
-export function parseClaudeTranscript(text) {
-  const rows = parseRows(text);
-  const byUuid = new Map(rows.filter((row) => typeof row.uuid === 'string').map((row) => [row.uuid, row]));
-  const owner = new Map();
-  const fold = newFold();
-  const promptOf = (row) => {
-    const trail = [];
-    let current = row;
-    for (let hops = 0; current && hops < 10_000; hops++) {
-      if (owner.has(current.uuid)) { const found = owner.get(current.uuid); trail.forEach((id) => owner.set(id, found)); return found; }
-      if (current.type === 'user' && typeof current.promptId === 'string') {
-        const found = foldedPrompt(fold, current.promptId);
-        trail.forEach((id) => owner.set(id, found)); owner.set(current.uuid, found); return found;
-      }
-      trail.push(current.uuid);
-      current = byUuid.get(current.parentUuid);
-    }
-    return null;
-  };
-  const prompts = new Map();
-  const promptFor = (id) => {
-    if (!prompts.has(id)) prompts.set(id, { id, started: null, responses: new Map() });
-    return prompts.get(id);
-  };
-  let session = null;
-  for (const row of rows) {
-    session ??= typeof row.sessionId === 'string' ? row.sessionId : null;
-    const at = typeof row.timestamp === 'string' && Number.isFinite(Date.parse(row.timestamp)) ? new Date(row.timestamp).toISOString() : null;
-    if (row.type === 'user' && typeof row.promptId === 'string') {
-      const folded = foldRow(fold, row);
-      const prompt = promptFor(folded.prompt);
-      if (at && folded.own && (!prompt.started || at < prompt.started)) prompt.started = at;
-      continue;
-    }
-    if (row.type !== 'assistant' || typeof row.message?.id !== 'string') continue;
-    if (row.isApiErrorMessage || row.message.model === '<synthetic>') continue;
-    const id = promptOf(row);
-    if (!id) continue;
-    const usage = anthropicUsage(row.message.usage);
-    const responses = promptFor(id).responses;
-    const known = responses.get(row.message.id);
-    if (!known) responses.set(row.message.id, { id: row.message.id, model: row.message.model ?? null, at, usage });
-    else if (usage && (!known.usage || usage.total > known.usage.total)) known.usage = usage;
-  }
-  return { session, rows, prompts, folded: new Map(Object.entries(fold.alias)) };
 }
 
 // Native reasoning: Anthropic reports thinking tokens in output_tokens_details when it reports them at all.

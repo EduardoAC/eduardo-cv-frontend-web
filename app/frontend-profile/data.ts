@@ -276,10 +276,6 @@ export function getFrontendProfileLatest(): FrontendProfileVersion {
   return frontendProfileVersions.latest;
 }
 
-export function getFrontendProfileOrder(): FrontendProfileVersionId[] {
-  return frontendProfileVersions.order;
-}
-
 export function getFrontendProfileVersions(): FrontendProfileVersion[] {
   return frontendProfileVersions.order.map((id) => frontendProfileVersions.byId[id]);
 }

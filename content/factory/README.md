@@ -574,6 +574,10 @@ Endpoints include `/v1/prompts`, `/v1/prompts/<id>`, `/v1/manifests/<id>`, `/v1/
 category, model, reasoning, reviewed improvement links, observed capability and definition path/hash. A
 definition filter selects which configuration was recorded. It supplies no evidence of invocation or token ownership.
 
+To confirm that the ledger, the API and an individual export agree, run
+`node scripts/factory/verify-ledger-parity.mjs`. It starts the API on a free loopback port with a temporary
+token, prints only counts and digests, and removes the temporary export and token when it exits.
+
 ### Back up and restore the owner ledger
 
 The owner ledger opens older versions read-only. Its writer upgrades using an ordered, checksummed SQLite

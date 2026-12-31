@@ -173,6 +173,7 @@ The legacy hostname now redirects to `https://eduardoac.dev` and is no longer de
 | `npm run serve` | Serves the static `dist/` export locally |
 | `npm run format:check` | Checks the managed configuration, Vitest config and UI integration tests. `npm run format` writes the same scope |
 | `npm run lint` | Runs type-aware Oxlint over app, scripts, tests and Workers, then the remaining ESLint compatibility rules. `npm run lint:fix` applies safe fixes |
+| `npm run knip` | Fails on unused files, exports and dependencies. It runs in the pre-commit hook, which `npm install` enables, and as its own Knip check on pull requests. `knip.jsonc` lists the entry points its plugins cannot see |
 | `npm run typecheck` | Prepares generated inputs and checks app and Worker projects with native TypeScript |
 | `npm test` | Runs the required behavioral groups against an existing export. Lost Pixel is opt-in through `test:visual` |
 | `npm run test:factory` | Discovers Factory suites through their directory or filename prefix |
@@ -180,7 +181,7 @@ The legacy hostname now redirects to `https://eduardoac.dev` and is no longer de
 | `npm run test:browser` | Runs browser and release suites against the export |
 | `npm run test:review` | Runs historical review suites separately. Some Mentoring assertions describe the older archive. Set `MENTOR_DESIGN_BASE_URL` for the served design comparison |
 | `npm run test:visual` | Runs Lost Pixel against an owned preview of the export |
-| `npm run validate:fast` | Checks formatting and native lint. Append `-- tests/file.test.mjs` for focused Node tests. Validation prints one line per gate, writes logs and prints the path of the run's JSON summary; set `FACTORY_VALIDATION_VERBOSE=1` to stream output |
+| `npm run validate:fast` | Checks formatting, native lint and Knip. Append `-- tests/file.test.mjs` for focused Node tests. Validation prints one line per gate, writes logs and prints the path of the run's JSON summary; set `FACTORY_VALIDATION_VERBOSE=1` to stream output |
 | `npm run validate:impacted` | Adds affected suites from the working tree and the merge base with `origin/main`. Use `-- --base <ref>` to compare another base |
 | `npm run validate:full` | Runs the pull-request quality gates, including both speaking enquiry configurations. Lost Pixel is not part of it |
 | `npm run validate:visual` | Opt-in. Starts an owned preview of the existing export, runs Lost Pixel and closes the preview |
@@ -188,7 +189,7 @@ The legacy hostname now redirects to `https://eduardoac.dev` and is no longer de
 | `npm run blog:verify` | Verifies the built blog output in `dist/` |
 | `npm run blog:report` | Prints benchmark and size information for the blog export |
 | `npm run analyze` | Builds with bundle analysis enabled |
-| `npm run lighthouse` | Runs a Lighthouse JSON report against `http://localhost:3000` |
+| `npm run lighthouse` | Runs a Lighthouse JSON report against `http://localhost:3000`. Install the CLI globally first with `npm install -g lighthouse` |
 | `npm run lighthouse:html` | Runs a Lighthouse HTML report against `http://localhost:3000` |
 | `npm run lost-pixel` | Runs visual regression tests against a local preview |
 | `npm run lost-pixel:update` | Updates Lost Pixel baselines |

@@ -10,13 +10,8 @@ export const THEME_INIT_SCRIPT_SRC = '/theme-init.js'
 export const THEME_CHANGE_EVENT = 'eduardoac:theme-change'
 const EXPLICIT_THEME_META_SELECTOR = 'meta[name="theme-color"][data-explicit-theme-color]'
 
-const validThemePreferences = new Set<ThemePreference>(['system', 'dark', 'light'])
-
 const getSystemTheme = (): ResolvedTheme =>
   window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-
-export const isThemePreference = (value: string | null | undefined): value is ThemePreference =>
-  value !== null && value !== undefined && validThemePreferences.has(value as ThemePreference)
 
 export const resolveTheme = (preference: ThemePreference): ResolvedTheme =>
   preference === 'system' ? getSystemTheme() : preference
@@ -113,12 +108,4 @@ export const persistThemePreference = (preference: ThemePreference) => {
       },
     })
   )
-}
-
-export const clearThemePreference = () => {
-  if (typeof window === 'undefined') {
-    return
-  }
-
-  window.localStorage.removeItem(THEME_STORAGE_KEY)
 }

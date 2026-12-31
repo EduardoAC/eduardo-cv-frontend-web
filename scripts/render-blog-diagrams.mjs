@@ -17,7 +17,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
+const { chromium } = require('@playwright/test');
 const { diagramDirectory, diagramFile, diagramListPath } = require('./lib/mermaid-diagrams.js');
 
 const exportRoot = path.resolve(process.argv[2] ?? 'dist');

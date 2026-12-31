@@ -14,7 +14,6 @@ export const baseClasses = Object.fromEntries(Object.entries(measureRoles)
   .filter(([, r]) => r.kind === 'base' && r.unit === 'token').map(([measure]) => [measure, measure.replace(/^tokens\./, '')]));
 export const classNames = Object.values(baseClasses);
 export const isBase = (measure) => measureRoles[measure]?.kind === 'base';
-export const subsetsOf = (base) => Object.entries(measureRoles).filter(([, r]) => r.kind === 'subset_of' && r.of[0] === base).map(([m]) => m);
 
 // Adds each missing base declared partitionedBy its subsets, as the sum of the parts present (TTL parts of
 // cache_write). Reasoning does not partition output, so it never implies it.

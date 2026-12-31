@@ -10,27 +10,24 @@ import {
 import { getAllPosts, type BlogPostMeta } from './markdown';
 import blogConfig from './config.json';
 import {
-  BLOG_ARCHIVE_PAGE_SIZE,
   createArchivePagination,
   formatArchiveResultsSummary,
   getPageCount,
   paginatePosts,
   parsePageNumber,
   type ArchivePaginationData,
-  type ArchivePaginationLink,
   type PaginatedPostSlice,
 } from './pagination';
 import { getBlogTopicSummaries, type BlogTopicSummary } from './topics';
 
 export const MIN_TAG_ARCHIVE_POSTS = blogConfig.minTagArchivePosts;
 export {
-  BLOG_ARCHIVE_PAGE_SIZE,
   createArchivePagination,
   formatArchiveResultsSummary,
   getPageCount,
   parsePageNumber,
 };
-export type { ArchivePaginationData, ArchivePaginationLink, PaginatedPostSlice };
+export type { ArchivePaginationData, PaginatedPostSlice };
 
 const SITE_NAME = AUTHOR_NAME;
 const BLOG_ARCHIVE_NAME = 'Engineering Blog';
@@ -242,22 +239,6 @@ export const getMeaningfulTagArchiveBySlug = (tagSlug: string): MeaningfulTagArc
   };
 };
 
-export const getMeaningfulTagArchiveByTag = (tag: string): MeaningfulTagArchiveSummary | null => {
-  const archive = getMeaningfulTagArchiveCache().byTag.get(tag);
-
-  if (!archive) {
-    return null;
-  }
-
-  return {
-    tag: archive.tag,
-    slug: archive.slug,
-    count: archive.count,
-    totalPages: archive.totalPages,
-    latestPostDate: archive.latestPostDate,
-  };
-};
-
 export const getMeaningfulTagArchivePageBySlug = (tagSlug: string, pageNumber: number): ArchivePageSlice | null => {
   const archive = getMeaningfulTagArchiveCache().bySlug.get(tagSlug);
 
@@ -271,10 +252,6 @@ export const getMeaningfulTagArchivePageBySlug = (tagSlug: string, pageNumber: n
 export const getMeaningfulTagHref = (tag: string, pageNumber: number = 1): string | null => {
   const archive = getMeaningfulTagArchiveCache().byTag.get(tag);
   return archive ? buildTagArchivePath(archive.slug, pageNumber) : null;
-};
-
-export const isMeaningfulTag = (tag: string): boolean => {
-  return getMeaningfulTagArchiveCache().byTag.has(tag);
 };
 
 export const getAdditionalTagArchivePageParams = (): Array<{ tag: string; pageNumber: string }> => {

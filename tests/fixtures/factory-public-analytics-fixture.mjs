@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto';
 
 export const cutoff = '2026-06-02T12:00:00.000Z';
-export const unapprovedMarker = 'FIXTURE PRIVATE PROMPT <script>unapproved</script>';
 export const originalPrompt = 'Keep the original spacing.\n\n  A <literal> line.\n';
 export const promptSlug = 'seo-migration-launch';
 

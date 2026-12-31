@@ -14,7 +14,6 @@ for (const entry of registry.models) {
   seen.add(key);
 }
 
-export const registeredModels = registry.models.map((entry) => ({ ...entry }));
 export function providerModels(provider) {
   return new Set(registry.models.filter((entry) => entry.provider === provider).map((entry) => entry.model));
 }
@@ -25,7 +24,4 @@ export function isRegistered(provider, model) {
 export function belongsToProvider(provider, model) {
   const owners = registry.models.filter((entry) => entry.model === model).map((entry) => entry.provider);
   return !owners.length || owners.includes(provider);
-}
-export function modelFamily(provider, model) {
-  return registry.models.find((entry) => entry.provider === provider && entry.model === model)?.family ?? null;
 }

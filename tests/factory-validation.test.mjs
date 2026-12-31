@@ -25,6 +25,7 @@ const names = [
   'format:check',
   'lint:native',
   'lint:compat',
+  'knip',
   'worker:typecheck',
   'test:service-worker',
   'prebuild',
@@ -229,6 +230,7 @@ test('compact validation shows the failing gate excerpt, log and exit code', (t)
     summary.gates.map(({ name, status }) => [name, status]).sort(),
     [
       ['format:check', 'PASS'],
+      ['knip', 'PASS'],
       ['lint:native', 'FAIL'],
     ],
   )
@@ -287,7 +289,11 @@ test('fast CLI propagates a gate error and reruns the same checkout', (t) => {
   assert.equal(passed.status, 0, passed.stderr)
   assert.match(passed.stdout, /consumer contract/)
   assert.match(passed.stdout, complete)
-  assert.deepEqual(fixture.calls().sort(), ['format:check', 'lint:native'])
+  assert.deepEqual(fixture.calls().sort(), [
+    'format:check',
+    'knip',
+    'lint:native',
+  ])
 
   const failed = fixture.run('validate:fast', focused, {
     FAIL_GATE: 'format:check',
@@ -451,6 +457,7 @@ test('impacted discovery selects only UI integration for a nested UI case', (t) 
   assert.match(result.stdout, /Impacted suites: test:integration:ui/)
   assert.deepEqual(fixture.calls().sort(), [
     'format:check',
+    'knip',
     'lint:native',
     'test:integration:ui',
   ])
