@@ -92,7 +92,9 @@ export async function validateRequestBody(request: Request, origin: string, isAl
       typeof body.name !== 'string' || !body.name.trim() || body.name.length > 100 ||
       typeof body.email !== 'string' || body.email.length > 254 ||
       typeof body.message !== 'string' || !body.message.trim() || body.message.length > 5000 ||
-      (body.subject !== undefined && (typeof body.subject !== 'string' || body.subject.length > 150 || /[\r\n]/.test(body.subject)))) {
+      (body.subject !== undefined && (typeof body.subject !== 'string' || body.subject.length > 150 || /[\r\n]/.test(body.subject))) ||
+      (body.topic !== undefined && body.topic !== 'speaking' && body.topic !== 'general') ||
+      (body.website !== undefined && (typeof body.website !== 'string' || body.website.length > 200))) {
       return {
         isValid: false,
         response: createErrorResponse(

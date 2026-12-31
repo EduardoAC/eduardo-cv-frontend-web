@@ -1,30 +1,23 @@
-import React, { ReactNode } from 'react';
+import { ReactNode } from 'react';
 import { CreateEmailOptions, Resend } from 'resend';
 import { SUBSCRIPTION_ERROR_CODES } from '../contracts';
 import { EmailRequest, EmailResponse, Env } from '../types';
 import { escapeHtml } from '../utils';
 import { SubscriberEmail } from '../emails/subscriber-template';
-import { ContactEmail } from '../emails/contact-template';
 import { createErrorResponse } from '../utils/response';
 
-// Create email content
-export function createEmailContent(body: EmailRequest): { subject: string; react?: ReactNode; html?: string; isSubscriber: boolean } {
-  const isSubscriber = body.kind
+export function isSubscriptionRequest(body: EmailRequest): boolean {
+  return body.kind
     ? body.kind === 'subscription'
     : Boolean(body.subject?.toLowerCase().includes('subscriber') || body.name.toLowerCase().includes('subscriber'));
+}
 
-  let emailSubject: string;
-  let emailReact: ReactNode;
-
-  if (isSubscriber) {
-    emailSubject = 'New Blog Subscriber Signup';
-    emailReact = <SubscriberEmail email={escapeHtml(body.email)} signupTime={new Date().toLocaleString()} />;
-  } else {
-    emailSubject = body.subject || `New Contact Form Submission from ${body.name}`;
-    emailReact = <ContactEmail name={body.name} email={body.email} message={body.message} />;
-  }
-
-  return { subject: emailSubject, react: emailReact, isSubscriber };
+// Newsletter welcome email, still sent through Resend. Contact messages use contact-email.ts.
+export function createSubscriberEmailContent(body: EmailRequest): { subject: string; react: ReactNode } {
+  return {
+    subject: 'New Blog Subscriber Signup',
+    react: <SubscriberEmail email={escapeHtml(body.email)} signupTime={new Date().toLocaleString()} />,
+  };
 }
 
 // Send email via Resend

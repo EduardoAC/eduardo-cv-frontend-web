@@ -64,6 +64,17 @@ export function validateEnvironment(
     );
   }
 
+  if (!env.CONTACT_EMAIL || !env.CONTACT_FROM_EMAIL) {
+    console.error('CONTACT_EMAIL binding or CONTACT_FROM_EMAIL secret is not configured');
+    return createErrorResponse(
+      SUBSCRIPTION_ERROR_CODES.UNAVAILABLE,
+      PUBLIC_UNAVAILABLE_MESSAGE,
+      500,
+      origin,
+      isAllowedOrigin,
+    );
+  }
+
   if (!env.AUDIENCE_ID) {
     console.error('AUDIENCE_ID environment variable is not set');
     return createErrorResponse(

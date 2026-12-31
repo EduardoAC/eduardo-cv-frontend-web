@@ -1,14 +1,20 @@
-import { KVNamespace } from '@cloudflare/workers-types';
+import type { KVNamespace, SendEmail } from '@cloudflare/workers-types';
 import { ReactNode } from 'react';
 import type { SubscriptionSuccessResponse } from './contracts';
 
 // Email request and response types
+export type ContactTopic = 'speaking' | 'general';
+
 export interface EmailRequest {
   kind?: 'subscription' | 'contact';
   name: string;
   email: string;
   message: string;
+  /** Legacy free-form subject. Only read to detect old subscriber requests; never sent. */
   subject?: string;
+  topic?: ContactTopic;
+  /** Honeypot: people never see this field, so any value marks an automated submission. */
+  website?: string;
 }
 
 export type EmailResponse = SubscriptionSuccessResponse;
@@ -32,4 +38,7 @@ export interface Env {
   ENVIRONMENT?: string;
   EMAIL_KV: KVNamespace;
   AUDIENCE_ID: string;
+  CONTACT_EMAIL: SendEmail;
+  /** Secret: address on eduardoac.dev the contact form sends as. Never published. */
+  CONTACT_FROM_EMAIL: string;
 } 
