@@ -147,19 +147,15 @@
     @include editorial.page-split;
   }
 
-  // The photo keeps its 25rem size and sits on the right edge of its two-fifths column.
-  .introPhoto {
-    justify-self: end;
-  }
-
   .introByline {
     flex-direction: row;
     flex-wrap: wrap;
     align-items: baseline;
 
-    p + p::before {
-      content: '·';
-      margin-inline-end: 0.65rem;
+    // The dot trails the item before it, so a wrapped line never starts with a separator.
+    p:not(:last-child)::after {
+      content: '·' / '';
+      margin-inline-start: 0.65rem;
       color: var(--color-text-secondary);
     }
   }

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AUTHOR_NAME } from '@/lib/identity';
 import Link from 'next/link';
 import ActiveFactoryTab from './ActiveFactoryTab';
 import { factoryPath, navigation, type Entity, entityPath, findEntity, sourceUrl } from '@/lib/factory/evolution';
@@ -6,7 +7,7 @@ import styles from './SoftwareFactoryPage.module.scss';
 import Breadcrumbs from '@/components/content/Breadcrumbs';
 
 export function factoryMetadata(title: string, description: string, route: string): Metadata {
-  return { title: title + ' | Software Factory', description, alternates: { canonical: route },
+  return { title: `${title} | Software Factory | ${AUTHOR_NAME}`, description, alternates: { canonical: route },
     openGraph: { title, description, url: route } };
 }
 

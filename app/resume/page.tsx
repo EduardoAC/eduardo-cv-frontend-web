@@ -3,7 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import experienceMedia from '@/content/experience/media.json';
 import { getPostsByPrimaryBlogAuthor } from '@/lib/blog/author';
-import { AUTHOR_NAME, AUTHOR_POSITIONING, AUTHOR_ROLE } from '@/lib/identity';
+import { AUTHOR_NAME, AUTHOR_POSITIONING } from '@/lib/identity';
 import { mentoringSessionsTotal } from '@/lib/mentoring/evidence';
 import { appearances } from '@/lib/speaker/appearances';
 import { EXPERIENCE_LOGO_IMAGE_SIZES } from '@/lib/images/siteSizes';
@@ -15,7 +15,8 @@ import { EXPERIENCE_PATH, experienceStructuredData } from './structuredData';
 import styles from './MyExperience.module.scss';
 
 // The title, H1, URL and nav label all say "Resume", the word people search for alongside the name.
-const title = `Resume | ${AUTHOR_NAME}, ${AUTHOR_ROLE}`;
+// The formal role stays in the Resume content; the title follows the site's "Page | Name" pattern.
+const title = `Resume | ${AUTHOR_NAME}`;
 const description =
   `Resume of ${AUTHOR_NAME}: roles since 2008, Staff and Principal work, payments at Super ` +
   'and design systems, plus talks, articles and mentoring.';

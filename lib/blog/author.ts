@@ -1,4 +1,4 @@
-import { AUTHOR_EXPERIENCE, AUTHOR_NAME } from '../identity';
+import { AUTHOR_EXPERIENCE, AUTHOR_NAME, AUTHOR_POSITIONING } from '../identity';
 import {
   createBlogBreadcrumbItems,
   createBreadcrumbStructuredData,
@@ -13,6 +13,8 @@ export const BLOG_AUTHOR_SLUG = 'eduardo-aparicio-cardenes';
 export const BLOG_AUTHOR_PATH = `/blog/author/${BLOG_AUTHOR_SLUG}`;
 export const BLOG_AUTHOR_PERSON_PATH = `${BLOG_AUTHOR_PATH}#person`;
 
+// Person.jobTitle stays the formal role, which the author page lists as a credential and the
+// Speaking export verifies; visible author cards show the hero positioning instead.
 const BLOG_AUTHOR_JOB_TITLE = 'Senior Frontend Engineer at super.xyz';
 const BLOG_AUTHOR_BIO =
   `${AUTHOR_NAME} is a hands-on product engineer with ${AUTHOR_EXPERIENCE}, including Staff and Principal roles. He writes about frontend architecture, testing, web performance and payments, drawing on his work on production platforms and developer tools such as GenX API.`;
@@ -70,6 +72,7 @@ export interface BlogAuthorProfile {
   bio: string;
   description: string;
   jobTitle: string;
+  positioning: string;
   image: {
     src: string;
     width: number;
@@ -128,6 +131,7 @@ export const getBlogAuthor = (baseUrl: string = DEFAULT_BASE_URL): BlogAuthorPro
   bio: BLOG_AUTHOR_BIO,
   description: BLOG_AUTHOR_DESCRIPTION,
   jobTitle: BLOG_AUTHOR_JOB_TITLE,
+  positioning: AUTHOR_POSITIONING,
   image: {
     src: BLOG_AUTHOR_IMAGE_PATH,
     width: 490,
@@ -184,7 +188,7 @@ export const getBlogAuthorStructuredData = (baseUrl: string = DEFAULT_BASE_URL) 
     '@type': 'ProfilePage',
     '@id': `${author.url}#profile`,
     url: author.url,
-    name: `${author.name} | Blog Author`,
+    name: `Blog author | ${author.name}`,
     description: author.description,
     mainEntity: getBlogAuthorPerson(baseUrl),
   };

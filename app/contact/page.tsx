@@ -11,7 +11,7 @@ const backgroundImageDimensions = getSiteImageDimensions(backgroundImageSrc, { w
 export async function generateMetadata(): Promise<Metadata> {
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://eduardoac.dev';
   return {
-    title: "Contact - Eduardo Aparicio Cardenes",
+    title: "Contact | Eduardo Aparicio Cardenes",
     alternates: { canonical: '/contact' },
     description:
       "Get in touch with Eduardo Aparicio Cardenes for business inquiries, collaborations, or any questions.",

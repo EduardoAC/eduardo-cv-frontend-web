@@ -27,7 +27,7 @@ export default function BlogAuthorCard() {
           <h2 id="blog-author-card-title" className={styles['author-card-name']}>
             {author.name}
           </h2>
-          <p className={styles['author-card-role']}>{author.jobTitle}</p>
+          <p className={styles['author-card-role']}>{author.positioning}</p>
           <p className={styles['author-card-bio']}>{author.bio}</p>
 
           <div className={styles['author-card-links']} aria-label="Author proof links">
