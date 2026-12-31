@@ -17,9 +17,9 @@
   margin-bottom: 0.9rem;
   text-wrap: balance;
 
-  // Long single-word tag names such as "Internationalization" must fit a 375px screen.
+  // Long single-word tag names such as "Internationalization" fit a 375px screen at the page-title
+  // size, which is 2rem there.
   @include bp.down(md) {
-    font-size: clamp(2rem, 7vw + 0.5rem, var(--font-size-heading1));
     line-height: 1.15;
   }
 }
@@ -40,7 +40,7 @@
   align-items: center;
   gap: 0.35rem;
   color: var(--color-text-primary);
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   line-height: 1.45;
   opacity: 0.88;
 }
@@ -53,7 +53,7 @@
 
 .archive-summary {
   color: var(--color-text-primary);
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   font-weight: 600;
   line-height: 1.45;
   margin: 0;
@@ -123,7 +123,7 @@
 
 .archive-pagination-status {
   color: var(--color-text-muted);
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
   font-weight: 600;
   line-height: 1.4;
 }
@@ -184,7 +184,7 @@
 .topic-subtheme-description {
   margin: 0;
   color: var(--color-text-secondary);
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   line-height: 1.55;
 }
 
@@ -212,7 +212,7 @@
 
 .topic-subtheme-count {
   color: var(--color-text-muted);
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
   font-weight: 700;
   line-height: 1.45;
 }
@@ -220,7 +220,7 @@
 .topic-subtheme-title {
   margin: 0;
   color: var(--topic-card-title-color);
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   line-height: 1.32;
   text-wrap: balance;
 }
@@ -296,7 +296,7 @@
   }
 }
 
-@media (min-width: 1180px) {
+@include bp.up(xl) {
   .topic-hub-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

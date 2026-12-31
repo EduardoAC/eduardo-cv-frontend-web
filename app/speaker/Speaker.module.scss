@@ -136,13 +136,13 @@
 
   figcaption {
     color: var(--color-text-secondary);
-    font-size: 0.8125rem;
+    font-size: var(--font-size-meta);
     line-height: 1.4;
     margin-block-start: 0.5rem;
   }
 }
 
-@media (min-width: 54rem) {
+@include bp.up(lg) {
   .intro {
     @include editorial.page-split;
   }
@@ -174,10 +174,11 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.65rem 0.9rem;
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
 }
 
 .textLink {
+  @include editorial.link-target;
   font-weight: 650;
 }
 
@@ -226,7 +227,7 @@
   display: grid;
   gap: 0.42rem;
   align-content: start;
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   line-height: 1.5;
 
   h2, h3 {
@@ -259,7 +260,7 @@
 
   figcaption {
     color: var(--color-text-secondary);
-    font-size: 0.8125rem;
+    font-size: var(--font-size-meta);
     margin-block-start: 0.35rem;
   }
 }
@@ -292,7 +293,7 @@
   border: 1px solid var(--color-border-primary);
   border-radius: 50%;
   background: var(--color-surface-blog-archive);
-  font-size: 0.75rem;
+  font-size: var(--font-size-caption);
 }
 
 .selectedTalks {
@@ -332,7 +333,7 @@
 .credit {
   margin-block-start: 0.5rem;
   color: var(--color-text-secondary);
-  font-size: 0.8125rem;
+  font-size: var(--font-size-meta);
 }
 
 .eventLine {
@@ -340,7 +341,7 @@
   gap: 0.1rem;
   line-height: 1.35;
   color: var(--color-text-secondary);
-  font-size: 0.8125rem;
+  font-size: var(--font-size-meta);
 
   span {
     color: var(--color-text-heading);
@@ -369,13 +370,13 @@
     background: var(--color-surface-blog-archive);
     color: var(--color-text-primary);
     font: inherit;
-    font-size: 0.875rem;
+    font-size: var(--font-size-meta);
   }
 }
 .filterField {
   display: grid;
   gap: 0.25rem;
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
   font-weight: 600;
   min-inline-size: 0;
 }
@@ -391,7 +392,7 @@
 
   &:disabled { opacity: 0.65; cursor: default; }
 }
-.filterStatus { font-size: 0.875rem; }
+.filterStatus { font-size: var(--font-size-meta); }
 
 .resourceAvailability {
   display: flex;
@@ -405,7 +406,7 @@
     align-items: center;
     gap: 0.55rem;
     color: var(--color-text-secondary);
-    font-size: 0.875rem;
+    font-size: var(--font-size-meta);
     line-height: 1.4;
   }
 
@@ -442,16 +443,16 @@
   padding-block: 0.8rem;
   border-block-start: 1px solid var(--speaker-rule);
 
-  h4 { font-size: 1rem; line-height: 1.35; }
+  h4 { font-size: var(--font-size-card-body); line-height: 1.35; }
   h4 a { color: inherit; }
 }
-.archiveDate > p + p { font-size: 0.8125rem; }
+.archiveDate > p + p { font-size: var(--font-size-meta); }
 .archiveResources {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.3rem 0.85rem;
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
   &:empty { display: none; }
 }
 
@@ -472,7 +473,7 @@
     grid-area: actions;
     gap: 0.35rem 0.85rem;
     margin-block-start: 0.35rem;
-    font-size: 0.875rem;
+    font-size: var(--font-size-meta);
   }
 
   h2 {
@@ -493,7 +494,7 @@
 
 .invitationCopy {
   grid-area: copy;
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   line-height: 1.55;
 
   p + p { margin-block-start: 0.65rem; }
@@ -550,10 +551,10 @@
   }
 }
 
-.talkByline > p + p { font-size: 0.8125rem; }
+.talkByline > p + p { font-size: var(--font-size-meta); }
 
 .talkPremise {
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   line-height: 1.55;
 }
 
@@ -570,7 +571,7 @@
   margin-block-end: var(--detail-content-gap);
 
   a {
-    font-size: 0.875rem;
+    font-size: var(--font-size-meta);
   }
 }
 
@@ -597,6 +598,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem 1rem;
+
+  a { @include editorial.link-target; }
 }
 
 .speaker .control.loadPlayer {
@@ -615,7 +618,7 @@
   display: grid;
   align-items: start;
   gap: 1rem clamp(1.25rem, 3vw, 2.25rem);
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   line-height: 1.55;
 
   section h2 {
@@ -660,7 +663,7 @@
   gap: 0.95rem;
   padding-block-start: var(--detail-content-gap);
   border-block-start: 1px solid var(--speaker-rule);
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
   line-height: 1.5;
 }
 
@@ -679,7 +682,7 @@
 .shareFeedback {
   flex-basis: 100%;
   color: var(--color-text-secondary);
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
 
   input {
     inline-size: min(100%, 33rem);
@@ -712,7 +715,7 @@
   figcaption {
     display: grid;
     gap: 0.3rem;
-    font-size: 0.875rem;
+    font-size: var(--font-size-meta);
 
     h3 { font-size: var(--font-size-body1); }
   }
@@ -763,7 +766,7 @@
   align-items: center;
   flex: 1 1 17rem;
   min-inline-size: 0;
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
 
   span {
     flex: none;
@@ -785,7 +788,7 @@
 
 .fileLabel {
   color: inherit;
-  font-size: 0.8125rem;
+  font-size: var(--font-size-meta);
   font-weight: 500;
 }
 
@@ -829,7 +832,7 @@
   margin-block-start: 0.85rem;
   padding-block: 0.15rem;
   border-block: 1px solid var(--speaker-rule);
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
 
   summary {
     @include editorial.tag-disclosure-summary;
@@ -853,11 +856,11 @@
   }
 
   li + li { border-block-start: 1px solid var(--speaker-rule); }
-  li h3 { font-size: 1rem; }
+  li h3 { font-size: var(--font-size-card-body); }
   li p { margin-block-start: 0.25rem; }
 }
 
-@media (min-width: 43rem) {
+@include bp.up(md) {
   .context:has(.takeaways) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
   .year { grid-template-columns: 4.5rem 1fr; }
   .archiveRow { grid-template-columns: minmax(10rem, 0.38fr) minmax(0, 1fr); }
@@ -880,7 +883,7 @@
   .selectedTalks > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (min-width: 64rem) {
+@include bp.up(lg) {
   .selectedTalks > ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 

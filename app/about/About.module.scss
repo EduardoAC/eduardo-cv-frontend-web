@@ -60,7 +60,7 @@
   figcaption {
     margin-block-start: 0.55rem;
     color: var(--color-text-secondary);
-    font-size: 0.875rem;
+    font-size: var(--font-size-meta);
     line-height: 1.5;
   }
 
@@ -141,7 +141,7 @@
   padding-inline-start: clamp(1rem, 1.8vw, 1.55rem);
   border-inline-start: 3px solid var(--color-text-heading);
   color: var(--color-text-heading);
-  font-size: clamp(1.3rem, 1.11rem + 0.65vw, 1.75rem);
+  font-size: var(--font-size-heading3);
   font-weight: var(--font-weight-semibold);
   line-height: 1.42;
   letter-spacing: var(--letter-spacing-heading);
@@ -201,7 +201,7 @@
   p {
     align-self: start;
     color: var(--color-text-heading);
-    font-size: clamp(1.25rem, 1.05rem + 0.65vw, 1.6rem);
+    font-size: var(--font-size-heading3);
     font-weight: var(--font-weight-bold);
     line-height: 1.35;
   }
@@ -246,7 +246,7 @@
   margin-inline: auto;
   padding: 0.625rem 0.75rem;
   color: var(--color-link);
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
   line-height: 1.5;
   cursor: pointer;
   text-decoration: underline;
@@ -281,7 +281,7 @@
     min-inline-size: 0;
     padding-block-start: 1rem;
     border-block-start: 1px solid var(--color-border-strong);
-    font-size: 1rem;
+    font-size: var(--font-size-card-body);
     line-height: 1.55;
 
     &::before {
@@ -329,7 +329,7 @@
   .lastLine {
     margin-block-start: 1.7rem;
     color: var(--color-text-heading);
-    font-size: clamp(1.25rem, 1.08rem + 0.55vw, 1.65rem);
+    font-size: var(--font-size-heading3);
     font-weight: var(--font-weight-bold);
     line-height: 1.38;
   }
@@ -341,7 +341,7 @@
   }
 }
 
-@media (min-width: 54rem) {
+@include bp.up(lg) {
   .hero {
     @include editorial.page-split;
   }
@@ -367,7 +367,7 @@
   }
 }
 
-@media (min-width: 64rem) {
+@include bp.up(lg) {
   .philosophyGrid {
     grid-template-columns: minmax(0, 0.38fr) minmax(0, 0.62fr);
   }

@@ -62,7 +62,7 @@ header.heading {
   .referenceBody { display: flex; flex-direction: column; }
   .referenceBody > a:last-child { align-self: start; margin-block-start: auto; }
 }
-.recordMeta { color: var(--color-text-secondary); font-size: 0.875rem; line-height: 1.5; }
+.recordMeta { color: var(--color-text-secondary); font-size: var(--font-size-meta); line-height: 1.5; }
 .recordMeta time { font: inherit; color: inherit; }
 
 .cards {
@@ -141,7 +141,7 @@ header.heading {
   flex-wrap: wrap;
   gap: 0.25rem 0.55rem;
   color: var(--color-text-secondary);
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
   line-height: 1.5;
 
   time, span { font: inherit; color: inherit; }
@@ -151,7 +151,7 @@ header.heading {
 .card .cardDescription {
   margin: 0;
   color: var(--color-text-secondary);
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   line-height: design.$body-line;
   text-align: start;
   overflow-wrap: anywhere;
@@ -244,7 +244,7 @@ header.heading {
 
   table {
     color: var(--color-text-primary);
-    font-size: 1rem;
+    font-size: var(--font-size-card-body);
     line-height: 1.55;
 
     a, time { font-size: inherit; line-height: inherit; }
@@ -254,9 +254,9 @@ header.heading {
 
   fieldset { margin: 0; }
   fieldset, input, select { background: var(--color-surface-elevated); }
-  p[role='status'] { text-align: left; font-size: 1rem; line-height: 1.5; margin: 0; }
+  p[role='status'] { text-align: left; font-size: var(--font-size-card-body); line-height: 1.5; margin: 0; }
   figure { margin: 0; }
-  figure span { font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere; }
+  figure span { font-size: var(--font-size-card-body); line-height: 1.5; overflow-wrap: anywhere; }
 }
 
 .record > .recordHeading + .evidence {
@@ -279,12 +279,12 @@ header.heading {
     border-block-start: 1px solid var(--color-border-subtle);
   }
 
-  dt { color: var(--color-text-secondary); font-size: 0.875rem; line-height: 1.5; }
+  dt { color: var(--color-text-secondary); font-size: var(--font-size-meta); line-height: 1.5; }
   dd {
     order: -1;
     margin: 0;
     color: var(--color-text-primary);
-    font-size: clamp(1.4rem, 1.1rem + 1.6vw, 2.35rem);
+    font-size: var(--font-size-heading2);
     font-weight: 700;
     line-height: 1.2;
     font-variant-numeric: tabular-nums;

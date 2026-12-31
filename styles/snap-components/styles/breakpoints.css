@@ -1,12 +1,12 @@
 /* --- Snap Components Breakpoint Design Tokens --- */
 
-/* Base breakpoint values */
-@custom-media --xs (min-width: 480px);
-@custom-media --sm (min-width: 576px);
-@custom-media --md (min-width: 768px);
-@custom-media --lg (min-width: 992px);
-@custom-media --xl (min-width: 1200px);
-@custom-media --2xl (min-width: 1400px);
+/* Base breakpoint values. They mirror the Sass map in styles/utilities/_breakpoints.scss, which
+   components use through bp.up and bp.down. Plain CSS writes the same widths: min-width at the
+   value, max-width 0.01rem below it. */
+@custom-media --sm (min-width: 40rem);
+@custom-media --md (min-width: 48rem);
+@custom-media --lg (min-width: 62rem);
+@custom-media --xl (min-width: 75rem);
 
 /* Device orientation */
 @custom-media --portrait (orientation: portrait);

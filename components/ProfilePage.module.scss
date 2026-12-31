@@ -12,7 +12,7 @@
   // Common typography and spacing
   p {
     margin-bottom: 20px;
-    font-size: 18px;
+    font-size: var(--font-size-body1);
     text-align: left;
     text-indent: 0;
     color: var(--profile-text-color);
@@ -52,7 +52,7 @@
   // Conclusion section
   .conclusion {
     text-align: center;
-    font-size: 28px;
+    font-size: var(--font-size-lead);
     font-weight: bold;
     margin: 0;
     color: var(--profile-text-color);
@@ -65,9 +65,9 @@
     }
   }
 
-  @media (min-width: 1024px) {
+  @include bp.up(lg) {
     p {
-      font-size: 20px;
+      font-size: var(--font-size-body1);
     }
   }
 

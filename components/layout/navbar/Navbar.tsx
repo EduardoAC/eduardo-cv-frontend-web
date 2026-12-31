@@ -5,7 +5,7 @@ import { AUTHOR_NAME } from '@/lib/identity';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ThemeToggle } from '../theme/ThemeToggle';
-import styles from './Navbar.module.css';
+import styles from './Navbar.module.scss';
 
 const navItems = [
   { href: '/', label: 'Home' },

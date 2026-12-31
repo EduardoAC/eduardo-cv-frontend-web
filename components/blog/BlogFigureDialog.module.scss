@@ -1,4 +1,5 @@
 @use '../../styles/utilities/editorial';
+@use '../../styles/utilities/breakpoints' as bp;
 
 // Follows the speaker slide dialog. On wider screens figures fit the dialog's width and scroll when taller,
 // because fitting a tall diagram to the screen's height would make it no larger than the
@@ -32,7 +33,7 @@
 
   h2 {
     margin: 0;
-    font-size: 1rem;
+    font-size: var(--font-size-card-body);
     line-height: 1.45;
     color: var(--color-text-heading);
   }
@@ -75,7 +76,7 @@
 
 // Phones fill the screen and show the wide figure at a readable size to pan, since fitting
 // it to a phone's width would make it smaller than the phone layout in the article.
-@media (max-width: 639px) {
+@include bp.down(sm) {
   .dialog {
     inline-size: 100vw;
     block-size: 100dvh;
@@ -85,7 +86,7 @@
   }
 
   .header h2 {
-    font-size: 1rem;
+    font-size: var(--font-size-card-body);
   }
 
   .zoomArea img {

@@ -68,7 +68,7 @@
 }
 
 .supporting,
-.storyMedia figcaption { font-size: 0.875rem; }
+.storyMedia figcaption { font-size: var(--font-size-meta); }
 
 .actions {
   display: flex;
@@ -103,7 +103,7 @@
 
 .storyMedia img,
 .recordingMedia img { border-radius: var(--radius-sm); }
-.recordingCredit { margin-block-start: 0.45rem; color: var(--color-text-secondary); font-size: 0.8125rem; }
+.recordingCredit { margin-block-start: 0.45rem; color: var(--color-text-secondary); font-size: var(--font-size-meta); }
 
 .heroMedia {
   inline-size: min(100%, 25.5rem);
@@ -133,7 +133,7 @@
   border-radius: 50%;
   background: var(--color-surface-blog-archive);
   color: var(--color-link);
-  font-size: 0.75rem;
+  font-size: var(--font-size-caption);
 
   &::after {
     content: '';
@@ -179,7 +179,7 @@
   }
 
   .icon { position: absolute; inset-block-start: 0; inset-inline: calc(50% - 0.75rem) auto; }
-  dt { color: var(--color-text-secondary); font-size: 0.875rem; }
+  dt { color: var(--color-text-secondary); font-size: var(--font-size-meta); }
 
   // Points to the footnote that dates the session count.
   .footnoteMark {
@@ -193,7 +193,7 @@
     order: -1;
     margin: 0;
     color: var(--color-text-primary);
-    font-size: clamp(1.4rem, 1.1rem + 1.6vw, 2.35rem);
+    font-size: var(--font-size-heading2);
     font-weight: 700;
     letter-spacing: -0.04em;
     line-height: 1.2;
@@ -204,7 +204,7 @@
   .metricSource {
     order: 1;
     margin-block-start: 0.15rem;
-    font-size: 0.8125rem;
+    font-size: var(--font-size-meta);
     font-weight: 400;
     letter-spacing: 0;
     line-height: 1.4;
@@ -239,14 +239,14 @@
 
   blockquote p {
     color: var(--color-text-heading);
-    font-size: clamp(1.1rem, 1.03rem + 0.35vw, 1.3rem);
+    font-size: var(--font-size-lead);
     font-weight: 600;
     line-height: 1.45;
   }
 
   figcaption strong { font-size: inherit; }
 }
-.storyCopy .sourceLink { font-size: 0.8125rem; }
+.storyCopy .sourceLink { @include editorial.link-target; font-size: var(--font-size-meta); }
 .storyCopy .actions,
 .recordingCopy .action { margin-block-start: 0.35rem; }
 
@@ -285,7 +285,7 @@
   display: block;
   margin-block-end: 0.3rem;
   color: var(--color-text-heading);
-  font-size: 1.36rem;
+  font-size: var(--font-size-heading3);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -311,7 +311,7 @@
   padding: 0;
   list-style: none;
 
-  @media (min-width: 46rem) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @include bp.up(md) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
   li {
     display: grid;
@@ -325,7 +325,7 @@
 
   li + li { border-inline-start: 1px solid var(--color-border-subtle); }
 
-  @media (max-width: 45.999rem) {
+  @include bp.down(md) {
     li:nth-child(odd) { border-inline-start: 0; }
   }
 }
@@ -386,12 +386,14 @@
 .achievementProof {
   display: grid;
   gap: 0.1rem;
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
   line-height: 1.45;
+
+  a { @include editorial.link-target; }
 }
 
 .credentials {
-  summary { @include editorial.tag-disclosure-summary; font-size: 0.875rem; }
+  summary { @include editorial.tag-disclosure-summary; font-size: var(--font-size-meta); }
 
   ul {
     display: grid;
@@ -399,7 +401,7 @@
     margin: 0.65rem 0 0;
     padding: 0;
     list-style: none;
-    font-size: 0.875rem;
+    font-size: var(--font-size-meta);
   }
 }
 
@@ -419,7 +421,7 @@
   list-style: none;
   padding: 0;
   color: var(--color-text-secondary);
-  font-size: 0.8125rem;
+  font-size: var(--font-size-meta);
   line-height: 1.35;
 
   li {
@@ -475,7 +477,7 @@
   align-items: center;
   gap: 0.35rem;
   min-block-size: 2.75rem;
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
   font-weight: 650;
   text-decoration: underline;
 }
@@ -489,7 +491,7 @@
   img { display: block; inline-size: 100%; block-size: auto; }
 }
 
-@media (max-width: 47.999rem) {
+@include bp.down(md) {
   .metrics { row-gap: 1.5rem; }
   .metrics div:nth-child(even) { border-inline-start: 1px solid var(--color-border-subtle); }
 }
@@ -499,13 +501,13 @@
   .metrics div + div { border-inline-start: 1px solid var(--color-border-subtle); }
 }
 
-@media (min-width: 37rem) {
+@include bp.up(sm) {
   .helpGrid,
   .approachGrid,
   .articleGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (min-width: 43rem) {
+@include bp.up(md) {
   .booking {
     grid-template: 'copy illustration' auto / minmax(0, 1fr) clamp(9rem, 18vw, 252px);
     column-gap: clamp(1.25rem, 2.5vw, 2rem);
@@ -521,7 +523,7 @@
   .bookingMedia { max-inline-size: 252px; }
 }
 
-@media (min-width: 54rem) {
+@include bp.up(lg) {
   .hero:has(.heroMedia) { @include editorial.page-split; }
   .heroMedia { justify-self: end; }
   .storyCard { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; }
@@ -535,7 +537,7 @@
 .helpGrid li > p,
 .approachGrid li > p,
 .topics li {
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   line-height: 1.6;
 }
 

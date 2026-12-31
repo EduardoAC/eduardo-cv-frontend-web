@@ -2,7 +2,7 @@
 
 .settings {
   padding-block: 0.75rem;
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
 
   summary { cursor: pointer; text-decoration: underline; }
   p { margin: 0.5rem 0; max-inline-size: 58ch; }

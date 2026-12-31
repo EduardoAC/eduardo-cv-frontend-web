@@ -1,11 +1,12 @@
 @use '../../styles/utilities' as utilities;
 @use '../../styles/utilities/breakpoints' as bp;
+@use '../../styles/utilities/editorial';
 
 .breadcrumbs {
   max-width: 100%;
   overflow: hidden;
   color: var(--color-text-muted);
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
   line-height: 1.4;
 }
 
@@ -69,6 +70,7 @@
 }
 
 .breadcrumbs-link {
+  @include editorial.link-target;
   color: var(--color-text-muted);
   text-decoration: none;
 }
@@ -93,7 +95,7 @@
 
 @include bp.down(md) {
   .breadcrumbs {
-    font-size: 0.8125rem;
+    font-size: var(--font-size-meta);
   }
 
   .breadcrumbs-current {

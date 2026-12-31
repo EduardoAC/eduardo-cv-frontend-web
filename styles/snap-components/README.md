@@ -18,7 +18,7 @@ A modern, token-based CSS framework with advanced theme support, inspired by Rad
 ### 1. Include the CSS
 
 ```html
-<link rel="stylesheet" href="components/snap-components/snap-components.css">
+<link rel="stylesheet" href="components/snap-components/snap-components-optimized.css">
 ```
 
 ### 2. Include the JavaScript
@@ -401,7 +401,7 @@ components/snap-components/
 │   └── theme-switcher.js        # Theme switcher JavaScript
 ├── examples/
 │   └── theme-demo.html          # Interactive demo
-├── snap-components.css          # Main CSS file
+├── snap-components-optimized.css # Main CSS file, imported by app/layout.tsx
 └── README.md                    # This file
 ```
 
@@ -419,7 +419,7 @@ components/snap-components/
 
 1. Create a new file in `css/schemes/` (e.g., `_blue-scheme.css`)
 2. Define your color tokens using the 12-step scale
-3. Import the file in `snap-components.css`
+3. Import the file in `snap-components-optimized.css`
 4. Add the scheme name to the JavaScript schemes array
 
 ### Adding New Design Tokens

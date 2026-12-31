@@ -103,7 +103,7 @@
     padding: 0;
 
     color: var(--color-text-secondary);
-    font-size: 1rem;
+    font-size: var(--font-size-card-body);
     line-height: 1.6;
 
     text-align: start;
@@ -145,14 +145,14 @@
     margin-block-start: 0.5rem;
 
     color: var(--color-text-secondary);
-    font-size: 0.875rem;
+    font-size: var(--font-size-meta);
     line-height: 1.5;
 
     text-align: start;
   }
 }
 
-@media (min-width: 36rem) {
+@include bp.up(sm) {
   .destinations {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -169,7 +169,7 @@
   }
 }
 
-@media (min-width: 64rem) {
+@include bp.up(lg) {
   .destinations {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

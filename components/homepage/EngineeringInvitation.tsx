@@ -104,19 +104,13 @@ export default function EngineeringInvitation() {
                       target='_blank'
                       className={styles.profileLink}
                       rel="me"
+                      aria-label={`${name} (opens in a new tab)`}
                     >
                       <span className={styles.profileIcon}>
                         {icon}
                       </span>
 
                       <span>{name}</span>
-
-                      <span
-                        className={styles.externalIndicator}
-                        aria-hidden="true"
-                      >
-                        ↗
-                      </span>
                     </a>
                   </Card>
                 </li>

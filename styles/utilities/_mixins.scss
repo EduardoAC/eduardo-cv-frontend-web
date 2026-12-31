@@ -1,3 +1,4 @@
+@use 'breakpoints' as bp;
 // Gradient pattern mixin
 @mixin gradient-pattern {
   background: var(--theme-pattern-template);
@@ -25,7 +26,7 @@
 @mixin page-typography {
   p {
     margin-bottom: 20px;
-    font-size: 18px;
+    font-size: var(--font-size-body1);
     text-align: justify;
     text-indent: 0px;
     color: var(--color-text-secondary);
@@ -53,7 +54,7 @@
     }
   }
 
-  @media (min-width: 1024px) {
+  @include bp.up(lg) {
     p {
       font-size: 20px;
     }

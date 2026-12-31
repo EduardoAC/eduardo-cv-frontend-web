@@ -150,13 +150,6 @@ export const Footer = ({
                           aria-label={`${link.label} (opens in a new tab)`}
                         >
                           {link.label}
-
-                          <span
-                            className="footer-external-icon"
-                            aria-hidden="true"
-                          >
-                            ↗
-                          </span>
                         </a>
                       ) : (
                         <Link

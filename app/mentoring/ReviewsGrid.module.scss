@@ -1,4 +1,5 @@
 @use '../../styles/utilities/editorial';
+@use '../../styles/utilities/breakpoints' as bp;
 
 .archive {
   display: grid;
@@ -28,8 +29,8 @@
   gap: 0.8rem;
   align-items: center;
 
-  h3 { font-size: 1.125rem; }
-  p { margin-block-start: 0.15rem; font-size: 0.875rem; line-height: 1.4; }
+  h3 { font-size: var(--font-size-body1); }
+  p { margin-block-start: 0.15rem; font-size: var(--font-size-meta); line-height: 1.4; }
 }
 
 .avatar {
@@ -68,7 +69,7 @@
 }
 
 .quote {
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   line-height: 1.6;
   white-space: pre-line;
   color: var(--color-text-primary);
@@ -90,17 +91,18 @@
   padding-block-start: 0.7rem;
   border-block-start: 1px solid var(--color-border-subtle);
   color: var(--color-text-secondary);
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
   line-height: 1.4;
 
   > * { font-size: inherit; line-height: inherit; }
+  a { @include editorial.link-target; }
   a:last-child { margin-inline-start: auto; }
 }
 
 .tags {
   list-style: none;
   padding: 0;
-  font-size: 0.8125rem;
+  font-size: var(--font-size-meta);
   line-height: 1.35;
 
   li {
@@ -137,13 +139,13 @@
 }
 
 .filterLabel {
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
   font-weight: 600;
   color: var(--color-text-heading);
 }
 
 /* On phones the platform names label themselves, which keeps the tray on one line. */
-@media (max-width: 30rem) {
+@include bp.down(sm) {
   .filterGroup:first-child .filterLabel {
     position: absolute;
     inline-size: 1px;
@@ -160,7 +162,7 @@
   align-items: center;
   gap: 0.45rem;
   color: var(--color-text-secondary);
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
 
   select {
     min-block-size: calc(3.15rem + 2px);
@@ -170,7 +172,7 @@
     border-radius: var(--radius-sm);
     color: var(--color-text-heading);
     font: inherit;
-    font-size: 0.875rem;
+    font-size: var(--font-size-meta);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
@@ -185,7 +187,7 @@
 }
 
 .optionCount {
-  font-size: 0.8125rem;
+  font-size: var(--font-size-meta);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: inherit;
@@ -203,10 +205,10 @@
   margin-inline-start: auto;
 
   // Below the filters on phones, the count reads from the left edge like the rest of the text.
-  @media (max-width: 43rem) { margin-inline-start: 0; flex-basis: 100%; }
+  @include bp.down(md) { margin-inline-start: 0; flex-basis: 100%; }
 }
 
-.count { font-size: 0.875rem; }
+.count { font-size: var(--font-size-meta); }
 
 .clear {
   min-block-size: 2.75rem;
@@ -215,7 +217,7 @@
   background: transparent;
   color: var(--color-link);
   font: inherit;
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
   text-decoration: underline;
   cursor: pointer;
 
@@ -253,7 +255,7 @@
     border-radius: var(--radius-sm);
     color: var(--color-text-secondary);
     font: inherit;
-    font-size: 0.875rem;
+    font-size: var(--font-size-meta);
     font-weight: 600;
     line-height: 2.25rem;
     cursor: pointer;
@@ -280,15 +282,15 @@
   }
 
   // Keeps each tray on one line on phones.
-  @media (max-width: 30rem) {
+  @include bp.down(sm) {
     gap: 0.1rem;
 
-    button { gap: 0.3rem; padding-inline: 0.45rem; font-size: 0.875rem; }
+    button { gap: 0.3rem; padding-inline: 0.45rem; font-size: var(--font-size-meta); }
   }
 }
 
 .reveal { justify-content: center; }
 
-@media (min-width: 43rem) {
+@include bp.up(md) {
   .archive { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

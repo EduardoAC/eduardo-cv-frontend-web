@@ -196,6 +196,8 @@
 }
 
 .helpfulLink {
+  @include editorial.link-target;
+  display: inline-block;
   color: var(--color-text-primary);
   font-weight: 700;
   text-decoration: none;

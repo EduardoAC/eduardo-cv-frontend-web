@@ -10,7 +10,7 @@
 
   table {
     width: 100%;
-    font-size: 1rem;
+    font-size: var(--font-size-card-body);
     line-height: 1.55;
     color: var(--color-text-primary);
   }
@@ -30,7 +30,7 @@
 
     > summary { font-weight: 600; }
     > section { padding-block: clamp(1.2rem, 2.5vw, 2rem); }
-    p, li { font-size: 1rem; line-height: 1.68; }
+    p, li { font-size: var(--font-size-card-body); line-height: 1.68; }
     h2 { font-size: design.$section-title; }
   }
 }
@@ -54,7 +54,7 @@
   min-inline-size: 0;
   padding: clamp(0.85rem, 2.4vw, 1.6rem);
   color: var(--color-text-primary);
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   line-height: 1.5;
 
   > div { margin: 0; }
@@ -62,7 +62,7 @@
   fieldset, input, select { background: var(--color-surface-elevated); }
   p, figcaption, figure span { font-size: inherit; line-height: inherit; }
   p { margin: 0; text-align: start; }
-  p strong { color: var(--color-text-primary); font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+  p strong { color: var(--color-text-primary); font-size: var(--font-size-body1); font-variant-numeric: tabular-nums; }
   figure { margin: 0; }
   figure span { overflow-wrap: anywhere; }
   table caption { color: var(--color-text-secondary); }
@@ -81,13 +81,13 @@
     justify-content: space-between;
     align-items: center;
     padding-block: 0.9rem;
-    font-size: 1rem;
+    font-size: var(--font-size-card-body);
     line-height: 1.5;
   }
 
   > li + li { border-block-start: 1px solid var(--color-border-subtle); }
   a { font-size: inherit; line-height: inherit; }
-  small { display: block; color: var(--color-text-secondary); font-size: 0.875rem; }
+  small { display: block; color: var(--color-text-secondary); font-size: var(--font-size-meta); }
 
   li > a {
     @include design.control;
@@ -100,6 +100,6 @@
 
 .catalogueStatus {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   color: var(--color-text-secondary);
 }
