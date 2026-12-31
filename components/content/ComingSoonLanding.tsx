@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import Image from '@/components/SiteImage';
 import { getSiteImageDimensions } from '@/lib/images/siteImageData';
 import { COMING_SOON_IMAGE_SIZES } from '@/lib/images/siteSizes';
 import Link from 'next/link';

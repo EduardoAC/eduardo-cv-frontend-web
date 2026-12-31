@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import type { PublicTestimonial } from '@/lib/mentoring/testimonials';
+import { getSiteImageProps } from '@/components/SiteImage';
 import ReviewerAvatar from './ReviewerAvatar';
 import TestimonialsArchive from './TestimonialsArchive';
 import { platformNames } from './data';
@@ -19,13 +20,22 @@ function ReviewText({ text, languages }: Pick<PublicTestimonial, 'text' | 'langu
   );
 }
 
+function avatarImage({ portrait, legacyAvatar }: PublicTestimonial['author']) {
+  const src = portrait?.src ?? legacyAvatar;
+  if (!src) return undefined;
+  return getSiteImageProps({
+    src, width: portrait?.width ?? 56, height: portrait?.height ?? 56, alt: '', sizes: '52px', loading: 'lazy',
+    unoptimized: !portrait, referrerPolicy: portrait ? undefined : 'no-referrer', className: styles.avatarPhoto,
+  });
+}
+
 function ReviewCard({ review }: { review: PublicTestimonial }) {
   const { author, date, originalTags, rating, source } = review;
   const platform = platformNames[source.platform];
   return (
     <article className={styles.card} aria-labelledby={review.anchor + '-name'}>
       <header className={styles.author}>
-        <ReviewerAvatar {...author} />
+        <ReviewerAvatar name={author.name} image={avatarImage(author)} />
         <div>
           <h3 id={review.anchor + '-name'}>{author.name}</h3>
           {author.role && <p>{author.role}</p>}

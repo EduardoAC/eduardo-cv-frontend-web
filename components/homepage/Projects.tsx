@@ -1,5 +1,5 @@
 import Container from '../layout/Container';
-import Image from 'next/image';
+import Image from '@/components/SiteImage';
 import Link from 'next/link';
 import { getSiteImageDimensions } from '@/lib/images/siteImageData';
 import styles from './Projects.module.scss';

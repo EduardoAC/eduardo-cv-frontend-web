@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import Image from 'next/image';
+import Image from '@/components/SiteImage';
 import Container from '@/components/layout/Container';
 import ProfilePage from '@/components/ProfilePage';
 import { getSiteImageDimensions } from '@/lib/images/siteImageData';

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import Image from 'next/image';
+import Image from '@/components/SiteImage';
 import Link from 'next/link';
 import { AUTHOR_NAME } from '@/lib/identity';
 import { getSiteImageDimensions } from '@/lib/images/siteImageData';

@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import Image from '@/components/SiteImage'
 import { AUTHOR_NAME, AUTHOR_POSITIONING } from '@/lib/identity'
 import { getSiteImageDimensions } from '@/lib/images/siteImageData'
 import { HOME_HERO_IMAGE_SIZES } from '@/lib/images/siteSizes'

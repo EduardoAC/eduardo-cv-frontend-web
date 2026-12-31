@@ -8,6 +8,7 @@ import Breadcrumbs from '@/components/content/Breadcrumbs';
 import { appearanceFormat, appearances, familyBlogTopics, familyLabels, getAppearanceById, getAppearanceDetail, talkPath } from '@/lib/speaker/appearances';
 import type { SpeakerResource } from '@/lib/speaker/model';
 import { getResourceAvailability, getTalkCover, isIndexableTalk } from '@/lib/speaker/resources';
+import Image from '@/components/SiteImage';
 import { RecordingPanel } from '../RecordingPanel';
 import { ShareActions } from '../ShareActions';
 import { SlideViewer } from '../SlideViewer';
@@ -104,8 +105,9 @@ export default async function TalkPage({ params }: Props) {
           <figcaption>{talk.cover.credit}</figcaption>
         </figure>}
         {/* The recording cover opens the page unless a demonstration photo comes first. */}
-        {video && <RecordingPanel recording={video} cover={cover} coverCredit={slides ? undefined : cover?.credit}
-          preloadCover={!(talk.format === 'demonstration' && talk.cover)}
+        {video && <RecordingPanel recording={video} coverCredit={slides ? undefined : cover?.credit}
+          coverImage={cover && <Image src={cover.src} alt={cover.alt} width={cover.width} height={cover.height}
+            sizes="(min-width: 1160px) 1060px, 92vw" preload={!(talk.format === 'demonstration' && talk.cover)} />}
           title={talk.title} scope={scope} podcast={talk.format === 'podcast'} />}
         {slides && (
           <SlideViewer
