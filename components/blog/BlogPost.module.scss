@@ -2,8 +2,8 @@
 @use '../../styles/utilities/breakpoints' as bp;
 
 .blog-post-page {
-  --blog-prose-size: 1.125rem;
-  --blog-prose-size-mobile: 1rem;
+  --blog-prose-size: var(--font-size-body1);
+  --blog-prose-size-mobile: var(--font-size-card-body);
   --blog-prose-line-height: 1.72;
   --blog-prose-paragraph-gap: 1.15rem;
   --blog-prose-list-gap: 1.35rem;
@@ -13,19 +13,20 @@
   // Article headings follow the site's section and subsection steps.
   --blog-prose-h2-size: var(--font-size-heading2);
   --blog-prose-h3-size: var(--font-size-heading3);
-  --blog-prose-h4-size: clamp(1.15rem, 1.8vw, 1.25rem);
+  --blog-prose-h4-size: var(--font-size-lead);
+  // Monospace code sets its own size against the prose.
   --blog-prose-code-size: 0.95rem;
   --blog-prose-code-padding: 1rem 1.1rem 1.1rem;
   --blog-prose-toc-padding: 1rem 1.1rem;
-  --blog-prose-toc-size: 0.95rem;
+  --blog-prose-toc-size: var(--font-size-card-body);
   --blog-prose-media-gap: 1.9rem;
-  --blog-meta-size: 0.9375rem;
+  --blog-meta-size: var(--font-size-meta);
   --blog-dek-size: var(--font-size-lead);
-  --blog-post-title-size-mobile: clamp(2.2rem, 9vw, var(--font-size-heading1));
+  --blog-post-title-size-mobile: var(--font-size-heading1);
   --blog-post-title-line-height-mobile: 1.05;
   --blog-post-header-gap-mobile: 0.7rem;
   --blog-post-header-margin-bottom-mobile: 1.3rem;
-  --blog-post-meta-size-mobile: 0.875rem;
+  --blog-post-meta-size-mobile: var(--font-size-meta);
   text-align: left;
 }
 
