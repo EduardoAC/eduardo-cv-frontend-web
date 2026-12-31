@@ -1,7 +1,7 @@
 ---
 title: "If the Customer Doesn't Need It, Remove It: Blocking Work and Web Performance"
 seoTitle: "Remove Blocking Work for Web Performance in SPAs"
-description: "Feature flag checks made every customer in Brazil wait up to 15 seconds to pay. A web performance lesson on removing blocking work and keeping the safety net."
+description: "Every customer in Brazil waited for feature flags before they could pay, some up to 15 seconds. A web performance lesson on removing blocking work."
 date: "2027-01-17"
 author: "Eduardo Aparicio Cardenes"
 tags: ["Web Performance", "Critical Path", "Feature Flags", "Single-Page Applications", "Player Cashier"]
@@ -17,7 +17,7 @@ Think about the last time you waited for a page to load. What was it waiting for
 
 Most of the time, we never find out. We see a spinner or a loading skeleton and assume the page is doing something important. And most of the time, it is. But is it doing something **you** need, right now, before you can do what you came to do?
 
-In the first article, [The Critical Path Principles for Web Performance](/blog/critical-path-principles-for-web-performance) of this series, I shared the story of how the Player Cashier took up to 16.8 seconds at the 90th percentile to be ready in Brazil, and how understanding our customer reality led us to three critical path principles without compromising delivery to the other markets, as a reminder our principles are:
+In the first article, [The Critical Path Principles for Web Performance](/blog/critical-path-principles-for-web-performance) of this series, I shared the story of how the Player Cashier took up to 16.8 seconds at the 90th percentile to be ready in Brazil, and how understanding our customer reality led us to three critical path principles without compromising delivery to the other markets. As a reminder, the principles are:
 
 1. **If the customer doesn't need it, remove it.**
 2. **If the customer needs it, move it earlier.**
@@ -37,18 +37,18 @@ So why don't we do it more often?
 
 Because nobody adds a step to the critical path by accident. Each one has an owner, a reason and, quite often, an incident behind it. Removing it means somebody has to say: *'We don't need this here anymore'*, and accept the consequences if they are wrong.
 
-Over time in any codebase, complexity and tech debt will grow making common to find these scenarios over time and life cycle of any project, particularly in the era of AI where code is produce at an staggering rate.
+Over the life of any project, complexity and tech debt grow, so these steps pile up, and in the era of AI, where code is produced at a staggering rate, they pile up faster.
 
 ## What does the customer actually need?
 
-Before removing anything, we need to put ourselves in the customer shoes and understand what the customer journey in depth so we can have a clear definition of what "need" means.
+Before removing anything, we need to put ourselves in the customer's shoes and understand their journey in depth, so we have a clear definition of what "need" means.
 
-When a customer opens the Player Cashier, they have already decided to make a deposit. **What they need is a form they can use,** but to it might be other constrains like eligibility, the new A/B experiment for color buttons, user previous saved cards, etc. 
+When a customer opens the Player Cashier, they have already decided to make a deposit. **What they need is a form they can use,** but around it sit other things: eligibility checks, their saved cards, or a new A/B experiment on the colour of a button.
 
-Everything, we run at startup is still important:
+Everything we run at startup still matters:
 - Analytics tell us how customers use the product
 - Experiments help us decide what to build next
-- Safety checks protect customers when something goes wrong.
+- Safety checks protect customers when something goes wrong
 
 Removing a step from the critical path doesn't mean removing what it does. It means finding a different path for it, one where the customer doesn't have to wait.
 
@@ -64,18 +64,16 @@ That question changes the conversation. We are no longer arguing about whether s
 
 If you look back at [the initialisation sequence from the first article](/blog/critical-path-principles-for-web-performance#what-does-the-application-need-to-do-before-the-customer-can-use-it), phase three waited for three things in parallel: 
 - the customer data from our APIs
-- the translations from the CDN / s3 origin
+- the translations from the CDN
 - the feature flags from LaunchDarkly.
 
 ![The Player Cashier startup as eight numbered steps across five lanes, with every step faded except the feature flags from LaunchDarkly in phase three and the cashier waiting for all three requests. A note beside the flags reads: every customer waited for the flags, up to 15 seconds in Brazil. The diagram is illustrative, not to scale. image-narrow](/images/blog/remove-blocking-work-for-critical-path-in-spas-web-performance/remove-it-feature-flags-in-startup.webp)
 
 _Figure 1: The feature flags in the initialisation sequence of the Player Cashier._
 
-As mentioned before in payments, we use kill switches behind feature flags to disable payment options during provider outages. That gave us safety, but it came with a cost: we needed those checks to complete before the customer could continue.
+As I mentioned in the first article, in payments we use kill switches behind feature flags to disable payment options during provider outages. That gave us safety, but it came with a cost: we needed those checks to complete before the customer could continue.
 
-As the diagram shows, the feature flags were part of phase three, and in Brazil, resolving them took up to 15 seconds. Additionally, Brazil had a single payment option, with multiple payment providers as a fallback.
-
-However, we needed to consider this kill switches safety net only was relevant in very extreme circumstances, and in many cases we could keep providing service even if a provider outage appears by routing traffic to other providers.
+As the diagram shows, the feature flags were part of phase three, and in Brazil, resolving them took up to 15 seconds.
 
 Next to them sat our experiments, which also depended on a third-party SDK to decide which variant each customer would see, but they had a downside at the time even internal we were routing the traffic through Europe at the time slowing down the API response.
 
@@ -85,9 +83,9 @@ But remember: **a group of parallel requests takes as long as its slowest member
 
 Most of the time, the flags answered in a fraction of a second. But for as long as they took, every customer waited, including those for whom every payment option was working perfectly.
 
-Consequently, we needed to make a decision: **Do we make customers wait, on every single load, for an exception, or do we trust backend to check for payment availability?**
+Consequently, we needed to make a decision: **Do we make customers wait, on every single load, for an exception, or do we trust the backend to check for payment availability?**
 
-So, let's dive in the impact analysis of removing such a check.
+So, let's look at what removing that check would mean.
 
 ## What happens if it isn't there?
 
@@ -101,21 +99,23 @@ So a payment was only blocked if all three providers were down at the same momen
 
 **P(all down) = (1 − A)<sup>N</sup>**
 
-A is each provider's availability and N is the number of providers. Our providers' SLAs were at least four nines, 99.99%. Assuming traffic is spread evenly, one provider fails about 1 in every 10,000 payments. Three together fail about 1 in every trillion:
+A is each provider's availability and N is the number of providers. This holds only if the providers fail independently and payments arrive evenly over time. A shared dependency, like the same bank rails, would break it.
+
+Our providers' SLAs promised at least four nines, 99.99%. So a given provider is down for about 1 in every 10,000 payments, and all three at once for about 1 in a trillion:
 
 **(1 − 0.9999)<sup>3</sup> = 10<sup>−12</sup>**
 
-That takes us from four nines to twelve nines, 99.9999999999% availability. Brazil handled hundreds of millions of payments a year, so we would expect one blocked payment every few thousand years.
+That takes us from four nines to twelve nines, 99.9999999999% availability. Even at a billion payments a year, we would expect one blocked payment every thousand years.
 
-This only holds if the providers fail independently. A shared dependency, like the same bank rails, would break it. Even so, the kill switch guarded against a failure that would almost never happen, and every customer paid for it on every page load.
+The kill switch guarded against a failure that would almost never happen, and every customer paid for it on every page load.
 
-And even when all provider are doing API request for the payment level would still validate it and stop the payment from going ahead showing the error to the customer of "try again later/something went wrong".
+And even if all three were down, the backend would still validate the payment, stop it and show the customer a "Something went wrong, try again later" message.
 
 So the customer was still protected. The only thing the runtime check added was telling them a little earlier, in an edge case, at the cost of making every customer wait on every load.
 
-For the experiments, the answer was simpler. We were not running any experiments in Brazil at the time. Every customer there waited for the experiment check, and it always came back with the same answer: nothing to change. We were paying the cost of a safety net that held nothing.
+For the experiments, the answer was simpler. We were not running any experiments in Brazil at the time. Every customer there waited for the experiment check, and it always came back with the same answer: nothing to change. We were paying, on every load, for an answer we already knew.
 
-Therefore, we decided to remove those blockers from the critical path initialisation journey for all Brazilian customers allowing us to improve the overall performance.
+Therefore, we decided to remove both blockers from the startup path for every customer in Brazil.
 
 Let's look closely at what we removed.
 
@@ -128,9 +128,7 @@ At the end of August 2025, we replaced the feature flag and experimentation SDKs
 
 The startup sequence kept the same steps, and the flags step still ran. It just finished straight away, because there was nothing left to wait for.
 
-<sup>1</sup> To replace feature flags, we moved to production deployments of feature branches. Each version became its own separate bundle, rather than both versions living in one codebase behind a flag. A/B tests then chose which bundle to serve, not which code path to run. I wrote about this in [From release candidates to continuous deployment](/blog/from-release-candidates-to-continuous-deployment-player-cashier-journey).
-
-The startup sequence still had the same steps. The flags step still ran. It just finished immediately, because there was nothing left to wait for.
+We also retired experiments that had already finished. A finished experiment still leaves a gate in the code, and every gate is one more thing the application must resolve before it knows what to show.
 
 ![Two startup timelines of the Player Cashier, before and after. Before, the cashier runs bootstrap and sync, then waits in phase three for the feature flags, the backend and the translations, with the feature flags taking up to 15 seconds, and only then composes the page and is ready. After, the feature flag block is crossed out and marked as checked at payment, so phase three ends when the backend answers and the cashier is ready earlier. The timelines are illustrative, not to scale. image-narrow](/images/blog/critical-path-principles-frontend-performance/remove-it-feature-flags-before-after.webp)
 
@@ -138,21 +136,21 @@ _Figure 2: Removing the feature flag checks from startup._
 
 **We didn't remove the safety net. We removed waiting for an exception.**
 
-We also retired experiments that had already finished. A finished experiment still leaves a gate in the code, and every gate is one more thing the application must resolve before it knows what to show.
+<sup>1</sup> To replace feature flags, we moved to production deployments of feature branches. Each version became its own separate bundle, rather than both versions living in one codebase behind a flag. A/B tests then chose which bundle to serve, not which code path to run. I wrote about this in [From release candidates to continuous deployment](/blog/from-release-candidates-to-continuous-deployment-player-cashier-journey).
 
 ## What did it change?
 
 Removing the flag and experiment wait moved **load time**: the time until the Player Cashier was ready to use.
 
+During the investigation, we gathered the understanding we needed and wanted to apply this first principle as soon as possible. However, most of the extra time went into alignment: first with the business, making sure they were on board, and then with the rest of the team, because it would change our ways of working moving forward. Finally, it had to go through QA and validation. Therefore, we released the change at the end of August, marked by the dashed line in Figure 3.
+
 ![A line chart of the weekly 90th percentile time until the Player Cashier was ready in Brazil, on the web, from the week of 7 July 2025 to the week of 27 October 2025. It starts at 16.8 seconds in July 2025, eases to 13.3 seconds by the end of August, where a dashed line marks the release that removed the feature flag and experiment checks, drops to 8.6 seconds in the first week of September in the first major step-change, and stays between about 7 and 8 seconds until the end of October. A shaded band marks the target zone under 3 seconds. image-narrow](/images/blog/remove-blocking-work-for-critical-path-in-spas-web-performance/brazil-weekly-p90-july-to-october-2025.webp)
 
 _Figure 3: The weekly P90 time until the Player Cashier was ready in Brazil, July to October 2025._
 
-During the initial investigation we gather the necessary understanding and start applying this first action as soon as possible. However, additional time required was focus on aligning with business making sure they were onboard first and the rest of the team later as it will change the ways of working moving forward and finally go through QA and validation. Therefore we released the change at the end of August, marked by the dashed line in Figure 3.
+In the last week of August, the Player Cashier took 13.3 seconds to be ready at P90. A week later, it took 8.6 seconds, and it stayed between 7 and 8 seconds until the end of October. That's 4.7 seconds, about a third of the wait.
 
-In the last week of August, the Player Cashier took 13.3 seconds to be ready at P90. A week later, it took 8.6 seconds, and it stayed between 7 and 8 seconds until the end of October. That's 4.7 seconds, about a third of the wait, from removing a step the customer never needed.
-
-We can't fully explain the slower decline before it, from 16.8 to 13.3 seconds, so we don't credit it to removing the flags.
+We deploy continuously, so other changes went out that week too, and we can't isolate this one perfectly. But the drop came the week of the release, it was the largest of the period, and it held for two months, so we credit most of it to removing two steps the customer never needed. We don't credit the slower decline before it, from 16.8 to 13.3 seconds, to removing the flags, because we can't explain it as clearly.
 
 That last point matters to me. Over the following year, several changes improved the Player Cashier in Brazil, and each one moved a different metric. When we report a result, **we credit each change only for the metric it was meant to move.** Removing the flag wait shortened the path to a usable form. It didn't make the first paint any faster, and I won't claim that it did.
 
@@ -166,7 +164,7 @@ No change on the critical path is free, and I'd be telling you half the story if
 
 For us, at that point, the trade was worth it. The customers in Brazil were paying for the flags on every single load, while the payment-level validation still protected them in the rare cases the kill switch was meant for.
 
-And removing the wait doesn't have to be the end of the story for the kill switch. Technically, we could eventually hand it over to the third principle: render the payment option twice at build time, once available and once disabled, and compose the right one when we bundle the application. The customer would still see a disabled option in those edge cases, without waiting for anything at runtime. But that's a conversation for a later article in this series.
+And removing the wait doesn't have to be the end of the story for the kill switch. Technically, we could eventually hand it over to the third principle: render the payment option twice at build time, once available and once disabled, and let the edge serve the right one, the same way it already chooses the pre-rendered pages for each market and language. The customer would still see a disabled option in those edge cases, without waiting for anything at runtime. But that's a conversation for a later article in this series.
 
 [Optional, your call: in the December deck, you mention that Brazil started reading remote flags again in late September 2026, with a new wait of up to 10 seconds. It would make a strong, honest closing for this section ("removing something once doesn't mean it stays removed"), but only if you're comfortable sharing it publicly.]
 
@@ -188,7 +186,7 @@ The steps you find usually fall into one of three groups:
 - **Needed, but not before the customer can act.** Stop waiting for them. Let them run alongside, or move them to the moment they matter.
 - **Needed before the customer can act.** Keep them, and look at the next two principles.
 
-## Try it with your own application
+## Try it on your own application
 
 Here's a small exercise. Open the network panel in your browser, throttle it to a slow connection and load one of your most important pages. Then look at every request that finishes before the page becomes usable.
 
