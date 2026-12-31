@@ -159,10 +159,10 @@ export function SlideViewer({ deck, title, url, scope, prioritiseOpening, childr
   };
 
   const slideUrl = `${url}${slideFragment(slide.id)}`;
-  const previous = (label = '← Previous') => (
+  const previous = (label = 'Previous') => (
     <button type="button" className={styles.control} aria-disabled={index === 0} onClick={() => choose(index - 1)}>{label}</button>
   );
-  const next = (label = 'Next →') => (
+  const next = (label = 'Next') => (
     <button type="button" className={styles.control} aria-disabled={index === deck.slides.length - 1} onClick={() => choose(index + 1)}>{label}</button>
   );
   const readNotes = () => {

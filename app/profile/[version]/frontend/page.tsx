@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AUTHOR_NAME } from '@/lib/identity';
 import { notFound } from 'next/navigation';
 import VersionedFrontendProfile from '@/app/frontend-profile/VersionedFrontendProfile';
 import {
@@ -36,7 +37,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   return generateProfileMetadata({
     role: 'frontend',
-    title: `${activeVersion.title} - ${activeVersion.label}`,
+    title: `${activeVersion.title}, ${activeVersion.label.split(' - ').pop()} | ${AUTHOR_NAME}`,
     description: activeVersion.description,
     openGraphImage: activeVersion.openGraphImage,
     introduction: activeVersion.introduction,

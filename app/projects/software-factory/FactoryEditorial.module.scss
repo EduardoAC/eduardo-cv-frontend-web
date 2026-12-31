@@ -1,5 +1,6 @@
 @use './factory-design' as design;
 @use '../../../styles/utilities/editorial';
+@use '../../../styles/utilities/breakpoints' as bp;
 
 // Local styles remain separate from the global Markdown renderer.
 
@@ -18,7 +19,7 @@ header.heading, header.recordHeading {
     color: var(--color-text-heading);
     font-size: design.$page-title;
     line-height: 1.15;
-    letter-spacing: -0.035em;
+    letter-spacing: var(--letter-spacing-heading);
     text-align: start;
     text-wrap: pretty;
     overflow-wrap: anywhere;
@@ -37,9 +38,9 @@ header.heading {
   > h1 {
     font-size: var(--font-size-heading1);
     line-height: var(--line-height-heading1);
-    letter-spacing: var(--letter-spacing-tight);
+    letter-spacing: var(--letter-spacing-heading);
 
-    @media (max-width: 768px) { line-height: 1.15; }
+    @include bp.down(md) { line-height: 1.15; }
   }
 
   > p { @include editorial.archive-lead-type; }
@@ -99,7 +100,7 @@ header.heading {
   block-size: auto;
   aspect-ratio: 16 / 9;
   object-fit: contain;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   background: var(--color-surface-subtle);
 }
 
@@ -130,7 +131,7 @@ header.heading {
   color: var(--color-text-heading);
   font-size: design.$card-title;
   line-height: 1.3;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--letter-spacing-heading);
   text-align: start;
   overflow-wrap: anywhere;
 }
@@ -176,7 +177,7 @@ header.heading {
   overflow-wrap: anywhere;
 
   > h2, > h3 { color: var(--color-text-heading); text-align: start; }
-  > h2 { margin-block: 1.5rem 0.65rem; font-size: design.$section-title; line-height: 1.25; letter-spacing: -0.025em; }
+  > h2 { margin-block: 1.5rem 0.65rem; font-size: design.$section-title; line-height: 1.25; letter-spacing: var(--letter-spacing-heading); }
   > h3, > h4 { margin-block: 1.25rem 0.5rem; font-size: design.$card-title; line-height: 1.3; }
   > :where(p, ul, ol, dl) {
     max-inline-size: none;
@@ -210,7 +211,7 @@ header.heading {
 // This class is passed only by Learning articles, not ordinary Blog pages.
 .detail .learningHeader {
   margin-block: 0 design.$section-space;
-  h1 { font-size: design.$page-title; line-height: 1.15; letter-spacing: -0.035em; overflow-wrap: anywhere; }
+  h1 { font-size: design.$page-title; line-height: 1.15; letter-spacing: var(--letter-spacing-heading); overflow-wrap: anywhere; }
   p { font-size: design.$body-size; line-height: design.$body-line; }
 }
 
@@ -220,7 +221,7 @@ header.heading {
   gap: 0.75rem;
   margin-block-end: design.$section-space;
 }
-@media (max-width: 768px) {
+@include bp.down(md) {
   .cards { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -243,7 +244,7 @@ header.heading {
 
   table {
     color: var(--color-text-primary);
-    font-size: 0.9375rem;
+    font-size: 1rem;
     line-height: 1.55;
 
     a, time { font-size: inherit; line-height: inherit; }
@@ -255,7 +256,7 @@ header.heading {
   fieldset, input, select { background: var(--color-surface-elevated); }
   p[role='status'] { text-align: left; font-size: 1rem; line-height: 1.5; margin: 0; }
   figure { margin: 0; }
-  figure span { font-size: 0.9375rem; line-height: 1.5; overflow-wrap: anywhere; }
+  figure span { font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere; }
 }
 
 .record > .recordHeading + .evidence {

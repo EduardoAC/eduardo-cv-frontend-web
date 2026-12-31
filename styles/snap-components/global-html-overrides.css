@@ -43,23 +43,26 @@ h1 {
   font-size: var(--font-size-heading1);
   line-height: var(--line-height-heading1);
   font-weight: var(--font-weight-bold);
-  letter-spacing: var(--letter-spacing-tight);
+  letter-spacing: var(--letter-spacing-heading);
+  text-wrap: balance;
   font-family: var(--font-heading);
 }
 
 h2 {
   font-size: var(--font-size-heading2);
   line-height: var(--line-height-heading2);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--letter-spacing-tight);
+  font-weight: var(--font-weight-section);
+  letter-spacing: var(--letter-spacing-heading);
+  text-wrap: balance;
   font-family: var(--font-heading);
 }
 
 h3 {
   font-size: var(--font-size-heading3);
   line-height: var(--line-height-heading3);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--letter-spacing-tight);
+  font-weight: var(--font-weight-section);
+  letter-spacing: var(--letter-spacing-heading);
+  text-wrap: balance;
   font-family: var(--font-heading);
 }
 

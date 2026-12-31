@@ -209,9 +209,7 @@ export default function BlogPost({
         )}
         {relatedPosts.length > 0 && (
           <section className={styles['related-posts']}>
-            <div className={styles['related-posts-header']}>
-              <h2 className={styles['related-posts-title']}>Related posts</h2>
-            </div>
+            <h2 className={styles['related-posts-title']}>Related posts</h2>
             <div className={styles['related-posts-grid']}>
               {relatedPosts.map((relatedPost) => {
                 const relatedImage = getImageContext(relatedPost, 'related');

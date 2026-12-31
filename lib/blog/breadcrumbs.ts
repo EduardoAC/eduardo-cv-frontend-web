@@ -29,7 +29,13 @@ export const createBlogBreadcrumbItems = (
     return [];
   }
 
+  // Every trail on the site starts at Home, so readers see the same hierarchy on blog, talk and
+  // project pages.
   return [
+    {
+      label: 'Home',
+      href: '/',
+    },
     {
       label: 'Blog',
       href: '/blog',

@@ -11,7 +11,7 @@ const backgroundImageDimensions = getSiteImageDimensions(backgroundImageSrc, { w
 export async function generateMetadata(): Promise<Metadata> {
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://eduardoac.dev';
   return {
-    title: "Contact - Eduardo Aparicio Cardenes",
+    title: "Contact | Eduardo Aparicio Cardenes",
     alternates: { canonical: '/contact' },
     description:
       "Get in touch with Eduardo Aparicio Cardenes for business inquiries, collaborations, or any questions.",
@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function ContactPage() {
   return (
-    <div className={styles.contact_or_hire_me}>
+    <main className={styles.contact_or_hire_me}>
       <Image
         src={backgroundImageSrc}
         alt=""
@@ -45,6 +45,6 @@ export default function ContactPage() {
         </p>
         <ContactForm />
       </div>
-    </div>
+    </main>
   );
 }

@@ -1,5 +1,6 @@
 @use '../../styles/utilities' as utilities;
 @use '../../styles/utilities/editorial';
+@use '../../styles/utilities/breakpoints' as bp;
 
 .section {
   @include utilities.section-base-enhanced;
@@ -22,9 +23,7 @@
   h2 {
     margin: 0;
     color: var(--color-text-heading);
-    font-size: clamp(1.65rem, 1.38rem + 1.2vw, 2.6rem);
-    line-height: 1.17;
-    letter-spacing: -0.035em;
+    @include editorial.section-title;
     text-align: start;
     text-wrap: balance;
   }
@@ -34,7 +33,7 @@
     padding: 0;
     line-height: 1.6;
     color: var(--color-text-secondary);
-    font-size: clamp(1rem, 0.96rem + 0.31vw, 1.125rem);
+    font-size: var(--font-size-body1);
     line-height: 1.6;
     text-align: start;
     text-indent: 0;
@@ -62,7 +61,7 @@
     inline-size: 100%;
     block-size: auto;
     margin: 0;
-    border-radius: 0.85rem;
+    border-radius: var(--radius-md);
   }
 
   figcaption {
@@ -74,10 +73,8 @@
   }
 }
 
-@media (min-width: 48rem) {
+@include bp.up(md) {
   .layout {
-    grid-template-columns:
-      minmax(0, 1.15fr)
-      minmax(0, 1fr);
+    @include editorial.page-split;
   }
 }

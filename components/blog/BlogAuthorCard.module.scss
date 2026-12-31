@@ -1,9 +1,10 @@
 @use '../../styles/utilities/editorial';
+@use '../../styles/utilities/breakpoints' as bp;
 
 .author-card {
   background: var(--color-surface-blog-archive);
   border: 1px solid var(--color-border-subtle);
-  border-radius: 1.1rem;
+  border-radius: var(--radius-md);
   padding: clamp(1.15rem, 2.5vw, 1.5rem);
   box-shadow: var(--shadow-soft);
   width: 100%;
@@ -26,7 +27,7 @@
   aspect-ratio: 1;
   display: block;
   object-fit: cover;
-  border-radius: 1rem;
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-border-subtle);
   background: var(--color-surface-subtle-strong);
 }
@@ -39,18 +40,13 @@
 
 .author-card-eyebrow {
   margin: 0;
-  color: var(--color-text-muted);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  @include editorial.label;
 }
 
 .author-card-name {
   margin: 0;
   color: var(--color-text-heading);
-  font-size: clamp(1.35rem, 2vw, 1.6rem);
-  line-height: 1.2;
+  @include editorial.subsection-title;
 }
 
 .author-card-role,
@@ -60,7 +56,7 @@
 }
 
 .author-card-role {
-  font-size: 0.96rem;
+  font-size: var(--font-size-card-body);
   font-weight: 600;
 }
 
@@ -88,7 +84,7 @@
   margin-top: 0.25rem;
 }
 
-@media (max-width: 640px) {
+@include bp.down(sm) {
   .author-card-layout {
     grid-template-columns: 1fr;
   }

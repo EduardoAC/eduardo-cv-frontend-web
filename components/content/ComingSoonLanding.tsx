@@ -3,6 +3,7 @@ import { getSiteImageDimensions } from '@/lib/images/siteImageData';
 import { COMING_SOON_IMAGE_SIZES } from '@/lib/images/siteSizes';
 import Link from 'next/link';
 import Container from '@/components/layout/Container';
+import Breadcrumbs, { type BreadcrumbItem } from '@/components/content/Breadcrumbs';
 import styles from './ComingSoonLanding.module.scss';
 
 type ComingSoonLandingVariant = 'forum' | 'build-journal';
@@ -40,6 +41,7 @@ interface ComingSoonLandingProps {
   helpfulLinks: ComingSoonLink[];
   actions: ComingSoonAction[];
   imageAlt: string;
+  breadcrumbs?: ReadonlyArray<BreadcrumbItem>;
 }
 
 const imageSrc = '/images/comingsoon-optimized-1280.webp';
@@ -61,11 +63,13 @@ export default function ComingSoonLanding({
   helpfulLinks,
   actions,
   imageAlt,
+  breadcrumbs,
 }: ComingSoonLandingProps) {
   return (
     <main className={styles.page} data-variant={variant}>
       <section className={styles.heroSection} aria-labelledby="coming-soon-title">
         <Container variant="default" padding="large">
+          {breadcrumbs && <Breadcrumbs items={breadcrumbs} className={styles.breadcrumbs} />}
           <div className={styles.heroInner}>
             <div className={styles.copy}>
               <p className={styles.eyebrow}>{eyebrow}</p>

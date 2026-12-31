@@ -1,3 +1,4 @@
+@use '../../styles/utilities/breakpoints' as bp;
 // Topic card anatomy shared by the blog topic hub and Software Factory section cards.
 // Feature grids own section and grid layout; this module owns only the card itself.
 
@@ -43,14 +44,14 @@
 }
 
 .card p {
-  font-size: 0.94rem;
+  font-size: 1rem;
   line-height: 1.5;
   margin-bottom: 0;
   color: var(--topic-card-body-color);
 }
 
 .card a {
-  font-size: 0.92rem;
+  font-size: 0.875rem;
   line-height: 1.35;
   color: var(--topic-card-link-color);
 }
@@ -69,7 +70,7 @@
   align-items: center;
   padding: 0.25rem 0.6rem;
   border: 1px solid var(--topic-card-count-border);
-  border-radius: 9999px;
+  border-radius: var(--radius-pill);
   background: var(--topic-card-count-bg);
   color: var(--topic-card-count-color);
   font-size: 0.75rem;
@@ -80,7 +81,7 @@
 .title {
   margin: 0;
   color: var(--topic-card-title-color);
-  font-size: 1.05rem;
+  font-size: 1rem;
   line-height: 1.32;
   text-wrap: balance;
 }
@@ -147,7 +148,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@include bp.down(md) {
   .card {
     gap: 0.65rem;
     padding: 0.9rem;

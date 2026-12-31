@@ -1,4 +1,5 @@
 @use '../../styles/utilities/editorial';
+@use '../../styles/utilities/breakpoints' as bp;
 
 .author-page {
   display: grid;
@@ -14,7 +15,7 @@
 .author-focus {
   background: var(--color-surface-blog-archive);
   border: 1px solid var(--color-border-subtle);
-  border-radius: 1.1rem;
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-soft);
 }
 
@@ -36,7 +37,7 @@
   aspect-ratio: 1;
   display: block;
   object-fit: cover;
-  border-radius: 1rem;
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-border-subtle);
   background: var(--color-surface-subtle-strong);
 }
@@ -47,12 +48,8 @@
 }
 
 .author-eyebrow {
+  @include editorial.label;
   margin: 0;
-  color: var(--color-text-muted);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 
 .author-title,
@@ -62,9 +59,7 @@
 }
 
 .author-title {
-  font-size: clamp(2.2rem, 4vw, 3.2rem);
-  line-height: 1.02;
-  text-wrap: balance;
+  @include editorial.page-title;
 }
 
 .author-summary,
@@ -76,7 +71,7 @@
 }
 
 .author-summary {
-  font-size: 1.06rem;
+  font-size: 1rem;
   max-width: 64ch;
 }
 
@@ -90,7 +85,7 @@
 
 .author-highlights li {
   color: var(--color-text-primary);
-  font-size: 0.98rem;
+  font-size: 1rem;
   line-height: 1.55;
   position: relative;
   padding-left: 1rem;
@@ -103,7 +98,7 @@
   left: 0;
   width: 0.4rem;
   height: 0.4rem;
-  border-radius: 9999px;
+  border-radius: var(--radius-pill);
   background: var(--color-text-heading);
 }
 
@@ -146,7 +141,7 @@
   }
 }
 
-@media (max-width: 640px) {
+@include bp.down(sm) {
   .author-page {
     gap: 1.35rem;
   }
@@ -154,9 +149,5 @@
   .author-hero,
   .author-focus {
     padding: 1rem;
-  }
-
-  .author-title {
-    font-size: clamp(2rem, 9.4vw, 2.2rem);
   }
 }

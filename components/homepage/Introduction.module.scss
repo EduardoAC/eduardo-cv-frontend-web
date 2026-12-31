@@ -1,4 +1,5 @@
 @use '../../styles/utilities' as utilities;
+@use '../../styles/utilities/editorial';
 
 .introduction {
   position: relative;
@@ -66,38 +67,26 @@
     margin: 0;
     max-inline-size: 100%;
 
-    font-size: clamp(2rem, 4.4vw, 3.75rem);
-    line-height: 1.12;
-
-    font-weight: var(--font-weight-semibold);
-    letter-spacing: var(--letter-spacing-tight);
+    @include editorial.page-title;
 
     color: #fff;
-
-    text-wrap: balance;
   }
 
   .subtitle {
     margin: 0;
     max-inline-size: 100%;
 
-    font-size: clamp(1.25rem, 2.8vw, 2.25rem);
-    line-height: 1.3;
-
-    font-weight: var(--font-weight-semibold);
-    letter-spacing: var(--letter-spacing-normal);
+    @include editorial.subsection-title;
     font-family: var(--font-heading);
 
     color: #fff;
-
-    text-wrap: balance;
   }
 
   .description {
     margin: 0;
     max-inline-size: min(100%, 100ch);
 
-    font-size: clamp(1rem, 1.4vw, 1.125rem);
+    font-size: var(--font-size-body1);
     line-height: 1.6;
     font-weight: 400;
 

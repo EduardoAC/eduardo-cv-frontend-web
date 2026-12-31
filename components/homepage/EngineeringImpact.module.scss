@@ -1,5 +1,6 @@
 @use '../../styles/utilities' as utilities;
 @use '../../styles/utilities/editorial';
+@use '../../styles/utilities/breakpoints' as bp;
 
 .section {
   @include utilities.gradient-pattern;
@@ -21,6 +22,7 @@
 }
 
 .content {
+  @include editorial.pattern-copy-surface;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -30,9 +32,7 @@
   h2 {
     margin: 0;
     color: var(--color-text-heading);
-    font-size: clamp(1.65rem, 1.38rem + 1.2vw, 2.6rem);
-    line-height: 1.17;
-    letter-spacing: -0.035em;
+    @include editorial.section-title;
     text-align: start;
     text-wrap: balance;
   }
@@ -41,7 +41,7 @@
     margin: 0;
     padding: 0;
     color: var(--color-text-secondary);
-    font-size: clamp(1rem, 0.96rem + 0.31vw, 1.125rem);
+    font-size: var(--font-size-body1);
     line-height: 1.6;
     text-align: start;
     text-indent: 0;
@@ -57,7 +57,7 @@
     padding: 0;
 
     color: var(--color-text-heading);
-    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+    font-size: var(--font-size-body1);
     font-weight: var(--font-weight-semibold);
     line-height: 1.5;
 
@@ -100,7 +100,7 @@
   padding: clamp(1rem, 1.5vw, 1.375rem);
 
   border: 1px solid var(--impact-card-border);
-  border-radius: 0.25rem;
+  border-radius: var(--radius-xs);
   box-shadow: none;
 
   .category {
@@ -147,7 +147,7 @@
     padding: 0;
 
     color: var(--color-text-secondary);
-    font-size: 0.9375rem;
+    font-size: 1rem;
     line-height: 1.55;
 
     text-align: start;
@@ -168,7 +168,7 @@
   text-decoration: none;
 }
 
-@media (min-width: 48rem) {
+@include bp.up(md) {
   .metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

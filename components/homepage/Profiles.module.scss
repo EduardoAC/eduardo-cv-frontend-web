@@ -1,4 +1,5 @@
 @use '../../styles/utilities' as utilities;
+@use '../../styles/utilities/breakpoints' as bp;
 
 .profiles {
   @include utilities.section-base-enhanced;
@@ -9,7 +10,7 @@
   display: block;
   margin-bottom: 2rem;
   
-  @media (min-width: 991px) {
+  @include bp.up(lg) {
     display: none;
   }
 }
@@ -18,7 +19,7 @@
 .gridAnimated {
   display: none;
   
-  @media (min-width: 991px) {
+  @include bp.up(lg) {
     display: grid;
     grid-template-columns: 1fr;
     grid-template-rows: repeat(5, auto);
@@ -28,7 +29,7 @@
     margin-bottom: 2rem;
   }
   
-  @media (min-width: 991px) {
+  @include bp.up(lg) {
     grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
     grid-template-rows: 1fr;
     gap: 0rem;
@@ -48,7 +49,7 @@
   align-self: stretch;
   height: auto;
   
-  @media (min-width: 991px) {
+  @include bp.up(lg) {
     justify-content: flex-end;
     // Handle text wrapping consistently
     :global(h3) {
@@ -67,7 +68,7 @@ $image-size-md: 245px;
 $image-size-lg: 325px;
 $image-size-xl: 490px;
 
-@media (min-width: 991px) {
+@include bp.up(lg) {
   // Hover/focus logic for expanding panels
   .gridAnimated:has(.profileItemGrid:nth-child(1):hover),
   .gridAnimated:has(.profileItemGrid:nth-child(1):focus-within) {
@@ -92,7 +93,7 @@ $image-size-xl: 490px;
   }
 }
 
-@media (min-width: 1200px) {
+@include bp.up(xl) {
   // Hover/focus logic for expanding panels
   .gridAnimated:has(.profileItemGrid:nth-child(1):hover),
   .gridAnimated:has(.profileItemGrid:nth-child(1):focus-within) {

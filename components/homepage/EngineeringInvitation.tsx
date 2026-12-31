@@ -84,7 +84,6 @@ export default function EngineeringInvitation() {
               className={styles.primaryAction}
             >
               Let&apos;s connect
-              <span aria-hidden="true">→</span>
             </Link>
           </div>
 

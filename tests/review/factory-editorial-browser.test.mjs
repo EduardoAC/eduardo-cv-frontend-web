@@ -190,11 +190,11 @@ test('Learning and Improvements use Blog cards and the case study link inherits 
     for (const theme of ['light', 'dark']) {
       const page = await newPage(width, theme);
       await visit(page, '/blog');
-      const blogCard = page.locator('.snap-card').filter({ has: page.getByRole('link', { name: 'Read article →' }) }).first();
+      const blogCard = page.locator('.snap-card').filter({ has: page.getByRole('link', { name: 'Read article', exact: true }) }).first();
       const expectedSurface = await computed(blogCard, surface);
       const expectedTitle = await computed(blogCard.getByRole('heading'), type);
       const expectedSummary = await computed(blogCard.locator('p'), type);
-      const expectedAction = await computed(blogCard.getByRole('link', { name: 'Read article →' }), type);
+      const expectedAction = await computed(blogCard.getByRole('link', { name: 'Read article', exact: true }), type);
 
       for (const section of ['learning', 'improvements']) {
         await visit(page, root + '/' + section);

@@ -13,7 +13,7 @@
 
 .modal {
   background: var(--color-surface-elevated);
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-strong);
   padding: 1px;
   width: 476px;

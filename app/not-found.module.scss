@@ -1,6 +1,35 @@
 @use '../styles/utilities/editorial';
 
+// The 404 page sits on the shared page frame with the page title and lead styles; no alert colour,
+// because a missing page is a direction to follow rather than an error to fix.
+.page {
+  @include editorial.page-frame;
+  padding-block: clamp(3rem, 8vw, 6rem);
+}
+
+.title {
+  @include editorial.page-title;
+  margin: 0 0 1rem;
+  text-align: start;
+}
+
+.lead {
+  @include editorial.lead;
+  max-inline-size: 40rem;
+  margin: 0 0 2rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
 .homeAction {
   @include editorial.control;
   @include editorial.primary-control;
+}
+
+.secondaryAction {
+  @include editorial.control;
 }

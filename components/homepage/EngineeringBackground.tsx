@@ -43,7 +43,6 @@ export default function EngineeringBackground() {
               className={styles.primaryAction}
             >
               Discover my story
-              <span aria-hidden="true">→</span>
             </Link>
           </div>
 

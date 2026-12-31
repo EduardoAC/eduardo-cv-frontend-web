@@ -55,8 +55,9 @@ export function BlogLayout({
     </Tag>
   );
 
+  // The whole archive, heading included, is the page's main landmark.
   return (
-    <Container as="section" variant="default" padding="small" className={styles['blog-layout']}>
+    <Container as="main" variant="default" padding="small" className={styles['blog-layout']}>
       <header className={`${styles['blog-header']}`}>
         <Breadcrumbs items={breadcrumbs} className={styles['archive-breadcrumbs']} />
         <h1 className="text-align-left">
@@ -109,7 +110,7 @@ export function BlogLayout({
         </div>
       </div>
 
-      <main>{children}</main>
+      <div>{children}</div>
     </Container>
   );
 };

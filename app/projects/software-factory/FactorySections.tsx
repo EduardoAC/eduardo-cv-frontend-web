@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
+import { AUTHOR_NAME } from '@/lib/identity';
 import Link from 'next/link';
 import ActiveFactoryTab from './ActiveFactoryTab';
 import { factoryPath, navigation, type Entity, entityPath, findEntity, sourceUrl } from '@/lib/factory/evolution';
 import styles from './SoftwareFactoryPage.module.scss';
+import Breadcrumbs from '@/components/content/Breadcrumbs';
 
 export function factoryMetadata(title: string, description: string, route: string): Metadata {
-  return { title: title + ' | Software Factory', description, alternates: { canonical: route },
+  return { title: `${title} | Software Factory | ${AUTHOR_NAME}`, description, alternates: { canonical: route },
     openGraph: { title, description, url: route } };
 }
 
@@ -19,14 +21,10 @@ export function FactoryNav({ active }: { active: string }) {
 
 export type FactoryBreadcrumbItem = { label: string; href?: string };
 
+// Factory trails use the site's shared breadcrumb and start at Home like every other trail.
 export function FactoryBreadcrumbs({ items }: { items: readonly FactoryBreadcrumbItem[] }) {
-  return <nav className={styles.breadcrumb} aria-label="Breadcrumb">
-    <ol>{items.map(({ label, href }, index) => <li key={index}>
-      {index === items.length - 1
-        ? <span aria-current="page">{label}</span>
-        : href ? <Link href={href}>{label}</Link> : <span>{label}</span>}
-    </li>)}</ol>
-  </nav>;
+  const trail = items[0]?.href === '/' ? items : [{ label: 'Home', href: '/' }, ...items];
+  return <Breadcrumbs items={trail} className={styles.breadcrumb} />;
 }
 
 export function FactoryNavigation({ active, items }: {

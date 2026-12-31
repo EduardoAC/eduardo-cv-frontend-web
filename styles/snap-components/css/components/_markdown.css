@@ -497,10 +497,9 @@
 
 .snap-toc-title {
   margin: 0 0 0.75rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: var(--font-size-meta);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.4;
   color: var(--color-text-secondary);
 }
 
@@ -814,8 +813,8 @@ html[data-theme='dark'] .snap-blog-themed-image > .snap-blog-image-theme-dark {
   --snap-prose-block-gap: var(--blog-prose-block-gap, 1.75rem);
   --snap-prose-heading-top-gap: var(--blog-prose-heading-top-gap, 2.9rem);
   --snap-prose-heading-bottom-gap: var(--blog-prose-heading-bottom-gap, 0.95rem);
-  --snap-prose-h2-size: var(--blog-prose-h2-size, 2rem);
-  --snap-prose-h3-size: var(--blog-prose-h3-size, 1.5rem);
+  --snap-prose-h2-size: var(--blog-prose-h2-size, var(--font-size-heading2));
+  --snap-prose-h3-size: var(--blog-prose-h3-size, var(--font-size-heading3));
   --snap-prose-h4-size: var(--blog-prose-h4-size, 1.25rem);
   --snap-prose-code-size: var(--blog-prose-code-size, 0.95rem);
   --snap-prose-code-padding: var(--blog-prose-code-padding, 1rem 1.1rem 1.1rem);
@@ -845,8 +844,6 @@ html[data-theme='dark'] .snap-blog-themed-image > .snap-blog-image-theme-dark {
     --snap-prose-font-size: var(--blog-prose-size-mobile, 1rem);
     --snap-prose-line-height: 1.68;
     --snap-prose-heading-top-gap: 2.2rem;
-    --snap-prose-h2-size: 1.7rem;
-    --snap-prose-h3-size: 1.35rem;
     --snap-prose-h4-size: 1.125rem;
     --snap-prose-toc-size: 0.9rem;
   }

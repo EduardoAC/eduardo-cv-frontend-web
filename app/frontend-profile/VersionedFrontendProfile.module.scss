@@ -1,4 +1,5 @@
 @use '../../styles/utilities/editorial';
+@use '../../styles/utilities/breakpoints' as bp;
 
 .page {
   display: flex;
@@ -53,10 +54,8 @@
 
   .hero_title {
     margin: 0;
-    font-size: clamp(2.6rem, 6vw, 3.4rem);
-    line-height: 1.05;
+    @include editorial.page-title;
     color: var(--color-text-heading);
-    letter-spacing: -0.01em;
   }
 
   @media (max-width: 959px) {
@@ -66,14 +65,11 @@
 }
 
 .version_badge {
+  @include editorial.label;
   align-self: flex-start;
   padding: 6px 16px;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  border-radius: var(--radius-pill);
   background: var(--color-surface-subtle-strong);
-  color: var(--color-text-primary);
 }
 
 .hero_tagline {
@@ -89,17 +85,14 @@
   gap: 12px;
   max-width: 540px;
   background: var(--color-surface-subtle);
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   padding: 20px 24px;
   border: 1px solid var(--color-border-subtle);
 }
 
 .hero_release {
+  @include editorial.label;
   margin: 0;
-  font-size: 0.95rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-text-secondary);
 }
 
 .hero_summary {
@@ -111,7 +104,7 @@
 
 .hero_card {
   margin: 0;
-  border-radius: 24px;
+  border-radius: var(--radius-lg);
   overflow: hidden;
   border: 1px solid var(--color-border-primary);
   background: var(--color-surface-hero);
@@ -119,7 +112,7 @@
   align-self: center;
   box-shadow: var(--shadow-medium);
 
-  @media (max-width: 768px) {
+  @include bp.down(md) {
     display: none;
   }
 
@@ -163,7 +156,7 @@
   gap: 16px;
   background: var(--color-surface-elevated);
   border: 1px solid var(--color-border-subtle);
-  border-radius: 18px;
+  border-radius: var(--radius-md);
   padding: 20px;
   box-shadow: var(--shadow-soft);
 
@@ -179,10 +172,7 @@
 }
 
 .version_panel_label {
-  font-size: 0.85rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-text-secondary);
+  @include editorial.label;
 }
 
 .version_switcher {
@@ -208,7 +198,7 @@
   flex-direction: column;
   gap: 4px;
   padding: 14px 16px;
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-border-subtle);
   background: var(--color-surface-subtle);
   color: var(--color-text-secondary);
@@ -237,12 +227,12 @@
 }
 
 .version_link_label {
-  font-size: 0.95rem;
+  font-size: 1rem;
   color: inherit;
 }
 
 .version_link_release {
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   color: inherit;
   opacity: 0.7;
 }
@@ -263,7 +253,7 @@
 .related_articles {
   background: var(--color-surface-elevated);
   border: 1px solid var(--color-border-subtle);
-  border-radius: 24px;
+  border-radius: var(--radius-lg);
   padding: 28px;
   box-shadow: var(--shadow-soft);
 
@@ -295,7 +285,7 @@
     margin: 0;
     color: var(--color-text-primary);
     font-weight: 700;
-    letter-spacing: -0.01em;
+    letter-spacing: var(--letter-spacing-heading);
   }
 
   p {
@@ -309,7 +299,7 @@
   align-items: center;
   gap: 10px;
   padding: 12px 20px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-surface-subtle-strong);
   border: 1px solid var(--color-border-primary);
   color: var(--color-text-primary);
@@ -340,7 +330,7 @@
   flex-direction: column;
   gap: 14px;
   padding: 22px;
-  border-radius: 20px;
+  border-radius: var(--radius-lg);
   background: var(--color-surface-hero);
   border: 1px solid var(--color-border-primary);
   box-shadow: var(--shadow-medium);
@@ -352,7 +342,7 @@
     align-items: center;
     gap: 12px;
     color: var(--color-text-primary);
-    font-size: 1.05rem;
+    font-size: 1rem;
     letter-spacing: 0.02em;
   }
 }
@@ -372,7 +362,7 @@
 .tech_group_intro {
   margin: 0;
   color: var(--color-text-secondary);
-  font-size: 0.95rem;
+  font-size: 1rem;
 }
 
 .tech_badge_grid {
@@ -389,10 +379,10 @@
   align-items: center;
   gap: 8px;
   padding: 7px 14px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-surface-subtle-strong);
   color: var(--color-text-primary);
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   line-height: 1.2;
   text-decoration: none;
   transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;

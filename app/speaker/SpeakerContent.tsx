@@ -99,7 +99,7 @@ export function SpeakerInvitation({ scope = { surface: 'speaker_index' } }: {
       </div>
       <div className={styles.actions}>
         <TrackedSpeakerLink action="speaker_contact_click" scope={scope} className={`${styles.control} ${styles.cta} ${styles.primary}`} href="/contact?subject=speaking#contact-form">
-          Let&apos;s talk about your event <span aria-hidden="true">→</span>
+          Let&apos;s talk about your event
         </TrackedSpeakerLink>
         <Link className={`${styles.textLink} ${styles.secondaryAction}`} prefetch={false} href="/about">About me</Link>
       </div>

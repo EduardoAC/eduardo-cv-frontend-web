@@ -1,10 +1,11 @@
 @use '../../styles/utilities' as utilities;
 @use '../../styles/utilities/editorial';
+@use '../../styles/utilities/breakpoints' as bp;
 
 // My Experience follows the Speaking page frame: an introduction, then every role in a timeline
 // that uses the full width of the frame.
 .my_experience {
-    --experience-gutter: clamp(1.125rem, 5vw, 2rem);
+    --experience-gutter: var(--page-gutter);
     --date-column: 10.5rem;
     --rail: calc(var(--date-column) + 1.5rem);
     // Spacing scale: a new section always opens clearly wider than the gap between two roles.
@@ -22,14 +23,11 @@
 
     h1, h2, h3 {
         color: var(--color-text-heading);
-        letter-spacing: -0.035em;
-        line-height: 1.15;
-        text-wrap: pretty;
         text-align: start;
     }
 
     h2 {
-        font-size: clamp(1.65rem, 1.38rem + 1.15vw, 2.6rem);
+        @include editorial.section-title;
     }
 
     a {
@@ -44,7 +42,7 @@
     :where(a, summary):focus-visible {
         outline: 2px solid var(--color-focus-ring);
         outline-offset: 3px;
-        border-radius: 4px;
+        border-radius: var(--radius-xs);
     }
 }
 
@@ -56,7 +54,7 @@
 }
 
 .frame {
-    inline-size: min(calc(100% - 2 * var(--experience-gutter)), 86rem);
+    inline-size: min(calc(100% - 2 * var(--experience-gutter)), var(--page-frame-wide));
     margin-inline: auto;
     padding-block: clamp(1.25rem, 2.5vw, 2rem) clamp(2.5rem, 6vw, 5rem);
 }
@@ -68,7 +66,7 @@
     min-inline-size: 0;
 
     h1 {
-        font-size: clamp(2.25rem, 1.5rem + 2.5vw, 3.65rem);
+        @include editorial.page-title;
     }
 }
 
@@ -76,7 +74,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.15rem 0.65rem;
-    font-size: clamp(0.85rem, 0.78rem + 0.35vw, 1rem);
+    font-size: var(--font-size-card-body);
     line-height: 1.45;
 
     p:first-child {
@@ -87,8 +85,8 @@
 
 .intro_copy {
     max-inline-size: 68ch;
-    font-size: clamp(0.95rem, 0.88rem + 0.3vw, 1.0625rem);
-    line-height: 1.65;
+    font-size: var(--font-size-body1);
+    line-height: var(--line-height-body1);
 
     p + p {
         margin-block-start: 0.75rem;
@@ -96,10 +94,7 @@
 }
 
 .my_experience .lead {
-    color: var(--color-text-heading);
-    font-weight: 600;
-    font-size: clamp(1.05rem, 0.95rem + 0.45vw, 1.3rem);
-    line-height: 1.45;
+    @include editorial.lead;
 }
 
 // Complementary work: speaking, writing and mentoring as three boxes beside the résumé rather
@@ -112,7 +107,7 @@
 
     .my_experience & h2 {
         color: var(--color-text-secondary);
-        font-size: 0.95rem;
+        font-size: 1rem;
         font-weight: 600;
         letter-spacing: 0;
     }
@@ -133,7 +128,7 @@
     gap: 0.2rem;
     block-size: 100%;
     padding: 1rem 1.1rem 1.05rem;
-    border-radius: 0.85rem;
+    border-radius: var(--radius-md);
     color: var(--color-text-secondary);
     text-decoration: none;
     transition: border-color 0.15s ease;
@@ -149,7 +144,7 @@
 
 .complementary_page {
     color: var(--color-link);
-    font-size: 0.9rem;
+    font-size: 0.875rem;
     font-weight: 600;
     text-underline-offset: 0.2em;
 }
@@ -163,7 +158,7 @@
 }
 
 .complementary_label {
-    font-size: 0.9rem;
+    font-size: 0.875rem;
     line-height: 1.35;
 }
 
@@ -177,17 +172,18 @@
     padding: 0.2rem;
     background: var(--color-surface-subtle);
     border: 1px solid var(--color-border-subtle);
-    border-radius: 0.6rem;
+    // Concentric corners: the track's radius is the button radius plus its padding.
+    border-radius: calc(var(--radius-sm) + 0.2rem);
 
     button {
         min-block-size: 2.75rem;
         padding: 0.25rem 0.9rem;
         background: transparent;
         border: 0;
-        border-radius: 0.45rem;
+        border-radius: var(--radius-sm);
         color: var(--color-text-secondary);
         font: inherit;
-        font-size: 0.9rem;
+        font-size: 0.875rem;
         font-weight: 600;
         cursor: pointer;
 
@@ -210,7 +206,7 @@
 .view_switch_label {
     padding-inline: 0.6rem 0.35rem;
     color: var(--color-text-secondary);
-    font-size: 0.85rem;
+    font-size: 0.875rem;
 }
 
 // Short view: two or three highlights per role replace its full description; technologies stay.
@@ -283,8 +279,8 @@ ul.highlights {
 
     span:not(.visually_hidden) {
         padding: 0.2rem 0.55rem;
-        border-radius: 4px;
-        font-size: 0.85rem;
+        border-radius: var(--radius-xs);
+        font-size: 0.875rem;
         font-weight: 700;
         white-space: nowrap;
         font-variant-numeric: tabular-nums;
@@ -343,7 +339,7 @@ ul.highlights {
     overflow: hidden;
     background-color: var(--color-surface);
     border: 1px solid var(--color-border-primary);
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
 
     img {
         inline-size: 100%;
@@ -378,10 +374,10 @@ ul.highlights {
 }
 
 .my_experience .role_title {
-    font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem);
+    font-size: var(--font-size-heading3); line-height: var(--line-height-heading3); font-weight: var(--font-weight-section);
     font-weight: var(--font-weight-semibold);
     line-height: 1.3;
-    letter-spacing: -0.01em;
+    letter-spacing: var(--letter-spacing-heading);
 
     // Title links look like links: a quiet underline that strengthens on hover.
     a {
@@ -411,7 +407,7 @@ ul.highlights {
         margin-inline-start: 0.4em;
         padding: 0.05em 0.35em;
         border: 1px solid var(--color-border-primary);
-        border-radius: 4px;
+        border-radius: var(--radius-xs);
         color: var(--color-text-secondary);
         font-size: 0.6em;
         font-weight: 600;
@@ -423,7 +419,7 @@ ul.highlights {
 
 .position {
     margin-block-start: 0.15rem;
-    font-size: 1.02rem;
+    font-size: 1rem;
     line-height: 1.4;
 }
 
@@ -447,7 +443,7 @@ ul.highlights {
 // Technologies close each role in one line, so short roles keep no empty column beside them.
 .technologies {
     margin-block-start: 0.85rem;
-    font-size: 0.95rem;
+    font-size: 1rem;
     line-height: 1.6;
 }
 
@@ -624,7 +620,8 @@ $spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
     h2 {
         grid-area: heading;
-        font-size: clamp(1.38rem, 1.16rem + 0.8vw, 1.95rem);
+        @include editorial.subsection-title;
+        // The Speaking-style invitation keeps its bold title (.agents/context/speaker.md).
         font-weight: var(--font-weight-bold);
     }
 
@@ -664,7 +661,7 @@ $spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 .invitation_copy {
     grid-area: copy;
     max-inline-size: 68ch;
-    font-size: 0.94rem;
+    font-size: 1rem;
     line-height: 1.55;
 
     p {
@@ -766,7 +763,7 @@ $spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
 // Phones: dates sit above each role and the rail moves to the left edge. A tighter introduction
 // brings the first role onto the first screen.
-@media (max-width: 47.99rem) {
+@include bp.down(md) {
     .my_experience {
         --date-column: 0px;
         --rail: 0.55rem;
@@ -775,10 +772,6 @@ $spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
     .intro {
         gap: 0.6rem;
-
-        h1 {
-            font-size: 2rem;
-        }
     }
 
     .intro_copy {
@@ -807,7 +800,7 @@ $spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
     .complementary_page,
     .complementary_label {
-        font-size: 0.85rem;
+        font-size: 0.875rem;
     }
 
     .view_switch button {

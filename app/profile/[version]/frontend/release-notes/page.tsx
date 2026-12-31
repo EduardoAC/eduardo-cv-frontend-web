@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AUTHOR_NAME } from '@/lib/identity';
 import Link from 'next/link';
 import Container from '@/components/layout/Container';
 import {
@@ -34,7 +35,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   return {
-    title: `${activeVersion.title} – Release Notes`,
+    title: `Release notes: ${activeVersion.title} | ${AUTHOR_NAME}`,
     description: `Detailed changelog for ${activeVersion.label}.`,
     alternates: { canonical: `/profile/${activeVersion.id}/frontend/release-notes` },
     robots: { index: false, follow: true },

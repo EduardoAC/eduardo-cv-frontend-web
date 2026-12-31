@@ -1,3 +1,4 @@
+@use '../../styles/utilities/breakpoints' as bp;
 // Blog archive list layout, card media and tags. Card anatomy lives in components/content/EditorialCard.
 
 .blogList {
@@ -19,7 +20,7 @@
 .blog-image-frame {
   aspect-ratio: var(--blog-image-aspect, 16 / 9);
   background-color: var(--color-surface-subtle-strong);
-  border-radius: 0.85rem;
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-border-subtle);
   overflow: hidden;
 }
@@ -41,6 +42,6 @@
   margin: 0;
 }
 
-@media (max-width: 768px) {
+@include bp.down(md) {
   .blogList { gap: 1.25rem; }
 }

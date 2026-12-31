@@ -49,7 +49,6 @@ export default function EngineeringKnowledge() {
                   data-seo-cta="true"
                 >
                   Explore my articles
-                  <span aria-hidden="true">→</span>
                 </Link>
               </Card>
 
@@ -68,7 +67,6 @@ export default function EngineeringKnowledge() {
                   data-seo-cta="true"
                 >
                   Explore my talks
-                  <span aria-hidden="true">→</span>
                 </Link>
               </Card>
             </div>

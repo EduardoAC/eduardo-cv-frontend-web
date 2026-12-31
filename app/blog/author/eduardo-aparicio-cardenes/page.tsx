@@ -13,14 +13,14 @@ export async function generateMetadata(): Promise<Metadata> {
   const imageUrl = getAbsoluteBlogAssetUrl(author.image.src, baseUrl);
 
   return {
-    title: `${author.name} | Blog Author`,
+    title: `Blog author | ${author.name}`,
     description: author.description,
     authors: [{ name: author.name, url: author.url }],
     alternates: {
       canonical: author.url,
     },
     openGraph: {
-      title: `${author.name} | Blog Author`,
+      title: `Blog author | ${author.name}`,
       description: author.description,
       type: 'profile',
       url: author.url,
@@ -35,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${author.name} | Blog Author`,
+      title: `Blog author | ${author.name}`,
       description: author.description,
       images: [imageUrl],
       creator: '@eduardoac',

@@ -29,7 +29,7 @@ export default function VersionedFrontendProfile({
   });
 
   return (
-    <div className={styles.page} data-version={activeVersion.id}>
+    <main className={styles.page} data-version={activeVersion.id}>
       <section className={styles.hero}>
         <Container variant="wide" padding="large" className={styles.hero_container}>
           <div className={styles.hero_inner}>
@@ -91,6 +91,7 @@ export default function VersionedFrontendProfile({
 
         <div className={styles.main}>
           <ProfilePage
+            isMainLandmark={false}
             role="frontend"
             description={activeVersion.description}
             openGraphImage={activeVersion.openGraphImage}
@@ -234,6 +235,6 @@ export default function VersionedFrontendProfile({
           ) : null}
         </div>
       </Container>
-    </div>
+    </main>
   );
 }
