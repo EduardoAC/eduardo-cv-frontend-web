@@ -74,10 +74,11 @@ const achievements: Achievement[] = [
     return [{
       title,
       badge: { src: `${badgeArt}adplist-top-${tier}.svg`, shape: 'medal' as const, stacked: held.length > 1 },
+      // Accessible names start with the visible text, so voice control users can say what they see (WCAG 2.5.3).
       proof: held.map(({ period, copy, area }) => ({
         label: shortPeriod(period),
         href: copy,
-        description: `View the Top ${tier} ${area} mentor credential, ${period.label}`,
+        description: `${shortPeriod(period)}, Top ${tier} ${area} mentor credential`,
       })),
     }];
   }),
@@ -87,7 +88,7 @@ const achievements: Achievement[] = [
     proof: [{
       label: 'Excellence letter (PDF)',
       href: mentoringExcellenceLetter.file,
-      description: `View the ${mentoringExcellenceLetter.description} confirming the ${title} badge (PDF)`,
+      description: `Excellence letter (PDF) confirming the ${title} badge`,
     }],
   })),
 ];
@@ -148,7 +149,7 @@ export default function MentorProfilePage() {
             <dt><MentorIcon name="trophy" />{topMentorRanking.area} mentors</dt>
             <dd>Top {topMentorRanking.tier}</dd>
             <dd className={styles.metricSource}>
-              <a href={topMentorRanking.copy} aria-label={`View the Top ${topMentorRanking.tier} ${topMentorRanking.area} mentor credential`}>View credential</a>
+              <a href={topMentorRanking.copy} aria-label={`View credential: Top ${topMentorRanking.tier} ${topMentorRanking.area} mentor`}>View credential</a>
             </dd>
           </div>
         </dl>

@@ -48,7 +48,7 @@ function ReviewCard({ review }: { review: PublicTestimonial }) {
           ? <a href={source.link.href}>{source.link.kind === 'review' ? 'Read the review on ' : 'View profile on '}{platform}</a>
           : <span>{platform}</span>}
         {date && <><span aria-hidden="true">·</span><time dateTime={date.iso}>{date.label}</time></>}
-        <a href={'#' + review.anchor} aria-label={'Link to testimonial by ' + author.name}>Permalink</a>
+        <a href={'#' + review.anchor} aria-label={'Permalink to the testimonial by ' + author.name}>Permalink</a>
       </footer>
     </article>
   );
