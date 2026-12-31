@@ -839,7 +839,10 @@ test('R02: actual Analytics filters classified cohorts and separates observed di
   await classification.getByRole('combobox', { name: 'Group by' }).selectOption('month');
   await classification.getByText('Exact values and coverage', { exact: true }).click();
   await expect(classification.getByRole('row', { name: /^2026-12-01 to 2027-01-01 \(partial period\)/ })).toBeVisible();
-  await expect(classification.getByText('2026-12-19 12:00:00 UTC', { exact: true })).toBeVisible();
+  // The coverage note repeats the release's published snapshot cutoff, so the check follows each release.
+  const cutoff = await page.getByRole('region', { name: 'The measured archive', exact: true }).locator('time[datetime]').first().getAttribute('datetime');
+  const cutoffLabel = cutoff.replace('T', ' ').replace(/\.\d+Z$|Z$/, ' UTC');
+  await expect(classification.getByText(`Snapshot cutoff ${cutoffLabel}.`)).toBeVisible();
   const matched = page.getByRole('region', { name: 'Matched execution evidence', exact: true });
   await expect(matched.getByText('793 tokens per accepted execution', { exact: true })).toBeVisible();
   await expect(matched.getByText(/Recurring savings, individual effects and expenditure remain unavailable/)).toBeVisible();
