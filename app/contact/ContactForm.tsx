@@ -36,7 +36,8 @@ export default function ContactForm() {
           name: String(fields.get('name')).trim(),
           email: String(fields.get('email')).trim(),
           message: String(fields.get('body')).trim(),
-          subject: speaking ? 'Speaking enquiry' : 'Website contact',
+          topic: speaking ? 'speaking' : 'general',
+          website: String(fields.get('website') ?? ''),
         }),
       });
       const result = await response.json().catch(() => null) as SubscriptionApiResponse | null;
@@ -53,7 +54,7 @@ export default function ContactForm() {
 
   return (
     <div id="contact-form">
-      <p className={styles.contactStatus} role="status">{submitted ? 'Thanks. Your message was sent.' : submitting ? 'Sending your message…' : ''}</p>
+      <p className={styles.contactStatus} role="status">{submitted ? 'Thanks for reaching out. I will be in touch shortly.' : submitting ? 'Sending your message…' : ''}</p>
       {error && <p role="alert">{error}</p>}
       {!submitted && (
         <form method="post" aria-label={speaking ? 'Speaking enquiry' : 'Contact'} aria-busy={submitting} onSubmit={handleSubmit}>
@@ -70,6 +71,10 @@ export default function ContactForm() {
             <textarea id="body" name="body" className="snap-form-control" rows={6} maxLength={5000} required
               aria-describedby={speaking ? 'speaking-message-hint' : undefined} />
             {speaking && <small id="speaking-message-hint">Tell me about your audience, event date and the topic you have in mind.</small>}
+          </div>
+          <div className={styles.honeypot} aria-hidden="true">
+            <label htmlFor="website">Leave this field empty</label>
+            <input type="text" id="website" name="website" tabIndex={-1} autoComplete="off" />
           </div>
           <div className="snap-form-group">
             <button type="submit" className={styles.send} name="contact-button" disabled={!ready || submitting}>Send message</button>
