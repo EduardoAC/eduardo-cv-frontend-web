@@ -1,10 +1,10 @@
 import { ReactNode } from 'react';
 import { CreateEmailOptions, Resend } from 'resend';
-import { SUBSCRIPTION_ERROR_CODES } from '../contracts';
+import { SUBSCRIPTION_ERROR_CODES } from '../../../shared/contracts';
 import { EmailRequest, EmailResponse, Env } from '../types';
 import { escapeHtml } from '../utils';
 import { SubscriberEmail } from '../emails/subscriber-template';
-import { createErrorResponse } from '../utils/response';
+import { createErrorResponse } from '../../../shared/http';
 
 export function isSubscriptionRequest(body: EmailRequest): boolean {
   return body.kind
@@ -12,7 +12,7 @@ export function isSubscriptionRequest(body: EmailRequest): boolean {
     : Boolean(body.subject?.toLowerCase().includes('subscriber') || body.name.toLowerCase().includes('subscriber'));
 }
 
-// Newsletter welcome email, still sent through Resend. Contact messages use contact-email.ts.
+// Newsletter welcome email, sent through Resend. Contact messages go through contact-handler.
 export function createSubscriberEmailContent(body: EmailRequest): { subject: string; react: ReactNode } {
   return {
     subject: 'New Blog Subscriber Signup',

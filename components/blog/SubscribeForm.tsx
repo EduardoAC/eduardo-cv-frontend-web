@@ -5,7 +5,7 @@ import {
   SUBSCRIPTION_ERROR_CODES,
   type SubscriptionApiResponse,
   type SubscriptionErrorCode,
-} from '@/workers/subscription-handler/src/contracts';
+} from '@/workers/shared/contracts';
 import styles from './SubscribeForm.module.scss';
 
 interface SubscribeFormProps {

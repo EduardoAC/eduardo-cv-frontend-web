@@ -1,7 +1,7 @@
 import { Resend } from 'resend';
-import { SUBSCRIPTION_ERROR_CODES } from '../contracts';
+import { SUBSCRIPTION_ERROR_CODES } from '../../../shared/contracts';
 import { Env } from '../types';
-import { createErrorResponse } from '../utils/response';
+import { createErrorResponse } from '../../../shared/http';
 
 export interface SubscriptionData {
   email: string;

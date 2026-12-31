@@ -1,5 +1,5 @@
 import type { KVNamespace } from '@cloudflare/workers-types';
-import { EmailRequest } from '../types';
+import type { ContactRequest } from './types';
 
 // Crockford base32: no I, L, O or U, so a reference read aloud or retyped stays unambiguous.
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
@@ -28,7 +28,7 @@ async function sha256(text: string): Promise<string> {
 const normalise = (text: string) => text.toLowerCase().replace(/\s+/g, ' ').trim();
 
 // KV keys hold hashes only, never the visitor's address or message.
-export async function openContactTicket(body: EmailRequest, kv: KVNamespace): Promise<ContactTicket> {
+export async function openContactTicket(body: ContactRequest, kv: KVNamespace): Promise<ContactTicket> {
   const sender = await sha256(normalise(body.email));
   const messageKey = `contact:message:${await sha256(`${sender}\n${normalise(body.message)}`)}`;
   const senderKey = `contact:sender:${sender}`;

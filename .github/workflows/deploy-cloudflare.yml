@@ -45,7 +45,7 @@ jobs:
       - name: Run ESLint compatibility rules
         run: npm run lint:compat
 
-      - name: Typecheck subscription Worker
+      - name: Typecheck the Workers
         run: npm run worker:typecheck
 
       - name: Test service workers
@@ -106,6 +106,13 @@ jobs:
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
-          TO_EMAIL: ${{ secrets.TO_EMAIL }}
           ALLOWED_ORIGIN: ${{ secrets.ALLOWED_ORIGIN }}
           EMAIL_KV: ${{ secrets.EMAIL_KV }}
+      # Its two secrets live only in the Cloudflare dashboard, so no GitHub secret is passed.
+      - name: Deploy contact worker
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: 4.173.1
+          command: deploy --config ./workers/contact-handler/wrangler.toml --env production

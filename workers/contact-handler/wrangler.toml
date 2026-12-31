@@ -1,0 +1,41 @@
+name = "contact-handler"
+main = "src/index.tsx"
+compatibility_date = "2026-12-01"
+
+[env.production]
+name = "contact-handler"
+# The origin is public, so it is a plain variable. Deploys set it; the two addresses stay secrets.
+vars = { ENVIRONMENT = "production", ALLOWED_ORIGIN = "https://eduardoac.dev" }
+# A Custom Domain, so Cloudflare creates the DNS record and certificate for the hostname.
+routes = [
+  { pattern = "contact-handler.eduardoac.dev", custom_domain = true }
+]
+
+# Contact form mail goes through Cloudflare's own send_email binding, not a third party.
+# On the Workers Free plan it only delivers to verified Email Routing destinations. The sender
+# (CONTACT_FROM_EMAIL) and the recipient (TO_EMAIL) are secrets, so neither address appears in
+# this public file.
+[[env.production.send_email]]
+name = "CONTACT_EMAIL"
+
+# Shared with subscription-handler for the per-IP rate limit. Contact references use the
+# contact: prefix and hold SHA-256 hashes only.
+[[env.production.kv_namespaces]]
+binding = "EMAIL_KV"
+id = "0c3bb7d68a3b4959a2b3482a92cb766c"
+preview_id = "015cde3a803a40a78cd525d6a7ed0d27"
+
+[[send_email]]
+name = "CONTACT_EMAIL"
+
+[[kv_namespaces]]
+binding = "EMAIL_KV"
+id = "0c3bb7d68a3b4959a2b3482a92cb766c"
+preview_id = "015cde3a803a40a78cd525d6a7ed0d27"
+
+[observability.logs]
+enabled = true
+
+# Secrets, set in the Cloudflare dashboard (Settings, Variables and Secrets, type Secret):
+# CONTACT_FROM_EMAIL  address on the domain the contact form sends as
+# TO_EMAIL            verified Email Routing destination that receives contact messages

@@ -1,21 +1,20 @@
 import { ExecutionContext } from '@cloudflare/workers-types';
-import { SUBSCRIPTION_ERROR_CODES } from './contracts';
-import { Env } from './types';
-import { validateEnvironment, validateRequest, validateRequestBody } from './validators';
-import {
-  checkRateLimiting,
-  updateRateLimitAfterSuccess,
-  createSubscriberEmailContent,
-  isSubscriptionRequest,
-  sendContactEmail,
-  openContactTicket,
-  recordContactTicket,
-  sendEmail,
-  addContactToAudience,
-} from './services';
-import { createErrorResponse, createSuccessResponse } from './utils/response';
 import { CreateEmailOptions } from 'resend';
-import { isAllowedRequestOrigin } from './validators/request';
+import {
+  createSuccessResponse,
+  isAllowedRequestOrigin,
+  unavailable,
+  validateRequest,
+  validateRequestBody,
+} from '../../shared/http';
+import { checkRateLimiting, updateRateLimitAfterSuccess } from '../../shared/rate-limit';
+import { addContactToAudience, createSubscriberEmailContent, isSubscriptionRequest, sendEmail } from './services';
+import { EmailRequest, Env } from './types';
+import { validateEnvironment } from './validators';
+
+const isValidLegacySubject = (body: EmailRequest) =>
+  body.subject === undefined ||
+  (typeof body.subject === 'string' && body.subject.length <= 150 && !/[\r\n]/.test(body.subject));
 
 export default {
   async fetch(
@@ -24,63 +23,28 @@ export default {
     _ctx: ExecutionContext,
   ): Promise<Response> {
     const origin = request.headers.get('Origin') || '';
-    const isAllowedOrigin = isAllowedRequestOrigin(origin, env.ALLOWED_ORIGIN);
 
     // Validate environment variables
-    const envError = validateEnvironment(env, origin, isAllowedOrigin);
+    const envError = validateEnvironment(env, origin, isAllowedRequestOrigin(origin, env?.ALLOWED_ORIGIN));
     if (envError) return envError;
 
     // Validate request method and origin
     const requestValidation = validateRequest(request, env.ALLOWED_ORIGIN);
-    if (!requestValidation.isValid) {
-      return requestValidation.response!;
-    }
-
-    const {
-      origin: validatedOrigin,
-      isAllowedOrigin: isValidatedAllowedOrigin,
-    } = requestValidation;
+    if (!requestValidation.isValid) return requestValidation.response;
+    const { origin: validatedOrigin, isAllowedOrigin: isValidatedAllowedOrigin } = requestValidation;
 
     try {
       // Validate request body
-      const bodyValidation = await validateRequestBody(request, validatedOrigin, isValidatedAllowedOrigin);
-      if (!bodyValidation.isValid) {
-        return bodyValidation.response!;
-      }
+      const bodyValidation = await validateRequestBody(request, validatedOrigin, isValidatedAllowedOrigin, isValidLegacySubject);
+      if (!bodyValidation.isValid) return bodyValidation.response;
+      const body = bodyValidation.body;
 
-      const body = bodyValidation.body!;
-      const isSubscriber = isSubscriptionRequest(body);
-
-      // Honeypot: answer like a success so bots learn nothing, but send nothing.
-      if (!isSubscriber && body.website?.trim()) {
-        return createSuccessResponse({}, false, validatedOrigin);
-      }
+      // Contact messages are contact-handler's. Refuse them here instead of sending anything.
+      if (!isSubscriptionRequest(body)) return unavailable(validatedOrigin, isValidatedAllowedOrigin, 400);
 
       // Check rate limiting
-      const rateLimitCheck = await checkRateLimiting(
-        request,
-        env,
-        validatedOrigin,
-        isValidatedAllowedOrigin,
-      );
-      if (!rateLimitCheck.allowed) {
-        return rateLimitCheck.response!;
-      }
-
-      if (!isSubscriber) {
-        const ticket = await openContactTicket(body, env.EMAIL_KV);
-        // The same sender already sent this message: answer as usual, send nothing.
-        if (ticket.duplicate) {
-          await updateRateLimitAfterSuccess(request, env);
-          return createSuccessResponse({}, false, validatedOrigin);
-        }
-        const contactResult = await sendContactEmail(body, ticket, env, validatedOrigin, isValidatedAllowedOrigin);
-        if (!contactResult.success) {
-          return contactResult.response;
-        }
-        await Promise.all([recordContactTicket(ticket, env.EMAIL_KV), updateRateLimitAfterSuccess(request, env)]);
-        return createSuccessResponse({ id: contactResult.id }, false, validatedOrigin);
-      }
+      const rateLimitCheck = await checkRateLimiting(request, env.EMAIL_KV, validatedOrigin, isValidatedAllowedOrigin);
+      if (!rateLimitCheck.allowed) return rateLimitCheck.response;
 
       const { subject, react } = createSubscriberEmailContent(body);
       const emailData: CreateEmailOptions = {
@@ -119,20 +83,14 @@ export default {
       }
 
       // Update rate limit
-      await updateRateLimitAfterSuccess(request, env);
+      await updateRateLimitAfterSuccess(request, env.EMAIL_KV);
 
       // Return success response
       return createSuccessResponse(emailResult.result!, true, validatedOrigin);
 
     } catch (error) {
       console.error('Worker error:', error);
-      return createErrorResponse(
-        SUBSCRIPTION_ERROR_CODES.UNAVAILABLE,
-        'The request could not be completed right now. Please try again in a moment.',
-        500,
-        validatedOrigin,
-        isValidatedAllowedOrigin,
-      );
+      return unavailable(validatedOrigin, isValidatedAllowedOrigin);
     }
   },
 };
