@@ -176,11 +176,11 @@ Especially, focus your measurements on the customer's journey, from the customer
 
 This is what worked for me:
 
-1. **Start by running the application as close to production as you can in your validation environment**, then measure the core elements that slow down the experience with Sentry and the browser profiler, and use breakpoints to understand the order they run in, under the CPU and network conditions your real user monitoring identified for your customers.
-2. **Write down every step the application waits for before the customer can use the page**, then cross out the requests nothing waits for, because only the ones something waits for are on the critical path.
+1. **Start by running the application as close to production as you can in your validation environment**, then measure the core elements that slow down the experience with Sentry and the browser profiler, and use breakpoints to understand the order they run in, with the browser throttled to the CPU and network conditions your real user monitoring identified for your customers. CPU throttling slows your own machine down by a multiple, so it gets you closer to a low-end device, but not the same as one.
+2. **Write down every step the application waits for before the customer can use the page**, then cross out the ones nothing waits for, because only the ones something waits for are on the critical path, even if the rest can still compete for bandwidth and CPU.
 3. **For each step, write down who needs it and when**, then decide whether the customer needs it before they can act, or the business needs it at some point during the session.
 4. **Ask what happens if it isn't there**, then check whether another place in the system already covers it, like the backend validating a payment.
-5. **Look at the tail, not the median**, then read the P90 of each step in your monitoring, because a step that answers in 100 milliseconds for most customers and 15 seconds for some is one of the most expensive steps on your path, and the median will hide it from you.
+5. **Look at the tail, not the median**, then read the P90 and P99 of each step in your monitoring, because a step that answers in 100 milliseconds for most customers and 15 seconds for some is one of the most expensive steps on your path, and the median will hide it from you. Don't add the step percentiles together, though: slow steps hit different sessions, so they don't sum to the P90 of the whole load.
 6. **Look outside your own systems**, then list the third-party SDKs for flags, experiments, analytics or consent that sit on the critical path, because you don't control their latency.
 
 The steps you find usually fall into one of three groups:
