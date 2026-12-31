@@ -39,7 +39,7 @@
 }
 
 .page :where(p) {
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   line-height: 1.7;
   letter-spacing: 0;
   font-family: inherit;
@@ -164,7 +164,7 @@
   inline-size: 100%;
   min-block-size: 2.75rem;
   padding: 0.65rem 0.8rem;
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
   font-weight: 600;
   line-height: 1.4;
 }
@@ -176,7 +176,7 @@
 .jumpNavIntro {
   margin: 0;
   color: var(--color-text-secondary);
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
   font-weight: 600;
   line-height: 1.4;
 }
@@ -228,7 +228,7 @@
   max-inline-size: 66ch;
   margin: 0;
   color: var(--color-text-secondary);
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   line-height: 1.65;
 }
 
@@ -376,7 +376,7 @@
 .cardSummary {
   margin: 0;
   color: var(--color-text-secondary);
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   line-height: 1.6;
 }
 
@@ -404,7 +404,7 @@
 .writingLink {
   @include editorial.link-target;
   color: var(--color-text-heading);
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   font-weight: 700;
   line-height: 1.35;
   text-decoration: underline;
@@ -476,7 +476,7 @@
   margin: 0.75rem 0 0;
   max-width: 60ch;
   color: var(--color-text-secondary);
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   line-height: 1.7;
 }
 

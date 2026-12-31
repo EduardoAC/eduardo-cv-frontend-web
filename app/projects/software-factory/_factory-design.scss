@@ -75,7 +75,7 @@ $control-radius: var(--radius-sm);
   background-color: var(--color-surface-elevated);
   color: var(--color-text-primary);
   font: inherit;
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
   font-weight: 600;
 
   &:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }

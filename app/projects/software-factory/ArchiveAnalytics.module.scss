@@ -14,7 +14,7 @@
   }
 
   dt, dd { margin: 0; }
-  dt { color: var(--color-text-secondary); font-size: 0.875rem; }
+  dt { color: var(--color-text-secondary); font-size: var(--font-size-meta); }
   dd {
     color: var(--color-text-primary);
     font-size: clamp(1.2rem, 2vw, 1.6rem);
@@ -34,7 +34,7 @@
 }
 
 // Dataset text uses the section text size, not the global body size.
-.trend :is(p, li), .note { font-size: 1rem; line-height: 1.55; }
+.trend :is(p, li), .note { font-size: var(--font-size-card-body); line-height: 1.55; }
 .trend li a { font-size: inherit; }
 
 .trend .controls {
@@ -48,7 +48,7 @@
   border: 0;
   background: transparent;
 
-  legend, label, input, select { font-size: 0.875rem; }
+  legend, label, input, select { font-size: var(--font-size-meta); }
   legend { margin-block-end: 0.5rem; font-weight: 650; }
   label { display: grid; gap: 0.23rem; min-inline-size: 0; max-inline-size: 100%; }
   :is(input[type='date'], select) {
@@ -79,7 +79,7 @@
 
 .trend .status, .figure figcaption {
   color: var(--color-text-primary);
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   line-height: 1.5;
 }
 
@@ -92,7 +92,7 @@
 .trend.embedded { padding: 0; border: 0; background: none; box-shadow: none; }
 // With no measured value the plot area keeps its height and shows the status instead of an empty frame.
 // Same height as the plot plus its date row, so switching to an empty cohort does not move the content below.
-.plotEmpty { display: grid; place-items: center; block-size: calc(clamp(7.5rem, 20vw, 11rem) + 0.5rem + 1.2rem); margin: 0; color: var(--color-text-secondary); font-size: 0.875rem; }
+.plotEmpty { display: grid; place-items: center; block-size: calc(clamp(7.5rem, 20vw, 11rem) + 0.5rem + 1.2rem); margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-meta); }
 .statusSlot { min-block-size: calc(0.95rem * 1.5 * 2); }
 @media (max-width: 800px) { .statusSlot { min-block-size: calc(0.95rem * 1.5 * 3); } }
 .visuallyHidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -122,7 +122,7 @@
   text-align: end;
 }
 
-.axis, .chartDates { color: var(--color-text-secondary); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+.axis, .chartDates { color: var(--color-text-secondary); font-size: var(--font-size-caption); font-variant-numeric: tabular-nums; }
 .chartDates { display: flex; justify-content: space-between; padding-inline-start: calc(7ch + 0.5rem); }
 .chartDates time { font-size: inherit; }
 .disclosure { margin-block-start: 0.9rem; }
@@ -132,7 +132,7 @@
   inline-size: 100%;
   border-collapse: collapse;
   text-align: start;
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
   line-height: 1.5;
   color: var(--color-text-primary);
 
@@ -167,13 +167,13 @@
 .datasetTrend .datasetStatus {
   margin-block: 0.8rem;
   color: var(--color-text-secondary);
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
   line-height: 1.45;
 
   p {
     margin: 0;
     color: inherit;
-    font-size: 0.875rem;
+    font-size: var(--font-size-meta);
     line-height: 1.45;
   }
 }
@@ -212,7 +212,7 @@
 .tableScrollHint {
   margin-block: 0.6rem 0.25rem;
   color: var(--color-text-secondary);
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
   line-height: 1.5;
 }
 

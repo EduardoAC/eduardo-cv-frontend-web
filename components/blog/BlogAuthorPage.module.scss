@@ -71,7 +71,7 @@
 }
 
 .author-summary {
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   max-width: 64ch;
 }
 
@@ -85,7 +85,7 @@
 
 .author-highlights li {
   color: var(--color-text-primary);
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   line-height: 1.55;
   position: relative;
   padding-left: 1rem;

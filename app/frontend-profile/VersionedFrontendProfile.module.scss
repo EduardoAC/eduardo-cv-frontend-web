@@ -97,7 +97,7 @@
 
 .hero_summary {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   line-height: 1.6;
   color: var(--color-text-primary);
 }
@@ -227,7 +227,7 @@
 }
 
 .version_link_label {
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   color: inherit;
 }
 
@@ -342,7 +342,7 @@
     align-items: center;
     gap: 12px;
     color: var(--color-text-primary);
-    font-size: 1rem;
+    font-size: var(--font-size-card-body);
     letter-spacing: 0.02em;
   }
 }
@@ -362,7 +362,7 @@
 .tech_group_intro {
   margin: 0;
   color: var(--color-text-secondary);
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
 }
 
 .tech_badge_grid {
@@ -382,14 +382,14 @@
   border-radius: var(--radius-pill);
   background: var(--color-surface-subtle-strong);
   color: var(--color-text-primary);
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
   line-height: 1.2;
   text-decoration: none;
   transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
   box-shadow: var(--shadow-soft);
 
   span[aria-hidden='true'] {
-    font-size: 1rem;
+    font-size: var(--font-size-card-body);
   }
 
   &:hover {

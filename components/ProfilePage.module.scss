@@ -12,7 +12,7 @@
   // Common typography and spacing
   p {
     margin-bottom: 20px;
-    font-size: 18px;
+    font-size: var(--font-size-body1);
     text-align: left;
     text-indent: 0;
     color: var(--profile-text-color);

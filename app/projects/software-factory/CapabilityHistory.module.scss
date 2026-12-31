@@ -21,13 +21,13 @@
   dt,
   .cutoff {
     color: var(--color-text-secondary);
-    font-size: 0.875rem;
+    font-size: var(--font-size-meta);
     line-height: 1.4;
   }
 
   dd {
     margin: 0;
-    font-size: 1rem;
+    font-size: var(--font-size-card-body);
     font-weight: 600;
     line-height: 1.4;
     font-variant-numeric: tabular-nums;

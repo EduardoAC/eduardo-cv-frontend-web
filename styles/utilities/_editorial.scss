@@ -1,3 +1,4 @@
+@use 'breakpoints' as bp;
 @mixin archive-panel {
   background: var(--color-surface-blog-archive);
   border: 1px solid var(--color-border-subtle);
@@ -53,7 +54,7 @@
     height: 1rem;
     border: 1px solid var(--color-border-primary);
     border-radius: var(--radius-pill);
-    font-size: 0.75rem;
+    font-size: var(--font-size-caption);
     line-height: 1;
   }
 
@@ -99,7 +100,7 @@
 @mixin control {
   @include action;
   padding: 0.35rem 0.7rem;
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
 }
 
 @mixin primary-control {
@@ -205,8 +206,8 @@
   // Caller declarations belong before the nested media rule.
   @content;
 
-  @media (max-width: 768px) {
-    font-size: 1rem;
+  @include bp.down(md) {
+    font-size: var(--font-size-card-body);
     line-height: 1.65;
   }
 }

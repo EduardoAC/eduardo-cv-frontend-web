@@ -45,14 +45,14 @@
 }
 
 .card p {
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   line-height: 1.5;
   margin-bottom: 0;
   color: var(--topic-card-body-color);
 }
 
 .card a {
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
   line-height: 1.35;
   color: var(--topic-card-link-color);
 }
@@ -74,7 +74,7 @@
   border-radius: var(--radius-pill);
   background: var(--topic-card-count-bg);
   color: var(--topic-card-count-color);
-  font-size: 0.75rem;
+  font-size: var(--font-size-caption);
   font-weight: 700;
   line-height: 1.2;
 }
@@ -82,7 +82,7 @@
 .title {
   margin: 0;
   color: var(--topic-card-title-color);
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   line-height: 1.32;
   text-wrap: balance;
 }
@@ -157,7 +157,7 @@
   }
 
   .title {
-    font-size: 1rem;
+    font-size: var(--font-size-card-body);
   }
 
   .description {

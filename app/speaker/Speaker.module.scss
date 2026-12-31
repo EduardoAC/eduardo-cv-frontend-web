@@ -174,7 +174,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.65rem 0.9rem;
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
 }
 
 .textLink {
@@ -227,7 +227,7 @@
   display: grid;
   gap: 0.42rem;
   align-content: start;
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   line-height: 1.5;
 
   h2, h3 {
@@ -293,7 +293,7 @@
   border: 1px solid var(--color-border-primary);
   border-radius: 50%;
   background: var(--color-surface-blog-archive);
-  font-size: 0.75rem;
+  font-size: var(--font-size-caption);
 }
 
 .selectedTalks {
@@ -370,13 +370,13 @@
     background: var(--color-surface-blog-archive);
     color: var(--color-text-primary);
     font: inherit;
-    font-size: 0.875rem;
+    font-size: var(--font-size-meta);
   }
 }
 .filterField {
   display: grid;
   gap: 0.25rem;
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
   font-weight: 600;
   min-inline-size: 0;
 }
@@ -392,7 +392,7 @@
 
   &:disabled { opacity: 0.65; cursor: default; }
 }
-.filterStatus { font-size: 0.875rem; }
+.filterStatus { font-size: var(--font-size-meta); }
 
 .resourceAvailability {
   display: flex;
@@ -406,7 +406,7 @@
     align-items: center;
     gap: 0.55rem;
     color: var(--color-text-secondary);
-    font-size: 0.875rem;
+    font-size: var(--font-size-meta);
     line-height: 1.4;
   }
 
@@ -443,7 +443,7 @@
   padding-block: 0.8rem;
   border-block-start: 1px solid var(--speaker-rule);
 
-  h4 { font-size: 1rem; line-height: 1.35; }
+  h4 { font-size: var(--font-size-card-body); line-height: 1.35; }
   h4 a { color: inherit; }
 }
 .archiveDate > p + p { font-size: 0.8125rem; }
@@ -452,7 +452,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.3rem 0.85rem;
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
   &:empty { display: none; }
 }
 
@@ -473,7 +473,7 @@
     grid-area: actions;
     gap: 0.35rem 0.85rem;
     margin-block-start: 0.35rem;
-    font-size: 0.875rem;
+    font-size: var(--font-size-meta);
   }
 
   h2 {
@@ -494,7 +494,7 @@
 
 .invitationCopy {
   grid-area: copy;
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   line-height: 1.55;
 
   p + p { margin-block-start: 0.65rem; }
@@ -554,7 +554,7 @@
 .talkByline > p + p { font-size: 0.8125rem; }
 
 .talkPremise {
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   line-height: 1.55;
 }
 
@@ -571,7 +571,7 @@
   margin-block-end: var(--detail-content-gap);
 
   a {
-    font-size: 0.875rem;
+    font-size: var(--font-size-meta);
   }
 }
 
@@ -618,7 +618,7 @@
   display: grid;
   align-items: start;
   gap: 1rem clamp(1.25rem, 3vw, 2.25rem);
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   line-height: 1.55;
 
   section h2 {
@@ -663,7 +663,7 @@
   gap: 0.95rem;
   padding-block-start: var(--detail-content-gap);
   border-block-start: 1px solid var(--speaker-rule);
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
   line-height: 1.5;
 }
 
@@ -682,7 +682,7 @@
 .shareFeedback {
   flex-basis: 100%;
   color: var(--color-text-secondary);
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
 
   input {
     inline-size: min(100%, 33rem);
@@ -715,7 +715,7 @@
   figcaption {
     display: grid;
     gap: 0.3rem;
-    font-size: 0.875rem;
+    font-size: var(--font-size-meta);
 
     h3 { font-size: var(--font-size-body1); }
   }
@@ -766,7 +766,7 @@
   align-items: center;
   flex: 1 1 17rem;
   min-inline-size: 0;
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
 
   span {
     flex: none;
@@ -832,7 +832,7 @@
   margin-block-start: 0.85rem;
   padding-block: 0.15rem;
   border-block: 1px solid var(--speaker-rule);
-  font-size: 0.875rem;
+  font-size: var(--font-size-meta);
 
   summary {
     @include editorial.tag-disclosure-summary;
@@ -856,7 +856,7 @@
   }
 
   li + li { border-block-start: 1px solid var(--speaker-rule); }
-  li h3 { font-size: 1rem; }
+  li h3 { font-size: var(--font-size-card-body); }
   li p { margin-block-start: 0.25rem; }
 }
 

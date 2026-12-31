@@ -100,7 +100,7 @@
     padding: 0;
 
     color: var(--color-text-secondary);
-    font-size: 1rem;
+    font-size: var(--font-size-card-body);
     font-weight: var(--font-weight-semibold);
 
     line-height: 1.5;
@@ -170,7 +170,7 @@
   background-color: transparent;
 
   color: var(--color-text-heading);
-  font-size: 1rem;
+  font-size: var(--font-size-card-body);
   font-weight: var(--font-weight-semibold);
   line-height: 1.4;
 
