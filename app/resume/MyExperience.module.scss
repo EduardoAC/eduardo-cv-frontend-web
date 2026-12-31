@@ -105,11 +105,9 @@
     gap: 0.75rem;
     margin-block-start: 0.75rem;
 
+    // The heading over the counts is a label, so it takes the shared label style.
     .my_experience & h2 {
-        color: var(--color-text-secondary);
-        font-size: var(--font-size-card-body);
-        font-weight: 600;
-        letter-spacing: 0;
+        @include editorial.label;
     }
 
     ul {
