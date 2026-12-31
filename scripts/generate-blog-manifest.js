@@ -144,9 +144,32 @@ const normaliseLanguage = (language) => {
 
   const prismLanguage = aliases[normalized] ?? normalized;
 
+  // The label shows the language as people write it, since the site sets no label in all caps.
+  const names = {
+    bash: 'Bash',
+    css: 'CSS',
+    dockerfile: 'Dockerfile',
+    html: 'HTML',
+    javascript: 'JavaScript',
+    js: 'JavaScript',
+    json: 'JSON',
+    nginx: 'Nginx',
+    sh: 'Shell',
+    shell: 'Shell',
+    sql: 'SQL',
+    text: 'Text',
+    toml: 'TOML',
+    ts: 'TypeScript',
+    typescript: 'TypeScript',
+    vue: 'Vue',
+    xml: 'XML',
+    yaml: 'YAML',
+    yml: 'YAML',
+  };
+
   return {
     prismLanguage: Prism.languages[prismLanguage] ? prismLanguage : 'text',
-    label: normalized || 'text',
+    label: names[normalized || 'text'] ?? normalized,
   };
 };
 
