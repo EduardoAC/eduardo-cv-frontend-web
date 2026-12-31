@@ -160,7 +160,7 @@ export default function MyExperiencePage() {
           </div>
           <div className={styles.actions}>
             <Link className={styles.primary_action} href="/contact#contact-form">
-              Let&apos;s talk about your team <span aria-hidden="true">→</span>
+              Let&apos;s talk about your team
             </Link>
             <Link className={styles.text_action} href="/speaker#speaker-invitation">Invite me to speak</Link>
             <Link className={styles.text_action} href="/mentoring">Mentoring</Link>

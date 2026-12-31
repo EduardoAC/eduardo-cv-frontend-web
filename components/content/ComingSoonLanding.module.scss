@@ -181,9 +181,9 @@
   border-top: 3px solid color-mix(in srgb, var(--coming-soon-accent) 55%, transparent);
 
   h3 {
+    @include editorial.subsection-title;
     margin: 0;
-    color: var(--color-text-primary);
-    font-size: 1.2rem;
+    color: var(--color-text-heading);
     text-align: left;
   }
 

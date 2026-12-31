@@ -87,7 +87,7 @@ function BlogListItem({ post, isFirst, headingLevel }: { post: BlogPostMeta; isF
 
         <div className={card.footer}>
           <Link className={`snap-link snap-read-more ${card.readMore}`} href={articleHref}>
-            Read article →
+            Read article
           </Link>
 
           <div className={styles['blog-tags']}>

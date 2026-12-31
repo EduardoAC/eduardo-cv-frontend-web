@@ -10,8 +10,9 @@
   --blog-prose-block-gap: 1.75rem;
   --blog-prose-heading-top-gap: clamp(2.6rem, 4vw, 3.1rem);
   --blog-prose-heading-bottom-gap: 0.95rem;
-  --blog-prose-h2-size: clamp(1.85rem, 3vw, 2.1rem);
-  --blog-prose-h3-size: clamp(1.45rem, 2.1vw, 1.65rem);
+  // Article headings follow the site's section and subsection steps.
+  --blog-prose-h2-size: var(--font-size-heading2);
+  --blog-prose-h3-size: var(--font-size-heading3);
   --blog-prose-h4-size: clamp(1.15rem, 1.8vw, 1.25rem);
   --blog-prose-code-size: 0.95rem;
   --blog-prose-code-padding: 1rem 1.1rem 1.1rem;

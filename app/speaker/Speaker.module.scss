@@ -477,7 +477,8 @@
 
   h2 {
     grid-area: heading;
-    font-size: var(--font-size-heading3); line-height: var(--line-height-heading3); font-weight: var(--font-weight-section);
+    @include editorial.subsection-title;
+    // Approved: the invitation title stays bold at heading scale (.agents/context/speaker.md).
     font-weight: var(--font-weight-bold);
   }
 }
