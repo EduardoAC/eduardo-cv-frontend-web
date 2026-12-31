@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import type { PublicTestimonial } from '@/lib/mentoring/testimonials';
 import { getSiteImageProps } from '@/components/SiteImage';
-import ReviewerAvatar from './ReviewerAvatar';
+import ReviewerAvatar, { type AvatarImage } from './ReviewerAvatar';
 import TestimonialsArchive from './TestimonialsArchive';
 import { platformNames } from './data';
 import styles from './ReviewsGrid.module.scss';
@@ -20,13 +20,13 @@ function ReviewText({ text, languages }: Pick<PublicTestimonial, 'text' | 'langu
   );
 }
 
-function avatarImage({ portrait, legacyAvatar }: PublicTestimonial['author']) {
+function avatarImage({ portrait, legacyAvatar }: PublicTestimonial['author']): AvatarImage | undefined {
   const src = portrait?.src ?? legacyAvatar;
   if (!src) return undefined;
-  return getSiteImageProps({
-    src, width: portrait?.width ?? 56, height: portrait?.height ?? 56, alt: '', sizes: '52px', loading: 'lazy',
-    unoptimized: !portrait, referrerPolicy: portrait ? undefined : 'no-referrer', className: styles.avatarPhoto,
-  });
+  const width = portrait?.width ?? 56;
+  const height = portrait?.height ?? 56;
+  const image = getSiteImageProps({ src, width, height, alt: '', sizes: '52px', unoptimized: !portrait });
+  return { src: image.src, width, height, external: !portrait };
 }
 
 function ReviewCard({ review }: { review: PublicTestimonial }) {

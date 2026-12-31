@@ -49,7 +49,6 @@ const listVariants = <T extends ResponsiveAttributes>(image: T, src: ImageProps[
 // loader is passed explicitly; otherwise src would point at /_next/image.
 export const getSiteImageProps = (props: ImageProps) =>
   listVariants(getImageProps({ loader: siteLoader, ...props }).props, props.src);
-export type SiteImageAttributes = ReturnType<typeof getSiteImageProps>;
 
 // A server-rendered next/image. The page ships no client image component and
 // no copy of the site image manifest. Use it in server components only: in a

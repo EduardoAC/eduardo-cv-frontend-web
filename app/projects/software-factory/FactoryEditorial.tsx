@@ -8,7 +8,11 @@ import styles from './FactoryEditorial.module.scss';
 // Card styles load after the section reset so card typography wins at equal specificity.
 import editorialCard from '@/components/content/EditorialCard.module.scss';
 import topicCard from '@/components/content/TopicCard.module.scss';
-import FactoryImage from './FactoryImage';
+import FactoryImage, { type FactoryImageSource } from './FactoryImage';
+
+// The card context also lists every variant; the client image needs only these.
+export const factoryImageSource = (image: BlogResponsiveImageContext): FactoryImageSource =>
+  ({ src: image.src, srcSet: image.srcSet, sizes: image.sizes, width: image.width, height: image.height });
 
 export const formatEditorialDate = (date: string) => new Intl.DateTimeFormat('en-GB', {
   dateStyle: 'long', timeZone: 'UTC',
@@ -67,7 +71,7 @@ export function EditorialCard({ title, href, date, summary, readingTime, image, 
   if (reference === 'article') {
     return <li className={styles.cardItem}>
       <Card className={`${editorialCard.card} ${editorialCard.typography} ${styles.referenceCard}`}>
-        {(image || imageFallbackSrc) && <FactoryImage image={image} fallbackSrc={imageFallbackSrc}
+        {(image || imageFallbackSrc) && <FactoryImage image={image && factoryImageSource(image)} fallbackSrc={imageFallbackSrc}
           alt={imageAlt ?? title} className={styles.cardImage} />}
         <div className={`${editorialCard.body} ${styles.referenceBody}`}>
           <header className={editorialCard.header}>
@@ -88,7 +92,7 @@ export function EditorialCard({ title, href, date, summary, readingTime, image, 
 
   return <li className={styles.cardItem}>
     <article className={styles.card}>
-      {(image || imageFallbackSrc) && <FactoryImage image={image} fallbackSrc={imageFallbackSrc} alt={imageAlt ?? title} className={styles.cardImage} />}
+      {(image || imageFallbackSrc) && <FactoryImage image={image && factoryImageSource(image)} fallbackSrc={imageFallbackSrc} alt={imageAlt ?? title} className={styles.cardImage} />}
       <div className={styles.cardBody}>
         <header className={styles.cardHeader}>
           <Heading className={styles.cardTitle}>{title}</Heading>
