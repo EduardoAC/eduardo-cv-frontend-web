@@ -64,7 +64,7 @@ summary.row {
   font-size: var(--font-size-card-body);
   font-variant-numeric: tabular-nums;
 
-  small { display: block; color: var(--color-text-secondary); font-size: 0.8125rem; }
+  small { display: block; color: var(--color-text-secondary); font-size: var(--font-size-meta); }
 }
 
 .metadata {

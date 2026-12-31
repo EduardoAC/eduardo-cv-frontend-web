@@ -109,7 +109,7 @@
 }
 
 .stepNumber {
-  font-size: 0.8125rem;
+  font-size: var(--font-size-meta);
   font-variant-numeric: tabular-nums;
 }
 
@@ -141,7 +141,7 @@
   dd {
     margin: 0.35rem 0 0;
     color: var(--color-text-heading);
-    font-size: clamp(1.2rem, 2.3vw, 1.65rem);
+    font-size: var(--font-size-heading3);
     font-weight: var(--font-weight-bold);
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;

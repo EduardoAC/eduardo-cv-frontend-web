@@ -74,7 +74,7 @@
 
 .hero_tagline {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: var(--font-size-lead);
   color: var(--color-text-secondary);
   max-width: 600px;
 }
@@ -221,7 +221,7 @@
 }
 
 .version_link_number {
-  font-size: 1.4rem;
+  font-size: var(--font-size-heading3);
   font-weight: 600;
   color: inherit;
 }
@@ -232,7 +232,7 @@
 }
 
 .version_link_release {
-  font-size: 0.8125rem;
+  font-size: var(--font-size-meta);
   color: inherit;
   opacity: 0.7;
 }

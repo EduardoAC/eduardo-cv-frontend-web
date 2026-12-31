@@ -54,7 +54,7 @@
 
   @include bp.up(lg) {
     p, a {
-      font-size: 20px;
+      font-size: var(--font-size-body1);
     }
   }
 
@@ -128,7 +128,7 @@
         color: var(--color-selected-text);
         font-weight: bold;
         border-radius: var(--radius-xs);
-        font-size: 0.9rem;
+        font-size: var(--font-size-meta);
 
         &:first-child {
           background-color: var(--color-selected-surface);
@@ -186,7 +186,7 @@
 
       h4 {
         color: var(--color-text-primary);
-        font-size: 1.6rem;
+        font-size: var(--font-size-heading3);
         margin-top: 0;
         margin-bottom: 0.25rem;
         font-weight: 500;
@@ -195,7 +195,7 @@
 
       h5 {
         color: var(--color-text-secondary);
-        font-size: 1.1rem;
+        font-size: var(--font-size-body1);
         margin-top: 0;
         margin-bottom: 1rem;
         font-weight: normal;

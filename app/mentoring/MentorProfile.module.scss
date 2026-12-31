@@ -103,7 +103,7 @@
 
 .storyMedia img,
 .recordingMedia img { border-radius: var(--radius-sm); }
-.recordingCredit { margin-block-start: 0.45rem; color: var(--color-text-secondary); font-size: 0.8125rem; }
+.recordingCredit { margin-block-start: 0.45rem; color: var(--color-text-secondary); font-size: var(--font-size-meta); }
 
 .heroMedia {
   inline-size: min(100%, 25.5rem);
@@ -193,7 +193,7 @@
     order: -1;
     margin: 0;
     color: var(--color-text-primary);
-    font-size: clamp(1.4rem, 1.1rem + 1.6vw, 2.35rem);
+    font-size: var(--font-size-heading2);
     font-weight: 700;
     letter-spacing: -0.04em;
     line-height: 1.2;
@@ -204,7 +204,7 @@
   .metricSource {
     order: 1;
     margin-block-start: 0.15rem;
-    font-size: 0.8125rem;
+    font-size: var(--font-size-meta);
     font-weight: 400;
     letter-spacing: 0;
     line-height: 1.4;
@@ -239,14 +239,14 @@
 
   blockquote p {
     color: var(--color-text-heading);
-    font-size: clamp(1.1rem, 1.03rem + 0.35vw, 1.3rem);
+    font-size: var(--font-size-lead);
     font-weight: 600;
     line-height: 1.45;
   }
 
   figcaption strong { font-size: inherit; }
 }
-.storyCopy .sourceLink { @include editorial.link-target; font-size: 0.8125rem; }
+.storyCopy .sourceLink { @include editorial.link-target; font-size: var(--font-size-meta); }
 .storyCopy .actions,
 .recordingCopy .action { margin-block-start: 0.35rem; }
 
@@ -285,7 +285,7 @@
   display: block;
   margin-block-end: 0.3rem;
   color: var(--color-text-heading);
-  font-size: 1.36rem;
+  font-size: var(--font-size-heading3);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -421,7 +421,7 @@
   list-style: none;
   padding: 0;
   color: var(--color-text-secondary);
-  font-size: 0.8125rem;
+  font-size: var(--font-size-meta);
   line-height: 1.35;
 
   li {

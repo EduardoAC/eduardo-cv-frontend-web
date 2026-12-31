@@ -141,7 +141,7 @@
   padding-inline-start: clamp(1rem, 1.8vw, 1.55rem);
   border-inline-start: 3px solid var(--color-text-heading);
   color: var(--color-text-heading);
-  font-size: clamp(1.3rem, 1.11rem + 0.65vw, 1.75rem);
+  font-size: var(--font-size-heading3);
   font-weight: var(--font-weight-semibold);
   line-height: 1.42;
   letter-spacing: var(--letter-spacing-heading);
@@ -201,7 +201,7 @@
   p {
     align-self: start;
     color: var(--color-text-heading);
-    font-size: clamp(1.25rem, 1.05rem + 0.65vw, 1.6rem);
+    font-size: var(--font-size-heading3);
     font-weight: var(--font-weight-bold);
     line-height: 1.35;
   }
@@ -329,7 +329,7 @@
   .lastLine {
     margin-block-start: 1.7rem;
     color: var(--color-text-heading);
-    font-size: clamp(1.25rem, 1.08rem + 0.55vw, 1.65rem);
+    font-size: var(--font-size-heading3);
     font-weight: var(--font-weight-bold);
     line-height: 1.38;
   }

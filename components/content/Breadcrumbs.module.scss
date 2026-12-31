@@ -95,7 +95,7 @@
 
 @include bp.down(md) {
   .breadcrumbs {
-    font-size: 0.8125rem;
+    font-size: var(--font-size-meta);
   }
 
   .breadcrumbs-current {

@@ -52,7 +52,7 @@
   // Conclusion section
   .conclusion {
     text-align: center;
-    font-size: 28px;
+    font-size: var(--font-size-lead);
     font-weight: bold;
     margin: 0;
     color: var(--profile-text-color);
@@ -67,7 +67,7 @@
 
   @include bp.up(lg) {
     p {
-      font-size: 20px;
+      font-size: var(--font-size-body1);
     }
   }
 

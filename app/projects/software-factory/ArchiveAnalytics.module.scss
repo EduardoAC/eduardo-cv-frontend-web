@@ -18,7 +18,7 @@
   dt { color: var(--color-text-secondary); font-size: var(--font-size-meta); }
   dd {
     color: var(--color-text-primary);
-    font-size: clamp(1.2rem, 2vw, 1.6rem);
+    font-size: var(--font-size-heading3);
     font-variant-numeric: tabular-nums;
     font-weight: 650;
     overflow-wrap: anywhere;
