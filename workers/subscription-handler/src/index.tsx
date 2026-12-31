@@ -2,7 +2,17 @@ import { ExecutionContext } from '@cloudflare/workers-types';
 import { SUBSCRIPTION_ERROR_CODES } from './contracts';
 import { Env } from './types';
 import { validateEnvironment, validateRequest, validateRequestBody } from './validators';
-import { checkRateLimiting, updateRateLimitAfterSuccess, createEmailContent, sendEmail, addContactToAudience } from './services';
+import {
+  checkRateLimiting,
+  updateRateLimitAfterSuccess,
+  createSubscriberEmailContent,
+  isSubscriptionRequest,
+  sendContactEmail,
+  openContactTicket,
+  recordContactTicket,
+  sendEmail,
+  addContactToAudience,
+} from './services';
 import { createErrorResponse, createSuccessResponse } from './utils/response';
 import { CreateEmailOptions } from 'resend';
 import { isAllowedRequestOrigin } from './validators/request';
@@ -39,6 +49,12 @@ export default {
       }
 
       const body = bodyValidation.body!;
+      const isSubscriber = isSubscriptionRequest(body);
+
+      // Honeypot: answer like a success so bots learn nothing, but send nothing.
+      if (!isSubscriber && body.website?.trim()) {
+        return createSuccessResponse({}, false, validatedOrigin);
+      }
 
       // Check rate limiting
       const rateLimitCheck = await checkRateLimiting(
@@ -51,14 +67,25 @@ export default {
         return rateLimitCheck.response!;
       }
 
-      // Create email content
-      const { subject, react, isSubscriber } = createEmailContent(body);
+      if (!isSubscriber) {
+        const ticket = await openContactTicket(body, env.EMAIL_KV);
+        // The same sender already sent this message: answer as usual, send nothing.
+        if (ticket.duplicate) {
+          await updateRateLimitAfterSuccess(request, env);
+          return createSuccessResponse({}, false, validatedOrigin);
+        }
+        const contactResult = await sendContactEmail(body, ticket, env, validatedOrigin, isValidatedAllowedOrigin);
+        if (!contactResult.success) {
+          return contactResult.response;
+        }
+        await Promise.all([recordContactTicket(ticket, env.EMAIL_KV), updateRateLimitAfterSuccess(request, env)]);
+        return createSuccessResponse({ id: contactResult.id }, false, validatedOrigin);
+      }
 
-      // Prepare email data
+      const { subject, react } = createSubscriberEmailContent(body);
       const emailData: CreateEmailOptions = {
         from: env.FROM_EMAIL,
-        to: isSubscriber ? body.email : env.TO_EMAIL,
-        ...(isSubscriber ? {} : { replyTo: body.email }),
+        to: body.email,
         subject,
         react,
       };
@@ -74,30 +101,28 @@ export default {
         return emailResult.response!;
       }
 
-      // Add contact to audience if it's a subscriber
-      if (isSubscriber) {
-        const subscriptionResult = await addContactToAudience(
-          {
-            email: body.email,
-            firstName: body.name.split(' ')[0] || '',
-            lastName: body.name.split(' ').slice(1).join(' ') || '',
-          },
-          env,
-          validatedOrigin,
-          isValidatedAllowedOrigin
-        );
+      // Add the subscriber to the audience
+      const subscriptionResult = await addContactToAudience(
+        {
+          email: body.email,
+          firstName: body.name.split(' ')[0] || '',
+          lastName: body.name.split(' ').slice(1).join(' ') || '',
+        },
+        env,
+        validatedOrigin,
+        isValidatedAllowedOrigin
+      );
 
-        if (!subscriptionResult.success) {
-          console.error('Failed to add contact to audience:', JSON.stringify(subscriptionResult.response));
-          // Continue with email success but log the subscription failure
-        }
+      if (!subscriptionResult.success) {
+        console.error('Failed to add contact to audience:', JSON.stringify(subscriptionResult.response));
+        // Continue with email success but log the subscription failure
       }
 
       // Update rate limit
       await updateRateLimitAfterSuccess(request, env);
 
       // Return success response
-      return createSuccessResponse(emailResult.result!, isSubscriber, validatedOrigin);
+      return createSuccessResponse(emailResult.result!, true, validatedOrigin);
 
     } catch (error) {
       console.error('Worker error:', error);

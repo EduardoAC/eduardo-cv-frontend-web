@@ -96,6 +96,16 @@
 
 .contactStatus:empty { margin: 0; }
 
+// Honeypot: kept out of sight and out of the accessibility tree; only bots fill it.
+.honeypot {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 @media (max-width: 35rem) {
   .contact_or_hire_me { padding: 1rem; }
   .heading_block { padding: clamp(1rem, 5vw, 1.75rem); }

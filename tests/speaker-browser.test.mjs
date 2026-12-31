@@ -589,8 +589,8 @@ test('organisers can open the mobile navigation and retry an actual speaking enq
   });
   const sent = [];
   const enquiry = {
-    kind: 'contact', subject: 'Speaking enquiry', name: 'Audit Visitor',
-    email: 'audit@example.test', message: 'A local test of the speaking form.',
+    kind: 'contact', name: 'Audit Visitor', email: 'audit@example.test',
+    message: 'A local test of the speaking form.', topic: 'speaking', website: '',
   };
   await context.route('**/*', async (r) => {
     const request = r.request();
@@ -635,7 +635,7 @@ test('organisers can open the mobile navigation and retry an actual speaking enq
   assert.equal(sent.length, 1, 'The first submission must reach the email worker before retrying');
   await expect(form.getByLabel('Message')).toHaveValue(enquiry.message);
   await send.click();
-  await expect(page.getByRole('status').filter({ hasText: 'Your message was sent' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Thanks for reaching out. I will be in touch shortly.' })).toBeVisible();
   assert.deepEqual(sent.map(({ body }) => body), [enquiry, enquiry]);
   const expectedWorkerUrl = process.env.SPEAKER_EXPECTED_EMAIL_WORKER_URL ?? sent[0].url;
   assert(sent.every(({ url }) => url === expectedWorkerUrl), 'Both submissions must reach the expected email worker URL');
