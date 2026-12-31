@@ -1,8 +1,8 @@
 ---
 title: "If the Customer Doesn't Need It, Remove It: Blocking Work and Web Performance"
 seoTitle: "Find and Remove Blocking Work to Improve Web Performance in SPAs"
-description: "Every customer in Brazil waited for feature flags before they could pay, some up to 15 seconds. A web performance lesson on removing blocking work."
-date: "2027-01-17"
+description: "A web performance lesson on finding the waits customers never needed. Removing two of them helped take 4.7 seconds off our P90 load time in Brazil."
+date: "2026-12-31"
 author: "Eduardo Aparicio Cardenes"
 tags: ["Web Performance", "Critical Path", "Feature Flags", "Single-Page Applications", "Player Cashier"]
 topic: "Web Performance, Reliability and Edge Security"
