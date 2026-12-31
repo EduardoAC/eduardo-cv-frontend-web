@@ -1,6 +1,6 @@
 ---
 title: "If the Customer Doesn't Need It, Remove It: Blocking Work and Web Performance"
-seoTitle: "Remove Blocking Work for Web Performance in SPAs"
+seoTitle: "Find and Remove Blocking Work to Improve Web Performance in SPAs"
 description: "Every customer in Brazil waited for feature flags before they could pay, some up to 15 seconds. A web performance lesson on removing blocking work."
 date: "2027-01-17"
 author: "Eduardo Aparicio Cardenes"
