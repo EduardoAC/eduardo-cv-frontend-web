@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AUTHOR_NAME } from '@/lib/identity';
 import Container from './layout/Container';
 import ContentBlock from '@/components/ContentBlock';
 import styles from './ProfilePage.module.scss';
@@ -24,7 +25,7 @@ export interface ProfilePageProps {
 
 export function generateMetadata(props: ProfilePageProps, canonical: string, index = true): Metadata {
   return {
-    title: props.title,
+    title: `${props.title} | ${AUTHOR_NAME}`,
     description: props.description,
     alternates: { canonical },
     ...(index ? {} : { robots: { index: false, follow: true } }),

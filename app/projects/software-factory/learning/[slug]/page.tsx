@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import BlogPost from '@/components/blog/BlogPost';
 import { generateMetaTags } from '@/lib/blog/seo';
+import { AUTHOR_NAME } from '@/lib/identity';
 import { learningArticles, learningPath, learningSummary } from '@/content/factory/learning';
 import { caseStudy, factoryPath } from '@/lib/factory/evolution';
 import { EditorialNav } from '../../FactoryEditorial';
@@ -36,7 +37,7 @@ export function generateStaticParams() {
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const { post, meta } = await lookup(props);
   return {
-    title: post.title,
+    title: `${post.title} | Software Factory | ${AUTHOR_NAME}`,
     description: post.description,
     alternates: { canonical: meta.canonical },
     authors: [{ name: meta.author, url: meta.authorUrl }],
