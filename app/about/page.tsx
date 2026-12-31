@@ -8,19 +8,21 @@ import { GrowthCycle } from './GrowthCycle';
 import styles from './About.module.scss';
 
 const title = `The Story of ${AUTHOR_NAME}`;
+// Browser and share titles follow the site's "Page | Author" pattern; the heading keeps the story title.
+const documentTitle = `My Story | ${AUTHOR_NAME}`;
 const description = 'How I grew up with computers, found my love of making things, and learned what perseverance and helping others mean to me.';
 const heroImage = '/images/about-eduardo-hacktheviual-1280-optimized-1280.webp';
 const teamImage = '/images/photo-working-optimized-1280.webp';
 const challengeImage = '/images/eduardo-challenge-complete-optimized-1280.webp';
 
 export const metadata: Metadata = {
-  title,
+  title: documentTitle,
   description,
   alternates: { canonical: '/about' },
   openGraph: {
     type: 'website',
     url: '/about',
-    title,
+    title: documentTitle,
     description,
     images: [{
       url: '/images/about-eduardo-hacktheviual-1280.jpg',

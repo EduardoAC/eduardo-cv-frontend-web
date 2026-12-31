@@ -6,6 +6,10 @@
   // Poppler system tools for speaker deck export (.agents/context/speaker.md), and
   // Lighthouse, a global install for the lighthouse scripts (README.md).
   "ignoreBinaries": ["pdfinfo", "pdftoppm", "lighthouse"],
+  // Git tracks only Markdown and JSON under docs/. Knip misreads the negated
+  // docs rules in .gitignore and reports local evidence scripts that are never
+  // committed, which blocks the pre-commit hook in a checkout that has them.
+  "ignoreFiles": ["docs/**"],
   "workspaces": {
     ".": {
       // Plugins already cover Next routes, package scripts, Node, Vitest and

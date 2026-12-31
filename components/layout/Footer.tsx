@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { AUTHOR_NAME } from '@/lib/identity'
+import { AUTHOR_NAME, AUTHOR_POSITIONING } from '@/lib/identity'
 import Container from './Container'
 import { AnalyticsPreference } from './AnalyticsPreference'
 
@@ -116,7 +116,7 @@ export const Footer = ({
             </Link>
 
             <p className="footer-role">
-              Software engineer, speaker and mentor.
+              {AUTHOR_POSITIONING}
             </p>
 
             <p className="footer-description">

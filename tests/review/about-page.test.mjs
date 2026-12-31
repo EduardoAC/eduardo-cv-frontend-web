@@ -71,7 +71,7 @@ test('About export keeps its identity, metadata, public routes and private bound
   await t.test('ABOUT-012: own canonical URL, Open Graph identity and sitemap entry', async () => {
     assert.ok(html.includes(`<link rel="canonical" href="${canonical}"`));
     assert.ok(html.includes(`<meta property="og:url" content="${canonical}"`));
-    assert.match(html, /<title>The Story of Eduardo Aparicio Cardenes<\/title>/);
+    assert.match(html, /<title>My Story \| Eduardo Aparicio Cardenes<\/title>/);
     assert.doesNotMatch(html, /name="robots"[^>]+noindex/);
     assert.doesNotMatch(html, /name="viewport"[^>]+(?:maximum-scale=1(?:,|")|user-scalable=no)/);
     assert.ok((await readFile(join(exportDir, 'sitemap.xml'), 'utf8')).includes(`<loc>${canonical}</loc>`));
@@ -118,7 +118,9 @@ test('About story renders with accessible editorial content and responsive theme
     assert.deepEqual(await page.locator('main section h2').evaluateAll((headings) => headings.map(({ id }) => id)), chapterIds);
     assert.match(await page.locator('main header').innerText(), /Maker\. Building a better future\./);
     const heroPhoto = await page.locator('main header img').boundingBox();
-    assert.ok(heroPhoto.width >= 500, 'Desktop photo has a substantial editorial column');
+    const heroFrame = await page.locator('main header').boundingBox();
+    // page-split gives media two fifths of the frame, less the shared gap (.agents/context/project.md).
+    assert.ok(heroPhoto.width >= heroFrame.width * 0.35, 'Desktop photo fills the page-split media column');
     const growthBox = await growth.boundingBox();
     assert.ok(growthBox.width >= 600 && growthBox.width <= 720, 'Desktop radial artwork has its intended width');
     const learning = await page.getByRole('heading', { name: 'Learning, exploring and building' }).boundingBox();

@@ -136,12 +136,12 @@ export default function SpeakerPage() {
               </p>
 
               <div className={styles.actions}>
-                <a className={styles.textLink} href="#archive">
-                  Browse talks <span aria-hidden="true">↓</span>
+                <a className={`${styles.textLink} ${styles.secondaryAction}`} href="#archive">
+                  Browse talks
                 </a>
 
-                <a className={styles.textLink} href="#speaker-invitation">
-                  For organisers <span aria-hidden="true">↓</span>
+                <a className={`${styles.textLink} ${styles.secondaryAction}`} href="#speaker-invitation">
+                  For organisers
                 </a>
               </div>
             </div>
