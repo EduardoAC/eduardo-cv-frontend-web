@@ -168,7 +168,7 @@ The kill switch could go further, with the third principle. Render the payment o
 
 ## How do you find what your customers don't need?
 
-You won't find these steps by looking at your code. Every step looks reasonable in the code. You find them by looking at the path from the customer's point of view.
+You may or may not find these areas to clean up by just looking at your codes some times, as it's likely every step looks reasonable in the code. You find them by looking at the path from the customer's point of view.
 
 This is what worked for us:
 
