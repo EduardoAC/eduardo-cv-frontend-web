@@ -1,5 +1,6 @@
 @use '../../styles/utilities' as utilities;
 @use '../../styles/utilities/breakpoints' as bp;
+@use '../../styles/utilities/editorial';
 
 .breadcrumbs {
   max-width: 100%;
@@ -69,6 +70,7 @@
 }
 
 .breadcrumbs-link {
+  @include editorial.link-target;
   color: var(--color-text-muted);
   text-decoration: none;
 }

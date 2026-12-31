@@ -15,7 +15,16 @@
   --snap-tag-color-hover: var(--snap-tag-color);
 }
 
+// A link or disclosure that stands on its own, outside running text, keeps the 24 px minimum target
+// of WCAG 2.2 (2.5.8). The padding grows a single line to 24 px and adds nothing to taller text.
+@mixin link-target {
+  box-sizing: border-box;
+  min-block-size: 1.5rem;
+  padding-block: max(0px, calc((1.5rem - 1lh) / 2));
+}
+
 @mixin tag-disclosure-summary {
+  @include link-target;
   list-style: none;
   display: inline-flex;
   align-items: center;

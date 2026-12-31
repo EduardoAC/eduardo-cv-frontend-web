@@ -1,4 +1,5 @@
 @use './factory-design' as design;
+@use '../../../styles/utilities/editorial';
 
 .panel {
   @include design.panel;
@@ -73,7 +74,7 @@ summary.row {
   color: var(--color-text-secondary);
   font-size: 0.875rem;
 
-  a { font-size: inherit; line-height: inherit; }
+  a { @include editorial.link-target; font-size: inherit; line-height: inherit; }
 }
 
 .more { text-align: start; }

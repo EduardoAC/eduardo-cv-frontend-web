@@ -1,4 +1,5 @@
 @use '../../styles/utilities/breakpoints' as bp;
+@use '../../styles/utilities/editorial';
 // Topic card anatomy shared by the blog topic hub and Software Factory section cards.
 // Feature grids own section and grid layout; this module owns only the card itself.
 
@@ -97,6 +98,7 @@
 }
 
 .cta {
+  @include editorial.link-target;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;

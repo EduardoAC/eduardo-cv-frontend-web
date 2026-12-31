@@ -43,6 +43,11 @@
   color: var(--color-link);
 }
 
+.blog-post-meta-author-link,
+.related-post-meta-author-link {
+  @include editorial.link-target;
+}
+
 .blog-post-meta-author-link:hover,
 .related-post-link:hover,
 .related-post-meta-author-link:hover {

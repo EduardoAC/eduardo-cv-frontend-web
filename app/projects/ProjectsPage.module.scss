@@ -402,6 +402,7 @@
 }
 
 .writingLink {
+  @include editorial.link-target;
   color: var(--color-text-heading);
   font-size: 1rem;
   font-weight: 700;

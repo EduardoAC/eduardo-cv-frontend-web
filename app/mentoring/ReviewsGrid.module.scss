@@ -94,6 +94,7 @@
   line-height: 1.4;
 
   > * { font-size: inherit; line-height: inherit; }
+  a { @include editorial.link-target; }
   a:last-child { margin-inline-start: auto; }
 }
 

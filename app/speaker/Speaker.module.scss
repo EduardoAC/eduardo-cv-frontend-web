@@ -178,6 +178,7 @@
 }
 
 .textLink {
+  @include editorial.link-target;
   font-weight: 650;
 }
 
@@ -597,6 +598,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem 1rem;
+
+  a { @include editorial.link-target; }
 }
 
 .speaker .control.loadPlayer {
