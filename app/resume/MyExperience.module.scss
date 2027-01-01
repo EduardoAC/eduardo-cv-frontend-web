@@ -224,7 +224,8 @@
 .matrix_loading {
     position: fixed;
     inset: 0;
-    z-index: 1000;
+    // Above the sandfall stage (2000), which sits above the navbar.
+    z-index: 2001;
     display: grid;
     place-content: center;
     gap: 1rem;

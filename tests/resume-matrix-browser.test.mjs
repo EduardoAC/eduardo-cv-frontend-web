@@ -34,10 +34,10 @@ async function preview(t) {
   return 'http://127.0.0.1:' + server.address().port;
 }
 
-async function openPage(t, origin) {
+async function openPage(t, origin, options = {}) {
   const browser = await chromium.launch();
   t.after(() => browser.close());
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block', ...options });
   await context.route('**/*', (r) => (new URL(r.request().url()).origin === origin ? r.continue() : r.abort()));
   const page = await context.newPage();
   // Every script the page receives, with whether it carries three.js.
@@ -93,4 +93,65 @@ test('Back leaves the Resume city, and a direct link opens it', async (t) => {
   await page.getByRole('button', { name: 'Exit' }).click();
   await dialog.waitFor({ state: 'detached' });
   assert.equal(new URL(page.url()).searchParams.has('explore'), false);
+});
+
+// The page is copied into a stage that falls away; the real <main> is only hidden, never changed.
+const stageState = (page) => page.evaluate(() => {
+  const stage = document.querySelector('[data-sandfall]');
+  return {
+    stages: document.querySelectorAll('[data-sandfall]').length,
+    grains: stage ? stage.querySelectorAll('span, img, svg, div').length : 0,
+    text: stage?.textContent ?? '',
+    mainVisibility: document.querySelector('main').style.visibility,
+    overflow: document.documentElement.style.overflow,
+  };
+});
+
+async function enter(page, origin) {
+  await page.goto(origin + '/resume', { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Enter the matrix' }).click();
+  await page.waitForSelector('[data-sandfall]', { state: 'attached' });
+}
+
+test('the Resume falls into the city as grains and comes back intact', async (t) => {
+  const origin = await preview(t);
+  const { page } = await openPage(t, origin);
+  await enter(page, origin);
+  await page.waitForFunction(() => document.querySelector('[data-sandfall]')?.querySelectorAll('span').length > 0);
+  const falling = await stageState(page);
+  assert.ok(falling.grains > 20, `grains on the stage: ${falling.grains}`);
+  assert.equal(falling.mainVisibility, 'hidden');
+  assert.equal(falling.overflow, 'hidden');
+  assert.doesNotMatch(falling.text, /opens in a new tab/, 'screen-reader-only text stays out of the grains');
+
+  const dialog = page.getByRole('dialog', { name: 'Resume city' });
+  await dialog.waitFor();
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'detached' });
+  await page.waitForFunction(() => !document.querySelector('[data-sandfall]'));
+  assert.deepEqual(await stageState(page), { stages: 0, grains: 0, text: '', mainVisibility: '', overflow: '' });
+});
+
+test('Back during the fall puts the page back at once', async (t) => {
+  const origin = await preview(t);
+  const { page } = await openPage(t, origin);
+  await enter(page, origin);
+  await page.goBack();
+  await page.waitForFunction(() => !document.querySelector('[data-sandfall]'));
+  const state = await stageState(page);
+  assert.equal(state.mainVisibility, '');
+  assert.equal(state.overflow, '');
+  assert.equal(await page.getByRole('dialog', { name: 'Resume city' }).count(), 0);
+});
+
+test('with reduced motion the page fades to black instead of falling', async (t) => {
+  const origin = await preview(t);
+  const { page } = await openPage(t, origin, { reducedMotion: 'reduce' });
+  await enter(page, origin);
+  assert.equal((await stageState(page)).grains, 0);
+  const dialog = page.getByRole('dialog', { name: 'Resume city' });
+  await dialog.waitFor();
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'detached' });
+  assert.equal((await stageState(page)).stages, 0);
 });
