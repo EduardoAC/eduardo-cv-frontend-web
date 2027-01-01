@@ -205,6 +205,17 @@ test('the open city has no detected WCAG A/AA issues on a phone in both themes',
       return { fits: dialog.scrollWidth <= dialog.clientWidth, input: inside('#matrix-command'), exit: inside('[role="dialog"] header button'), chips: inside('[aria-label="Suggested commands"]') };
     });
     assert.deepEqual(layout, { fits: true, input: true, exit: true, chips: true }, colorScheme);
+
+    // Linux renders monospace wider than macOS; a wider font must scroll the chips, not the dialog.
+    await page.addStyleTag({ content: '[role="dialog"], [role="dialog"] * { font-family: "Courier New", monospace !important; letter-spacing: 0.12em !important; }' });
+    const wide = await page.evaluate(async () => {
+      // The substitute font loads after the style applies; measure once it has and layout has settled.
+      await document.fonts.ready;
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const dialog = document.querySelector('[role="dialog"]');
+      return dialog.scrollWidth <= dialog.clientWidth;
+    });
+    assert.equal(wide, true, `${colorScheme}: a wider monospace font still fits the phone`);
   }
 });
 
