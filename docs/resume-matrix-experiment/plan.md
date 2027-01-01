@@ -8,8 +8,8 @@ Approved by Eduardo on 1 January 2027. This file is the plan to follow phase by 
 |---|---|---|
 | 0 Set-up | Done | a6a876c9 |
 | 1 Scaffolding | Done | 62c80e05, 91a352e3 |
-| 2 Model and commands | Next | |
-| 3 Sandfall | Pending | |
+| 2 Model and commands | Done | d8acdb6b |
+| 3 Sandfall | Next | |
 | 4 City and terminal | Pending | |
 | 5 Hardening | Pending | |
 | 6 Independent review | Pending | |
