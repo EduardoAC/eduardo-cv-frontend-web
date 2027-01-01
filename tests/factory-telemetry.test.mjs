@@ -358,6 +358,60 @@ test('explicit private dashboard outputs cannot resolve into the worktree', () =
   }
 });
 
+test('private closeout reads Claude Code streams, prices them and keeps them exclusive', async () => {
+  const { observation, register } = await import('../scripts/factory/closeout.mjs');
+  const directory = mkdtempSync(join(tmpdir(), 'factory-closeout-claude-'));
+  const session = '0b1f77ba-0db3-4068-8489-fd0f5d777f8a';
+  const [start, middle, end] = ['2026-01-01T00:00:00.000Z', '2026-01-01T00:01:00.000Z', '2026-01-01T00:02:00.000Z'];
+  const usage = { input_tokens: 100, cached_input_tokens: 90, cache_write_input_tokens: 8, uncached_input_tokens: 2,
+    output_tokens: 10, reasoning_output_tokens: 3, total_tokens: 110 };
+  const card = { id: 'card', source_url: 'https://example.com/pricing', effective_at: '2025-12-01T00:00:00.000Z' };
+  const response = (id, at, amount = 0.5) => ({ id, at, usage,
+    estimate: amount === null ? null : { amount, currency: 'USD', price_ref: 'card' }, card: amount === null ? null : card });
+  const streams = {
+    main: { responses: [response('m1', '2026-01-01T00:00:30.000Z'), response('m2', '2026-01-01T00:01:30.000Z')],
+      tools: ['2026-01-01T00:00:31.000Z', '2026-01-01T00:01:31.000Z', '2026-01-01T00:01:32.000Z'] },
+    a1: { responses: [response('r1', '2026-01-01T00:00:40.000Z', 0.25)], tools: [] },
+    a2: { responses: [response('h1', '2026-01-01T00:00:45.000Z', null)], tools: [] },
+  };
+  const readClaude = (id, agent) => id === session ? streams[agent ?? 'main'] ?? null : null;
+  const window = (after, through, phase) => ({ after, through, attempt: 1, status: 'completed', phase });
+  const lead = { id: 'lead', role: 'Implementation', model: 'fixture', effort: 'low', parent: null, client: 'claude-code',
+    rollout: session, segments: [window(start, middle, 'Build'), window(middle, end, 'Learning')] };
+  const reviewer = { id: 'review', role: 'Reviewer', model: 'fixture', effort: null, parent: 'lead', client: 'claude-code',
+    rollout: session, agent: 'a1', segments: [window(start, end, 'Review')] };
+  const manifest = { task_id: 'claude', label: 'SYNTHETIC test only', task_class: 'Fixture', revision: 'fixture',
+    quality_evidence: 'Fixture', accepted: false, investment_type: 'steady_state', context_class: 'narrow',
+    participants: [lead, reviewer] };
+  const unusable = () => { throw Error('A Claude participant must not read a native rollout.'); };
+  try {
+    const candidate = observation(manifest, unusable, readClaude);
+    assert.deepEqual(candidate.bundle.runs.map((run) => [run.total_tokens, run.cached_input_tokens, run.uncached_input_tokens,
+      run.tool_calls, run.estimated_rate_cost, run.coverage, run.source_kind, run.accounting_scope, run.included_in_aggregate]), [
+      [110, 90, 10, 1, 0.5, 'complete_core', 'session_log', 'exclusive_segment', true],
+      [110, 90, 10, 2, 0.5, 'complete_core', 'session_log', 'exclusive_segment', true],
+      [110, 90, 10, 0, 0.25, 'complete_core', 'session_log', 'exclusive_segment', true]]);
+    assert.equal(candidate.bundle.runs[0].reported_field_semantics.cache_write_input_tokens, '8');
+    assert.equal(candidate.bundle.runs[0].cost_basis, 'api_equivalent_rate');
+    assert.equal(candidate.bundle.outcomes[0].estimated_rate_cost, 1.25);
+    const html = readFileSync(register(directory, 'claude', candidate).dashboard, 'utf8');
+    assert.match(html, /"total_tokens":330/);
+    assert.match(html, /"estimated_rate_cost":1\.25/);
+    // An unpriced request leaves its run partial and the task without a total estimate.
+    const helper = { ...reviewer, id: 'helper', agent: 'a2', parent: 'review' };
+    const partial = observation({ ...manifest, participants: [lead, reviewer, helper] }, unusable, readClaude);
+    assert.deepEqual([partial.bundle.runs[3].coverage, partial.bundle.runs[3].estimated_rate_cost,
+      partial.bundle.outcomes[0].estimated_rate_cost], ['partial', null, null]);
+    // A stream the transcript does not hold is unavailable, not zero.
+    const missing = observation({ ...manifest, participants: [lead, { ...reviewer, agent: 'gone' }] }, unusable, readClaude);
+    assert.deepEqual([missing.bundle.runs[2].coverage, missing.bundle.runs[2].total_tokens], ['unavailable', null]);
+    assert.throws(() => observation({ ...manifest, participants: [{ ...lead, agent: 'a/b' }] }, unusable, readClaude), /Claude Code stream/);
+    assert.throws(() => observation({ ...manifest, participants: [{ ...lead, client: 'other' }] }, unusable, readClaude), /Unknown participant client/);
+  } finally {
+    rmSync(directory, { force: true, recursive: true });
+  }
+});
+
 test('private closeout validates immutable registration, unavailable windows and duplicate exclusion', async () => {
   const { observation, register } = await import('../scripts/factory/closeout.mjs');
   const directory = mkdtempSync(join(tmpdir(), 'factory-closeout-test-'));
