@@ -2,7 +2,7 @@
 title: "The Critical Path Principles for Web Performance: What Happens Before Your Customer Can Pay?"
 seoTitle: "Critical Path Principles for Web Performance in SPAs"
 description: "How we cut the time until a payment SPA was ready in Brazil from 16.8 to 2.4 seconds at P90, without a rewrite, using three principles you can apply."
-date: "2027-01-10"
+date: "2026-12-27"
 author: "Eduardo Aparicio Cardenes"
 tags: ["Web Performance", "Critical Path", "Frontend Architecture", "Single-Page Applications", "Player Cashier"]
 topic: "Web Performance, Reliability and Edge Security"
