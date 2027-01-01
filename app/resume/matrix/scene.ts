@@ -327,9 +327,10 @@ export function createCityScene(canvas: HTMLCanvasElement, city: Building[], { r
       label.material.map?.dispose();
       label.material.dispose();
     }
-    grid.geometry.dispose();
     grid.dispose();
     renderer.dispose();
+    // dispose() keeps the context alive until garbage collection; browsers cap live contexts.
+    renderer.forceContextLoss();
   };
 
   return { focus, dispose };

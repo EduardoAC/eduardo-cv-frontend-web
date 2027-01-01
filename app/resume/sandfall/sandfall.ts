@@ -215,7 +215,12 @@ function neckDrawing(width: number, height: number) {
 
 const frame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve));
 
+// The page's return from the last visit; a new fall finishes it first, so it measures a settled page.
+let settling: Animation | null = null;
+
 export default function sandfall(main: HTMLElement | null): Sandfall {
+  settling?.finish();
+  settling = null;
   const width = window.innerWidth;
   const height = window.innerHeight;
   const root = document.documentElement;
@@ -247,9 +252,11 @@ export default function sandfall(main: HTMLElement | null): Sandfall {
         { duration: RETURN_MS, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
       );
       stage.animate([{ opacity: 1 }, { opacity: 0 }], { duration: RETURN_MS, fill: 'forwards' });
+      settling = settle;
       settle.finished.catch(() => {}).finally(() => {
         main.style.transformOrigin = '';
         stage.remove();
+        if (settling === settle) settling = null;
       });
     } else {
       stage.remove();
