@@ -16,32 +16,31 @@
   color: inherit;
   font: inherit;
   gap: 0;
+  // A trail wider than the screen wraps onto another line instead of being cut at the edge.
+  flex-wrap: wrap;
   list-style: none;
   margin: 0;
   max-width: 100%;
   min-width: 0;
-  overflow-x: auto;
   padding: 0;
-  scrollbar-width: none;
   white-space: nowrap;
-}
-
-.breadcrumbs-list::-webkit-scrollbar {
-  display: none;
 }
 
 .breadcrumbs-item {
   align-items: center;
   color: inherit;
   display: inline-flex;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
   font: inherit;
+  max-width: 100%;
   min-width: 0;
 }
 
-.breadcrumbs-item + .breadcrumbs-item::before {
+// The separator trails the crumb before it, so a wrapped line never starts with one. The last crumb on screen has
+// none, including when a visually hidden current page follows it.
+.breadcrumbs-item:not(.breadcrumbs-item-last-visible, .breadcrumbs-item-visually-hidden)::after {
   color: var(--color-text-muted);
-  content: '›';
+  content: '›' / '';
   display: inline-flex;
   font: inherit;
   margin: 0 0.45rem;
@@ -52,14 +51,13 @@
   @include utilities.visually-hidden;
 }
 
-.breadcrumbs-item-visually-hidden::before {
-  content: none;
-}
-
 .breadcrumbs-link,
 .breadcrumbs-current {
-  align-items: center;
-  display: inline-flex;
+  // A block, not a flex container: text-overflow only applies to block containers. A crumb longer than the line ends
+  // in an ellipsis.
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-family: inherit;
   font-size: inherit;
   font-weight: 500;
@@ -88,9 +86,7 @@
 
 .breadcrumbs-current {
   color: var(--color-text-secondary);
-  max-width: min(42rem, 50vw);
-  overflow: hidden;
-  text-overflow: ellipsis;
+  max-width: 42rem;
 }
 
 @include bp.down(md) {
@@ -98,11 +94,7 @@
     font-size: var(--font-size-meta);
   }
 
-  .breadcrumbs-current {
-    max-width: 52vw;
-  }
-
-  .breadcrumbs-item + .breadcrumbs-item::before {
+  .breadcrumbs-item:not(.breadcrumbs-item-last-visible, .breadcrumbs-item-visually-hidden)::after {
     margin: 0 0.4rem;
   }
 }

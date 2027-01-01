@@ -253,8 +253,16 @@ const extractMarkdownImages = (content) =>
     }),
   );
 
+// The /_next/static files a page's script and link tags request, as decoded dist paths. noModule scripts are left
+// out: modern browsers never download them. Route chunks are URL-encoded in the HTML ("%5Bslug%5D").
 const collectNextStaticAssetsFromHtml = (html) =>
-  Array.from(new Set(Array.from(html.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+)"/g), (match) => match[1])));
+  Array.from(
+    new Set(
+      Array.from(html.matchAll(/<(?:script|link)\b[^>]*>/gi))
+        .filter(([tag]) => !/\bnomodule\b/i.test(tag))
+        .flatMap(([tag]) => Array.from(tag.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+)"/g), (match) => decodeURI(match[1]))),
+    ),
+  );
 
 module.exports = {
   blogConfig,

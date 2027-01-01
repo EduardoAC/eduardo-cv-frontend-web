@@ -17,6 +17,9 @@ export default function Breadcrumbs({ items, className }: Readonly<BreadcrumbsPr
     return null;
   }
 
+  // The last crumb on screen takes no trailing separator. A visually hidden current page can follow it.
+  const lastVisibleIndex = items.reduce((last, item, index) => (item.isVisuallyHidden ? last : index), -1);
+
   return (
     <nav className={[styles.breadcrumbs, className].filter(Boolean).join(' ')} aria-label="Breadcrumb">
       <ol className={styles['breadcrumbs-list']}>
@@ -25,6 +28,7 @@ export default function Breadcrumbs({ items, className }: Readonly<BreadcrumbsPr
           const itemClassName = [
             styles['breadcrumbs-item'],
             item.isVisuallyHidden ? styles['breadcrumbs-item-visually-hidden'] : null,
+            index === lastVisibleIndex ? styles['breadcrumbs-item-last-visible'] : null,
           ]
             .filter(Boolean)
             .join(' ');

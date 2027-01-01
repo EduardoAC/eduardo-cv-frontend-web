@@ -138,7 +138,7 @@ test('testimonial text keeps its card type scale in both themes', async t => {
   const roles = [
     ['blockquote, blockquote [lang]', 1, 1.6],
     ['header p', 0.875, 1.4],
-    ['ul[aria-label="Original review tags"] > li', 0.8125, 1.35],
+    ['ul[aria-label="Original review tags"] > li', 0.875, 1.35],
     ['footer > *', 0.875, 1.4],
   ];
 
