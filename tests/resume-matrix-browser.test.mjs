@@ -9,6 +9,7 @@ import { chromium } from '@playwright/test';
 // The Resume city experiment must cost nothing until a visitor asks for it: its transition and
 // three.js chunks are requested only after the "Enter the matrix" click, never on load or hover.
 const dist = fileURLToPath(new URL('../dist', import.meta.url));
+const axe = fileURLToPath(import.meta.resolve('axe-core/axe.min.js'));
 const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'application/javascript' };
 const lazyChunk = /\/_next\/static\/chunks\/resume-(matrix|sandfall)\.[^/]+\.js$/;
 const THREE_MARKER = 'WebGLRenderer';
@@ -172,4 +173,72 @@ test('the terminal flies to a company and prints its record', async (t) => {
   await input.press('Enter');
   await dialog.waitFor({ state: 'detached' });
   assert.equal(new URL(page.url()).searchParams.has('explore'), false);
+});
+
+test('the open city has no detected WCAG A/AA issues on a phone in both themes', async (t) => {
+  const origin = await preview(t);
+  for (const colorScheme of ['light', 'dark']) {
+    const { page } = await openPage(t, origin, { viewport: { width: 390, height: 844 }, colorScheme, reducedMotion: 'reduce' });
+    await page.goto(origin + '/resume?explore=thematrix');
+    await page.getByRole('dialog', { name: 'Resume city' }).waitFor();
+    const input = page.getByRole('textbox', { name: /Command/ });
+    await input.fill('2016');
+    await input.press('Enter');
+    await page.addScriptTag({ path: axe });
+    const failures = await page.evaluate(async () => {
+      const result = await window.axe.run({ runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'] } });
+      return result.violations.map(({ id, nodes }) => [id, nodes.slice(0, 3).map(({ target }) => target.join(' '))]);
+    });
+    assert.deepEqual(failures, [], colorScheme);
+
+    // On a phone the terminal, its commands and the exit stay on screen, with nothing wider than it.
+    const layout = await page.evaluate(() => {
+      const dialog = document.querySelector('[role="dialog"]');
+      const inside = (selector) => {
+        const rect = document.querySelector(selector).getBoundingClientRect();
+        return rect.top >= 0 && rect.bottom <= innerHeight && rect.left >= 0 && rect.right <= innerWidth;
+      };
+      return { fits: dialog.scrollWidth <= dialog.clientWidth, input: inside('#matrix-command'), exit: inside('[role="dialog"] header button'), chips: inside('[aria-label="Suggested commands"]') };
+    });
+    assert.deepEqual(layout, { fits: true, input: true, exit: true, chips: true }, colorScheme);
+  }
+});
+
+test('without WebGL the terminal still works and says why the city is dark', async (t) => {
+  const origin = await preview(t);
+  const { page } = await openPage(t, origin, { reducedMotion: 'reduce' });
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(String(error)));
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+      return /webgl/.test(type) ? null : original.call(this, type, ...rest);
+    };
+  });
+  await page.goto(origin + '/resume?explore=thematrix');
+  await page.getByRole('dialog', { name: 'Resume city' }).waitFor();
+  const log = () => page.evaluate(() => [...document.querySelectorAll('[role="dialog"] pre')].map((node) => node.textContent).join('\n'));
+  assert.match(await log(), /No WebGL here/);
+  const input = page.getByRole('textbox', { name: /Command/ });
+  await input.fill('ocado');
+  await input.press('Enter');
+  assert.match(await log(), /ACCESS GRANTED: OCADO/);
+  assert.deepEqual(errors, []);
+});
+
+test('leaving the city returns the reader to where they were on the page', async (t) => {
+  const origin = await preview(t);
+  const { page } = await openPage(t, origin);
+  await page.goto(origin + '/resume', { waitUntil: 'networkidle' });
+  const button = page.getByRole('button', { name: 'Enter the matrix' });
+  await button.scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollBy(0, 120));
+  const before = await page.evaluate(() => window.scrollY);
+  await button.click();
+  const dialog = page.getByRole('dialog', { name: 'Resume city' });
+  await dialog.waitFor();
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'detached' });
+  await page.waitForFunction(() => !document.querySelector('[data-sandfall]'));
+  assert.equal(await page.evaluate(() => window.scrollY), before);
 });
