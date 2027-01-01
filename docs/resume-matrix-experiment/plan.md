@@ -179,3 +179,13 @@ Use Node from `.nvmrc`, on a new `feature/resume-matrix-experiment` branch cut f
 4. Manual look in the built-in browser at desktop and mobile sizes, in light and dark themes, with reduced motion on and off, plus the WebGL-off fallback.
 5. `npm run validate:impacted`, `npm run lint`, `npm run typecheck`, `npm run knip`, `npm run test:integration:ui`, `npm run test:browser` and `npm run build`.
 6. Commit in logical groups per phase, following the Conventional Commits in `.codex/factory/COMMITS.md`, with no push.
+
+## Follow-up: readable facades (1 January 2027)
+
+Owner request after the merge: show each role's record on its building as glowing monospace text, and slow the camera so a visitor can read it from the side of the building.
+
+- Each tower's front and right side carry its record, the same lines the terminal prints, with the data repeating dimly down the tower. The back keeps lit windows.
+- Naming one building flies the camera slowly to its front face, close enough to read, then drifts down the record at about 0.7 lines a second and holds. Towers in front of the face step aside, and the rest dim further.
+- The view centres on the space above the terminal at its tallest, so the picture does not slide while a reply types, and it keeps the header clear.
+- With reduced motion, one still view holds the whole record.
+- A year or a list still frames several buildings from above, as before.
