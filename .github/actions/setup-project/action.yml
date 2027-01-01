@@ -1,0 +1,23 @@
+name: Set up the project
+description: Install the .nvmrc Node.js release and the locked npm dependencies.
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v7.1.0
+      with:
+        node-version-file: '.nvmrc'
+        cache: 'npm'
+
+    - name: Verify Node.js and npm versions
+      # npm must honour min-release-age from .npmrc; older bundled npm ignores it.
+      shell: bash
+      run: |
+        echo "node $(node -v), npm $(npm -v)"
+        test "$(node -v)" = "v$(cat .nvmrc)"
+        test "$(npm config get min-release-age)" = "30"
+
+    - name: Install dependencies
+      shell: bash
+      run: npm ci

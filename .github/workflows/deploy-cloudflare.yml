@@ -20,30 +20,20 @@ jobs:
         with:
           fetch-depth: 2
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
-        with:
-          node-version-file: ".nvmrc"
-          cache: 'npm'
+      - name: Set up the project
+        uses: ./.github/actions/setup-project
 
-      - name: Verify Node.js and npm versions
-        # npm must honour min-release-age from .npmrc; older bundled npm ignores it.
-        run: |
-          echo "node $(node -v), npm $(npm -v)"
-          test "$(node -v)" = "v$(cat .nvmrc)"
-          test "$(npm config get min-release-age)" = "30"
-
-      - name: Install dependencies
-        run: npm ci
+      # Browser tests launch headless Chromium only. Install it while the checks and build run.
+      - name: Start installing Chromium
+        run: node scripts/factory/ci-gate.mjs start chromium npx playwright install --with-deps --only-shell chromium
 
       - name: Check formatting
         run: npm run format:check
 
+      # Oxlint reads the generated route types and Knip reads the working tree, and the
+      # build rewrites both, so these two finish before it starts.
       - name: Run type-aware Oxlint
         run: npm run lint:native
-
-      - name: Run ESLint compatibility rules
-        run: npm run lint:compat
 
       - name: Check unused files, exports and dependencies
         run: npm run knip
@@ -54,11 +44,26 @@ jobs:
       - name: Test service workers
         run: npm run test:service-worker
 
-      - name: Test Software Factory
-        run: npm run test:factory
-
       - name: Test UI integration
         run: npm run test:integration:ui
+
+      # Neither reads the export or the generated files, so both run while the site builds.
+      - name: Start ESLint compatibility rules
+        run: node scripts/factory/ci-gate.mjs start lint:compat npm run lint:compat
+
+      - name: Start Software Factory tests
+        run: node scripts/factory/ci-gate.mjs start test:factory npm run test:factory
+
+      # Main saves the Next.js compiler cache after each successful deploy, and pull requests
+      # restore it. Next's incremental type-check state stays out, so every build checks types in full.
+      - name: Cache the Next.js build
+        uses: actions/cache@v6
+        with:
+          path: |
+            .next/cache
+            !.next/cache/.tsbuildinfo
+          key: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json', '.nvmrc') }}-${{ github.sha }}
+          restore-keys: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json', '.nvmrc') }}-
 
       - name: Build the deployment export
         run: npm --ignore-scripts=false run build
@@ -67,8 +72,20 @@ jobs:
           SPEAKER_BASE_REF: HEAD^1
           NEXT_PUBLIC_EMAIL_WORKER_URL: ${{ secrets.NEXT_PUBLIC_EMAIL_WORKER_URL }}
 
+      # Export contracts need only the build, so they run while the browser checks do.
+      - name: Start export and integration contracts
+        run: node scripts/factory/ci-gate.mjs start test:integration:node npm run test:integration:node
+        env:
+          SPEAKER_BASE_REF: HEAD^1
+
+      - name: Run ESLint compatibility rules
+        run: node scripts/factory/ci-gate.mjs wait lint:compat
+
+      - name: Test Software Factory
+        run: node scripts/factory/ci-gate.mjs wait test:factory
+
       - name: Install Chromium for speaking checks
-        run: npx playwright install --with-deps chromium
+        run: node scripts/factory/ci-gate.mjs wait chromium
 
       - name: Typecheck application and generated route types
         run: npm run typecheck:app
@@ -79,9 +96,7 @@ jobs:
           SPEAKER_BASE_REF: HEAD^1
 
       - name: Test export and integration contracts
-        run: npm run test:integration:node
-        env:
-          SPEAKER_BASE_REF: HEAD^1
+        run: node scripts/factory/ci-gate.mjs wait test:integration:node
 
       - name: Test SEO contracts
         run: npm run test:seo

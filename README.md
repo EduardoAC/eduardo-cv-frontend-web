@@ -140,16 +140,16 @@ The site is built as a static export. [`next.config.js`](./next.config.js) sets 
 
 Deployment is currently handled through [`.github/workflows/deploy-cloudflare.yml`](./.github/workflows/deploy-cloudflare.yml). The workflow:
 
-1. installs dependencies with `npm ci`
-2. runs `npm run lint`
-3. runs `npm run worker:typecheck`
-4. runs the service worker migration tests
-5. runs `npm run build`
-6. checks the generated application types with `npm run typecheck:app`
-7. installs Chromium and runs the browser and export test groups
-8. runs `npm run generate-csp-hashes`
-9. deploys `./dist` to Cloudflare Pages
-10. deploys the subscription and contact workers with Wrangler
+1. installs dependencies with `npm ci`, then starts installing headless Chromium in the background
+2. runs the formatting check, type-aware Oxlint, Knip, `npm run worker:typecheck`, the service worker migration tests and the UI integration tests
+3. restores the Next.js build cache and runs `npm run build`, while the ESLint compatibility rules and the Software Factory tests run alongside it
+4. checks the generated application types with `npm run typecheck:app`
+5. runs the browser test group while the export test group runs alongside it, then the SEO checks
+6. runs `npm run generate-csp-hashes`
+7. deploys `./dist` to Cloudflare Pages
+8. deploys the subscription and contact workers with Wrangler
+
+Pull requests run the same checks in three parallel jobs: the static checks and unit tests, the export built with a configured contact Worker, and the pull request export with its browser, export and SEO checks. [`scripts/factory/ci-gate.mjs`](./scripts/factory/ci-gate.mjs) runs a check in the background and reports it in its own named step.
 
 Environment details that matter:
 
