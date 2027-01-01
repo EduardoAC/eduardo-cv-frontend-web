@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { archive, archiveCapabilities, archiveDelegates, archiveRoot, archiveTotals, primaryArchiveDays, type ArchiveMeasures } from '@/lib/factory/archive';
 import { analyticsPath, entities, entityId, entityPath } from '@/lib/factory/evolution';
 import ArchiveTrend from './ArchiveTrend';
-import { EditorialProse } from './FactoryEditorial';
+import { EditorialProse } from './EditorialProse';
 import ScrollableTable from './ScrollableTable';
 import styles from './ArchiveAnalytics.module.scss';
 

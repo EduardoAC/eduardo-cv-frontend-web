@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
+import Image from '@/components/SiteImage';
 import Link from 'next/link';
 import Breadcrumbs from '@/components/content/Breadcrumbs';
 import { getPostMetaBySlug } from '@/lib/blog/markdown';

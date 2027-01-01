@@ -5,8 +5,11 @@ import { useCallback, useState } from 'react';
 import type { BlogResponsiveImageContext } from '@/lib/blog/markdown';
 import styles from './FactoryEditorial.module.scss';
 
+// Only the attributes the <img> uses: each image here is hydration data.
+export type FactoryImageSource = Pick<BlogResponsiveImageContext, 'src' | 'srcSet' | 'sizes' | 'width' | 'height'>;
+
 export default function FactoryImage({ image, fallbackSrc, alt, className }: {
-  image?: BlogResponsiveImageContext; fallbackSrc?: string; alt: string; className: string;
+  image?: FactoryImageSource; fallbackSrc?: string; alt: string; className: string;
 }) {
   const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set());
   const responsiveKey = image ? image.src + '|' + (image.srcSet ?? '') : undefined;

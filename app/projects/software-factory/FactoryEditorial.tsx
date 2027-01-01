@@ -8,7 +8,22 @@ import styles from './FactoryEditorial.module.scss';
 // Card styles load after the section reset so card typography wins at equal specificity.
 import editorialCard from '@/components/content/EditorialCard.module.scss';
 import topicCard from '@/components/content/TopicCard.module.scss';
-import FactoryImage from './FactoryImage';
+import FactoryImage, { type FactoryImageSource } from './FactoryImage';
+
+// The card context also lists every variant; the client image needs only these.
+// Its sizes describe a Blog archive card, so a Factory grid passes its own.
+export const factoryImageSource = (image: BlogResponsiveImageContext, sizes = image.sizes): FactoryImageSource =>
+  ({ src: image.src, srcSet: image.srcSet, sizes, width: image.width, height: image.height });
+
+// Image slots measured from 320 to 1920 px. Update them with the grid styles.
+export const factoryImageSizes = {
+  // Overview lesson cards: one column, two from 768 px, three from 1024 px.
+  lessons: '(min-width: 1232px) 322px, (min-width: 1024px) calc(33vw - 80px), (min-width: 768px) calc(50vw - 75px), calc(100vw - 75px)',
+  // Learning archive cards: one column, two from 768 px.
+  learning: '(min-width: 1232px) 522px, (min-width: 768px) calc(50vw - 82px), calc(100vw - 80px)',
+  // Overview case study image: beside the text from 768 px.
+  story: '(min-width: 1232px) 492px, (min-width: 768px) 40vw, calc(100vw - 75px)',
+};
 
 export const formatEditorialDate = (date: string) => new Intl.DateTimeFormat('en-GB', {
   dateStyle: 'long', timeZone: 'UTC',
@@ -46,9 +61,9 @@ export function EditorialCards({ children, className = '' }: { children: ReactNo
   return <ul className={`${styles.cards} ${className}`.trimEnd()}>{children}</ul>;
 }
 
-export function EditorialCard({ title, href, date, summary, readingTime, image, imageFallbackSrc, imageAlt, action, headingLevel = 2, reference, children }: {
+export function EditorialCard({ title, href, date, summary, readingTime, image, imageSizes, imageFallbackSrc, imageAlt, action, headingLevel = 2, reference, children }: {
   title: string; href: string; date?: string; summary: string; readingTime?: number;
-  image?: BlogResponsiveImageContext; imageFallbackSrc?: string; imageAlt?: string; action: string; headingLevel?: 2 | 3; reference?: 'article' | 'topic'; children?: ReactNode;
+  image?: BlogResponsiveImageContext; imageSizes?: string; imageFallbackSrc?: string; imageAlt?: string; action: string; headingLevel?: 2 | 3; reference?: 'article' | 'topic'; children?: ReactNode;
 }) {
   const Heading = headingLevel === 3 ? 'h3' : 'h2';
 
@@ -67,7 +82,7 @@ export function EditorialCard({ title, href, date, summary, readingTime, image, 
   if (reference === 'article') {
     return <li className={styles.cardItem}>
       <Card className={`${editorialCard.card} ${editorialCard.typography} ${styles.referenceCard}`}>
-        {(image || imageFallbackSrc) && <FactoryImage image={image} fallbackSrc={imageFallbackSrc}
+        {(image || imageFallbackSrc) && <FactoryImage image={image && factoryImageSource(image, imageSizes)} fallbackSrc={imageFallbackSrc}
           alt={imageAlt ?? title} className={styles.cardImage} />}
         <div className={`${editorialCard.body} ${styles.referenceBody}`}>
           <header className={editorialCard.header}>
@@ -88,7 +103,7 @@ export function EditorialCard({ title, href, date, summary, readingTime, image, 
 
   return <li className={styles.cardItem}>
     <article className={styles.card}>
-      {(image || imageFallbackSrc) && <FactoryImage image={image} fallbackSrc={imageFallbackSrc} alt={imageAlt ?? title} className={styles.cardImage} />}
+      {(image || imageFallbackSrc) && <FactoryImage image={image && factoryImageSource(image, imageSizes)} fallbackSrc={imageFallbackSrc} alt={imageAlt ?? title} className={styles.cardImage} />}
       <div className={styles.cardBody}>
         <header className={styles.cardHeader}>
           <Heading className={styles.cardTitle}>{title}</Heading>
@@ -103,12 +118,6 @@ export function EditorialCard({ title, href, date, summary, readingTime, image, 
       </div>
     </article>
   </li>;
-}
-
-export function EditorialProse({ children, variant = 'full' }: {
-  children: ReactNode; variant?: 'full' | 'reading';
-}) {
-  return <div className={`${styles.prose} ${variant === 'reading' ? styles.reading : ''}`}>{children}</div>;
 }
 
 export function EditorialRecord({ section, title, lead, meta, children }: {
@@ -132,11 +141,4 @@ export function EditorialRecord({ section, title, lead, meta, children }: {
       {children}
     </article>
   </main>;
-}
-
-export function EvidenceSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return <section className={styles.evidence} aria-labelledby={id}>
-    <EditorialProse><h2 id={id}>{title}</h2></EditorialProse>
-    {children}
-  </section>;
 }

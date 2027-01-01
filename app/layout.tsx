@@ -5,14 +5,11 @@ import { BLOG_FEED_PATH, BLOG_FEED_TITLE } from '../lib/blog/feed'
 import { GoogleAnalytics } from '../components/layout/GoogleAnalytics'
 import { Navbar } from '../components/layout/navbar'
 import { Footer } from '../components/layout/Footer'
-import ServiceWorkerRegistration from '../components/layout/ServiceWorkerRegistration'
 import {
   DARK_THEME_COLOR,
   LIGHT_THEME_COLOR,
-  THEME_ATTRIBUTE,
-  THEME_INIT_SCRIPT_SRC,
-  THEME_STORAGE_KEY,
 } from '../lib/theme'
+import { THEME_INIT_SCRIPT } from '../lib/theme-init-script'
 import '../styles/snap-components/snap-components-optimized.css'
 import '../styles/main.scss'
 import './components.scss'
@@ -49,17 +46,11 @@ export default function RootLayout({
     <html
       lang="en"
       className={`snap-components-theme ${inter.variable}`}
-      data-theme-attribute={THEME_ATTRIBUTE}
-      data-theme-color-dark={DARK_THEME_COLOR}
-      data-theme-color-light={LIGHT_THEME_COLOR}
-      data-theme-storage-key={THEME_STORAGE_KEY}
       suppressHydrationWarning
     >
       <head>
-        <link rel="preload" href={THEME_INIT_SCRIPT_SRC} as="script" />
-        {/* Theme overrides must run before hydration to avoid flashing an explicit user preference. */}
-        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
-        <script src={THEME_INIT_SCRIPT_SRC}></script>
+        {/* Theme overrides must run before first paint to avoid flashing an explicit user preference. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         {/* A literal tag: a page's own metadata.alternates would replace metadata.alternates.types. */}
         <link rel="alternate" type="application/rss+xml" title={BLOG_FEED_TITLE} href={BLOG_FEED_PATH} />
       </head>
@@ -68,7 +59,6 @@ export default function RootLayout({
         <div className="wrap" id="main-content" tabIndex={-1}>{children}</div>
         <Footer />
         <GoogleAnalytics />
-        <ServiceWorkerRegistration />
       </body>
     </html>
   )

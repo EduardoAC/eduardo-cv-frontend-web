@@ -1,15 +1,15 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
-import type { AvailableRecording, SpeakerImage } from '@/lib/speaker/model';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import type { AvailableRecording } from '@/lib/speaker/model';
 import { trackSpeaker, type TalkScope } from '@/lib/speaker/analytics';
 import { useBrowserControls } from './useBrowserControls';
 import styles from './Speaker.module.scss';
 
-export function RecordingPanel({ recording, cover, coverCredit, title, scope, podcast = false, preloadCover = false }: {
-  recording: AvailableRecording; cover?: SpeakerImage; coverCredit?: string; title: string; scope: TalkScope; podcast?: boolean;
-  preloadCover?: boolean;
+// The page renders the cover image on the server and passes it in, so this
+// client component ships no image loader or manifest.
+export function RecordingPanel({ recording, coverImage, coverCredit, title, scope, podcast = false }: {
+  recording: AvailableRecording; coverImage?: ReactNode; coverCredit?: string; title: string; scope: TalkScope; podcast?: boolean;
 }) {
   const { ready } = useBrowserControls();
   const [loadPlayer, setLoadPlayer] = useState(false);
@@ -27,9 +27,9 @@ export function RecordingPanel({ recording, cover, coverCredit, title, scope, po
           Watch on the publisher’s site
         </a>
       </div>
-      {(cover || youtubeId) && (
+      {(coverImage || youtubeId) && (
         <figure>
-          <div className={`${styles.videoStage}${cover ? '' : ` ${styles.coverlessVideoStage}`}`}>
+          <div className={`${styles.videoStage}${coverImage ? '' : ` ${styles.coverlessVideoStage}`}`}>
             {loadPlayer && youtubeId ? (
               <iframe
                 ref={player}
@@ -41,8 +41,7 @@ export function RecordingPanel({ recording, cover, coverCredit, title, scope, po
               />
             ) : (
               <>
-                {cover && <Image src={cover.src} alt={cover.alt} width={cover.width} height={cover.height}
-                  sizes="(min-width: 1160px) 1060px, 92vw" preload={preloadCover} />}
+                {coverImage}
                 {youtubeId && (
                   <button type="button" className={`${styles.control} ${styles.loadPlayer}`} disabled={!ready} onClick={() => {
                     setLoadPlayer(true);

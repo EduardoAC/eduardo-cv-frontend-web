@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import type { CSSProperties, ReactNode } from 'react';
 import Link from 'next/link';
+import EagerImage from '@/components/EagerImage';
 import { getMeaningfulTagHref } from '@/lib/blog/archive';
 import { BLOG_AUTHOR_PATH, getCanonicalBlogAuthorName } from '@/lib/blog/author';
 import { createBlogBreadcrumbItems, type BlogBreadcrumbItem } from '@/lib/blog/breadcrumbs';
@@ -167,7 +168,7 @@ export default function BlogPost({
             className={styles['blog-post-image-frame']}
             style={getImageFrameStyle(heroImage?.width ?? fallbackHeroImage?.width, heroImage?.height ?? fallbackHeroImage?.height)}
           >
-            <img
+            <EagerImage
               src={heroImage?.src ?? fallbackHeroImage?.src}
               alt={post.imageAlt ?? post.title}
               className={styles['blog-post-image']}

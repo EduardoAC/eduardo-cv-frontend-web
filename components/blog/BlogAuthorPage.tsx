@@ -1,5 +1,5 @@
-/* eslint-disable @next/next/no-img-element */
 import Link from 'next/link';
+import EagerImage from '@/components/EagerImage';
 import Container from '@/components/layout/Container';
 import type { BlogPostMeta } from '@/lib/blog/markdown';
 import { getBlogAuthor } from '@/lib/blog/author';
@@ -36,7 +36,7 @@ export default function BlogAuthorPage({ posts, structuredData }: Readonly<BlogA
 
         <header className={styles['author-hero']}>
           <div className={styles['author-hero-media']}>
-            <img
+            <EagerImage
               src={author.image.src}
               alt={author.image.alt}
               width={author.image.width}

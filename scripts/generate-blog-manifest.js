@@ -44,14 +44,18 @@ const imageOutputDirectory = path.join(publicDirectory, 'generated', 'blog-image
 const wordsPerMinute = 200;
 
 // The largest widths serve 2x screens; getVariantWidths stops at the source width.
+// Hero and card sizes follow the measured slots: the article hero is the
+// viewport less its padding up to 1168px, and a Blog archive card up to 1115px.
+// The 640, 960 and 1080 widths serve common phones at 1.75x to 3x without the
+// next size up.
 const IMAGE_CONTEXTS = {
   card: {
-    widths: [480, 768, 1200, 1600, 2200],
-    sizes: '(min-width: 1200px) 1100px, 100vw',
+    widths: [480, 640, 768, 960, 1200, 1600, 2200],
+    sizes: '(min-width: 1232px) 1115px, (min-width: 600px) calc(100vw - 100px), calc(100vw - 80px)',
   },
   hero: {
-    widths: [768, 1200, 1536, 2200],
-    sizes: '(min-width: 1400px) 1290px, 100vw',
+    widths: [480, 640, 768, 1080, 1200, 1536, 2200],
+    sizes: '(min-width: 1232px) 1168px, (min-width: 768px) calc(100vw - 64px), calc(100vw - 36px)',
   },
   related: {
     widths: [320, 480, 640],

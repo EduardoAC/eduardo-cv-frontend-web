@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import ContactForm from "./ContactForm";
 import styles from "./Contact.module.scss";
-import Image from "next/image";
+import Image from "@/components/SiteImage";
 import { getSiteImageDimensions } from '@/lib/images/siteImageData';
 import { CONTACT_BACKGROUND_IMAGE_SIZES } from '@/lib/images/siteSizes';
 

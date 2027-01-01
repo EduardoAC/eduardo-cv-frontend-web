@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
+import Image from '@/components/SiteImage';
 import { BLOG_AUTHOR_PERSON_PATH } from '@/lib/blog/author';
 import { getSiteImageDimensions, getSiteImageEntry } from '@/lib/images/siteImageData';
 import {

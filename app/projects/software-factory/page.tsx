@@ -4,11 +4,12 @@ import Link from 'next/link';
 import { analyticsPath, caseStudyPath, entities, entityKinds, entityPath, executionPath, executionTitle, experiments, feature, improvementLink, improvementPath, improvements } from '@/lib/factory/evolution';
 import { compactTokens, featuredDate, featuredDelivery, featuredPrompts } from '@/lib/factory/featured-delivery';
 import { learningArticles, learningPath, learningSummary } from '@/content/factory/learning';
-import { EditorialCard, EditorialCards, EditorialNav, EditorialProse } from './FactoryEditorial';
+import { EditorialCard, EditorialCards, EditorialNav, factoryImageSizes, factoryImageSource } from './FactoryEditorial';
+import { EditorialProse } from './EditorialProse';
 import FeaturedCostChart, { type ChartRow } from './FeaturedCostChart';
 import { promptExecutions, promptSummaries } from '@/lib/factory/prompt-records';
 import FeaturedConsumption from './FeaturedConsumption';
-import { OverviewAverage, OverviewEvolution } from './AnalyticsDatasetViews';
+import { OverviewAverage, OverviewEvolution } from './OverviewDatasetViews';
 import LearningLoop from './LearningLoop';
 import styles from './Overview.module.scss';
 import FactoryImage from './FactoryImage';
@@ -155,7 +156,7 @@ export default function SoftwareFactoryPage() {
           <p>Improving the factory consumes resources. I record that investment and compare later accepted work against equivalent quality requirements. Savings are only established when the evidence supports them.</p>
         </EditorialProse>
         <article className={`${styles.panel} ${styles.story}`}>
-          {(cover || caseStudy?.image) && <FactoryImage image={cover ?? undefined} fallbackSrc={caseStudy?.image ?? undefined} alt={caseStudy?.imageAlt ?? ''} className={styles.storyImage} />}
+          {(cover || caseStudy?.image) && <FactoryImage image={cover ? factoryImageSource(cover, factoryImageSizes.story) : undefined} fallbackSrc={caseStudy?.image ?? undefined} alt={caseStudy?.imageAlt ?? ''} className={styles.storyImage} />}
           <div className={styles.storyBody}>
             <p className={styles.eyebrow}>Featured case study · {featuredDate}</p>
             <h3>{caseStudy?.title}</h3>
@@ -216,7 +217,8 @@ export default function SoftwareFactoryPage() {
         <EditorialCards className={styles.lessonCards}>
           {learningArticles.slice(1, 4).map((article) => <EditorialCard key={article.slug} title={article.title} href={learningPath(article.slug)}
             date={article.date} readingTime={article.readingTime} summary={learningSummary(article)} headingLevel={3} action="Read article"
-            image={article.coverImage?.contexts.card ?? undefined} imageFallbackSrc={article.image ?? undefined} imageAlt={article.imageAlt ?? undefined} />)}
+            image={article.coverImage?.contexts.card ?? undefined} imageSizes={factoryImageSizes.lessons}
+            imageFallbackSrc={article.image ?? undefined} imageAlt={article.imageAlt ?? undefined} />)}
         </EditorialCards>
         <Link className={styles.textAction} href={pagePath + '/learning'}>All engineering lessons</Link>
       </section>

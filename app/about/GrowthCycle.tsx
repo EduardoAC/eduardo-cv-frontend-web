@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import Image from '@/components/SiteImage';
 import styles from './About.module.scss';
 
 const diagramSizes = '(min-width: 1200px) 677px, (min-width: 1024px) 58vw, (min-width: 784px) 720px, calc(100vw - 2rem)';

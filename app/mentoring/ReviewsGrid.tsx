@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import type { PublicTestimonial } from '@/lib/mentoring/testimonials';
-import ReviewerAvatar from './ReviewerAvatar';
+import { getSiteImageProps } from '@/components/SiteImage';
+import ReviewerAvatar, { type AvatarImage } from './ReviewerAvatar';
 import TestimonialsArchive from './TestimonialsArchive';
 import { platformNames } from './data';
 import styles from './ReviewsGrid.module.scss';
@@ -19,13 +20,22 @@ function ReviewText({ text, languages }: Pick<PublicTestimonial, 'text' | 'langu
   );
 }
 
+function avatarImage({ portrait, legacyAvatar }: PublicTestimonial['author']): AvatarImage | undefined {
+  const src = portrait?.src ?? legacyAvatar;
+  if (!src) return undefined;
+  const width = portrait?.width ?? 56;
+  const height = portrait?.height ?? 56;
+  const image = getSiteImageProps({ src, width, height, alt: '', sizes: '52px', unoptimized: !portrait });
+  return { src: image.src, width, height, external: !portrait };
+}
+
 function ReviewCard({ review }: { review: PublicTestimonial }) {
   const { author, date, originalTags, rating, source } = review;
   const platform = platformNames[source.platform];
   return (
     <article className={styles.card} aria-labelledby={review.anchor + '-name'}>
       <header className={styles.author}>
-        <ReviewerAvatar {...author} />
+        <ReviewerAvatar name={author.name} image={avatarImage(author)} />
         <div>
           <h3 id={review.anchor + '-name'}>{author.name}</h3>
           {author.role && <p>{author.role}</p>}

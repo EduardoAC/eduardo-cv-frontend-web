@@ -1,6 +1,6 @@
-/* eslint-disable @next/next/no-img-element */
 import { Fragment, type CSSProperties, type ReactNode } from 'react';
 import Link from 'next/link';
+import EagerImage from '@/components/EagerImage';
 import { getMeaningfulTagHref } from '@/lib/blog/archive';
 import type { BlogPostMeta, BlogResponsiveImageContext } from '@/lib/blog/markdown';
 import Card from '../content/Card';
@@ -41,13 +41,15 @@ function BlogListItem({ post, isFirst, headingLevel }: { post: BlogPostMeta; isF
     href: getMeaningfulTagHref(tag) ?? undefined,
   }));
   const cardImage = getImageContext(post);
+  const CardImage = isFirst ? EagerImage : 'img';
 
   return (
     <Card className={card.card}>
       {(cardImage || post.image) && (
         <Link className={`snap-link ${card.coverLink}`} href={articleHref} aria-label={`Read blog post: ${post.title}`}>
           <div className={styles['blog-image-frame']} style={getImageFrameStyle(post)}>
-            <img
+            {/* EagerImage keeps the first card's preload hint out of the RSC payload. */}
+            <CardImage
               src={cardImage?.src ?? post.image}
               alt={post.imageAlt ?? post.title}
               className={styles['blog-image']}

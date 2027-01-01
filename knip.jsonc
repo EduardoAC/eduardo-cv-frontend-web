@@ -27,8 +27,6 @@
         "scripts/generate-frontend-profile-cards.js",
         // Read from disk by scripts/generate-sw.js.
         "service-worker/service-worker.template.js",
-        // Served from public/ and loaded by URL (lib/theme.ts).
-        "public/theme-init.js",
         // Declarations TypeScript resolves for side-effect style imports
         // (allowArbitraryExtensions with noUncheckedSideEffectImports).
         "{app,styles}/**/*.d.{scss,css}.ts",

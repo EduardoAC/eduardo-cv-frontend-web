@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import Image from 'next/image';
+import Image from '@/components/SiteImage';
 import { AUTHOR_NAME, AUTHOR_POSITIONING } from '@/lib/identity';
 import { appearanceFormat, appearances, familyLabels, formatLabel, getAppearanceById, talkPath } from '@/lib/speaker/appearances';
 import type { Appearance } from '@/lib/speaker/model';
