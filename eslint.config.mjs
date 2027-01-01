@@ -6,13 +6,7 @@ import oxlint from 'eslint-plugin-oxlint'
 
 export default defineConfig([
   {
-    ignores: [
-      '.next/**',
-      'dist/**',
-      'generated/**',
-      '.lostpixel/**',
-      'node_modules/**',
-    ],
+    ignores: ['.next/**', 'dist/**', 'generated/**', 'node_modules/**'],
   },
   ...nextVitals,
   ...nextTypescript,

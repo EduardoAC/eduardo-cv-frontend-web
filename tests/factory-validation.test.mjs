@@ -16,7 +16,6 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
-import { fileURLToPath } from 'node:url'
 import { setTimeout as delay } from 'node:timers/promises'
 
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
@@ -59,7 +58,6 @@ function checkout(t) {
   for (const name of [
     'test-groups.mjs',
     'run-tests.mjs',
-    'agent-session.mjs',
   ]) {
     copyFileSync(
       new URL(`../scripts/factory/${name}`, import.meta.url),
@@ -73,12 +71,9 @@ function checkout(t) {
     'validate:fast': 'node scripts/factory/validate.mjs fast',
     'validate:impacted': 'node scripts/factory/validate.mjs impacted',
     'validate:full': 'node scripts/factory/validate.mjs full',
-    'validate:visual': 'node scripts/factory/validate.mjs visual',
     test: 'node scripts/factory/validate.mjs tests',
     'test:integration': 'node gate.mjs test:integration',
     'test:factory': packageScripts['test:factory'],
-    serve: 'node gate.mjs serve',
-    'lost-pixel': 'node gate.mjs lost-pixel',
   })
   writeFileSync(
     join(root, 'package.json'),
@@ -97,10 +92,6 @@ const name = process.argv[2]
 appendFileSync('events.log', name + '\\n')
 if (name === 'build' || name === 'test:browser' || name === 'test:integration:node') {
   console.log(name + ' base ' + process.env.SPEAKER_BASE_REF)
-}
-if (name === 'serve') {
-  console.log('Accepting connections at http://0.0.0.0:30001')
-  setInterval(() => {}, 1000)
 }
 if (process.env.FAIL_GATE === name) {
   console.error('intentional gate failure: ' + name)
@@ -364,7 +355,6 @@ test('deployment profile runs mandatory checks and protects npm build lifecycles
       ['prebuild', 'build', 'postbuild', 'typecheck:app'].includes(name),
     )
   assert.deepEqual(phases, ['prebuild', 'build', 'postbuild', 'typecheck:app'])
-  assert.doesNotMatch(result.stdout, /START (visual preview|lost-pixel)/)
 })
 
 test('test discovery includes new nested tests and rejects empty groups and focus', (t) => {
@@ -433,7 +423,7 @@ test('focused fast validation rejects a UI test that the Node runner cannot run'
   assert.match(result.stderr, /Usage: run-tests/)
 })
 
-test('canonical test runs each behavioral group once without the opt-in visual gate', (t) => {
+test('canonical test runs each behavioral group once', (t) => {
   const fixture = checkout(t)
   const result = fixture.run('test')
   assert.equal(result.status, 0, result.stdout + result.stderr)
@@ -570,72 +560,6 @@ test('the CSP command reports inline hashes only after reading the export', (t) 
   assert.equal(result.status, 0, result.stderr)
   const expected = createHash('sha256').update(inline).digest('base64')
   assert.ok(result.stdout.includes(`'sha256-${expected}'`), result.stdout)
-})
-
-test('local full validation completes without the opt-in visual gate', (t) => {
-  const fixture = checkout(t)
-  const result = fixture.run('validate:full')
-  assert.equal(result.status, 0, result.stdout + result.stderr)
-  assert.match(result.stdout, complete)
-  assert.ok(!fixture.calls().includes('serve'))
-  assert.ok(!fixture.calls().includes('lost-pixel'))
-})
-
-// The suite itself can run inside an agent session, so each case sets every agent variable.
-const noAgent = {
-  CLAUDECODE: '',
-  CODEX_THREAD_ID: '',
-  AI_AGENT: '',
-  FACTORY_ALLOW_LOST_PIXEL: '',
-}
-
-for (const [session, env] of [
-  ['outside an agent session', noAgent],
-  [
-    'in an agent session the owner opted in',
-    { ...noAgent, CLAUDECODE: '1', FACTORY_ALLOW_LOST_PIXEL: '1' },
-  ],
-]) {
-  test(`the opt-in visual check ${session} rejects the wrong preview without rebuilding`, (t) => {
-    const fixture = checkout(t)
-    const result = fixture.run('validate:visual', [], env)
-    assertIncomplete(result, 1)
-    assert.match(result.stderr, /Visual preview bound port 30001/)
-    assert.deepEqual(fixture.calls(), ['serve'])
-  })
-}
-
-for (const agent of ['CLAUDECODE', 'CODEX_THREAD_ID', 'AI_AGENT']) {
-  test(`an AI agent session (${agent}) skips the visual check before starting a preview`, (t) => {
-    const fixture = checkout(t)
-    const result = fixture.run('validate:visual', [], {
-      ...noAgent,
-      [agent]: '1',
-    })
-    assert.equal(result.status, 0, result.stdout + result.stderr)
-    assert.match(result.stdout, /Skipped Lost Pixel in an AI agent session/)
-    assert.doesNotMatch(result.stdout, complete)
-    assert.deepEqual(fixture.calls(), [])
-    assert.equal(latest(fixture).status, 'skipped')
-  })
-}
-
-test('the Lost Pixel script skips in an AI agent session without launching it', () => {
-  const result = spawnSync(
-    process.execPath,
-    [
-      fileURLToPath(
-        new URL('../scripts/factory/lost-pixel.mjs', import.meta.url),
-      ),
-    ],
-    {
-      env: { ...process.env, ...noAgent, CLAUDECODE: '1' },
-      encoding: 'utf8',
-      timeout: 10000,
-    },
-  )
-  assert.equal(result.status, 0, result.stdout + result.stderr)
-  assert.match(result.stdout, /\[lost-pixel\] Skipped Lost Pixel/)
 })
 
 test(
