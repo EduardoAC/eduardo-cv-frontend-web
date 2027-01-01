@@ -135,9 +135,8 @@ const collectMetadataImages = async () => {
   const metadataAssets = [
     { source: '/favicon.ico', usage: 'favicon', file: 'app/layout.tsx + app/manifest.ts' },
     { source: '/images/profiles/apple-touch-icon-180x180.png', usage: 'apple-touch-icon', file: 'app/layout.tsx' },
-    { source: '/images/profiles/eduardo-aparicio-cardenes-homepage-490px.png', usage: 'home open graph', file: 'app/page.tsx' },
+    { source: '/images/eduardo-aparicio-cardenes-software-engineer.jpg', usage: 'home, contact and resume open graph', file: 'app/page.tsx + app/contact/page.tsx + app/resume/page.tsx' },
     { source: '/images/about-eduardo-hacktheviual-1280.jpg', usage: 'about open graph', file: 'app/about/page.tsx' },
-    { source: '/images/world-wide-map-optimized.svg', usage: 'contact open graph', file: 'app/contact/page.tsx' },
     { source: '/images/frontend/frontend-profile-v1-card.png', usage: 'frontend v1 open graph', file: 'app/frontend-profile/data.ts' },
     { source: '/images/frontend/frontend-profile-v2.png', usage: 'frontend v2 open graph', file: 'app/frontend-profile/data.ts' },
     { source: '/images/profiles/backend-profile-490px.webp', usage: 'backend profile open graph', file: 'lib/profile-data.ts' },
@@ -212,7 +211,6 @@ const main = async () => {
     '',
     '### High Priority',
     '',
-    '- The contact page still uses `/images/world-wide-map-optimized.svg` for Open Graph metadata. Runtime delivery is now rasterized, but social share art still needs dedicated follow-up.',
     `- Large source blog images still exist in the content library: ${largeBlogSources.length > 0 ? largeBlogSources.join(', ') : 'none above the current review threshold'}.`,
     '',
     '### Medium Priority',

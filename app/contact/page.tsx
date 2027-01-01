@@ -4,6 +4,7 @@ import styles from "./Contact.module.scss";
 import Image from "@/components/SiteImage";
 import { getSiteImageDimensions } from '@/lib/images/siteImageData';
 import { CONTACT_BACKGROUND_IMAGE_SIZES } from '@/lib/images/siteSizes';
+import { AUTHOR_NAME } from '@/lib/identity';
 
 const backgroundImageSrc = '/images/world-wide-map-optimized.svg';
 const backgroundImageDimensions = getSiteImageDimensions(backgroundImageSrc, { width: 940, height: 415 });
@@ -17,7 +18,13 @@ export async function generateMetadata(): Promise<Metadata> {
       "Get in touch with Eduardo Aparicio Cardenes for business inquiries, collaborations, or any questions.",
     openGraph: {
       url: '/contact',
-      images: [`${baseUrl}/images/world-wide-map-optimized.svg`],
+      // Social platforms reject SVG share images, so the contact page shares the homepage card.
+      images: [{
+        url: `${baseUrl}/images/eduardo-aparicio-cardenes-software-engineer.jpg`,
+        width: 1200,
+        height: 630,
+        alt: `${AUTHOR_NAME} smiling in a green polo, beside his name and the line "Software engineer, speaker and mentor."`,
+      }],
     },
   };
 }
