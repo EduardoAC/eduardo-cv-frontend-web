@@ -71,7 +71,7 @@ export default function MatrixExperience({ onExit }: MatrixExperienceProps) {
       return;
     }
     if (event.key !== 'Tab' || event.defaultPrevented) return;
-    const focusable = [...(dialogRef.current?.querySelectorAll<HTMLElement>('button, input') ?? [])];
+    const focusable = [...(dialogRef.current?.querySelectorAll<HTMLElement>('button, input, [tabindex="0"]') ?? [])];
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
     if (event.shiftKey && document.activeElement === first) {

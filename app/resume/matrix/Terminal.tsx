@@ -123,7 +123,8 @@ export default function Terminal({ city, reducedMotion, onResult, onExit, intro,
 
   return (
     <section className={styles.terminal} aria-label="Terminal" data-terminal>
-      <div ref={logRef} className={styles.log}>
+      {/* The log scrolls, so it takes focus: keyboard users can scroll back through it. */}
+      <div ref={logRef} className={styles.log} role="region" aria-label="Output" tabIndex={0}>
         {entries.map((entry, index) => {
           const current = index === entries.length - 1;
           const text = entry.lines.join('\n');

@@ -104,6 +104,11 @@
     max-block-size: 28vh;
     overflow-y: auto;
     overscroll-behavior: contain;
+
+    &:focus-visible {
+        outline: 2px solid var(--matrix-cyan);
+        outline-offset: 2px;
+    }
 }
 
 .entry + .entry {
