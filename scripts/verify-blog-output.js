@@ -2,6 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 const { readHtml } = require('./lib/exported-html');
 
 const {
@@ -57,16 +58,25 @@ const validateHtmlBudget = (routePath, htmlFilePath, warningBytes) => {
   }
 };
 
-const getPageAssetBytes = (html) =>
-  collectNextStaticAssetsFromHtml(html).reduce((totalSize, assetPath) => {
+// Approximate transfer size: scripts and stylesheets gzipped, fonts and other files as stored. Raw sizes counted
+// code that ships compressed, so every route sat over a raw budget and the warning stopped telling anything.
+const assetTransferBytes = new Map();
+const getAssetTransferBytes = (assetPath) => {
+  if (!assetTransferBytes.has(assetPath)) {
     const absoluteAssetPath = path.join(DIST_DIR, assetPath.replace(/^\//, ''));
+    const bytes = !fs.existsSync(absoluteAssetPath)
+      ? 0
+      : /\.(?:css|js)$/.test(assetPath)
+        ? zlib.gzipSync(fs.readFileSync(absoluteAssetPath)).length
+        : fs.statSync(absoluteAssetPath).size;
+    assetTransferBytes.set(assetPath, bytes);
+  }
 
-    if (!fs.existsSync(absoluteAssetPath)) {
-      return totalSize;
-    }
+  return assetTransferBytes.get(assetPath);
+};
 
-    return totalSize + fs.statSync(absoluteAssetPath).size;
-  }, 0);
+const getPageAssetBytes = (html) =>
+  collectNextStaticAssetsFromHtml(html).reduce((totalSize, assetPath) => totalSize + getAssetTransferBytes(assetPath), 0);
 
 const validateExportedArticle = (post, articleHtml, baseUrl, postArtifactsBySlug) => {
   const routePath = `/blog/${post.slug}`;
@@ -311,16 +321,16 @@ const main = () => {
       };
     }
 
-    if (assetBytes > blogConfig.performanceBudgets.pageAssetWarningBytes) {
+    if (assetBytes > blogConfig.performanceBudgets.pageAssetTransferWarningBytes) {
       addWarning(
-        `${routePath}: referenced blog route assets total ${formatBytes(assetBytes)}, above the warning threshold of ${formatBytes(blogConfig.performanceBudgets.pageAssetWarningBytes)}.`,
+        `${routePath}: referenced blog route assets transfer about ${formatBytes(assetBytes)} compressed, above the warning threshold of ${formatBytes(blogConfig.performanceBudgets.pageAssetTransferWarningBytes)}.`,
       );
     }
   }
 
   if (largestAssetBudget.routePath) {
     console.log(
-      `Largest referenced blog route asset total: ${largestAssetBudget.routePath} -> ${formatBytes(largestAssetBudget.bytes)}.`,
+      `Largest referenced blog route asset transfer (compressed): ${largestAssetBudget.routePath} -> ${formatBytes(largestAssetBudget.bytes)}.`,
     );
   }
 
