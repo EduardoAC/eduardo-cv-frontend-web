@@ -139,14 +139,18 @@
     "playwright-core": "1.65.1",
     "rollup": "^4.59.0",
     "serve-handler": "^6.1.7",
+    "ws": "^8.23.4",
     "gray-matter": {
-      "js-yaml": "3.15.2"
+      "js-yaml": "3.15.3"
     },
     "sass": {
       "immutable": "^5.2.1"
     },
     "html-to-text": {
       "htmlparser2": "$htmlparser2"
+    },
+    "@sentry/bundler-plugins": {
+      "glob": "^15.0.14"
     }
   },
   "allowScripts": {
