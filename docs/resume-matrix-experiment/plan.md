@@ -6,14 +6,16 @@ Approved by Eduardo on 1 January 2027. This file is the plan to follow phase by 
 
 | Phase | Status | Commit |
 |---|---|---|
-| 0 Set-up | Done | this file |
-| 1 Scaffolding | Next | |
-| 2 Model and commands | Pending | |
+| 0 Set-up | Done | a6a876c9 |
+| 1 Scaffolding | Done | 62c80e05, 91a352e3 |
+| 2 Model and commands | Next | |
 | 3 Sandfall | Pending | |
 | 4 City and terminal | Pending | |
 | 5 Hardening | Pending | |
 | 6 Independent review | Pending | |
 | 7 Learning and closeout | Pending | |
+
+Phase 1 note: the three.js stub already weighs about 135 KB gzipped across two vendor chunks; Phase 5 compares it against the finished scene and the `/resume` baseline.
 
 ## Context
 
