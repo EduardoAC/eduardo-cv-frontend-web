@@ -11,7 +11,9 @@ const sources = globSync('{app,components,styles/utilities}/**/*.{scss,css,tsx}'
 const artwork = globSync('{content/diagrams,public/images/about}/*.svg', { cwd: root }).sort();
 
 // Files that keep a cool literal on purpose, each with its reason.
-const allowed = new Map();
+const allowed = new Map([
+  ['app/resume/matrix/Matrix.module.scss', 'The opt-in Resume city keeps its own neon palette inside its black overlay (owner decision, 1 January 2027).'],
+]);
 
 function channels(literal) {
   const hex = literal.match(/^#([\da-f]{3}|[\da-f]{6})$/i);

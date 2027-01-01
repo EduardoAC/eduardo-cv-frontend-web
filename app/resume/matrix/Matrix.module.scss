@@ -1,32 +1,198 @@
+@use '../../../styles/utilities' as utilities;
 @use '../../../styles/utilities/editorial';
+@use '../../../styles/utilities/breakpoints' as bp;
 
 // The city is a self-contained scene: black, with its own neon palette scoped to this module.
+// This experiment deliberately sets aside the site rule that reserves hue for charts.
 .overlay {
     --matrix-ink: #00ff9c;
+    --matrix-dim: #7dd9b5;
+    --matrix-cyan: #00e5ff;
     --matrix-night: #000;
+    --matrix-panel: rgb(0 8 6 / 0.82);
+    --matrix-font: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
     position: fixed;
     inset: 0;
     // Above the sandfall stage (2000), which sits above the navbar.
     z-index: 2001;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
     background: var(--matrix-night);
     color: var(--matrix-ink);
+    font-family: var(--matrix-font);
+
+    // Faint scanlines over everything, for the CRT look.
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.03) 0 1px, transparent 1px 3px);
+        pointer-events: none;
+    }
 }
 
 .canvas {
+    position: absolute;
+    inset: 0;
     display: block;
     inline-size: 100%;
     block-size: 100%;
+    touch-action: none;
 }
 
-.exit {
+.bar {
+    position: relative;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem var(--page-gutter, 1rem);
+    pointer-events: none;
+
+    > * {
+        pointer-events: auto;
+    }
+}
+
+.title {
+    margin: 0;
+    color: var(--matrix-cyan);
+    font-size: var(--font-size-meta);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+
+.exit,
+.chips button {
     @include editorial.control;
 
-    position: absolute;
-    inset-block-start: 1rem;
-    inset-inline-end: 1rem;
     border-color: var(--matrix-ink);
     background: var(--matrix-night);
     color: var(--matrix-ink);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: var(--matrix-font);
+
+    &:hover:not(:disabled) {
+        background: var(--matrix-ink);
+        border-color: var(--matrix-ink);
+        color: var(--matrix-night);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--matrix-cyan);
+        outline-offset: 2px;
+    }
+}
+
+.terminal {
+    position: relative;
+    grid-row: 3;
+    display: grid;
+    gap: 0.5rem;
+    max-block-size: 45vh;
+    padding: 0.75rem var(--page-gutter, 1rem) 1rem;
+    background: var(--matrix-panel);
+    border-block-start: 1px solid var(--matrix-ink);
+    box-shadow: 0 -0.5rem 2rem rgb(0 255 156 / 0.12);
+    font-size: var(--font-size-meta);
+    line-height: 1.5;
+}
+
+.log {
+    min-block-size: 0;
+    max-block-size: 28vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.entry + .entry {
+    margin-block-start: 0.6rem;
+}
+
+.echo,
+.output {
+    margin: 0;
+    font: inherit;
+}
+
+.output {
+    color: var(--matrix-dim);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    text-shadow: 0 0 0.4rem rgb(0 255 156 / 0.35);
+}
+
+.prompt {
+    color: var(--matrix-cyan);
+    white-space: nowrap;
+}
+
+.cursor {
+    display: inline-block;
+    inline-size: 0.55em;
+    block-size: 1.1em;
+    margin-inline-start: 0.1em;
+    vertical-align: text-bottom;
+    background: var(--matrix-ink);
+}
+
+.chips {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    button {
+        flex: none;
+    }
+}
+
+.prompt_line {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.input {
+    flex: 1;
+    min-inline-size: 0;
+    min-block-size: 2.75rem;
+    padding: 0 0.25rem;
+    border: 0;
+    border-block-end: 1px solid rgb(0 255 156 / 0.4);
+    background: transparent;
+    color: var(--matrix-ink);
+    caret-color: var(--matrix-ink);
+    font: inherit;
+    // 16px keeps iOS from zooming the page when the field takes focus.
+    font-size: var(--font-size-card-body);
+
+    &:focus-visible {
+        outline: none;
+        border-block-end-color: var(--matrix-cyan);
+    }
+}
+
+.visually_hidden {
+    @include utilities.visually-hidden;
+}
+
+@include bp.up(md) {
+    .terminal {
+        max-block-size: 38vh;
+        font-size: var(--font-size-card-body);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .cursor {
+        animation: blink 1s steps(1) infinite;
+    }
+}
+
+@keyframes blink {
+    50% {
+        opacity: 0;
+    }
 }

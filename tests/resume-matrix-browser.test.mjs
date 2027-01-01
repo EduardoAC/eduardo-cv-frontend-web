@@ -155,3 +155,21 @@ test('with reduced motion the page fades to black instead of falling', async (t)
   await dialog.waitFor({ state: 'detached' });
   assert.equal((await stageState(page)).stages, 0);
 });
+
+test('the terminal flies to a company and prints its record', async (t) => {
+  const origin = await preview(t);
+  const { page } = await openPage(t, origin, { reducedMotion: 'reduce' });
+  await page.goto(origin + '/resume?explore=thematrix');
+  const dialog = page.getByRole('dialog', { name: 'Resume city' });
+  await dialog.waitFor();
+  const input = page.getByRole('textbox', { name: /Command/ });
+  assert.equal(await input.evaluate((node) => node === document.activeElement), true, 'the terminal takes focus');
+  assert.equal(await dialog.locator('canvas').count(), 1);
+  await input.fill('zalando');
+  await input.press('Enter');
+  await page.waitForFunction(() => [...document.querySelectorAll('[role="dialog"] pre')].some((node) => node.textContent.includes('ACCESS GRANTED: ZALANDO')));
+  await input.fill('exit');
+  await input.press('Enter');
+  await dialog.waitFor({ state: 'detached' });
+  assert.equal(new URL(page.url()).searchParams.has('explore'), false);
+});

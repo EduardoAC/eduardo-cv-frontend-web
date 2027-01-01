@@ -48,9 +48,9 @@ function describe(building: Building) {
   ];
 }
 
+// No column padding: on a phone the terminal wraps, and padded columns break apart.
 function listing(buildings: Building[]) {
-  const width = Math.max(...buildings.map(({ handle }) => handle.length));
-  return buildings.map((building) => `  ${building.handle.padEnd(width)}  ${building.company}`);
+  return buildings.map(({ handle, company }) => `  ${handle}: ${company}`);
 }
 
 // Buildings whose names match what was typed: an exact alias wins; otherwise any alias, or any
