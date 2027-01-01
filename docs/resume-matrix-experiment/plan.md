@@ -11,9 +11,11 @@ Approved by Eduardo on 1 January 2027. This file is the plan to follow phase by 
 | 2 Model and commands | Done | d8acdb6b |
 | 3 Sandfall | Done | 8407c048 |
 | 4 City and terminal | Done | 2a0f4739 |
-| 5 Hardening | Next | |
-| 6 Independent review | Pending | |
+| 5 Hardening | Done | d498adbe, 96333f7a, a6331655 |
+| 6 Independent review | Next | |
 | 7 Learning and closeout | Pending | |
+
+Phase 5 note: against an `origin/main` build, `/resume` startup grows by 1.0 KB of JavaScript, 0.18 KB of CSS and 42 B of HTML (Brotli). The city CSS ships in its own lazy stylesheet. axe found the scrolling terminal log unreachable by keyboard, now fixed; the light theme showed the navbar through the fall, now covered.
 
 Phase 4 note: clicks on a tower reach the terminal through an imperative `run` handle rather than an effect, which the React hooks lint forbids. The colour gate's `allowed` map lists `Matrix.module.scss` with the owner decision as its reason. The city chunk is about 13 KB gzipped, plus three.js at about 138 KB.
 
