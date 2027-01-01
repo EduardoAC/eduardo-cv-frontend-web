@@ -1,7 +1,10 @@
 import Image from '@/components/SiteImage';
 import { EXPERIENCE_LOGO_IMAGE_SIZES } from '@/lib/images/siteSizes';
 import Link from 'next/link';
+import { firstStatement, roleId } from './roleText';
 import styles from './MyExperience.module.scss';
+
+export { roleId };
 
 // Stored descriptions open external links in a new tab; say so to assistive technology.
 const NEW_TAB_LINK = /(<a\b[^>]*target="_blank"[^>]*>)([\s\S]*?)<\/a>/g;
@@ -13,28 +16,6 @@ function withSlashBreaks(text: string) {
 
 export function announceNewTabLinks(html: string) {
   return html.replace(NEW_TAB_LINK, `$1$2<span class="${styles.visually_hidden}"> (opens in a new tab)</span></a>`);
-}
-
-// Roles without curated highlights fall back to the first statement of their own description.
-export function firstStatement(html: string) {
-  const first = html.match(/<li>([\s\S]*?)<\/li>/)?.[1] ?? html;
-  const text = first
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .replace(/\s+([.,;:!?])/g, '$1')
-    .trim();
-  const sentence = text.match(/^[\s\S]*?[.!?](?=\s|$)/)?.[0] ?? text;
-  return sentence.length > 240 ? `${sentence.slice(0, 237).replace(/\s\S*$/, '')}…` : sentence;
-}
-
-// A stable anchor for each role, so a link can point at it.
-export function roleId({ company, position }: { company: string; position: string }) {
-  return (company || position)
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
 }
 
 interface ExperienceBlockProps {
