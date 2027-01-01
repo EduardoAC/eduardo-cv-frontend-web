@@ -10,6 +10,7 @@ type Period = keyof typeof periods;
 type Measure = 'tokens' | 'estimatedCost' | 'activity';
 const labels = { tokens: 'Mean tokens', estimatedCost: 'Mean estimated cost', activity: 'Recorded invocations' };
 const format = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 });
+const whole = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 });
 // Axis ticks use compact whole numbers ("14.3M") so they fit the fixed axis column.
 const tick = new Intl.NumberFormat('en-GB', { notation: 'compact', maximumFractionDigits: 1 });
 // A word unit names the missing value ("Tokens unavailable"). Abbreviated units are named in words, and a currency
@@ -25,6 +26,13 @@ export function amount(value: unknown, unit = '') {
   if (number === null) return missing(unit);
   if (unit === 'ms') return signed(formatDuration(number));
   return signed(format.format(number)) + (unit ? ' ' + unit : '');
+}
+
+// The summary sentence reads a mean or a change in tokens as whole tokens. The exact values table keeps the
+// decimals, so each mean still reconciles with its period total.
+export function summaryAmount(value: unknown, unit = '') {
+  const number = finite(value);
+  return unit === 'tokens' && number !== null ? signed(whole.format(number)) + ' tokens' : amount(value, unit);
 }
 
 export function count(value: unknown, singular: string, plural = singular + 's') {
@@ -110,9 +118,9 @@ export default function AnalyticsDatasetChart({ payload, historical = false, cap
       {!capability && points.length > 0 && <p>{amount(totalMeasured)} measured out of {count(totalTracked, 'tracked prompt')} in these periods.</p>}
       <p className={!last && known.length === 0 ? styles.visuallyHidden : undefined}>{!last ? 'No measured values for these filters.'
         : capability === 'activity' ? count(last.calls, 'invocation') + ' in the latest period'
-        : <>{amount(last.value, last.unit)} in the latest measured period.
+        : <>{summaryAmount(last.value, last.unit)} in the latest measured period.
           {' '}{amount(last.measured)} of {amount(last.tracked)} measured.
-          {change !== null && <> Change from previous measured period {amount(change, last.unit)}
+          {change !== null && <> Change from previous measured period {summaryAmount(change, last.unit)}
             {before && before.value !== null && before.value > 0 ? ' (' + amount(100 * change / before.value) + '%)' : ''}.</>}</>}</p>
     </div>
     <details className={styles.disclosure}>
