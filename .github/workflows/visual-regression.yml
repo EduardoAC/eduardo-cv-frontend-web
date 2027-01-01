@@ -4,6 +4,11 @@ on:
   pull_request:
     branches: [ main, develop ]
 
+# A new push to the pull request replaces its older run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 # CI logs are read by people, so stream full validation and test output.
 env:
   FACTORY_VALIDATION_VERBOSE: '1'
