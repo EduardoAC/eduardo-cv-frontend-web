@@ -59,6 +59,16 @@ jobs:
     - name: Install Playwright browsers
       run: npx playwright install --with-deps
 
+    # Restore only: the main deploy saves this cache, so pull requests never write one.
+    - name: Restore the Next.js build cache
+      uses: actions/cache/restore@v6
+      with:
+        path: |
+          .next/cache
+          !.next/cache/.tsbuildinfo
+        key: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json', '.nvmrc') }}-${{ github.sha }}
+        restore-keys: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json', '.nvmrc') }}-
+
     - name: Build the configured Worker export
       run: npm --ignore-scripts=false run build
       env:

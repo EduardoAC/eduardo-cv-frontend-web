@@ -60,6 +60,17 @@ jobs:
       - name: Test UI integration
         run: npm run test:integration:ui
 
+      # Main saves the Next.js compiler cache after each successful deploy, and pull requests
+      # restore it. Next's incremental type-check state stays out, so every build checks types in full.
+      - name: Cache the Next.js build
+        uses: actions/cache@v6
+        with:
+          path: |
+            .next/cache
+            !.next/cache/.tsbuildinfo
+          key: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json', '.nvmrc') }}-${{ github.sha }}
+          restore-keys: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json', '.nvmrc') }}-
+
       - name: Build the deployment export
         run: npm --ignore-scripts=false run build
         env:
