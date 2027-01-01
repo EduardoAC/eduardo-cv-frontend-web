@@ -82,6 +82,12 @@ jobs:
           SPEAKER_BASE_REF: HEAD^1
           NEXT_PUBLIC_EMAIL_WORKER_URL: ${{ secrets.NEXT_PUBLIC_EMAIL_WORKER_URL }}
 
+      # Export contracts need only the build, so they run while the browser checks do.
+      - name: Start export and integration contracts
+        run: node scripts/factory/ci-gate.mjs start test:integration:node npm run test:integration:node
+        env:
+          SPEAKER_BASE_REF: HEAD^1
+
       - name: Install Chromium for speaking checks
         run: node scripts/factory/ci-gate.mjs wait chromium
 
@@ -94,9 +100,7 @@ jobs:
           SPEAKER_BASE_REF: HEAD^1
 
       - name: Test export and integration contracts
-        run: npm run test:integration:node
-        env:
-          SPEAKER_BASE_REF: HEAD^1
+        run: node scripts/factory/ci-gate.mjs wait test:integration:node
 
       - name: Test SEO contracts
         run: npm run test:seo

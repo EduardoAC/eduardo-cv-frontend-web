@@ -90,6 +90,12 @@ jobs:
         SPEAKER_BASE_REF: HEAD^1
         NEXT_PUBLIC_CONTACT_ENDPOINT: ''
 
+    # Export contracts need only the build, so they run while the browser checks do.
+    - name: Start export and integration contracts
+      run: node scripts/factory/ci-gate.mjs start test:integration:node npm run test:integration:node
+      env:
+        SPEAKER_BASE_REF: HEAD^1
+
     - name: Typecheck application and generated route types
       run: npm run typecheck:app
 
@@ -101,9 +107,7 @@ jobs:
         SPEAKER_SCREENSHOT_DIR: ${{ runner.temp }}/speaker-screenshots
 
     - name: Test export and integration contracts
-      run: npm run test:integration:node
-      env:
-        SPEAKER_BASE_REF: HEAD^1
+      run: node scripts/factory/ci-gate.mjs wait test:integration:node
 
     - name: Test SEO contracts
       run: npm run test:seo
