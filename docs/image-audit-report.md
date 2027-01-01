@@ -13,7 +13,6 @@
 
 ### High Priority
 
-- The contact page still uses `/images/world-wide-map-optimized.svg` for Open Graph metadata. Runtime delivery is now rasterized, but social share art still needs dedicated follow-up.
 - Large source blog images still exist in the content library: Chrome Extensions: Effective Unit Testing with jest-chrome (868.0 KB), Leveraging Metrics to Communicate Business Value (705.2 KB), Mitigating Cache Poisoning in AWS CloudFront: A Frontend Engineer's Guide (979.7 KB), Outside-In Testing Strategy: Building Confidence for Continuous Deployment - Part 1 (746.2 KB), Testing Payment Flows with Outside-In Testing: A Practical Integration Testing Case Study - Part 2 (768.4 KB).
 
 ### Medium Priority
@@ -120,9 +119,8 @@
 | --- | --- | --- | --- | --- | --- |
 | favicon | /favicon.ico | app/layout.tsx + app/manifest.ts | 32x32 | png | 4.9 KB |
 | apple-touch-icon | /images/profiles/apple-touch-icon-180x180.png | app/layout.tsx | 180x180 | png | 58.0 KB |
-| home open graph | /images/profiles/eduardo-aparicio-cardenes-homepage-490px.png | app/page.tsx | 490x735 | png | 433.1 KB |
+| home, contact and resume open graph | /images/eduardo-aparicio-cardenes-software-engineer.jpg | app/page.tsx + app/contact/page.tsx + app/resume/page.tsx | 1200x630 | jpeg | 182.9 KB |
 | about open graph | /images/about-eduardo-hacktheviual-1280.jpg | app/about/page.tsx | 1280x853 | jpeg | 122.4 KB |
-| contact open graph | /images/world-wide-map-optimized.svg | app/contact/page.tsx | 940x415 | svg | 1.45 MB |
 | frontend v1 open graph | /images/frontend/frontend-profile-v1-card.png | app/frontend-profile/data.ts | 1200x630 | png | 77.5 KB |
 | frontend v2 open graph | /images/frontend/frontend-profile-v2.png | app/frontend-profile/data.ts | 1536x1024 | png | 1006.2 KB |
 | backend profile open graph | /images/profiles/backend-profile-490px.webp | lib/profile-data.ts | 490x490 | webp | 87.6 KB |
