@@ -46,12 +46,12 @@ export default function ExploreMatrixButton() {
   const [failed, setFailed] = useState(false);
 
   const open = () => {
+    // A second press before the page has fallen away must not add another history entry.
+    if (currentMode() === 'open') return;
     const url = new URL(window.location.href);
     url.searchParams.set(PARAM, VALUE);
     window.history.pushState(window.history.state, '', url);
     pushedRef.current = true;
-    setFailed(false);
-    setDrained(false);
     notify();
   };
 
@@ -97,6 +97,9 @@ export default function ExploreMatrixButton() {
       restoreRef.current?.();
       restoreRef.current = null;
       setExperience(null);
+      // Reset here, not in open(): Forward can reopen the mode without a click.
+      setDrained(false);
+      setFailed(false);
       button?.focus({ preventScroll: true });
     };
   }, [mode]);

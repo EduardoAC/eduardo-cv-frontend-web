@@ -242,3 +242,49 @@ test('leaving the city returns the reader to where they were on the page', async
   await page.waitForFunction(() => !document.querySelector('[data-sandfall]'));
   assert.equal(await page.evaluate(() => window.scrollY), before);
 });
+
+// Regressions from the independent review, 1 January 2027.
+test('Escape still leaves after a chip replaces itself or the city is clicked', async (t) => {
+  const origin = await preview(t);
+  const { page } = await openPage(t, origin, { reducedMotion: 'reduce' });
+  const dialog = page.getByRole('dialog', { name: 'Resume city' });
+  for (const action of ['chip', 'canvas']) {
+    await page.goto(origin + '/resume?explore=thematrix');
+    await dialog.waitFor();
+    if (action === 'chip') await page.getByRole('button', { name: 'ls' }).click();
+    else await dialog.locator('canvas').click({ position: { x: 20, y: 120 } });
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'matrix-command', `${action} keeps focus in the terminal`);
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'detached' });
+  }
+});
+
+test('a double press adds one history entry, so one Escape leaves', async (t) => {
+  const origin = await preview(t);
+  const { page } = await openPage(t, origin, { reducedMotion: 'reduce' });
+  await page.goto(origin + '/resume', { waitUntil: 'networkidle' });
+  const button = page.getByRole('button', { name: 'Enter the matrix' });
+  const entries = await page.evaluate(() => history.length);
+  await button.dblclick();
+  const dialog = page.getByRole('dialog', { name: 'Resume city' });
+  await dialog.waitFor();
+  assert.equal(await page.evaluate(() => history.length), entries + 1);
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'detached' });
+  assert.equal(new URL(page.url()).searchParams.has('explore'), false);
+});
+
+test('Forward into the city plays the fall again rather than the waiting screen', async (t) => {
+  const origin = await preview(t);
+  const { page } = await openPage(t, origin);
+  await enter(page, origin);
+  const dialog = page.getByRole('dialog', { name: 'Resume city' });
+  await dialog.waitFor();
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'detached' });
+  await page.waitForFunction(() => !document.querySelector('[data-sandfall]'));
+  await page.goForward();
+  await page.waitForSelector('[data-sandfall]', { state: 'attached' });
+  assert.equal(await page.locator('[class*="matrix_loading"]').count(), 0, 'the fall is not covered');
+  await dialog.waitFor();
+});

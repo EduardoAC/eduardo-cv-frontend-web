@@ -1,6 +1,6 @@
 'use client';
 
-import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { experienceList } from '../data';
 import { buildCity } from './cityModel';
 import type { CommandResult } from './commands';
@@ -32,7 +32,10 @@ export default function MatrixExperience({ onExit }: MatrixExperienceProps) {
   // Whether the browser could draw the city; checked before the terminal prints its greeting.
   const [webgl] = useState(() => {
     const probe = document.createElement('canvas');
-    return Boolean(probe.getContext('webgl2') ?? probe.getContext('webgl'));
+    const context = probe.getContext('webgl2') ?? probe.getContext('webgl');
+    // Release the probe at once: browsers cap live WebGL contexts.
+    context?.getExtension('WEBGL_lose_context')?.loseContext();
+    return Boolean(context);
   });
   const terminalRef = useRef<TerminalHandle>(null);
 
@@ -63,29 +66,40 @@ export default function MatrixExperience({ onExit }: MatrixExperienceProps) {
     if (result.kind === 'show' || result.kind === 'year' || result.kind === 'list') sceneRef.current?.focus(result.kind === 'list' ? [] : result.focus);
   }, []);
 
-  // Escape leaves; Tab stays inside the dialog.
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      onExit();
-      return;
-    }
-    if (event.key !== 'Tab' || event.defaultPrevented) return;
-    const focusable = [...(dialogRef.current?.querySelectorAll<HTMLElement>('button, input, [tabindex="0"]') ?? [])];
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last?.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first?.focus();
-    }
-  };
+  // Escape leaves and Tab stays inside the dialog, wherever focus is: on the document, because a
+  // replaced chip or a click on the canvas can drop focus to <body>.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onExit();
+        return;
+      }
+      if (event.key !== 'Tab' || event.defaultPrevented) return;
+      const dialog = dialogRef.current;
+      const focusable = [...(dialog?.querySelectorAll<HTMLElement>('button, input, [tabindex="0"]') ?? [])];
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (!dialog?.contains(active)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first)?.focus();
+      } else if (event.shiftKey && active === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [onExit]);
 
   return (
-    <div ref={dialogRef} className={styles.overlay} role="dialog" aria-modal="true" aria-label="Resume city" onKeyDown={onKeyDown}>
-      <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
+    <div ref={dialogRef} className={styles.overlay} role="dialog" aria-modal="true" aria-label="Resume city">
+      {/* Pressing on the city keeps focus in the terminal rather than dropping it to <body>. */}
+      <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" onMouseDown={(event) => event.preventDefault()} />
       <header className={styles.bar}>
         <p className={styles.title}>Resume city</p>
         <button type="button" className={styles.exit} onClick={onExit}>

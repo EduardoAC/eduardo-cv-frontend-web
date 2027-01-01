@@ -40,7 +40,9 @@ export default function Terminal({ city, reducedMotion, onResult, onExit, intro,
   // How many characters of the last entry are on screen; Infinity once it has finished typing.
   const [shown, setShown] = useState(reducedMotion ? Infinity : 0);
   const [value, setValue] = useState('');
-  const [announcement, setAnnouncement] = useState(intro.join('\n'));
+  // The count makes a repeated reply a change, so screen readers announce it again.
+  const [announcement, setAnnouncement] = useState({ text: intro.join('\n'), count: 0 });
+  const inputRef = useRef<HTMLInputElement>(null);
   const [chips, setChips] = useState<string[]>(BASE_CHIPS);
   const history = useRef<string[]>([]);
   const historyIndex = useRef(0);
@@ -84,19 +86,29 @@ export default function Terminal({ city, reducedMotion, onResult, onExit, intro,
       if (result.kind === 'clear') {
         setEntries([]);
         setShown(Infinity);
-        setAnnouncement('Screen cleared.');
+        setAnnouncement((current) => ({ text: 'Screen cleared.', count: current.count + 1 }));
         return;
       }
       setEntries((current) => [...current, { id: nextId++, input, lines: result.lines }]);
       setShown(reducedMotion ? Infinity : 0);
-      setAnnouncement(result.lines.join('\n'));
+      setAnnouncement((current) => ({ text: result.lines.join('\n'), count: current.count + 1 }));
       const handles = result.focus.map((id) => city.find((building) => building.id === id)?.handle).filter((handle): handle is string => Boolean(handle));
       setChips(result.kind === 'list' || result.kind === 'year' ? handles : BASE_CHIPS);
     },
     [city, onExit, onResult, reducedMotion],
   );
 
-  useImperativeHandle(ref, () => ({ run: execute }), [execute]);
+  // A chip or a tower runs a command and hands focus back to the input, since the chip that had
+  // focus may be replaced by the reply.
+  const runAndFocus = useCallback(
+    (input: string) => {
+      execute(input);
+      inputRef.current?.focus({ preventScroll: true });
+    },
+    [execute],
+  );
+
+  useImperativeHandle(ref, () => ({ run: runAndFocus }), [runAndFocus]);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -145,12 +157,13 @@ export default function Terminal({ city, reducedMotion, onResult, onExit, intro,
         })}
       </div>
       <p className={styles.visually_hidden} aria-live="polite">
-        {announcement}
+        {announcement.text}
+        {announcement.count % 2 ? '\u00a0' : ''}
       </p>
       {chips.length > 0 && (
         <div className={styles.chips} role="group" aria-label="Suggested commands">
           {chips.map((chip) => (
-            <button key={chip} type="button" onClick={() => execute(chip)}>
+            <button key={chip} type="button" onClick={() => runAndFocus(chip)}>
               {chip}
             </button>
           ))}
@@ -162,6 +175,7 @@ export default function Terminal({ city, reducedMotion, onResult, onExit, intro,
           <span className={styles.visually_hidden}> Command</span>
         </label>
         <input
+          ref={inputRef}
           id="matrix-command"
           className={styles.input}
           value={value}
