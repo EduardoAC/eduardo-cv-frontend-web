@@ -35,11 +35,15 @@ function responseUsage(responses) {
 
 // Cost is estimated per request, and only from an approved rate card for the exact provider, served model
 // and service tier. Without one the estimate stays null with the reason "No approved rate evidence".
+export function priceResponse(response, cards) {
+  return response.usage ? estimateRequest({ provider: 'anthropic', served_model: response.model, tier: response.tier,
+    observed_at: response.at, usage: response.usage,
+    cache_write_1h_input_tokens: response.raw?.cache_creation?.ephemeral_1h_input_tokens ?? 0 }, cards) : null;
+}
+
 function priced(responses, cards) {
   return [...responses.values()].map((response) => ({ model: response.model, usage: response.usage,
-    estimate: response.usage ? estimateRequest({ provider: 'anthropic', served_model: response.model, tier: response.tier,
-      observed_at: response.at, usage: response.usage,
-      cache_write_1h_input_tokens: response.raw?.cache_creation?.ephemeral_1h_input_tokens ?? 0 }, cards) : null }));
+    estimate: priceResponse(response, cards) }));
 }
 
 function scopeCost(modelUsage) {
@@ -70,12 +74,14 @@ const LIVE_SUBMIT_MS = 60_000;
 // Harness turns (task notifications, subagent and peer messages, system reminders) fold into the owner's prompt;
 // the result carries the session and `folded` (each folded native promptId to the native prompt that took its work).
 export function claudeRecords({ transcriptPath, terminalPrompt = null, capture = 'automatic', receipts = [], cards = [],
-  submits = [] }) {
+  submits = [], traces: withTraces = true }) {
   const { session, prompts, folded = new Map() } = parseTranscript(fs.readFileSync(transcriptPath, 'utf8'));
   if (!session) return Object.assign([], { session: null, folded });
   // A Stop names the turn that just ended; when that turn was folded, the owner's prompt is the terminal one.
   const terminal = folded.get(terminalPrompt) ?? terminalPrompt;
   const records = claudePromptRecords({ transcriptPath, terminalPrompt: terminal, capture, receipts, cards, submits, session, prompts });
+  // A reader that needs only each stream's own requests (the closeout) skips the trace build.
+  if (!withTraces) return Object.assign(records.map(({ traceInput, ...record }) => record), { session, folded });
   // One CLI call builds every prompt's trace; a prompt whose trace fails throws here, as before.
   const traces = tracesFromClaudePrompts(records.map((record) => record.traceInput));
   return Object.assign(records.map(({ traceInput, ...record }, i) => ({ ...record, trace: batchItem(traces[i]) })), { session, folded });
@@ -181,6 +187,8 @@ function claudePromptRecords({ transcriptPath, terminalPrompt, capture, receipts
     const modelUsage = modelUsageFromRequests(priced(prompt.responses, cards));
     const invocations = [];
     const traceAgents = [];
+    // Each stream's own native requests and tool starts, by native agent ID: the closeout reads these.
+    const nativeAgents = [];
     const promptTools = [];
     for (const tool of prompt.tools.values()) {
       if (tool.agentType !== null || ['Agent', 'Task'].includes(tool.name)) continue;
@@ -212,6 +220,7 @@ function claudePromptRecords({ transcriptPath, terminalPrompt, capture, receipts
         invocations.push(record);
         agentTools.push(traceTool(record));
       }
+      nativeAgents.push({ agent: sub.agent, responses: [...responses], tools: tools.map((tool) => tool.started) });
       traceAgents.push({ id: agentId, capability: slug(sub.type) || null, started, finished: sub.finished ? finishedAt : null,
         outcome: agent.outcome, responses: [...responses.values()], tools: agentTools });
     }
@@ -236,7 +245,9 @@ function claudePromptRecords({ transcriptPath, terminalPrompt, capture, receipts
     const traceInput = { id, session, started: prompt.started, finished: document.finished,
       cutoff: prompt.last, outcome, configuredModel: prompt.configuredModel, effort: prompt.effort,
       responses: [...prompt.responses.values()], tools: promptTools, agents: traceAgents };
-    return { document, invocations, digest, observedLive, nativePrompt: prompt.id, traceInput };
+    const native = { responses: [...prompt.responses], tools: [...prompt.tools.values()].map((tool) => tool.started),
+      agents: nativeAgents };
+    return { document, invocations, digest, observedLive, nativePrompt: prompt.id, native, traceInput };
   });
 }
 
