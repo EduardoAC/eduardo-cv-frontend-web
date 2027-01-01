@@ -10,10 +10,12 @@ Approved by Eduardo on 1 January 2027. This file is the plan to follow phase by 
 | 1 Scaffolding | Done | 62c80e05, 91a352e3 |
 | 2 Model and commands | Done | d8acdb6b |
 | 3 Sandfall | Done | 8407c048 |
-| 4 City and terminal | Next | |
-| 5 Hardening | Pending | |
+| 4 City and terminal | Done | 2a0f4739 |
+| 5 Hardening | Next | |
 | 6 Independent review | Pending | |
 | 7 Learning and closeout | Pending | |
+
+Phase 4 note: clicks on a tower reach the terminal through an imperative `run` handle rather than an effect, which the React hooks lint forbids. The colour gate's `allowed` map lists `Matrix.module.scss` with the owner decision as its reason. The city chunk is about 13 KB gzipped, plus three.js at about 138 KB.
 
 Phase 3 note: the sandfall sets its styles through the CSSOM, so it needs no `Sandfall.module.scss`; its chunk is about 6.6 KB. Overlays render into `<body>` through a portal because the fall hides `<main>`.
 
