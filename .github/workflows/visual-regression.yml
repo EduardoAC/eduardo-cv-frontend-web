@@ -8,9 +8,11 @@ on:
 env:
   FACTORY_VALIDATION_VERBOSE: '1'
 
+# The three jobs run in parallel. Only the two build jobs need a browser, and
+# each job builds its own export, so no job waits for another.
 jobs:
-  visual-regression:
-    # Keep the runner on a release supported by the pinned Playwright version.
+  checks:
+    name: Static checks and unit tests
     runs-on: ubuntu-24.04
 
     steps:
@@ -19,25 +21,8 @@ jobs:
       with:
         fetch-depth: 2
 
-    - name: Setup Node.js
-      uses: actions/setup-node@v7.1.0
-      with:
-        node-version-file: ".nvmrc"
-        cache: 'npm'
-
-    - name: Verify Node.js and npm versions
-      # npm must honour min-release-age from .npmrc; older bundled npm ignores it.
-      run: |
-        echo "node $(node -v), npm $(npm -v)"
-        test "$(node -v)" = "v$(cat .nvmrc)"
-        test "$(npm config get min-release-age)" = "30"
-
-    - name: Install dependencies
-      run: npm ci
-
-    # Browser tests launch headless Chromium only. Install it while the checks and builds run.
-    - name: Start installing Chromium
-      run: node scripts/factory/ci-gate.mjs start chromium npx playwright install --with-deps --only-shell chromium
+    - name: Set up the project
+      uses: ./.github/actions/setup-project
 
     - name: Check formatting
       run: npm run format:check
@@ -59,6 +44,24 @@ jobs:
 
     - name: Test UI integration
       run: npm run test:integration:ui
+
+  worker-smoke:
+    name: Configured Worker export
+    # Keep the runner on a release supported by the pinned Playwright version.
+    runs-on: ubuntu-24.04
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v7
+      with:
+        fetch-depth: 2
+
+    - name: Set up the project
+      uses: ./.github/actions/setup-project
+
+    # Browser tests launch headless Chromium only. Install it while the build runs.
+    - name: Start installing Chromium
+      run: node scripts/factory/ci-gate.mjs start chromium npx playwright install --with-deps --only-shell chromium
 
     # Restore only: the main deploy saves this cache, so pull requests never write one.
     - name: Restore the Next.js build cache
@@ -84,6 +87,34 @@ jobs:
       env:
         SPEAKER_EXPECTED_EMAIL_WORKER_URL: https://contact-worker.example.test/
 
+  export:
+    name: Pull request export
+    # Keep the runner on a release supported by the pinned Playwright version.
+    runs-on: ubuntu-24.04
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v7
+      with:
+        fetch-depth: 2
+
+    - name: Set up the project
+      uses: ./.github/actions/setup-project
+
+    # Browser tests launch headless Chromium only. Install it while the build runs.
+    - name: Start installing Chromium
+      run: node scripts/factory/ci-gate.mjs start chromium npx playwright install --with-deps --only-shell chromium
+
+    # Restore only: the main deploy saves this cache, so pull requests never write one.
+    - name: Restore the Next.js build cache
+      uses: actions/cache/restore@v6
+      with:
+        path: |
+          .next/cache
+          !.next/cache/.tsbuildinfo
+        key: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json', '.nvmrc') }}-${{ github.sha }}
+        restore-keys: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json', '.nvmrc') }}-
+
     - name: Build the pull request export
       run: npm --ignore-scripts=false run build
       env:
@@ -98,6 +129,9 @@ jobs:
 
     - name: Typecheck application and generated route types
       run: npm run typecheck:app
+
+    - name: Install Chromium for browser checks
+      run: node scripts/factory/ci-gate.mjs wait chromium
 
     - name: Check browser journeys
       run: npm run test:browser
