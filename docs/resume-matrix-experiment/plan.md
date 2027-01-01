@@ -12,8 +12,10 @@ Approved by Eduardo on 1 January 2027. This file is the plan to follow phase by 
 | 3 Sandfall | Done | 8407c048 |
 | 4 City and terminal | Done | 2a0f4739 |
 | 5 Hardening | Done | d498adbe, 96333f7a, a6331655 |
-| 6 Independent review | Next | |
-| 7 Learning and closeout | Pending | |
+| 6 Independent review | Done | 22b38c64, 6bfe5c91, 48b5fe41 |
+| 7 Learning and closeout | Next | |
+
+Phase 6 note: a fresh reviewer agent (`code-review`, medium) found three important defects (Escape lost after focus fell to `<body>`, a double press adding two history entries, Forward showing the waiting screen over the fall) and three nits, all fixed with regression tests. The targeted re-review found two defects introduced by the fixes: a lost WebGL context under development's double-mounted effects, fixed and checked under `next dev`, and phone keyboards raised on every chip tap, fixed. Open: confirm chip taps on a real phone.
 
 Phase 5 note: against an `origin/main` build, `/resume` startup grows by 1.0 KB of JavaScript, 0.18 KB of CSS and 42 B of HTML (Brotli). The city CSS ships in its own lazy stylesheet. axe found the scrolling terminal log unreachable by keyboard, now fixed; the light theme showed the navbar through the fall, now covered.
 
