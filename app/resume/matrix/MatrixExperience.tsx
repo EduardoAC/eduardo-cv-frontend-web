@@ -25,7 +25,7 @@ const reducedMotionQuery = () => window.matchMedia('(prefers-reduced-motion: red
 
 export default function MatrixExperience({ onExit }: MatrixExperienceProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<CityScene | null>(null);
   const city = useMemo(() => buildCity(experienceList), []);
   const [reducedMotion] = useState(reducedMotionQuery);
@@ -44,8 +44,13 @@ export default function MatrixExperience({ onExit }: MatrixExperienceProps) {
   }, []);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || !webgl) return;
+    const stage = stageRef.current;
+    if (!stage || !webgl) return;
+    // A new canvas for every run: dispose() ends its WebGL context for good, and development
+    // mounts effects twice.
+    const canvas = document.createElement('canvas');
+    Object.assign(canvas.style, { display: 'block', width: '100%', height: '100%' });
+    stage.append(canvas);
     const scene = createCityScene(canvas, city, {
       reducedMotion,
       inset: dialogRef.current?.querySelector<HTMLElement>('[data-terminal]'),
@@ -59,6 +64,7 @@ export default function MatrixExperience({ onExit }: MatrixExperienceProps) {
     return () => {
       scene?.dispose();
       sceneRef.current = null;
+      canvas.remove();
     };
   }, [city, reducedMotion, webgl]);
 
@@ -99,7 +105,7 @@ export default function MatrixExperience({ onExit }: MatrixExperienceProps) {
   return (
     <div ref={dialogRef} className={styles.overlay} role="dialog" aria-modal="true" aria-label="Resume city">
       {/* Pressing on the city keeps focus in the terminal rather than dropping it to <body>. */}
-      <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" onMouseDown={(event) => event.preventDefault()} />
+      <div ref={stageRef} className={styles.canvas} aria-hidden="true" onMouseDown={(event) => event.preventDefault()} />
       <header className={styles.bar}>
         <p className={styles.title}>Resume city</p>
         <button type="button" className={styles.exit} onClick={onExit}>

@@ -98,12 +98,15 @@ export default function Terminal({ city, reducedMotion, onResult, onExit, intro,
     [city, onExit, onResult, reducedMotion],
   );
 
-  // A chip or a tower runs a command and hands focus back to the input, since the chip that had
-  // focus may be replaced by the reply.
+  // A chip or a tower runs a command. If the reply replaced the chip that had focus, focus goes
+  // back to the input; otherwise it stays put, so a tap on a phone does not raise the keyboard.
   const runAndFocus = useCallback(
     (input: string) => {
       execute(input);
-      inputRef.current?.focus({ preventScroll: true });
+      setTimeout(() => {
+        const dialog = inputRef.current?.closest('[role="dialog"]');
+        if (dialog && !dialog.contains(document.activeElement)) inputRef.current?.focus({ preventScroll: true });
+      });
     },
     [execute],
   );

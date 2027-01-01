@@ -253,7 +253,8 @@ test('Escape still leaves after a chip replaces itself or the city is clicked', 
     await dialog.waitFor();
     if (action === 'chip') await page.getByRole('button', { name: 'ls' }).click();
     else await dialog.locator('canvas').click({ position: { x: 20, y: 120 } });
-    assert.equal(await page.evaluate(() => document.activeElement?.id), 'matrix-command', `${action} keeps focus in the terminal`);
+    // A replaced chip hands focus back to the input; a click on the city never takes it away.
+    await page.waitForFunction(() => document.querySelector('[role="dialog"]').contains(document.activeElement));
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'detached' });
   }
