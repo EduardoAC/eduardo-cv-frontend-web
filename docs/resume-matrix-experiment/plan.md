@@ -13,7 +13,9 @@ Approved by Eduardo on 1 January 2027. This file is the plan to follow phase by 
 | 4 City and terminal | Done | 2a0f4739 |
 | 5 Hardening | Done | d498adbe, 96333f7a, a6331655 |
 | 6 Independent review | Done | 22b38c64, 6bfe5c91, 48b5fe41 |
-| 7 Learning and closeout | Next | |
+| 7 Learning and closeout | Done | a45dc4eb |
+
+Phase 7 note: the profile and the frontend architecture skill record the decisions and lessons. The closeout registered every phase and agent, but it matches only native rollouts, so its Claude runs carry no token figures; the per-phase cost came from the Stop hook summaries and the telemetry engine, and stays private. The code-review skill launched its own helper agent, which the first closeout missed and which the immutable observation then kept out. One validation pass timed out on the double-press browser test; reruns passed and the cause is open.
 
 Phase 6 note: a fresh reviewer agent (`code-review`, medium) found three important defects (Escape lost after focus fell to `<body>`, a double press adding two history entries, Forward showing the waiting screen over the fall) and three nits, all fixed with regression tests. The targeted re-review found two defects introduced by the fixes: a lost WebGL context under development's double-mounted effects, fixed and checked under `next dev`, and phone keyboards raised on every chip tap, fixed. Open: confirm chip taps on a real phone.
 
