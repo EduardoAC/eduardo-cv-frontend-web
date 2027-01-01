@@ -9,11 +9,13 @@ Approved by Eduardo on 1 January 2027. This file is the plan to follow phase by 
 | 0 Set-up | Done | a6a876c9 |
 | 1 Scaffolding | Done | 62c80e05, 91a352e3 |
 | 2 Model and commands | Done | d8acdb6b |
-| 3 Sandfall | Next | |
-| 4 City and terminal | Pending | |
+| 3 Sandfall | Done | 8407c048 |
+| 4 City and terminal | Next | |
 | 5 Hardening | Pending | |
 | 6 Independent review | Pending | |
 | 7 Learning and closeout | Pending | |
+
+Phase 3 note: the sandfall sets its styles through the CSSOM, so it needs no `Sandfall.module.scss`; its chunk is about 6.6 KB. Overlays render into `<body>` through a portal because the fall hides `<main>`.
 
 Phase 1 note: the three.js stub already weighs about 135 KB gzipped across two vendor chunks; Phase 5 compares it against the finished scene and the `/resume` baseline.
 
