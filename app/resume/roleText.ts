@@ -13,12 +13,17 @@ export function firstStatement(html: string) {
   return sentence.length > 240 ? `${sentence.slice(0, 237).replace(/\s\S*$/, '')}…` : sentence;
 }
 
-// A stable anchor for each role, so a link can point at it.
-export function roleId({ company, position }: { company: string; position: string }) {
-  return (company || position)
+// Lower-case ASCII words joined by hyphens: "Rey Juan Carlos University" becomes "rey-juan-carlos-university".
+export function slug(text: string) {
+  return text
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
+}
+
+// A stable anchor for each role, so a link can point at it.
+export function roleId({ company, position }: { company: string; position: string }) {
+  return slug(company || position);
 }
