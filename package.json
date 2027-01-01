@@ -54,15 +54,12 @@
     "validate:fast": "node scripts/factory/validate.mjs fast",
     "validate:impacted": "node scripts/factory/validate.mjs impacted",
     "validate:full": "node scripts/factory/validate.mjs full",
-    "validate:visual": "node scripts/factory/validate.mjs visual",
     "analyze": "ANALYZE=true npm run build",
     "lighthouse": "lighthouse http://localhost:3000 --output=json --output-path=./lighthouse-report.json",
     "lighthouse:html": "lighthouse http://localhost:3000 --output=html --output-path=./lighthouse-report.html",
     "performance": "npm run build && npm run lighthouse",
     "performance:all": "npm run build && npm run lighthouse && npm run lighthouse:html",
     "bundle-size": "npm run build && npx next-bundle-analyzer",
-    "lost-pixel": "node scripts/factory/lost-pixel.mjs",
-    "lost-pixel:update": "node scripts/factory/lost-pixel.mjs update",
     "test:service-worker": "node scripts/factory/run-tests.mjs service-worker",
     "test:speaker": "node scripts/factory/run-tests.mjs speaker",
     "worker:typecheck": "node node_modules/@typescript/native/bin/tsc -p workers/subscription-handler/tsconfig.json --noEmit && node node_modules/@typescript/native/bin/tsc -p workers/contact-handler/tsconfig.json --noEmit",
@@ -80,8 +77,7 @@
     "test:integration:ui": "vitest run --config vitest.integration.config.mts",
     "test:browser": "node scripts/factory/run-tests.mjs browser",
     "test:review": "node scripts/factory/run-tests.mjs review",
-    "test": "node scripts/factory/validate.mjs tests",
-    "test:visual": "node scripts/factory/validate.mjs visual"
+    "test": "node scripts/factory/validate.mjs tests"
   },
   "dependencies": {
     "@react-email/render": "^2.3.1",
@@ -119,7 +115,6 @@
     "htmlparser2": "12.0.0",
     "jsdom": "31.0.1",
     "knip": "^6.49.0",
-    "lost-pixel": "^3.22.0",
     "msw": "3.0.12",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
@@ -139,21 +134,24 @@
     "playwright-core": "1.65.1",
     "rollup": "^4.59.0",
     "serve-handler": "^6.1.7",
+    "ws": "^8.23.4",
     "gray-matter": {
-      "js-yaml": "3.15.2"
+      "js-yaml": "3.15.3"
     },
     "sass": {
       "immutable": "^5.2.1"
     },
     "html-to-text": {
       "htmlparser2": "$htmlparser2"
+    },
+    "@sentry/bundler-plugins": {
+      "glob": "^15.0.14"
     }
   },
   "allowScripts": {
     "@parcel/watcher": false,
     "esbuild": false,
     "fsevents": false,
-    "odiff-bin": false,
     "unrs-resolver": false,
     "workerd": false
   }

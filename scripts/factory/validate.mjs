@@ -8,9 +8,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { relative } from 'node:path'
-import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
-import { lostPixelSkipNotice, skipsLostPixel } from './agent-session.mjs'
 import { testGroup } from './test-groups.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
@@ -120,7 +118,7 @@ for (const signal of Object.keys(signals)) {
   })
 }
 
-function launch(name, args, overrides, observeOutput) {
+function launch(name, args, overrides) {
   if (interruption) throw new Error(`Interrupted by ${interruption}`)
   if (verbose) console.log(`[validation] START ${name}`)
   const started = performance.now()
@@ -150,7 +148,6 @@ function launch(name, args, overrides, observeOutput) {
   })
   child.stdout?.setEncoding('utf8').on('data', (chunk) => {
     record(chunk, process.stdout)
-    observeOutput?.(chunk)
   })
   child.stderr?.setEncoding('utf8').on('data', (chunk) => {
     record(chunk, process.stderr)
@@ -254,59 +251,6 @@ const runFast = (checks = []) =>
     script('knip'),
     ...checks.map((name) => script(name)),
   ])
-
-async function visual() {
-  const url = 'http://localhost:3000/'
-  const probe = () =>
-    fetch(url, { signal: AbortSignal.timeout(500) }).catch(() => undefined)
-
-  let readiness = ''
-  let listeningPort
-  const server = launch(
-    'visual preview',
-    [npm, 'run', 'serve', '--', '--no-port-switching'],
-    undefined,
-    (output) => {
-      const lines = (readiness + output).split('\n')
-      readiness = lines.pop().slice(-512)
-      for (const line of lines) {
-        const match = line.match(
-          /Accepting connections at http:\/\/(?:localhost|0\.0\.0\.0|127\.0\.0\.1|\[::1\]):(\d+)\b/,
-        )
-        if (match) listeningPort = Number(match[1])
-      }
-    },
-  )
-  try {
-    for (let attempt = 0; attempt < 120; attempt += 1) {
-      if (
-        interruption ||
-        server.child.exitCode !== null ||
-        server.child.signalCode !== null
-      ) {
-        throw new Error('Visual preview stopped before it was ready')
-      }
-      if (listeningPort !== undefined && listeningPort !== 3000) {
-        throw new Error(
-          `Visual preview bound port ${listeningPort}. Port 3000 must be free.`,
-        )
-      }
-      const response = listeningPort === 3000 ? await probe() : undefined
-      if (response) {
-        await response.body?.cancel()
-        if (response.ok) {
-          await script('lost-pixel', { LOST_PIXEL_DISABLE_TELEMETRY: '1' })
-          return
-        }
-      }
-      await delay(250)
-    }
-    throw new Error('Visual preview did not become ready')
-  } finally {
-    server.terminate()
-    await server.finished
-  }
-}
 
 async function full(deploy) {
   const lock = fileURLToPath(
@@ -424,16 +368,9 @@ async function main() {
       script('test:integration', env),
       script('test:browser', env),
     ])
-  } else if (mode === 'visual' && args.length === 0) {
-    if (skipsLostPixel()) {
-      status = 'skipped'
-      console.log(`[validation] ${lostPixelSkipNotice}`)
-      return
-    }
-    await visual()
   } else {
     throw new Error(
-      'Usage: validate:fast [tests/file.test.mjs ...], validate:impacted [--base <ref>], validate:full [--deploy], test, test:visual',
+      'Usage: validate:fast [tests/file.test.mjs ...], validate:impacted [--base <ref>], validate:full [--deploy], test',
     )
   }
   if (!interruption) console.log('[validation] Complete')

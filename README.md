@@ -50,7 +50,7 @@ One detail is worth stating carefully. A later migration label refers to `PHP/Yi
 | Content | Markdown posts parsed with `gray-matter` and `marked`, with syntax highlighting via `PrismJS` |
 | Blog image pipeline | `sharp` generates build-time responsive WebP variants for local blog images |
 | Monitoring | Sentry and Google Analytics |
-| Quality tooling | ESLint, Next.js type generation, Lost Pixel, Playwright |
+| Quality tooling | ESLint, Next.js type generation, Playwright |
 | Deployment | Cloudflare Pages for the static site, plus a Cloudflare Worker for newsletter subscriptions |
 | Email integration | Resend, through the subscription worker |
 
@@ -88,16 +88,11 @@ npm run typecheck
 npm run blog:validate
 ```
 
-If you want to run visual regression tests on a new machine, install Playwright browsers first:
+If you want to run browser tests on a new machine, install Playwright browsers first:
 
 ```bash
 npx playwright install
 ```
-
-Lost Pixel is opt-in. Run `npm run test:visual` against an existing export. It skips in AI agent sessions (Claude Code, Codex) unless `FACTORY_ALLOW_LOST_PIXEL=1` is set. No validation profile or CI workflow runs it until two known issues are fixed and the baseline is re-approved:
-
-- The baseline is stale. Main reports 56 differences, and 4 `projects` references are missing because the shots still use the old `my-projects` name.
-- Captures are not deterministic. Shooting the same export twice changed 19 of 60 screenshots. Make the captures stable before you regenerate or approve any baseline.
 
 ### Optional Environment Variables
 
@@ -175,24 +170,20 @@ The legacy hostname now redirects to `https://eduardoac.dev` and is no longer de
 | `npm run lint` | Runs type-aware Oxlint over app, scripts, tests and Workers, then the remaining ESLint compatibility rules. `npm run lint:fix` applies safe fixes |
 | `npm run knip` | Fails on unused files, exports and dependencies. It runs in the pre-commit hook, which `npm install` enables, and as its own Knip check on pull requests. `knip.jsonc` lists the entry points its plugins cannot see |
 | `npm run typecheck` | Prepares generated inputs and checks app and Worker projects with native TypeScript |
-| `npm test` | Runs the required behavioral groups against an existing export. Lost Pixel is opt-in through `test:visual` |
+| `npm test` | Runs the required behavioral groups against an existing export |
 | `npm run test:factory` | Discovers Factory suites through their directory or filename prefix |
 | `npm run test:integration` | Runs Node export contracts and Vitest UI integration. Use `test:integration:node` or `test:integration:ui` for a focused run |
 | `npm run test:browser` | Runs browser and release suites against the export |
 | `npm run test:review` | Runs historical review suites separately. Some Mentoring assertions describe the older archive. Set `MENTOR_DESIGN_BASE_URL` for the served design comparison |
-| `npm run test:visual` | Runs Lost Pixel against an owned preview of the export |
 | `npm run validate:fast` | Checks formatting, native lint and Knip. Append `-- tests/file.test.mjs` for focused Node tests. Validation prints one line per gate, writes logs and prints the path of the run's JSON summary; set `FACTORY_VALIDATION_VERBOSE=1` to stream output |
 | `npm run validate:impacted` | Adds affected suites from the working tree and the merge base with `origin/main`. Use `-- --base <ref>` to compare another base |
-| `npm run validate:full` | Runs the pull-request quality gates, including both speaking enquiry configurations. Lost Pixel is not part of it |
-| `npm run validate:visual` | Opt-in. Starts an owned preview of the existing export, runs Lost Pixel and closes the preview |
+| `npm run validate:full` | Runs the pull-request quality gates, including both speaking enquiry configurations |
 | `npm run blog:validate` | Regenerates blog artefacts and validates markdown, images, and manifest integrity |
 | `npm run blog:verify` | Verifies the built blog output in `dist/` |
 | `npm run blog:report` | Prints benchmark and size information for the blog export |
 | `npm run analyze` | Builds with bundle analysis enabled |
 | `npm run lighthouse` | Runs a Lighthouse JSON report against `http://localhost:3000`. Install the CLI globally first with `npm install -g lighthouse` |
 | `npm run lighthouse:html` | Runs a Lighthouse HTML report against `http://localhost:3000` |
-| `npm run lost-pixel` | Runs visual regression tests against a local preview |
-| `npm run lost-pixel:update` | Updates Lost Pixel baselines |
 | `npm run test:service-worker` | Tests cache cleanup, legacy navigation, and the legacy-domain worker response |
 | `npm run worker:typecheck` | Type checks the Cloudflare subscription worker |
 | `npm run worker:deploy` | Deploys the subscription worker with Wrangler |
