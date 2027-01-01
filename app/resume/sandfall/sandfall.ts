@@ -283,7 +283,14 @@ export default function sandfall(main: HTMLElement | null): Sandfall {
       return { node, x: rect.left, y: rect.top, w: rect.width, h: rect.height, vx: 0, vy: 0, rotation: 0, spin: 0, scale: 1, releaseAt: 0, gone: false };
     });
     const drawing = neckDrawing(width, height);
-    stage.append(world, drawing);
+    // The stage takes the page's own background, so the navbar and anything else outside <main>
+    // drop out with it; a black layer deepens as the sand drains.
+    // The body paints a gradient, so its image is copied along with its colour.
+    const page = getComputedStyle(document.body);
+    Object.assign(stage.style, { backgroundColor: page.backgroundColor, backgroundImage: page.backgroundImage });
+    const shade = document.createElement('div');
+    Object.assign(shade.style, { position: 'absolute', inset: '0', backgroundColor: '#000', opacity: '0' });
+    stage.append(shade, world, drawing);
     main.style.visibility = 'hidden';
 
     // 1. The hourglass turns over.
@@ -347,14 +354,14 @@ export default function sandfall(main: HTMLElement | null): Sandfall {
           render(piece);
         }
       }
-      stage.style.backgroundColor = `rgba(0, 0, 0, ${Math.pow(1 - remaining / pieces.length, 1.5)})`;
+      shade.style.opacity = String(Math.pow(1 - remaining / pieces.length, 1.5));
     }
     if (stopped) return;
 
     // 4. The last grains are through: black, ready for the city.
     world.remove();
     drawing.style.opacity = '0';
-    stage.style.backgroundColor = '#000';
+    shade.style.opacity = '1';
     finished = true;
   })();
 
