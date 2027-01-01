@@ -23,10 +23,11 @@ import {
   WebGLRenderer,
 } from 'three';
 import type { Building } from './cityModel';
+import { type Facade, facadeTexture } from './facade';
 
-// The Resume city in three.js: wireframe towers with lit windows on a neon grid, a camera that
-// dives in and flies between buildings, and clicks that pick a building. Imperative and
-// framework-free; MatrixExperience owns its lifetime.
+// The Resume city in three.js: towers on a neon grid whose front and side carry their record as
+// glowing text, a camera that dives in, flies slowly to one tower's face and reads down it, and
+// clicks that pick a building. Imperative and framework-free; MatrixExperience owns its lifetime.
 
 export interface CityScene {
   // Highlights the buildings and flies to the first; an empty list returns to the overview.
@@ -56,11 +57,26 @@ const FLIGHT_S = 1.4;
 const DIVE_S = 2.4;
 const RISE_S = 1.2;
 const ORBIT_SPEED = 0.05;
+// Reading: a slower approach, then a drift down the record at a pace a visitor can follow.
+const APPROACH_S = 2.6;
+const READ_LINES_PER_S = 0.7;
+const READ_PAUSE_S = 1.2;
+// The face fills this much of the screen's width, and at least this many lines stay in view.
+const FACE_FILL = 0.86;
+const LINES_IN_VIEW = 14;
+// The top of the view is kept clear for the header bar.
+const HEADER_CLEAR = 0.1;
+// While one tower is read, the rest step back further, so their labels do not compete with it.
+const READ_DIM = 0.12;
+// A slight turn off the face shows the tower's depth without skewing the text.
+const READ_ANGLE = 0.14;
 
 interface Tower {
   building: Building;
+  size: number;
+  facade: Facade;
   group: Group;
-  body: Mesh<BoxGeometry, MeshBasicMaterial>;
+  body: Mesh<BoxGeometry, MeshBasicMaterial[]>;
   edges: LineSegments<EdgesGeometry, LineBasicMaterial>;
   label: Sprite;
   tint: Color;
@@ -71,6 +87,15 @@ interface Flight {
   toPosition: Vector3;
   fromTarget: Vector3;
   toTarget: Vector3;
+  start: number;
+  duration: number;
+}
+
+// After the approach, the camera and its target sink together from the first line of the record to
+// the last, then hold.
+interface Drift {
+  from: number;
+  to: number;
   start: number;
   duration: number;
 }
@@ -123,14 +148,22 @@ function tintFor(building: Building) {
   return building.district === 'education' ? PALETTE.education : PALETTE.work;
 }
 
-function createTower(building: Building): Tower {
+function createTower(building: Building, anisotropy: number): Tower {
   const size = building.annex ? ANNEX_FOOTPRINT : FOOTPRINT;
   const tint = tintFor(building);
   const geometry = new BoxGeometry(size, building.height, size);
   geometry.translate(0, building.height / 2, 0);
-  const texture = windowTexture(building.current ? 0.7 : 0.35);
-  texture.repeat.set(1, Math.max(1, Math.round(building.height / 3)));
-  const body = new Mesh(geometry, new MeshBasicMaterial({ map: texture, color: new Color(1, 1, 1) }));
+  const windows = windowTexture(building.current ? 0.7 : 0.35);
+  windows.repeat.set(1, Math.max(1, Math.round(building.height / 3)));
+  const facade = facadeTexture(building, size, anisotropy);
+  const text = new MeshBasicMaterial({ map: facade.texture });
+  const back = new MeshBasicMaterial({ map: windows });
+  const roof = new MeshBasicMaterial({ color: 0x010607 });
+  // Each face keeps its own colour; dimming scales it rather than replacing it.
+  for (const material of [text, back, roof]) material.userData.base = material.color.clone();
+  // BoxGeometry faces: +x, -x, +y, -y, +z, -z. The front (+z) and the right side (+x) face the
+  // default view and carry the record; the back keeps lit windows.
+  const body = new Mesh(geometry, [text, back, roof, roof, text, back]);
   body.userData.id = building.id;
   const edges = new LineSegments(new EdgesGeometry(geometry), new LineBasicMaterial({ color: tint.clone(), transparent: true }));
   const label = labelSprite(building.handle.toUpperCase(), tint);
@@ -138,7 +171,7 @@ function createTower(building: Building): Tower {
   const group = new Group();
   group.position.set(building.x, 0, building.z);
   group.add(body, edges, label);
-  return { building, group, body, edges, label, tint };
+  return { building, size, facade, group, body, edges, label, tint };
 }
 
 export function createCityScene(canvas: HTMLCanvasElement, city: Building[], { reducedMotion, onPick, inset }: Options): CityScene | null {
@@ -161,7 +194,8 @@ export function createCityScene(canvas: HTMLCanvasElement, city: Building[], { r
   const grid = new GridHelper(240, 120, PALETTE.gridCentre, PALETTE.grid);
   grid.position.set(centre.x, 0, centre.z);
   scene.add(grid);
-  const towers = city.map(createTower);
+  const anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const towers = city.map((building) => createTower(building, anisotropy));
   towers.forEach(({ group }) => scene.add(group));
 
   // The aspect is known now, so the opening dive already aims at a view that fits.
@@ -179,10 +213,17 @@ export function createCityScene(canvas: HTMLCanvasElement, city: Building[], { r
 
   const lookAt = overviewTarget.clone();
   let flight: Flight | null = null;
+  let drift: Drift | null = null;
+  let afterFlight: (() => void) | null = null;
   let focused: string[] = [];
   let clock = 0;
+  // The share of the canvas height the terminal covers, kept by resize().
+  let covered = 0;
+  const halfFov = () => Math.tan((camera.fov * Math.PI) / 360);
 
   const flyTo = (position: Vector3, target: Vector3, duration: number) => {
+    drift = null;
+    afterFlight = null;
     if (reducedMotion || duration === 0) {
       flight = null;
       camera.position.copy(position);
@@ -204,20 +245,64 @@ export function createCityScene(canvas: HTMLCanvasElement, city: Building[], { r
     towers.forEach(({ group }) => group.scale.set(1, 0.001, 1));
   }
 
+  // Towers standing between a read face and the camera step aside while it is read.
+  const clearView = (reading: Tower | null) => {
+    for (const tower of towers) {
+      const { x, z } = tower.building;
+      tower.group.visible = !reading
+        || !(z > reading.building.z + 0.5 && Math.abs(x - reading.building.x) < (tower.size + reading.size) / 2 + 1.5);
+    }
+  };
+
   const applyHighlight = () => {
+    const dim = focused.length === 1 ? READ_DIM : DIM;
     for (const tower of towers) {
       const active = !focused.length || focused.includes(tower.building.id);
-      tower.body.material.color.setScalar(active ? 1 : DIM);
-      tower.edges.material.opacity = active ? 1 : DIM;
-      tower.label.material.opacity = active ? 1 : DIM;
+      for (const material of tower.body.material) material.color.copy(material.userData.base as Color).multiplyScalar(active ? 1 : dim);
+      tower.edges.material.opacity = active ? 1 : dim;
+      tower.label.material.opacity = active ? 1 : dim;
       if (!focused.includes(tower.building.id)) tower.edges.material.color.copy(tower.tint);
     }
+  };
+
+  // One building: fly slowly to its front face, close enough to read, then drift down its record.
+  const read = (tower: Tower) => {
+    const { building, size, facade } = tower;
+    const aspect = camera.aspect;
+    const visible = Math.max(0.35, 1 - covered);
+    const line = facade.line * building.height;
+    const byWidth = size / FACE_FILL / (2 * halfFov() * aspect);
+    const byLines = (LINES_IN_VIEW * line) / (2 * halfFov() * visible);
+    const top = building.height * (1 - facade.recordTop);
+    const bottom = building.height * (1 - facade.recordBottom);
+    // Reduced motion gets one still view that holds the whole record instead of a drift.
+    const byRecord = reducedMotion ? (top - bottom + 2 * line) / (2 * halfFov() * visible * (1 - HEADER_CLEAR)) : 0;
+    const distance = Math.max(byWidth, byLines, byRecord);
+    const span = 2 * distance * halfFov() * visible;
+    const first = Math.min(top - span / 2 + line + span * HEADER_CLEAR, building.height * 0.98);
+    const last = Math.max(bottom + span / 2 - line, span / 2);
+    const start = reducedMotion ? (top + bottom) / 2 + (span * HEADER_CLEAR) / 2 : first;
+    const face = new Vector3(building.x, start, building.z + size / 2);
+    const position = face.clone().add(new Vector3(Math.sin(READ_ANGLE) * distance, 0, Math.cos(READ_ANGLE) * distance));
+    clearView(tower);
+    flyTo(position, face, APPROACH_S);
+    if (reducedMotion || last >= first) return;
+    const sink = () => {
+      drift = { from: first, to: last, start: clock + READ_PAUSE_S, duration: (first - last) / line / READ_LINES_PER_S };
+    };
+    if (flight) afterFlight = sink;
+    else sink();
   };
 
   const focus = (ids: string[]) => {
     focused = ids.filter((id) => towers.some(({ building }) => building.id === id));
     applyHighlight();
     const chosen = towers.filter(({ building }) => focused.includes(building.id)).map(({ building }) => building);
+    if (chosen.length === 1) {
+      read(towers.find(({ building }) => building.id === chosen[0].id)!);
+      return;
+    }
+    clearView(null);
     if (!chosen.length || chosen.length > 4) {
       flyTo(overviewPosition(), overviewTarget, FLIGHT_S);
       return;
@@ -242,8 +327,12 @@ export function createCityScene(canvas: HTMLCanvasElement, city: Building[], { r
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     // Shift the picture up by half the panel, so the city centres in the visible space.
-    const covered = inset ? Math.min(inset.offsetHeight, height * 0.6) : 0;
-    camera.setViewOffset(width, height, 0, covered / 2, width, height);
+    // Centre on the space above the terminal at its tallest, so the picture does not slide as replies
+    // grow the terminal; its maximum height is resolved to pixels by the browser.
+    const tallest = inset ? Number.parseFloat(getComputedStyle(inset).maxHeight) : 0;
+    const panel = inset ? Math.min(Number.isFinite(tallest) ? Math.max(tallest, inset.offsetHeight) : inset.offsetHeight, height * 0.6) : 0;
+    covered = panel / height;
+    camera.setViewOffset(width, height, 0, panel / 2, width, height);
     camera.updateProjectionMatrix();
   };
   const observer = new ResizeObserver(resize);
@@ -269,7 +358,18 @@ export function createCityScene(canvas: HTMLCanvasElement, city: Building[], { r
       const k = ease(t);
       camera.position.lerpVectors(flight.fromPosition, flight.toPosition, k);
       lookAt.lerpVectors(flight.fromTarget, flight.toTarget, k);
-      if (t === 1) flight = null;
+      if (t === 1) {
+        flight = null;
+        afterFlight?.();
+        afterFlight = null;
+      }
+    } else if (drift) {
+      // Linear, so the lines pass at an even, readable pace.
+      const t = Math.min(1, Math.max(0, (clock - drift.start) / drift.duration));
+      const y = drift.from + (drift.to - drift.from) * t;
+      camera.position.y = y;
+      lookAt.y = y;
+      if (t === 1) drift = null;
     } else if (!focused.length && !reducedMotion) {
       // Idle: a slow orbit around the city.
       orbitAngle += step * ORBIT_SPEED;
@@ -320,8 +420,10 @@ export function createCityScene(canvas: HTMLCanvasElement, city: Building[], { r
     canvas.removeEventListener('pointerup', onPointerUp);
     for (const { body, edges, label } of towers) {
       body.geometry.dispose();
-      body.material.map?.dispose();
-      body.material.dispose();
+      for (const material of new Set(body.material)) {
+        material.map?.dispose();
+        material.dispose();
+      }
       edges.geometry.dispose();
       edges.material.dispose();
       label.material.map?.dispose();

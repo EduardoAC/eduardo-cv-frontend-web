@@ -38,7 +38,8 @@ export function range(building: Building) {
   return `${building.startDate} to ${building.endDate} (${tenure(building.months)})`;
 }
 
-function describe(building: Building) {
+// The record a building prints: the terminal types it, and the building's facades carry it.
+export function describe(building: Building) {
   return [
     `ACCESS GRANTED: ${building.company.toUpperCase()}`,
     building.position,
