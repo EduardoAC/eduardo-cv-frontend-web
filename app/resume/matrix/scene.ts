@@ -68,6 +68,8 @@ const LINES_IN_VIEW = 14;
 const HEADER_CLEAR = 0.1;
 // While one tower is read, the rest step back further, so their labels do not compete with it.
 const READ_DIM = 0.12;
+// Reduced motion backs off to hold a whole record, but no further than this, so it stays legible.
+const STILL_LIMIT = 1.6;
 // A slight turn off the face shows the tower's depth without skewing the text.
 const READ_ANGLE = 0.14;
 
@@ -245,12 +247,19 @@ export function createCityScene(canvas: HTMLCanvasElement, city: Building[], { r
     towers.forEach(({ group }) => group.scale.set(1, 0.001, 1));
   }
 
-  // Towers standing between a read face and the camera step aside while it is read.
-  const clearView = (reading: Tower | null) => {
+  // The tower being read, so a resize can frame it again.
+  let reading: Tower | null = null;
+
+  // Towers standing between a read face and the camera step aside while it is read, and so do towers
+  // the camera passes inside during the approach (path: points on the ground it flies from and to).
+  // The read tower's own label hides too: it would sit over the header.
+  const clearView = (target: Tower | null, path: Vector3[] = []) => {
     for (const tower of towers) {
       const { x, z } = tower.building;
-      tower.group.visible = !reading
-        || !(z > reading.building.z + 0.5 && Math.abs(x - reading.building.x) < (tower.size + reading.size) / 2 + 1.5);
+      const inFront = !!target && z > target.building.z + 0.5 && Math.abs(x - target.building.x) < (tower.size + target.size) / 2 + 1.5;
+      const onPath = path.some((point) => Math.abs(point.x - x) < tower.size / 2 + 0.6 && Math.abs(point.z - z) < tower.size / 2 + 0.6);
+      tower.group.visible = tower === target || !(inFront || onPath);
+      tower.label.visible = tower !== target;
     }
   };
 
@@ -266,7 +275,8 @@ export function createCityScene(canvas: HTMLCanvasElement, city: Building[], { r
   };
 
   // One building: fly slowly to its front face, close enough to read, then drift down its record.
-  const read = (tower: Tower) => {
+  const read = (tower: Tower, instant = false) => {
+    reading = tower;
     const { building, size, facade } = tower;
     const aspect = camera.aspect;
     const visible = Math.max(0.35, 1 - covered);
@@ -276,28 +286,34 @@ export function createCityScene(canvas: HTMLCanvasElement, city: Building[], { r
     const top = building.height * (1 - facade.recordTop);
     const bottom = building.height * (1 - facade.recordBottom);
     // Reduced motion gets one still view that holds the whole record instead of a drift.
-    const byRecord = reducedMotion ? (top - bottom + 2 * line) / (2 * halfFov() * visible * (1 - HEADER_CLEAR)) : 0;
+    const whole = (top - bottom + 2 * line) / (2 * halfFov() * visible * (1 - HEADER_CLEAR));
+    const byRecord = reducedMotion ? Math.min(whole, Math.max(byWidth, byLines) * STILL_LIMIT) : 0;
     const distance = Math.max(byWidth, byLines, byRecord);
     const span = 2 * distance * halfFov() * visible;
     const first = Math.min(top - span / 2 + line + span * HEADER_CLEAR, building.height * 0.98);
     const last = Math.max(bottom + span / 2 - line, span / 2);
-    const start = reducedMotion ? (top + bottom) / 2 + (span * HEADER_CLEAR) / 2 : first;
+    // A record too long for the still view starts at its top; the terminal prints all of it.
+    const start = reducedMotion ? (whole <= distance ? (top + bottom) / 2 + (span * HEADER_CLEAR) / 2 : first) : first;
     const face = new Vector3(building.x, start, building.z + size / 2);
     const position = face.clone().add(new Vector3(Math.sin(READ_ANGLE) * distance, 0, Math.cos(READ_ANGLE) * distance));
-    clearView(tower);
-    flyTo(position, face, APPROACH_S);
-    if (reducedMotion || last >= first) return;
-    const sink = () => {
+    clearView(tower, [camera.position.clone(), position]);
+    flyTo(position, face, instant ? 0 : APPROACH_S);
+    const sink = reducedMotion || last >= first ? null : () => {
       drift = { from: first, to: last, start: clock + READ_PAUSE_S, duration: (first - last) / line / READ_LINES_PER_S };
     };
-    if (flight) afterFlight = sink;
-    else sink();
+    const arrive = () => {
+      clearView(tower, [position]);
+      sink?.();
+    };
+    if (flight) afterFlight = arrive;
+    else arrive();
   };
 
   const focus = (ids: string[]) => {
     focused = ids.filter((id) => towers.some(({ building }) => building.id === id));
     applyHighlight();
     const chosen = towers.filter(({ building }) => focused.includes(building.id)).map(({ building }) => building);
+    reading = null;
     if (chosen.length === 1) {
       read(towers.find(({ building }) => building.id === chosen[0].id)!);
       return;
@@ -320,10 +336,13 @@ export function createCityScene(canvas: HTMLCanvasElement, city: Building[], { r
     flyTo(target.clone().addScaledVector(viewDirection, distance), target, FLIGHT_S);
   };
 
+  let size: { width: number; height: number } | null = null;
   const resize = () => {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (!width || !height) return;
+    const rotated = !!size && (size.width !== width || size.height !== height);
+    size = { width, height };
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     // Shift the picture up by half the panel, so the city centres in the visible space.
@@ -334,6 +353,8 @@ export function createCityScene(canvas: HTMLCanvasElement, city: Building[], { r
     covered = panel / height;
     camera.setViewOffset(width, height, 0, panel / 2, width, height);
     camera.updateProjectionMatrix();
+    // A rotation or a resized window reframes the face being read, at once.
+    if (rotated && reading && !flight) read(reading, true);
   };
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
@@ -406,7 +427,8 @@ export function createCityScene(canvas: HTMLCanvasElement, city: Building[], { r
     const rect = canvas.getBoundingClientRect();
     pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
-    const hit = raycaster.intersectObjects(towers.map(({ body }) => body))[0];
+    // The raycaster ignores visibility, so towers stepped aside for reading are left out by hand.
+    const hit = raycaster.intersectObjects(towers.filter(({ group }) => group.visible).map(({ body }) => body))[0];
     if (hit) onPick(hit.object.userData.id as string);
   };
   canvas.addEventListener('pointerdown', onPointerDown);

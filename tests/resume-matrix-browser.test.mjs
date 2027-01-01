@@ -304,3 +304,23 @@ test('Forward into the city plays the fall again rather than the waiting screen'
   assert.equal(await page.locator('[class*="matrix_loading"]').count(), 0, 'the fall is not covered');
   await dialog.waitFor();
 });
+
+// Review regression, 1 January 2027: towers stepped aside for reading must not catch taps.
+test('tapping the face being read on a phone picks that building, not the hidden one in front', async (t) => {
+  const origin = await preview(t);
+  const { page } = await openPage(t, origin, { viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  await page.goto(origin + '/resume?explore=thematrix');
+  const dialog = page.getByRole('dialog', { name: 'Resume city' });
+  await dialog.waitFor();
+  const input = page.getByRole('textbox', { name: /Command/ });
+  await input.fill('beacon');
+  await input.press('Enter');
+  const echoes = () => page.evaluate(() => [...document.querySelectorAll('[role="dialog"] pre')].map((node) => node.textContent).join('\n'));
+  await page.waitForTimeout(300);
+  // The face fills the width above the terminal; tap its middle.
+  await dialog.locator('canvas').click({ position: { x: 195, y: 300 } });
+  await page.waitForTimeout(300);
+  const printed = await echoes();
+  assert.doesNotMatch(printed, /ACCESS GRANTED: SUPER/);
+  assert.equal(printed.match(/ACCESS GRANTED: BEACON/g)?.length, 2, 'the tap reads Beacon again');
+});
