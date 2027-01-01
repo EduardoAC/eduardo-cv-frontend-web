@@ -94,6 +94,7 @@
     "rehype-stringify": "^10.0.1",
     "resend": "^6.39.0",
     "sass": "^1.109.0",
+    "three": "^0.187.0",
     "unified": "^11.0.5",
     "unist-util-visit": "^5.2.0"
   },
@@ -107,6 +108,7 @@
     "@types/node": "^26.6.10",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
     "@typescript/native": "npm:typescript@7.1.2",
     "axe-core": "4.14.1",
     "eslint": "^9.39.5",

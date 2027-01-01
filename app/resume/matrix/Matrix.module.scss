@@ -1,0 +1,31 @@
+@use '../../../styles/utilities/editorial';
+
+// The city is a self-contained scene: black, with its own neon palette scoped to this module.
+.overlay {
+    --matrix-ink: #00ff9c;
+    --matrix-night: #000;
+
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: var(--matrix-night);
+    color: var(--matrix-ink);
+}
+
+.canvas {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+}
+
+.exit {
+    @include editorial.control;
+
+    position: absolute;
+    inset-block-start: 1rem;
+    inset-inline-end: 1rem;
+    border-color: var(--matrix-ink);
+    background: var(--matrix-night);
+    color: var(--matrix-ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}

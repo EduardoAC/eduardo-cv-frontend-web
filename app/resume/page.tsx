@@ -9,6 +9,7 @@ import { appearances } from '@/lib/speaker/appearances';
 import { EXPERIENCE_LOGO_IMAGE_SIZES } from '@/lib/images/siteSizes';
 import CountUp from './CountUp';
 import ExperienceBlock, { announceNewTabLinks, roleId } from './ExperienceBlock';
+import ExploreMatrixButton from './ExploreMatrixButton';
 import ViewSwitch from './ViewSwitch';
 import { experienceList } from './data';
 import { EXPERIENCE_PATH, experienceStructuredData } from './structuredData';
@@ -104,8 +105,11 @@ export default function MyExperiencePage() {
 
           <section className={styles.experience} aria-labelledby="experience-heading">
             {/* The switch opens the section on the left, where phones and wide screens both find it
-                before the roles and Education it changes. */}
-            <ViewSwitch />
+                before the roles and Education it changes. The city experiment sits beside it. */}
+            <div className={styles.experience_tools}>
+              <ViewSwitch />
+              <ExploreMatrixButton />
+            </div>
             <h2 id="experience-heading">Experience</h2>
             <div className={styles.timeline}>
               {work.map((entry) => (
