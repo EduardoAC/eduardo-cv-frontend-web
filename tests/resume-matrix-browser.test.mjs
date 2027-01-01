@@ -35,8 +35,12 @@ async function preview(t) {
   return 'http://127.0.0.1:' + server.address().port;
 }
 
+// CI runners have no GPU, and Chromium no longer falls back to software WebGL on its own. SwiftShader gives
+// every machine the same WebGL, so the city's canvas is tested everywhere; the no-WebGL test patches it out.
+const WEBGL_ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+
 async function openPage(t, origin, options = {}) {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: WEBGL_ARGS });
   t.after(() => browser.close());
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block', ...options });
   await context.route('**/*', (r) => (new URL(r.request().url()).origin === origin ? r.continue() : r.abort()));
