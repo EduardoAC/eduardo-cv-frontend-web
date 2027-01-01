@@ -36,6 +36,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Browser tests launch headless Chromium only. Install it while the checks and build run.
+      - name: Start installing Chromium
+        run: node scripts/factory/ci-gate.mjs start chromium npx playwright install --with-deps --only-shell chromium
+
       - name: Check formatting
         run: npm run format:check
 
@@ -79,7 +83,7 @@ jobs:
           NEXT_PUBLIC_EMAIL_WORKER_URL: ${{ secrets.NEXT_PUBLIC_EMAIL_WORKER_URL }}
 
       - name: Install Chromium for speaking checks
-        run: npx playwright install --with-deps chromium
+        run: node scripts/factory/ci-gate.mjs wait chromium
 
       - name: Typecheck application and generated route types
         run: npm run typecheck:app
